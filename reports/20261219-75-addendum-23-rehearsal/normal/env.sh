@@ -1,0 +1,8 @@
+export _CONDOR_JOB_AD=/work/dwong/pbc-75-rehearsal-r4-20261219T0450Z/run-normal/job.ad
+export _CONDOR_MACHINE_AD=/work/dwong/pbc-75-rehearsal-r4-20261219T0450Z/run-normal/machine.ad
+export PBC_ASSIGNED=GPU-11111111-2222-3333-4444-555555555555
+export _CONDOR_AssignedGPUs=GPU-11111111-2222-3333-4444-555555555555
+export CUDA_VISIBLE_DEVICES=GPU-11111111-2222-3333-4444-555555555555
+export PBC_REHEARSAL_GPU_UUID=GPU-11111111-2222-3333-4444-555555555555
+export LD_LIBRARY_PATH=/work/dwong/pbc-75-rehearsal-r4-20261219T0450Z/harness
+export PATH=/work/dwong/pbc-75-rehearsal-r4-20261219T0450Z/rehearsal_assets/bin:$PATH

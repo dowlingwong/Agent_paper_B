@@ -1,0 +1,74 @@
+{
+  "environment": {
+    "cuda_visible_devices": "GPU-11111111-2222-3333-4444-555555555555",
+    "main_thread_ident": 140072090097408
+  },
+  "errors": [],
+  "pid": 357226,
+  "placement_check": {
+    "stub": true
+  },
+  "requests": [
+    {
+      "index": 1,
+      "path": "/forecast",
+      "status": 200,
+      "thread_ident": 140072090097408
+    },
+    {
+      "index": 2,
+      "path": "/forecast",
+      "status": 200,
+      "thread_ident": 140072090097408
+    },
+    {
+      "index": 3,
+      "path": "/forecast",
+      "status": 200,
+      "thread_ident": 140072090097408
+    },
+    {
+      "index": 4,
+      "path": "/forecast",
+      "status": 200,
+      "thread_ident": 140072090097408
+    },
+    {
+      "index": 5,
+      "path": "/forecast",
+      "status": 200,
+      "thread_ident": 140072090097408
+    },
+    {
+      "index": 6,
+      "path": "/forecast",
+      "status": 200,
+      "thread_ident": 140072090097408
+    },
+    {
+      "index": 7,
+      "path": "/forecast",
+      "status": 200,
+      "thread_ident": 140072090097408
+    },
+    {
+      "index": 8,
+      "path": "/forecast",
+      "status": 200,
+      "thread_ident": 140072090097408
+    },
+    {
+      "index": 9,
+      "path": "/forecast",
+      "status": 200,
+      "thread_ident": 140072090097408
+    }
+  ],
+  "schema": "pbc_4f_a100_sidecar_placement/v2",
+  "serving": {
+    "profiler_used": false,
+    "stub": true
+  },
+  "stub": true,
+  "stub_note": "CPU rehearsal sidecar stub; model placement/profiler not exercised here"
+}

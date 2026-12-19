@@ -1,0 +1,7 @@
+jobstartdate = 1797652217
+qdate = 1797652217
+globaljobid = "deepthought.etp.kit.edu#rehearsal.0#1797652217"
+requestgpus = 1
+numjobstarts = 0
+containerimage = "docker://ghcr.io/dowlingwong/r1-htc-gpu@sha256:49dd9900e0bbb004fe1f45573583cf0cffeb9fe3d98f0ef6d3aa16fb4fe75949"
+RemoteWallClockTime = 0

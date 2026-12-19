@@ -1,0 +1,5 @@
+#!/bin/bash
+# CPU rehearsal fake nvidia-smi: reports the fake rehearsal A100 lease only; no GPU is touched.
+UUID="${PBC_REHEARSAL_GPU_UUID:-GPU-11111111-2222-3333-4444-555555555555}"
+echo "$UUID, NVIDIA A100-PCIE-40GB, 40960, 4, 40460"
+exit 0

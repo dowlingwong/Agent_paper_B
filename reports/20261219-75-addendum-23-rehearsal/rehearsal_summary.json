@@ -1,0 +1,281 @@
+{
+  "job_files": {
+    "checks.sha256": "9998f58c8bffb3924dd256f39fc3520b182ce122e31ac206e637c30c22bba500",
+    "files.sha256": "c7afe9e2a3efe99c0f9bf9733c728ceeb241e5235687ccc71b6e7d5b6ec46e91",
+    "replay75.jdl": "9e0d11388f32650c8d6d8dcc8cf50d7a1dc54fb9bc5e80b5daae80607223aab4",
+    "replay75.py": "d0aa7e6ce067cce1fba8c0cfef7200cdd1f1d7d3dcc73e23e39f7478f5961f79",
+    "replay75.sh": "8a9a77073da481795b12288d8c2355435da758677ec569554949e10d36a6462b",
+    "replay_fixture.json": "0048b8843eb88589407cbd6b066b289943eac87c0215ab0c7646e280a99e2cc4",
+    "sidecar_qual.py": "fb5d73675cc1dabe60bc95335e6b832392558e0d75110f237d2ec0dd20d6aa39"
+  },
+  "probe_fix": "SO_REUSEADDR set on pre-bind probe socket (one-line change)",
+  "rehearsal": {
+    "fault": {
+      "decision_checks": 0,
+      "decision_checks_all_true": true,
+      "errors": [
+        "Traceback (most recent call last):\n  File \"/work/dwong/pbc-75-rehearsal-r4-20261219T0450Z/run-fault/replay75.py\", line 636, in main\n    check(all(x[\"max_abs\"] <= 1e-5 and x[\"l1\"] <= 1e-4 and x[\"argmax_match\"] and x[\"digest_match\"] and x[\"version_match\"] for v in side_match.values() for x in v), \"sidecar forecast tolerance mismatch\")\n  File \"/work/dwong/pbc-75-rehearsal-r4-20261219T0450Z/run-fault/replay75.py\", line 280, in check\n    raise ValueError(why)\nValueError: sidecar forecast tolerance mismatch\n"
+      ],
+      "exit": "2",
+      "fallback_summary": {
+        "all_sidecar_fallback_events": 1,
+        "fallback_timings_s": [
+          0.01241173299786169
+        ],
+        "non_context_overflow_errors": 1,
+        "per_mode": {
+          "co_ab": {
+            "fallbacks": 0,
+            "forecasts": 8,
+            "share": 0.0,
+            "stop": false
+          },
+          "co_ba": {
+            "fallbacks": 0,
+            "forecasts": 8,
+            "share": 0.0,
+            "stop": false
+          },
+          "isolated": {
+            "fallbacks": 1,
+            "forecasts": 8,
+            "share": 0.125,
+            "stop": true
+          }
+        },
+        "rule": "non-200 sidecar reply follows production A1 fallback, is logged/counted and never retried; any fallback share >1% or any non-ContextOverflow error FAILs qualification",
+        "share": 0.041666666666666664,
+        "stop": true,
+        "threshold": 0.01,
+        "total_fallbacks": 1,
+        "total_forecasts": 24
+      },
+      "key": "pbc-20261219-75-a100-qual-r4",
+      "prop_matching_all_true": true,
+      "requests": [
+        "isolated_proposer",
+        "isolated_sidecar",
+        "co_ab",
+        "co_ba"
+      ],
+      "result_sha256": "14fb0184597e3d8b91996c0aad53cd48cd71a7b522a0e979ae681f71e10566a5",
+      "services_stop": {
+        "co_ab": {
+          "proposer_ab": {
+            "exit": 0,
+            "forced_kill": false
+          },
+          "sidecar_ab": {
+            "exit": 0,
+            "forced_kill": false
+          }
+        },
+        "co_ba": {
+          "proposer_ba": {
+            "exit": 0,
+            "forced_kill": false
+          },
+          "sidecar_ba": {
+            "exit": 0,
+            "forced_kill": false
+          }
+        },
+        "isolated_proposer": {
+          "proposer_iso": {
+            "exit": 0,
+            "forced_kill": false
+          }
+        },
+        "isolated_sidecar": {
+          "sidecar_iso": {
+            "exit": 0,
+            "forced_kill": false
+          }
+        }
+      },
+      "sidecar_matching_rows": {
+        "co_ab": 8,
+        "co_ba": 8
+      },
+      "status": "FAIL",
+      "stop": "FAIL rc=2",
+      "timing": null
+    },
+    "normal": {
+      "decision_checks": 16,
+      "decision_checks_all_true": true,
+      "errors": [],
+      "exit": "0",
+      "fallback_summary": {
+        "all_sidecar_fallback_events": 0,
+        "fallback_timings_s": [],
+        "non_context_overflow_errors": 0,
+        "per_mode": {
+          "co_ab": {
+            "fallbacks": 0,
+            "forecasts": 8,
+            "share": 0.0,
+            "stop": false
+          },
+          "co_ba": {
+            "fallbacks": 0,
+            "forecasts": 8,
+            "share": 0.0,
+            "stop": false
+          },
+          "isolated": {
+            "fallbacks": 0,
+            "forecasts": 8,
+            "share": 0.0,
+            "stop": false
+          }
+        },
+        "rule": "non-200 sidecar reply follows production A1 fallback, is logged/counted and never retried; any fallback share >1% or any non-ContextOverflow error FAILs qualification",
+        "share": 0.0,
+        "stop": false,
+        "threshold": 0.01,
+        "total_fallbacks": 0,
+        "total_forecasts": 24
+      },
+      "key": "pbc-20261219-75-a100-qual-r4",
+      "prop_matching_all_true": true,
+      "requests": [
+        "isolated_proposer",
+        "isolated_sidecar",
+        "co_ab",
+        "co_ba"
+      ],
+      "result_sha256": "4ddba37338da4d552650074522b0512779b1ae00ccf380c720dc745a03d7936d",
+      "services_stop": {
+        "co_ab": {
+          "proposer_ab": {
+            "exit": 0,
+            "forced_kill": false
+          },
+          "sidecar_ab": {
+            "exit": 0,
+            "forced_kill": false
+          }
+        },
+        "co_ba": {
+          "proposer_ba": {
+            "exit": 0,
+            "forced_kill": false
+          },
+          "sidecar_ba": {
+            "exit": 0,
+            "forced_kill": false
+          }
+        },
+        "isolated_proposer": {
+          "proposer_iso": {
+            "exit": 0,
+            "forced_kill": false
+          }
+        },
+        "isolated_sidecar": {
+          "sidecar_iso": {
+            "exit": 0,
+            "forced_kill": false
+          }
+        }
+      },
+      "sidecar_matching_rows": {
+        "co_ab": 8,
+        "co_ba": 8
+      },
+      "status": "PASS",
+      "stop": null,
+      "timing": {
+        "c_service_gpu_h_per_campaign": 0.009007958438258877,
+        "c_startup_only_gpu_h_per_campaign": 0.00908049054617521,
+        "expected_manager_calls": 20.0,
+        "expected_sidecar_calls": 3.0,
+        "fallback_timings_s": [],
+        "manager": {
+          "mean_by_mode": {
+            "co_ab": 0.005938400573670931,
+            "co_ba": 0.005918457141628356,
+            "isolated": 0.005991076713793778
+          },
+          "steady_seconds_by_mode": {
+            "co_ab": [
+              0.0059139570003026165,
+              0.00586825000209501,
+              0.005899857002077624,
+              0.0061684680040343665,
+              0.005935024004429579,
+              0.005888325002160855,
+              0.005894923000596464
+            ],
+            "co_ba": [
+              0.005940212999121286,
+              0.005929593004111666,
+              0.0059320009968359955,
+              0.005872841000382323,
+              0.005883335994440131,
+              0.0059092689989483915,
+              0.005961946997558698
+            ],
+            "isolated": [
+              0.006099539001297671,
+              0.005906891994527541,
+              0.005938408001384232,
+              0.005899232994124759,
+              0.006205966004927177,
+              0.005920910996792372,
+              0.005966588003502693
+            ]
+          }
+        },
+        "overhead_startup_gpu_h_per_campaign": 7.253210791633238e-05,
+        "sidecar": {
+          "mean_by_mode": {
+            "co_ab": 0.010613639001219002,
+            "co_ba": 0.01032913342870805,
+            "isolated": 0.010251034715370875
+          },
+          "steady_seconds_by_mode": {
+            "co_ab": [
+              0.011237630002142396,
+              0.010815343004651368,
+              0.010584748997644056,
+              0.010913017998973373,
+              0.010290345002431422,
+              0.010222440003417432,
+              0.010231947999272961
+            ],
+            "co_ba": [
+              0.010425835003843531,
+              0.011002216997439973,
+              0.010397833997558337,
+              0.009779637002793606,
+              0.01032171500264667,
+              0.01035998499719426,
+              0.010016710999479983
+            ],
+            "isolated": [
+              0.010428027999296319,
+              0.010118144004081842,
+              0.010157534001336899,
+              0.010058612002467271,
+              0.010659900995960925,
+              0.010504819001653232,
+              0.00983020500279963
+            ]
+          }
+        },
+        "staging_s_note": "add staging_s from HTCondor input-transfer log: c = c_service + (staging_s + startup_prop_s + startup_side_s)/(4*3600)",
+        "startup_proposer_isolated_s": 0.5397013379988493,
+        "startup_sidecar_isolated_s": 0.5047610159963369,
+        "steady_policy": "calls 2-8 mean; first call warm-up recorded separately",
+        "t_m_policy": "max of mode steady means (conservative)",
+        "t_m_used_s": 0.005991076713793778,
+        "t_s_policy": "max of mode steady means (conservative)",
+        "t_s_used_s": 0.010613639001219002,
+        "worker_s": 32.27698792645242
+      }
+    }
+  },
+  "task": "compute/20261219-75 addendum 23"
+}
