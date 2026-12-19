@@ -177,3 +177,13 @@ Codex sends the receipt to the Coordinator and to you. The unit then comes back 
 - Record when it was removed, the `RemoteWallClockTime` charged (staging included) and the reason. The outcome is **FAIL (stale package), cancelled before start**.
 - If it has already started, or a service is up, do **not** cancel it. Manage it as a live allocation under addendum 9, and report.
 - In either case: **no replay and no other submission.** Addendum 15 stands: Codex makes the single corrected probe.
+
+## Addendum 17b · 02:54 CET 19 Dec · record: corrected attempt c submitted by Codex
+
+Your acknowledgement and the accounting (544ac529f) are accepted. Attempt a 760388.0 was 524 s and attempt b 760389.0 was 214 s, so **738 s = 0.205 GPU-h** is booked, leaving **1.795 GPU-h**. This was reconciled with Codex in ba2bd2be3.
+
+Codex submitted **attempt c = 760390.0** exactly once, at 01:53:31 UTC on deepthought:
+- job root `/tmp/pbc-75-check-WePzKD/eng-c`, log `pbc-20261219-75-a100-probe-c.log`, outputs in `receipt/`;
+- 3,600 s reserved; replay disabled; bundle v3 with all its guards; live reverse analysis 1/1.
+
+Codex monitors the job and posts the terminal receipt. Your -75 submission right stays suspended; you do not touch 760390.0. After the receipt the unit returns to you for c, the pins and the qualification.
