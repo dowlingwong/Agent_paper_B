@@ -1,0 +1,83 @@
+.FFF..                                                                   [100%]
+=================================== FAILURES ===================================
+____ test_fresh_stage_empty_ledger_reconciles_zero_against_external_records ____
+
+tmp_path = PosixPath('/private/tmp/pb-local-80a4-d3c.smzTDM/pytest-of-wongdowling/pytest-0/test_fresh_stage_empty_ledger_0')
+
+    def test_fresh_stage_empty_ledger_reconciles_zero_against_external_records(tmp_path):
+        guard = _guard(require_reconciled_ledger=True, require_external_sources=True,
+                       clock=FakeClock(), deadman_poll_interval_s=0.01)
+        rec = guard.reconcile_ledger([], scheduler_actual_gpu_h=0.0,
+                                     lease_actual_gpu_h=0.0)
+>       assert rec["reconciled"] is True, rec
+E       AssertionError: {'reconciled': False, 'reason': 'ledger_empty_or_unknown', 'reconciled_actual_gpu_h': 0.0}
+E       assert False is True
+
+r1/tests/test_local_80_addendum_4_d3c_attack.py:59: AssertionError
+_____________ test_host_hard_limit_is_wired_into_production_launch _____________
+
+    def test_host_hard_limit_is_wired_into_production_launch():
+        production_sources = [
+            REPO / "tools/d3c_production_wrapper.py",
+            REPO / "r1/c3/d3c_production.py",
+            REPO / "r1/c3/d3c_launch_binding.py",
+        ]
+        call_sites = []
+        for path in production_sources:
+            text = path.read_text(encoding="utf-8")
+            if "host_hard_limit_argv(" in text and path.name != "d3c_launch_binding.py":
+                call_sites.append(str(path.relative_to(REPO)))
+        wrapper_text = (REPO / "tools/d3c_production_wrapper.py").read_text(encoding="utf-8")
+>       assert call_sites or ("host_hard_limit_argv(" in wrapper_text and
+                              "timeout" in wrapper_text), (
+            "host_hard_limit_argv is only defined/aliased; no production launch path "
+            "wraps the GPU process in timeout/systemd-run, so independent host-side "
+            "termination is not established")
+E       AssertionError: host_hard_limit_argv is only defined/aliased; no production launch path wraps the GPU process in timeout/systemd-run, so independent host-side termination is not established
+E       assert ([] or ('host_hard_limit_argv(' in '#!/usr/bin/env python3\n"""D.3c production launch wrapper (TASL-2 side).\n\nStarts the bound production driver, start...= args.driver_args[1:]\n    return Wrapper(args).run()\n\n\nif __name__ == "__main__":\n    raise SystemExit(main())\n'))
+
+r1/tests/test_local_80_addendum_4_d3c_attack.py:85: AssertionError
+________ test_failed_admit_unconfirmed_release_keeps_poller_and_active _________
+
+tmp_path = PosixPath('/private/tmp/pb-local-80a4-d3c.smzTDM/pytest-of-wongdowling/pytest-0/test_failed_admit_unconfirmed_0')
+
+    def test_failed_admit_unconfirmed_release_keeps_poller_and_active(tmp_path):
+        state_path = tmp_path / "budget.json"
+        guard = _guard(state_path, require_reconciled_ledger=True,
+                       require_external_sources=True, clock=FakeClock(),
+                       deadman_poll_interval_s=0.01)
+        assert guard.reconcile_ledger([{"attempt_id": "prior", "actual_gpu_h": 0.0}],
+                                      scheduler_actual_gpu_h=0.0,
+                                      lease_actual_gpu_h=0.0)["reconciled"] is True
+    
+        def fail_second():
+            raise RuntimeError("second host acquisition refused")
+    
+        def stalled_release():
+            return {"released": False}
+    
+        hosts = L.D3CLeaseLaunchBinding.HOSTS
+        binding = L.D3CLeaseLaunchBinding(
+            unit_id="u", budget=guard,
+            acquire={hosts[0]: (lambda: None), hosts[1]: fail_second},
+            release_primary={h: stalled_release for h in hosts},
+            release_fallback={h: stalled_release for h in hosts},
+            clock=FakeClock(), release_timeout_s=0.05)
+        try:
+            with pytest.raises(RuntimeError):
+                binding.acquire_and_admit(projected_gpu_h=0.5, now=1000.0)
+            abort = binding.last_abort_result
+            assert abort is not None and abort["released"] is False
+>           assert abort.get("settled") is None, (
+                "unit was settled although lease release was unconfirmed")
+E               AssertionError: unit was settled although lease release was unconfirmed
+E               assert {'unit_id': 'u', 'status': 'admission_failed', 'charged_card_seconds': 16880.4213, 'charged_gpu_h': 4.689005916666667, ...} is None
+E                +  where {'unit_id': 'u', 'status': 'admission_failed', 'charged_card_seconds': 16880.4213, 'charged_gpu_h': 4.689005916666667, ...} = <built-in method get of dict object at 0x10993b480>('settled')
+E                +    where <built-in method get of dict object at 0x10993b480> = {'released': False, 'hosts': {'TASL-2': {'host': 'TASL-2', 'released': False, 'confirmed': False, 'channel': 'fallback...: 'u', 'status': 'admission_failed', 'charged_card_seconds': 16880.4213, 'charged_gpu_h': 4.689005916666667, ...}, ...}.get
+
+r1/tests/test_local_80_addendum_4_d3c_attack.py:121: AssertionError
+=========================== short test summary info ============================
+FAILED r1/tests/test_local_80_addendum_4_d3c_attack.py::test_fresh_stage_empty_ledger_reconciles_zero_against_external_records
+FAILED r1/tests/test_local_80_addendum_4_d3c_attack.py::test_host_hard_limit_is_wired_into_production_launch
+FAILED r1/tests/test_local_80_addendum_4_d3c_attack.py::test_failed_admit_unconfirmed_release_keeps_poller_and_active
+3 failed, 3 passed in 0.76s

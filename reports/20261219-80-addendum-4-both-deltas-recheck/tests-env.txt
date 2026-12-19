@@ -1,0 +1,12 @@
+Environment for Local -80 addendum 4 receipts
+Python: .scratch/venv-bc-20261216/bin/python -B (Python 3.14.5)
+pytest: 9.2.0
+AR_HARNESS_ROOT: /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/frozen18h
+PYTHONDONTWRITEBYTECODE=1; fresh TMPDIR per run; serial one run at a time.
+
+§4F b99e3343e:
+  existing six affected files: r1/tests/test_b4f_launch_binding.py r1/tests/test_b4f_launch_binding_attack.py r1/tests/test_b4f_launch_binding_joint_attack.py r1/tests/test_b4f.py r1/tests/test_b4f_contracts.py r1/tests/test_bc_lease_guard.py (82 passed)
+  review branch local-20261219-80-addendum-4-b4f-recheck e6d1a355e adds r1/tests/test_local_80_addendum_4_b4f_attack.py (4 passed; affected total 86 passed)
+D.3c b1bbb45a5:
+  existing affected set: r1/tests/test_bc_lease_guard.py r1/tests/test_d3c_budget.py r1/tests/test_d3c_budget_isolation_attack.py r1/tests/test_d3c_audit_isolation.py r1/tests/test_d3c_isolation_integration.py r1/tests/test_d3c_revision4.py r1/tests/test_d3c_revision4_attack.py r1/tests/test_d3c_revision6.py r1/tests/test_d3c_revision6_attack.py r1/tests/test_d3c_joint_crossport_attack.py (85 passed, 8 subtests)
+  review branch local-20261219-80-addendum-4-d3c-recheck 94ad58338 adds r1/tests/test_local_80_addendum_4_d3c_attack.py (3 passed, 3 failed; affected total 88 passed, 3 failed, 8 subtests)
