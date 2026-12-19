@@ -1,0 +1,35 @@
+{
+  "task": "compute/20261219-68",
+  "status": "STOP at Step 0 (coverage incomplete; no phase computation run)",
+  "source_main": "36bf9ed9e7091449a436b42dcdff83ed3a423636",
+  "coordinator_fetched": "06d3e0c769be7d7f2484bbed18c58a8f55ecb910",
+  "candidate_populations": {
+    "M1": {"rows": 181, "starts": 21, "tasks": 7, "proposal_trials": "3..21 (19 distinct)"},
+    "L1": {"soft_rows": 2141, "starts": 72, "tasks": 8, "proposal_trials": "2..27 (24 distinct)"}
+  },
+  "fields": {
+    "phase": {
+      "M1": {"record": "proposal_id suffix :tNNN", "commit": "f5dd92c714ea10a061d6bd7321b757c6be2e3d5d", "path": "reports/20261216-10-m1/cpu/d3ultra/d3ultra_rows.jsonl", "status": "present in committed rows on coord/compute; cut points not fixed"},
+      "L1": {"record": "proposal_id suffix :tNNN", "commit": "232ed42348800b224d38b79845a57d6c148b29b0", "path": "reports/20261216-12-fold-bundle/remote/folds/baselines_fold0.json", "status": "present in committed baseline keys for all 2141 soft rows; cut points not fixed"}
+    },
+    "task_prior": {
+      "fold_training_prior": {"commit": "232ed42348800b224d38b79845a57d6c148b29b0", "paths": ["reports/20261216-12-fold-bundle/remote/folds/baselines_fold0.json", "reports/20261216-12-fold-bundle/remote/folds/baselines_fold1.json", "reports/20261216-12-fold-bundle/remote/folds/baselines_fold2.json"], "rows": [733, 693, 715], "covers_all_2141": true, "covers_181_M1": true, "status": "committed on coord/compute; SFT-only prior; not on main"},
+      "M1_task_training_mean": {"path": "train.targets.jsonl sha256 eaa243ce046685f74a38253eed38bac18d99223b5afa5f8b8049a074a7ca782d", "local_cleared_copies": ["/Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/m1-card15-data/train.targets.jsonl", "/Users/wongdowling/Documents/agent_paper_B-workers/compute/.qwen4-exp1-20261206/train.targets.jsonl"], "committed_vector_hashes": "reports/20261216-18-increments-m1-evidence/m1-card16-attempt-01.json sha256 8457926ccd0c65f374ab5613644069c4f61909e00bbf4cd3624952ef1a78b5bb", "status": "per-row vectors not committed; local cleared copy present; no phase-analysis release row"}
+    },
+    "kev_prediction": {
+      "M1_supervised_kev_4b": {"file_sha256": "429bdea08c2bfc3806b980e27a106f319001105928ebe94cd4078fc3df0a8ded", "local_cleared_copies": ["/Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/m1-card15-data/pred-kev-4b-dev.jsonl", "/Users/wongdowling/Documents/agent_paper_B-workers/compute/.qwen4-exp1-20261206/preds/pred-kev-4b-dev.jsonl"], "main_receipt": "docs/r1/reports/qwen4_kev_exp1_20261206/receipts/pred-kev-4b-dev.receipt.json sha256 833768a0eccd9f76949edb1078568623289ee266cefecc97e2df380ab5bb03e3", "status": "per-row vectors not committed; local cleared copy present"},
+      "L1_fold_kev_27": {"committed": "1/27 fit rows: commit 3a8160d4cddc0c0d6fafbec012cbfea9fc01e9aa path reports/20261216-12-kev-fit-f0/heldout_predictions.jsonl sha256 c79a84aacffc967c17a90a8cd4686a6d2358eabc72b9504c9bb65c3404162800", "aggregate_only": "commit 62d73b3cfb41521712a80638413c2af301baa368 path reports/20261217-27-part2-rehearsal-and-selector/evidence/selector-third/attempt-03.json sha256 3d50bb077558ee129c5e1eac019f2c809385dea92282a2881159a7dda6800921", "host_example_dir": "/home/dowling/r1_tracks/pbc-20261216-12-kev-fold-fit/runs/pbc-20261216-12-kev-fit-f0-1e-4-s0-attempt01", "status": "26/27 per-row prediction files not committed and not on Mac; missing"}
+    },
+    "history_only": {"commit": "232ed42348800b224d38b79845a57d6c148b29b0", "paths": ["reports/20261216-12-fold-bundle/remote/folds/baselines_fold0.json", "reports/20261216-12-fold-bundle/remote/folds/baselines_fold1.json", "reports/20261216-12-fold-bundle/remote/folds/baselines_fold2.json"], "rows": [733, 693, 715], "unique_rows": 2141, "covers_181_M1": true, "rule_code_main": "r1/c3/kev_fold_inputs.py sha256 832c2bda5ded83a471b612e0817c3bcd7d7cc4413bfbe71a7e1bcbc674bfc587", "status": "committed on coord/compute; not on main"},
+    "outcome": {
+      "soft_y_M1": {"file": "dev.targets.jsonl sha256 2c68f5a299d1a125ccc9aa536bd55843619e3cb89c2348a65d0d4530f9680dae", "local_cleared_copies": ["/Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/m1-card15-data/dev.targets.jsonl", "/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/m1-20261216/dev.targets.jsonl"], "status": "present only as cleared local copy, not committed"},
+      "audited_increment_M1_sidecar": {"file": "increments.jsonl sha256 ab772e7baf61b4becc32784cc5afe5a4742deb66bb79704955603d41bbc42770", "host_path": "/work/dwong/paperb/kev_fold_increments_v1/attempt-01/increments.jsonl", "manifest_committed": "commit d4ff65ae132420474ee12b45fecc900c441a0103 path reports/20261216-18-increments-m1-evidence/increments_manifest.json sha256 50c2376ca0bc7b4c81aa6365840aeae46d5b9204eb9b68a90e9ff7f6c2763195", "mac_copy_found": false, "status": "rows not committed and no Mac copy; missing for utility"},
+      "fold_heldout_and_increments": {"heldout_sha256": {"0": "8293b0fecca9ddc814d88e13c67028477a41a477573f31be6beab9fc55cea358", "1": "8b86a0da7cf1c1c78f7f9495c526d869a2967d1ff0250e501da6bf9ffd0344a6", "2": "7c2e3f3fc6e8ff8a1419142651cc3c99ae00ddf9c84284ccbc78663792788f91"}, "increments_sha256": "ab772e7baf61b4becc32784cc5afe5a4742deb66bb79704955603d41bbc42770", "status": "rows not committed and no Mac copy; missing"}
+    },
+    "price_rule": {
+      "M1_rule": "r1/c3/m1_table.py sha256 d3a566699769b7142335bd0797f2763ea4fea96efa8fcbbf58ea32414a164828 on origin/main: PRICE_UNITS=0.1, utility definition",
+      "L1_rule": "r1/c3/selector_ranking.py sha256 2654d81d96db9b43f52baa757e29be0f120b94a4c2eec513f8d18b4933735ceb on origin/main: PRICE_UNITS=0.1, FROZEN_SPEC, DECISION_RULE",
+      "status": "covered on main; two published decision-layer definitions need Science to fix one for all forecasts"
+    }
+  }
+}
