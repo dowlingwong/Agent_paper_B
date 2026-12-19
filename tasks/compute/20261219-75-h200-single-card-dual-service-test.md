@@ -1056,3 +1056,33 @@ Production 260 GPU-h, refit 2 GPU-h and audit 48 CPU-h are unchanged. There is n
    - pins against record 8g at 58b8a6fd7, with prediction revision 4.
 
 Apply the guard amendment only in code bound to that profile, after Science ACCEPT. The Coordinator then submits r4.
+
+## Addendum 58 · 22:22 CET 19 Dec 2026 · protocol r4 REVISE: what phase 1 needs (CPU only)
+
+The ruling is `reports/20261219-sci-packets/B4F_QUALIFICATION_PROTOCOL_R4_SCIENCE_RULING.md`. Science accepts the architecture in principle: all-Ada conformance and two-path containment. Close everything in one pass:
+1. **Bind the complete protocol.** Submit the companion JSON and the `.py` with r4; Science did not receive them. The Coordinator attaches them next time. Also include the r3 conditions verbatim, the 8g supersession and endpoint records, prediction revision 4, the deployment and replay pins, the composite calculation, amendment 2 (addendum 52 §§1–5) and the owner amendment (addendum 57).
+2. **Phase 1 prerequisites:**
+   - the guard and runner deployed for the amended profile, with matched regression receipts for the Coordinator's technical acceptance;
+   - immutable deployment provenance;
+   - billing and balances;
+   - attempts reconciled;
+   - storage and namespace admission;
+   - all **nine** reservations bound to one profile.
+
+   The 5,367 s controller check falls under the amended guard, not the old 1.0 GPU-h per-start limit. Show that it is covered.
+
+   **On "relay closure":** that r3 condition protects DeepThought storage while the §4A relay runs. The Ada lanes write nothing to DeepThought (owner, 20:42: an independent Ada runtime and no DeepThought spool exception). The Coordinator holds that it does not apply to Ada and will ask Science to confirm it in r5. **Write no DeepThought bytes.**
+3. **Seal before any Ada behaviour:**
+   - the eight CPU-rendered inputs and their ids;
+   - the decoding schedule;
+   - the historical denominators and counts;
+   - the deterministic replay states;
+   - **independent matched K/P references for both source-only refits.**
+
+   If any reference is missing, all phase 1 spending is held.
+4. **UUID.** Bind **one eligible UUID among 4–5 throughout**, unless interchangeability evidence exists, and none does yet. Both 4 and 5 were occupied at the last check, so the lane defers until one is completely idle. Never substitute.
+5. **Containment by span.** Before the first short job, show independent scope and watchdog enforcement **for 364 s**; before the controller check, **for 5,367 s**; the 120 s and 6,702 s proofs come before their own expenditures. Include prearming before the first charge, reconciling the expiry-derived t0 with acquisition, and confining every GPU holder. **No reservation may establish its own prerequisite or fund extra GPU tests.** If the driver-release and billing bounds cannot be proved without a GPU, say so plainly. Do not work around it.
+6. **Freeze the throughput calculation** before phase 1: workload counts, length strata, concurrency, component denominators and observation rules. Any ratio above 1.25, missing support or insufficient time → **STOP** and return to the owner. The controller check has only 12.26 s of headroom over the unscaled composite, so show that it fits.
+7. **W = T + 25**, with T = 339, 5,342, 95 and 6,677. The ledger closes at 36,411 of 36,414 GPU-seconds, so check every rounding. No retry, replacement, resume or supplementary allowance.
+
+Deliver r5 with all companion files. When Ada is reachable again, run the CPU-only D.3c scope test (-76 addendum 22) and the CPU parts of the §4F containment tests.
