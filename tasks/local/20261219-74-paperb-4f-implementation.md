@@ -55,3 +55,14 @@ Ruling: `reports/20261219-sci-packets/B4F_STAGE_SCIENCE_RULING.md`.
 3. **Tests.** Run the affected tests, then **one** matched full suite on the final tip. Report the tip and the new stage-inputs digest.
 
 **Order.** This comes **first**. -78 addendum 11 (the pilot release suite) follows.
+
+## Addendum 6 · 13:12 CET 19 Dec 2026 · Science §4F stage r2 item 3, Local part: actual intersection results
+
+Science says the test names alone leave the guarantees unverified (`reports/20261219-sci-packets/B4F_STAGE_R2_SCIENCE_RULING.md`, item 3). Run your contract functions on the **real frozen inputs** at d008d6b11 / 3083cd6b9, using digest-only manifests and no protected reads. Publish the actual results as short JSON with counts and digests:
+1. **Configuration and exposure.** The intersection of the 364-start configuration and exposure with §4A (pilot and confirmation), D.3, D.3c and prior development use: the counts per family, which should be 0, and the digests of what was compared.
+2. **Refit.** The source-only refit recipe and inputs actually bound for K and P (digests, split names, included and excluded groups), and the deployed K/P identities with their digests. Confirm that K and P differ and that each matches its loaded refit.
+3. **X restrictions.** The actual X information restrictions as resolved.
+4. **Proposer and resets.** Proposer matching and state resets: the settings digest per arm, which must be identical.
+5. **Fallback.** The exact fallback denominator; the interval and the consequences for the endpoint when a fallback occurs.
+
+Mac CPU only. Keep the report short; it becomes a Science input.

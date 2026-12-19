@@ -447,3 +447,33 @@ Keep it concise: Science refuses large inputs. Put the summary in a short `.md` 
 If Local's -80 addendum 3 changes the tip, rebind only the hashes. CPU only; no launch.
 
 **Same for D.3c (-76).** Prepare the D.3c record rebind to **ffa8eb571**, mapping the Science r4 items 1–4 in the same short format.
+
+## Addendum 30 · 13:12 CET 19 Dec 2026 · Science §4F stage r2 REVISE: Compute items, all in one pass → stage record revision 4
+
+The ruling is `reports/20261219-sci-packets/B4F_STAGE_R2_SCIENCE_RULING.md`. The Coordinator's answers to items 1, 2 and 6 are in `reports/20261219-4f-stage/COORDINATOR_NOTE.md` revision 2, and the prediction artefact is `PREDICTION_AND_ANALYSIS.md` (`378c0b7fc9357cda0cc5eae056bb6550153c2f13899fba02843b06e3776474f4`). Your items:
+
+- **Item 2: binding.**
+  - Rebind `pins.json` (code, data, refit, job, analysis) to **d008d6b11** and stage inputs `5e424532…`.
+  - Re-run `verify_packet.py` at d008d6b11.
+  - Publish a **cleared extract** of the effective data, refit, job and analysis pins, plus the fresh verification receipt.
+- **Item 3, Compute part: results, not test names.** Run the integration checks and publish their **actual outputs** (inputs, decisions, refusals, digests):
+  - foreign inputs, prior inputs and unauthorised sealed inputs, each refused;
+  - a separate baseline identity per start and per attempt;
+  - joins with the baseline only at scoring.
+
+  Keep each result file short.
+- **Item 4: accounting.**
+  - Set §4F to **`allow_charged_fallback=False`**, so it requires actual uncapped spend as D.3c does. Do not try to prove an equivalent charge.
+  - Add tests for each case: actual spend missing; a capped actual; restart and reload, which needs fresh reconciliation; and outstanding reservations counted in Q before admission.
+  - Keep `bc_lease_guard.py` byte-identical on both branches. If the module must change, update the D.3c tip as well and report both hashes.
+- **Item 5: cost derivation and release evidence.**
+  - **Derivation.** Show how the 0.57010332 GPU-h per start is built, **per task**: calls × measured per-call maximum, runs, forecasts, staging, startup and chargeable overhead. Label every figure as either a measured maximum from r4 or an enforced bound, and show which bound enforces the 260 total. That bound is the ledger predicate, not U_max.
+  - **Evidence**, from cleared artifacts you already have or from one CPU-only rehearsal:
+    - bounded lease release: the time from detection to confirmed release, including a stalled primary;
+    - evidence preserved through `condor_rm` and through eviction (ON_EXIT_OR_EVICT);
+    - storage checks covering partial outputs and the verified copies.
+
+    A GPU rehearsal is allowed only inside the 2.0 GPU-h engineering cap; 0.84 GPU-h is spent. Prefer CPU.
+- **Item 6: job manifest.** Bind the recovery rule from note revision 2 in `execution_plan.json`. Publish the remaining-allowances table from the reconciled ledger.
+
+**Deliver** stage record revision 4: a short .md (at most 15 KB) plus one JSON, with item-by-item pointers. Then Local re-checks only the item-4 code change. CPU only unless stated; no launch.
