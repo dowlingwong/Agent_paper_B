@@ -66,3 +66,25 @@ Re-check only:
 - the module diff b370ee61 → a1a95e24.
 
 Give one verdict that covers both stages, and list everything still open at once. If the verdict is ACCEPT, say so explicitly for each stage: §4F binding and D.3c binding. Mac CPU only.
+
+## Addendum 4 · 13:32 CET 19 Dec 2026 · one re-check of both code deltas (after -74 addendum 6)
+
+`bc_lease_guard.py` (a1a95e24) and `d3c_audit_isolation.py` (f7468b4f) are unchanged on both tips. Re-check only the deltas:
+
+- **§4F: d008d6b11 → b99e3343e** (Compute -75 addenda 30 and 30a, `coord/compute` eacafd034). Science item 4 and the hard bound:
+  - `allow_charged_fallback=False`;
+  - actuals that are missing, capped or clamped are refused;
+  - the reconciled flag is cleared on reload;
+  - one reconciliation is consumed per admission;
+  - Q includes outstanding reservations;
+  - the HTCondor `allowed_job_duration` / `periodic_remove` limit is 3,660 s;
+  - while release is unconfirmed, the charge runs to min(U_max + 60 s, the scheduler limit), with no dependence on callbacks.
+- **D.3c: ffa8eb571 → b1bbb45a5** (Compute -76 addendum 15, `coord/compute` 7ad7f3c7f). Science r5 items 2–4:
+  - reconciliation is single-use and checked against lease and scheduler records;
+  - accounting and the dead-man start before the first acquisition, and cover a stalled second acquisition and a failed admit;
+  - the hard host limit is `timeout -k` / `systemd-run` at 8,440.21 s per host, with a charge bound of 4.6890059 GPU-h;
+  - the `final_outcome` fixture.
+
+  Check that the hard charge bound agrees with the admission arithmetic: U_max + H = 4.6556726 + 0.0333333.
+
+Attack the new paths, for example: a scheduler limit missing from the submit description; a wrapper that bypasses `timeout`; reconciliation reused after a spend change; a crash between `begin_acquisition` and the first acquisition. Give one verdict per stage, and list everything at once. Mac CPU only.
