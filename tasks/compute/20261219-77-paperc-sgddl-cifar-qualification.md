@@ -124,3 +124,14 @@ Ruling: `reports/20261219-sci-packets/C_SGDDL_PILOT_STAGE_R5_SCIENCE_RULING.md`.
 **Do not retry, resume or replace anything.** Report PASS, FAIL or STOP. The Coordinator then recomputes every frozen field independently, and one Science result verdict follows.
 
 **Order.** This comes **before** -75 addendum 27 and -76 work. C is a short run, about 0.5 GPU-h at most, and TASL-7 is free of D.3c.
+
+## Addendum 14 · 07:56 CET 19 Dec · pilot PASS accepted; one verified copy of the raw traces to the Mac for the Coordinator's recomputation
+
+**PASS accepted** (d809d1c33): `pbc-20261219-77-pilot-01`, 64/64 roots complete and eligible, one invocation, verifier `classification_ok`; whole-lease charge 0.241779555 GPU-h. The D.3c PLAN freeze is lifted in STATE now that this terminal record exists.
+
+**One copy, read-only on TASL-7.** Copy `/home/dowling/r1_tracks/pbc-20261219-77-pilot-01/out` to the Mac at
+`/Users/wongdowling/Documents/agent_paper_B-workers/.coordinator-inputs/pbc-20261219-77-pilot-01/out`.
+- **Exclude only** the `checkpoint.pt` binaries. The verifier has already checked their digests; list them in the manifest as excluded.
+- **Include everything else:** `config.json`, every `root-N/` JSON (prefix and action epoch traces, `root_record.json`, `complete.json`, `manifest.json`), `summary.json` and `COMPLETE.json`.
+- **Verify** every copied file against `trace_manifest.json` by SHA-256, and publish the copy receipt (count, bytes, any mismatch).
+- **No other reads.** Report the copy path, then stop. The Coordinator recomputes the frozen fields with its own script, compares them field by field with `summary.json`, and publishes the comparison before the Science result verdict.
