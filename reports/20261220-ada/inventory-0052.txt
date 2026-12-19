@@ -1,0 +1,174 @@
+Sat Dec 19 11:52:34 PM UTC 2026
+ucrtasl
+index, uuid, name, memory.total [MiB], driver_version, vbios_version, mig.mode.current, ecc.mode.current, power.limit [W], power.default_limit [W], clocks.max.sm [MHz], clocks.max.memory [MHz], compute_mode, pci.bus_id, pcie.link.gen.max, pcie.link.width.max
+0, GPU-9be33fd1-8eeb-497d-772a-87362d6720be, NVIDIA RTX 6000 Ada Generation, 49140 MiB, 545.23.08, 95.02.59.00.09, [N/A], Disabled, 300.00 W, 300.00 W, 3105 MHz, 10001 MHz, Default, 00000000:01:00.0, 4, 16
+1, GPU-aa340032-6f94-9783-8f3d-50a15da47a6f, NVIDIA RTX 6000 Ada Generation, 49140 MiB, 545.23.08, 95.02.59.00.09, [N/A], Disabled, 300.00 W, 300.00 W, 3105 MHz, 10001 MHz, Default, 00000000:21:00.0, 4, 16
+2, GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154, NVIDIA RTX 6000 Ada Generation, 49140 MiB, 545.23.08, 95.02.59.00.09, [N/A], Disabled, 300.00 W, 300.00 W, 3105 MHz, 10001 MHz, Default, 00000000:41:00.0, 4, 16
+3, GPU-5d61f1bc-1a65-f322-6feb-3aeaf6051f94, NVIDIA RTX 6000 Ada Generation, 49140 MiB, 545.23.08, 95.02.59.00.09, [N/A], Disabled, 300.00 W, 300.00 W, 3105 MHz, 10001 MHz, Default, 00000000:61:00.0, 4, 16
+4, GPU-379470db-a02e-893a-57a0-71b119173890, NVIDIA RTX 6000 Ada Generation, 49140 MiB, 545.23.08, 95.02.59.00.09, [N/A], Disabled, 300.00 W, 300.00 W, 3105 MHz, 10001 MHz, Default, 00000000:81:00.0, 4, 16
+5, GPU-5357dc5f-5d1d-af80-a3f4-3eb5aeb38f0d, NVIDIA RTX 6000 Ada Generation, 49140 MiB, 545.23.08, 95.02.59.00.09, [N/A], Disabled, 300.00 W, 300.00 W, 3105 MHz, 10001 MHz, Default, 00000000:A1:00.0, 4, 16
+6, GPU-3b36edea-1a09-a37e-aa42-8277c7319e77, NVIDIA RTX 6000 Ada Generation, 49140 MiB, 545.23.08, 95.02.59.00.09, [N/A], Disabled, 300.00 W, 300.00 W, 3105 MHz, 10001 MHz, Default, 00000000:C1:00.0, 4, 16
+7, GPU-3719bd35-06de-4674-7c7a-e56136fed589, NVIDIA RTX 6000 Ada Generation, 49140 MiB, 545.23.08, 95.02.59.00.09, [N/A], Disabled, 300.00 W, 300.00 W, 3105 MHz, 10001 MHz, Default, 00000000:E1:00.0, 4, 16
+	[4mGPU0	GPU1	GPU2	GPU3	GPU4	GPU5	GPU6	GPU7	CPU Affinity	NUMA Affinity	GPU NUMA ID[0m
+GPU0	 X 	SYS	SYS	SYS	SYS	SYS	SYS	SYS	0-23,48-71	0		N/A
+GPU1	SYS	 X 	SYS	SYS	SYS	SYS	SYS	SYS	0-23,48-71	0		N/A
+GPU2	SYS	SYS	 X 	SYS	SYS	SYS	SYS	SYS	0-23,48-71	0		N/A
+GPU3	SYS	SYS	SYS	 X 	SYS	SYS	SYS	SYS	0-23,48-71	0		N/A
+GPU4	SYS	SYS	SYS	SYS	 X 	SYS	SYS	SYS	24-47,72-95	1		N/A
+GPU5	SYS	SYS	SYS	SYS	SYS	 X 	SYS	SYS	24-47,72-95	1		N/A
+GPU6	SYS	SYS	SYS	SYS	SYS	SYS	 X 	SYS	24-47,72-95	1		N/A
+GPU7	SYS	SYS	SYS	SYS	SYS	SYS	SYS	 X 	24-47,72-95	1		N/A
+
+Legend:
+
+  X    = Self
+  SYS  = Connection traversing PCIe as well as the SMP interconnect between NUMA nodes (e.g., QPI/UPI)
+  NODE = Connection traversing PCIe as well as the interconnect between PCIe Host Bridges within a NUMA node
+  PHB  = Connection traversing PCIe as well as a PCIe Host Bridge (typically the CPU)
+  PXB  = Connection traversing multiple PCIe bridges (without traversing the PCIe Host Bridge)
+  PIX  = Connection traversing at most a single PCIe bridge
+  NV#  = Connection traversing a bonded set of # NVLinks
+5 0000:a1:00.0
+1
+24-47,72-95
+        Current Power Limit               : 300.00 W
+        Requested Power Limit             : 300.00 W
+        Default Power Limit               : 300.00 W
+        Min Power Limit                   : 100.00 W
+        Max Power Limit                   : 300.00 W
+        Current Power Limit               : N/A
+        Requested Power Limit             : N/A
+        Default Power Limit               : N/A
+        Min Power Limit                   : N/A
+        Max Power Limit                   : N/A
+        Graphics                          : 862 MHz
+        SM                                : 862 MHz
+        Memory                            : 9500 MHz
+        Graphics                          : 2505 MHz
+        Memory                            : 10001 MHz
+        Graphics                          : 2505 MHz
+        Memory                            : 10001 MHz
+        Memory                            : N/A
+        Graphics                          : 3105 MHz
+        SM                                : 3105 MHz
+        Memory                            : 10001 MHz
+        Graphics                          : N/A
+6 0000:c1:00.0
+1
+24-47,72-95
+        Current Power Limit               : 300.00 W
+        Requested Power Limit             : 300.00 W
+        Default Power Limit               : 300.00 W
+        Min Power Limit                   : 100.00 W
+        Max Power Limit                   : 300.00 W
+        Current Power Limit               : N/A
+        Requested Power Limit             : N/A
+        Default Power Limit               : N/A
+        Min Power Limit                   : N/A
+        Max Power Limit                   : N/A
+        Graphics                          : 210 MHz
+        SM                                : 210 MHz
+        Memory                            : 405 MHz
+        Graphics                          : 2505 MHz
+        Memory                            : 10001 MHz
+        Graphics                          : 2505 MHz
+        Memory                            : 10001 MHz
+        Memory                            : N/A
+        Graphics                          : 3105 MHz
+        SM                                : 3105 MHz
+        Memory                            : 10001 MHz
+        Graphics                          : N/A
+7 0000:e1:00.0
+1
+24-47,72-95
+        Current Power Limit               : 300.00 W
+        Requested Power Limit             : 300.00 W
+        Default Power Limit               : 300.00 W
+        Min Power Limit                   : 100.00 W
+        Max Power Limit                   : 300.00 W
+        Current Power Limit               : N/A
+        Requested Power Limit             : N/A
+        Default Power Limit               : N/A
+        Min Power Limit                   : N/A
+        Max Power Limit                   : N/A
+        Graphics                          : 210 MHz
+        SM                                : 210 MHz
+        Memory                            : 405 MHz
+        Graphics                          : 2505 MHz
+        Memory                            : 10001 MHz
+        Graphics                          : 2505 MHz
+        Memory                            : 10001 MHz
+        Memory                            : N/A
+        Graphics                          : 3105 MHz
+        SM                                : 3105 MHz
+        Memory                            : 10001 MHz
+        Graphics                          : N/A
+4 0000:81:00.0
+1
+24-47,72-95
+        Current Power Limit               : 300.00 W
+        Requested Power Limit             : 300.00 W
+        Default Power Limit               : 300.00 W
+        Min Power Limit                   : 100.00 W
+        Max Power Limit                   : 300.00 W
+        Current Power Limit               : N/A
+        Requested Power Limit             : N/A
+        Default Power Limit               : N/A
+        Min Power Limit                   : N/A
+        Max Power Limit                   : N/A
+        Graphics                          : 1680 MHz
+        SM                                : 1680 MHz
+        Memory                            : 9500 MHz
+        Graphics                          : 2505 MHz
+        Memory                            : 10001 MHz
+        Graphics                          : 2505 MHz
+        Memory                            : 10001 MHz
+        Memory                            : N/A
+        Graphics                          : 3105 MHz
+        SM                                : 3105 MHz
+        Memory                            : 10001 MHz
+        Graphics                          : N/A
+index, utilization.gpu [%], memory.used [MiB]
+0, 95 %, 11107 MiB
+1, 0 %, 9979 MiB
+2, 44 %, 18389 MiB
+3, 44 %, 12916 MiB
+4, 35 %, 21135 MiB
+5, 90 %, 11107 MiB
+6, 0 %, 5 MiB
+7, 0 %, 5 MiB
+gpu_uuid, pid
+GPU-9be33fd1-8eeb-497d-772a-87362d6720be, 2552653
+GPU-aa340032-6f94-9783-8f3d-50a15da47a6f, 3157428
+GPU-aa340032-6f94-9783-8f3d-50a15da47a6f, 3226473
+GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154, 2168269
+GPU-5d61f1bc-1a65-f322-6feb-3aeaf6051f94, 3192840
+GPU-379470db-a02e-893a-57a0-71b119173890, 2263030
+GPU-5357dc5f-5d1d-af80-a3f4-3eb5aeb38f0d, 2552655
+7a9465659b4c5ddb25ff6e717ec7334090e432c7d797073bc3aabb97d2d55607  build/bin/llama-server
+BEGIN_LIBS
+b02b923e70e1ffb9478cef21b42dbaf691b02d17a6797625e622fd869a720863  /data1/zli538/paperbc_ada_20261219/b4f/runtime/pbc-20261219-75-ada51-build/build/bin/libggml-base.so.0
+d9aad47c60763c83a381ff7c5fca194446c0056a3237d92f9863af0f6024acc5  /data1/zli538/paperbc_ada_20261219/b4f/runtime/pbc-20261219-75-ada51-build/build/bin/libggml-cpu.so.0
+43a889da290a629047ae17f1af99f7b03462864c5b9e9c26677ab5e7208b70b9  /data1/zli538/paperbc_ada_20261219/b4f/runtime/pbc-20261219-75-ada51-build/build/bin/libggml-cuda.so.0
+0ac069675ff7a7f60b9f44586f8e9b79c09479c539974a2f66536cb298572d3d  /data1/zli538/paperbc_ada_20261219/b4f/runtime/pbc-20261219-75-ada51-build/build/bin/libggml.so.0
+b4a477d73560e26e1907bbee50a36eef46026cddd9b8b2464603c4d03d83d27f  /data1/zli538/paperbc_ada_20261219/b4f/runtime/pbc-20261219-75-ada51-build/build/bin/libllama-common.so.0
+999b3fe97899be0148b4026202ba9501d56c62bee46a138496388d991e4dfc59  /data1/zli538/paperbc_ada_20261219/b4f/runtime/pbc-20261219-75-ada51-build/build/bin/libllama-server-impl.so
+6751022100b1d7f9875791c42d5713d45ceb13e1f2f96b1bd386adc109ba4999  /data1/zli538/paperbc_ada_20261219/b4f/runtime/pbc-20261219-75-ada51-build/build/bin/libllama.so.0
+319f097a477d56310eaff2212c8a4e0901de2a190f169ea09c5c00e9b501c127  /data1/zli538/paperbc_ada_20261219/b4f/runtime/pbc-20261219-75-ada51-build/build/bin/libmtmd.so.0
+35611512d50a8a878e1c2989685dbbf11c1ca53394825fca5f7debaf18add552  /lib64/ld-linux-x86-64.so.2
+ee446395c3d3f453e0e7c9eeb7caaae7fe7d558649cb6342fbe8e849c99349b2  /lib/x86_64-linux-gnu/libcrypto.so.3
+6813de4f45796f58134ca3f06b3179344ddfea192cad73ea0af35375b1b66e76  /lib/x86_64-linux-gnu/libc.so.6
+b1c54397023941a9a804decad24c3a991e3963c4a952ccd1c95b80e84e7dd1d1  /lib/x86_64-linux-gnu/libcuda.so.1
+b970e7f9969a175b5e0726977ee998753fd7cc10512937dafc24ce659508a16a  /lib/x86_64-linux-gnu/libdl.so.2
+39c9bb846d8491ec41e89b7d34b824e7b6e7ff37d7b9de549305a15c2f7a6cf7  /lib/x86_64-linux-gnu/libgcc_s.so.1
+92da9020425dac4bac9737cc8f5f74d9df382e349a4514415e897e5f6740da9c  /lib/x86_64-linux-gnu/libgomp.so.1
+297737a3541eb0bbe4c288045edc483321f24c21a237972c51d589cf2864a0b7  /lib/x86_64-linux-gnu/libm.so.6
+fdfd7d83a335ba12bd73e857f95a798dae0355f37935231966fd088647978e23  /lib/x86_64-linux-gnu/libpthread.so.0
+90fb160909274fd6e967ecded88653c1ceeec579b9e92bdada2e7a1d0ca04c69  /lib/x86_64-linux-gnu/librt.so.1
+4194be63e830fe77dc9938efa06e4ab425afe1f4b220d9c2081b7e128832ee88  /lib/x86_64-linux-gnu/libssl.so.3
+41c4cd10be11160dec736958a59eb0553357ad77008e9ba56250d4fd8698b8ec  /lib/x86_64-linux-gnu/libstdc++.so.6
+44a813aa2da08830f9083f81d0eb73f1ae4052a4d9b0b0de480a8f6cd9eb3078  /usr/local/cuda/targets/x86_64-linux/lib/libcublasLt.so.12
+4cc45526449a95d3985389785e985b7832460ea3db178bc9e9963be2111fbee8  /usr/local/cuda/targets/x86_64-linux/lib/libcublas.so.12
+8774224f5b11a73b15d074a3fcce7327322c5c4cfdfd924d6a826779eec968fe  /usr/local/cuda/targets/x86_64-linux/lib/libcudart.so.12
+b1c54397023941a9a804decad24c3a991e3963c4a952ccd1c95b80e84e7dd1d1  /lib/x86_64-linux-gnu/libcuda.so.1
+END_LIBS

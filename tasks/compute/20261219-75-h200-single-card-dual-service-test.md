@@ -1300,3 +1300,19 @@ The owner confirms that both Local and Compute now run Claude Opus 5.5 High. **T
     - refuses a UUID that is not in the frozen ordered set.
 
   Push the add. 68 tip. Local gives the final add. 19 verdict on it.
+
+## Addendum 72 · 00:54 CET 20 Dec 2026 · Owner: permissions being fixed, direct launch on an idle Ada card after the existing gates; slot w aligned; inventory receipt; B3 on a separate harness revision
+
+**Owner (20 Dec).** The owner authorises fixing your permissions and the **direct §4F launch on an idle Ada card once the existing gates pass**. The owner is updating your launcher for scoped Ada SSH-socket, loopback and worktree access. **Do not restart yourself.**
+1. **Slot w** is aligned to `75efeb829`. The checks were byte-exact, the write-tree equalled the target tree, it was a detached checkout, and the tree is clean. Receipt: `reports/20261220-ada/COORDINATOR_RECEIPT_SLOT_W_AND_INVENTORY.md` §1.
+2. **Ada inventory** (unchanged `probe.sh`, 00:52:34 CET; `inventory-0052.txt`, SHA-256 `840c9e8b…`). Same receipt, §2.
+   - GPUs 4–7 have identical configured attributes. UUIDs: 4 `GPU-379470db…`, 5 `GPU-5357dc5f…`, 6 `GPU-3b36edea…`, 7 `GPU-3719bd35…`.
+   - At 00:52, **6 and 7 were idle; 4 and 5 were busy**.
+   - The `llama-server` pin `7a946565…` matches, and the library map is included.
+   - Bind this inventory into 8h r3 as the evidence for the fallback set and the order. Selection still happens only under lock at K, through the B4 binder.
+3. **B3, per the owner.** Resolve it on a **separate revision of the harness, approved by Science before use. Do not edit the frozen harness** (51c4a169).
+   - Your subclass and wrapper approach (`B4FOptionBManager`, `limit_chat_model`, the outer `_B4FLimitedWorker`) must be presented as that revision. Give its own digest, list every overridden behaviour, and show that the pinned harness bytes are unchanged.
+   - Science approves it inside the 8h r3 stage, and it is not used before then.
+   - If any fix truly needs a change to the harness bytes (for example `campaign.py` line 1535), make a new harness revision with a new pin, and say so.
+4. **Continue** with B1 (the live check that llama-server honours `max_tokens`, with `completion_tokens ≤ 1,024` and `finish_reason == length`; CPU only), B2 (sent bytes and raw response bytes) and B4 (the stateful binder). Then the matched suite, the Local final add. 19 verdict, and **8h r3 to Science**.
+5. **Launch.** After stage ACCEPT, PLAN, technical acceptance and the resource checks, **launch directly** on one completely idle eligible card among 4–7. Before each acquisition, recheck all users' processes and the lock. No partial use and no sharing. Protect §4A and D.3c (deferred, intact).
