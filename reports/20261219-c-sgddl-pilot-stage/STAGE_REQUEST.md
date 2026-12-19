@@ -217,3 +217,24 @@ The Coordinator reconciles the ledger total against the sum of root elapsed time
 4. Submission follows.
 
 The freeze lasts until the pilot's terminal record. If D.3c has an ACCEPT or a PLAN row, admission is refused.
+
+**Amendment 4, third delivery record (06:22 CET), Compute -77 addendum 9** (`coord/compute` 9d3f224d2, `reports/20261219-77-addendum-9-*.md`).
+
+- **Item 1, freshness and binding.**
+  - **Schema.** The wrapper's admission record v2 rejects any malformed, non-UTC or stale (> 600 s) `checked_utc`, and any future skew beyond 2 s.
+  - **PLAN binding.** It requires `plan_commit` and `plan_sha256` to equal the current `docs/r1/PLAN.md` on the deployed repository's `origin/main`.
+  - **Science binding.** It requires the Science case IDs that were read, each with a decision that is **not ACCEPT** and a verdict digest.
+  - **D.3c.** Both D.3c flags must be explicitly false. Any missing or ambiguous field refuses admission before any directory or child process is created.
+  - **Tests and branch.** Covered by tests; 29 affected tests pass. Final branch `compute-20261219-77-verifier` @ `9c2b61af06e27078caffd8244d158c0481079d50`: wrapper `f6079921…`, verifier `ab99002b…`, tests `85fcbdea…`. **The pilot HEAD 395783f8d is unchanged.**
+- **Item 2, TASL-7 check: PASS.** A CPU-only synthetic run of the deployed HEAD 395783f8d under the final wrapper and verifier, in a TASL-7 scratch directory. No GPU lease was held and no CIFAR bytes were read; the CPU 4–7 lock was held.
+  - The wrapper returned 0, COMPLETE.
+  - The verifier returned `classification_ok=true`: complete `[0,1]`, interrupted `[]`.
+  - The staging wall time was **21.16 s**, recorded for the lease reconciliation in item 3.
+- **Item 2, summary paths.**
+  - **The problem.** The verifier excludes interrupted roots. On a raw *partial* tree, the pilot's own `summarize_trace_directory` counts a root that has `root_record.json` but no `complete.json` (a kill between the two writes at `sgd_dl_pilot.py:629-630`).
+  - **The fix, binding and with no pilot-code change.** The in-process `summary.json` is written only on COMPLETE, after every root has finished, so it cannot include an interrupted root. For **any run that is not COMPLETE**, every summary, Local's included, is computed **only on the verifier-derived view**, which holds the verifier-complete roots alone. Interrupted roots are listed separately and left unscored.
+  - **Evidence.** Compute's probe (`artifacts/summary-path-probe.txt`) shows the derived view gives eligible 1 where the raw tree gives 2. The Coordinator's own recomputation script also reads only the roots the verifier marks complete.
+- **Before submission.**
+  1. Local's matched final release suite (-78 addendum 11) on the launch set: pilot 395783f8d plus wrapper and verifier 9c2b61af0. It must give zero new FAILED or ERROR IDs.
+  2. Coordinator technical acceptance and publication.
+  3. The freeze-and-check sequence of item 1.
