@@ -29,3 +29,12 @@ Codex's Linux receipt attempt c (`d3c-prod-r18-linux-receipts-20261219c`, TASL-7
 ## Addendum 6 · 02:15 CET 19 Dec · RELEASED to you: monitor attempt c and collect its receipt
 
 Codex released attempt c at 02:14 CET (`coord/infra` e72337262). TASL-7 job `d3c-prod-r18-linux-receipts-20261219c`, PID 792760, CPUs 0–3, from 01:11:33 UTC, 0 GPU-h; interim: focused final fixture 2 passed, production tests 62 passed, gate_a running. **No repeat submission.** Read-only: inspect the run log and tmux first (paths in 8bd03ea7f); on completion check the outer exit marker, DONE, manifest (it covers the final EXIT line), summaries and probes; send the records to me; preserve any STOP. TASL-2 connectivity, Linux completion and stage admission are separate checks. Poll at most every 5 minutes. -75 stays first.
+
+## Addendum 7 · 02:48 CET 19 Dec · D.3c budget now 128 GPU-h including audits (research main d4f06c705)
+
+Codex's correction is merged into research main d4f06c705 (`codex/bc-audit-budget-20261219` a3eec36b7, note `coord/infra` 4e87d725d). Owner instruction to set the added budgets. D.3c cap is now **128 GPU-h**, covering engineering, campaigns and distinct audits on both cards. Your central figure is 77.68 + 33.8642 = 111.5442 GPU-h, leaving 16.4558 GPU-h headroom. Total additional allocation 394.25 GPU-h plus 48 audit CPU-h. §4F and C are unchanged, and the roster stays at 144 campaigns.
+- **Do not use the 96-campaign suggestion.**
+- The stress case of 167.6042 GPU-h can still exceed the cap. Check elapsed cost at every complete unit, stop admitting work when the balance cannot cover the next complete unit, and preserve any incompleteness.
+- Keep the earlier smoke accounting separate.
+
+Update the 144-campaign stage packet to these figures and the Linux attempt c PASS. Republish it on `coord/compute`; I submit it to Science. TASL-2 is still offline: record the next clearing check and do not wait on it for other work.
