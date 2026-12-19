@@ -4,8 +4,8 @@
 [Paper C](../../../canon/PAPER_C_PLAN.md).** Use this document for sequencing and acceptance checks.
 [PLAN §10](../PLAN.md#10-open-decisions), approved notes, reviewed pins and the
 [live queue](https://github.com/dowlingwong/Agent_paper_B/blob/coord/coordinator/STATE.md)
-govern execution. This revision proposes new analyses after the T0 results. It authorizes no release,
-re-read, new collection, remote job or change to a frozen family. Resolve later decisions first.
+govern execution. The [parallel order](#parallel-experiments-and-budgets) opens three bounded lines now.
+Honor the original §4A limits, existing blinding and all closed reads.
 
 **Operating rule from 16 December.** [R1-BC-THREE-TIERS](../../../canon/SCIENTIFIC_AUTHORITY.md) governs all work below, including open cards. A pause in the published queue or on the Mac blocks dispatch. Check both and the named holder. Design and scientific review are functions of one Science agent. Existing experimental definitions and scoped releases keep their exact bounds.
 
@@ -50,6 +50,100 @@ service leases, in-flight attempts and charges without submission. Preserve loca
 receipts. If a link or job is unresolved, isolate that line and continue independent desk work.
 Confirm that an adapter reads the published role and uses the intended model before resuming.
 
+### Parallel experiments and budgets
+
+**R1-BC-PARALLEL-DEC19 · 19 December 2026.** The author authorized parallel work, additional
+compute and execution of these three studies. The operating limits below implement that decision.
+This order supersedes the wait for §4A in Local -70, the desk-only limit for the SGD-DL pilot
+and the D.3c scheduling deferral. It preserves the three questions, all prior attempts and closed
+reads. Start independent engineering now. Each evidence stage proceeds on its own merits.
+
+| Work | Where to run | New allocation | First action |
+|---|---|---|---|
+| B §4A · running | deepthought2, existing L40S pair and CPUs. Existing deepthought copy and Mac relay | No change to R1-B-4A-CONFIRMATION | Keep -63 running, monitored and blind. Preserve its audit, release, storage and leases. |
+| B §4F · four policies | NEMO2 H200 first. TOpAS A100 fallback. Use an independently qualified configuration | 2 GPU-h engineering, 2 GPU-h for both refits, 260 GPU-h for campaigns, 48 CPU-h for audits | Compute submits a bounded dual-service test. Local implements the deployment and Science fixes the design from -70 in parallel. |
+| B D.3c · harder tasks | TASL-7 proposer and TASL-2 worker plus A5, both RTX 4090 | 80 GPU-h across both cards including engineering, at most 144 production campaigns | Repair and recheck the Linux test failure on TASL-7. Check TASL-2 connectivity and environment independently. |
+| C §4E · SGD-DL | One free TASL-7 RTX 4090 lease | 2.25 GPU-h total including restoration and up to 64 development roots | Local implements the v1.1 wrapper. Compute stages training files and measures two restoration roots. |
+
+**Scheduling and charges.** The additional GPU ceiling is **346.25 GPU-h**. Charge actual held
+card-seconds across devices, including staging on leased cards, failed starts and retries. One hour
+on two cards consumes two GPU-h. No pooling between allocations or borrowing from §4A. Keep a
+ledger per line with job ID, attempt, host, resources, committed and spent time, remaining allowance,
+and receipt path. Reconcile active reservations before each submission. Fit the next complete unit
+and recovery allowance within the balance. Stop admitting work on uncertainty or insufficient
+balance. Preserve incomplete units, report the gap and never select a smaller sample after seeing
+outcomes. Time limits protect resources only. A timeout cannot assign a scientific result.
+Use the tighter of these limits and the approved stage limits. Record CPU, memory, storage, retries
+and call bounds in each card. No paid API or external cloud purchases.
+
+Use separate directories, seeds, locks, ports, services and failure records. Reserve deepthought2
+for -63. Use deepthought for its copy and scheduler submission without taking its reserved resources.
+Use dual-v100 for eligible CPU checks and offline work, and GPU1 for compatible small checks
+within the relevant allowance. Keep GPU0 for the desktop. Use the Mac for dispatch, synchronization
+and short CPU analyses. Before moving a paired audit, verify the approved environment and
+cross-host equivalence. On TASL-7 overlap only disjoint resources. Release the SGD-DL card at a
+complete root boundary for a ready D.3c pair. A missing TASL-2 does not hold up C or §4F.
+
+#### B §4F deployment
+
+Use the [four-policy proposal](https://github.com/dowlingwong/Agent_paper_B/blob/bed87780b82c6fa652f84c125965600e560c356a/reports/20261219-70-paperb-4f-four-policy-preparation.md)
+with this order replacing its scheduling and cost assumptions. On **new starts** compare
+Kev-Decision and Kev-Pred, with fitted LADDER and History-only on the same starts. Exclude the
+§4A pilot, confirmation and D.3 rosters. Verify seed and configuration separation. Keep all four
+policies of each start on one hardware class with the same proposer. Freeze the primary difference,
+precision, analysis, sample size and missingness before launch. The planning envelope is at most
+364 starts, 1,456 campaigns, 20 runs and 80 manager calls per campaign, and 50 audit fits per
+start (18,200 maximum). At 203–364 starts the L40S estimate is 145–260 GPU-h before retries.
+Measure throughput and reserve headroom for the chosen hardware before committing. The larger
+worst-case estimates in -70 do not expand this allocation. If the design cannot fit, report the
+feasible precision to Science before any evidence run.
+
+1. Check live HTCondor offers including CPUs, memory, disk, remaining duration and container support.
+   Use a new isolated submit directory and job ID. Verify assigned devices, pinned binaries, model
+   digests and read access inside the job. Stage approved files into TOpAS explicitly. Never assume
+   shared ETP mounts. A queued job is distinct from an allocation or a passing test.
+2. Keep §4A's two-device validation intact. Use a separate §4F configuration for one-card operation.
+   On synthetic prompts load the Gemma proposer and Kev service together. Verify binding to the
+   assigned device, forecast validity, repeatability, service isolation, peak memory under representative
+   context, sustained latency and teardown. Check storage and recovery at a complete start boundary.
+   Test the fallback independently when needed. Change hardware only under the stage's matching rules.
+3. Run the two locked refits and paired search under their approved scope. Collect complete four-arm
+   starts with paired ten-seed audits. Preserve rejected attempts and all outcomes. Never add arms,
+   analysis reads or files to §4A. Do not wait for its result or use it to pick the comparison.
+
+#### B D.3c recovery
+
+Retain the [prior Linux STOP](https://github.com/dowlingwong/Agent_paper_B/blob/10d9b4a3f0e2641b83940f73ce5fedf4100b6c08/reports/20261215-10-linux-receipts-b-stop.md).
+Reproduce the timestamp false positive, test a structured comparison with positive and negative
+fixtures, and obtain clean matched Linux receipts on the corrected version. Check leases, watchdog,
+interpreter and dataset pins. Reuse the [engineering measurements](../reports/d3c_smoke_20261215/D3C_144_CAMPAIGN_PROJECTION_20261215.md)
+for CIFAR-10, FashionMNIST and Breakout MinAtar. Preserve the CIFAR worker reserve and separate JAX
+environment for Breakout. Verify the two hosts together before the first production unit.
+Keep the descriptive 36 starts × A0/A2/A3/A5. The 77.68 GPU-h estimate leaves little headroom.
+The historical 150 GPU-h reporting line grants no additional budget. Keep the prior smoke separate.
+Resolve the STOP on a fresh attempt and obtain the production stage decision and launch note.
+
+#### C SGD-DL pilot
+
+Follow [DACBench v1.1](../proposals/DACBENCH_DEFINITIONS_20261215.md#c--sgd-dl-checkpoint-forks).
+Use only CIFAR-10 training batches in canonical order, 45,000 for training and 5,000 for validation.
+Deny test loading. Hash the split and pin deterministic FP32, seeds, optimizer and sample order.
+Publish the prediction digest before computing any validation map. Keep engineering roots out of
+the development sample. Use one root per prefix rate and compare all three epoch-six actions from
+the uninterrupted checkpoint and two fresh restores through epoch ten (100 epoch units total).
+Stop on any state, tensor, batch, loss or sibling mismatch. Record timings and peak memory.
+After restoration passes, use up to 64 new development roots balanced between the two prefixes,
+with the exact count fixed before the run. Check support, rank, divergences and failures with the
+v1.1 rules. Report only pilot feasibility and development results. No held-out evaluation, larger
+collection, new autoresearch forks or trajectory training under this allocation.
+
+**Dispatch.** Coordinator publishes the changed cards immediately. Compute owns submissions and
+recovery. Local owns implementation and affected tests. Send ready records to Science independently.
+For each evidence stage bind execution, scoring, specified reads, reporting and publication in one
+Science ACCEPT and PLAN entry, then launch and collect automatically within those limits. No repeat
+budget vote within scope. Reuse the existing watcher and [batch procedure](BATCH_EXECUTION.md).
+Log the next clearing event for an unavailable host or failed dependency and continue the other lines.
+
 ### Research scope and resource priority
 
 **R1-BC-ICML-FOCUS · 16 December 2026.** Freeze new directions until the author changes
@@ -65,7 +159,7 @@ cards and stage records. This adds no approval step.
   priced actions under a fixed rule, and improves the whole search. An unchanged action or
   worse terminal outcome is informative. Keep L1 first. No additional teacher, task or sweep
   is a prerequisite.
-- **Paper C in parallel.** Advance the reduction conditions, counterexamples and small exact
+- **Paper C in parallel.** Except for the separate SGD-DL pilot above, advance the reduction conditions, counterexamples and small exact
   checks of horizon dependence and critical decisions. Use spare CPU first. Before assigning
   a low-cost block, check that it fits outside B's current and planned GPU, CPU, inference,
   storage and audit commitments. If uncertain, keep C on theory and defer that block. Finish
@@ -78,6 +172,9 @@ cards and stage records. This adds no approval step.
 
 ### Paper B submission priorities
 
+Apply [R1-BC-PARALLEL-DEC19](#parallel-experiments-and-budgets) alongside this table.
+Its three allocations supersede earlier deferrals wherever they conflict.
+
 **19 December 2026 · R1-BC-EFFECT-SIZE.** Follow [§4I](#i-effect-sizes-and-information-limits)
 and the issued cards below for new work. The queue includes the latest addenda. This order supersedes earlier priority examples for these
 items only. Reuse accepted deliveries. A P0 item in C means first within C's spare capacity.
@@ -89,13 +186,13 @@ items only. Reuse accepted deliveries. A P0 item in C means first within C's spa
 | P0 parallel | Writer -24 | Edit the formal B manuscript. Keep the two anonymous builds, eight body pages and blinded confirmation fields. Use §4I also for the C draft and for future reporting slides. |
 | P0 within C | Compute -67, Local -72, Writer -25 | Reconcile the exploratory Q2 calculation and check the theoretical argument independently. Hold the numerical manuscript fragment for the evidence verdict. Yield immediately to -63. |
 | P1 | Compute -68 → -69 | B phase diagnostic, then C signal reliability. Check coverage first and keep C on idle Mac CPU. |
-| P1 | Local -70, Science | Reuse -64 to prepare §4F. Execution follows §4A and requires its own scientific scope, budget and available resources. |
+| P1 | Local -70, Science | Reuse -64 to prepare §4F. Proceed independently of §4A on qualified resources within the new allocation and approved scope. |
 | P2 | Local -71 | Design the independent critical-decision fork. No collection now. Defer teacher expansion and large label sweeps. |
 
 Coordinator checks addenda and published reports before signalling. Publish a follow-up for Writer
 as results become eligible. Send complete evidence proposals separately to Science without waiting
 on unrelated rows. Work with released aggregates or cleared development inputs within each card.
-No new queue, remote job or automatic restart. A missing input holds only its analysis.
+This analysis order alone grants no remote job or restart. A missing input holds only its analysis.
 
 **16 December 2026 · R1-BC-MODEL-STUDIES.** The following baseline table records the earlier design.
 The pilot, §4F ranking, M1 screen and B LeadingOnes check are complete. Reuse the published
@@ -400,8 +497,8 @@ between a single intervention, deployment and learning methods to the new §4E s
 
 For B, D.3c uses A0, A2, A3 and A5 on CIFAR-10, FashionMNIST and Breakout MinAtar. The eight-campaign
 FashionMNIST engineering check passed (R1-D3C-SMOKE-RESULT). Retain the separate production note,
-device checks, W=20, verification seeds, sidecar hashes and charge logs. Keep the T1 comparison
-descriptive and optional under R1-STEP-ORDER. Keep SGD-DL out of this roster.
+device checks, W=20, verification seeds, sidecar hashes and charge logs. Run the descriptive T1 comparison under
+the [D.3c recovery order](#b-d3c-recovery) after its own production checks. Keep SGD-DL out of this roster.
 
 ### D.3 single-GPU HTCondor preflight
 
@@ -524,6 +621,8 @@ alone gives little evidence of transfer. The numerical boundary belongs to the t
 
 #### Paper C · SGD-DL transfer and application checks
 
+Begin with the [bounded restoration and development pilot](#c-sgd-dl-pilot).
+
 1. Pin dataset splits, architecture, optimizer and update convention, legal rates, checkpoint selection,
    remaining epochs, immediate comparator and one common continuation. Name validation loss as the
    selection metric. Reserve independent final evaluation data. Do not feed test losses to a controller.
@@ -629,7 +728,8 @@ Report per-fold and overall ranks, Spearman correlation of higher-is-better scor
 winner stability, switch directions and signed value. Resample paired roots within task for intervals
 conditional on the fits. Do not treat edits, folds or training seeds as independent tasks.
 
-**P1 · Test the selected policies.** Specify the minimum actionable disagreement and precision
+**P1 · Test the selected policies.** Follow the [independent deployment order](#b-4f-deployment).
+Specify the minimum actionable disagreement and precision
 from development prevalence, paired variance, attrition and cost before spending on deployment.
 If identical or unsupported, document the reason and skip the redundant contrast. Otherwise refit
 the selected settings by the same frozen procedure on eligible source data and lock both policies.

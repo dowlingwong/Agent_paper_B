@@ -23,6 +23,11 @@ The existing autoresearch study remains a separate application test. The digits 
 freeze stopped under R1-PAPERC-Q2-FREEZE-STOP. The proposed late digits collection stays closed.
 Tabular and OpenML retain their descriptive roles.
 
+**19 December · [R1-BC-PARALLEL-DEC19](../docs/r1/runbooks/AUTOML_AS_DAC_NEXT_PHASE_20261126.md#parallel-experiments-and-budgets).**
+Use 2.25 GPU-h on TASL-7 for the SGD-DL restoration test and up to 64 balanced development
+roots. This is the sole GPU exception for C during B's confirmation. Keep official test data
+closed, reserve the TASL pair for ready D.3c work and separate engineering from evidence.
+
 **Scope frozen · R1-BC-ICML-FOCUS.** Stay with the three shared questions. In parallel with B,
 continue the reduction argument, counterexamples and low-cost checks of action gaps and critical
 steps on spare CPU capacity. Start with the shared bit-string kernels and small ToySGD instances.
@@ -155,7 +160,7 @@ whole searches.
 [§4G](../docs/r1/runbooks/AUTOML_AS_DAC_NEXT_PHASE_20261126.md#g-learning-when-to-look-ahead).
 Compare one action change with matched alternatives and a shared continuation before asking
 whether a policy can find these opportunities online. Leave the stopped digits design closed.
-Only theory and small checks on spare CPU proceed alongside B. Defer new forks and training.
+For this autoresearch question, keep work on spare CPU. Defer new forks and training.
 
 ### DACBench · Can we locate decisions that benefit from planning?
 
@@ -344,8 +349,8 @@ Never present development forks or synthetic controls as a win in real whole-pol
 | Whole-policy Q1 and RL Q3 | No confirmatory real-task result. The digits design uses a raw gain margin of 0.002; 96–192 paired roots are costing scenarios. Whole-pipeline power, adequate support, frozen comparators and an affordable authorized design are needed for Q1. Q3 additionally follows the existing RL go/no-go. |
 
 Reuse the completed exact controls. Next resolve the Q2 information limits in §4I on spare CPU.
-Lock the comparison matrix, L1–L3 splits and exact regret checks before scoring. Prepare the SGD-DL
-restore and coverage design on paper. Defer execution that would compete with B. Check the
+Lock the comparison matrix, L1–L3 splits and exact regret checks before scoring. Run the bounded SGD-DL
+restoration and development pilot under the parallel order. Defer any extension that competes with B. Check the
 prevalence and size of correctable losses before training a Kev trigger. If support is weak,
 report the limitation at Q2.
 For new collection, record B’s A4/gate and C1 milestones and available resources under the existing
