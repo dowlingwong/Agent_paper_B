@@ -26,3 +26,14 @@ Addendum 3 said "After -74". That is superseded by `-74` addendum 3: do **-78 co
 
 - **Mac fixture tests (verified by Codex, 8 passed, torch 2.11.0):** `/Users/wongdowling/anaconda3/envs/hupdate/bin/python -B -m pytest -q -p no:cacheprovider r1/tests/test_sgd_dl_restore.py`. Use a fresh TMPDIR; record the interpreter, torch version and log SHA-256.
 - **TASL-7 pinned runner** (for reference; Compute or the stage runs it, not Local): `/home/dowling/r1_tracks/t1_tasl/envs/torch312/bin/python` (Python 3.12.16, torch 2.6.0+cu124), as in the -77 receipt `coord/infra` 320e28a91.
+
+## Addendum 6 · 02:32 CET 19 Dec · BLOCKING defect in c0f150742 `r1/c3/sgd_dl_pilot.py` — fix now
+
+`c0f150742` (branch `local-20261219-78-paperc-sgddl-pilot`) is **blocked for any real run**. Its CLI must not go into a stage request as it stands.
+
+1. **Double directory creation.** `main()` creates `args.out` and writes `config.json` (line 767 `args.out.mkdir(exist_ok=False)`). `execute_pilot()` then calls `out_dir.mkdir(exist_ok=False)` again on the same path (line 699). Every real CLI run therefore stops before root 0.
+   **Fix:** create the output directory exactly once, exclusively (`exist_ok=False`), in one place, before anything is written.
+2. **Regression test.** Add a full `main(['run', ...])` synthetic CPU regression through the real CLI path, in a fresh temporary directory, on a tiny synthetic dataset, with no CIFAR, no GPU and no metrics. It must reach and complete root 0. A **second invocation on the same output directory must refuse** before writing anything.
+3. **Guard.** `estimated_cost()` sets `fits_remaining_after_77` from `total <= REMAINING_AFTER_77_GPU_H` (line 239) and ignores `guard`. It must use the total **with** the guard. Add a test where the guard alone makes the total exceed the remainder.
+
+Run only the affected tests (Mac fixture interpreter as in addendum 5). Publish the new tip and digests. Codex may also post a test or patch on `coord/infra`; if one arrives before you finish, review it and use it rather than duplicating the work. -74 continues alongside.
