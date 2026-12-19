@@ -68,12 +68,17 @@ can leave practically important differences unresolved.
 - **P0 · Search.** Show all 126 paired A5 and A2 outcomes with both tails, task labels, cost
   and first identifiable disagreement. On Tabular the difference of +1.163 task SD corresponds
   to +0.414 accuracy percentage points. On Climate +0.566 task SD means +0.00310 AUC.
-  Keep the adjusted result and all seven tasks. A large terminal difference after a divergence
-  motivates a paired fork in C but cannot identify which action caused it.
+  Keep the adjusted result and all seven tasks. Compare A5, A2 and LADDER on the same starts.
+  Did one policy gain more above its starting score, lose less below it, or both? Separate
+  those contributions from the number of wins and the influence of a handful of starts.
+  A difference after two paths diverge motivates a paired fork in C but cannot identify
+  which action caused it.
 - **P1 · Phase and selection.** On common development histories ask whether a training task
   prior remains calibrated as budget runs down, and whether Kev or history alone changes
   priced decisions for the better. Keep these exploratory comparisons separate from §4F's
-  four-policy comparison on new starts and from the running confirmation.
+  four-policy comparison on new starts and from the running confirmation. Check coverage
+  for a constant mix of the prior and the history forecast and a declining prior weight.
+  Stage comparisons on logged histories cannot establish a need for trajectory RL.
 
 ### Generalization across starts, stages and tasks
 
@@ -106,7 +111,14 @@ maximizes supported one-step utility after evaluation costs. **Kev-Return**, a c
 maximizes independently audited final gain on development campaigns. This is discrete outer
 selection. A validation split alone provides no evidence about the benefit of bilevel optimization.
 
-Start with the three-fold development ranking check in [runbook §4F](../docs/r1/runbooks/AUTOML_AS_DAC_NEXT_PHASE_20261126.md#f-generalization-and-outer-model-selection).
+The [development reading](https://github.com/dowlingwong/Agent_paper_B/blob/cab4229075c657d6e36bf667f25e11609cf2c22b/reports/20261217-l1-m1-reading/SCIENCE_RULING.md)
+separates a new start from an unfamiliar edit. Lead with the 940 rows without an exact
+training match. Retain all 2,141 labelled rows used for selection, including 1,201 exact
+matches. Of the 940, 405 repeat the edit on that task under a different configuration and
+535 have no same-task edit match. Both subsets are post hoc. Show the lookup baseline.
+Neither a match nor a fresh seed establishes whether the model memorized an outcome.
+
+Reuse the three-fold development ranking check in [runbook §4F](../docs/r1/runbooks/AUTOML_AS_DAC_NEXT_PHASE_20261126.md#f-generalization-and-outer-model-selection).
 If the first two criteria choose different policies with measurable action disagreement, compare
 their audited terminal gains on **new paired starts**, alongside fitted LADDER and a history-only
 control. If both select the same policy, record the tie in behavior and avoid duplicate campaigns.
@@ -287,12 +299,12 @@ The pilot is complete. For the confirmation preserve the existing deployment and
 Use §4I for independent analysis and writing. The following preparation steps need no repeat
 where already complete. Defer teacher expansion and label sweeps behind §4I.
 
-1. **P0.** After explicit resumption, audit grouped inputs and action support once. Reuse them for
-   the §4A information ablation, §4F selector ranking and §4H M1 screen. Prepare independent roots
-   and estimate power in parallel. Do not wait for a slow model port to test the existing controller.
-2. **P0.** Prioritize the §4A live information intervention if identifiable and adequately powered.
-   Keep §4F model selection a distinct test. Run B's LeadingOnes check and §4C theory checks on CPU
-   alongside the empirical work. Writer reconciles C1, C2, the gate, D.3 and cost tables now available.
+1. **P0.** Finish the approved §4A F versus X comparison, its single audit and its report.
+   Reuse the grouped input audit, §4F development ranking and §4H M1 screen. Keep the
+   confirmation independent of all §4I choices.
+2. **P0 parallel.** Reconcile C1, C2, the gate, D.3, costs and §4C proof checks. Reuse
+   [LeadingOnes and its price sensitivity](https://github.com/dowlingwong/Agent_paper_B/blob/cff51624c163f2009eb54d79316f4b1c9b20807c/reports/20261216-leadingones-b-scoring-stage-v8/SCIENCE_RESULT_VERDICT.md)
+   as an auxiliary check within the 96 states studied. Keep §4F deployment a distinct P1 test.
 3. **P1–P3.** Use remaining capacity according to §2 of the runbook. D.3c stays descriptive.
    A failed feasibility check narrows the claim. An unresolved attribution question stays open.
    Optional studies and C do not hold up the four required parts or erase an unfavorable result.
@@ -300,6 +312,9 @@ where already complete. Defer teacher expansion and label sweeps behind §4I.
    reproducibility, independent proof checks and limitations. The ICML target grants no submission authority.
 
 ## 5. Time, sharing and GPU-hours (R1-CARD-SHARE, R1-NO-TIMEOUT)
+
+The rules below yield to stricter stage-specific caps and leases. In particular, §4A's
+pair-hour and audit limits are hard ceilings. Its reserved pair stays dedicated.
 
 - A job may share a card with another process when its memory fits. Speed is not a result. An attempt lost to the
   card or the host is retried only as an authorized infrastructure failure within its allowance; the author accepts that risk.

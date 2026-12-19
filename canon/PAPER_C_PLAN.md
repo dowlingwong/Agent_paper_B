@@ -136,10 +136,20 @@ Retain opposing effects, cancellations and harmful switches in null worlds. The 
 must pool indistinguishable histories before choosing. Conditioning its choice on a hidden group
 would inflate its value. Report signed gains and misses alongside fractions of positive headroom.
 
+The [19 December review](https://github.com/dowlingwong/Agent_paper_B/blob/d71b1d31ec8fd5e7d2858c108eabd168c9bad463/reports/20261219-c-decomposition-reading/SCIENCE_RULING.md)
+keeps the first calculation exploratory. Check discard on zero, weights, frozen choices and
+the separation of beneficial, harmful and missed switches in §4I. Pair an independent
+reproduction with the reliability design for one prospective evidence review on spare CPU.
+That review cannot turn the original calculation into a prediction made in advance.
+Keep the original failed joint test and its marginal intervals in the manuscript.
+The proof check and permission to report new numerical evidence are separate decisions.
+
 **P1.** Vary only cue reliability from no information to disclosure of the environment. Compare
 the attainable gain curve with the frozen learner under the same change. A low observable ceiling
 limits what a better fit can achieve. A wide gap below that ceiling motivates checking the fit.
-Neither establishes that a trained policy improves whole searches.
+Only the optimal observable value must increase weakly under nested signals. The frozen
+learner can deteriorate. Neither comparison establishes that a trained policy improves
+whole searches.
 
 **P2.** Use B's descriptive first disagreements to design an independent, low-cost test under
 [§4G](../docs/r1/runbooks/AUTOML_AS_DAC_NEXT_PHASE_20261126.md#g-learning-when-to-look-ahead).
