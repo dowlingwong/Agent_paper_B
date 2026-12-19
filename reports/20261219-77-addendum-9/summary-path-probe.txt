@@ -1,0 +1,36 @@
+{
+ "case": "root-1 root_record.json valid; complete.json missing (kill between pilot writes)",
+ "fix_owner": "local",
+ "pilot_code_lines": "r1/c3/sgd_dl_pilot.py:972-981 reads root_record.json without checking complete.json; root_record written before complete.json at :629-630",
+ "pilot_summarize_raw_partial_tree": {
+  "eligible_roots": 2,
+  "returned_roots": 2,
+  "support_per_action": {
+   "0.001": 2,
+   "0.01": 2,
+   "0.05": 2
+  }
+ },
+ "pilot_summarize_verified_complete_only_view": {
+  "eligible_roots": 1,
+  "missing_roots": [
+   1
+  ],
+  "returned_roots": 1,
+  "support_per_action": {
+   "0.001": 1,
+   "0.01": 1,
+   "0.05": 1
+  }
+ },
+ "verifier": {
+  "complete_eligible_roots": [
+   0
+  ],
+  "interrupted_roots": [
+   1
+  ],
+  "interrupted_scored": false,
+  "reason": "complete_json_missing_or_unreadable:[Errno 2] No such file or directory: '/tmp/pb77-probe.N9uHZo/tmpwcms928q/partial/root-1/complete.json'"
+ }
+}

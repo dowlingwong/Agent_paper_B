@@ -1,0 +1,67 @@
+{
+ "child_pid": 963634,
+ "child_started_utc": "2026-12-19T05:17:16Z",
+ "command": [
+  "/home/dowling/r1_tracks/t1_tasl/envs/torch312/bin/python",
+  "-B",
+  "/home/dowling/r1_tracks/pbc-20261219-77-add9-cpu-01/tools/synthetic_harness.py",
+  "normal",
+  "--repo",
+  "/home/dowling/r1_tracks/pbc-20261219-77-add9-cpu-01/repo",
+  "--out",
+  "/home/dowling/r1_tracks/pbc-20261219-77-add9-cpu-01/run/out",
+  "--roots",
+  "2",
+  "--commit",
+  "395783f8d43a9c5d87d6ddd41cc095f15c4a5abe",
+  "--train-dir",
+  "/home/dowling/r1_tracks/pbc-20261219-77-add9-cpu-01/run/train",
+  "--n-train",
+  "128",
+  "--n-val",
+  "32"
+ ],
+ "commit": "395783f8d43a9c5d87d6ddd41cc095f15c4a5abe",
+ "d3c_admission": {
+  "ok": true,
+  "reason": "ok",
+  "state": {
+   "checked_utc": "2026-12-19T05:17:02Z",
+   "d3c_plan_row": false,
+   "d3c_stage_accept": false,
+   "evidence": {
+    "note": "synthetic CPU check state; D.3c case r3 verdict read 19 Dec 2026; no launch authority",
+    "origin_main_commit": "8c6c59df7ed983916496dae59f8211684d9b443f",
+    "science_case": "20261219-d3c-144-stage-r3",
+    "science_decision": "REVISE",
+    "science_verdict_sha256": "54682dafcdbaaa9a60895c3c208327c448cefcbe37cb48b681c9284c53525158"
+   },
+   "plan_commit": "542ccbe21b87b6e967e4ddb7b1053cbe4ba6aada",
+   "plan_sha256": "2b11b78bfb44c11362c8e6c13cc03633b28a0db8866947464afd20ad439a1e97",
+   "schema": "sgd_dl_pilot_d3c_admission/v2",
+   "science_case_ids": [
+    "20261219-d3c-144-stage-r3"
+   ],
+   "source": "synthetic CPU check state generated on TASL-7 from the staged repo origin/main ref; no launch authority"
+  }
+ },
+ "deployed_head": "395783f8d43a9c5d87d6ddd41cc095f15c4a5abe",
+ "device": "cpu",
+ "elapsed_s": 8.634833,
+ "ended_utc": "2026-12-19T05:17:25Z",
+ "exit_code": 0,
+ "kill_grace_s": 5.0,
+ "kill_reason": null,
+ "out": "/home/dowling/r1_tracks/pbc-20261219-77-add9-cpu-01/run/out",
+ "pilot_stop_json_present": false,
+ "repo": "/home/dowling/r1_tracks/pbc-20261219-77-add9-cpu-01/repo",
+ "returncode": 0,
+ "roots": 2,
+ "schema": "sgd_dl_pilot_wrapper/v1",
+ "started_utc": "2026-12-19T05:17:16Z",
+ "status": "COMPLETE",
+ "stop_request": null,
+ "task_timeout_s": 600.0,
+ "watchdog_timeout_s": 700.0,
+ "wrapper_pid": 963629
+}

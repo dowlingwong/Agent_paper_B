@@ -1,0 +1,52 @@
+{
+ "task": "compute/20261219-77",
+ "addendum": 9,
+ "tier": 2,
+ "wrapper_file": "r1/c3/sgd_dl_pilot_wrapper.py",
+ "wrapper_sha256": "f607992188fa43c4280c4434a0d46b9ee9756043c46e178b5544579c853b5ac5",
+ "verifier_file": "r1/c3/sgd_dl_pilot_verify.py",
+ "verifier_sha256": "ab99002b98434d56b73b46acc7d9dcbdf1abb1fd4a4d5b6b503f0c86480d28be",
+ "tests_sha256": "85fcbdeada998964ccbaf626ea5d216bb09dd8bb17bdc81096ca66d8005d77ce",
+ "code_branch": "compute-20261219-77-verifier",
+ "code_commit": "9c2b61af06e27078caffd8244d158c0481079d50",
+ "code_parent": "84054a395c8197a4ce66140346d2673f018f9cf8",
+ "deployed_pilot_head": "395783f8d43a9c5d87d6ddd41cc095f15c4a5abe",
+ "pilot_code_main_publication": "8c6c59df7ed983916496dae59f8211684d9b443f",
+ "pilot_files_sha256": {
+  "r1/c3/sgd_dl_pilot.py": "7cb9b75711c8c64153f5971da2125677b75d8c0f2d6b46c826af5f0ba13c26d2",
+  "r1/tests/test_sgd_dl_pilot.py": "c6a1484fa810a50c66183e7f930c316081c8aa40e07fd5e52750bf0ae559695f",
+  "r1/c3/sgd_dl_restore.py": "9fa712b57048b175bf5e2fd2cd1d4a394b9ea70b7a20b3af297bcde603def61d",
+  "stage_inputs": "c0eab9ecb02a878025b4453c824f1f4c7a60622a5e5ba0de199a2b5f9c75d0ed",
+  "seed_plan": "7c46a5bd4963c60eeddb086c9a294a9d949e9a87180dde4223d4fab574ea5762"
+ },
+ "admission_state_schema": "sgd_dl_pilot_d3c_admission/v2",
+ "admission_state_contract": {
+  "checked_utc": "strict UTC ISO-8601; age <= 600 s; future skew <= 2 s",
+  "plan_commit": "40-hex: git log -1 --format=%H origin/main -- docs/r1/PLAN.md in the deployed repo",
+  "plan_sha256": "64-hex SHA-256 of git show <plan_commit>:docs/r1/PLAN.md",
+  "science_case_ids": "non-empty distinct list of Science case IDs read",
+  "evidence": "science_case in science_case_ids; science_decision non-empty and not ACCEPT; science_verdict_sha256 64-hex",
+  "flags": "d3c_stage_accept and d3c_plan_row both boolean false"
+ },
+ "wrapper_arguments": [
+  "--repo <deployed repo at 395783f8d>",
+  "--out <fresh output directory>",
+  "--roots 64",
+  "--train-dir <training-only CIFAR-10 directory>",
+  "--device cuda",
+  "--commit 395783f8d43a9c5d87d6ddd41cc095f15c4a5abe",
+  "--d3c-state <fresh admission_state v2 json>",
+  "--receipt-dir <wrapper receipt directory>",
+  "--python /home/dowling/r1_tracks/t1_tasl/envs/torch312/bin/python",
+  "--task-timeout-s 1800",
+  "--watchdog-timeout-s 1830",
+  "--kill-grace-s 10"
+ ],
+ "verifier_arguments": [
+  "--out <output directory>",
+  "--roots 64",
+  "--json-out <classification.json>",
+  "--manifest-out <trace_manifest.json>"
+ ],
+ "tier2_note": "Only affected tests were run (29 passed). Local runs the matched full suite on the final candidate under local/20261219-78 addendum 11; Compute made no formal launch or evidence read."
+}

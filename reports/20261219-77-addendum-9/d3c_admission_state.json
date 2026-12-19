@@ -1,0 +1,19 @@
+{
+ "checked_utc": "2026-12-19T05:17:02Z",
+ "d3c_plan_row": false,
+ "d3c_stage_accept": false,
+ "evidence": {
+  "note": "synthetic CPU check state; D.3c case r3 verdict read 19 Dec 2026; no launch authority",
+  "origin_main_commit": "8c6c59df7ed983916496dae59f8211684d9b443f",
+  "science_case": "20261219-d3c-144-stage-r3",
+  "science_decision": "REVISE",
+  "science_verdict_sha256": "54682dafcdbaaa9a60895c3c208327c448cefcbe37cb48b681c9284c53525158"
+ },
+ "plan_commit": "542ccbe21b87b6e967e4ddb7b1053cbe4ba6aada",
+ "plan_sha256": "2b11b78bfb44c11362c8e6c13cc03633b28a0db8866947464afd20ad439a1e97",
+ "schema": "sgd_dl_pilot_d3c_admission/v2",
+ "science_case_ids": [
+  "20261219-d3c-144-stage-r3"
+ ],
+ "source": "synthetic CPU check state generated on TASL-7 from the staged repo origin/main ref; no launch authority"
+}
