@@ -1,0 +1,72 @@
+=== ETP gpu ads 2026-12-19T01:15:16Z ===
+slot1@deepthought.etp.kit.edu deepthought.etp.kit.edu Partitionable Unclaimed 2 4 NVIDIA GeForce GTX TITAN X 12207 false false
+slot1@deepthought2.etp.kit.edu deepthought2.etp.kit.edu Partitionable Unclaimed 1 2 NVIDIA L40S 45468 false false
+slot1@nemo2_gpu-a0d571b203@g3608.nemo.privat g3608.nemo.privat Partitionable Drained 1 1 NVIDIA L40S 45509 undefined false
+=== TOpAS gpu ads ===
+slot1@c03-001-159.gridka.de c03-001-159.gridka.de Partitionable Unclaimed 8 56 Tesla V100S-PCIE-32GB 32494 false false
+slot2@c03-001-159.gridka.de c03-001-159.gridka.de Partitionable Unclaimed 8 56 Tesla V100S-PCIE-32GB 32494 false false
+slot3@c03-001-159.gridka.de c03-001-159.gridka.de Partitionable Unclaimed 8 56 Tesla V100S-PCIE-32GB 32494 false false
+slot4@c03-001-159.gridka.de c03-001-159.gridka.de Partitionable Unclaimed 8 56 Tesla V100S-PCIE-32GB 32494 false false
+slot5@c03-001-159.gridka.de c03-001-159.gridka.de Partitionable Unclaimed 8 56 Tesla V100S-PCIE-32GB 32494 false false
+slot6@c03-001-159.gridka.de c03-001-159.gridka.de Partitionable Unclaimed 8 56 Tesla V100S-PCIE-32GB 32494 false false
+slot7@c03-001-159.gridka.de c03-001-159.gridka.de Partitionable Unclaimed 8 56 Tesla V100S-PCIE-32GB 32494 false false
+slot1@c03-001-167.gridka.de c03-001-167.gridka.de Partitionable Unclaimed 0 8 NVIDIA A100-PCIE-40GB 40464 undefined error
+slot1_1@c03-001-167.gridka.de c03-001-167.gridka.de Dynamic Claimed 1 8 NVIDIA A100-PCIE-40GB 40464 undefined error
+slot1_2@c03-001-167.gridka.de c03-001-167.gridka.de Dynamic Claimed 1 8 NVIDIA A100-PCIE-40GB 40464 undefined error
+slot1_3@c03-001-167.gridka.de c03-001-167.gridka.de Dynamic Claimed 0 8 undefined undefined undefined error
+slot1_4@c03-001-167.gridka.de c03-001-167.gridka.de Dynamic Claimed 1 8 NVIDIA A100-PCIE-40GB 40464 undefined error
+slot1_5@c03-001-167.gridka.de c03-001-167.gridka.de Dynamic Claimed 1 8 NVIDIA A100-PCIE-40GB 40464 undefined error
+slot1_6@c03-001-167.gridka.de c03-001-167.gridka.de Dynamic Claimed 1 8 NVIDIA A100-PCIE-40GB 40464 undefined error
+slot1_7@c03-001-167.gridka.de c03-001-167.gridka.de Dynamic Claimed 0 8 undefined undefined undefined error
+slot1_8@c03-001-167.gridka.de c03-001-167.gridka.de Dynamic Claimed 1 8 NVIDIA A100-PCIE-40GB 40464 undefined error
+slot1_9@c03-001-167.gridka.de c03-001-167.gridka.de Dynamic Claimed 1 8 NVIDIA A100-PCIE-40GB 40464 undefined error
+slot1_10@c03-001-167.gridka.de c03-001-167.gridka.de Dynamic Claimed 0 8 undefined undefined undefined error
+slot1_11@c03-001-167.gridka.de c03-001-167.gridka.de Dynamic Claimed 0 8 undefined undefined undefined error
+slot1_12@c03-001-167.gridka.de c03-001-167.gridka.de Dynamic Claimed 1 8 NVIDIA A100-PCIE-40GB 40464 undefined error
+slot1_13@c03-001-167.gridka.de c03-001-167.gridka.de Dynamic Claimed 0 8 undefined undefined undefined error
+slot1_14@c03-001-167.gridka.de c03-001-167.gridka.de Dynamic Claimed 0 8 undefined undefined undefined error
+slot1_15@c03-001-167.gridka.de c03-001-167.gridka.de Dynamic Claimed 0 8 undefined undefined undefined error
+slot1_16@c03-001-167.gridka.de c03-001-167.gridka.de Dynamic Claimed 0 8 undefined undefined undefined error
+slot1_17@c03-001-167.gridka.de c03-001-167.gridka.de Dynamic Claimed 0 8 undefined undefined undefined error
+slot1_18@c03-001-167.gridka.de c03-001-167.gridka.de Dynamic Claimed 0 8 undefined undefined undefined error
+slot1_19@c03-001-167.gridka.de c03-001-167.gridka.de Dynamic Claimed 0 8 undefined undefined undefined error
+slot1_26@c03-001-167.gridka.de c03-001-167.gridka.de Dynamic Claimed 0 8 undefined undefined undefined error
+slot1@c03-001-175.gridka.de c03-001-175.gridka.de Partitionable Unclaimed 2 8 NVIDIA A100-PCIE-40GB 40464 undefined error
+slot1_1@c03-001-175.gridka.de c03-001-175.gridka.de Dynamic Claimed 1 8 NVIDIA A100-PCIE-40GB 40464 undefined error
+slot1_2@c03-001-175.gridka.de c03-001-175.gridka.de Dynamic Claimed 1 8 NVIDIA A100-PCIE-40GB 40464 undefined error
+slot1_3@c03-001-175.gridka.de c03-001-175.gridka.de Dynamic Claimed 1 8 NVIDIA A100-PCIE-40GB 40464 undefined error
+slot1_4@c03-001-175.gridka.de c03-001-175.gridka.de Dynamic Claimed 1 8 NVIDIA A100-PCIE-40GB 40464 undefined error
+slot1_5@c03-001-175.gridka.de c03-001-175.gridka.de Dynamic Claimed 1 8 NVIDIA A100-PCIE-40GB 40464 undefined error
+slot1_7@c03-001-175.gridka.de c03-001-175.gridka.de Dynamic Claimed 0 8 undefined undefined undefined error
+slot1_8@c03-001-175.gridka.de c03-001-175.gridka.de Dynamic Claimed 0 8 undefined undefined undefined error
+slot1_9@c03-001-175.gridka.de c03-001-175.gridka.de Dynamic Claimed 0 8 undefined undefined undefined error
+slot1_10@c03-001-175.gridka.de c03-001-175.gridka.de Dynamic Claimed 0 8 undefined undefined undefined error
+slot1_12@c03-001-175.gridka.de c03-001-175.gridka.de Dynamic Claimed 0 8 undefined undefined undefined error
+slot1_13@c03-001-175.gridka.de c03-001-175.gridka.de Dynamic Claimed 1 8 NVIDIA A100-PCIE-40GB 40464 undefined error
+slot1_21@c03-001-175.gridka.de c03-001-175.gridka.de Dynamic Claimed 0 8 undefined undefined undefined error
+slot1_42@c03-001-175.gridka.de c03-001-175.gridka.de Dynamic Claimed 0 8 undefined undefined undefined error
+slot1_74@c03-001-175.gridka.de c03-001-175.gridka.de Dynamic Claimed 0 8 undefined undefined undefined error
+slot1_76@c03-001-175.gridka.de c03-001-175.gridka.de Dynamic Claimed 0 8 undefined undefined undefined error
+slot1@c03-001-179.gridka.de c03-001-179.gridka.de Partitionable Unclaimed 0 8 NVIDIA A100-PCIE-40GB 40464 undefined error
+slot1_1@c03-001-179.gridka.de c03-001-179.gridka.de Dynamic Claimed 2 8 NVIDIA A100-PCIE-40GB 40464 undefined error
+slot1_2@c03-001-179.gridka.de c03-001-179.gridka.de Dynamic Preempting 1 8 NVIDIA A100-PCIE-40GB 40464 undefined false
+slot1_3@c03-001-179.gridka.de c03-001-179.gridka.de Dynamic Claimed 0 8 undefined undefined undefined error
+slot1_4@c03-001-179.gridka.de c03-001-179.gridka.de Dynamic Claimed 1 8 NVIDIA A100-PCIE-40GB 40464 undefined error
+slot1_5@c03-001-179.gridka.de c03-001-179.gridka.de Dynamic Claimed 0 8 undefined undefined undefined error
+slot1_6@c03-001-179.gridka.de c03-001-179.gridka.de Dynamic Claimed 1 8 NVIDIA A100-PCIE-40GB 40464 undefined error
+slot1_7@c03-001-179.gridka.de c03-001-179.gridka.de Dynamic Claimed 0 8 undefined undefined undefined error
+slot1_8@c03-001-179.gridka.de c03-001-179.gridka.de Dynamic Claimed 0 8 undefined undefined undefined error
+slot1_9@c03-001-179.gridka.de c03-001-179.gridka.de Dynamic Claimed 0 8 undefined undefined undefined error
+slot1_10@c03-001-179.gridka.de c03-001-179.gridka.de Dynamic Claimed 0 8 undefined undefined undefined error
+slot1_11@c03-001-179.gridka.de c03-001-179.gridka.de Dynamic Claimed 0 8 undefined undefined undefined error
+slot1_12@c03-001-179.gridka.de c03-001-179.gridka.de Dynamic Claimed 1 8 NVIDIA A100-PCIE-40GB 40464 undefined error
+slot1_13@c03-001-179.gridka.de c03-001-179.gridka.de Dynamic Claimed 0 8 undefined undefined undefined error
+slot1_14@c03-001-179.gridka.de c03-001-179.gridka.de Dynamic Claimed 0 8 undefined undefined undefined error
+slot1_15@c03-001-179.gridka.de c03-001-179.gridka.de Dynamic Claimed 0 8 undefined undefined undefined error
+=== g4401 query ===
+=== dwong queue ===
+OWNER BATCH_NAME      SUBMITTED   DONE   RUN    IDLE   HOLD  TOTAL JOB_IDS
+
+Total for query: 0 jobs; 0 completed, 0 removed, 0 idle, 0 running, 0 held, 0 suspended 
+Total for all users: 0 jobs; 0 completed, 0 removed, 0 idle, 0 running, 0 held, 0 suspended
+
