@@ -1,0 +1,9 @@
+........................................................................ [ 65%]
+......................................                                   [100%]
+=============================== warnings summary ===============================
+r1/tests/test_b4f_executor.py: 160 warnings
+  /Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/wt-report-round-close-y-20261215T201305Z/r1/c3/a4_campaign_runner.py:544: DeprecationWarning: This process (pid=70070) is multi-threaded, use of fork() may lead to deadlocks in the child.
+    pid = os.fork()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+110 passed, 160 warnings in 8.82s

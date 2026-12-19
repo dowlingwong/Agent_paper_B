@@ -1,0 +1,89 @@
+{
+ "active_binding_commit": "8f80d9e11444d8d41b049d776526d49455eb3175",
+ "addendum_38_fixes": {
+  "local_attack_files": {
+   "r1/tests/test_local_80_addendum_6_b4f_attack.py": "850a76f05592cf02fae642162564710489134b4b9c078f75b32b0200ddbfe2f1",
+   "r1/tests/test_local_80_addendum_8_b4f_attack.py": "8ecfd3c9fa0293a78eb31b63554faea81bca6f9defb50169be0de48326bf62a3",
+   "r1/tests/test_local_80_addendum_9_b4f_attack.py": "f0c4271b6d0cc0c4dc6576218b4162db9ca2e8e408a9f3945f65ce70880f52ab"
+  },
+  "local_attack_tests": {
+   "addendum6": {
+    "log": "reports/20261219-4f-addendum-38/local-add6-nine-tests.log",
+    "passed": 9,
+    "sha256": "39afe83ab2490c3550749c662dc54bc67a2c4ef7a1b819abda039bd344f39849"
+   },
+   "addendum8": {
+    "log": "reports/20261219-4f-addendum-38/local-add8-nine-tests.log",
+    "passed": 9,
+    "sha256": "b9fb4ced208058ec070a88cd5be85698bb25995271397141f20aa1285ffcc6cd"
+   },
+   "addendum9": {
+    "log": "reports/20261219-4f-addendum-38/local-add9-seven-tests.log",
+    "passed": 7,
+    "sha256": "68f91d007f9e55d5f1848b1c8bc90de5788ef77fadebb3ff5b1638e361b7fe3b"
+   }
+  },
+  "path": "reports/20261219-4f-addendum-38-executor-fixes.json",
+  "sha256": "027f8bb3c51530f3df107a30a76240556f0f67a00bc3ab90bba6dba6e301caac"
+ },
+ "affected_tests_log": "reports/20261219-4f-addendum-38/affected-tests.log",
+ "affected_tests_log_sha256": "c42d0168d8f0218a30e57ed16da981d0ba10c81ea3fbe23bd557cc48d2ee16bd",
+ "affected_tests_passed": 110,
+ "branch": "compute-20261219-75-b4f-launch-binding",
+ "executor_config_or_path_required": [
+  "executor_config",
+  "executor_config_path"
+ ],
+ "executor_config_required": [
+  "proposer_manifest",
+  "audit_environment_probe"
+ ],
+ "executor_pin": "reports/20261219-4f-addendum-38-executor-pin.json",
+ "executor_pin_sha256": "825720c74e050a49c69175c2b72c50f7716523e480cad54e45474eafd42d90f7",
+ "files": {
+  "r1/c3/a4_campaign_runner.py": "df455b9937de35a901ab692b54e829a566d70971842c1328931495fcd1ae3ab2",
+  "r1/c3/b4f_executor.py": "55c2262f9faea7830818d8f242699384d0b11683ec9181ca1008c0a68cc495ea",
+  "r1/c3/b4f_guards.py": "51a31979d1a515ba42c634b0fda419dd6d12071d04ecd427cdccfb57dc77c263",
+  "r1/c3/b4f_runner.py": "87ee35811f2d13bbd630b178646265b22cd87ba248687c899f3f6c44a76f25e7",
+  "r1/c3/bc_lease_guard.py": "a1a95e24690412a807a06d33f98cefe270bfcc8e349f9a4641b176da9ac51b40",
+  "r1/c3/d3c_audit_isolation.py": "f7468b4fc8286d123dc3dad75c42be1fc470c82dba244673339fb9e816f50a5d",
+  "r1/tests/test_b4f_executor.py": "1f52159719c71f599fc4aea87ff31eed16a190393d30da2779d3d48c70156ba7",
+  "r1/tests/test_b4f_launch_binding.py": "cf11013a37c18467cd21011ce0d4e458f36fe5980187527fbcbe5e34a38f4f45",
+  "r1/tests/test_b4f_launch_binding_attack.py": "78f8717ed914b380d940deca56972d1aa387eb9f8833bbbc1754d73f947b55da",
+  "tools/b4f_job_wrapper.py": "b6ed7564ca22a1486e6f0a1c50c8b0a6eeaaf805a8e68e96aa97b71d02e79170"
+ },
+ "generated_utc": "2026-12-19T16:20:07Z",
+ "launch_config_required": [
+  "arm_executor",
+  "audit_executor",
+  "executor_config or executor_config_path",
+  "refit_state_path",
+  "audit_state_path",
+  "weight_gate_state_path"
+ ],
+ "no_launch_statement": "No launch, GPU, lease, campaign, real model call, data read, protected read, retry or release performed.",
+ "previous_binding_commit": "5a68f3cf8f0a9ae2d9e74cc3997feec6fe8b742d",
+ "production_audit_environment_probe": {
+  "callable": "r1.c3.b4f_executor:production_audit_environment_probe",
+  "env_optional": {
+   "B4F_AUDIT_DATA_CACHE_ROOT": "OpenML audit data cache root; checked when set",
+   "B4F_AUDIT_REQUIRED_MODULES": "comma-separated importable modules; default numpy"
+  },
+  "env_required": [
+   "B4F_AUDIT_PYTHON",
+   "B4F_AUDIT_HARNESS_ROOT"
+  ],
+  "process": "before any audit fit, label read, cache open or search read",
+  "refusal": "B4FEnvironmentRefusal; runner settles zero-fit environment_refusal and allows only the single stage-wide retry",
+  "schema": "paperb_b4f_audit_environment_probe/v1"
+ },
+ "record_revision": "8a",
+ "schema": "paperb_b4f_stage_record_revision8a/v1",
+ "semantic_decisions": [
+  "B4FUnitRunner validates executor_config=None on execute/admit_audit_unit rather than the constructor so the unchanged Local add.6 direct-unit tests remain compatible; the wrapper refuses a launch without executor_config/path at construction and every arm/audit launch validates the config.",
+  "The production environment probe is declared in executor_config.audit_environment_probe as r1.c3.b4f_executor:production_audit_environment_probe and its env contract is declared in execution_plan.json.",
+  "Direct audit_executor unit calls without a probe keep returning no refusal when called outside a launch runner, preserving unchanged Local add.8 attack tests; launch runner/wrapper require a producer.",
+  "All local attack files are run unchanged; only Compute-owned tests/configs were updated to supply the now-required launch executor_config/probe."
+ ],
+ "task": "compute/20261219-75 addendum 38 (Local -80 addendum 9 M1/B9 fixes)"
+}

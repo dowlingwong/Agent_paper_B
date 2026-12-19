@@ -24,16 +24,16 @@
     "r1/c3/b4f_consumers.py:151 history_read"
    ],
    "runner": [
-    "r1/c3/b4f_runner.py:317 boundary",
-    "r1/c3/b4f_runner.py:323 prepare_roots",
-    "r1/c3/b4f_runner.py:419 arms",
-    "r1/c3/b4f_runner.py:432 audit"
+    "87ee35811f2d13bbd630b178646265b22cd87ba248687c899f3f6c44a76f25e7:317 boundary",
+    "87ee35811f2d13bbd630b178646265b22cd87ba248687c899f3f6c44a76f25e7:323 prepare_roots",
+    "87ee35811f2d13bbd630b178646265b22cd87ba248687c899f3f6c44a76f25e7:419 arms",
+    "87ee35811f2d13bbd630b178646265b22cd87ba248687c899f3f6c44a76f25e7:432 audit"
    ],
    "runner_consumers": [
-    "r1/c3/b4f_runner.py:323 boundary construction",
-    "r1/c3/b4f_runner.py:329 prepare_roots",
-    "r1/c3/b4f_runner.py:439 arm consumers",
-    "r1/c3/b4f_runner.py:450 audit consumers"
+    "87ee35811f2d13bbd630b178646265b22cd87ba248687c899f3f6c44a76f25e7:323 boundary construction",
+    "87ee35811f2d13bbd630b178646265b22cd87ba248687c899f3f6c44a76f25e7:329 prepare_roots",
+    "87ee35811f2d13bbd630b178646265b22cd87ba248687c899f3f6c44a76f25e7:439 arm consumers",
+    "87ee35811f2d13bbd630b178646265b22cd87ba248687c899f3f6c44a76f25e7:450 audit consumers"
    ],
    "search": [
     "r1/c3/b4f_consumers.py:130 search_write",
@@ -41,7 +41,7 @@
    ]
   },
   "consumer_module": {
-   "commit": "5a68f3cf8f0a9ae2d9e74cc3997feec6fe8b742d",
+   "commit": "8f80d9e11444d8d41b049d776526d49455eb3175",
    "path": "r1/c3/b4f_consumers.py",
    "sha256": "390d557492a93483f94e3e6b3549d2dffacfd70ad04d75896f2e005462ccdbe8"
   },
@@ -52,7 +52,7 @@
     "AuditIsolationGuard",
     "make_fresh_unit_root"
    ],
-   "commit": "5a68f3cf8f0a9ae2d9e74cc3997feec6fe8b742d",
+   "commit": "8f80d9e11444d8d41b049d776526d49455eb3175",
    "path": "r1/c3/d3c_audit_isolation.py",
    "sha256": "f7468b4fc8286d123dc3dad75c42be1fc470c82dba244673339fb9e816f50a5d"
   },
@@ -70,7 +70,7 @@
    "audit/refit"
   ],
   "rule": "final \u00a74F code binding must cite file:line for every actual read/write consumer and add one integration test per consumer showing current allowed and prior/foreign/sealed paths refused",
-  "status": "BOUND_IN_LAUNCH_BINDING_5A68F3CF8"
+  "status": "BOUND_IN_LAUNCH_BINDING_8F80D9E1"
  },
  "id_scheme": {
   "admission_unit_id": "<task>__s<start_seed> (roster start campaign_id)",
@@ -131,7 +131,7 @@
  "revision4a_utc": "2026-12-19T13:11:09Z",
  "revision5": {
   "active_binding": "2e2e192594552940fe8c163a8c39ad9066d5da04",
-  "consumption_records": "refit/audit consumption files beside guard state; terminal receipts required; gate call site r1/c3/b4f_runner.py:415-428",
+  "consumption_records": "refit/audit consumption files beside guard state; terminal receipts required; gate call site 87ee35811f2d13bbd630b178646265b22cd87ba248687c899f3f6c44a76f25e7:415-428",
   "loaded_weight_gate": "r1/c3/b4f_guards.py:1534; separate from blind checkpoint"
  },
  "revision6": {
@@ -153,10 +153,16 @@
   "utc": "2026-12-19T14:52:04Z"
  },
  "revision8": {
-  "active_binding": "5a68f3cf8f0a9ae2d9e74cc3997feec6fe8b742d",
+  "active_binding": "8f80d9e11444d8d41b049d776526d49455eb3175",
   "add8_fixes": "B1-B10,M1",
   "executors_bound": true,
   "utc": "2026-12-19T15:31:51Z"
+ },
+ "revision8a": {
+  "active_binding": "8f80d9e11444d8d41b049d776526d49455eb3175",
+  "add9_fixes": "M1,B9",
+  "executors_bound": true,
+  "utc": "2026-12-19T16:20:07Z"
  },
  "schema": "paperb_b4f_path_bindings/v1",
  "sealed_markers": [

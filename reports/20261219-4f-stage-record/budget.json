@@ -53,7 +53,7 @@
   "charge_bound_gpu_h": 1.0166666666666666,
   "charge_bound_rule": "charge bound min(U_max + 60 s, scheduler limit) = 3660 s while release unconfirmed; scheduler action limit 3599 s + PERIODIC_EXPR_INTERVAL 60 s + 0.804 s removal latency = 3659.804 s <= 3660 s, callback-independent",
   "enforced_260_bound": "ledger predicate B = 260 - S - Q >= U_max + R + H = 2.0166666666; U_max alone does not enforce the 260 total",
-  "enforced_by": "r1/c3/b4f_guards.py B4FCampaignLimits (lines 932+); r1/c3/b4f_runner.py execute passes consumers/campaign limits",
+  "enforced_by": "r1/c3/b4f_guards.py B4FCampaignLimits (lines 932+); 87ee35811f2d13bbd630b178646265b22cd87ba248687c899f3f6c44a76f25e7 execute passes consumers/campaign limits",
   "measured_worst_case_note": "revision 1 measured eight-row replay mean envelope (retained as historical); replaced by worst_case_unit_bound_gpu_h",
   "measured_worst_case_unit_envelope_gpu_h": 0.5180091811363453,
   "measured_worst_case_unit_envelope_seconds": 1864.833052090843,
@@ -166,7 +166,7 @@
    ],
    "one_time_consumed": true
   },
-  "tests": "test_guards_enforce_refit_and_audit_and_campaign_limits in r1/tests/test_b4f_launch_binding.py @ 2e2e192594552940fe8c163a8c39ad9066d5da04"
+  "tests": "test_guards_enforce_refit_and_audit_and_campaign_limits in cf11013a37c18467cd21011ce0d4e458f36fe5980187527fbcbe5e34a38f4f45 @ 2e2e192594552940fe8c163a8c39ad9066d5da04"
  },
  "frozen": {
   "audit_fits": 18200,
@@ -179,7 +179,7 @@
   "n": 364
  },
  "guards": {
-  "b4f_guard_commit": "5a68f3cf8f0a9ae2d9e74cc3997feec6fe8b742d",
+  "b4f_guard_commit": "8f80d9e11444d8d41b049d776526d49455eb3175",
   "b4f_guard_module": "r1/c3/b4f_guards.py",
   "b4f_guard_sha256": "51a31979d1a515ba42c634b0fda419dd6d12071d04ecd427cdccfb57dc77c263",
   "bc_lease_guard_sha256": "a1a95e24690412a807a06d33f98cefe270bfcc8e349f9a4641b176da9ac51b40",
@@ -188,10 +188,10 @@
   "d3c_budget_rev5_commit": "fb31ff2817234bec94d2e37ed98da278712548fc",
   "d3c_budget_rev5_provenance_sha256": "e7430c00d12dc700db5522d80180b8972771384ca5f79c4c412c0471828d0a5d",
   "gate": "final \u00a74F wrapper binds these exact files/hashes and passes affected tests before any launch",
-  "isolation_commit": "5a68f3cf8f0a9ae2d9e74cc3997feec6fe8b742d",
+  "isolation_commit": "8f80d9e11444d8d41b049d776526d49455eb3175",
   "isolation_module_sha256": "f7468b4fc8286d123dc3dad75c42be1fc470c82dba244673339fb9e816f50a5d",
   "launch_binding_branch": "compute-20261219-75-b4f-launch-binding",
-  "launch_binding_commit": "5a68f3cf8f0a9ae2d9e74cc3997feec6fe8b742d",
+  "launch_binding_commit": "8f80d9e11444d8d41b049d776526d49455eb3175",
   "original_note": "62-hex value in revision 1; corrected in revision 2 to the 64-hex sha256 of r1/c3/d3c_budget.py at 85169a97a9852e04d2aa664090a1f9b15553cd92",
   "original_record_value_62hex": "7e6d3b8a964b91502ae27b22d3863d7c9e05a58d5b525fc1343a44aba8f22a"
  },
@@ -404,11 +404,12 @@
  "revision4_utc": "2026-12-19T12:24:50Z",
  "revision4a_utc": "2026-12-19T13:11:09Z",
  "revision6_utc": "2026-12-19T14:17:03Z",
+ "revision8a_utc": "2026-12-19T16:20:07Z",
  "schema": "paperb_b4f_budget/v1",
  "storage_copy_binding": {
   "guard": "r1/c3/b4f_guards.py B4FStorageGuard lines 266+ and 288+ (copy_host/copy_free fields)",
   "record": {
-   "commit": "5a68f3cf8f0a9ae2d9e74cc3997feec6fe8b742d",
+   "commit": "8f80d9e11444d8d41b049d776526d49455eb3175",
    "consumer_calls": {
     "audit/refit": [
      "r1/c3/b4f_consumers.py:154 audit_write",
@@ -431,10 +432,10 @@
      "r1/c3/b4f_consumers.py:151 history_read"
     ],
     "runner_consumers": [
-     "r1/c3/b4f_runner.py:217 boundary construction",
-     "r1/c3/b4f_runner.py:223 prepare_roots",
-     "r1/c3/b4f_runner.py:309 arm consumers",
-     "r1/c3/b4f_runner.py:315 audit consumers"
+     "87ee35811f2d13bbd630b178646265b22cd87ba248687c899f3f6c44a76f25e7:217 boundary construction",
+     "87ee35811f2d13bbd630b178646265b22cd87ba248687c899f3f6c44a76f25e7:223 prepare_roots",
+     "87ee35811f2d13bbd630b178646265b22cd87ba248687c899f3f6c44a76f25e7:309 arm consumers",
+     "87ee35811f2d13bbd630b178646265b22cd87ba248687c899f3f6c44a76f25e7:315 audit consumers"
     ],
     "search": [
      "r1/c3/b4f_consumers.py:130 search_write",
@@ -442,7 +443,7 @@
     ]
    },
    "evidence": "reports/20261219-4f-addendum-30/item5-cpu-evidence.json",
-   "guard_commit": "5a68f3cf8f0a9ae2d9e74cc3997feec6fe8b742d",
+   "guard_commit": "8f80d9e11444d8d41b049d776526d49455eb3175",
    "guard_module": "r1/c3/d3c_audit_isolation.py",
    "guard_sha256": "f7468b4fc8286d123dc3dad75c42be1fc470c82dba244673339fb9e816f50a5d",
    "integration_tests": [
