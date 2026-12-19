@@ -695,3 +695,39 @@ Local also writes up front, in its next check, the **complete acceptance criteri
 ## Addendum 41 (record) · 19:02 CET 19 Dec 2026
 
 The Coordinator accepts addendum 41 (61410c376) as the direct follow-up to Local -80 addendum 12, whose next step named this fix. Local re-checks it in -80 addendum 13. It is noted that main 4dbd604e8, an owner commit, adds the dual-v100 storage rule (`canon/COMPUTE.md`): if §4F or C ever uses dual-v100, use only `/data`, and run `tools/dual_v100_storage.py` before each launch.
+
+## Addendum 42 · 19:35 CET 19 Dec 2026 · stage r4: one effective manifest, plus the qualification protocol (CPU only)
+
+The ruling is `reports/20261219-sci-packets/B4F_STAGE_R4_SCIENCE_RULING.md`. Science accepts the launch-binding code at 2abadb886 and asks for no further hook fix. Deliver **two packets in one pass**.
+
+**Packet 1 — one effective stage manifest at 2abadb886** (r4 items 1–4):
+1. Reconcile d008d6b11, 6151221de / 5e424532 and 2abadb886 into **one** manifest. Resolve the two allowances digests `4d0cfe59…` and `2c3cfd7d…`: say which is effective and why. Record:
+   - supersessions;
+   - the effective data, roster, refit, job, environment, analysis and prediction hashes;
+   - permitted operations and seals;
+   - remaining allowances;
+   - verification receipts.
+2. **The search-divergence rule, bound to the actual code.** Quote, with file:line and sha256, how the executor and the downstream analysis handle:
+   - failed and divergent search runs;
+   - cap accounting;
+   - incumbent adoption;
+   - retries;
+   - the terminal fallback;
+   - invalid endpoints.
+   The Coordinator then copies that quote verbatim into `PREDICTION_AND_ANALYSIS.md` before any exposure. Do not invent a rule: state only what the code does.
+3. **Loaded-weight checks and consumption.** Show where both loaded K and P weight checks run before the first campaign, separately from the blind four-campaign checkpoint. Show the durable consumption record before each one-time refit and audit, the refusal on ambiguous or spent use, and the recovery exceptions. Give file:line and a test for each.
+4. **Addendum 33 receipts.** List them, cleared. Then state **which bound governs the qualification**. The current hold is 3,599 s with a 3,660 s charge; the qualification needs a 5,675 s job bound. A changed hold or bound must be enforced and verified separately: stalled callbacks, partial retrieval with hash match through removal and eviction. Reuse matching proofs, and give new proofs only for what changes.
+
+**Packet 2 — the qualification protocol** (option A, `B4F_COST_QUALIFICATION_R3_SCIENCE_RULING.md`), for Science before any run:
+- a timing-only scope;
+- cleared non-study inputs only;
+- the deployed path at 2abadb886;
+- reservations and the serial ledger at 5,675 s per job;
+- termination and preservation controls;
+- the staging location and peak bytes, admitted by `section4a_space.py` where on DeepThought;
+- the **timing → c** and **c → m** rules, frozen before any timing is observed;
+- the result packet contents Science lists: protocol and pins, hardware, the job and attempt ledger, raw timing and billing receipts, coverage, overheads, failures, censoring, termination and retrieval evidence, a reproducible c, and the m selection with costs reconciled to 260 / 48 / 2 / the engineering cap.
+
+**Also:** run the matched final-release suite at 2abadb886, which must show 0 new FAILED or ERROR ids against the release baseline, and report it for the Coordinator's technical acceptance (r4 item 5).
+
+Deliver the two packets as .md and JSON files. No GPU, no host write, no launch.
