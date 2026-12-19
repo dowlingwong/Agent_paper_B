@@ -56,6 +56,33 @@ class Chat:
         return self.replies.pop(0)
 
 
+@pytest.mark.parametrize("wire", [
+    b'{"messages": []}',                                        # no cap
+    b'{"max_completion_tokens": 1024}',                         # other field
+    b'{"n_predict": 1024}',
+    b'{"max_tokens": 1024, "max_completion_tokens": 1024}',     # two cap fields
+    b'{"max_tokens": 1024, "n_predict": 4096}',
+    b'{"max_tokens": 1025}', b'{"max_tokens": 1024.0}', b'{"max_tokens": true}',
+    b'{"max_tokens": 1024, "max_tokens": 1024}',                # duplicate key
+    b'{"max_tokens": 1024, "m": {"a": 1, "a": 2}}',             # nested duplicate
+    b'{"max_tokens": 1024, "t": NaN}', b'[1024]', "{}",
+])
+def test_ingress_guard_refuses(wire):
+    with pytest.raises(ValueError):
+        P.ingress_guard(wire)
+
+
+def test_ingress_guard_limits():
+    assert P.ingress_guard(b'{"max_tokens": 1024, "cache_prompt": false}')["max_tokens"] == 1024
+    assert P.ingress_guard(b'{"max_tokens": 128}', 128)["max_tokens"] == 128
+    with pytest.raises(ValueError):
+        P.ingress_guard(b'{"max_tokens": 128}')
+    with pytest.raises(ValueError):
+        P.ingress_guard(b'{"max_tokens": 4096}', 4096)
+    wire = json.dumps({"cache_prompt": False, "max_tokens": P.LIMIT}).encode()
+    assert P.ingress_guard(wire)["cache_prompt"] is False
+
+
 def test_limit_rides_in_body_and_keeps_cache_prompt():
     sent = []
     chat = P.limit_chat_model(Chat([Msg(GOOD, "stop")], sent))

@@ -26,10 +26,33 @@ def serialize(template):
     return json.dumps(dict(template, max_tokens=LIMIT), allow_nan=False).encode()
 
 
+def _unique(pairs):
+    check(len({key for key, _ in pairs}) == len(pairs))
+    return dict(pairs)
+
+
+def _no_constant(name):
+    raise ValueError(f"non-finite JSON constant {name}")
+
+
+def ingress_guard(wire, limit=LIMIT):
+    """Server-ingress check on the exact request bytes (addendum 71 B1).
+
+    Refuses: no cap; a cap field other than ``max_tokens``; more than one cap field; a cap that is
+    not the integer ``limit``; duplicate keys at any depth; non-finite constants. ``limit`` is
+    1,024 for study proposals and 128 for conformance calls.
+    """
+    check(type(wire) is bytes and limit in (LIMIT, 128))
+    body = json.loads(wire, object_pairs_hook=_unique, parse_constant=_no_constant)
+    check(isinstance(body, dict) and [key for key in body if key in LIMIT_KEYS] == ["max_tokens"])
+    check(type(body["max_tokens"]) is int and body["max_tokens"] == limit)
+    return body
+
+
 def admit(wire, expected):
     """Compare exact bytes to an independently rendered request at server ingress."""
     check(type(wire) is bytes and wire == serialize(expected))
-    check(json.loads(wire)["max_tokens"] == LIMIT)
+    ingress_guard(wire)
 
 
 def consume(template, wire, response, validate):
