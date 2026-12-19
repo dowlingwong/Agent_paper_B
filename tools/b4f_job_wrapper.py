@@ -98,10 +98,12 @@ def command_release(spec: Mapping[str, Any] | None, *, name: str,
 
 
 def load_callable(spec: str | None, *, what: str,
-                  pinned_spec: str | None = None) -> Callable[..., Any] | None:
+                  pinned_spec: str | None = None,
+                  key: str | None = None) -> Callable[..., Any] | None:
     """Resolve one launch-path hook through the shared runner helper."""
     try:
-        return R.resolve_launch_hook(spec, what=what, pinned_spec=pinned_spec)
+        return R.resolve_launch_hook(
+            spec, what=what, pinned_spec=pinned_spec, key=key)
     except R.B4FRunnerError as exc:
         raise B4FLaunchBindingError(str(exc)) from exc
 
@@ -174,23 +176,16 @@ class B4FJobWrapper:
                 "(U_max + 60 s reserve minus PERIODIC_EXPR_INTERVAL 60 s)")
         self.allowed_job_duration_s = sched_limit
         self.config = dict(launch_config)
-        raw_exec_cfg = self.config.get("executor_config")
-        if raw_exec_cfg is None and self.config.get("executor_config_path"):
-            _exec_path = Path(self.config["executor_config_path"])
-            try:
-                raw_exec_cfg = json.loads(_exec_path.read_text(encoding="utf-8"))
-            except (OSError, json.JSONDecodeError) as exc:
-                raise B4FLaunchBindingError("executor_config_path is unreadable") from exc
-        if raw_exec_cfg is None:
-            raise B4FLaunchBindingError(
-                "launch_config.executor_config or executor_config_path is required "
-                "for a launch unit")
-        if not isinstance(raw_exec_cfg, Mapping):
-            raise B4FLaunchBindingError("executor_config must be a mapping")
+        # Bind launch + executor configuration once.  The path is read here only;
+        # no run-path step re-reads it or re-imports a hook string.
         try:
-            R.B4FUnitRunner._validate_launch_executor_config(raw_exec_cfg)
+            self.bound_launch = R.bind_launch_config(
+                self.config, strict=True, require_manifest=True,
+                require_probe=True)
         except R.B4FRunnerError as exc:
             raise B4FLaunchBindingError(str(exc)) from exc
+        self.executor_config = self.bound_launch
+        self.config = self.bound_launch.launch_config
         job_id = self.config.get("job_id")
         release_cfg = self.config.get("release") or {}
         for channel in ("primary", "fallback"):
@@ -215,22 +210,15 @@ class B4FJobWrapper:
         self.heartbeat_path = Path(self.config["heartbeat_path"])
         self.telemetry_probe = telemetry_probe
         resolved_arm = load_callable(
-            arm_executor, what="arm_executor",
+            arm_executor, what="arm_executor", key="arm_executor",
             pinned_spec=R.PRODUCTION_ARM_EXECUTOR)
         resolved_audit = load_callable(
-            audit_executor, what="audit_executor",
+            audit_executor, what="audit_executor", key="audit_executor",
             pinned_spec=R.PRODUCTION_AUDIT_EXECUTOR)
-        for key, current in (("arm_executor", resolved_arm),
-                             ("audit_executor", resolved_audit)):
-            spec = self.config.get(key)
-            if spec is not None:
-                target = load_callable(
-                    spec, what=key, pinned_spec=R.PINNED_LAUNCH_HOOKS[key])
-                if current is None:
-                    if key == "arm_executor":
-                        resolved_arm = target
-                    else:
-                        resolved_audit = target
+        if resolved_arm is None:
+            resolved_arm = self.bound_launch.launch_hook("arm_executor")
+        if resolved_audit is None:
+            resolved_audit = self.bound_launch.launch_hook("audit_executor")
         self.arm_executor = resolved_arm
         self.audit_executor = resolved_audit
         if self.arm_executor is None or self.audit_executor is None:
@@ -319,10 +307,7 @@ class B4FJobWrapper:
             audit_state_path=cfg.get("audit_state_path"),
             weight_gate_state_path=cfg.get("weight_gate_state_path"),
             weight_gate_inputs=cfg.get("weight_gate_inputs"),
-            executor_config=(
-                json.loads(Path(cfg["executor_config_path"]).read_text())
-                if cfg.get("executor_config") is None and cfg.get("executor_config_path")
-                else cfg.get("executor_config")))
+            executor_config=self.bound_launch)
         self.runner = runner
         # Call sites: storage admission, budget admission (dead-man start) and root creation.
         acquired_at = cfg.get("job_started_at", self._started_at)
@@ -362,6 +347,9 @@ class B4FJobWrapper:
             "job_key": cfg.get("job_key"), "job_id": cfg.get("job_id"),
             "heartbeats_written": self.heartbeats_written,
             "last_heartbeat": self.last_heartbeat,
+            "bound_launch": self.bound_launch.snapshot(),
+            "executor_config_sha256": self.bound_launch.executor_config_sha256,
+            "launch_config_sha256": self.bound_launch.launch_config_sha256,
             "terminal": terminal,
             "runner": runner.snapshot(),
         })

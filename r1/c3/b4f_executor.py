@@ -43,6 +43,7 @@ from typing import Any, Callable, Mapping, Sequence
 
 from r1.c3 import a4_campaign_runner as R4
 from r1.c3 import a4_live_binding as LB
+from r1.c3 import b4f_runner as BR
 from r1.c3 import b4f_contracts as C
 from r1.c3 import b4f_guards as G
 from r1.c3 import b4f_roster as R
@@ -138,21 +139,34 @@ class _NoShadowPrior:
 
 
 def _resolve_callable(spec: Any, *, what: str) -> Callable[..., Any] | None:
+    """Return a hook captured at binding; a string is never re-imported here."""
     if spec is None:
         return None
     if callable(spec):
         return spec
     if not isinstance(spec, str) or spec.count(":") != 1:
         raise B4FExecutorError(f"{what} must be a callable or 'module:callable'")
-    module_name, attr = spec.split(":", 1)
-    try:
-        module = importlib.import_module(module_name)
-    except Exception as exc:  # noqa: BLE001
-        raise B4FExecutorError(f"{what} module unavailable: {exc}") from exc
-    target = getattr(module, attr, None)
-    if not callable(target):
-        raise B4FExecutorError(f"{what} does not resolve to a callable: {spec}")
+    target = BR.lookup_bound_callable(spec)
+    if target is None:
+        raise B4FExecutorError(
+            f"{what} is an unbound string declaration reaching the executor; "
+            f"hooks must be bound before execution (refused): {spec}")
     return target
+
+
+def _bound_launch(executor_config: Any, *, attempt_root: Any = None) -> BR.BoundLaunch:
+    """Return the immutable bound launch; direct unit calls bind once here."""
+    if isinstance(executor_config, BR.BoundLaunch):
+        return executor_config
+    if executor_config is None:
+        raise B4FExecutorError(
+            "b4f executor requires a BoundLaunch executor_config")
+    try:
+        return BR.bind_executor_config(
+            executor_config, strict=False, require_manifest=False,
+            require_probe=False)
+    except BR.B4FRunnerError as exc:
+        raise B4FExecutorError(str(exc)) from exc
 
 
 def _load_json_mapping(path: str | Path, what: str) -> dict[str, Any]:
@@ -168,33 +182,7 @@ def _load_json_mapping(path: str | Path, what: str) -> dict[str, Any]:
     return dict(doc)
 
 
-def _resolve_config(kwargs: Mapping[str, Any]) -> dict[str, Any]:
-    raw = kwargs.get("executor_config")
-    if raw is None:
-        raw = os.environ.get("PBC_B4F_EXECUTOR_CONFIG")
-    if raw is None:
-        attempt_root = kwargs.get("attempt_root")
-        if attempt_root is not None:
-            root = Path(attempt_root)
-            candidates = (
-                root.parent.parent / "b4f_executor_config.json",
-                root.parent / "b4f_executor_config.json",
-                root / "b4f_executor_config.json",
-            )
-            for candidate in candidates:
-                if candidate.is_file():
-                    raw = candidate
-                    break
-    if isinstance(raw, (str, Path)):
-        cfg = _load_json_mapping(raw, "executor_config")
-    elif isinstance(raw, Mapping):
-        cfg = dict(raw)
-    else:
-        raise B4FExecutorError(
-            "b4f executor requires an executor_config mapping/path or PBC_B4F_EXECUTOR_CONFIG")
-    if cfg.get("schema") not in (None, EXECUTOR_SCHEMA):
-        raise B4FExecutorError(f"executor_config schema must be {EXECUTOR_SCHEMA!r}")
-    return cfg
+
 
 
 def _sha256_file(path: str | Path) -> str:
@@ -285,6 +273,7 @@ def _routing(cfg: Mapping[str, Any], refit_guard: Any) -> tuple[dict[str, Any], 
 
 
 def _build_arm_object(arm: str, route: Mapping[str, Any], cfg: Mapping[str, Any], *,
+                      bound: BR.BoundLaunch,
                       ctx: Any, tokenizers: Mapping[str, Any] | None,
                       fallback: Any, ledger_path: Path, start_id: str, task: str,
                       progress: Callable[..., Any], limits: Any) -> Any:
@@ -325,7 +314,10 @@ def _build_arm_object(arm: str, route: Mapping[str, Any], cfg: Mapping[str, Any]
         model = route.get("deployed_model")
         if not isinstance(model, Mapping) or not isinstance(model.get("sha256"), str):
             raise B4FExecutorError("arm X routing lacks a deployed_model digest")
-        supply = _resolve_callable(cfg.get("x_supply"), what="x_supply")
+        supply = bound.executor_hook("x_supply")
+        if supply is None and cfg.get("x_supply") is not None:
+            raise B4FExecutorError(
+                "executor_config.x_supply string reached the executor unbound (refused)")
         kwargs: dict[str, Any] = {
             "ledger_path": ledger_path, "start_id": start_id,
             "shadow_prior": _NoShadowPrior(), "fallback": fallback,
@@ -370,7 +362,8 @@ def _build_arm_object(arm: str, route: Mapping[str, Any], cfg: Mapping[str, Any]
     raise B4FExecutorError(f"unknown §4F arm {arm!r}")
 
 
-def _make_factory(*, cfg: Mapping[str, Any], d3_manifest: Any, constants: Any,
+def _make_factory(*, cfg: Mapping[str, Any], bound: BR.BoundLaunch,
+                  d3_manifest: Any, constants: Any,
                   arm: str, task: str, harness: Path, consumers: Any,
                   limits: Any, guard: Any, routing: Mapping[str, Any],
                   capture: list, runtime_state: dict, manager_factory: Any,
@@ -442,7 +435,8 @@ def _make_factory(*, cfg: Mapping[str, Any], d3_manifest: Any, constants: Any,
         shadow_path.touch(exist_ok=True)
         route = routing[arm]
         arm_obj = _build_arm_object(
-            arm, route, cfg, ctx=ctx, tokenizers=tokenizers_map, fallback=fallback,
+            arm, route, cfg, bound=bound, ctx=ctx, tokenizers=tokenizers_map,
+            fallback=fallback,
             ledger_path=ledger_path, start_id=instance_id, task=node,
             progress=progress, limits=limits)
         sidecar_label = {"K": "A5", "P": "A5", "X": "A5", "L": "LADDER"}[arm]
@@ -691,7 +685,8 @@ def arm_executor(*, campaign_id: str, arm: str, index: int, attempt_id: str,
     expected_cid = consumers.campaign_id(arm)
     if str(campaign_id) != expected_cid:
         raise B4FExecutorError("arm_executor campaign_id differs from the consumer boundary")
-    cfg = _resolve_config({"executor_config": executor_config, "attempt_root": consumers.unit_root})
+    bound = _bound_launch(executor_config, attempt_root=consumers.unit_root)
+    cfg = bound.executor_config
     roster_row = _require_roster_row(cfg, consumers.admission_unit_id)
     if arm not in roster_row["arm_order"]:
         raise B4FExecutorError(f"arm {arm} is outside roster arm_order")
@@ -712,11 +707,26 @@ def arm_executor(*, campaign_id: str, arm: str, index: int, attempt_id: str,
     if not isinstance(observed, Mapping):
         raise B4FExecutorError("executor_config.observed is required by the released run_chunk path")
     constants = A.load_constants(d3_manifest)
-    manager_factory = _resolve_callable(cfg.get("manager_factory"), what="manager_factory")
-    worker_factory = _resolve_callable(cfg.get("worker_factory"), what="worker_factory")
-    tokenizers = cfg.get("tokenizers")
-    if isinstance(tokenizers, str):
-        tokenizers = _resolve_callable(tokenizers, what="tokenizers")()
+    manager_factory = bound.executor_hook("manager_factory")
+    if manager_factory is None and cfg.get("manager_factory") is not None:
+        raise B4FExecutorError(
+            "executor_config.manager_factory string reached the executor unbound (refused)")
+    worker_factory = bound.executor_hook("worker_factory")
+    if worker_factory is None and cfg.get("worker_factory") is not None:
+        raise B4FExecutorError(
+            "executor_config.worker_factory string reached the executor unbound (refused)")
+    tokenizers_hook = bound.executor_hook("tokenizers")
+    raw_tokenizers = cfg.get("tokenizers")
+    if tokenizers_hook is not None:
+        tokenizers = tokenizers_hook()
+    else:
+        tokenizers = raw_tokenizers
+        if isinstance(tokenizers, str):
+            raise B4FExecutorError(
+                "executor_config.tokenizers string reached the executor unbound (refused)")
+    if tokenizers is not None and not isinstance(tokenizers, Mapping):
+        raise B4FExecutorError(
+            "executor_config.tokenizers must be a callable or mapping")
 
     search_root = consumers.unit_root / "search" / arm / attempt_id
     search_root = consumers.search_write(campaign_id, search_root)
@@ -734,7 +744,7 @@ def arm_executor(*, campaign_id: str, arm: str, index: int, attempt_id: str,
     capture: list[Any] = []
     runtime_state: dict[str, Any] = {}
     factory = _make_factory(
-        cfg=cfg, d3_manifest=d3_manifest, constants=constants, arm=arm, task=task,
+        cfg=cfg, bound=bound, d3_manifest=d3_manifest, constants=constants, arm=arm, task=task,
         harness=harness, consumers=consumers, limits=limits, guard=guard,
         routing=routes, capture=capture, runtime_state=runtime_state,
         manager_factory=manager_factory, worker_factory=worker_factory,
@@ -918,22 +928,26 @@ def production_audit_environment_probe() -> dict[str, Any]:
     }
 
 
-def _environment_refusal_reason(cfg: Mapping[str, Any], runner_fn: Any,
+def _environment_refusal_reason(cfg: Any, runner_fn: Any,
                                 roster_row: Mapping[str, Any]) -> str | None:
     """Run an explicitly bound pre-fit environment probe; return a refusal reason or None.
 
-    The probe is the fail-closed producer for ``environment_refusal`` before any fit
-    or label read.  It may be bound as ``executor_config.audit_environment_probe``
-    or exposed as ``runner.environment_probe`` / ``runner.preflight``.
+    The probe object was captured in the immutable BoundLaunch; it is never
+    re-imported from a config string here.  A fallback exposed as
+    ``runner.environment_probe`` / ``runner.preflight`` remains supported.
     """
-    raw = cfg.get("audit_environment_probe")
-    if raw is None:
-        raw = getattr(runner_fn, "environment_probe", None)
-    if raw is None:
-        raw = getattr(runner_fn, "preflight", None)
-    if raw is None:
+    bound = cfg if isinstance(cfg, BR.BoundLaunch) else _bound_launch(cfg)
+    probe = bound.executor_hook("audit_environment_probe")
+    if probe is None:
+        probe = getattr(runner_fn, "environment_probe", None)
+    if probe is None:
+        probe = getattr(runner_fn, "preflight", None)
+    if probe is None:
         return None
-    probe = _resolve_callable(raw, what="audit_environment_probe")
+    if not callable(probe):
+        raise B4FExecutorError(
+            "audit_environment_probe is not a bound callable; string reaching "
+            "the executor is refused")
     try:
         result = probe()
     except G.B4FEnvironmentRefusal as exc:
@@ -963,19 +977,24 @@ def audit_executor(*, unit_id: str, attempt_id: str, attempt_root: str | Path,
     if not callable(audit_fit):
         raise B4FExecutorError("audit_executor requires the runner's audit_fit callback")
     attempt_root = Path(attempt_root)
-    cfg = _resolve_config({"executor_config": executor_config, "attempt_root": attempt_root})
+    bound = _bound_launch(executor_config, attempt_root=attempt_root)
+    cfg = bound.executor_config
     roster_row = _require_roster_row(cfg, unit_id)
     seeds = [int(s) for s in roster_row["audit_seeds"]]
     task = str(roster_row["task"])
     start_seed = int(roster_row["start_seed"])
     campaign_id = str(roster_row["campaign_id"])
-    runner_fn = _resolve_callable(cfg.get("audit_runner"), what="audit_runner")
+    runner_fn = bound.executor_hook("audit_runner")
     if runner_fn is None:
+        if cfg.get("audit_runner") is not None:
+            raise B4FExecutorError(
+                "executor_config.audit_runner string reached the executor "
+                "unbound (refused)")
         raise B4FExecutorError(
-            "executor_config.audit_runner is required (callable or 'module:callable')")
+            "executor_config.audit_runner is required (bound callable)")
     # Pre-fit/pre-label-read environment refusal producer.  Runs before any
     # durable fit charge, cache open or search/audit read.
-    refusal = _environment_refusal_reason(cfg, runner_fn, roster_row)
+    refusal = _environment_refusal_reason(bound, runner_fn, roster_row)
     if refusal is not None:
         refusal_path = consumers.audit_write(
             consumers.campaign_id("K"),

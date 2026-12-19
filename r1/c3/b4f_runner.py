@@ -19,11 +19,16 @@ without launching a lease, model, GPU or data read.
 """
 from __future__ import annotations
 
+import copy
+import hashlib
 import importlib
+import inspect
 import json
 import re
+import sys
 import threading
 import time
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Callable, Mapping
 
@@ -39,7 +44,8 @@ class B4FRunnerError(RuntimeError):
 # Exact production identities declared in the §4F stage record
 # (reports/20261219-4f-stage-record/execution_plan.json).  Launch-path
 # module:name declarations are resolved at binding validation, must be
-# callable, and must equal these identities before any arm can run.
+# callable, and must equal these identities by module, qualname and module
+# file sha256 before any arm can run.
 PRODUCTION_ARM_EXECUTOR = "r1.c3.b4f_executor:arm_executor"
 PRODUCTION_AUDIT_EXECUTOR = "r1.c3.b4f_executor:audit_executor"
 PRODUCTION_AUDIT_ENVIRONMENT_PROBE = (
@@ -48,6 +54,30 @@ PINNED_LAUNCH_HOOKS = {
     "arm_executor": PRODUCTION_ARM_EXECUTOR,
     "audit_executor": PRODUCTION_AUDIT_EXECUTOR,
     "audit_environment_probe": PRODUCTION_AUDIT_ENVIRONMENT_PROBE,
+}
+# The stage-record code hash of the module that defines each pinned hook.
+# Updated with the stage record at revision 8c.
+PINNED_EXECUTOR_MODULE_SHA256 = (
+    "23c459f25aa2689e9fb9e9959b67eacbc6cc2005caf50f2f5fa37e293ec7b2cd")
+PINNED_LAUNCH_HOOK_IDENTITIES = {
+    "arm_executor": {
+        "spec": PRODUCTION_ARM_EXECUTOR,
+        "module": "r1.c3.b4f_executor",
+        "qualname": "arm_executor",
+        "file_sha256": PINNED_EXECUTOR_MODULE_SHA256,
+    },
+    "audit_executor": {
+        "spec": PRODUCTION_AUDIT_EXECUTOR,
+        "module": "r1.c3.b4f_executor",
+        "qualname": "audit_executor",
+        "file_sha256": PINNED_EXECUTOR_MODULE_SHA256,
+    },
+    "audit_environment_probe": {
+        "spec": PRODUCTION_AUDIT_ENVIRONMENT_PROBE,
+        "module": "r1.c3.b4f_executor",
+        "qualname": "production_audit_environment_probe",
+        "file_sha256": PINNED_EXECUTOR_MODULE_SHA256,
+    },
 }
 DECLARED_EXECUTOR_CONFIG_HOOKS = frozenset({
     "arm_executor", "audit_executor", "audit_environment_probe",
@@ -60,6 +90,145 @@ _HOOK_KEY_SUFFIXES = (
 )
 _MODULE_NAME_RE = re.compile(
     r"^[A-Za-z_][A-Za-z0-9_]*(\.[A-Za-z_][A-Za-z0-9_]*)*$")
+_BOUND_CALLABLES: dict[str, Callable[..., Any]] = {}
+
+
+class _FrozenDict(dict):
+    """Read-only dict subclass that remains JSON-serialisable by the standard library."""
+
+    def _readonly(self, *args: Any, **kwargs: Any) -> Any:
+        raise TypeError("BoundLaunch configuration is immutable")
+
+    __setitem__ = __delitem__ = clear = pop = popitem = setdefault = update = _readonly
+    __ior__ = _readonly
+
+
+class _FrozenList(list):
+    """Read-only list subclass that keeps isinstance(..., list) behaviour."""
+
+    def _readonly(self, *args: Any, **kwargs: Any) -> Any:
+        raise TypeError("BoundLaunch configuration is immutable")
+
+    __setitem__ = __delitem__ = append = extend = insert = pop = remove = clear = _readonly
+    sort = reverse = __iadd__ = __imul__ = _readonly
+
+
+def _freeze_config(value: Any) -> Any:
+    if isinstance(value, Mapping):
+        frozen = _FrozenDict()
+        for key, item in value.items():
+            dict.__setitem__(frozen, key, _freeze_config(item))
+        return frozen
+    if isinstance(value, list):
+        frozen = _FrozenList()
+        for item in value:
+            list.append(frozen, _freeze_config(item))
+        return frozen
+    if isinstance(value, tuple):
+        return tuple(_freeze_config(item) for item in value)
+    if isinstance(value, set):
+        return frozenset(_freeze_config(item) for item in value)
+    try:
+        return copy.deepcopy(value)
+    except Exception:  # noqa: BLE001 - opaque objects stay by reference
+        return value
+
+
+def _sha256_file(path: str | Path) -> str:
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+
+def _callable_identity(target: Callable[..., Any]) -> dict[str, Any]:
+    module_name = str(getattr(target, "__module__", "") or "")
+    qualname = str(getattr(target, "__qualname__", getattr(target, "__name__", "")) or "")
+    source_file = None
+    try:
+        source_file = inspect.getsourcefile(target)
+    except Exception:  # noqa: BLE001
+        source_file = None
+    if source_file is None:
+        module = sys.modules.get(module_name)
+        source_file = getattr(module, "__file__", None)
+    file_sha256 = None
+    if source_file:
+        try:
+            file_sha256 = _sha256_file(source_file)
+        except OSError:
+            file_sha256 = None
+    return {"module": module_name, "qualname": qualname,
+            "file_sha256": file_sha256}
+
+
+def _digestable(value: Any) -> Any:
+    if callable(value):
+        return {"__callable__": _callable_identity(value)}
+    if isinstance(value, Mapping):
+        return {str(key): _digestable(value[key]) for key in sorted(value, key=str)}
+    if isinstance(value, (list, tuple)):
+        return [_digestable(item) for item in value]
+    if isinstance(value, (str, int, float, bool)) or value is None:
+        return value
+    return {"__repr__": repr(value)}
+
+
+def _config_sha256(config: Mapping[str, Any]) -> str:
+    blob = json.dumps(_digestable(config), sort_keys=True, separators=(",", ":"),
+                      allow_nan=False).encode("utf-8")
+    return hashlib.sha256(blob).hexdigest()
+
+
+@dataclass(frozen=True, eq=False)
+class BoundLaunch:
+    """Immutable launch object holding frozen configs and resolved callables.
+
+    Created once from the launch/executor configuration.  The wrapper, runner
+    and executors consume only the callables captured here; they never import
+    a hook string or re-read ``executor_config_path`` after binding.
+    """
+
+    launch_config: Mapping[str, Any]
+    launch_config_sha256: str
+    executor_config: Mapping[str, Any]
+    executor_config_sha256: str
+    source: str | None
+    source_file_sha256: str | None
+    callables: Mapping[str, Callable[..., Any]]
+    hook_identities: Mapping[str, Mapping[str, Any]]
+
+    def executor_hook(self, name: str) -> Callable[..., Any] | None:
+        return self.callables.get(f"executor.{name}")
+
+    def launch_hook(self, name: str) -> Callable[..., Any] | None:
+        return self.callables.get(f"launch.{name}")
+
+    def snapshot(self) -> dict[str, Any]:
+        return {
+            "schema": "paperb_b4f_bound_launch/v1",
+            "source": self.source,
+            "source_file_sha256": self.source_file_sha256,
+            "launch_config_sha256": self.launch_config_sha256,
+            "executor_config_sha256": self.executor_config_sha256,
+            "hooks": {key: _callable_identity(value)
+                      for key, value in sorted(self.callables.items())},
+            "hook_identities": {key: dict(value)
+                                for key, value in sorted(self.hook_identities.items())},
+        }
+
+    def __eq__(self, other: Any) -> bool:
+        if isinstance(other, BoundLaunch):
+            return (self.launch_config_sha256 == other.launch_config_sha256
+                    and self.executor_config_sha256 == other.executor_config_sha256
+                    and self.source == other.source)
+        if isinstance(other, (str, Path)):
+            return self.source == str(other)
+        if isinstance(other, Mapping):
+            try:
+                return self.executor_config_sha256 == _config_sha256(other)
+            except (TypeError, ValueError):
+                return False
+        return NotImplemented
+
+    __hash__ = object.__hash__
 
 
 def _is_hook_key(key: str) -> bool:
@@ -68,13 +237,18 @@ def _is_hook_key(key: str) -> bool:
 
 
 def resolve_launch_hook(spec: Any, *, what: str,
-                        pinned_spec: str | None = None) -> Callable[..., Any] | None:
-    """Resolve one launch-path callable declaration (shared wrapper/runner helper).
+                        pinned_spec: str | None = None,
+                        key: str | None = None,
+                        strict: bool = True) -> Callable[..., Any] | None:
+    """Resolve one launch-path callable declaration at binding validation.
 
     Injected callables remain valid for direct unit tests.  A ``module:name``
-    string is imported at binding validation and must resolve to a callable.
-    When the stage record declares an exact production identity for the hook,
-    the declaration must equal that identity before any arm runs.
+    string is imported once and must resolve to a callable.  A hook with a
+    stage-record production identity must match that identity by spec text,
+    module, qualname and module file sha256.  In strict launch binding any
+    other ``module:name`` declaration is refused.  Non-strict binding is the
+    direct unit-test compatibility path; it still resolves and caches the
+    target once into the bound-callable registry.
     """
     if spec is None:
         return None
@@ -82,24 +256,216 @@ def resolve_launch_hook(spec: Any, *, what: str,
         return spec
     if not isinstance(spec, str) or spec.count(":") != 1:
         raise B4FRunnerError(
-            f"{what} must be a callable or 'module:callable' launch hook")
+            f"{what} must be a callable or 'module:callable' launch hook (refused)")
     module_name, attr = spec.split(":", 1)
     if not _MODULE_NAME_RE.match(module_name) or not attr.isidentifier():
         raise B4FRunnerError(
-            f"{what} must be 'module:callable' (unresolvable declaration: {spec!r})")
+            f"{what} must be 'module:callable' (refused; unresolvable declaration: {spec!r})")
+    if key is None and pinned_spec is not None:
+        for candidate, value in PINNED_LAUNCH_HOOKS.items():
+            if value == pinned_spec:
+                key = candidate
+                break
+    if key in PINNED_LAUNCH_HOOKS and pinned_spec is None:
+        pinned_spec = PINNED_LAUNCH_HOOKS[key]
     try:
         module = importlib.import_module(module_name)
     except Exception as exc:  # noqa: BLE001 - any import failure refuses the binding
         raise B4FRunnerError(
-            f"{what} module unavailable: {type(exc).__name__}: {exc}") from exc
+            f"{what} module unavailable (refused; production identity pin required): "
+            f"{type(exc).__name__}: {exc}") from exc
     target = getattr(module, attr, None)
     if not callable(target):
         raise B4FRunnerError(
-            f"{what} does not resolve to a callable: {spec}")
-    if pinned_spec is not None and spec != pinned_spec:
+            f"{what} does not resolve to a callable launch hook "
+            f"(refused; production identity pin required): {spec}")
+    if pinned_spec is not None:
+        if spec != pinned_spec:
+            raise B4FRunnerError(
+                f"{what} must bind the exact production callable {pinned_spec}; "
+                f"got {spec} (refused; production identity pin)")
+        expected = PINNED_LAUNCH_HOOK_IDENTITIES.get(key or "")
+        if expected is not None:
+            found = _callable_identity(target)
+            if (found["module"] != expected["module"]
+                    or found["qualname"] != expected["qualname"]
+                    or found["file_sha256"] != expected["file_sha256"]):
+                raise B4FRunnerError(
+                    f"{what} resolved object identity {found} differs from the "
+                    f"stage-record production identity {expected} (refused; "
+                    f"production identity pin)")
+    elif strict:
         raise B4FRunnerError(
-            f"{what} must bind the exact production callable {pinned_spec}; got {spec}")
+            f"{what} module:name declaration {spec!r} has no stage-record "
+            f"production identity; refused (pin missing)")
+    _BOUND_CALLABLES[spec] = target
     return target
+
+
+def lookup_bound_callable(spec: str) -> Callable[..., Any] | None:
+    """Return a callable captured at binding time; never re-import by string."""
+    return _BOUND_CALLABLES.get(spec)
+
+
+def _bind_hook_tree(config: Mapping[str, Any], *, prefix: str, strict: bool,
+                    skip_keys: frozenset[str] = frozenset()
+                    ) -> tuple[dict[str, Callable[..., Any]],
+                               dict[str, dict[str, Any]]]:
+    hooks: dict[str, Callable[..., Any]] = {}
+    identities: dict[str, dict[str, Any]] = {}
+
+    def visit(value: Any, path: str) -> None:
+        if isinstance(value, Mapping):
+            for key, item in value.items():
+                key_str = str(key)
+                if not path and key_str in skip_keys:
+                    continue
+                child = f"{path}.{key_str}" if path else key_str
+                if _is_hook_key(key_str) and item is not None:
+                    if key_str.lower() == "tokenizers" and isinstance(item, Mapping):
+                        continue
+                    if isinstance(item, Mapping):
+                        raise B4FRunnerError(
+                            f"{child} must be a callable or 'module:callable' "
+                            f"launch hook (refused)")
+                    target = resolve_launch_hook(
+                        item, what=child, key=key_str, strict=strict)
+                    if target is not None:
+                        identity = _callable_identity(target)
+                        identity["declaration"] = (
+                            "module:name" if isinstance(item, str) else "injected_callable")
+                        identity["pinned"] = key_str in PINNED_LAUNCH_HOOKS
+                        hooks[f"{prefix}.{child}"] = target
+                        identities[f"{prefix}.{child}"] = identity
+                else:
+                    visit(item, child)
+        elif isinstance(value, (list, tuple)):
+            for index, item in enumerate(value):
+                visit(item, f"{path}[{index}]")
+
+    visit(config, "")
+    return hooks, identities
+
+
+def _validate_bound_launch_requirements(bound: BoundLaunch, *,
+                                        require_manifest: bool,
+                                        require_probe: bool) -> None:
+    raw = bound.executor_config
+    if require_manifest:
+        manifest = raw.get("proposer_manifest")
+        if not isinstance(manifest, Mapping):
+            raise B4FRunnerError(
+                "executor_config.proposer_manifest is required for a launch unit")
+    if require_probe:
+        probe = bound.executor_hook("audit_environment_probe")
+        runner_obj = bound.executor_hook("audit_runner")
+        if probe is not None:
+            if not callable(probe):
+                raise B4FRunnerError(
+                    "executor_config.audit_environment_probe is not a bound callable "
+                    "(refused)")
+        elif runner_obj is not None and (
+                callable(getattr(runner_obj, "environment_probe", None))
+                or callable(getattr(runner_obj, "preflight", None))):
+            pass
+        else:
+            raise B4FRunnerError(
+                "executor_config must bind an audit environment refusal producer in "
+                "audit_environment_probe (or audit_runner.environment_probe/preflight)")
+
+
+def bind_executor_config(executor_config: Any, *, strict: bool = True,
+                         require_manifest: bool = False,
+                         require_probe: bool = False,
+                         source_path: str | None = None) -> BoundLaunch:
+    """Bind an executor config once into an immutable :class:`BoundLaunch`."""
+    if isinstance(executor_config, BoundLaunch):
+        if strict:
+            for hook_key, identity in executor_config.hook_identities.items():
+                if (identity.get("declaration") == "module:name"
+                        and not identity.get("pinned")):
+                    raise B4FRunnerError(
+                        f"{hook_key} module:name declaration has no stage-record "
+                        f"production identity; refused (pin missing)")
+        _validate_bound_launch_requirements(
+            executor_config, require_manifest=require_manifest,
+            require_probe=require_probe)
+        return executor_config
+    source = source_path
+    source_file_sha256 = None
+    if isinstance(executor_config, (str, Path)):
+        path = Path(executor_config)
+        if not path.is_file() or path.is_symlink():
+            raise B4FRunnerError("executor_config_path is unreadable")
+        try:
+            raw_bytes = path.read_bytes()
+            raw = json.loads(raw_bytes.decode("utf-8"))
+        except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+            raise B4FRunnerError("executor_config_path is unreadable") from exc
+        source = str(path)
+        source_file_sha256 = hashlib.sha256(raw_bytes).hexdigest()
+    elif isinstance(executor_config, Mapping):
+        raw = dict(executor_config)
+    else:
+        raise B4FRunnerError("executor_config must be a mapping or JSON path")
+    if not isinstance(raw, Mapping):
+        raise B4FRunnerError("executor_config must be a mapping or JSON path")
+    hooks, identities = _bind_hook_tree(raw, prefix="executor", strict=strict)
+    frozen_executor = _freeze_config(raw)
+    empty_launch = _FrozenDict()
+    bound = BoundLaunch(
+        launch_config=empty_launch,
+        launch_config_sha256=_config_sha256(empty_launch),
+        executor_config=frozen_executor,
+        executor_config_sha256=_config_sha256(frozen_executor),
+        source=source,
+        source_file_sha256=source_file_sha256,
+        callables=_FrozenDict(hooks),
+        hook_identities=_FrozenDict(identities),
+    )
+    _validate_bound_launch_requirements(
+        bound, require_manifest=require_manifest, require_probe=require_probe)
+    return bound
+
+
+def bind_launch_config(launch_config: Mapping[str, Any], *, strict: bool = True,
+                       require_manifest: bool = True,
+                       require_probe: bool = True) -> BoundLaunch:
+    """Bind launch_config and its executor_config once into a BoundLaunch."""
+    if not isinstance(launch_config, Mapping):
+        raise B4FRunnerError("launch_config must be a mapping")
+    raw_executor = launch_config.get("executor_config")
+    source_path = None
+    if raw_executor is None and launch_config.get("executor_config_path"):
+        source_path = str(launch_config["executor_config_path"])
+        raw_executor = source_path
+    if raw_executor is None:
+        raise B4FRunnerError(
+            "launch_config.executor_config or executor_config_path is required "
+            "for a launch unit")
+    bound_executor = bind_executor_config(
+        raw_executor, strict=strict, require_manifest=require_manifest,
+        require_probe=require_probe, source_path=source_path)
+    launch_hooks, launch_identities = _bind_hook_tree(
+        launch_config, prefix="launch", strict=strict,
+        skip_keys=frozenset({"executor_config", "executor_config_path"}))
+    combined_hooks = dict(launch_hooks)
+    combined_hooks.update({key: bound_executor.callables[key]
+                           for key in bound_executor.callables})
+    combined_identities = dict(launch_identities)
+    combined_identities.update({key: bound_executor.hook_identities[key]
+                                for key in bound_executor.hook_identities})
+    frozen_launch = _freeze_config(dict(launch_config))
+    return BoundLaunch(
+        launch_config=frozen_launch,
+        launch_config_sha256=_config_sha256(frozen_launch),
+        executor_config=bound_executor.executor_config,
+        executor_config_sha256=bound_executor.executor_config_sha256,
+        source=bound_executor.source,
+        source_file_sha256=bound_executor.source_file_sha256,
+        callables=_FrozenDict(combined_hooks),
+        hook_identities=_FrozenDict(combined_identities),
+    )
 
 
 def _atomic_json(path: Path, data: Mapping[str, Any]) -> None:
@@ -157,10 +523,10 @@ class B4FUnitRunner:
         self.stop_hook = stop_hook or self._default_stop_hook
         self.telemetry_probe = telemetry_probe
         self.arm_executor = resolve_launch_hook(
-            arm_executor, what="arm_executor",
+            arm_executor, what="arm_executor", key="arm_executor",
             pinned_spec=PRODUCTION_ARM_EXECUTOR)
         self.audit_executor = resolve_launch_hook(
-            audit_executor, what="audit_executor",
+            audit_executor, what="audit_executor", key="audit_executor",
             pinned_spec=PRODUCTION_AUDIT_EXECUTOR)
         if path_policy is None:
             self.path_policy = AI.PathPolicy(permitted_read_roots=[self.attempt_root],
@@ -178,9 +544,14 @@ class B4FUnitRunner:
         self.weight_gate = G.B4FLoadedWeightGate(weight_gate_state_path)
         self.weight_gate_inputs = (dict(weight_gate_inputs)
                                    if isinstance(weight_gate_inputs, Mapping) else None)
-        self.executor_config = executor_config
+        self.bound_launch: BoundLaunch | None = None
+        self.executor_config: BoundLaunch | None = None
         if executor_config is not None:
-            self._validate_launch_executor_config(executor_config)
+            bound = bind_executor_config(
+                executor_config, strict=True, require_manifest=True,
+                require_probe=True)
+            self.bound_launch = bound
+            self.executor_config = bound
         self.weight_gate_result: dict[str, Any] | None = None
         # Call sites: storage and budget guards are constructed before admission.
         self.storage = G.B4FStorageGuard(storage_state_path)
@@ -207,6 +578,8 @@ class B4FUnitRunner:
 
     @staticmethod
     def _load_executor_config(executor_config: Any) -> dict[str, Any]:
+        if isinstance(executor_config, BoundLaunch):
+            return dict(executor_config.executor_config)
         raw = executor_config
         if isinstance(raw, (str, Path)):
             try:
@@ -234,81 +607,47 @@ class B4FUnitRunner:
         if executor_config is None:
             raise B4FRunnerError(
                 "executor_config is required for a launch unit (environment refusal producer)")
-        raw = cls._load_executor_config(executor_config)
-        producer = raw.get("audit_environment_probe")
-        if producer is not None:
-            if callable(producer):
-                return
-            if isinstance(producer, str):
-                resolve_launch_hook(
-                    producer, what="audit_environment_probe",
-                    pinned_spec=PRODUCTION_AUDIT_ENVIRONMENT_PROBE)
-                return
-            raise B4FRunnerError(
-                "executor_config.audit_environment_probe must be a callable or 'module:callable' "
-                "environment refusal producer")
-        runner_spec = raw.get("audit_runner")
-        runner_obj = runner_spec
-        if isinstance(runner_spec, str):
-            try:
-                runner_obj = resolve_launch_hook(
-                    runner_spec, what="executor_config.audit_runner")
-            except B4FRunnerError:
-                runner_obj = None
-        if runner_obj is not None and (
-                callable(getattr(runner_obj, "environment_probe", None))
-                or callable(getattr(runner_obj, "preflight", None))):
-            return
-        raise B4FRunnerError(
-            "executor_config must bind an audit environment refusal producer in "
-            "audit_environment_probe (or audit_runner.environment_probe/preflight)")
+        bound = (executor_config if isinstance(executor_config, BoundLaunch)
+                 else bind_executor_config(
+                     executor_config, strict=False, require_manifest=False,
+                     require_probe=False))
+        _validate_bound_launch_requirements(
+            bound, require_manifest=False, require_probe=True)
 
     @classmethod
     def _require_declared_hooks(cls, executor_config: Any) -> None:
-        """Resolve and pin every declared hook in executor_config before any arm.
+        """Bind every declared hook in executor_config before any arm.
 
         Covers the arm/audit executors, the audit environment probe and any
-        other declared hook field (``manager_factory``, ``worker_factory``,
-        ``tokenizers``, ``x_supply``, ``audit_runner`` or nested hook keys).
+        other declared hook field.  Strict launch binding refuses any
+        ``module:name`` declaration that has no stage-record production
+        identity.
         """
         if executor_config is None:
             raise B4FRunnerError("executor_config is required for a launch unit")
-        raw = cls._load_executor_config(executor_config)
-
-        def visit(value: Any, path: str) -> None:
-            if isinstance(value, Mapping):
-                for key, item in value.items():
-                    key_str = str(key)
-                    child = f"{path}.{key_str}" if path else key_str
-                    if _is_hook_key(key_str) and item is not None:
-                        if key_str.lower() == "tokenizers" and isinstance(item, Mapping):
-                            continue
-                        if isinstance(item, Mapping):
-                            raise B4FRunnerError(
-                                f"{child} must be a callable or 'module:callable' launch hook")
-                        resolve_launch_hook(
-                            item, what=child,
-                            pinned_spec=PINNED_LAUNCH_HOOKS.get(key_str))
-                    else:
-                        visit(item, child)
-            elif isinstance(value, (list, tuple)):
-                for index, item in enumerate(value):
-                    visit(item, f"{path}[{index}]")
-
-        visit(raw, "")
+        bind_executor_config(executor_config, strict=True,
+                             require_manifest=False, require_probe=False)
 
     @classmethod
-    def _validate_launch_executor_config(cls, executor_config: Any) -> None:
-        cls._require_proposer_manifest(executor_config)
-        cls._require_environment_probe(executor_config)
-        cls._require_declared_hooks(executor_config)
+    def _validate_launch_executor_config(cls, executor_config: Any) -> BoundLaunch:
+        """Bind/normalise an executor_config once (direct unit-test compatibility).
+
+        Launch admission always goes through strict :func:`bind_executor_config`
+        from the wrapper and from ``B4FUnitRunner.__init__``.  This classmethod
+        keeps its historical direct-call contract while still resolving and
+        caching every declared hook once so execution cannot re-import it.
+        """
+        return bind_executor_config(
+            executor_config, strict=False, require_manifest=True,
+            require_probe=True)
 
     def _require_launch_executor_config(self) -> None:
-        if self.executor_config is None:
+        if self.bound_launch is None:
             raise B4FRunnerError(
                 "executor_config is required for a launch unit "
                 "(proposer_manifest and environment refusal producer)")
-        self._validate_launch_executor_config(self.executor_config)
+        _validate_bound_launch_requirements(
+            self.bound_launch, require_manifest=True, require_probe=True)
 
     def _arm_order(self) -> list[str]:
         if self.roster_row is None:
@@ -597,10 +936,10 @@ class B4FUnitRunner:
                     pass
             raise
         arm_fn = resolve_launch_hook(
-            arm_executor, what="arm_executor",
+            arm_executor, what="arm_executor", key="arm_executor",
             pinned_spec=PRODUCTION_ARM_EXECUTOR) or self.arm_executor
         audit_fn = resolve_launch_hook(
-            audit_executor, what="audit_executor",
+            audit_executor, what="audit_executor", key="audit_executor",
             pinned_spec=PRODUCTION_AUDIT_EXECUTOR) or self.audit_executor
         if arm_fn is None:
             raise B4FRunnerError("an arm_executor is required (no campaign launch from this draft)")
