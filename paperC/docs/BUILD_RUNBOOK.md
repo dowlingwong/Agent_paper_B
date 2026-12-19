@@ -1,5 +1,11 @@
 # Paper C — build runbook, phases P0–P10 (15 Nov 2026)
 
+> **19 December 2026 · Current B/C experiments.** Use [§4I of the joint runbook](../../docs/r1/runbooks/AUTOML_AS_DAC_NEXT_PHASE_20261126.md#i-effect-sizes-and-information-limits)
+> for decision losses, paired searches, information limits, priorities and manuscript updates.
+> The active §4A confirmation retains its original resources, analysis and blinding.
+> Paper C uses only spare CPU for small independent checks. The published queue and local
+> pause flag govern dispatch. Earlier schedules and pause snapshots below are historical.
+
 **AI-assisted (Claude, chat session).** Executes `BUILD_LIST.md`. Read with the plan (`proposals/PAPER_C_SEQUENTIAL_POLICY_PLAN_20261104.md`, rev 2) and its addendum (`PLAN_ADDENDUM_20261115.md`). Label for everything produced: **ENGINEERING_ONLY**. Nothing here is evidence.
 
 **Executor.** The chat-session Claude (author, 15 Nov), working in its cloud clone of the repository and pushing new branches only. Mac files are read through the device shell, read-only. **Reviewer.** A freshly spawned independent agent per phase. It has not written the code under review.

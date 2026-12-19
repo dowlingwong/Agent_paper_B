@@ -1,5 +1,11 @@
 # Paper B (route R1) — runbook
 
+> **19 December 2026 · Current B/C experiments.** Use [§4I of the joint runbook](runbooks/AUTOML_AS_DAC_NEXT_PHASE_20261126.md#i-effect-sizes-and-information-limits)
+> for decision losses, paired searches, information limits, priorities and manuscript updates.
+> The active §4A confirmation retains its original resources, analysis and blinding.
+> Paper C uses only spare CPU for small independent checks. The published queue and local
+> pause flag govern dispatch. Earlier schedules and pause snapshots below are historical.
+
 > **16 December 2026 · R1-BC-ICML-FOCUS.** Research scope is frozen at the
 > [three questions](runbooks/AUTOML_AS_DAC_NEXT_PHASE_20261126.md#the-three-research-questions).
 > Apply [B's compute priority](runbooks/AUTOML_AS_DAC_NEXT_PHASE_20261126.md#research-scope-and-resource-priority)

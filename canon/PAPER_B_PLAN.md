@@ -1,8 +1,8 @@
 # Paper B · When Does Better Prediction Improve Automated Research?
 
-[Operating rule](SCIENTIFIC_AUTHORITY.md) · Owner pause applies until explicit restart. One Science agent handles design, scientific review, interpretation and within-scope frozen changes. Explore on development inputs, test engineering changes, use one stage record and one released verdict for evidence.
+[Operating rule](SCIENTIFIC_AUTHORITY.md) · Check the [current queue](https://github.com/dowlingwong/Agent_paper_B/blob/coord/coordinator/STATE.md), holder and local pause flag before dispatch. One Science agent handles design, scientific review, interpretation and within-scope frozen changes. Explore on development inputs, test engineering changes, use one stage record and one released verdict for evidence.
 
-**ICML 2027 working plan · 16 December 2026.** Does predictive generalization translate into
+**ICML 2027 working plan · 19 December 2026.** Does predictive generalization translate into
 decision and trajectory generalization in automated research? On unfamiliar starts, does reading
 the proposed edit improve on a task threshold or a controller that sees the history alone?
 The endpoint remains **fresh-seed audited terminal gain at matched caps**. The new questions follow
@@ -27,7 +27,11 @@ to all work below.
 First measure whether a strong forecaster uses it, changes decisions and improves priced outcomes.
 Then test the most informative feasible whole-policy contrast on fresh starts. Keep the existing
 T0 results visible regardless of the outcome. The [submission work order](../docs/r1/runbooks/AUTOML_AS_DAC_NEXT_PHASE_20261126.md#paper-b-submission-priorities)
-protects time for this comparison and the manuscript. All queues remain paused.
+protects time for this comparison and the manuscript. The live confirmation follows R1-B-4A-CONFIRMATION.
+It compares Kev (F) with history alone (X) on 329 new starts across seven familiar tasks, with
+LADDER (L) as the simple reference. The 56 pilot pairs contributed sizing information only.
+Keep the frozen ±0.20 task-SD region, direction test, conditional secondary, audit and
+single-use release exactly as specified. This comparison cannot isolate edit alignment.
 
 Use the [shared batch protocol](../docs/r1/runbooks/BATCH_EXECUTION.md) only for authorized future
 multi-root work. Preserve complete paired starts, stage limits and independent audits.
@@ -45,6 +49,31 @@ the boundary can still have little value if the two choices are nearly tied. Con
 can alter the rest of the search. These are separately testable explanations. The three estimates use
 different populations and counterfactuals. Do not multiply them, fit a mediation story to them or infer
 that an improvement in the first must pass through the other two.
+
+### How much does a wrong decision cost?
+
+**R1-BC-EFFECT-SIZE · [Runbook §4I](../docs/r1/runbooks/AUTOML_AS_DAC_NEXT_PHASE_20261126.md#i-effect-sizes-and-information-limits).** A count gives each error
+the same weight. Pair it with the gain kept, the loss accepted, the improvement missed and the cost
+of obtaining the feedback. Test whether a few decisions account for most of the loss and whether
+a simple threshold reaches similar terminal quality at lower cost. An interval spanning zero
+can leave practically important differences unresolved.
+
+- **P0 · Acceptance and rejection.** In [C1, Sweep 2, seven primary tasks](../docs/r1/reviews/C1_FULL_FIRST_READER_REVIEW_20261213.md#31-pooled-rows),
+  188 of 520 accepted edits had nonpositive audited increments. Another 162 improved by less
+  than the task margin (350 − 188) and 170 reached it (520 − 350). Of 1,695 discards, 617 had
+  positive increments and 174 reached the margin. The 1,446 near-zero cases come from the full set of 2,215 edits.
+  These totals leave the severity of the 188 unresolved. Separate exact ties, small losses and
+  losses at least as large as the margin wherever eligible records permit. Keep unsupported
+  amounts open. The 181-edit development replay below has its own model, population and price.
+- **P0 · Search.** Show all 126 paired A5 and A2 outcomes with both tails, task labels, cost
+  and first identifiable disagreement. On Tabular the difference of +1.163 task SD corresponds
+  to +0.414 accuracy percentage points. On Climate +0.566 task SD means +0.00310 AUC.
+  Keep the adjusted result and all seven tasks. A large terminal difference after a divergence
+  motivates a paired fork in C but cannot identify which action caused it.
+- **P1 · Phase and selection.** On common development histories ask whether a training task
+  prior remains calibrated as budget runs down, and whether Kev or history alone changes
+  priced decisions for the better. Keep these exploratory comparisons separate from §4F's
+  four-policy comparison on new starts and from the running confirmation.
 
 ### Generalization across starts, stages and tasks
 
@@ -81,7 +110,7 @@ Start with the three-fold development ranking check in [runbook §4F](../docs/r1
 If the first two criteria choose different policies with measurable action disagreement, compare
 their audited terminal gains on **new paired starts**, alongside fitted LADDER and a history-only
 control. If both select the same policy, record the tie in behavior and avoid duplicate campaigns.
-Keep this contrast separate from the aligned versus substituted forecast intervention in §4A.
+Keep this contrast separate from the F versus X confirmation in §4A.
 Report a reversal in rankings, a failure to transfer or an imprecise result as observed.
 
 ### Four experiments on model choice and teaching
@@ -254,8 +283,9 @@ engineering off the launch path. Use the [parallel work list](../docs/r1/runbook
 for Local and Writer during §4A and §4F. Do not wait for final estimates to complete independent work.
 
 [R1-BC-EXPERIMENT-TIME](SCIENTIFIC_AUTHORITY.md#protect-experiment-time)
-For the §4A pilot, consolidate repeated findings now and reuse verified engineering evidence.
-Keep additional hardening off the launch path. Preserve the separate confirmation decision.
+The pilot is complete. For the confirmation preserve the existing deployment and analysis pins.
+Use §4I for independent analysis and writing. The following preparation steps need no repeat
+where already complete. Defer teacher expansion and label sweeps behind §4I.
 
 1. **P0.** After explicit resumption, audit grouped inputs and action support once. Reuse them for
    the §4A information ablation, §4F selector ranking and §4H M1 screen. Prepare independent roots
@@ -280,10 +310,10 @@ Keep additional hardening off the launch path. Preserve the separate confirmatio
 
 ## 6. Next actions by owner
 
-Local first delivers the grouped split and model provenance audit. Science freezes the candidate pool,
-the outer objectives and the information, threshold and cap contrasts. Local then reports fold-level
-rankings and action changes. Compute owns authorized execution and full cost records. Writer works in the
-standalone manuscript repository. Coordinator reviews, reconciles launch pins and records the reviewed
+Local reconciles published C1 counts and D.3 trajectories, then uses the existing development
+ranking to prepare §4F. Science handles any new evidence design and checks the scope of each claim.
+Compute protects the live confirmation, audit and accounting before attempting spare-CPU work.
+Writer updates scales, uncertainty and costs in the standalone manuscript repository. Coordinator reviews, reconciles launch pins and records the reviewed
 manuscript commit. See [the work order](../docs/r1/runbooks/AUTOML_AS_DAC_NEXT_PHASE_20261126.md#2-work-order-and-ownership).
 
 ## 7. Author decisions
