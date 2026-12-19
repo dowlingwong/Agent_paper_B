@@ -1,0 +1,512 @@
+{
+ "active_binding": {
+  "accepted_base_commit": "d008d6b11eab155afb892293655519734c19b988",
+  "branch": "compute-20261219-75-b4f-launch-binding",
+  "canonical_modules": {
+   "r1/c3/bc_lease_guard.py": "a1a95e24690412a807a06d33f98cefe270bfcc8e349f9a4641b176da9ac51b40",
+   "r1/c3/d3c_audit_isolation.py": "f7468b4fc8286d123dc3dad75c42be1fc470c82dba244673339fb9e816f50a5d"
+  },
+  "commit": "b99e3343ebb7782c3023ee56f245b8c7a767dbea",
+  "launch_files": {
+   "r1/c3/b4f_analysis.py": "206a608184d1a07adc157248b6603e36e41f4c4da50070c61860009e21b0488f",
+   "r1/c3/b4f_consumers.py": "390d557492a93483f94e3e6b3549d2dffacfd70ad04d75896f2e005462ccdbe8",
+   "r1/c3/b4f_contracts.py": "e9f81704cde98237eeb2828140a8a2fb7e4d9fcb2622f66a68a63ecdec241db5",
+   "r1/c3/b4f_guards.py": "aec68fad5912389d6ae72aad6d23aa75b878851b260a49afb290935063acaccf",
+   "r1/c3/b4f_pins.py": "c4be83785f0a434975067eec3152e0c576b2aecfbcf3e15e58a3e9784b39eaf5",
+   "r1/c3/b4f_roster.py": "f7e46017f8d90aa0e1f50af4254962813a38e8e72ad39a98979760d5db0d743c",
+   "r1/c3/b4f_runner.py": "cd5a76023b8f63f0b1fb2d1ca9558ab41b168f5e6442e9dea2a2f755865ef2e8",
+   "r1/c3/bc_lease_guard.py": "a1a95e24690412a807a06d33f98cefe270bfcc8e349f9a4641b176da9ac51b40",
+   "r1/c3/d3c_audit_isolation.py": "f7468b4fc8286d123dc3dad75c42be1fc470c82dba244673339fb9e816f50a5d",
+   "r1/tests/test_b4f.py": "b1e59623c6b3b22c9cac48660d959ae8b9362f972670c8f1563568e3f76a3b46",
+   "r1/tests/test_b4f_contracts.py": "9ff84842f9dd5ad9f78896166015e2059f9b37a1382f3c73be049cc5a1622f58",
+   "r1/tests/test_b4f_launch_binding.py": "c02b896f5219ea11ed7c0122b79ff623b26a0b7bf8c2277661e2481fb9fde745",
+   "r1/tests/test_b4f_launch_binding_attack.py": "fb4465118b35c90e0102d0f3867b66a34809f4dc8134f25641150bbab1cd034e",
+   "r1/tests/test_b4f_launch_binding_joint_attack.py": "6d970bc3f8dd9f21dc5579ae9513ecfb45c6e496e91def6f82fd028a6418416d",
+   "r1/tests/test_bc_lease_guard.py": "2cc617ac57069a085f2503d9c90c3bb8c98e3ec6724535ad4193599157bca1f7",
+   "tools/b4f_job_wrapper.py": "5d830a69cb45be12e48ea9e1575ffbab5b850d413d605f8d38de2db53752fc49",
+   "tools/b4f_submit_deadman.py": "ee95be1d90b041010079a3d473bcb4bb5ee666297dc0e71596c585c6295327fd"
+  },
+  "local_code_base": "2e8b31cd5a1c034c1c50e07ec530dd1d59a3e670",
+  "stage_inputs_sha256": "5e424532547c7c5cb1cec71af26bfbe651ec17c3c714d55f0251facdcf1c661d"
+ },
+ "authority_inputs": {
+  "coordinator_note_revision2": {
+   "commit": "b4b2ad62bea27f78d10c6a98d2feba38411628d7",
+   "path": "reports/20261219-4f-stage/COORDINATOR_NOTE.md",
+   "sha256": "bda0a7b449af1333923815e061a720d4ded5e2216e51427c638c7f1921877cab"
+  },
+  "prediction_and_analysis": {
+   "commit": "b4b2ad62bea27f78d10c6a98d2feba38411628d7",
+   "path": "reports/20261219-4f-stage/PREDICTION_AND_ANALYSIS.md",
+   "sha256": "378c0b7fc9357cda0cc5eae056bb6550153c2f13899fba02843b06e3776474f4"
+  },
+  "science_r2_ruling": {
+   "path": "reports/20261219-sci-packets/B4F_STAGE_R2_SCIENCE_RULING.md",
+   "sha256": "52ce8d8cd4bdcadbf8a03ce5e5715c7dd6fb00340c92e8bb2d24c3eea1125e4f"
+  }
+ },
+ "base": {
+  "card": "tasks/compute/20261219-75-h200-single-card-dual-service-test.md addenda 30 and 30a",
+  "origin_coord_compute": "592ff45e4adfe7ad17d3641a5fc00c5bbdfe3917",
+  "origin_coord_coordinator": "7ff442aa848fb7c1733cee7316d82ea0247cbbe4",
+  "origin_coord_local": "6fc8e1ddc2543d053523be735e09c698a8f311db",
+  "origin_main": "179fbbbdc74118f7d790c5df146dc472debce4d9"
+ },
+ "generated_utc": "2026-12-19T12:26:21Z",
+ "item_map": {
+  "addendum_30a_hard_bound": {
+   "charge_bound_rule": "min(U_max + 60 s, scheduler limit) = min(3660, 3660) = 3660 s while release unconfirmed; callback-independent",
+   "code_refs": [
+    "r1/c3/b4f_guards.py:55 SCHEDULER_HARD_LIMIT_S",
+    "r1/c3/b4f_guards.py:56 CHARGE_BOUND_CARD_SECONDS",
+    "r1/c3/b4f_guards.py:594 mark_release_unconfirmed",
+    "r1/c3/b4f_runner.py:168/:493 unconfirmed release paths",
+    "tools/b4f_job_wrapper.py allowed_job_duration_s <= 3660 validation"
+   ],
+   "evidence": "item5 cpu evidence unconfirmed_release_charge_bound: S=1.0166666667 GPU-h, poller alive, active retained",
+   "fields": "execution_plan htcondor_template.allowed_job_duration_s=3660, RequestWalltime_s=3660, periodic_remove=(CurrentTime - JobCurrentStartDate) > 3660",
+   "scheduler_side_limit_s": 3660.0,
+   "tests": [
+    "test_constants_match_stage_record",
+    "test_hard_scheduler_limit_and_unconfirmed_release_charge_bound"
+   ]
+  },
+  "item2_binding": {
+   "action": "pins.json code/data/refit/job/analysis rebound from historical 2e8b31cd5/0fe88fda to active b99e3343e (parent d008d6b11) and stage inputs 5e424532; verify_packet.py updated and re-run; effective cleared extract published.",
+   "effective_extract": "reports/20261219-4f-effective-pins-extract.json",
+   "effective_extract_sha256": "93bf6b5142558e560f3b43c8a01737c28390d5f5a6b00046709eadce5e9742eb",
+   "historical_verification": "revision 2a verification.json was historical; this revision generates a fresh verification.json receipt",
+   "pins_extract": "reports/20261219-4f-pins-extract.json",
+   "pins_extract_sha256": "ac5490c0f05b5d49ee9f8f9c6d31caf1e5606a70d47b268cd0c0e0707e7a369b",
+   "pins_file": "reports/20261219-4f-stage-record/pins.json",
+   "pins_sha256": "150a942521c53e78fbf4aeb231b36e855eeaeeba2c7e4e96b8ebef2c2b6205ac",
+   "verify_packet": "reports/20261219-4f-stage-record/verify_packet.py",
+   "verify_packet_sha256": "6b9c670ab5563a5e7ea8b64faaf9f0121eacb288ded45793951e3323609b86d8"
+  },
+  "item3_results": {
+   "baseline_identity_file": "reports/20261219-4f-addendum-30/item3-baseline-identity.json",
+   "baseline_identity_sha256": "be9efd831ab5d1c77185e6f78d4f483ae3a044cff7ee3f0d80f2290ec7b158ed",
+   "consumer_refusals_file": "reports/20261219-4f-addendum-30/item3-consumer-refusals.json",
+   "consumer_refusals_sha256": "8dc2ef184247ae6b1da1015b738d442ce614d3c8dc2d2bbacab9d49bc71629c6",
+   "summary": "12 foreign/prior/unauthorised-sealed cases all REFUSED across search, cache, history/ledger, audit/refit; 5 allowed controls; 3 final_outcome audit/outcome insertion cases REFUSED; two starts give distinct start identities, distinct attempt identities and distinct baseline digests; search/refit/audit/history refuse baseline keys while scoring accepts; join result joined_at=scoring_only; wrong digest refused."
+  },
+  "item4_accounting": {
+   "allow_charged_fallback": false,
+   "bc_lease_guard_sha256": "a1a95e24690412a807a06d33f98cefe270bfcc8e349f9a4641b176da9ac51b40",
+   "bc_lease_guard_unchanged_byte_identical": true,
+   "cases": {
+    "capped_actual_direct": "REFUSED",
+    "capped_actual_nested": "REFUSED",
+    "charged_only": "REFUSED",
+    "missing_actual": "REFUSED",
+    "uncapped_actual": "ACCEPTED"
+   },
+   "code_refs": [
+    "r1/c3/b4f_guards.py:58 ALLOW_CHARGED_FALLBACK=False",
+    "r1/c3/b4f_guards.py:423 reconcile_ledger",
+    "r1/c3/b4f_guards.py:521 can_admit",
+    "r1/c3/b4f_guards.py:543 admit consumes reconciliation",
+    "r1/c3/b4f_guards.py:281 _uncapped_actual_refusal",
+    "r1/c3/b4f_runner.py:112 require_reconciled_ledger=True"
+   ],
+   "d3c_tip_for_identical_module": "ffa8eb5715140aa73ac9ad429ca0b4e0a39eb379",
+   "outstanding_reservations_in_Q": true,
+   "require_uncapped_actual_spend": true,
+   "restart_reload": "persisted reconciled flag cleared on reload; can_admit refuses until a fresh reconciliation in the new process",
+   "single_use_reconciliation": true,
+   "tests": [
+    "test_accounting_missing_capped_actual_and_single_use_reconciliation",
+    "test_restart_reload_needs_fresh_reconciliation_and_Q_counts",
+    "test_cross_arm_p_first_write_and_read_refused"
+   ]
+  },
+  "item5_cost_derivation_and_evidence": {
+   "components_per_start": {
+    "forecasts": {
+     "cap": "80 per campaign (enforced bound)",
+     "measured_max_per_call_s": 0.2997903280047467,
+     "seconds": 95.93290496151894
+    },
+    "manager_calls": {
+     "cap": "80 per campaign (enforced bound)",
+     "measured_max_per_call_s": 4.681476883008145,
+     "seconds": 1498.0726025626063
+    },
+    "runs": {
+     "cap": "20 per campaign (enforced bound)",
+     "measured_worker_s_per_campaign": 32.27698792645242,
+     "seconds": 129.10795170580968
+    },
+    "staging": {
+     "measured_s": 274.0
+    },
+    "startup": {
+     "measured_proposer_s": 11.08651904600265,
+     "measured_sidecar_s": 44.17197388700151
+    },
+    "total_s": 2052.371952162939
+   },
+   "derivation": "per start worst case = 4 campaigns x (80 manager calls x t_m_max + worker_s_per_campaign + 80 forecasts x t_s_max) + staging_s + startup_proposer_s + startup_sidecar_s = 2052.371952162939 s = 0.5701033200452609 GPU-h. Per task (52 starts): worst 29.64537264235357 GPU-h, central 11.7369487 GPU-h. All 364 starts worst: 207.51760849647496 GPU-h < 260.",
+   "evidence": {
+    "bounded_lease_release": "real-timing CPU rehearsal: primary callback stalled at 27.004 s, fallback confirmed in 0.00026 s, check wall 27.005 s, total since arm 27.005 s <= 60 s per-host bound (detection 5 + poll <=1 + release <=54)",
+    "cpu_rehearsal_file": "reports/20261219-4f-addendum-30/item5-cpu-evidence.json",
+    "cpu_rehearsal_sha256": "fcbc3346a701dac3a4e2d0e7d57dca459e89ada50f1fce14cc3588ccea74bc94",
+    "htcondor_jobs": [
+     "760592.0 condor_rm while running",
+     "760593.0 condor_vacate_job while running",
+     "760600.0 condor_vacate_job + condor_transfer_data"
+    ],
+    "htcondor_observed": "all three CPU-only jobs with ON_EXIT_OR_EVICT show 040 Started/Finished transferring output files; history retains SpooledOutputFiles=partial_output.txt and TransferOutputStats bytes (327/356/103); no GPU; logs included. On 760600 condor_transfer_data did not deliver the spooled file to the submit directory; that observed failure is recorded, not hidden.",
+    "htcondor_preservation_file": "reports/20261219-4f-addendum-30/item5-htcondor-preservation.json",
+    "htcondor_preservation_sha256": "78ffb58c7063360735e87782504f2b03dd5dbbb68a894de2f278390761eb054e",
+    "storage_partial_and_copies": "retained partial audit 39 B sha256 35753de9...; copy sha256 equal; both volumes sufficient ALLOW; copy volume 5 GiB short REFUSED (copy_allow false); base admission requires both volumes",
+    "unconfirmed_release_charge": "callbacks returned released=False; unit unsettled, poller alive, active retained; ledger S charged to min(U_max+60 s, scheduler 3660 s)=3660 s=1.0166667 GPU-h despite last poll 10 s"
+   },
+   "per_task": {
+    "digits_mlp": {
+     "campaigns": 208,
+     "central_task_gpu_h": 11.73694871307662,
+     "component_per_start": {
+      "chargeable_overhead_s": 55.25849293300416,
+      "forecasts": {
+       "campaigns": 4,
+       "enforced_bound_forecasts_per_campaign": 80,
+       "label": "enforced forecast cap x measured r4 max",
+       "measured_max_per_call_s_from_r4": 0.2997903280047467,
+       "seconds": 95.93290496151894
+      },
+      "manager_calls": {
+       "bound": "outcome=80 per campaign x 4 campaigns",
+       "enforced_bound_calls": 320,
+       "label": "enforced call cap x measured r4 max",
+       "measured_max_per_call_s_from_r4": 4.681476883008145,
+       "seconds": 1498.0726025626063
+      },
+      "runs": {
+       "campaigns": 4,
+       "enforced_bound_runs_per_campaign": 20,
+       "label": "measured r4 worker time per campaign (cap 20 runs)",
+       "measured_worker_s_per_campaign_from_r4": 32.27698792645242,
+       "seconds": 129.10795170580968
+      },
+      "staging": {
+       "label": "measured r4 HTCondor input transfer",
+       "measured_s_from_r4": 274.0
+      },
+      "startup": {
+       "label": "measured r4 startup maxima",
+       "measured_proposer_s_from_r4": 11.08651904600265,
+       "measured_sidecar_s_from_r4": 44.17197388700151
+      }
+     },
+     "starts": 52,
+     "worst_case_task_gpu_h": 29.645372642353564,
+     "worst_case_unit_gpu_h": 0.5701033200452609,
+     "worst_case_unit_s": 2052.371952162939
+    },
+    "openml_breast_w": {
+     "campaigns": 208,
+     "central_task_gpu_h": 11.73694871307662,
+     "component_per_start": {
+      "chargeable_overhead_s": 55.25849293300416,
+      "forecasts": {
+       "campaigns": 4,
+       "enforced_bound_forecasts_per_campaign": 80,
+       "label": "enforced forecast cap x measured r4 max",
+       "measured_max_per_call_s_from_r4": 0.2997903280047467,
+       "seconds": 95.93290496151894
+      },
+      "manager_calls": {
+       "bound": "outcome=80 per campaign x 4 campaigns",
+       "enforced_bound_calls": 320,
+       "label": "enforced call cap x measured r4 max",
+       "measured_max_per_call_s_from_r4": 4.681476883008145,
+       "seconds": 1498.0726025626063
+      },
+      "runs": {
+       "campaigns": 4,
+       "enforced_bound_runs_per_campaign": 20,
+       "label": "measured r4 worker time per campaign (cap 20 runs)",
+       "measured_worker_s_per_campaign_from_r4": 32.27698792645242,
+       "seconds": 129.10795170580968
+      },
+      "staging": {
+       "label": "measured r4 HTCondor input transfer",
+       "measured_s_from_r4": 274.0
+      },
+      "startup": {
+       "label": "measured r4 startup maxima",
+       "measured_proposer_s_from_r4": 11.08651904600265,
+       "measured_sidecar_s_from_r4": 44.17197388700151
+      }
+     },
+     "starts": 52,
+     "worst_case_task_gpu_h": 29.645372642353564,
+     "worst_case_unit_gpu_h": 0.5701033200452609,
+     "worst_case_unit_s": 2052.371952162939
+    },
+    "openml_climate": {
+     "campaigns": 208,
+     "central_task_gpu_h": 11.73694871307662,
+     "component_per_start": {
+      "chargeable_overhead_s": 55.25849293300416,
+      "forecasts": {
+       "campaigns": 4,
+       "enforced_bound_forecasts_per_campaign": 80,
+       "label": "enforced forecast cap x measured r4 max",
+       "measured_max_per_call_s_from_r4": 0.2997903280047467,
+       "seconds": 95.93290496151894
+      },
+      "manager_calls": {
+       "bound": "outcome=80 per campaign x 4 campaigns",
+       "enforced_bound_calls": 320,
+       "label": "enforced call cap x measured r4 max",
+       "measured_max_per_call_s_from_r4": 4.681476883008145,
+       "seconds": 1498.0726025626063
+      },
+      "runs": {
+       "campaigns": 4,
+       "enforced_bound_runs_per_campaign": 20,
+       "label": "measured r4 worker time per campaign (cap 20 runs)",
+       "measured_worker_s_per_campaign_from_r4": 32.27698792645242,
+       "seconds": 129.10795170580968
+      },
+      "staging": {
+       "label": "measured r4 HTCondor input transfer",
+       "measured_s_from_r4": 274.0
+      },
+      "startup": {
+       "label": "measured r4 startup maxima",
+       "measured_proposer_s_from_r4": 11.08651904600265,
+       "measured_sidecar_s_from_r4": 44.17197388700151
+      }
+     },
+     "starts": 52,
+     "worst_case_task_gpu_h": 29.645372642353564,
+     "worst_case_unit_gpu_h": 0.5701033200452609,
+     "worst_case_unit_s": 2052.371952162939
+    },
+    "openml_credit_approval": {
+     "campaigns": 208,
+     "central_task_gpu_h": 11.73694871307662,
+     "component_per_start": {
+      "chargeable_overhead_s": 55.25849293300416,
+      "forecasts": {
+       "campaigns": 4,
+       "enforced_bound_forecasts_per_campaign": 80,
+       "label": "enforced forecast cap x measured r4 max",
+       "measured_max_per_call_s_from_r4": 0.2997903280047467,
+       "seconds": 95.93290496151894
+      },
+      "manager_calls": {
+       "bound": "outcome=80 per campaign x 4 campaigns",
+       "enforced_bound_calls": 320,
+       "label": "enforced call cap x measured r4 max",
+       "measured_max_per_call_s_from_r4": 4.681476883008145,
+       "seconds": 1498.0726025626063
+      },
+      "runs": {
+       "campaigns": 4,
+       "enforced_bound_runs_per_campaign": 20,
+       "label": "measured r4 worker time per campaign (cap 20 runs)",
+       "measured_worker_s_per_campaign_from_r4": 32.27698792645242,
+       "seconds": 129.10795170580968
+      },
+      "staging": {
+       "label": "measured r4 HTCondor input transfer",
+       "measured_s_from_r4": 274.0
+      },
+      "startup": {
+       "label": "measured r4 startup maxima",
+       "measured_proposer_s_from_r4": 11.08651904600265,
+       "measured_sidecar_s_from_r4": 44.17197388700151
+      }
+     },
+     "starts": 52,
+     "worst_case_task_gpu_h": 29.645372642353564,
+     "worst_case_unit_gpu_h": 0.5701033200452609,
+     "worst_case_unit_s": 2052.371952162939
+    },
+    "openml_ionosphere": {
+     "campaigns": 208,
+     "central_task_gpu_h": 11.73694871307662,
+     "component_per_start": {
+      "chargeable_overhead_s": 55.25849293300416,
+      "forecasts": {
+       "campaigns": 4,
+       "enforced_bound_forecasts_per_campaign": 80,
+       "label": "enforced forecast cap x measured r4 max",
+       "measured_max_per_call_s_from_r4": 0.2997903280047467,
+       "seconds": 95.93290496151894
+      },
+      "manager_calls": {
+       "bound": "outcome=80 per campaign x 4 campaigns",
+       "enforced_bound_calls": 320,
+       "label": "enforced call cap x measured r4 max",
+       "measured_max_per_call_s_from_r4": 4.681476883008145,
+       "seconds": 1498.0726025626063
+      },
+      "runs": {
+       "campaigns": 4,
+       "enforced_bound_runs_per_campaign": 20,
+       "label": "measured r4 worker time per campaign (cap 20 runs)",
+       "measured_worker_s_per_campaign_from_r4": 32.27698792645242,
+       "seconds": 129.10795170580968
+      },
+      "staging": {
+       "label": "measured r4 HTCondor input transfer",
+       "measured_s_from_r4": 274.0
+      },
+      "startup": {
+       "label": "measured r4 startup maxima",
+       "measured_proposer_s_from_r4": 11.08651904600265,
+       "measured_sidecar_s_from_r4": 44.17197388700151
+      }
+     },
+     "starts": 52,
+     "worst_case_task_gpu_h": 29.645372642353564,
+     "worst_case_unit_gpu_h": 0.5701033200452609,
+     "worst_case_unit_s": 2052.371952162939
+    },
+    "openml_sonar": {
+     "campaigns": 208,
+     "central_task_gpu_h": 11.73694871307662,
+     "component_per_start": {
+      "chargeable_overhead_s": 55.25849293300416,
+      "forecasts": {
+       "campaigns": 4,
+       "enforced_bound_forecasts_per_campaign": 80,
+       "label": "enforced forecast cap x measured r4 max",
+       "measured_max_per_call_s_from_r4": 0.2997903280047467,
+       "seconds": 95.93290496151894
+      },
+      "manager_calls": {
+       "bound": "outcome=80 per campaign x 4 campaigns",
+       "enforced_bound_calls": 320,
+       "label": "enforced call cap x measured r4 max",
+       "measured_max_per_call_s_from_r4": 4.681476883008145,
+       "seconds": 1498.0726025626063
+      },
+      "runs": {
+       "campaigns": 4,
+       "enforced_bound_runs_per_campaign": 20,
+       "label": "measured r4 worker time per campaign (cap 20 runs)",
+       "measured_worker_s_per_campaign_from_r4": 32.27698792645242,
+       "seconds": 129.10795170580968
+      },
+      "staging": {
+       "label": "measured r4 HTCondor input transfer",
+       "measured_s_from_r4": 274.0
+      },
+      "startup": {
+       "label": "measured r4 startup maxima",
+       "measured_proposer_s_from_r4": 11.08651904600265,
+       "measured_sidecar_s_from_r4": 44.17197388700151
+      }
+     },
+     "starts": 52,
+     "worst_case_task_gpu_h": 29.645372642353564,
+     "worst_case_unit_gpu_h": 0.5701033200452609,
+     "worst_case_unit_s": 2052.371952162939
+    },
+    "tabular_mlp": {
+     "campaigns": 208,
+     "central_task_gpu_h": 11.73694871307662,
+     "component_per_start": {
+      "chargeable_overhead_s": 55.25849293300416,
+      "forecasts": {
+       "campaigns": 4,
+       "enforced_bound_forecasts_per_campaign": 80,
+       "label": "enforced forecast cap x measured r4 max",
+       "measured_max_per_call_s_from_r4": 0.2997903280047467,
+       "seconds": 95.93290496151894
+      },
+      "manager_calls": {
+       "bound": "outcome=80 per campaign x 4 campaigns",
+       "enforced_bound_calls": 320,
+       "label": "enforced call cap x measured r4 max",
+       "measured_max_per_call_s_from_r4": 4.681476883008145,
+       "seconds": 1498.0726025626063
+      },
+      "runs": {
+       "campaigns": 4,
+       "enforced_bound_runs_per_campaign": 20,
+       "label": "measured r4 worker time per campaign (cap 20 runs)",
+       "measured_worker_s_per_campaign_from_r4": 32.27698792645242,
+       "seconds": 129.10795170580968
+      },
+      "staging": {
+       "label": "measured r4 HTCondor input transfer",
+       "measured_s_from_r4": 274.0
+      },
+      "startup": {
+       "label": "measured r4 startup maxima",
+       "measured_proposer_s_from_r4": 11.08651904600265,
+       "measured_sidecar_s_from_r4": 44.17197388700151
+      }
+     },
+     "starts": 52,
+     "worst_case_task_gpu_h": 29.645372642353564,
+     "worst_case_unit_gpu_h": 0.5701033200452609,
+     "worst_case_unit_s": 2052.371952162939
+    }
+   },
+   "which_bound_enforces_260": "ledger predicate B = 260 - S - Q >= U_max + R + H = 2.0166666666 GPU-h, not U_max (U_max=1.0 alone permits 364 GPU-h)"
+  },
+  "item6_job_manifest": {
+   "allow_charged_fallback": false,
+   "execution_plan": "reports/20261219-4f-stage-record/execution_plan.json",
+   "execution_plan_sha256": "37cbf8029764d264c56ac5bc5f2a4bccd93f73d27a683158fea569ddf0c64ddf",
+   "reconciled_ledger": {
+    "B_gpu_h": 260.0,
+    "Q_gpu_h": 0.0,
+    "S_gpu_h": 0.0,
+    "attempt_directories": 0
+   },
+   "recovery_rule_bound": "one attempt per unit; recovery only for a zero-exposure admission failure before any proposer/sidecar request, any campaign ledger record and any data or audit read, shown by its receipt; at most one recovery admission per start in a fresh attempt directory with same pins/card/roster/arm order, charged in full within 260 GPU-h and reserved by R; no recovery after exposure; interrupted units preserved unscored and reported",
+   "recovery_rule_source": "reports/20261219-4f-stage/COORDINATOR_NOTE.md revision 2 (13:12 CET 19 Dec 2026)",
+   "remaining_allowances_file": "reports/20261219-4f-remaining-allowances.json",
+   "remaining_allowances_sha256": "2c3cfd7d0fe0959ed413b73e95bfcf771080b79620a02986b2713e8ddab77a7f",
+   "remaining_allowances_summary": {
+    "audit": "50 fits/start, 18200 total, 48 CPU-h cap / 0 spent / 48 remaining; 1 audit retry allowance unused",
+    "engineering": "2.0 GPU-h cap / 0.84 spent / 1.16 remaining",
+    "recovery": "R=1.0 GPU-h, H=0.016667, admission reserve 2.016667; 0 recoveries spent",
+    "refits": "K,P one attempt each; 2.0 GPU-h cap / 0 spent / 2.0 remaining",
+    "search_campaigns": "1456 cap / 0 spent / 1456 remaining",
+    "search_gpu_h": "260 cap / 0 spent / 0 reserved / 260 remaining"
+   }
+  }
+ },
+ "next": "Local re-check of item-4/30a code delta on b99e3343e; Coordinator technical review; Science stage ACCEPT + PLAN. Then D.3c addendum 15 (P2) after this task.",
+ "no_launch_statement": "This revision-4 record and its JSON are CPU-only stage-record preparation. They grant no launch, GPU lease, campaign, model call, data read, retry, release or publication authority.",
+ "no_review_verdict_claimed": "Compute prepared this revision-4 record; Local re-checks only the item-4 code change (and add.30a delta); Coordinator reviews the packet and submits to Science; Science ACCEPT + PLAN, Live authority/host/lease checks and -63 priority remain before any launch.",
+ "pause_holder": {
+  "coordinator_file_matches": true,
+  "enabled": "76a2b79d-65d0-4c04-a0d3-d6927049c233",
+  "paused": false,
+  "queue": "RUNNING",
+  "tmux_holder_session": "40 attached"
+ },
+ "schema": "paperb_b4f_stage_record_revision4/v1",
+ "task": "compute/20261219-75 addendum 30 and 30a (tier 2 CPU-only stage-record preparation; no launch)",
+ "tests": {
+  "command": "PYTHONDONTWRITEBYTECODE=1 <venv>/bin/python -B -m pytest -q -p no:cacheprovider r1/tests/test_b4f_launch_binding.py r1/tests/test_b4f_launch_binding_attack.py r1/tests/test_b4f_launch_binding_joint_attack.py r1/tests/test_bc_lease_guard.py r1/tests/test_b4f_contracts.py r1/tests/test_b4f.py",
+  "log": "reports/20261219-4f-addendum-30/affected-tests.log",
+  "log_sha256": "015d61633d6b5467d1249b106df031bf255f57a1f6fb34b18e9b2c23a64d1fd2",
+  "no_gpu": true,
+  "pytest": "9.2.0",
+  "python": "3.12.8",
+  "result": "82 passed in 8.19 s"
+ },
+ "verification_receipt": {
+  "checks_passed": 132,
+  "ok": true,
+  "packet_hashes_path": "reports/20261219-4f-stage-record/packet_hashes.json",
+  "packet_hashes_sha256": "68d8087213608c30b159e0b0802e42a1faf9614e2b02aa161b2af2333ec81a9f",
+  "path": "reports/20261219-4f-stage-record/verification.json",
+  "sha256sums_path": "reports/20261219-4f-stage-record/SHA256SUMS",
+  "sha256sums_sha256": "123185a10c71a433bed9ea050feb1fb4d8efbcf309e7b29cb048f84775a0f4e0",
+  "verification_sha256": "c5e78608c9d89ab698d92cfe3e4f64063947fa9f2acaa878760fd3860854bdaf",
+  "verified_utc": "2026-12-19T12:26:27Z"
+ }
+}

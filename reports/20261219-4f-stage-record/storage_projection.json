@@ -17,8 +17,9 @@
    "<unit_root>/evidence",
    "<unit_root>/cache"
   ],
-  "guard": "r1/c3/b4f_guards.py B4FStorageGuard.base_admission_check (host_free_bytes/host_free_entries mappings) and pre_attempt_check (copy_host/copy_free_bytes/copy_free_entries)",
-  "integration_test": "test_storage_copy_refusal in r1/tests/test_b4f_launch_binding.py @ 46eb604327abf1800d1be3ddd37a221dd77c6414",
+  "cpu_evidence": "reports/20261219-4f-addendum-30/item5-cpu-evidence.json",
+  "guard": "r1/c3/b4f_guards.py B4FStorageGuard.base_admission_check and pre_attempt_check (host_free_bytes/entries and copy_host/copy_free_bytes/entries)",
+  "integration_test": "test_storage_copy_refusal and test_storage_requires_copy_volume_check in r1/tests/test_b4f_launch_binding*.py @ b99e3343ebb7782c3023ee56f245b8c7a767dbea",
   "rule": "base admission and every pre-attempt check require both the actual output volume and its copy volume to satisfy the same free-bytes/entries threshold; copies verified by hash before further unit use"
  },
  "full_projection": {
@@ -36,7 +37,7 @@
   "attempt_worst_case_bytes": 3844063,
   "attempt_worst_case_entries": 776,
   "copy_volume_check": "same required bytes/entries on the copy volume via copy_host/copy_free_bytes/copy_free_entries",
-  "guard": "r1/c3/b4f_guards.py B4FStorageGuard.pre_attempt_check lines 288+",
+  "guard": "r1/c3/b4f_guards.py B4FStorageGuard.pre_attempt_check lines 222+ (retained partial + attempt worst case 3,844,063 B / 776 entries + 5 GiB)",
   "refusal_behavior": "refuse the attempt, preserve evidence, report STOP/blocker; do not delete retained partial audits",
   "rule": "before every start attempt (and any further attempt), record free_bytes/free_entries and refuse unless free_bytes >= retained_bytes_so_far + attempt_worst_case_bytes + 5 GiB and free_entries >= retained_entries_so_far + attempt_worst_case_entries + 5 GiB entries-margin-analog (entries: retained + attempt entries; 5 GiB is bytes margin)",
   "state": "recorded in persisted guard state with allow/refuse and free/retained/required fields; reuse D3CStorageGuard state-machine pattern with \u00a74F constants",
@@ -69,5 +70,6 @@
   "retention_rule": "retain up to 2 failed attempt trees per admission unit (initial attempt + at most one independently confirmed infrastructure recovery), including their partial audits; never delete retained evidence; any further attempt needs a fresh projection and authorization"
  },
  "revision2_utc": "2026-12-19T06:24:31Z",
+ "revision4_utc": "2026-12-19T12:24:50Z",
  "schema": "paperb_b4f_storage_projection/v1"
 }

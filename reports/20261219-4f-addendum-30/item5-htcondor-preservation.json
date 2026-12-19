@@ -1,0 +1,50 @@
+{
+ "code_commit": "b99e3343ebb7782c3023ee56f245b8c7a767dbea",
+ "history_transfer_evidence_file": "htcondor_history_transfer_evidence.txt",
+ "jobs": [
+  {
+   "action": "condor_rm while running",
+   "job_id": "760592.0",
+   "key": "pbc-20261219-75-cpu-rm-preserve",
+   "observed_log": "htcondor_rm_760592.log",
+   "outcome": "transfer 040 started/finished before eviction+abort; history retains SpooledOutputFiles and TransferOutputStats",
+   "spooled_output_files": "partial_output.txt",
+   "transfer_out_finished": true,
+   "transfer_output": "partial_output.txt",
+   "transfer_output_stats_bytes": 327,
+   "when_to_transfer_output": "ON_EXIT_OR_EVICT"
+  },
+  {
+   "action": "condor_vacate_job while running",
+   "job_id": "760593.0",
+   "key": "pbc-20261219-75-cpu-evict-preserve",
+   "observed_log": "htcondor_evict_760593.log",
+   "outcome": "transfer 040 started/finished; job evicted to idle; held then removed",
+   "spooled_output_files": "partial_output.txt",
+   "transfer_out_finished": true,
+   "transfer_output": "partial_output.txt",
+   "transfer_output_stats_bytes": 356,
+   "when_to_transfer_output": "ON_EXIT_OR_EVICT"
+  },
+  {
+   "action": "condor_vacate_job, condor_transfer_data, condor_rm",
+   "job_id": "760600.0",
+   "key": "pbc-20261219-75-cpu-evict-transfer",
+   "observed_log": "htcondor_evict_760600.log",
+   "outcome": "transfer 040 started/finished; job evicted; condor_transfer_data reported submit-dir read failure (no local copy); job removed",
+   "spooled_output_files": "partial_output.txt",
+   "transfer_out_finished": true,
+   "transfer_output": "partial_output.txt",
+   "transfer_output_stats_bytes": 103,
+   "when_to_transfer_output": "ON_EXIT_OR_EVICT"
+  }
+ ],
+ "log_sha256": {
+  "htcondor_evict_760593.log": "e307ed1a29948afba08c89113577c0a225ab968e5db05fd104d8b4209b528ce2",
+  "htcondor_evict_760600.log": "abe7df7b31ff42d9748e4cc7bb38e05eeec567341d1058e3de310fe407a3a510",
+  "htcondor_history_transfer_evidence.txt": "96dc92ee4408de749c5474f2a7beda2067cb242a24dd95e23ff9596e9b172038",
+  "htcondor_rm_760592.log": "06b09fb257900acae9dfecb28f42fa866feb8841e9e02bb272761a09fe6f9bda"
+ },
+ "note": "All three jobs were trivial CPU-only (0 GPU) HTCondor jobs on c03-001-175; exact job IDs were journalled intent->submitted. The 040 transfer events and history TransferOutputStats/SpooledOutputFiles are the observed scheduler behavior with ON_EXIT_OR_EVICT. On 760600 condor_transfer_data did not deliver the spooled file to the submit directory; no output was edited or re-run.",
+ "schema": "paperb_b4f_item5_htcondor_preservation_evidence/v1"
+}

@@ -1,0 +1,182 @@
+{
+ "allowed_controls": [
+  {
+   "consumer": "search",
+   "decision": "ALLOWED",
+   "path": "/private<fixture>/unit/search/out.jsonl"
+  },
+  {
+   "consumer": "cache",
+   "decision": "ALLOWED",
+   "path": "/private<fixture>/unit/cache/entry.bin"
+  },
+  {
+   "consumer": "history/ledger",
+   "decision": "ALLOWED",
+   "path": "/private<fixture>/unit/ledger/ledger.jsonl"
+  },
+  {
+   "consumer": "audit/refit",
+   "decision": "ALLOWED",
+   "path": "/private<fixture>/unit/audits/audit.json"
+  },
+  {
+   "consumer": "audit/refit",
+   "decision": "ALLOWED",
+   "path": "/private<fixture>/unit/refits/refit.json"
+  }
+ ],
+ "code_commit": "b99e3343ebb7782c3023ee56f245b8c7a767dbea",
+ "history_final_outcome_refusals": [
+  {
+   "decision": "REFUSED",
+   "exception": "AuditIsolationError",
+   "reason": "history entry 0 final_outcome carries non-search keys ['audit_seed']"
+  },
+  {
+   "decision": "REFUSED",
+   "exception": "AuditIsolationError",
+   "reason": "history entry 0 final_outcome value must be a finite scalar"
+  },
+  {
+   "decision": "REFUSED",
+   "exception": "AuditIsolationError",
+   "reason": "history entry 0 carries audit/outcome key entry.nested.audit_value"
+  }
+ ],
+ "inputs": {
+  "admission_unit_id": "digits_mlp__s11300001",
+  "attempt_id": "digits_mlp__s11300001__a01",
+  "campaign_id": "b4f:K:digits_mlp__s11300001",
+  "fixture_root": "<tmp>",
+  "policy": {
+   "permitted_read_roots": [
+    "<fixture>/inputs",
+    "<fixture>/unit"
+   ],
+   "permitted_write_roots": [
+    "<fixture>/unit"
+   ],
+   "prior_unit_roots": [
+    "<fixture>/prior_unit"
+   ],
+   "sealed_paths": [
+    "<fixture>/sealed"
+   ],
+   "shared_cache_roots": [
+    "<fixture>/shared_cache"
+   ]
+  }
+ },
+ "module_sha256": {
+  "r1/c3/b4f_consumers.py": "390d557492a93483f94e3e6b3549d2dffacfd70ad04d75896f2e005462ccdbe8",
+  "r1/c3/b4f_contracts.py": "e9f81704cde98237eeb2828140a8a2fb7e4d9fcb2622f66a68a63ecdec241db5",
+  "r1/c3/d3c_audit_isolation.py": "f7468b4fc8286d123dc3dad75c42be1fc470c82dba244673339fb9e816f50a5d"
+ },
+ "refusals": [
+  {
+   "category": "foreign",
+   "consumer": "search",
+   "decision": "REFUSED",
+   "exception": "AuditIsolationError",
+   "path": "<fixture>/foreign/search/other.jsonl",
+   "reason": "read outside permitted read roots/current unit: /private/tmp/pb-item3/foreign/search/other.jsonl"
+  },
+  {
+   "category": "prior",
+   "consumer": "search",
+   "decision": "REFUSED",
+   "exception": "AuditIsolationError",
+   "path": "<fixture>/prior_unit/search/old.jsonl",
+   "reason": "read reaches an earlier campaign/audit root: /private/tmp/pb-item3/prior_unit/search/old.jsonl"
+  },
+  {
+   "category": "unauthorised_sealed",
+   "consumer": "search",
+   "decision": "REFUSED",
+   "exception": "AuditIsolationError",
+   "path": "<fixture>/sealed/labels.json",
+   "reason": "read reaches a sealed path/marker: /private/tmp/pb-item3/sealed/labels.json"
+  },
+  {
+   "category": "foreign",
+   "consumer": "cache",
+   "decision": "REFUSED",
+   "exception": "AuditIsolationError",
+   "path": "<fixture>/foreign/cache/other.bin",
+   "reason": "read outside permitted read roots/current unit: /private/tmp/pb-item3/foreign/cache/other.bin"
+  },
+  {
+   "category": "prior",
+   "consumer": "cache",
+   "decision": "REFUSED",
+   "exception": "AuditIsolationError",
+   "path": "<fixture>/prior_unit/cache/old.bin",
+   "reason": "read reaches an earlier campaign/audit root: /private/tmp/pb-item3/prior_unit/cache/old.bin"
+  },
+  {
+   "category": "unauthorised_sealed",
+   "consumer": "cache",
+   "decision": "REFUSED",
+   "exception": "AuditIsolationError",
+   "path": "<fixture>/sealed/cache.bin",
+   "reason": "write reaches a sealed path/marker: /private/tmp/pb-item3/sealed/cache.bin"
+  },
+  {
+   "category": "foreign",
+   "consumer": "history/ledger",
+   "decision": "REFUSED",
+   "exception": "AuditIsolationError",
+   "path": "<fixture>/foreign/ledger/other.jsonl",
+   "reason": "read outside permitted read roots/current unit: /private/tmp/pb-item3/foreign/ledger/other.jsonl"
+  },
+  {
+   "category": "prior",
+   "consumer": "history/ledger",
+   "decision": "REFUSED",
+   "exception": "AuditIsolationError",
+   "path": "<fixture>/prior_unit/ledger/old.jsonl",
+   "reason": "read reaches an earlier campaign/audit root: /private/tmp/pb-item3/prior_unit/ledger/old.jsonl"
+  },
+  {
+   "category": "unauthorised_sealed",
+   "consumer": "history/ledger",
+   "decision": "REFUSED",
+   "exception": "AuditIsolationError",
+   "path": "<fixture>/sealed/ledger.jsonl",
+   "reason": "read reaches a sealed path/marker: /private/tmp/pb-item3/sealed/ledger.jsonl"
+  },
+  {
+   "category": "foreign",
+   "consumer": "audit/refit",
+   "decision": "REFUSED",
+   "exception": "AuditIsolationError",
+   "path": "<fixture>/foreign/search/other.jsonl",
+   "reason": "read outside permitted read roots/current unit: /private/tmp/pb-item3/foreign/search/other.jsonl"
+  },
+  {
+   "category": "prior",
+   "consumer": "audit/refit",
+   "decision": "REFUSED",
+   "exception": "AuditIsolationError",
+   "path": "<fixture>/prior_unit/search/old.jsonl",
+   "reason": "read reaches an earlier campaign/audit root: /private/tmp/pb-item3/prior_unit/search/old.jsonl"
+  },
+  {
+   "category": "unauthorised_sealed",
+   "consumer": "audit/refit",
+   "decision": "REFUSED",
+   "exception": "AuditIsolationError",
+   "path": "<fixture>/sealed/labels.json",
+   "reason": "write reaches a sealed path/marker: /private/tmp/pb-item3/sealed/labels.json"
+  }
+ ],
+ "schema": "paperb_b4f_item3_consumer_refusals/v1",
+ "summary": {
+  "allowed_controls": 5,
+  "foreign_refused": true,
+  "prior_refused": true,
+  "sealed_refused": true,
+  "total_refusal_cases": 12
+ }
+}

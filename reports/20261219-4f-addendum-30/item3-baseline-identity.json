@@ -1,0 +1,71 @@
+{
+ "baseline_key_consumer_decisions": {
+  "audit": {
+   "decision": "REFUSED",
+   "exception": "ContractError",
+   "reason": "shared baseline key is refused by the audit consumer: b4f:baseline_shared:digits_mlp__s11300001"
+  },
+  "history": {
+   "decision": "REFUSED",
+   "exception": "ContractError",
+   "reason": "shared baseline key is refused by the history consumer: b4f:baseline_shared:digits_mlp__s11300001"
+  },
+  "refit": {
+   "decision": "REFUSED",
+   "exception": "ContractError",
+   "reason": "shared baseline key is refused by the refit consumer: b4f:baseline_shared:digits_mlp__s11300001"
+  },
+  "scoring": "ALLOWED",
+  "search": {
+   "decision": "REFUSED",
+   "exception": "ContractError",
+   "reason": "shared baseline key is refused by the search consumer: b4f:baseline_shared:digits_mlp__s11300001"
+  }
+ },
+ "code_commit": "b99e3343ebb7782c3023ee56f245b8c7a767dbea",
+ "consumer_boundary_join": {
+  "joined_at": "scoring_only",
+  "sha256": "17d04e8941da27564b2a96e4e8ef2329ee6a9bd7973e82004fcb9844c2e1c780"
+ },
+ "distinct_attempt_identities": 2,
+ "distinct_digests": 2,
+ "distinct_start_identities": 2,
+ "identities": [
+  {
+   "arm_campaign_output": false,
+   "campaign_id": "digits_mlp__s11300001",
+   "fits_per_start": 10,
+   "join": "scoring_only",
+   "separate_attempt_identity": "b4f:baseline_shared:digits_mlp__s11300001__a00",
+   "separate_start_identity": "b4f:baseline_shared:digits_mlp__s11300001",
+   "sha256": "17d04e8941da27564b2a96e4e8ef2329ee6a9bd7973e82004fcb9844c2e1c780"
+  },
+  {
+   "arm_campaign_output": false,
+   "campaign_id": "digits_mlp__s11300002",
+   "fits_per_start": 10,
+   "join": "scoring_only",
+   "separate_attempt_identity": "b4f:baseline_shared:digits_mlp__s11300002__a00",
+   "separate_start_identity": "b4f:baseline_shared:digits_mlp__s11300002",
+   "sha256": "7476c0f0d3f8e481adccb19ecf23464be727ad502be15db83aae8e968e9aefb2"
+  }
+ ],
+ "join_result": {
+  "joined_at": "scoring_only",
+  "sha256": "17d04e8941da27564b2a96e4e8ef2329ee6a9bd7973e82004fcb9844c2e1c780"
+ },
+ "join_wrong_consumer": {
+  "decision": "REFUSED",
+  "exception": "ContractError"
+ },
+ "module_sha256": {
+  "r1/c3/b4f_consumers.py": "390d557492a93483f94e3e6b3549d2dffacfd70ad04d75896f2e005462ccdbe8",
+  "r1/c3/b4f_contracts.py": "e9f81704cde98237eeb2828140a8a2fb7e4d9fcb2622f66a68a63ecdec241db5"
+ },
+ "schema": "paperb_b4f_item3_baseline_identity_and_join/v1",
+ "wrong_digest_join": {
+  "decision": "REFUSED",
+  "exception": "B4FConsumerError",
+  "reason": "baseline identity failed Local -74 add. 5 contract: baseline identity sha256 differs from its canonical body"
+ }
+}

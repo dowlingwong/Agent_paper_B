@@ -1,0 +1,46 @@
+000 (760593.000.000) 2026-12-19 13:19:29 Job submitted from host: <129.13.101.137:9618?addrs=129.13.101.137-9618+[2a00-1398-5-fe01-ec4-7aff-feaa-93b3]-9618&alias=deepthought.etp.kit.edu&noUDP&sock=schedd_2258_60f0>
+...
+040 (760593.000.000) 2026-12-19 13:19:33 Started transferring input files
+	Transferring to host: <157.180.231.47:9618?CCBID=157.180.230.228:9618%3faddrs%3d157.180.230.228-9618+[2a00-139c-9-0-333d-832f-ac13-c80e]-9618%26alias%3dc03-001-140.gridka.de%26noUDP%26sock%3dcollector#2120&PrivNet=gridka.de&addrs=[2a00-139c-9-0-8fb0-9e1-2007-c333]-9618+157.180.231.47-9618&alias=c03-001-175.gridka.de&noUDP&sock=slot1_10_5600_74dd_2645>
+...
+040 (760593.000.000) 2026-12-19 13:19:33 Finished transferring input files
+...
+001 (760593.000.000) 2026-12-19 13:19:36 Job executing on host: <157.180.231.47:9618?CCBID=157.180.230.228:9618%3faddrs%3d157.180.230.228-9618+[2a00-139c-9-0-333d-832f-ac13-c80e]-9618%26alias%3dc03-001-140.gridka.de%26noUDP%26sock%3dcollector#2120&PrivNet=gridka.de&addrs=[2a00-139c-9-0-8fb0-9e1-2007-c333]-9618+157.180.231.47-9618&alias=c03-001-175.gridka.de&noUDP&sock=startd_4589_4033>
+	SlotName: slot1_10@c03-001-175.gridka.de
+	AvailableGPUs = {  }
+	CondorScratchDir = "/var/lib/condor/execute/dir_2609574"
+	Cpus = 1
+	Disk = 1005344
+	GPUs = 0
+	Memory = 384
+...
+006 (760593.000.000) 2026-12-19 13:19:44 Image size of job updated: 1
+	0  -  MemoryUsage of job (MB)
+	528  -  ResidentSetSize of job (KB)
+...
+040 (760593.000.000) 2026-12-19 13:19:47 Started transferring output files
+...
+040 (760593.000.000) 2026-12-19 13:19:47 Finished transferring output files
+...
+004 (760593.000.000) 2026-12-19 13:19:47 Job was evicted. Code 1009 Subcode 0
+	(0) CPU times
+		Usr 0 00:00:00, Sys 0 00:00:00  -  Run Remote Usage
+		Usr 0 00:00:00, Sys 0 00:00:00  -  Run Local Usage
+	356  -  Run Bytes Sent By Job
+	277  -  Run Bytes Received By Job
+	Reason: Claim deactivated
+	Partitionable Resources :    Usage  Request Allocated 
+	   Cpus                 :        0        1         1 
+	   Disk (KB)            :       24  1000000   1005344 
+	   GPUs                 :                 0         0 
+	   Memory (MB)          :        0      300       384 
+	   TimeExecute (s)      :       11                    
+	   TimeSlotBusy (s)     :       14                    
+...
+012 (760593.000.000) 2026-12-19 13:19:48 Job was held.
+	via condor_hold (by user dwong)
+	Code 1 Subcode 0
+...
+009 (760593.000.000) 2026-12-19 13:19:49 Job was aborted.
+	via condor_rm (by user dwong)
+...

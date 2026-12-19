@@ -1,0 +1,65 @@
+{
+ "bounded_release_with_stalled_primary": {
+  "confirmed": true,
+  "deadman_state_released": true,
+  "detection_latency_s": 5.0,
+  "effective_release_timeout_s": 54.0,
+  "fallback_elapsed_s": 0.00026254216209053993,
+  "kind": "CPU-only real-timing synthetic rehearsal (no GPU/lease/data)",
+  "measured_check_wall_s": 27.00528408307582,
+  "measured_total_since_arm_s": 27.005308208055794,
+  "per_host_release_bound_s": 60.0,
+  "poll_interval_s": 1.0,
+  "primary_elapsed_s": 27.004118083044887,
+  "primary_stalled": true,
+  "release_after_detection_bound_s": 55.0,
+  "released": true,
+  "within_per_host_60s_bound": true
+ },
+ "code_commit": "b99e3343ebb7782c3023ee56f245b8c7a767dbea",
+ "schema": "paperb_b4f_item5_cpu_rehearsal/v1",
+ "storage_partial_and_verified_copies": {
+  "allow_when_both_volumes_sufficient": {
+   "allow": true,
+   "copy_allow": true,
+   "required_free_bytes": 5372553222,
+   "required_free_entries": 777
+  },
+  "attempt_worst_case_bytes": 3844063,
+  "attempt_worst_case_entries": 776,
+  "base_admission_check_both_volumes": {
+   "allow": true,
+   "required_free_bytes": 13764142232,
+   "required_free_entries": 1694226
+  },
+  "copy_sha256": "35753de916b9fcc16737e47447ea1c34bcbc02493a4881b0590d490734c757db",
+  "copy_verified_sha256": true,
+  "host_margin_bytes": 5368709120,
+  "kind": "CPU-only synthetic storage guard fixture with a retained partial audit and a hash-verified copy",
+  "partial_bytes": 39,
+  "partial_entries": 1,
+  "partial_output_file": "<tmp>/storage/unit/audits/partial_audit.json",
+  "partial_sha256": "35753de916b9fcc16737e47447ea1c34bcbc02493a4881b0590d490734c757db",
+  "refuse_when_copy_volume_short": {
+   "allow": false,
+   "copy_allow": false,
+   "copy_free_bytes": 5368709120,
+   "required_free_bytes": 5372553222
+  }
+ },
+ "unconfirmed_release_charge_bound": {
+  "active_retained": true,
+  "callbacks_returned_released": false,
+  "charge_independent_of_callbacks": true,
+  "charged_cost_bound_card_seconds": 3660.0,
+  "charged_cost_bound_gpu_h": 1.0166666666666666,
+  "kind": "CPU-only synthetic unconfirmed release/charge-bound fixture",
+  "last_poll_observed_card_seconds": 10.0,
+  "ledger_S_gpu_h": 1.0166666666666666,
+  "min_U_max_plus_60s_and_scheduler_limit_s": 3660.0,
+  "poller_alive": true,
+  "scheduler_hard_limit_s": 3660.0,
+  "unit_released": false,
+  "unit_settled": null
+ }
+}

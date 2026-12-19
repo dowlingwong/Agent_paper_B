@@ -39,6 +39,16 @@
  },
  "evidence_preservation": {
   "copies": "copies to second host verified by hash before further unit uses host",
+  "cpu_rehearsal_evidence": {
+   "artifact": "reports/20261219-4f-addendum-30/item5-htcondor-preservation.json",
+   "htcondor_jobs": [
+    "760592.0",
+    "760593.0",
+    "760600.0"
+   ],
+   "observed": "all three trivial CPU-only jobs show 040 Started/Finished transferring output files with WhenToTransferOutput=ON_EXIT_OR_EVICT; history retains SpooledOutputFiles=partial_output.txt and TransferOutputStats bytes; 760592 was removed via condor_rm, 760593/760600 evicted via condor_vacate_job",
+   "storage_fixture": "reports/20261219-4f-addendum-30/item5-cpu-evidence.json"
+  },
   "htcondor": {
    "note": "partial outputs transfer on evict/removal; removed/held jobs preserved; remote logs and receipts kept; no cleanup on signal",
    "transfer_output_files": "single fresh attempt_root output directory only",
@@ -70,19 +80,22 @@
  ],
  "htcondor_template": {
   "RemoteJob": true,
-  "RequestWalltime_s": 3600,
-  "allowed_job_duration_s": 3600,
+  "RequestWalltime_s": 3660,
+  "allowed_job_duration_s": 3660,
+  "charge_bound_rule": "while release unconfirmed charge min(U_max + 60 s, scheduler limit) = 3660 s, callback-independent",
   "container_image": "ghcr.io/dowlingwong/r1-htc-gpu@sha256:49dd9900e0bbb004fe1f45573583cf0cffeb9fe3d98f0ef6d3aa16fb4fe75949",
   "environment": "PBC_ASSIGNED=$$(AssignedGPUs:UNASSIGNED)",
   "job_files_hashes": "exact replay/job wrapper JDL hashes bound at final code tip",
   "max_retries": 0,
-  "periodic_hold": "(NumJobStarts > 1) || (JobStatus == 1 && (NumJobStarts > 0 || NumJobMatches > 0 && LastVacateTime > 0)) || ((JobStatus == 2 || JobStatus == 6 || JobStatus == 7) && (time() - JobStartDate > 3600)) || (time() - QDate > 4200)",
+  "periodic_hold": "(NumJobStarts > 1) || (JobStatus == 1 && (NumJobStarts > 0 || NumJobMatches > 0 && LastVacateTime > 0)) || ((JobStatus == 2 || JobStatus == 6 || JobStatus == 7) && (time() - JobStartDate > 3660)) || (time() - QDate > 4200)",
   "periodic_hold_reason": "\u00a74F single attempt or per-unit interruption cap reached",
+  "periodic_remove": "(CurrentTime - JobCurrentStartDate) > 3660",
   "request_cpus": 2,
   "request_disk_kb": 90000000,
   "request_gpus": 1,
   "request_memory_mb": 65536,
   "requirements": "NumJobStarts == 0; TARGET.Machine =?= \"c03-001-175.gridka.de\"; TARGET.GPUs_DeviceName =?= \"NVIDIA A100-PCIE-40GB\"; TARGET.GPUs >= 1; TARGET.Arch =?= \"X86_64\"; TARGET.OpSys =?= \"LINUX\"",
+  "scheduler_hard_limit_rule": "allowed_job_duration/periodic_remove set to U_max (3600 s) + 60 s reserve = 3660 s, staging included; scheduler ends job and frees card independent of callbacks",
   "should_transfer_files": "YES",
   "transfer_input_files": "pinned campaign bundle/code, support bundle v3, 14 model files, cleared inputs; exact list and hashes bound before launch",
   "transfer_output_files": "single fresh output directory only",
@@ -100,19 +113,19 @@
  },
  "launch_binding": {
   "branch": "compute-20261219-75-b4f-launch-binding",
-  "commit": "46eb604328dea08f111faba172193af966d1f3bd",
+  "commit": "b99e3343ebb7782c3023ee56f245b8c7a767dbea",
   "files": {
-   "r1/c3/b4f_consumers.py": "758aa2b4ec50470b936cff7228f9bd4e6f679b9d05c335d85f69091d550e0121",
-   "r1/c3/b4f_guards.py": "3a609b24b9387e79091628865152835127aaaa6036f112d27aa022d7f90e5096",
-   "r1/c3/b4f_runner.py": "59c27f394712095e2ceec764718dc8c80594c13dc1a329dd75f731d11ad48dc7",
+   "r1/c3/b4f_consumers.py": "390d557492a93483f94e3e6b3549d2dffacfd70ad04d75896f2e005462ccdbe8",
+   "r1/c3/b4f_guards.py": "aec68fad5912389d6ae72aad6d23aa75b878851b260a49afb290935063acaccf",
+   "r1/c3/b4f_runner.py": "cd5a76023b8f63f0b1fb2d1ca9558ab41b168f5e6442e9dea2a2f755865ef2e8",
    "r1/c3/d3c_audit_isolation.py": "f7468b4fc8286d123dc3dad75c42be1fc470c82dba244673339fb9e816f50a5d",
-   "r1/tests/test_b4f_launch_binding.py": "866c0ad696f552b3dfc875357a46d563718c411478553a56e7133e66d78dbc8d",
-   "tools/b4f_job_wrapper.py": "9343ad3d73b300925539c24f0d0f8bdd546a89972b6072a9dda41bb5f5b47361",
-   "tools/b4f_submit_deadman.py": "1e5b923f324a125efdc8f0986bd906a6e933ff2fda0707e63a34b111932b97e2"
+   "r1/tests/test_b4f_launch_binding.py": "c02b896f5219ea11ed7c0122b79ff623b26a0b7bf8c2277661e2481fb9fde745",
+   "tools/b4f_job_wrapper.py": "5d830a69cb45be12e48ea9e1575ffbab5b850d413d605f8d38de2db53752fc49",
+   "tools/b4f_submit_deadman.py": "ee95be1d90b041010079a3d473bcb4bb5ee666297dc0e71596c585c6295327fd"
   },
-  "integration_tests": "r1/tests/test_b4f_launch_binding.py @ 46eb60432 (15 passed)",
-  "review": "Local -74 addendum 5 reviews this launch binding next",
-  "status": "DRAFT_FOR_LOCAL_REVIEW_46EB60432"
+  "integration_tests": "r1/tests/test_b4f_launch_binding.py @ b99e3343e",
+  "review": "Local -80 add.3 accepted d008d6b11; item-4/30a delta b99e3343e awaits Local item-4 re-check",
+  "status": "ACTIVE_PENDING_LOCAL_ITEM4_RECHECK"
  },
  "per_start_order": [
   "search completes",
@@ -145,16 +158,22 @@
   "Writer uses the verdict and evidence only; every specified outcome including negative/inconclusive"
  ],
  "recovery": {
+  "allow_charged_fallback": false,
   "audit_retry": "R1-BC-CPU-ADMISSION-RETRY: one reserved second start of an audit unit for the whole stage, only after a proven environment refusal before any fit or label access; never recover a consumed unit or any fit already run",
   "automatic_retry": false,
   "durable_attempt_reconciliation": "journal intent/submitted/terminal under a stable key; each admission reconciles the journal against HTCondor history and refuses duplicate/unknown/ambiguous state; prints remaining GPU-h, CPU-h, recovery reserve, audit retry allowance and outstanding starts; reconciliation published with run evidence",
   "eligible": "zero-exposure admission failure (e.g. transfer, image, GPU-identity or lease check refused before services started)",
   "incomplete_units": "preserve all completed work and partial audits; report interrupted vs unstarted units; never shrink/replace roster; no borrowing across allocations",
+  "journal_reconciliation_against": "HTCondor history and lease/scheduler records",
   "max_first_attempt_jobs": 364,
   "max_recovery_per_start": 1,
   "max_retries": 0,
   "one_attempt_per_unit": true,
+  "pre_access_checks": "before every admission reconcile all attempt directories; S actual uncapped spend; charged-only refused; per-start campaign/call/run/audit-fit counters checked from reconciled ledger; refuse before any access",
+  "recovery_rule_bound_in_manifest": true,
+  "recovery_rule_source": "reports/20261219-4f-stage/COORDINATOR_NOTE.md revision 2 (13:12 CET 19 Dec 2026)",
   "refits": "K and P are consumed one-time operations; never recovered or repeated",
+  "remaining_allowances_file": "reports/20261219-4f-remaining-allowances.json",
   "rule": "one attempt per unit; recovery only for a zero-exposure admission failure before any proposer/sidecar request, any campaign ledger record and any data or audit read, shown by its receipt; at most one recovery admission per start in a fresh attempt directory with same pins/card/roster/arm order, charged in full within 260 GPU-h and reserved by R; no recovery after exposure; interrupted units preserved unscored and reported"
  },
  "remote_name_and_journal": {
@@ -169,6 +188,7 @@
  },
  "revision2_utc": "2026-12-19T06:24:31Z",
  "revision2a_utc": "2026-12-19T06:44:00Z",
+ "revision4_utc": "2026-12-19T12:24:50Z",
  "schema": "paperb_b4f_execution_plan/v1",
  "status": "draft plan for Science; no launch, lease, campaign, GPU or submission from this record",
  "stop_rules": [

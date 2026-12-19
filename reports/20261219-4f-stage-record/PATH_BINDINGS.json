@@ -1,6 +1,7 @@
 {
  "authority": "compute/20261219-75 addendum 24; design v2 ruling; R1-BC-PARALLEL-DEC19; launch binding fills concrete placeholders before any job",
  "consumer_guard_calls": {
+  "actual_outputs": "reports/20261219-4f-addendum-30/item3-consumer-refusals.json",
   "consumer_calls": {
    "audit/refit": [
     "r1/c3/b4f_consumers.py:154 audit_write",
@@ -23,10 +24,10 @@
     "r1/c3/b4f_consumers.py:151 history_read"
    ],
    "runner": [
-    "r1/c3/b4f_runner.py:217 boundary",
-    "r1/c3/b4f_runner.py:223 roots",
-    "r1/c3/b4f_runner.py:309 arms",
-    "r1/c3/b4f_runner.py:315 audit"
+    "r1/c3/b4f_runner.py:317 boundary",
+    "r1/c3/b4f_runner.py:323 prepare_roots",
+    "r1/c3/b4f_runner.py:419 arms",
+    "r1/c3/b4f_runner.py:432 audit"
    ],
    "search": [
     "r1/c3/b4f_consumers.py:130 search_write",
@@ -34,9 +35,9 @@
    ]
   },
   "consumer_module": {
-   "commit": "46eb604328dea08f111faba172193af966d1f3bd",
+   "commit": "b99e3343ebb7782c3023ee56f245b8c7a767dbea",
    "path": "r1/c3/b4f_consumers.py",
-   "sha256": "758aa2b4ec50470b936cff7228f9bd4e6f679b9d05c335d85f69091d550e0121"
+   "sha256": "390d557492a93483f94e3e6b3549d2dffacfd70ad04d75896f2e005462ccdbe8"
   },
   "foreign_prior_sealed": "each consumer integration test refuses foreign, prior and sealed input paths",
   "guard_module": {
@@ -45,7 +46,7 @@
     "AuditIsolationGuard",
     "make_fresh_unit_root"
    ],
-   "commit": "46eb604328dea08f111faba172193af966d1f3bd",
+   "commit": "b99e3343ebb7782c3023ee56f245b8c7a767dbea",
    "path": "r1/c3/d3c_audit_isolation.py",
    "sha256": "f7468b4fc8286d123dc3dad75c42be1fc470c82dba244673339fb9e816f50a5d"
   },
@@ -63,7 +64,7 @@
    "audit/refit"
   ],
   "rule": "final \u00a74F code binding must cite file:line for every actual read/write consumer and add one integration test per consumer showing current allowed and prior/foreign/sealed paths refused",
-  "status": "BOUND_IN_LAUNCH_BINDING_46EB60432_PENDING_LOCAL_REVIEW"
+  "status": "BOUND_IN_LAUNCH_BINDING_B99E3343E"
  },
  "id_scheme": {
   "admission_unit_id": "<task>__s<start_seed> (roster start campaign_id)",
@@ -120,6 +121,7 @@
  ],
  "revision2_utc": "2026-12-19T06:24:31Z",
  "revision2a_utc": "2026-12-19T06:44:00Z",
+ "revision4_utc": "2026-12-19T12:24:50Z",
  "schema": "paperb_b4f_path_bindings/v1",
  "sealed_markers": [
   "sealed",

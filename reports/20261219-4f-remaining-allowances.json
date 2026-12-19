@@ -1,0 +1,97 @@
+{
+ "generated_utc": "2026-12-19T12:24:50Z",
+ "ledger_source": "durable reconciled ledger at stage record revision 4; no \u00a74F launch or attempt exists, no outstanding Q, no attempt directories",
+ "notes": [
+  "search caps per campaign: 20 runs, 80 manager calls, 80 forecasts (enforced by B4FCampaignLimits); 1,456 campaigns = 364 starts x 4 arms",
+  "refits K and P are consumed one-time operations; no recovery or repeat",
+  "audit retry (R1-BC-CPU-ADMISSION-RETRY) is one stage-wide reserved second start for an audit unit only, never after a fit or label access",
+  "recovery (search) only for zero-exposure admission failure: at most one per start, charged in full, reserved by R; none after exposure",
+  "engineering 2.0 GPU-h: 0.84 spent (r4 PASS 613 s), 1.16 remaining, closed for the stage"
+ ],
+ "reconciled": {
+  "B_gpu_h": 260.0,
+  "Q_gpu_h": 0.0,
+  "S_gpu_h": 0.0,
+  "allow_charged_fallback": false,
+  "attempt_directories": 0,
+  "attempts_reconciled": 0,
+  "unreconciled_or_ambiguous": 0
+ },
+ "rows": {
+  "audit": {
+   "admission_retry_allowance": {
+    "cap": 1,
+    "remaining": 1,
+    "scope": "stage-wide audit CPU admission only",
+    "spent": 0
+   },
+   "cpu_h": {
+    "cap": 48.0,
+    "remaining": 48.0,
+    "spent": 0.0
+   },
+   "fits_per_start": 50,
+   "fits_total": {
+    "cap": 18200,
+    "remaining": 18200,
+    "spent": 0
+   }
+  },
+  "engineering": {
+   "closed_for_stage": true,
+   "gpu_h": {
+    "cap": 2.0,
+    "remaining": 1.16,
+    "spent": 0.84
+   }
+  },
+  "recovery": {
+   "H_gpu_h": 0.016666666666666666,
+   "admission_reserve_gpu_h": 2.0166666666666666,
+   "audit_fits_spent": 0,
+   "max_recovery_per_start": 1,
+   "recoveries_spent": 0,
+   "reserve_R_gpu_h": 1.0
+  },
+  "refits": {
+   "attempts_each": {
+    "cap": 1,
+    "remaining": 1,
+    "spent": 0
+   },
+   "gpu_h": {
+    "cap": 2.0,
+    "remaining": 2.0,
+    "spent": 0.0
+   },
+   "ids": [
+    "K",
+    "P"
+   ]
+  },
+  "search": {
+   "campaign_gpu_h": {
+    "cap": 260.0,
+    "remaining": 260.0,
+    "reserved": 0.0,
+    "spent": 0.0
+   },
+   "campaigns": {
+    "cap": 1456,
+    "remaining": 1456,
+    "spent": 0
+   },
+   "per_campaign_caps": {
+    "forecasts": 80,
+    "manager_calls": 80,
+    "runs": 20
+   },
+   "starts": {
+    "cap": 364,
+    "remaining": 364,
+    "spent": 0
+   }
+  }
+ },
+ "schema": "paperb_b4f_remaining_allowances/v1"
+}

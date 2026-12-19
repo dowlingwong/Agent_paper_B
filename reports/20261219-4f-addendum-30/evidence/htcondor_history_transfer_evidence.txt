@@ -1,0 +1,8 @@
+=== 760592.0 ===
+760592 0 3 2 ON_EXIT_OR_EVICT partial_output.txt partial_output.txt 1797682786 1797682786 [ CedarSizeBytesTotal = 327; CedarFilesCountTotal = 3; CedarSizeBytesLastRun = 327; CedarFilesCountLastRun = 3 ] 1 via condor_rm (by user dwong) undefined
+=== 760593.0 ===
+760593 0 3 5 ON_EXIT_OR_EVICT partial_output.txt partial_output.txt 1797682787 1797682787 [ CedarSizeBytesTotal = 356; CedarFilesCountTotal = 3; CedarSizeBytesLastRun = 356; CedarFilesCountLastRun = 3 ] 1 via condor_rm (by user dwong) via condor_hold (by user dwong)
+=== 760600.0 ===
+760600 0 3 1 ON_EXIT_OR_EVICT partial_output.txt partial_output.txt 1797682867 1797682867 [ CedarSizeBytesTotal = 103; CedarFilesCountTotal = 3; CedarSizeBytesLastRun = 103; CedarFilesCountLastRun = 3 ] 1 via condor_rm (by user dwong) undefined
+=== queue after ===
+none of 760592/760593/760600 remain in queue
