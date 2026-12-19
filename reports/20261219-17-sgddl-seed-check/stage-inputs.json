@@ -1,0 +1,118 @@
+{
+  "analysis_plan": {
+    "divergences_and_failures": "tally by prefix, rate, epoch and trigger; preserve every attempt",
+    "no_heldout_evaluation": true,
+    "official_test": "never loaded",
+    "planned_vs_eligible": "report separately",
+    "prediction_digest_policy": "future evaluation stage commits features, forecasts and recommendations before any fork outcome; not done in this development pilot",
+    "rank": "require at least 18 eligible roots per prefix and full unpenalized rank 9 of the (1,p,z) x rate design before freezing either ridge model",
+    "scope": "development pilot feasibility and development summaries only",
+    "support": "per-prefix rate distributions, empirical epoch-6 and epoch-10 best-rate agreements and switches"
+  },
+  "caps_and_rules": {
+    "allocation_cap_gpu_hours": 2.25,
+    "compute_is_sole_remote_submitter": true,
+    "failed_attempts_count": true,
+    "no_automatic_retry": true,
+    "planned_roots_max": 64,
+    "preserve_every_failure": true,
+    "remaining_after_77_gpu_hours": 2.232126748,
+    "stage_accept_and_plan_required": true
+  },
+  "code": {
+    "pilot_source_sha256": "84df7cd32c5bad4e23d675723dd77381367795b2c6392cd950be0f49f622631b",
+    "pins": {
+      "branch": "codex/bc-sgddl-restore-20261219",
+      "note": "coord/infra 446999cd2; Codex engineering PASS receipt pbc-20261219-77-restore-01"
+    },
+    "restoration_commit": "821ad18f54f610b484ac81fceb20ffeffd3c66bb",
+    "restoration_source_sha256": "9fa712b57048b175bf5e2fd2cd1d4a394b9ea70b7a20b3af297bcde603def61d",
+    "restoration_test_sha256": "3b1ee9b52f4ad34661c364d3f3ec56d7cade45951169b4bad8cb2a2f1590c849"
+  },
+  "cost_estimate": {
+    "allocation_cap_gpu_hours": 2.25,
+    "basis": "linear epoch scaling from the measured -77 qualification receipt",
+    "estimated_gpu_hours_per_root": 0.0035746504,
+    "estimated_gpu_hours_total": 0.2287776256,
+    "estimated_gpu_hours_total_with_guard": 0.7287776256,
+    "fits_remaining_after_77": true,
+    "guard_gpu_hours": 0.5,
+    "note": "overhead and failures are excluded from the linear estimate; actual epoch time and charges are recorded per root; admission uses the total with the guard",
+    "planned_epoch_units": 1280,
+    "planned_epoch_units_per_root": 20,
+    "qualification_epoch_units": 100,
+    "qualification_gpu_hours": 0.017873252,
+    "remaining_after_77_gpu_hours": 2.232126748
+  },
+  "data": {
+    "preprocess": "RGB values divided by 255; no augmentation; canonical file order",
+    "source": "official CIFAR-10 Python training batches data_batch_1..5 only",
+    "split": {
+      "official_test": "denied_never_loaded",
+      "train": 45000,
+      "validation": 5000
+    },
+    "train_md5": [
+      "c99cafc152244af753f735de768cd75f",
+      "d4bba439e000b95fd0a9bffe97cbabec",
+      "54ebc095f3ab1f0389bbae665268c751",
+      "634d18415352ddfa80567beed471001a",
+      "482c414d41f54cd18b22e5b47cb7c3cb"
+    ]
+  },
+  "deliverables": [
+    "per-root root_record.json and epoch trace files",
+    "pilot summary with support, rank, divergences and failures",
+    "actual epoch time, peak memory and GPU-hours per root",
+    "no evaluation or held-out claim"
+  ],
+  "model_and_actions": {
+    "continuation": 0.01,
+    "horizon": "prefix epochs 1-5; action epoch 6; continuation epochs 7-10",
+    "network": "two conv blocks (32, 64 channels, 3x3 padding 1, ReLU, 2x2 max pool), flatten, 10-logit linear",
+    "optimizer": "momentum SGD b0=0, beta=0.9, no dampening/decay/nesterov",
+    "precision": "deterministic FP32, one thread, no TF32, no mixed precision",
+    "prefix_rates": {
+      "even_root": 0.001,
+      "odd_root": 0.01
+    },
+    "rates": [
+      0.001,
+      0.01,
+      0.05
+    ]
+  },
+  "per_root_record_schema": "paperc_sgd_dl_pilot_root/v1",
+  "plan": {
+    "divergence_rule": "nonfinite loss/gradient/weight/optimizer buffer or epoch mean train/validation >= 20; assign 20 from that epoch onward; keep earlier epoch-6 target if failure is after epoch 6",
+    "empty_root_rule": "prefix divergence leaves an empty root with zero forks, counted against coverage, never replaced",
+    "exact_count_fixed_before_run": 64,
+    "n_roots": 64,
+    "planned_epoch_units_max": 1280,
+    "prefix_counts": {
+      "0.001": 32,
+      "0.01": 32
+    },
+    "seed_collision": {
+      "collisions": [],
+      "leadingones_ledger": {
+        "checked": true,
+        "collisions": [],
+        "probes": 726,
+        "records": 8021776,
+        "required_before_approval": true,
+        "sha256": "530546d9c8a1838d17a18b98dc0c5b131e1d48aea52cc55e0a66e9b7df3676b0",
+        "verdict": "PASS"
+      },
+      "registries_checked": 109,
+      "seed_count": 726,
+      "split": "fit",
+      "verdict": "PASS"
+    },
+    "seed_plan_sha256": "7c46a5bd4963c60eeddb086c9a294a9d949e9a87180dde4223d4fab574ea5762",
+    "split": "fit"
+  },
+  "purpose": "development_pilot_only",
+  "schema": "paperc_sgd_dl_pilot_stage_inputs/v1",
+  "status": "draft_for_Science_stage_request"
+}
