@@ -1,0 +1,306 @@
+FFFFFFFFFFFF......F                                                      [100%]
+=================================== FAILURES ===================================
+______ test_deadman_stalled_release_callback_is_bounded_and_uses_fallback ______
+
+    def test_deadman_stalled_release_callback_is_bounded_and_uses_fallback():
+        calls = []
+    
+        def stalled_primary(unit_id, reason):
+            calls.append("primary")
+            time.sleep(0.40)
+            return {"released": True}
+    
+        def fallback(unit_id, reason):
+            calls.append("fallback")
+            return {"released": True}
+    
+        deadman = G.DeadmanLeaseRelease(
+            "digits_mlp__s11300001", ["GPU-test-0001"],
+            primary_release=stalled_primary, fallback_release=fallback,
+            detection_latency_s=0.01, release_bound_s=0.05, poll_interval_s=0.01)
+        deadman.arm(now=1000.0)
+        started = time.monotonic()
+        result = deadman.check(now=1001.0)
+        elapsed = time.monotonic() - started
+>       assert elapsed <= 0.20, f"stalled primary blocked release for {elapsed:.3f}s"
+E       AssertionError: stalled primary blocked release for 0.404s
+E       assert 0.40438112476840615 <= 0.2
+
+r1/tests/test_b4f_launch_binding_attack.py:125: AssertionError
+_____________ test_deadman_worst_case_bound_includes_poll_interval _____________
+
+    def test_deadman_worst_case_bound_includes_poll_interval():
+        deadman = G.DeadmanLeaseRelease(
+            "digits_mlp__s11300001", ["GPU-test-0001"],
+            primary_release=lambda unit_id, reason: {"released": True},
+            fallback_release=lambda unit_id, reason: {"released": True},
+            detection_latency_s=5.0, release_bound_s=55.0, poll_interval_s=1.0)
+        snapshot = deadman.snapshot()
+>       assert snapshot["worst_case_extra_card_seconds"] + deadman.poll_interval_s <= 60.0
+E       assert (60.0 + 1.0) <= 60.0
+E        +  where 1.0 = <r1.c3.b4f_guards.DeadmanLeaseRelease object at 0x10ac20cd0>.poll_interval_s
+
+r1/tests/test_b4f_launch_binding_attack.py:137: AssertionError
+___________ test_submit_deadman_stalled_release_callback_is_bounded ____________
+
+tmp_path = PosixPath('/private/tmp/pb-card80.wc3Lfb/pytest-of-wongdowling/pytest-2/test_submit_deadman_stalled_re0')
+
+    def test_submit_deadman_stalled_release_callback_is_bounded(tmp_path):
+        monitor_mod = _load_tool("b4f_submit_deadman")
+        heartbeat = tmp_path / "heartbeat.json"
+        heartbeat.write_text(json.dumps({
+            "schema": "b4f_job_heartbeat/v1", "unit_id": "digits_mlp__s11300001",
+            "job_id": "760500.0", "seq": 3, "utc": "2026-12-19T06:00:00Z"}) + "\n")
+    
+        def stalled_release(job_id, unit_id, reason):
+            time.sleep(0.40)
+            return {"released": True}
+    
+        monitor = monitor_mod.B4FSubmitDeadmanMonitor(
+            heartbeat_path=heartbeat, job_id="760500.0",
+            unit_id="digits_mlp__s11300001", release=stalled_release,
+            release_bound_s=0.05, clock=lambda: 1797660006.0)
+        started = time.monotonic()
+        monitor.evaluate_once()
+        elapsed = time.monotonic() - started
+>       assert elapsed <= 0.20, f"submit-host release blocked for {elapsed:.3f}s"
+E       AssertionError: submit-host release blocked for 0.401s
+E       assert 0.40143629210069776 <= 0.2
+
+r1/tests/test_b4f_launch_binding_attack.py:158: AssertionError
+___________ test_submit_deadman_rejects_release_timeout_beyond_bound ___________
+
+tmp_path = PosixPath('/private/tmp/pb-card80.wc3Lfb/pytest-of-wongdowling/pytest-2/test_submit_deadman_rejects_re0')
+
+    def test_submit_deadman_rejects_release_timeout_beyond_bound(tmp_path):
+        monitor_mod = _load_tool("b4f_submit_deadman")
+        heartbeat = tmp_path / "heartbeat.json"
+        heartbeat.write_text(json.dumps({
+            "schema": "b4f_job_heartbeat/v1", "unit_id": "digits_mlp__s11300001",
+            "job_id": "760500.0", "seq": 1, "utc": "2026-12-19T06:00:00Z"}) + "\n")
+>       with pytest.raises(monitor_mod.B4FDeadmanMonitorError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE B4FDeadmanMonitorError
+
+r1/tests/test_b4f_launch_binding_attack.py:167: Failed
+______________ test_deadman_release_persists_stop_before_release _______________
+
+tmp_path = PosixPath('/private/tmp/pb-card80.wc3Lfb/pytest-of-wongdowling/pytest-2/test_deadman_release_persists_0')
+
+    def test_deadman_release_persists_stop_before_release(tmp_path):
+        state_path = tmp_path / "budget.json"
+        seen_stopped = []
+    
+        def primary(unit_id, reason):
+            state = json.loads(state_path.read_text())
+            seen_stopped.append(bool(state.get("stopped")))
+            return {"released": True}
+    
+        clock = FakeClock()
+        guard = G.B4FBudgetGuard(
+            state_path, deadman_primary_release=primary,
+            deadman_fallback_release=lambda unit_id, reason: {"released": True},
+            clock=clock, deadman_poll_interval_s=0.01)
+        guard.admit("digits_mlp__s11300001", ["GPU-test-0001"], 1000.0)
+        clock.advance(6.0)
+        deadline = time.monotonic() + 2.0
+        while time.monotonic() < deadline and not (guard.deadman and guard.deadman.released):
+            time.sleep(0.01)
+        assert guard.deadman is not None and guard.deadman.released is True
+>       assert seen_stopped and seen_stopped[0] is True, "STOP was not persisted before release"
+E       AssertionError: STOP was not persisted before release
+E       assert ([False] and False is True)
+
+r1/tests/test_b4f_launch_binding_attack.py:195: AssertionError
+__________________ test_admission_refuses_nan_projected_cost ___________________
+
+    def test_admission_refuses_nan_projected_cost():
+        guard = G.B4FBudgetGuard()
+>       assert guard.can_admit(float("nan"))["admit"] is False
+E       assert True is False
+
+r1/tests/test_b4f_launch_binding_attack.py:201: AssertionError
+_____________ test_budget_admission_reconciles_prior_attempt_spend _____________
+
+tmp_path = PosixPath('/private/tmp/pb-card80.wc3Lfb/pytest-of-wongdowling/pytest-2/test_budget_admission_reconcil0')
+
+    def test_budget_admission_reconciles_prior_attempt_spend(tmp_path):
+        # A durable prior attempt spent 258.5 GPU-h of the 260 GPU-h cap and left no
+        # transferable balance; S must be cumulative across attempt directories.
+        prior = tmp_path / "prior_attempt"
+        prior.mkdir()
+        (prior / "terminal.json").write_text(json.dumps({
+            "schema": "b4f_unit_terminal/v1",
+            "unit_id": "digits_mlp__s11199999",
+            "attempt_id": "digits_mlp__s11199999__a01",
+            "status": "complete",
+            "charged_gpu_h": 258.5,
+            "actual_gpu_h": 258.5,
+            "charged_card_seconds": 258.5 * 3600.0,
+            "actual_card_seconds": 258.5 * 3600.0,
+        }) + "\n")
+        runner = _runner(
+            tmp_path, release_primary=lambda unit_id, reason: {"released": True},
+            release_fallback=lambda unit_id, reason: {"released": True},
+            budget_state_path=tmp_path / "budget.json", attempt_root=tmp_path / "attempt")
+        try:
+            runner.admit(**_admit_kwargs())
+        except G.B4FBudgetStop:
+            return
+        runner.settle(status="interrupted", actual_card_seconds=0.0)
+>       pytest.fail("admission ignored cumulative prior-attempt spend (S)")
+E       Failed: admission ignored cumulative prior-attempt spend (S)
+
+r1/tests/test_b4f_launch_binding_attack.py:228: Failed
+_________ test_recovery_admission_requires_zero_exposure_prior_attempt _________
+
+tmp_path = PosixPath('/private/tmp/pb-card80.wc3Lfb/pytest-of-wongdowling/pytest-2/test_recovery_admission_requir0')
+
+    def test_recovery_admission_requires_zero_exposure_prior_attempt(tmp_path):
+        prior = tmp_path / "digits_mlp__s11300001__a01"
+        prior.mkdir()
+        (prior / "terminal.json").write_text(json.dumps({
+            "unit_id": "digits_mlp__s11300001",
+            "attempt_id": "digits_mlp__s11300001__a01",
+            "status": "interrupted",
+            "completed_arms": ["b4f:K:digits_mlp__s11300001"],
+            "actual_gpu_h": 0.2,
+        }) + "\n")
+        runner = _runner(
+            tmp_path, release_primary=lambda unit_id, reason: {"released": True},
+            release_fallback=lambda unit_id, reason: {"released": True},
+            budget_state_path=tmp_path / "budget.json",
+            attempt_id="digits_mlp__s11300001__a02",
+            attempt_root=tmp_path / "attempt2")
+        try:
+            runner.admit(**_admit_kwargs())
+        except G.B4FBudgetStop:
+            return
+        runner.settle(status="interrupted", actual_card_seconds=0.0)
+>       pytest.fail("recovery admission accepted after prior exposure without eligibility check")
+E       Failed: recovery admission accepted after prior exposure without eligibility check
+
+r1/tests/test_b4f_launch_binding_attack.py:252: Failed
+____ test_baseline_key_refused_by_consumers_and_only_valid_scoring_identity ____
+
+tmp_path = PosixPath('/private/tmp/pb-card80.wc3Lfb/pytest-of-wongdowling/pytest-2/test_baseline_key_refused_by_c0')
+
+    def test_baseline_key_refused_by_consumers_and_only_valid_scoring_identity(tmp_path):
+        boundary, unit_root, inputs, prior, sealed, shared_cache = _consumer_boundary(tmp_path)
+        boundary.prepare_roots()
+        baseline_key = "b4f:baseline_shared:digits_mlp__s11300001"
+        calls = [
+            lambda: boundary.search_write(baseline_key, unit_root / "search" / "x"),
+            lambda: boundary.search_read(baseline_key, unit_root / "search" / "x"),
+            lambda: boundary.cache_write(baseline_key, unit_root / "cache" / "x"),
+            lambda: boundary.cache_read(baseline_key, unit_root / "cache" / "x"),
+            lambda: boundary.history_write(baseline_key, unit_root / "ledger" / "x"),
+            lambda: boundary.history_read(baseline_key, unit_root / "ledger" / "x"),
+            lambda: boundary.history_validate(baseline_key, []),
+            lambda: boundary.audit_write(baseline_key, unit_root / "audits" / "x"),
+            lambda: boundary.audit_read_search(baseline_key, unit_root / "search" / "x"),
+            lambda: boundary.refit_write(baseline_key, unit_root / "refits" / "x"),
+            lambda: boundary.refit_read_input(baseline_key, inputs / "fold.json"),
+        ]
+        for call in calls:
+>           with pytest.raises((AI.AuditIsolationError, CS.B4FConsumerError)):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE any of (AuditIsolationError, B4FConsumerError)
+
+r1/tests/test_b4f_launch_binding_attack.py:273: Failed
+_____________________ test_cross_arm_search_output_refused _____________________
+
+tmp_path = PosixPath('/private/tmp/pb-card80.wc3Lfb/pytest-of-wongdowling/pytest-2/test_cross_arm_search_output_r0')
+
+    def test_cross_arm_search_output_refused(tmp_path):
+        boundary, unit_root, inputs, prior, sealed, shared_cache = _consumer_boundary(tmp_path)
+        boundary.prepare_roots()
+        k_path = boundary.search_write(
+            boundary.campaign_id("K"), unit_root / "search" / "K-result.jsonl")
+>       with pytest.raises(AI.AuditIsolationError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE AuditIsolationError
+
+r1/tests/test_b4f_launch_binding_attack.py:293: Failed
+___________________ test_storage_requires_copy_volume_check ____________________
+
+tmp_path = PosixPath('/private/tmp/pb-card80.wc3Lfb/pytest-of-wongdowling/pytest-2/test_storage_requires_copy_vol0')
+
+    def test_storage_requires_copy_volume_check(tmp_path):
+        wrapper_mod = _load_tool("b4f_job_wrapper")
+        arms = []
+        config = {
+            "unit_id": "digits_mlp__s11300001",
+            "attempt_id": "digits_mlp__s11300001__a01",
+            "host": "c03-001-175.gridka.de",
+            "card": "GPU-test-0001",
+            "attempt_root": str(tmp_path / "attempt"),
+            "launch_root": str(tmp_path),
+            "heartbeat_path": str(tmp_path / "attempt" / "heartbeat.json"),
+            "budget_state_path": str(tmp_path / "budget.json"),
+            "storage_state_path": str(tmp_path / "storage.json"),
+            "roster_row": {"campaign_id": "digits_mlp__s11300001",
+                           "arm_order": ["K", "P", "L", "X"]},
+            "host_free_bytes": {"c03-001-175.gridka.de": 20 * G.GIB},
+            "host_free_entries": {"c03-001-175.gridka.de": 2_000_000},
+        }
+        wrapper = wrapper_mod.B4FJobWrapper(
+            config,
+            release_primary=lambda unit_id, reason: {"released": True},
+            release_fallback=lambda unit_id, reason: {"released": True},
+            arm_executor=lambda **kw: arms.append(kw), heartbeat_interval_s=0.02)
+>       with pytest.raises((G.B4FStorageStop, wrapper_mod.B4FLaunchBindingError)):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE any of (B4FStorageStop, B4FLaunchBindingError)
+
+r1/tests/test_b4f_launch_binding_attack.py:320: Failed
+----------------------------- Captured stdout call -----------------------------
+{"b4f_heartbeat": {"action": "continue", "attempt_id": "digits_mlp__s11300001__a01", "card_seconds": 0.001226459164172411, "job_id": null, "job_key": null, "monotonic": 2187621.712451875, "observed_card_seconds": 0.001226459164172411, "schema": "b4f_job_heartbeat/v1", "seq": 1, "stop_reason": null, "unit_id": "digits_mlp__s11300001", "utc": "2026-12-19T10:09:42Z"}}
+___ test_audit_recovery_attempt_cannot_charge_second_50_fits_for_same_start ____
+
+tmp_path = PosixPath('/private/tmp/pb-card80.wc3Lfb/pytest-of-wongdowling/pytest-2/test_audit_recovery_attempt_ca0')
+
+    def test_audit_recovery_attempt_cannot_charge_second_50_fits_for_same_start(tmp_path):
+        audit = G.B4FAuditGuard(tmp_path / "audit.json")
+        audit.admit_unit("digits_mlp__s11300001__a01", 100.0)
+        for _ in range(G.AUDIT_FITS_PER_START):
+            audit.charge_fit("digits_mlp__s11300001__a01", cpu_seconds=1.0)
+        audit.settle_unit("digits_mlp__s11300001__a01")
+>       with pytest.raises(G.B4FBudgetStop):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE B4FBudgetStop
+
+r1/tests/test_b4f_launch_binding_attack.py:330: Failed
+__________ test_admit_failure_after_deadman_start_releases_and_stops ___________
+
+tmp_path = PosixPath('/private/tmp/pb-card80.wc3Lfb/pytest-of-wongdowling/pytest-2/test_admit_failure_after_deadm0')
+
+    def test_admit_failure_after_deadman_start_releases_and_stops(tmp_path):
+        calls, primary, fallback = _release_recorder()
+        runner = _runner(
+            tmp_path, release_primary=primary, release_fallback=fallback,
+            budget_state_path=tmp_path / "budget.json", attempt_root=tmp_path / "attempt")
+        # Make attempt-root creation fail after budget admission has armed the dead-man.
+        (tmp_path / "attempt").write_text("occupied")
+        try:
+            with pytest.raises(Exception):
+                runner.admit(**_admit_kwargs())
+>           assert runner.budget.state["active"] is None or runner.budget.state["stopped"] is True
+E           AssertionError: assert ({'unit_id': 'digits_mlp__s11300001', 'held_cards': ['GPU-test-0001'], 'started_at': 1000.0, 'last_telemetry_at': None, ...} is None or False is True)
+
+r1/tests/test_b4f_launch_binding_attack.py:426: AssertionError
+=========================== short test summary info ============================
+FAILED r1/tests/test_b4f_launch_binding_attack.py::test_deadman_stalled_release_callback_is_bounded_and_uses_fallback
+FAILED r1/tests/test_b4f_launch_binding_attack.py::test_deadman_worst_case_bound_includes_poll_interval
+FAILED r1/tests/test_b4f_launch_binding_attack.py::test_submit_deadman_stalled_release_callback_is_bounded
+FAILED r1/tests/test_b4f_launch_binding_attack.py::test_submit_deadman_rejects_release_timeout_beyond_bound
+FAILED r1/tests/test_b4f_launch_binding_attack.py::test_deadman_release_persists_stop_before_release
+FAILED r1/tests/test_b4f_launch_binding_attack.py::test_admission_refuses_nan_projected_cost
+FAILED r1/tests/test_b4f_launch_binding_attack.py::test_budget_admission_reconciles_prior_attempt_spend
+FAILED r1/tests/test_b4f_launch_binding_attack.py::test_recovery_admission_requires_zero_exposure_prior_attempt
+FAILED r1/tests/test_b4f_launch_binding_attack.py::test_baseline_key_refused_by_consumers_and_only_valid_scoring_identity
+FAILED r1/tests/test_b4f_launch_binding_attack.py::test_cross_arm_search_output_refused
+FAILED r1/tests/test_b4f_launch_binding_attack.py::test_storage_requires_copy_volume_check
+FAILED r1/tests/test_b4f_launch_binding_attack.py::test_audit_recovery_attempt_cannot_charge_second_50_fits_for_same_start
+FAILED r1/tests/test_b4f_launch_binding_attack.py::test_admit_failure_after_deadman_start_releases_and_stops
+13 failed, 6 passed in 1.00s

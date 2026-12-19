@@ -1,0 +1,9 @@
+local/20261219-80 §4F launch-binding review tests
+Review commit: 46eb604328dea08f111faba172193af966d1f3bd
+Review branch: local-20261219-80-paperb-4f-launch-binding-review @ 44d1532fbbd4ec7f1e8f3ab97c80e3c9abcbadf2 (adds only r1/tests/test_b4f_launch_binding_attack.py)
+Checkout: /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/gate-wrapper-base-20261213
+Interpreter: /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/venv-bc-20261216/bin/python -B (Python 3.14.5, pytest 9.2.0)
+AR_HARNESS_ROOT=/Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/frozen18h
+TMPDIR: fresh (see Local scratch card80-work/tmpdir.txt)
+Existing tests at 46eb60432: 15 passed in 0.15 s
+Attack tests at review branch: 13 failed, 6 passed in 1.00 s
