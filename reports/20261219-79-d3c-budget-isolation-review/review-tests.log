@@ -1,0 +1,131 @@
+test_constants_and_central_fit (r1.tests.test_d3c_budget.BudgetTests.test_constants_and_central_fit) ... ok
+test_lost_telemetry_counts_conservatively_and_recovery_gate (r1.tests.test_d3c_budget.BudgetTests.test_lost_telemetry_counts_conservatively_and_recovery_gate) ... ok
+test_refuse_overrun_and_stress_stop_before_exhaustion (r1.tests.test_d3c_budget.BudgetTests.test_refuse_overrun_and_stress_stop_before_exhaustion) ... ok
+test_stalled_unit_without_telemetry_stops_before_exhaustion (r1.tests.test_d3c_budget.BudgetTests.test_stalled_unit_without_telemetry_stops_before_exhaustion) ... ok
+test_state_round_trip (r1.tests.test_d3c_budget.BudgetTests.test_state_round_trip) ... ok
+test_allowed_inputs_and_current_unit_reads_and_writes (r1.tests.test_d3c_audit_isolation.IsolationTests.test_allowed_inputs_and_current_unit_reads_and_writes) ... ok
+test_audit_reuse_same_unit_same_tree_only (r1.tests.test_d3c_audit_isolation.IsolationTests.test_audit_reuse_same_unit_same_tree_only) ... ok
+test_fresh_roots_and_retry_retry_cannot_consume_prior (r1.tests.test_d3c_audit_isolation.IsolationTests.test_fresh_roots_and_retry_retry_cannot_consume_prior) ... ok
+test_history_only_current_unit_no_audit_fields (r1.tests.test_d3c_audit_isolation.IsolationTests.test_history_only_current_unit_no_audit_fields) ... ok
+test_policy_round_trip (r1.tests.test_d3c_audit_isolation.IsolationTests.test_policy_round_trip) ... ok
+test_prior_audit_and_campaign_reads_refused (r1.tests.test_d3c_audit_isolation.IsolationTests.test_prior_audit_and_campaign_reads_refused) ... ok
+test_sealed_outside_allowlist_and_cache_refused (r1.tests.test_d3c_audit_isolation.IsolationTests.test_sealed_outside_allowlist_and_cache_refused) ... ok
+test_symlink_and_hardlink_escape_refused (r1.tests.test_d3c_audit_isolation.IsolationTests.test_symlink_and_hardlink_escape_refused) ... ok
+test_future_telemetry_must_not_delay_hard_deadline (r1.tests.test_d3c_budget_isolation_attack.BudgetAdversarialTests.test_future_telemetry_must_not_delay_hard_deadline) ... FAIL
+test_nan_telemetry_must_safe_stop_and_persist (r1.tests.test_d3c_budget_isolation_attack.BudgetAdversarialTests.test_nan_telemetry_must_safe_stop_and_persist) ... ERROR
+test_negative_and_duplicate_heartbeat_count_as_spent (r1.tests.test_d3c_budget_isolation_attack.BudgetAdversarialTests.test_negative_and_duplicate_heartbeat_count_as_spent) ... ok
+test_normal_stop_persists_and_refuses_admission (r1.tests.test_d3c_budget_isolation_attack.BudgetAdversarialTests.test_normal_stop_persists_and_refuses_admission) ... ok
+test_overflow_telemetry_must_safe_stop_and_persist (r1.tests.test_d3c_budget_isolation_attack.BudgetAdversarialTests.test_overflow_telemetry_must_safe_stop_and_persist) ... ERROR
+test_recovery_admission_boundary_counts_r_and_h_once (r1.tests.test_d3c_budget_isolation_attack.BudgetAdversarialTests.test_recovery_admission_boundary_counts_r_and_h_once) ... ok
+test_settle_after_stop_must_not_assign_scientific_outcome (r1.tests.test_d3c_budget_isolation_attack.BudgetAdversarialTests.test_settle_after_stop_must_not_assign_scientific_outcome) ... FAIL
+test_watchdog_stop_hook_exception_must_persist_stop (r1.tests.test_d3c_budget_isolation_attack.BudgetAdversarialTests.test_watchdog_stop_hook_exception_must_persist_stop) ... FAIL
+test_cache_symlink_escape_refused (r1.tests.test_d3c_budget_isolation_attack.IsolationAdversarialTests.test_cache_symlink_escape_refused) ... ok
+test_nested_audit_or_outcome_keys_in_history_refused (r1.tests.test_d3c_budget_isolation_attack.IsolationAdversarialTests.test_nested_audit_or_outcome_keys_in_history_refused) ... FAIL
+
+======================================================================
+ERROR: test_nan_telemetry_must_safe_stop_and_persist (r1.tests.test_d3c_budget_isolation_attack.BudgetAdversarialTests.test_nan_telemetry_must_safe_stop_and_persist)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/gate-wrapper-recovery-20261213/r1/tests/test_d3c_budget_isolation_attack.py", line 90, in test_nan_telemetry_must_safe_stop_and_persist
+    r = g.watchdog(self.START + 10.0, observed_card_seconds=1.0,
+                   last_telemetry_at=float("nan"),
+                   stop_hook=self._hook(calls))
+  File "/Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/gate-wrapper-recovery-20261213/r1/c3/d3c_budget.py", line 225, in watchdog
+    self._save()
+    ~~~~~~~~~~^^
+  File "/Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/gate-wrapper-recovery-20261213/r1/c3/d3c_budget.py", line 110, in _save
+    _atomic_json(self.state_path, self.state)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/gate-wrapper-recovery-20261213/r1/c3/d3c_budget.py", line 57, in _atomic_json
+    tmp.write_text(json.dumps(data, indent=2, sort_keys=True, allow_nan=False) + "\n")
+                   ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.5/Frameworks/Python.framework/Versions/3.14/lib/python3.14/json/__init__.py", line 242, in dumps
+    **kw).encode(obj)
+          ~~~~~~^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.5/Frameworks/Python.framework/Versions/3.14/lib/python3.14/json/encoder.py", line 202, in encode
+    chunks = self.iterencode(o, _one_shot=True)
+  File "/opt/homebrew/Cellar/python@3.14/3.14.5/Frameworks/Python.framework/Versions/3.14/lib/python3.14/json/encoder.py", line 263, in iterencode
+    return _iterencode(o, 0)
+ValueError: Out of range float values are not JSON compliant: nan
+when serializing dict item 'last_telemetry_at'
+when serializing dict item 'active'
+
+======================================================================
+ERROR: test_overflow_telemetry_must_safe_stop_and_persist (r1.tests.test_d3c_budget_isolation_attack.BudgetAdversarialTests.test_overflow_telemetry_must_safe_stop_and_persist)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/gate-wrapper-recovery-20261213/r1/tests/test_d3c_budget_isolation_attack.py", line 78, in test_overflow_telemetry_must_safe_stop_and_persist
+    r = g.watchdog(1e308, stop_hook=self._hook(calls))
+  File "/Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/gate-wrapper-recovery-20261213/r1/c3/d3c_budget.py", line 218, in watchdog
+    self._event("budget_stop", unit_id=active["unit_id"], reason=reason,
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                card_seconds=card_seconds, uncertain=counted["uncertain"],
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                stop_hook_result=dict(hook_result or {}),
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                evidence_preserved=bool(evidence), scientific_outcome_assigned=False)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/gate-wrapper-recovery-20261213/r1/c3/d3c_budget.py", line 106, in _event
+    self._save()
+    ~~~~~~~~~~^^
+  File "/Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/gate-wrapper-recovery-20261213/r1/c3/d3c_budget.py", line 110, in _save
+    _atomic_json(self.state_path, self.state)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/gate-wrapper-recovery-20261213/r1/c3/d3c_budget.py", line 57, in _atomic_json
+    tmp.write_text(json.dumps(data, indent=2, sort_keys=True, allow_nan=False) + "\n")
+                   ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.5/Frameworks/Python.framework/Versions/3.14/lib/python3.14/json/__init__.py", line 242, in dumps
+    **kw).encode(obj)
+          ~~~~~~^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.5/Frameworks/Python.framework/Versions/3.14/lib/python3.14/json/encoder.py", line 202, in encode
+    chunks = self.iterencode(o, _one_shot=True)
+  File "/opt/homebrew/Cellar/python@3.14/3.14.5/Frameworks/Python.framework/Versions/3.14/lib/python3.14/json/encoder.py", line 263, in iterencode
+    return _iterencode(o, 0)
+ValueError: Out of range float values are not JSON compliant: inf
+when serializing dict item 'card_seconds'
+when serializing list item 1
+when serializing dict item 'events'
+
+======================================================================
+FAIL: test_future_telemetry_must_not_delay_hard_deadline (r1.tests.test_d3c_budget_isolation_attack.BudgetAdversarialTests.test_future_telemetry_must_not_delay_hard_deadline)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/gate-wrapper-recovery-20261213/r1/tests/test_d3c_budget_isolation_attack.py", line 39, in test_future_telemetry_must_not_delay_hard_deadline
+    self.assertEqual(r["action"], "budget_stop")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'continue' != 'budget_stop'
+- continue
++ budget_stop
+
+
+======================================================================
+FAIL: test_settle_after_stop_must_not_assign_scientific_outcome (r1.tests.test_d3c_budget_isolation_attack.BudgetAdversarialTests.test_settle_after_stop_must_not_assign_scientific_outcome)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/gate-wrapper-recovery-20261213/r1/tests/test_d3c_budget_isolation_attack.py", line 69, in test_settle_after_stop_must_not_assign_scientific_outcome
+    self.assertFalse(rec["scientific_outcome_assigned"])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: True is not false
+
+======================================================================
+FAIL: test_watchdog_stop_hook_exception_must_persist_stop (r1.tests.test_d3c_budget_isolation_attack.BudgetAdversarialTests.test_watchdog_stop_hook_exception_must_persist_stop)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/gate-wrapper-recovery-20261213/r1/tests/test_d3c_budget_isolation_attack.py", line 56, in test_watchdog_stop_hook_exception_must_persist_stop
+    self.assertTrue(reloaded.state["stopped"])
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true
+
+======================================================================
+FAIL: test_nested_audit_or_outcome_keys_in_history_refused (r1.tests.test_d3c_budget_isolation_attack.IsolationAdversarialTests.test_nested_audit_or_outcome_keys_in_history_refused)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/gate-wrapper-recovery-20261213/r1/tests/test_d3c_budget_isolation_attack.py", line 171, in test_nested_audit_or_outcome_keys_in_history_refused
+    with self.assertRaises(I.AuditIsolationError):
+         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: AuditIsolationError not raised
+
+----------------------------------------------------------------------
+Ran 23 tests in 0.028s
+
+FAILED (failures=4, errors=2)
