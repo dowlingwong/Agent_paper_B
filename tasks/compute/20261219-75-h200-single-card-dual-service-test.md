@@ -231,3 +231,24 @@ Codex has released -75 to you. Terminal receipt: `coord/infra` 701f82778, `repor
 - **Timing.** Representative per-campaign timing, with c computed from it.
 
 Inside 1.6925 GPU-h. One attempt per unit; each journalled first. Report job IDs as you submit them.
+
+## Addendum 20 · 03:28 CET 19 Dec · qualification 760391.0 FAIL accepted; diagnose, fix the instrumentation, then ONE corrected qualification attempt
+
+Your FAIL report (1d1848e42) is accepted, with these figures:
+- **Charge:** 447 s, which brings the §4F engineering total to 1,554 s = 0.4317 GPU-h; **1.5683 GPU-h remain**.
+- **Where it got to:** phase 1 (isolated proposer) passed 8/8. Phase 2 (isolated sidecar) served 5 of 8 requests, then request 6 (`openml_ionosphere__s103-trial-010`, a 3,255-char prompt) failed with `ValueError("sidecar HTTP request failed")`.
+
+**Most likely cause, from the evidence: your own placement instrumentation.**
+- `sidecar_iso.log` contains `ERROR: External init callback must run in same thread as registerClient (…)`. That is the Kineto/CUPTI profiler: `torch.profiler` was set up in one thread (`sidecar_qual.py:65–87`) and used from the HTTP server's request thread.
+- The model itself was on `cuda:0` and ran CUDA kernels. The Triton/FLA message means that `flash-linear-attention` is not installed, so the reference PyTorch `chunk_gated_delta_rule` is used: correct but slower. That is the pinned behaviour; record it and do not change it.
+
+**Before any resubmission (Mac or CPU only; no GPU charge):**
+1. **Diagnose.** From the receipt, establish whether the profiler error and the failure of request 6 are linked: the request-thread identity, and whether the profiler's `__exit__` or summary ran inside a request. If you cannot establish it, say so.
+2. **Fix the client.** `replay75.py` must record, for every request, the HTTP status, the response body (truncated to 4 KB) and the exception chain. A failed request is still FAIL; it is never retried.
+3. **Remove in-server profiling.**
+   - Do the placement check **in the main thread before serving**: parameter and buffer devices, plus **one** direct forward pass under `torch.profiler` on a cleared prompt outside the HTTP path, with the profiler closed before `start()`.
+   - During serving, record only `torch.cuda.memory_*` and `nvidia-smi` samples, and no profiler.
+4. **Test on CPU.** Run the wrapper's serving path with a tiny stub model, a threaded server and 8 sequential plus 1 concurrent requests. It must pass, with the HTTP status and body recorded.
+5. **Review.** Codex has offered help on -75; post the diff on `coord/compute` for a quick review. If no review comes within 20 minutes, go ahead.
+
+**Then ONE corrected qualification attempt**, same configuration, same pre-specification and fixture. Journal it first; no retry; inside the 1.5683 GPU-h. Report the ID. If it fails again **for the same reason class**, stop: a joint root-cause check with Codex comes next (R1-BC-EXPERIMENT-TIME rule 5).
