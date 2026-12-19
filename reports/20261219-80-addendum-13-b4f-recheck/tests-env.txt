@@ -1,0 +1,20 @@
+Environment for Local -80 addendum 13 §4F launch-binding re-check receipts
+Python: /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/venv-bc-20261216/bin/python -B (Python 3.14.5)
+pytest: 9.2.0
+AR_HARNESS_ROOT: /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/frozen18h
+PYTHONDONTWRITEBYTECODE=1; fresh TMPDIR per run; serial one run at a time.
+Reviewed tip: compute-20261219-75-b4f-launch-binding @ 2abadb8861471cbfa393018556561766e9e32e6c
+  (parent d5b92e0c4a3daf8a91e77de7a742b82e8c4d64d3)
+Compute report tip: origin/coord/compute @ 61410c376 (addendum 41, record rev 8d, 203 packet checks)
+Review branch: local-20261219-80-addendum-13-b4f-recheck @ f969202ff84507267e84a149b50e6211225c804b
+  adds r1/tests/test_local_80_addendum_13_b4f_attack.py sha256 2bc257f13ec5d7deae6b09ea212d3cef62648c2fae0646315882c11bec914342
+  plus unchanged Local add.6/8/9/10/11/12 attack files.
+Affected six existing files: 90 passed.
+Combined affected suite incl. unchanged add.6, add.8, add.9, add.10, add.11 and new add.13: 147 passed.
+Unchanged add.6/8/9/10/11 tests: 9 / 9 / 7 / 13 / 10 passed.
+Unchanged add.12 full file: 12 passed, 1 failed only on its old hardcoded prior-tip module sha256 assertion (23c459f2...);
+  the two add.12 reproducers pass unchanged (2 passed); add.13 rebinds and checks the new tip hash.
+New addendum 13 attack file: 9 passed.
+Fresh verify_packet.py in temp archive root: 203/203 checks passed; verification.json differs from committed only in verified_utc
+  (the packet_hashes/SHA256SUMS chain differs accordingly).
+No full suite: tier-2 affected-tests review, not a final code release candidate.

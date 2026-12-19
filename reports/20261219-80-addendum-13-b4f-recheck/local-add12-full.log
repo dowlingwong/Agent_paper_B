@@ -1,0 +1,19 @@
+...F.........                                                            [100%]
+=================================== FAILURES ===================================
+_____________ test_pinned_identity_file_hash_matches_stage_record ______________
+
+tmp_path = PosixPath('/private/var/folders/y6/2zvmjscx2s18w96j7qx32nnr0000gn/T/pbadd13.4j7n50/pytest-of-wongdowling/pytest-0/test_pinned_identity_file_hash0')
+
+    def test_pinned_identity_file_hash_matches_stage_record(tmp_path):
+        expected = "23c459f25aa2689e9fb9e9959b67eacbc6cc2005caf50f2f5fa37e293ec7b2cd"
+        actual = hashlib.sha256(Path(E.__file__).read_bytes()).hexdigest()
+>       assert BR.PINNED_EXECUTOR_MODULE_SHA256 == expected == actual
+E       AssertionError: assert '1ccfc6a997b8...de0e7b7834e2d' == '23c459f25aa2...37e293ec7b2cd'
+E         
+E         - 23c459f25aa2689e9fb9e9959b67eacbc6cc2005caf50f2f5fa37e293ec7b2cd
+E         + 1ccfc6a997b82d6ea88cea05f62dffab36c9c039c74dcdebcc6de0e7b7834e2d
+
+r1/tests/test_local_80_addendum_12_b4f_attack.py:185: AssertionError
+=========================== short test summary info ============================
+FAILED r1/tests/test_local_80_addendum_12_b4f_attack.py::test_pinned_identity_file_hash_matches_stage_record
+1 failed, 12 passed in 0.79s
