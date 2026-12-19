@@ -1,0 +1,21 @@
+{
+  "base_fail_ids_file_sha256": "611332a1d54b83b24093df70f9bf59e430ac8d7544b2d3f099b27f380b98169b",
+  "base_failed_error_count": 184,
+  "base_log_sha256": "06e5a8fcc0172e2fa6ef188a7ebf57d46fed00fb4b090f57897b5efbc9b8f5be",
+  "base_set_sha256": "611332a1d54b83b24093df70f9bf59e430ac8d7544b2d3f099b27f380b98169b",
+  "base_status": "1",
+  "base_summary": "128 failed, 5670 passed, 197 skipped, 18697 warnings, 56 errors, 61 subtests passed in 2817.04s (0:46:57)",
+  "final_fail_ids_file_sha256": "bb52b8be3b725c9a3934fee231ed809cf3597e5bd879958e7e704c9f6559e1a6",
+  "final_failed_error_count": 185,
+  "final_log_sha256": "256163a31c1925b7946c240f2c7dc748bad858f8166eddbebfcaae803c3227f1",
+  "final_set_sha256": "bb52b8be3b725c9a3934fee231ed809cf3597e5bd879958e7e704c9f6559e1a6",
+  "final_status": "1",
+  "final_summary": "129 failed, 5669 passed, 197 skipped, 18697 warnings, 56 errors, 61 subtests passed in 2696.92s (0:44:56)",
+  "missing_count": 0,
+  "missing_ids": [],
+  "new_count": 1,
+  "new_ids": [
+    "r1/tests/test_a4_v7_points.py::test_no_work_before_the_guard_runs"
+  ],
+  "same_set": false
+}
