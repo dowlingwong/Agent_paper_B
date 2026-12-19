@@ -1,8 +1,8 @@
 # compute/20261218-63 §4A confirmation — live handoff
 
-**As of 2026-12-19T03:16:08Z (04:16:08 CET).** Task `compute/20261218-63`, card
+**As of 2026-12-19T04:09:45Z (05:09:45 CET).** Task `compute/20261218-63`, card
 `tasks/compute/20261218-63-a4-confirmation-run.md` addendum 2 from
-`origin/coord/coordinator` `1b5a9a99e9159af95f2fead4017d9ca4fc07552c` (card text for -63 unchanged;
+`origin/coord/coordinator` `ea1f814168cd1941aa0039dd2500f7c2088efa93` (card text for -63 unchanged;
 other cards advanced while `-63` keeps running); authority `R1-B-4A-CONFIRMATION` on
 `origin/main` `d0316a5dd1cbead975cd552d2329b797bb1bf91a`. The continuation is running; **do not start anything twice**.
 Read this file and the latest watcher line before acting. A new session takes over the
@@ -40,29 +40,31 @@ continuation again.
 
 ## Latest known state (outcome-blind metadata only)
 
-- Latest watcher line `2026-12-19T03:16:08Z`, iteration 65 (read `2026-12-19T03:16:12Z`):
-  `return_code`: null (running); `complete_attempts`: 185; `attempt_dirs`: 186;
-  `stopped_terminals`: 0; `retried_arms`: 0; `pair_checks_pass`: 61;
-  `pair_checks_nonpass`: 0; `verified_pairs`: 61; `last_verified_campaign`:
-  `openml_breast_w__s11100061`; `pair_hours_used`: `10.971371502214009` of `243.313125`;
+- Latest watcher line `2026-12-19T04:06:13Z`, iteration 70 (read `04:06:15Z`):
+  `return_code`: null (running); `complete_attempts`: 197; `attempt_dirs`: 198;
+  `stopped_terminals`: 0; `retried_arms`: 0; `pair_checks_pass`: 65;
+  `pair_checks_nonpass`: 0; `verified_pairs`: 65; `last_verified_campaign`:
+  `openml_breast_w__s11100065`; `pair_hours_used`: `11.806041165457831` of `243.313125`;
   `services_alive`: 2 (1 proposer, 1 sidecar); `service_scopes_active`: 1;
   `proposer_free_mib`: `9876`; `sidecar_free_mib`: `21922`; no wake.
-- Live sessions rechecked `03:07Z`: deepthought2 `pbc-20261218-63c-continuation`
+- Live sessions rechecked `04:09Z`: deepthought2 `pbc-20261218-63c-continuation`
   pane PID `2646823`, `pbc-20261218-63c-watch-2` pane PID `2664232`,
   `pbc-a4c-anchor-2` pane PID `2633041`; Mac relay `pbc-20261218-63c-relay`
   pane PID `77734`; continuation rc file absent.
-- Latest relay line: `2026-12-19T03:20:36Z SHARED_VERIFIED files=86
-  list_sha256=006dfe1803a2cb2ccb89d8c5fc640faa7140d1f7fff5164a13959c77383afeb7 attempt=1`.
-- Independent other work in flight: `-75` corrected qualification job `760392.0`
-  **FAILED** at `03:03:35Z` on sidecar `ContextOverflow('state exceeds 1024 tokens: 1104')`
-  (exit 2, one attempt; `reports/20261219-75-qualification-r2-stop.md`; addendum 21 joint
-  root-cause CPU check reported in `reports/20261219-75-sidecar-context-rootcause.md`:
-  production `serialize_view` states are 179–467 tokens, 0/50 >1,024; fixture used T0 manager
-  prompts; revised pre-spec proposed, no submission); `-76` addendum 10 fixes on branch
-  `compute-20261219-76-d3c-budget` @ `c13afdfe0` (30/30 affected tests pass, Local attack file
-  merged unchanged), stage packet revision 3 republished
-  (`reports/20261219-76-addendum-10-budget-fix-and-packet.md`). None of this touches these
-  roots, services, pair-hours or charges.
+- Latest relay line: `2026-12-19T04:09:22Z PREPARED campaign=openml_breast_w__s11100066
+  files=219 list_sha256=aa6e1c51…`; last `SHARED_VERIFIED` `2026-12-19T03:58:56Z
+  files=89 list_sha256=6f6724c558b20a605480aa464a32416dfe2ea30bc34213ba586e7c2130e09291
+  attempt=1` (campaign s11100065).
+- Independent other work in flight: `-75` addendum 23 r4 qualification job `760398.0`
+  submitted once `04:06:45Z` (journal `intent` 04:06:39Z + `submitted` 04:06:48Z, key
+  `pbc-20261219-75-a100-qual-r4`), JobStatus 2 transferring inputs on
+  `slot1_6@c03-001-175.gridka.de`; addendum 23 report
+  `reports/20261219-75-addendum-23-rehearsal.md` (probe `SO_REUSEADDR` fix, full-sequence CPU
+  rehearsal PASS, fault rehearsal FAIL correctly) and submitted report
+  `reports/20261219-75-addendum-23-r4-submitted.md`. `-76` revision 3 packet waits on
+  Coordinator resubmission to Science after Local -79 addendum 1 `ACCEPT WITH MINORS`
+  (local `cc5b3ca4…`); `-77` waits on Local -78/Science ACCEPT/PLAN; `-68` parked. None of
+  this touches these roots, services, pair-hours or charges.
 - First watcher (`pbc-20261218-63c-watch`, script sha `585a05a2…`) woke at
   `16:34:49Z` with `lost_service` because its own `services_alive()` returned null; it
   touched nothing. Fixed watcher sha `b5ea8051…`; first watch-2 line `16:35:33Z` has no
