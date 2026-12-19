@@ -1,0 +1,10 @@
+local/20261219-79 addendum 6 D.3c joint root-cause re-check tests
+Re-check commit: 35a1975bca134521002de43019114fa131cae798 (branch compute-20261219-76-d3c-budget; parent d791ec17e)
+Review test branch: local-20261219-79-addendum-6-d3c-crossport @ 3c31aab628361fc9426675af3842548b966a6331 (adds only r1/tests/test_d3c_joint_crossport_attack.py; parent 35a1975bc)
+Checkout: /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/gate-wrapper-recovery-20261213
+Interpreter: ../venv-bc-20261216/bin/python -B (Python 3.14.5, pytest 9.2.0; unittest)
+AR_HARNESS_ROOT=/Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/frozen18h
+TMPDIR: fresh per run (see tmpdir-existing.txt, tmpdir-joint.txt); tests one run at a time
+Fetched queue: origin/main b04561362fdcb0dee46c6f3716f7acf8e86645e1; origin/coord/coordinator 51422c1766a3540fd2e1e1990aa8d0e79265a4d0; origin/coord/local 171f4e4ebe7fccd67569c85aefb853a6437f0df2
+Existing affected tests: 60 OK in 0.430s (test_d3c_budget, test_d3c_audit_isolation, test_d3c_budget_isolation_attack, test_d3c_revision4, test_d3c_isolation_integration, test_d3c_revision4_attack, test_d3c_revision6, test_d3c_revision6_attack; serial rerun three times OK)
+Joint root-cause cross-port attack tests: 6 tests run, 8 failures (subtests) reproducing D3C-1..5 (r1/tests/test_d3c_joint_crossport_attack.py)

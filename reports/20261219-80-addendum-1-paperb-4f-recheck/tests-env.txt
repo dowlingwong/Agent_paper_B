@@ -1,0 +1,10 @@
+local/20261219-80 addendum 1 §4F joint root-cause re-check tests
+Re-check commit: e2055be4b492614126e50793632cc440647ab339 (branch compute-20261219-75-b4f-launch-binding; parent 63ee91317 merges Local -74 add. 5 3083cd6b9)
+Review test branch: local-20261219-80-addendum-1-paperb-4f-crossport @ 7fed2f89b9504c677c88d470f929b232c4f20d08 (adds only r1/tests/test_b4f_launch_binding_joint_attack.py; parent e2055be4b)
+Checkout: /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/gate-wrapper-base-20261213
+Interpreter: ../venv-bc-20261216/bin/python -B (Python 3.14.5, pytest 9.2.0)
+AR_HARNESS_ROOT=/Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/frozen18h
+TMPDIR: fresh per run (see tmpdir-existing.txt, tmpdir-joint.txt); tests one run at a time
+Fetched queue: origin/main b04561362fdcb0dee46c6f3716f7acf8e86645e1; origin/coord/coordinator 51422c1766a3540fd2e1e1990aa8d0e79265a4d0; origin/coord/local 171f4e4ebe7fccd67569c85aefb853a6437f0df2
+Existing affected tests: 56 passed in 4.53s (r1/tests/test_b4f.py r1/tests/test_b4f_contracts.py r1/tests/test_b4f_launch_binding.py r1/tests/test_b4f_launch_binding_attack.py; includes 19 Local -80 attack tests unchanged and Compute's 3 new tests)
+Joint root-cause cross-port attack tests: 5 failed, 3 passed in 1.10s (r1/tests/test_b4f_launch_binding_joint_attack.py; failures reproduce §4F-1..4)

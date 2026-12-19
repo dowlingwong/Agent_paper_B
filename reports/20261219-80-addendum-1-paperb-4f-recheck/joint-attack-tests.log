@@ -1,0 +1,121 @@
+..FFFFF.                                                                 [100%]
+=================================== FAILURES ===================================
+________ test_unconfirmed_release_keeps_poller_alive_and_unit_unsettled ________
+
+tmp_path = PosixPath('/Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/card80-add1-work/tmp/run.tMf3v1/pytest-of-wongdowling/pytest-0/test_unconfirmed_release_keeps0')
+
+    def test_unconfirmed_release_keeps_poller_alive_and_unit_unsettled(tmp_path):
+        def refuse_primary(unit_id, reason):
+            return {"released": False}
+    
+        def refuse_fallback(unit_id, reason):
+            return {"released": False}
+    
+        runner = _runner(tmp_path, release_primary=refuse_primary,
+                         release_fallback=refuse_fallback)
+        runner.admit(**_admit_kwargs())
+        try:
+            result = runner.abort_active_unit("cleanup_unconfirmed")
+            assert result["released"] is False
+>           assert result.get("settled") is None, "unit was settled before release was confirmed"
+E           AssertionError: unit was settled before release was confirmed
+E           assert {'unit_id': 'digits_mlp__s11300001', 'status': 'stopped', 'charged_card_seconds': 3660.0, 'charged_gpu_h': 1.0166666666666666, ...} is None
+E            +  where {'unit_id': 'digits_mlp__s11300001', 'status': 'stopped', 'charged_card_seconds': 3660.0, 'charged_gpu_h': 1.0166666666666666, ...} = <built-in method get of dict object at 0x10d748740>('settled')
+E            +    where <built-in method get of dict object at 0x10d748740> = {'released': False, 'settled': {'unit_id': 'digits_mlp__s11300001', 'status': 'stopped', 'charged_card_seconds': 3660.......}, 'fallback': {'released': False, 'stalled': False, 'bounded': True, 'elapsed_s': 4.21660952270031e-05, ...}, ...}}.get
+
+r1/tests/test_b4f_launch_binding_joint_attack.py:152: AssertionError
+_ test_recovery_refuses_generic_interrupted_attempt_without_admission_failure_receipt _
+
+tmp_path = PosixPath('/Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/card80-add1-work/tmp/run.tMf3v1/pytest-of-wongdowling/pytest-0/test_recovery_refuses_generic_0')
+
+    def test_recovery_refuses_generic_interrupted_attempt_without_admission_failure_receipt(tmp_path):
+        prior = tmp_path / "digits_mlp__s11300001__a01"
+        prior.mkdir()
+        (prior / "terminal.json").write_text(json.dumps({
+            "unit_id": "digits_mlp__s11300001",
+            "attempt_id": "digits_mlp__s11300001__a01",
+            "status": "interrupted",
+            "completed_arms": [],
+            "error": "RuntimeError: mid-arm failure",
+            "actual_gpu_h": 0.2,
+        }) + "\n")
+        runner = _runner(
+            tmp_path,
+            release_primary=lambda unit_id, reason: {"released": True},
+            release_fallback=lambda unit_id, reason: {"released": True},
+            attempt_id="digits_mlp__s11300001__a02",
+            attempt_root=tmp_path / "attempt2")
+        try:
+            runner.admit(**_admit_kwargs())
+        except G.B4FBudgetStop:
+            return
+        if runner.budget.state.get("active") is not None:
+            runner.settle(status="interrupted", actual_card_seconds=0.0)
+>       pytest.fail("generic interrupted attempt admitted as zero-exposure recovery")
+E       Failed: generic interrupted attempt admitted as zero-exposure recovery
+
+r1/tests/test_b4f_launch_binding_joint_attack.py:185: Failed
+__________ test_attempt_directory_without_terminal_refuses_admission ___________
+
+tmp_path = PosixPath('/Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/card80-add1-work/tmp/run.tMf3v1/pytest-of-wongdowling/pytest-0/test_attempt_directory_without0')
+
+    def test_attempt_directory_without_terminal_refuses_admission(tmp_path):
+        prior = tmp_path / "digits_mlp__s11199999__a01"
+        prior.mkdir()
+        (prior / "admission.json").write_text(json.dumps({
+            "unit_id": "digits_mlp__s11199999",
+            "attempt_id": "digits_mlp__s11199999__a01",
+            "partial": True,
+        }) + "\n")
+        runner = _runner(
+            tmp_path,
+            release_primary=lambda unit_id, reason: {"released": True},
+            release_fallback=lambda unit_id, reason: {"released": True},
+            attempt_root=tmp_path / "attempt")
+        try:
+            runner.admit(**_admit_kwargs())
+        except G.B4FBudgetStop:
+            return
+        if runner.budget.state.get("active") is not None:
+            runner.settle(status="interrupted", actual_card_seconds=0.0)
+>       pytest.fail("unknown attempt directory without terminal.json was silently skipped")
+E       Failed: unknown attempt directory without terminal.json was silently skipped
+
+r1/tests/test_b4f_launch_binding_joint_attack.py:207: Failed
+____________________ test_cross_arm_directory_read_refused _____________________
+
+tmp_path = PosixPath('/Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/card80-add1-work/tmp/run.tMf3v1/pytest-of-wongdowling/pytest-0/test_cross_arm_directory_read_0')
+
+    def test_cross_arm_directory_read_refused(tmp_path):
+        boundary, unit_root = _consumer_boundary(tmp_path)
+        boundary.prepare_roots()
+        k_dir = boundary.search_write(boundary.campaign_id("K"), unit_root / "search" / "K")
+        k_dir.mkdir()
+        k_file = k_dir / "out.jsonl"
+        k_file.write_text("K search output\n")
+>       with pytest.raises((AI.AuditIsolationError, CS.B4FConsumerError)):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE any of (AuditIsolationError, B4FConsumerError)
+
+r1/tests/test_b4f_launch_binding_joint_attack.py:217: Failed
+____________________ test_cross_arm_directory_write_refused ____________________
+
+tmp_path = PosixPath('/Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/card80-add1-work/tmp/run.tMf3v1/pytest-of-wongdowling/pytest-0/test_cross_arm_directory_write0')
+
+    def test_cross_arm_directory_write_refused(tmp_path):
+        boundary, unit_root = _consumer_boundary(tmp_path)
+        boundary.prepare_roots()
+        k_dir = boundary.search_write(boundary.campaign_id("K"), unit_root / "search" / "K")
+        k_dir.mkdir()
+>       with pytest.raises((AI.AuditIsolationError, CS.B4FConsumerError)):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE any of (AuditIsolationError, B4FConsumerError)
+
+r1/tests/test_b4f_launch_binding_joint_attack.py:226: Failed
+=========================== short test summary info ============================
+FAILED r1/tests/test_b4f_launch_binding_joint_attack.py::test_unconfirmed_release_keeps_poller_alive_and_unit_unsettled
+FAILED r1/tests/test_b4f_launch_binding_joint_attack.py::test_recovery_refuses_generic_interrupted_attempt_without_admission_failure_receipt
+FAILED r1/tests/test_b4f_launch_binding_joint_attack.py::test_attempt_directory_without_terminal_refuses_admission
+FAILED r1/tests/test_b4f_launch_binding_joint_attack.py::test_cross_arm_directory_read_refused
+FAILED r1/tests/test_b4f_launch_binding_joint_attack.py::test_cross_arm_directory_write_refused
+5 failed, 3 passed in 1.10s

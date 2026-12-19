@@ -1,0 +1,90 @@
+test_admission_fails_closed_without_both_release_callbacks (r1.tests.test_d3c_joint_crossport_attack.JointCrossPortAdversarialTests.test_admission_fails_closed_without_both_release_callbacks) ... 
+  test_admission_fails_closed_without_both_release_callbacks (r1.tests.test_d3c_joint_crossport_attack.JointCrossPortAdversarialTests.test_admission_fails_closed_without_both_release_callbacks) (guard=<r1.c3.d3c_budget.D3CBudgetGuard object at 0x105983b60>) ... FAIL
+  test_admission_fails_closed_without_both_release_callbacks (r1.tests.test_d3c_joint_crossport_attack.JointCrossPortAdversarialTests.test_admission_fails_closed_without_both_release_callbacks) (guard=<r1.c3.d3c_budget.D3CBudgetGuard object at 0x1059fe490>) ... FAIL
+  test_admission_fails_closed_without_both_release_callbacks (r1.tests.test_d3c_joint_crossport_attack.JointCrossPortAdversarialTests.test_admission_fails_closed_without_both_release_callbacks) (guard=<r1.c3.d3c_budget.D3CBudgetGuard object at 0x1059fe5d0>) ... FAIL
+test_admission_refuses_nan_and_negative_projected_cost (r1.tests.test_d3c_joint_crossport_attack.JointCrossPortAdversarialTests.test_admission_refuses_nan_and_negative_projected_cost) ... 
+  test_admission_refuses_nan_and_negative_projected_cost (r1.tests.test_d3c_joint_crossport_attack.JointCrossPortAdversarialTests.test_admission_refuses_nan_and_negative_projected_cost) (value=nan) ... FAIL
+  test_admission_refuses_nan_and_negative_projected_cost (r1.tests.test_d3c_joint_crossport_attack.JointCrossPortAdversarialTests.test_admission_refuses_nan_and_negative_projected_cost) (value=-0.5) ... FAIL
+test_deadman_persists_stop_before_release (r1.tests.test_d3c_joint_crossport_attack.JointCrossPortAdversarialTests.test_deadman_persists_stop_before_release) ... FAIL
+test_failure_cleanup_is_bounded (r1.tests.test_d3c_joint_crossport_attack.JointCrossPortAdversarialTests.test_failure_cleanup_is_bounded) ... ok
+test_fallback_stalled_at_bound_keeps_poller_alive_and_unit_unsettled (r1.tests.test_d3c_joint_crossport_attack.JointCrossPortAdversarialTests.test_fallback_stalled_at_bound_keeps_poller_alive_and_unit_unsettled) ... FAIL
+test_launch_binding_refuses_unreconciled_ledger (r1.tests.test_d3c_joint_crossport_attack.JointCrossPortAdversarialTests.test_launch_binding_refuses_unreconciled_ledger) ... FAIL
+
+======================================================================
+FAIL: test_admission_fails_closed_without_both_release_callbacks (r1.tests.test_d3c_joint_crossport_attack.JointCrossPortAdversarialTests.test_admission_fails_closed_without_both_release_callbacks) (guard=<r1.c3.d3c_budget.D3CBudgetGuard object at 0x105983b60>)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/gate-wrapper-recovery-20261213/r1/tests/test_d3c_joint_crossport_attack.py", line 99, in test_admission_fails_closed_without_both_release_callbacks
+    self.assertFalse(guard.can_admit(0.5)["admit"])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: True is not false
+
+======================================================================
+FAIL: test_admission_fails_closed_without_both_release_callbacks (r1.tests.test_d3c_joint_crossport_attack.JointCrossPortAdversarialTests.test_admission_fails_closed_without_both_release_callbacks) (guard=<r1.c3.d3c_budget.D3CBudgetGuard object at 0x1059fe490>)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/gate-wrapper-recovery-20261213/r1/tests/test_d3c_joint_crossport_attack.py", line 99, in test_admission_fails_closed_without_both_release_callbacks
+    self.assertFalse(guard.can_admit(0.5)["admit"])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: True is not false
+
+======================================================================
+FAIL: test_admission_fails_closed_without_both_release_callbacks (r1.tests.test_d3c_joint_crossport_attack.JointCrossPortAdversarialTests.test_admission_fails_closed_without_both_release_callbacks) (guard=<r1.c3.d3c_budget.D3CBudgetGuard object at 0x1059fe5d0>)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/gate-wrapper-recovery-20261213/r1/tests/test_d3c_joint_crossport_attack.py", line 99, in test_admission_fails_closed_without_both_release_callbacks
+    self.assertFalse(guard.can_admit(0.5)["admit"])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: True is not false
+
+======================================================================
+FAIL: test_admission_refuses_nan_and_negative_projected_cost (r1.tests.test_d3c_joint_crossport_attack.JointCrossPortAdversarialTests.test_admission_refuses_nan_and_negative_projected_cost) (value=nan)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/gate-wrapper-recovery-20261213/r1/tests/test_d3c_joint_crossport_attack.py", line 111, in test_admission_refuses_nan_and_negative_projected_cost
+    self.assertFalse(guard.can_admit(value)["admit"])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: True is not false
+
+======================================================================
+FAIL: test_admission_refuses_nan_and_negative_projected_cost (r1.tests.test_d3c_joint_crossport_attack.JointCrossPortAdversarialTests.test_admission_refuses_nan_and_negative_projected_cost) (value=-0.5)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/gate-wrapper-recovery-20261213/r1/tests/test_d3c_joint_crossport_attack.py", line 111, in test_admission_refuses_nan_and_negative_projected_cost
+    self.assertFalse(guard.can_admit(value)["admit"])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: True is not false
+
+======================================================================
+FAIL: test_deadman_persists_stop_before_release (r1.tests.test_d3c_joint_crossport_attack.JointCrossPortAdversarialTests.test_deadman_persists_stop_before_release)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/gate-wrapper-recovery-20261213/r1/tests/test_d3c_joint_crossport_attack.py", line 85, in test_deadman_persists_stop_before_release
+    self.assertTrue(seen_stopped and seen_stopped[0] is True,
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                    "STOP was not persisted before dead-man release")
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : STOP was not persisted before dead-man release
+
+======================================================================
+FAIL: test_fallback_stalled_at_bound_keeps_poller_alive_and_unit_unsettled (r1.tests.test_d3c_joint_crossport_attack.JointCrossPortAdversarialTests.test_fallback_stalled_at_bound_keeps_poller_alive_and_unit_unsettled)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/gate-wrapper-recovery-20261213/r1/tests/test_d3c_joint_crossport_attack.py", line 130, in test_fallback_stalled_at_bound_keeps_poller_alive_and_unit_unsettled
+    self.assertFalse(result["released"])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+AssertionError: True is not false
+
+======================================================================
+FAIL: test_launch_binding_refuses_unreconciled_ledger (r1.tests.test_d3c_joint_crossport_attack.JointCrossPortAdversarialTests.test_launch_binding_refuses_unreconciled_ledger)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/gate-wrapper-recovery-20261213/r1/tests/test_d3c_joint_crossport_attack.py", line 185, in test_launch_binding_refuses_unreconciled_ledger
+    self.fail("launch binding admitted with an unreconciled default ledger")
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: launch binding admitted with an unreconciled default ledger
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.110s
+
+FAILED (failures=8)
