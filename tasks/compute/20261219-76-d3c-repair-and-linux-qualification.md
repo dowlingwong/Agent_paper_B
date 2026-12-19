@@ -111,3 +111,25 @@ Local's re-check (`coord/local` cc5b3ca4d) confirms all seven fixes at c13afdfe0
 **Publication.** Publish the commit and the updated pins in the stage record, under a small revision 3a, and report.
 
 **When.** This is a **launch condition**. Science has been resubmitted already, so do not wait for its verdict. Do it after -75 r4 is reported, or alongside it.
+
+## Addendum 12 · 05:17 CET 19 Dec · Science r3 REVISE: three items to resolve together (`reports/20261219-sci-packets/D3C_144_STAGE_R3_SCIENCE_RULING.md`)
+
+These come together with addendum 11 (the ≤ 2 s skew tolerance) in **one revision, 4**. CPU only; no D.3c launch, lease or GPU.
+
+1. **The resource bound is a real per-unit cap, not an average.**
+   - `U_max = stress / 36` is a mean. Either supply **task-specific upper bounds** (per node and arm, from the stress projection), or **bind 4.6556725833 GPU-h explicitly as an enforced interruption limit per unit**, and show that admission is feasible **for each task** under that limit, so no task is structurally unable to finish inside it.
+   - **Independent bounded release.** Show that both leases are released within a bounded time even if the watchdog itself stalls or its release hook fails: for example, an independent dead-man timer or lease expiry on the host side. State the **detection latency** and the worst-case extra card-seconds, and include that in the reserve H.
+   - **Cost ledger.** Keep the **actual, uncapped consumption** in the cost ledger, alongside the clamped charge (addendum 10, item 7).
+2. **Verifiable bindings, and isolation per campaign and attempt.**
+   - **Cleared extracts for the Science packet:** the pin map, the deployment index and the path bindings (`pins.json` or a short extract of it, `deployment_bindings/INDEX.json`, `DEPLOYMENT_PINS.json`, `PATH_BINDINGS.json`), as top-level `.json` or `.md` under `reports/`, each ≤ 40 KB.
+   - **Isolation key:** bind isolation to **campaign and attempt** within each four-arm admission unit.
+   - **Integration evidence**, not just the guard: show that the **actual** search, cache and history consumers in the D.3c production path (`d3c_production.py` and the callers it uses) cannot read the audits of earlier arms or attempts. Give file:line for each consumer and the guard call in front of it, plus one integration test per consumer.
+3. **Storage against R8 recovery.**
+   - The projection covers two retained failures per campaign, but further confirmed losses may be escalated to recovery. Include **retained partial audits** in the projection.
+   - Add a **space check before each further attempt**: refuse unless the free space is at least the worst-case size of the attempt plus its retained artefacts, and record it.
+
+**Settled terms.** Keep the settled scientific terms and the publication requirements unchanged. Re-check only what changed.
+
+**Deliver** revision 4 with its affected tests, then report. **Local checks it next** (`local/20261219-79` addendum 3).
+
+**Order.** After -75 r4 is reported.

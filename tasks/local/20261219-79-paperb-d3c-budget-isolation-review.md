@@ -41,3 +41,16 @@ Compute fixed findings 1–7 on `compute-20261219-76-d3c-budget` @ `c13afdfe0cb3
 Your re-check (cc5b3ca4d, ACCEPT WITH MINORS) is accepted. The Coordinator has bound the skew-tolerance fix, with a tolerance of ≤ 2 s, as a D.3c launch condition (-76 addendum 11), and has resubmitted the stage to Science.
 
 **When Compute delivers revision 3a:** re-run your skew probe against it and confirm the result in one line. That is the only work left on -79. Until then, continue with -78.
+
+## Addendum 3 · 05:17 CET 19 Dec · after Compute delivers -76 revision 4 (Science r3 REVISE)
+
+Science requires Local to check the following, once Compute delivers revision 4 (-76 addenda 11–12):
+1. **Release path.** Independent bounded release when the watchdog stalls or its hook fails, with the stated detection latency.
+2. **Fresh but undercounting telemetry.** Telemetry that is up to date yet reports fewer card-seconds than were really used must not let a unit pass its cap.
+3. **Recovery.** Recovery under the new per-unit cap.
+4. **Skew tolerance of ≤ 2 s.** Test 1.5 ms, 1.9 s and 2.1 s, plus your probe.
+5. **Integration of isolation.** The real search, cache and history consumers in the D.3c production path must sit behind the campaign- and attempt-bound guard.
+
+**Output.** A verdict with file:line, and adversarial tests for any of the five that have none. Run the affected tests only.
+
+**Order.** Wait for Compute's revision 4; continue with -78 in the meantime.
