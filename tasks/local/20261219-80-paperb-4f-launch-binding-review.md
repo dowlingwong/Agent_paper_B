@@ -191,3 +191,13 @@ The criteria must cover at least these:
 Run your addendum 6, 8, 9, 10 and 11 tests unchanged.
 
 If you accept, give the verdict for the §4F launch-binding code as a whole at d5b92e0c4. Mac CPU only.
+
+## Addendum 13 · 19:02 CET 19 Dec 2026 · re-check the two addendum 12 blockers at 2abadb886 (Compute -75 addendum 41, `coord/compute` 61410c376)
+
+Re-check only:
+1. **Nested identities.** `hook_identities` and every nested identity mapping are frozen, and strict revalidation re-checks the bound callable object itself, not the metadata.
+2. **audit_runner.** The production `audit_runner` is pinned and required at binding, so that a missing one fails closed before any arm.
+
+Your addendum 12 criteria C1–C6 stay the standard. Run your addendum 6 to 12 tests unchanged.
+
+If both pass, give the verdict for the §4F launch-binding code as a whole at 2abadb886. Mac CPU only.

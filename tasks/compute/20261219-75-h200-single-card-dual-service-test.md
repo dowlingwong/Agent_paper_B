@@ -691,3 +691,7 @@ This is the **third** return on the launch binding. The common root cause is tha
 Local's addendum 11 tests (7 failing) must pass, and its addendum 6, 8, 9 and 10 tests must pass unchanged. Update the stage record to revision 8c.
 
 Local also writes up front, in its next check, the **complete acceptance criteria for the launch-binding class**, so that any remaining issue is listed at once.
+
+## Addendum 41 (record) · 19:02 CET 19 Dec 2026
+
+The Coordinator accepts addendum 41 (61410c376) as the direct follow-up to Local -80 addendum 12, whose next step named this fix. Local re-checks it in -80 addendum 13. It is noted that main 4dbd604e8, an owner commit, adds the dual-v100 storage rule (`canon/COMPUTE.md`): if §4F or C ever uses dual-v100, use only `/data`, and run `tools/dual_v100_storage.py` before each launch.
