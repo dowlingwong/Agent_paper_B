@@ -27,3 +27,7 @@ Do not send anything to Local. Mac CPU only, -63 first.
 ## Addendum 5 · 01:48 CET 19 Dec · complete the reference (SPEC v2, sha 6dc80eef6ce2c537eb604a9592037b0667c590b2695f585fa8bb686022b9d04f)
 
 Addendum 4 accepted (10d9b4a3f; both stale digests recorded; reference v1 4f41ebd4…). Compute, with **your own code** (extend `design_69_add3.py` / `check_67_add1.py`; Mac CPU, a few minutes), the fields your results lack (your `missing_spec_fields`): immediate and terminal ties and cancellation cells (counts, masses, switches) for every level, rule and group; fitted per-seed (32) G, B, H, M and integer counts for every group; derived interval for the fitted mean on every group. Write **reference v2** (`paperc_repro_v1` schema, all SPEC v2 §7.3 fields) with its SHA-256, the script digest and run log, and say whether any previously published value changed (it must not). Do not look at Local's work. -63 first.
+
+## Addendum 6 · 02:08 CET 19 Dec · PRIORITY: stop -69 at the next safe boundary
+
+-69 addendum 5 is C P1 and must not hold up the parallel order. At the next safe boundary (finish or stop the current local process cleanly; no further rerun loop), commit what you have with a short status (done / not done), and go **at once to -75 (H200 submit) and -76 in parallel** (Codex fix e5f6413b9; on TASL-7 avoid GPU 0 and CPUs 4–7, held by Codex's -77 run `pbc-20261219-77-restore-01` since 02:07:43 CET, journal `coord/infra` 34da0a6a2 / c60206ff3). -69 addendum 5 resumes only after -75 is submitted and -76 is running. Report the -75 submit ID first.

@@ -32,6 +32,8 @@ This section and the section "Queue 16 Dec" supersede every order, hold and sign
 Priorities: P0 = Paper B evidence, L1, M1, LeadingOnes, §4A, manuscript. P1 = outer-selection follow-up, M2, M3 pilot, Paper C low-cost CPU. P2 = D.3c and other extensions. If one large new experiment fits, it is §4A.
 All cards dated before 16 Dec are historical unless named above.
 
+**19 Dec 02:08 — Codex -77 running since 02:07:43 CET (TASL-7 GPU 0, CPUs 4–7, pbc-20261219-77-restore-01; infra 34da0a6a2, c60206ff3). Compute told to stop -69 add. 5 at the next safe boundary and go to -75 and -76 in parallel (-69 addendum 6). Local told to run -78 pilot prep concurrently with -74 (-74 addendum 3); Local not yet started (next pass ~02:15).** Handled tips: compute a74b41e45, local ae02b148e, writer 74ee31a8f, infra c60206ff3.
+
 **19 Dec 02:08 — Codex -77 prelaunch journal (infra 34da0a6a2): attempt pbc-20261219-77-restore-01 on TASL-7, GPU 0 and CPUs 4–7 locked, 0.5 GPU-h reserved, one attempt; copied to the -77 card (addendum 5) so -76 avoids those resources. Relay: 49 starts verified for -63.** Handled tips: compute a74b41e45, local ae02b148e, writer 74ee31a8f, infra 34da0a6a2.
 
 **19 Dec 02:03 — -77 engineering qualification handed to Codex as temporary sole operator (addendum 4): no -77 intent or job existed; 0.5 GPU-h reservation within 2.25; card and disjoint CPU lock; journal on coord/infra before launch. Compute keeps -75, -76 and the later pilot.** Handled tips unchanged.

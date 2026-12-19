@@ -13,3 +13,7 @@ From your -70 packet (`coord/local` bed87780b): implement what the stage needs, 
 ## Addendum 2 · 01:59 CET 19 Dec · Science ACCEPT, design v2 (`reports/20261219-sci-packets/B4F_DESIGN_V2_SCIENCE_RULING.md`)
 
 Design accepted (draft only; launch needs the stage ACCEPT and PLAN). **N = 7 × min(52, floor(260 / (30.8 c)))**, c = qualified summed GPU-hours per campaign on one fixed target configuration (from compute -75), frozen with N before exposure; starts 11,300,001–11,300,000+N, audit seeds 11,400,001–11,400,000+10N; equal per task, balanced arm order; redesign if fewer than two starts per task. Primary contrast descriptive at every N (no confirmatory or equivalence claim); report position to 0 and separately to +0.20. Everything else as your addendum 1. Your checks before launch: registry, configuration and exposure disjointness, source-only refit lineage, frozen policy identities, roster, task scales, scoring rules; 2,141→940→535 subsets descriptive only.
+
+## Addendum 3 · 02:08 CET 19 Dec · run -78 pilot preparation concurrently
+
+In the same round as -74, also do -78: review Codex's restoration code (821ad18f5) and draft the 64-root development pilot logic and stage request inputs. If one has to wait (e.g. a test run), work on the other. Report both; -74 first in the report.
