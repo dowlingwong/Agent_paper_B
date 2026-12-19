@@ -1,0 +1,22 @@
+runner complete
+digits_mlp K STOP RuntimeError False stop 1 False
+{'attempt_id': 'digits_mlp__s11300001__a01', 'campaign_id': 'b4f:K:digits_mlp__s11300001', 'decision': 'kept', 'final_outcome': {'kind': 'ok', 'value': 0.905}, 'trial_index': 1, 'unit_id': 'digits_mlp__s11300001'}
+digits_mlp L COMPLETE None True worker_runs None True
+{'attempt_id': 'digits_mlp__s11300001__a01', 'campaign_id': 'b4f:L:digits_mlp__s11300001', 'decision': 'failed_invalid', 'final_outcome': {'kind': 'divergent'}, 'trial_index': 1, 'unit_id': 'digits_mlp__s11300001'}
+digits_mlp STOP COMPLETE False 10
+.runner complete
+openml_climate K STOP RuntimeError False stop 2 False
+{'attempt_id': 'openml_climate__s11300005__a01', 'campaign_id': 'b4f:K:openml_climate__s11300005', 'decision': 'kept', 'final_outcome': {'kind': 'ok', 'value': 0.9}, 'trial_index': 1, 'unit_id': 'openml_climate__s11300005'}
+openml_climate L COMPLETE None True worker_runs 1 False
+{'attempt_id': 'openml_climate__s11300005__a01', 'campaign_id': 'b4f:L:openml_climate__s11300005', 'decision': 'kept', 'final_outcome': {'kind': 'divergent'}, 'trial_index': 1, 'unit_id': 'openml_climate__s11300005'}
+openml_climate STOP COMPLETE False 10
+.{'campaign_id': 'c', 'attempt_id': 'a', 'trial_index': 0, 'decision': 'kept'}
+{'campaign_id': 'c', 'attempt_id': 'a', 'trial_index': 0, 'decision': 'kept', 'final_outcome': {'kind': 'divergent'}}
+.
+=============================== warnings summary ===============================
+r1/tests/test_add45.py: 124 warnings
+  /Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/work-rbc-75-add44/r1/c3/a4_campaign_runner.py:544: DeprecationWarning: This process (pid=39205) is multi-threaded, use of fork() may lead to deadlocks in the child.
+    pid = os.fork()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+3 passed, 124 warnings in 6.16s
