@@ -1,0 +1,12 @@
+replay75.py: OK
+sidecar_qual.py: OK
+replay_fixture.json: OK
+replay75.sh: OK
+replay75.sh:tar -xf support.tar
+replay75.sh:6783cfd2d77b6d54ff75b12878799ae1d9c7afbffd9452306e3fa0304057b8e8  artefacts/out/trackp-p4-p2-a5-20261206-a/full/pooled/kev-4b-lr0.0001-s0/attempt-02/stage_s/best/adapter/adapter_model.safetensors
+replay75.sh:df9271c83c0966e87a28e150c7604a0ab41e7a62e16d12eabdc570661690645f  artefacts/out/trackp-p4-p2-a5-20261206-a/full/pooled/kev-4b-lr0.0001-s0/attempt-02/stage_s/best/heads.safetensors
+19598489952 /ceph/dwong/paperc_a03_20261202/models/google_gemma-4-31B-it-Q4_K_M.gguf
+5329398712 /work/dwong/paperb/work/trackp-p4-cluster-20261125/T4_stage_kev-4b/models/qwen3.5-4b-base/model.safetensors-00001-of-00002.safetensors
+3990429344 /work/dwong/paperb/work/trackp-p4-cluster-20261125/T4_stage_kev-4b/models/qwen3.5-4b-base/model.safetensors-00002-of-00002.safetensors
+true box,data,dav,davs,file,ftp,gdrive,http,https,onedrive,osdf,pelican,stash,s3,gs undefined undefined 2472862791
+/var/lib/condor/spool

@@ -1,0 +1,43 @@
+# compute/20261219-75 addendum 23 r4: A100 single-card dual-service qualification replay and c
+# Stable remote key: pbc-20261219-75-a100-qual-r4
+universe = container
+container_image = docker://ghcr.io/dowlingwong/r1-htc-gpu@sha256:49dd9900e0bbb004fe1f45573583cf0cffeb9fe3d98f0ef6d3aa16fb4fe75949
+executable = replay75.sh
+arguments =
+should_transfer_files = YES
+when_to_transfer_output = ON_EXIT_OR_EVICT
+transfer_input_files = replay75.py,sidecar_qual.py,replay_fixture.json,checks.sha256,support.tar,/ceph/dwong/paperc_a03_20261202/models/google_gemma-4-31B-it-Q4_K_M.gguf,/work/dwong/paperb/work/trackp-p4-cluster-20261125/T4_stage_kev-4b/models/qwen3.5-4b-base/model.safetensors-00001-of-00002.safetensors,/work/dwong/paperb/work/trackp-p4-cluster-20261125/T4_stage_kev-4b/models/qwen3.5-4b-base/model.safetensors-00002-of-00002.safetensors
+transfer_output_files = receipt
+output = replay.out
+error = replay.err
+log = pbc-20261219-75-a100-qual-r4.log
++ProbeName = "pbc-20261219-75-a100-qual-r4"
++RequestWalltime = 2400
+RequestCPUs = 2
+RequestMemory = 65536
+request_disk = 90000000
+request_GPUs = 1
++RemoteJob = True
+environment = "PBC_ASSIGNED=$$(AssignedGPUs:UNASSIGNED)"
+allowed_job_duration = 2400
+max_retries = 0
+periodic_hold = (NumJobStarts > 1) || (JobStatus == 1 && (NumJobStarts > 0 || NumJobMatches > 0 && LastVacateTime > 0)) || ((JobStatus == 2 || JobStatus == 6 || JobStatus == 7) && (time() - JobStartDate > 2280)) || (time() - QDate > 2700)
+periodic_hold_reason = "Single engineering qualification budget or attempt limit reached"
+requirements = (MY.NumJobStarts =?= UNDEFINED || MY.NumJobStarts == 0) && (TARGET.Machine =?= "c03-001-175.gridka.de") && (TARGET.GPUs_DeviceName =?= "NVIDIA A100-PCIE-40GB") && (TARGET.GPUs >= 1) && (TARGET.Arch == "X86_64") && (TARGET.OpSys == "LINUX")
+queue 1
+d0aa7e6ce067cce1fba8c0cfef7200cdd1f1d7d3dcc73e23e39f7478f5961f79  replay75.py
+fb5d73675cc1dabe60bc95335e6b832392558e0d75110f237d2ec0dd20d6aa39  sidecar_qual.py
+0048b8843eb88589407cbd6b066b289943eac87c0215ab0c7646e280a99e2cc4  replay_fixture.json
+8a9a77073da481795b12288d8c2355435da758677ec569554949e10d36a6462b  replay75.sh
+Filesystem                           1B-blocks         Used   Available Use% Mounted on
+/dev/mapper/rhel_deepthought-root 474500497408 414541623296 59958874112  88% /
+/dev/mapper/rhel_deepthought-root 474500497408 414541623296 59958874112  88% /
+work:/work_storage/work/dwong     214748364800 179324321792 35424043008  84% /work/dwong
+27811 undefined receipt false replay.out replay.err
+1849 replay75.sh
+41112 replay75.py
+15478 sidecar_qual.py
+51106 replay_fixture.json
+324 checks.sha256
+244500480 support.tar
+39369bf03a4c28254bb5204f7194bdfbdddb73d2a0a9e20b317647b6ef20f159  support.tar

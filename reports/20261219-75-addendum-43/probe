@@ -1,0 +1,9 @@
+deepthought
+/var/lib/condor/spool
+replay75.py,sidecar_qual.py,replay_fixture.json,checks.sha256,support.tar,/ceph/dwong/paperc_a03_20261202/models/google_gemma-4-31B-it-Q4_K_M.gguf,/work/dwong/paperb/work/trackp-p4-cluster-20261125/T4_stage_kev-4b/models/qwen3.5-4b-base/model.safetensors-00001-of-00002.safetensors,/work/dwong/paperb/work/trackp-p4-cluster-20261125/T4_stage_kev-4b/models/qwen3.5-4b-base/model.safetensors-00002-of-00002.safetensors receipt 915658.0 29162928357.0 /tmp/pbc-75-check-WePzKD/eng-qual-r4 90000000 30000000
+d15a55145de805857cc26d28cd0aa3b3c9ad104a6a3a36556fab46fd1dc90bf9  BUNDLE_MANIFEST.json
+f08696c67acb75428e97b8ac3267e22d2d422203597732b3f4b0a6c265f327cf  BUNDLE_SHA256SUMS
+9e0d11388f32650c8d6d8dcc8cf50d7a1dc54fb9bc5e80b5daae80607223aab4  eng-qual-r4/replay75.jdl
+slot1@c03-001-175.gridka.de 2472862791 5133604128.0 c03-001-175.gridka.de undefined undefined
+slot1_1@c03-001-175.gridka.de 167777056 167777056.0 c03-001-175.gridka.de undefined undefined
+slot1_2@c03-001-175.gridka.de 167777056 167777056.0 c03-001-175.gridka.de undefined undefined
