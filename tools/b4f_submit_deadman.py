@@ -25,6 +25,14 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Callable, Mapping
 
+import sys
+
+_REPO_ROOT = Path(__file__).resolve().parents[1]
+if str(_REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(_REPO_ROOT))
+
+from r1.c3 import bc_lease_guard as BG  # noqa: E402
+
 HEARTBEAT_SCHEMA = "b4f_job_heartbeat/v1"
 JOB_ID_RE = re.compile(r"^[0-9]+\.[0-9]+$")
 
@@ -156,26 +164,8 @@ class B4FSubmitDeadmanMonitor:
         effective = min(
             self.release_bound_s,
             max(0.0, 60.0 - self.detection_latency_s - self.poll_interval_s))
-        result: dict[str, Any] = {}
-
-        def worker() -> None:
-            try:
-                result["value"] = self.release(self.job_id, self.unit_id, reason)
-            except Exception as exc:  # pragma: no cover - fault path
-                result["error"] = f"{type(exc).__name__}: {exc}"
-
-        thread = threading.Thread(target=worker, daemon=True)
-        started = time.monotonic()
-        thread.start()
-        thread.join(max(0.0, effective))
-        if thread.is_alive():
-            return {"released": False, "stalled": True, "bounded": True,
-                    "timeout_s": effective}
-        if "error" in result:
-            return {"released": False, "error": result["error"], "bounded": True}
-        value = result.get("value")
-        released = bool(isinstance(value, Mapping) and value.get("released"))
-        return {"released": released, "bounded": True, "value": value}
+        return BG.bounded_release_call(
+            lambda: self.release(self.job_id, self.unit_id, reason), effective)
 
     def _request_release(self, now: float, reason: str, age: float) -> dict[str, Any]:
         if not self.released:

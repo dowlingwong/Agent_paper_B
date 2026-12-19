@@ -30,6 +30,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Callable, Mapping
 
+from r1.c3 import bc_lease_guard as BG
+
 # ---- §4F constants (published stage record budget.json / storage_projection.json) ----
 CAP_GPU_H = 260.0
 U_MAX_GPU_H = 1.0
@@ -113,218 +115,40 @@ def _atomic_json(path: Path, data: Mapping[str, Any]) -> None:
     tmp.replace(path)
 
 
-def _bounded_release_call(fn: Callable[[], Any], timeout_s: float) -> dict[str, Any]:
-    """Run one release channel for at most ``timeout_s`` seconds."""
-    result: dict[str, Any] = {}
-
-    def worker() -> None:
-        try:
-            result["value"] = fn()
-        except Exception as exc:  # pragma: no cover - fault path
-            result["error"] = f"{type(exc).__name__}: {exc}"
-
-    thread = threading.Thread(target=worker, daemon=True)
-    started = time.monotonic()
-    thread.start()
-    thread.join(max(0.0, float(timeout_s)))
-    elapsed = time.monotonic() - started
-    if thread.is_alive():
-        return {"released": False, "stalled": True, "bounded": True,
-                "elapsed_s": elapsed, "timeout_s": float(timeout_s)}
-    if "error" in result:
-        return {"released": False, "stalled": False, "bounded": True,
-                "elapsed_s": elapsed, "error": result["error"]}
-    value = result.get("value")
-    released = not (isinstance(value, Mapping) and value.get("released") is False)
-    return {"released": bool(released), "stalled": False, "bounded": True,
-            "elapsed_s": elapsed, "value": value}
+# The release/dead-man implementation lives in the canonical
+# ``r1.c3.bc_lease_guard`` module.  These names are thin stage adapters that
+# supply the §4F release-bound convention (detection + release-bound <= 60 s,
+# effective callback deadline = release-bound - poll interval).
+def bounded_release_callbacks(primary, fallback, unit_id: str, reason: str,
+                              timeout_s: float) -> dict[str, Any]:
+    return BG.bounded_release_callbacks(primary, fallback, unit_id, reason, timeout_s)
 
 
-def _bounded_two_channel_release(
-        primary_fn: Callable[[], Any],
-        fallback_fn: Callable[[], Any] | None,
-        timeout_s: float) -> dict[str, Any]:
-    """Run primary then fallback inside one shared release deadline."""
-    bound = max(0.0, float(timeout_s))
-    deadline = time.monotonic() + bound
-    primary_budget = bound / 2.0 if fallback_fn is not None else bound
-    primary = _bounded_release_call(
-        primary_fn, min(primary_budget, max(0.0, deadline - time.monotonic())))
-    if primary.get("released"):
-        return {"released": True, "channel": "primary", "primary": primary,
-                "fallback": None, "attempts": [{"channel": "primary", **primary}]}
-    if fallback_fn is None:
-        return {"released": False, "channel": "primary", "primary": primary,
-                "fallback": None, "attempts": [{"channel": "primary", **primary}]}
-    remaining = max(0.0, deadline - time.monotonic())
-    fallback = _bounded_release_call(fallback_fn, remaining)
-    attempts = [{"channel": "primary", **primary}, {"channel": "fallback", **fallback}]
-    return {"released": bool(fallback.get("released")),
-            "channel": "fallback", "primary": primary, "fallback": fallback,
-            "attempts": attempts}
+class DeadmanLeaseRelease(BG.DeadmanLeaseRelease):
+    """§4F adapter over the canonical ``bc_lease_guard.DeadmanLeaseRelease``."""
 
-
-def bounded_release_callbacks(
-        primary: Callable[[str, str], Any] | None,
-        fallback: Callable[[str, str], Any] | None,
-        unit_id: str, reason: str,
-        timeout_s: float = RELEASE_CALL_BOUND_SECONDS) -> dict[str, Any]:
-    """Bound primary+fallback callbacks inside one shared per-unit deadline."""
-    primary_fn = ((lambda: primary(unit_id, reason)) if primary is not None else
-                  (lambda: {"released": False, "error": "no_primary_release_configured"}))
-    fallback_fn = (lambda: fallback(unit_id, reason)) if fallback is not None else None
-    seq = _bounded_two_channel_release(primary_fn, fallback_fn, timeout_s)
-    errors: list[str] = []
-    if not seq.get("released"):
-        primary_call = seq.get("primary") or {}
-        if "error" in primary_call:
-            errors.append(f"primary_release_failed: {primary_call['error']}")
-        elif primary_call.get("stalled"):
-            errors.append("primary_release_stalled_bounded")
-        if fallback is None:
-            errors.append("no_fallback_release_configured")
-        else:
-            fallback_call = seq.get("fallback") or {}
-            if "error" in fallback_call:
-                errors.append(f"fallback_release_failed: {fallback_call['error']}")
-            elif fallback_call.get("stalled"):
-                errors.append("fallback_release_stalled_bounded")
-    elif seq.get("channel") == "fallback":
-        errors.append("used_fallback_release")
-    return {**seq, "errors": errors}
-
-
-class DeadmanLeaseRelease:
-    """Independent dead-man lease release (single card / exact HTCondor job).
-
-    Adapted unchanged in semantics from the -76 revision-5 ``DeadmanLeaseRelease``:
-    a separate timer/poller expires after ``detection_latency_s`` of watchdog
-    silence and releases through a primary channel and an independent fallback
-    (e.g. submit-host ``condor_rm`` on the exact job ID and schedd hold), so a
-    stalled guard/watchdog cannot leave the card held.
-    """
-
-    def __init__(self, unit_id: str, hosts: list[str], *, primary_release: Callable[[str, str], Any],
+    def __init__(self, unit_id: str, hosts: list[str], *,
+                 primary_release: Callable[[str, str], Any],
                  fallback_release: Callable[[str, str], Any] | None = None,
                  detection_latency_s: float = DETECTION_LATENCY_S,
                  release_bound_s: float = RELEASE_AFTER_DETECTION_BOUND_SECONDS,
-                 poll_interval_s: float = 1.0, clock: Callable[[], float] = time.monotonic):
-        if not unit_id or not hosts:
-            raise ValueError("unit_id and hosts are required")
-        self.unit_id = str(unit_id)
-        self.hosts = list(hosts)
-        self.primary_release = primary_release
-        self.fallback_release = fallback_release
-        self.detection_latency_s = float(detection_latency_s)
-        self.release_bound_s = float(release_bound_s)
-        self.poll_interval_s = float(poll_interval_s)
-        if self.detection_latency_s < 0 or self.poll_interval_s < 0 or self.release_bound_s < 0:
-            raise ValueError("dead-man timings must be non-negative")
-        if self.poll_interval_s > self.release_bound_s + 1e-9:
-            raise ValueError("poll interval must fit inside the release bound")
-        if self.detection_latency_s + self.release_bound_s > 60.0 + 1e-9:
-            raise ValueError("detection latency + release bound must fit the 60 s per-host reserve")
-        self.clock = clock
-        self.armed = False
-        self.released = False
-        self.last_heartbeat: float | None = None
-        self.events: list[dict[str, Any]] = []
-        self.result: dict[str, Any] | None = None
-        self._stop = threading.Event()
-        self._thread: threading.Thread | None = None
-
-    def arm(self, now: float | None = None) -> dict[str, Any]:
-        self.last_heartbeat = self.clock() if now is None else float(now)
-        self.armed = True
-        self.released = False
-        return self.snapshot()
-
-    def heartbeat(self, now: float | None = None) -> None:
-        if self.armed and not self.released:
-            self.last_heartbeat = self.clock() if now is None else float(now)
-
-    def check(self, now: float | None = None) -> dict[str, Any]:
-        current = self.clock() if now is None else float(now)
-        if not self.armed or self.released or self.last_heartbeat is None:
-            return self.snapshot()
-        silence = max(0.0, current - self.last_heartbeat)
-        if silence < self.detection_latency_s:
-            return self.snapshot()
-        errors: list[str] = []
-        result: Any = None
-        effective_release_timeout = max(0.0, self.release_bound_s - self.poll_interval_s)
-        seq = _bounded_two_channel_release(
-            lambda: self.primary_release(self.unit_id, "independent_deadman_lease_expiry"),
-            (lambda: self.fallback_release(self.unit_id, "independent_deadman_lease_expiry"))
-            if self.fallback_release is not None else None,
-            effective_release_timeout)
-        primary_call = seq.get("primary") or {}
-        fallback_call = seq.get("fallback")
-        if seq.get("released") and seq.get("channel") == "primary":
-            result = primary_call.get("value")
-        elif seq.get("released") and seq.get("channel") == "fallback":
-            errors.append("used_fallback_release")
-            result = (fallback_call or {}).get("value")
-        else:
-            if "error" in primary_call:
-                errors.append(f"primary_release_failed: {primary_call['error']}")
-            elif primary_call.get("stalled"):
-                errors.append("primary_release_stalled_bounded")
-            if self.fallback_release is None:
-                errors.append("no_fallback_release_configured")
-            elif fallback_call is not None:
-                if "error" in fallback_call:
-                    errors.append(f"fallback_release_failed: {fallback_call['error']}")
-                elif fallback_call.get("stalled"):
-                    errors.append("fallback_release_stalled_bounded")
-            result = (fallback_call or {}).get("value", primary_call.get("value"))
-        self.released = bool(seq.get("released"))
-        self.result = {
-            "schema": DEADMAN_SCHEMA,
-            "unit_id": self.unit_id, "hosts": list(self.hosts),
-            "detected_after_s": silence, "detection_latency_s": self.detection_latency_s,
-            "release_bound_s": self.release_bound_s,
-            "poll_interval_s": self.poll_interval_s,
-            "effective_release_timeout_s": effective_release_timeout,
-            "worst_case_extra_card_seconds": len(self.hosts) * (
-                self.detection_latency_s + effective_release_timeout),
-            "released": self.released, "release_result": result,
-            "primary_call": primary_call, "fallback_call": fallback_call,
-            "errors": errors, "at": _now_iso(),
-        }
-        self.events.append(self.result)
-        return self.snapshot()
-
-    def start(self) -> None:
-        if self._thread is not None and self._thread.is_alive():
-            return
-
-        def loop() -> None:
-            while not self._stop.is_set():
-                self.check(self.clock())
-                if self.released:
-                    break
-                self._stop.wait(self.poll_interval_s)
-
-        self._thread = threading.Thread(target=loop, daemon=True)
-        self._thread.start()
-
-    def stop(self) -> None:
-        self.armed = False
-        self._stop.set()
-
-    def snapshot(self) -> dict[str, Any]:
-        return {
-            "armed": self.armed, "released": self.released,
-            "last_heartbeat": self.last_heartbeat,
-            "detection_latency_s": self.detection_latency_s,
-            "release_bound_s": self.release_bound_s,
-            "poll_interval_s": self.poll_interval_s,
-            "effective_release_timeout_s": max(0.0, self.release_bound_s - self.poll_interval_s),
-            "worst_case_extra_card_seconds": len(self.hosts) * (
-                self.detection_latency_s + max(0.0, self.release_bound_s - self.poll_interval_s)),
-            "events": list(self.events), "result": self.result,
-        }
+                 poll_interval_s: float = MAX_POLL_INTERVAL_S,
+                 clock: Callable[[], float] = time.monotonic,
+                 before_release: Callable[[str, str], Any] | None = None):
+        super().__init__(
+            unit_id, hosts,
+            primary_release=primary_release,
+            fallback_release=fallback_release,
+            detection_latency_s=detection_latency_s,
+            release_bound_s=release_bound_s,
+            poll_interval_s=poll_interval_s,
+            total_bound_s=60.0,
+            bound_includes_poll=True,
+            include_poll_in_worst_case=False,
+            clock=clock,
+            schema=DEADMAN_SCHEMA,
+            before_release=before_release,
+        )
 
 
 class B4FStorageGuard:
@@ -543,50 +367,14 @@ class B4FBudgetGuard:
                          *, scheduler_actual_gpu_h: float | None = None,
                          error: str | None = None,
                          tolerance_gpu_h: float = 1e-6) -> dict[str, Any]:
-        """Reconcile cumulative S from all attempt directories.
-
-        Empty entries mean no prior attempt was found: S = 0 is reconciled.
-        Any malformed/duplicate/negative entry or explicit error refuses admission.
-        """
-        reason = None
-        seen: set[str] = set()
-        total_card_seconds = 0.0
+        """Reconcile cumulative S from all durable attempt records."""
         entries = list(attempt_entries or [])
-        if error:
-            reason = f"ledger_error: {error}"
-        for i, raw in enumerate(entries):
-            if not isinstance(raw, Mapping):
-                reason = f"ledger_entry_{i}_malformed"
-                break
-            aid = raw.get("attempt_id") or raw.get("attempt") or raw.get("unit_id")
-            if not isinstance(aid, str) or not aid:
-                reason = f"ledger_entry_{i}_missing_attempt_id"
-                break
-            if aid in seen:
-                reason = f"ledger_duplicate_attempt_id:{aid}"
-                break
-            seen.add(aid)
-            value = None
-            if raw.get("actual_card_seconds") is not None:
-                value = _as_finite_float(raw.get("actual_card_seconds"))
-            elif raw.get("actual_gpu_h") is not None:
-                v = _as_finite_float(raw.get("actual_gpu_h"))
-                value = None if v is None else v * 3600.0
-            elif raw.get("charged_card_seconds") is not None:
-                value = _as_finite_float(raw.get("charged_card_seconds"))
-            elif raw.get("charged_gpu_h") is not None:
-                v = _as_finite_float(raw.get("charged_gpu_h"))
-                value = None if v is None else v * 3600.0
-            if value is None or value < 0.0:
-                reason = f"ledger_entry_{i}_invalid_actual_spend"
-                break
-            total_card_seconds += value
-        total_gpu_h = total_card_seconds / 3600.0
-        if reason is None and scheduler_actual_gpu_h is not None:
-            sched = _as_finite_float(scheduler_actual_gpu_h)
-            if sched is None or sched < 0.0 or abs(sched - total_gpu_h) > tolerance_gpu_h:
-                reason = "ledger_disagrees_with_scheduler_or_lease_records"
-        if reason is not None:
+        result = BG.reconcile_ledger_entries(
+            entries, allow_empty=True, scheduler_actual_gpu_h=scheduler_actual_gpu_h,
+            error=error, tolerance_gpu_h=tolerance_gpu_h)
+        if not result["reconciled"]:
+            reason = result["reason"]
+            total_gpu_h = result["reconciled_actual_gpu_h"]
             self.state["ledger_reconciled"] = False
             self.state["ledger_reconciliation"] = {
                 "at": _now_iso(), "reconciled": False, "reason": reason,
@@ -595,6 +383,8 @@ class B4FBudgetGuard:
                         reconciled_actual_gpu_h=total_gpu_h)
             return {"reconciled": False, "reason": reason,
                     "reconciled_actual_gpu_h": total_gpu_h}
+        total_card_seconds = result["total_card_seconds"]
+        total_gpu_h = result["reconciled_actual_gpu_h"]
         self.state["ledger_reconciled"] = True
         self.state["reconciled_actual_card_seconds"] = total_card_seconds
         self.state["ledger_entries"] = [dict(e) for e in entries]
@@ -610,81 +400,23 @@ class B4FBudgetGuard:
 
     def reconcile_attempt_directories(self, roots: list[str | Path] | tuple[str | Path, ...],
                                       *, exclude_paths: tuple[str | Path, ...] = ()) -> dict[str, Any]:
-        """Scan durable attempt directories for terminal records and reconcile S."""
-        excluded = {Path(p).resolve() for p in exclude_paths}
-        entries: list[dict[str, Any]] = []
-        seen_paths: set[Path] = set()
-        for root in roots:
-            if root is None:
-                continue
-            base = Path(root)
-            if not base.exists() or not base.is_dir():
-                continue
-            for child in sorted(base.iterdir()):
-                try:
-                    child_resolved = child.resolve()
-                except OSError:
-                    continue
-                if child_resolved in excluded or child_resolved in seen_paths:
-                    continue
-                if not child.is_dir():
-                    continue
-                terminal_path = child / "terminal.json"
-                if not terminal_path.is_file():
-                    continue
-                seen_paths.add(child_resolved)
-                try:
-                    term = json.loads(terminal_path.read_text())
-                except Exception as exc:
-                    return self.reconcile_ledger([], error=f"unreadable_terminal:{terminal_path}:{exc}")
-                if not isinstance(term, Mapping):
-                    return self.reconcile_ledger([], error=f"malformed_terminal:{terminal_path}")
-                unit_id = str(term.get("unit_id") or self._start_id(child.name))
-                attempt_id = str(term.get("attempt_id") or child.name)
-                completed_arms = list(term.get("completed_arms") or [])
-                outcome = term.get("outcome")
-                status = str(term.get("status") or "unknown")
-                exposed = bool(
-                    completed_arms or outcome is not None or
-                    term.get("scientific_outcome_assigned") or term.get("exposed") or
-                    term.get("exposure_completed") or status == "complete")
-                entry = {
-                    "attempt_id": attempt_id, "unit_id": unit_id, "status": status,
-                    "exposed": exposed, "completed_arms": completed_arms,
-                    "actual_gpu_h": term.get("actual_gpu_h"),
-                    "charged_gpu_h": term.get("charged_gpu_h"),
-                    "terminal_path": str(terminal_path),
-                }
-                if term.get("actual_card_seconds") is not None:
-                    entry["actual_card_seconds"] = term.get("actual_card_seconds")
-                elif term.get("actual_gpu_h") is not None:
-                    pass
-                entries.append(entry)
+        """Scan durable attempt directories for terminal receipts and reconcile S.
+
+        Any directory without ``terminal.json`` or with unknown/ambiguous state
+        refuses reconciliation instead of being skipped as zero.
+        """
+        scanned = BG.scan_attempt_directories(
+            roots, exclude_paths=exclude_paths, allow_empty=True,
+            require_terminal_status=True)
+        if not scanned["reconciled"]:
+            return self.reconcile_ledger([], error=str(scanned.get("reason") or "scan_error"))
+        entries = list(scanned.get("entries") or [])
         return self.reconcile_ledger(entries)
 
     def check_recovery_eligibility(self, unit_id: str, attempt_id: str,
                                    ledger_entries: list[Mapping[str, Any]]) -> dict[str, Any]:
-        """Refuse a second attempt unless it is the single zero-exposure recovery."""
-        attempt_number = self._attempt_number(attempt_id)
-        start_id = self._start_id(unit_id)
-        prior = [e for e in ledger_entries
-                 if e.get("attempt_id") != attempt_id and
-                 self._start_id(str(e.get("unit_id") or self._start_id(str(e.get("attempt_id"))))) == start_id]
-        if any(str(e.get("attempt_id")) == str(attempt_id) for e in ledger_entries):
-            return {"allow": False, "reason": "attempt_id_already_consumed"}
-        if attempt_number is not None and attempt_number <= 1:
-            return {"allow": True, "reason": "first_attempt"}
-        if not prior:
-            return {"allow": False, "reason": "recovery_without_prior_attempt_record"}
-        if len(prior) >= 2:
-            return {"allow": False, "reason": "single_recovery_allowance_exhausted"}
-        if any(bool(e.get("exposed")) for e in prior):
-            return {"allow": False, "reason": "prior_attempt_had_exposure"}
-        allowed_statuses = {"interrupted", "stopped", "failed", "admission_failed", "budget_stop",
-                            "infrastructure_failure"}
-        if any(str(e.get("status")) not in allowed_statuses for e in prior):
-            return {"allow": False, "reason": "prior_attempt_not_an_eligible_failure"}
-        return {"allow": True, "reason": "zero_exposure_admission_failure_recovery"}
+        """Allow only the single recovery after an explicit zero-exposure admission failure."""
+        return BG.check_recovery_eligibility(unit_id, attempt_id, ledger_entries)
 
     def persist_stop_before_release(self, unit_id: str, reason: str, *,
                                     stop_reason: str | None = None,
@@ -723,29 +455,22 @@ class B4FBudgetGuard:
         return decision
 
     def can_admit(self, projected_gpu_h: float = U_MAX_GPU_H) -> dict[str, Any]:
-        projected = _as_finite_float(projected_gpu_h)
-        if projected is None or projected < 0.0:
-            return {"admit": False, "reason": "invalid_projected_cost",
-                    "balance_gpu_h": self.admission_balance_gpu_h}
-        if projected > U_MAX_GPU_H + 1e-12:
-            return {"admit": False, "reason": "projected_cost_exceeds_U_max",
-                    "balance_gpu_h": self.admission_balance_gpu_h}
-        if self.deadman_primary_release is None or self.deadman_fallback_release is None:
-            return {"admit": False, "reason": "deadman_release_callbacks_missing",
-                    "balance_gpu_h": self.admission_balance_gpu_h}
-        if self.state["stopped"]:
-            return {"admit": False, "reason": self.state["stop_reason"],
-                    "balance_gpu_h": self.admission_balance_gpu_h}
-        if not self.state.get("ledger_reconciled", True):
-            detail = (self.state.get("ledger_reconciliation") or {}).get("reason")
-            return {"admit": False, "reason": "ledger_unreconciled_or_ambiguous",
-                    "detail": detail, "balance_gpu_h": self.admission_balance_gpu_h}
-        balance = self.admission_balance_gpu_h
-        ok = balance + 1e-12 >= ADMIT_RESERVE_GPU_H
-        return {"admit": bool(ok), "reason": "ok" if ok else "insufficient_balance_for_U_max_R_H",
-                "balance_gpu_h": balance, "required_gpu_h": ADMIT_RESERVE_GPU_H,
-                "S_gpu_h": self.accounting_spend_gpu_h,
-                "Q_gpu_h": float(self.state["outstanding_reserved_gpu_h"])}
+        detail = (self.state.get("ledger_reconciliation") or {}).get("reason")
+        decision = BG.admission_decision(
+            projected_gpu_h=projected_gpu_h, u_max_gpu_h=U_MAX_GPU_H,
+            balance_gpu_h=self.admission_balance_gpu_h,
+            reserve_gpu_h=ADMIT_RESERVE_GPU_H,
+            stopped=bool(self.state["stopped"]),
+            stop_reason=self.state.get("stop_reason"),
+            ledger_reconciled=bool(self.state.get("ledger_reconciled", True)),
+            ledger_detail=detail,
+            primary_release_present=self.deadman_primary_release is not None,
+            fallback_release_present=self.deadman_fallback_release is not None,
+            projected_reason="projected_cost_exceeds_U_max",
+            insufficient_reason="insufficient_balance_for_U_max_R_H",
+            extra={"S_gpu_h": self.accounting_spend_gpu_h,
+                   "Q_gpu_h": float(self.state["outstanding_reserved_gpu_h"])})
+        return decision
 
     def admit(self, unit_id: str, held_cards: list[str], now: float, *,
               projected_gpu_h: float = U_MAX_GPU_H,

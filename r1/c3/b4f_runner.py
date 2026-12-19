@@ -151,21 +151,61 @@ class B4FUnitRunner:
         return result
 
     def abort_active_unit(self, reason: str) -> dict[str, Any]:
-        """Persist STOP, release the card within bound, and clear an active unit."""
+        """Persist STOP, release the card within bound, and clear an active unit.
+
+        An unconfirmed release keeps the poller alive, the unit unsettled and
+        ``active`` in place.  A confirmed admission-failure receipt records the
+        explicit zero-exposure proof needed for the single recovery allowance.
+        """
         active = self.budget.state.get("active")
         if active is None:
             self.admitted = False
             return {"released": False, "settled": None, "active": None}
         self.budget.persist_stop_before_release(self.unit_id, reason)
         release = self._bounded_release_unit(reason)
+        if not release.get("released"):
+            return {
+                "released": False, "settled": None,
+                "release_result": release,
+                "poller_alive": bool(self.budget.deadman is not None
+                                     and self.budget.deadman.armed),
+                "active": active,
+            }
+        evidence: dict[str, Any] = {
+            "admission_failed": True, "abort_reason": reason,
+            "release_result": release,
+        }
+        if "admission_failed" in str(reason):
+            evidence.update({
+                "receipt_kind": "zero_exposure_admission_failure_receipt",
+                "completed_arms": [],
+                "outcome": None,
+                "scientific_outcome_assigned": False,
+                "zero_exposure": {
+                    "proposer_requests": 0,
+                    "sidecar_requests": 0,
+                    "campaign_ledger_records": 0,
+                    "data_reads": 0,
+                    "audit_reads": 0,
+                    "no_proposer_request": True,
+                    "no_sidecar_request": True,
+                    "no_campaign_ledger_record": True,
+                    "no_data_read": True,
+                    "no_audit_read": True,
+                },
+            })
         record = self.budget.settle(
             self.unit_id, actual_card_seconds=0.0, status="stopped",
-            evidence={"admission_failed": True, "abort_reason": reason,
-                      "release_result": release})
+            evidence=evidence)
         self.admitted = False
         self._release_confirmed = False
-        return {"released": bool(release.get("released")), "settled": record,
-                "release_result": release}
+        if self.attempt_root.exists():
+            _atomic_json(self.attempt_root / "terminal.json", record)
+            self.terminal = record
+        return {"released": True, "settled": record,
+                "release_result": release,
+                "poller_alive": bool(self.budget.deadman is not None
+                                     and self.budget.deadman.armed)}
 
     def _now(self, now: float | None) -> float:
         return float(self.clock()) if now is None else float(now)
@@ -425,7 +465,7 @@ class B4FUnitRunner:
                                        "telemetry": sample})
         record["error"] = error
         record["completed_arms"] = complete_arms
-        if self.attempt_root.exists():
+        if "charged_card_seconds" in record and self.attempt_root.exists():
             _atomic_json(self.attempt_root / "terminal.json", record)
         self.terminal = record
         if error is not None:

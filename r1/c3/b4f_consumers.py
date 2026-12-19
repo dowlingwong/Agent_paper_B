@@ -121,17 +121,40 @@ class B4FConsumerBoundary:
             )
         return self._guards[campaign_id]
 
+    def _arm_root(self, resolved: Path) -> Path | None:
+        """Return the campaign/arm-scoped directory containing ``resolved``."""
+        unit_root = self.unit_root.resolve()
+        try:
+            rel = resolved.relative_to(unit_root)
+        except ValueError:
+            return None
+        parts = rel.parts
+        for index, part in enumerate(parts):
+            if part in self.ARMS or part.startswith("b4f:"):
+                return unit_root.joinpath(*parts[: index + 1])
+        return None
+
+    def _record_owner(self, resolved: Path, campaign_id: str) -> None:
+        self._path_owners[resolved] = campaign_id
+        arm_root = self._arm_root(resolved)
+        if arm_root is not None:
+            self._path_owners[arm_root] = campaign_id
+
     def _check_path(self, campaign_id: str, path: str | Path, *,
                     write: bool, consumer: str) -> Path:
         guard = self._guard_for(campaign_id, consumer)
-        resolved = guard.check_write(path) if write else guard.check_read(path)
-        resolved = Path(resolved)
-        owner = self._path_owners.get(resolved)
-        if owner is not None and owner != campaign_id:
-            raise AI.AuditIsolationError(
-                f"cross-campaign path access refused: {resolved} belongs to {owner}, not {campaign_id}")
+        resolved = Path(guard.check_write(path) if write else guard.check_read(path))
+        # Cross-arm containment is by directory: no campaign may read or write
+        # another campaign's directory or anything beneath it.
+        for owned, owner in list(self._path_owners.items()):
+            if owner == campaign_id:
+                continue
+            if resolved == owned or resolved.is_relative_to(owned):
+                raise AI.AuditIsolationError(
+                    f"cross-campaign directory access refused: {resolved} is under "
+                    f"{owned} owned by {owner}, not {campaign_id}")
         if write:
-            self._path_owners[resolved] = campaign_id
+            self._record_owner(resolved, campaign_id)
         return resolved
 
     def campaign_limits(self, arm: str):
