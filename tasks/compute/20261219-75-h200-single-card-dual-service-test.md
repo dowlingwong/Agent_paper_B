@@ -1121,3 +1121,5 @@ Deliver r5 with all companion files. When Ada is reachable again, run the CPU-on
 
   Do nothing that depends on (B) before the ruling.
 - **D.3c:** the CPU delegation test PASSED (expiry left the tree empty 0.163 s after the deadline; the explicit stop emptied it in 0.0076 s). Local has the evidence for -80 addendum 17. The transfer is advancing (24,826 rows, 7.65 GB); await its readback and final manifest.
+
+**Addendum 60, note at 22:32.** The Science tool accepts only `.md`, `.txt` and `.json`, at most 120 KB per file and 145 KB in total. The r5 card was therefore sent with r5.md, the r4 md and json, and your addendum 59 README. For the next round, also commit `r5.py.txt` and `r4.py.txt`: byte copies of the scripts, with their sha256 values stated in the extract.
