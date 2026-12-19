@@ -50,3 +50,22 @@ Qwen base weights are readable on deepthought under the published `/work` path (
 ## Addendum 8 · 02:25 CET 19 Dec · inputs already verified on deepthought (do not repeat the search)
 
 Codex verified on deepthought: all **13 Qwen base files** match their pinned SHA-256; the exact **A5 checkpoint tree**, **calibration** and **P4 pin** match. Gemma SHA-256 verification is under way (Codex will post the result on `coord/infra`). Use these verified paths; re-hash only what you transfer into the job sandbox, and record both.
+
+## Addendum 9 · 02:28 CET 19 Dec · URGENT pre-submit fixes to `stage/probe75.py` (Codex review of your 02:28 working copy) — fix BEFORE submitting
+
+Codex reviewed your staged, unsubmitted `stage/probe75.py`. It must not be submitted as it is. Fix all of these first:
+
+1. **One-GPU rule, fail closed, before anything else runs.** Right now the script only records an ambiguous GPU baseline and then launches anyway. Instead:
+   - Require exactly one CUDA-visible device.
+   - Its UUID must match the assigned A100 from the job's `AssignedGPUs` / `_CONDOR_AssignedGPUs`.
+   - Otherwise, exit with FAIL before any server starts.
+   - Keep that `CUDA_VISIBLE_DEVICES` unchanged for **both** services.
+2. **Order.** Check the assignment before `server --version` or any other GPU use.
+3. **One attempt; bounded total hold.**
+   - One attempt only, with no automatic resubmit or replay.
+   - Bound the total hold wall time, including staging and transfer, and count it all in the accounting, inside the 2 GPU-h engineering cap.
+   - Terminate inside the bound.
+4. **Record failure as FAIL.** Any failed request, missing response or invalid forecast is recorded as FAIL in the receipt. Never skip it, retry it or count it as a pass.
+5. **Process health.** Replace the `os.kill(pid, 0)` health check with `Popen.poll()`: a zombie child passes `os.kill(pid, 0)`.
+
+Re-run the dry-run match with the fixed script, then submit. Report the script SHA-256 and the submit ID. If a live allocation already exists, do not interrupt it or edit its files: report its state instead.
