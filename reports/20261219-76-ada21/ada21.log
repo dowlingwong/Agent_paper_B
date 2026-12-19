@@ -1,0 +1,14 @@
+Sat Dec 19 09:08:27 PM UTC 2026
+20819 manifest.jsonl
+/data1/zli538/paperbc_ada_20261219/d3c/runtime/pbc-20261219-76-ada19-runtime
+rchar: 8413827146
+wchar: 5293098218
+syscr: 830104
+syscw: 25724
+read_bytes: 5738496
+write_bytes: 5345193984
+cancelled_write_bytes: 0
+/data1/zli538/paperbc_ada_20261219/d3c/runtime/pbc-20261219-76-ada19-runtime/torch312/lib/python3.12/site-packages/torchvision.libs/libnvjpeg.02b6d700.so.12
+ControlGroup=/user.slice/user-1008.slice/user@1008.service/app.slice
+memory pids
+systemd 249 (249.11-0ubuntu3.16)

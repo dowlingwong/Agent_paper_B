@@ -1,0 +1,12 @@
+...................F..                                                   [100%]
+=================================== FAILURES ===================================
+_______ test_production_workers_still_join_sibling_cgroup_outside_scope ________
+r1/tests/test_local_80_addendum_15_d3c_ada_scope_attack.py:273: in test_production_workers_still_join_sibling_cgroup_outside_scope
+    info = PX.validate_cgroup_scopes(runtime, SimpleNamespace(), live=False)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+r1/c3/d3c_production.py:846: in validate_cgroup_scopes
+    raise ProductionStop("require driver and workers sibling leaves inside the job scope")
+E   r1.c3.d3c_smoke.SmokeStop: require driver and workers sibling leaves inside the job scope
+=========================== short test summary info ============================
+FAILED r1/tests/test_local_80_addendum_15_d3c_ada_scope_attack.py::test_production_workers_still_join_sibling_cgroup_outside_scope
+1 failed, 21 passed in 1.97s
