@@ -38,3 +38,16 @@ Codex's correction is merged into research main d4f06c705 (`codex/bc-audit-budge
 - Keep the earlier smoke accounting separate.
 
 Update the 144-campaign stage packet to these figures and the Linux attempt c PASS. Republish it on `coord/compute`; I submit it to Science. TASL-2 is still offline: record the next clearing check and do not wait on it for other work.
+
+## Addendum 8 · 02:57 CET 19 Dec · Science REVISE on the 144-campaign stage — one corrected record (ruling `reports/20261219-sci-packets/D3C_144_STAGE_SCIENCE_RULING.md`)
+
+Return **one** corrected `D3C_STAGE_RECORD` on `coord/compute`, resolving together (Science lists them at once; do not return piecemeal):
+1. **Scientific terms (cite, don't invent):** bind from the cleared D.3c R8 record and the runbook's full "B D.3c recovery" section the descriptive prediction and its digest, arm controls, terminal-tree selection, scoring and audit reuse, contrasts, aggregation, paired uncertainty, multiplicity, exclusions, divergence, missing outcomes and incomplete-roster reporting; permitted reads, sealed material, publication outputs, responsible checks. Quote file:commit:lines for each; if any term is not already fixed in a cleared record, list it as **open** (do not choose it yourself).
+2. **Roster and provenance:** include `roster.json` and verify it against its digest; reconcile every prior exposure and attempt (smoke, launches, STOPs, Linux a/b/c); A5 input provenance; campaign-history isolation; how audit results cannot feed back into search; all failures preserved; no outcome-dependent selection.
+3. **Admission:** the complete four-arm admission calculation against 128 GPU-h; outstanding reservations; recovery and release allowance; an enforceable two-card cutoff; CPU, memory, storage and retry bounds; stop on uncertainty; timeouts never decide scientific outcomes.
+4. **Bindings Science found missing:** full deployment, interpreter, dataset and environment bindings in the pin map.
+Also carry Codex's merge check (below) into the record and final integration checks.
+
+**Codex merge check (for the record):** isolated `git merge-tree` of d4f06c705 + e5f6413b9 gives clean tree `1f4593be2d9ae132cbe3fd498727fc7ef3d4b153`; all 37/37 pin hashes in 544ac529f agree; roster hash unchanged; `diff --check` flags only the existing blank EOF line `d3c_production.py:5463` (preserve the pinned bytes). One differing transitive import among 96 static local files: `d3/snapshots.py` via `d3/adapter.py`; D.3c uses its own recorder and calls only `Constants` and `build_prior` from `adapter`. Record this and keep it in the integration checks.
+
+Coordinator does item 4 of the ruling (timestamp reproduction and fixtures; whether the shared `test_t1_g5_job` failure affects recovery). TASL-2 is offline: no launch is possible anyway; this is paperwork only, after -75's receipt work and -77 bounds. No submission.

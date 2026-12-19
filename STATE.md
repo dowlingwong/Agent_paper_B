@@ -32,6 +32,8 @@ This section and the section "Queue 16 Dec" supersede every order, hold and sign
 Priorities: P0 = Paper B evidence, L1, M1, LeadingOnes, §4A, manuscript. P1 = outer-selection follow-up, M2, M3 pilot, Paper C low-cost CPU. P2 = D.3c and other extensions. If one large new experiment fits, it is §4A.
 All cards dated before 16 Dec are historical unless named above.
 
+**19 Dec 02:57 — Science REVISE on the D.3c 144-campaign stage (5 items): ruling filed; Compute -76 addendum 8 (one corrected record: scientific terms cited from cleared records, roster and provenance, admission, missing bindings; Codex merge check 1f4593be…). Reference v3 (cd0a61fca, f63dbb30…) received; KEY_MAP v2 (6bf67f1b…, 2,602 entries) and C repro stage revision 2 resubmitted to Science (d95ebd91…). -63 handoff 01:56Z: 163 attempts, 54 pairs, 9.636 pair-h.** Handled tips: compute fa2e1215f, local b376b2d7f, writer 74ee31a8f, infra 66313a75d.
+
 **19 Dec 02:54 — -75: Compute acknowledged addenda 9–16 and booked a/b = 738 s = 0.205 GPU-h (544ac529f, matches Codex ba2bd2be3); Codex submitted corrected attempt c **760390.0** at 01:53:31Z (one attempt, 3,600 s reserved of 1.795 GPU-h). Compute -77 pilot bounds delivered (544ac529f). Compute -76 stage packet updated to 128 GPU-h; Linux attempt c PASS accepted on reading; D.3c 144-campaign stage submitted to Science (db6ce76f…).** Handled tips: compute 544ac529f, local b376b2d7f, writer 74ee31a8f, infra ba2bd2be3.
 
 **19 Dec 02:48 — research main d4f06c705: merged codex/bc-audit-budget a3eec36b7 (D.3c 128 GPU-h incl. audits; total additional 394.25 GPU-h + 48 audit CPU-h; D8 ok). -76 addendum 7: update the 144-campaign stage packet.** Handled tips: compute 00c39fa2d, local b376b2d7f, writer 74ee31a8f, infra 4e87d725d.
