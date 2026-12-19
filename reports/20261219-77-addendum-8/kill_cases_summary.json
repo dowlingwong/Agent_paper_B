@@ -1,0 +1,388 @@
+{
+ "cases": {
+  "between": {
+   "actual": {
+    "classification_ok": true,
+    "complete_eligible_roots": [
+     0
+    ],
+    "complete_empty_roots": [],
+    "complete_roots": [
+     0
+    ],
+    "errors": [],
+    "interrupted_roots": [],
+    "interrupted_scored": false,
+    "stop_json_present": false,
+    "stop_wrapper_present": true,
+    "trace_manifest_sha256": "33ec46ca2a5a32fc8bf7294c600bf86a350976411ea0491e71987b4559ad16cc",
+    "unstarted_roots": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   },
+   "all_checks_pass": true,
+   "case": "between",
+   "checks": {
+    "classification_cli_rc_zero": true,
+    "classification_ok": true,
+    "complete_roots_match": true,
+    "eligible_match": true,
+    "empty_match": true,
+    "interrupted_match": true,
+    "interrupted_unscored": true,
+    "root0_complete_valid": true,
+    "stop_json_absent": true,
+    "stop_wrapper_last_root_present": true,
+    "stop_wrapper_present": true,
+    "stop_wrapper_signal": true,
+    "stop_wrapper_time": true,
+    "unstarted_match": true
+   },
+   "description": "kill after root-0 complete and before root-1 directory",
+   "expected": {
+    "complete_eligible_roots": [
+     0
+    ],
+    "complete_empty_roots": [],
+    "complete_roots": [
+     0
+    ],
+    "interrupted_roots": [],
+    "stop_json_present": false,
+    "stop_wrapper_present": true,
+    "unstarted_roots": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   },
+   "publish_dir": "case-between",
+   "raw_output_dir": "/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/tmp-77-add8-20261219/raw/between/out",
+   "state_at_action": {
+    "action_dirs": [
+     "action-0",
+     "action-1",
+     "action-2"
+    ],
+    "complete_exists": true,
+    "prefix_files": [
+     "prefix-1.json",
+     "prefix-2.json",
+     "prefix-3.json",
+     "prefix-4.json",
+     "prefix-5.json"
+    ],
+    "ready": "root0_complete_before_root1",
+    "root1_dir_exists": false,
+    "root_record_exists": true,
+    "root_record_size": 5863
+   },
+   "stop_wrapper": {
+    "child_pid": 41209,
+    "last_root": "root-0",
+    "last_root_dir": "/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/tmp-77-add8-20261219/raw/between/out/root-0",
+    "last_root_id": 0,
+    "out_dir": "/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/tmp-77-add8-20261219/raw/between/out",
+    "pilot_stop_json_present": false,
+    "returncode": -9,
+    "schema": "sgd_dl_pilot_stop_wrapper/v1",
+    "signal": "SIGKILL",
+    "signal_number": 9,
+    "status": "STOP_WRAPPER",
+    "time": "2026-12-19T04:57:48Z",
+    "trigger": "child_killed_by_signal",
+    "wrapper_pid": 41207
+   },
+   "verifier_returncode": 0,
+   "wrapper_returncode": 137,
+   "wrapper_stdout": "{\"elapsed_s\": 7.720073, \"pilot_stop_json_present\": false, \"returncode\": -9, \"status\": \"STOP_WRAPPER\", \"stop_wrapper\": {\"child_pid\": 41209, \"last_root\": \"root-0\", \"last_root_dir\": \"/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/tmp-77-add8-20261219/raw/between/out/root-0\", \"last_root_id\": 0, \"out_dir\": \"/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/tmp-77-add8-20261219/raw/between/out\", \"pilot_stop_json_present\": false, \"returncode\": -9, \"schema\": \"sgd_dl_pilot_stop_wrapper/v1\", \"signal\": \"SIGKILL\", \"signal_number\": 9, \"status\": \"STOP_WRAPPER\", \"time\": \"2026-12-19T04:57:48Z\", \"trigger\": \"child_killed_by_signal\", \"wrapper_pid\": 41207}}\n"
+  },
+  "completion": {
+   "actual": {
+    "classification_ok": true,
+    "complete_eligible_roots": [],
+    "complete_empty_roots": [],
+    "complete_roots": [],
+    "errors": [],
+    "interrupted_roots": [
+     0
+    ],
+    "interrupted_scored": false,
+    "stop_json_present": false,
+    "stop_wrapper_present": true,
+    "trace_manifest_sha256": "cb470a9acc5aeb53ef9be374db2dd0f316e564f2c7b960ca6472a3e33340937d",
+    "unstarted_roots": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   },
+   "all_checks_pass": true,
+   "case": "completion",
+   "checks": {
+    "classification_cli_rc_zero": true,
+    "classification_ok": true,
+    "complete_roots_match": true,
+    "eligible_match": true,
+    "empty_match": true,
+    "interrupted_match": true,
+    "interrupted_unscored": true,
+    "root_record_file_exists": true,
+    "root_record_not_scored": true,
+    "root_record_truncated": true,
+    "stop_json_absent": true,
+    "stop_wrapper_last_root_present": true,
+    "stop_wrapper_present": true,
+    "stop_wrapper_signal": true,
+    "stop_wrapper_time": true,
+    "unstarted_match": true
+   },
+   "description": "kill while root-0/root_record.json is truncated during completion",
+   "expected": {
+    "complete_eligible_roots": [],
+    "complete_empty_roots": [],
+    "complete_roots": [],
+    "interrupted_roots": [
+     0
+    ],
+    "stop_json_present": false,
+    "stop_wrapper_present": true,
+    "unstarted_roots": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   },
+   "publish_dir": "case-completion",
+   "raw_output_dir": "/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/tmp-77-add8-20261219/raw/completion/out",
+   "state_at_action": {
+    "action_dirs": [
+     "action-0",
+     "action-1",
+     "action-2"
+    ],
+    "complete_exists": false,
+    "prefix_files": [
+     "prefix-1.json",
+     "prefix-2.json",
+     "prefix-3.json",
+     "prefix-4.json",
+     "prefix-5.json"
+    ],
+    "ready": "truncated_root_record_written",
+    "root1_dir_exists": false,
+    "root_record_exists": true,
+    "root_record_size": 2929
+   },
+   "stop_wrapper": {
+    "child_pid": 41171,
+    "last_root": "root-0",
+    "last_root_dir": "/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/tmp-77-add8-20261219/raw/completion/out/root-0",
+    "last_root_id": 0,
+    "out_dir": "/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/tmp-77-add8-20261219/raw/completion/out",
+    "pilot_stop_json_present": false,
+    "returncode": -9,
+    "schema": "sgd_dl_pilot_stop_wrapper/v1",
+    "signal": "SIGKILL",
+    "signal_number": 9,
+    "status": "STOP_WRAPPER",
+    "time": "2026-12-19T04:57:40Z",
+    "trigger": "child_killed_by_signal",
+    "wrapper_pid": 41169
+   },
+   "verifier_returncode": 0,
+   "wrapper_returncode": 137,
+   "wrapper_stdout": "{\"elapsed_s\": 5.009729, \"pilot_stop_json_present\": false, \"returncode\": -9, \"status\": \"STOP_WRAPPER\", \"stop_wrapper\": {\"child_pid\": 41171, \"last_root\": \"root-0\", \"last_root_dir\": \"/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/tmp-77-add8-20261219/raw/completion/out/root-0\", \"last_root_id\": 0, \"out_dir\": \"/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/tmp-77-add8-20261219/raw/completion/out\", \"pilot_stop_json_present\": false, \"returncode\": -9, \"schema\": \"sgd_dl_pilot_stop_wrapper/v1\", \"signal\": \"SIGKILL\", \"signal_number\": 9, \"status\": \"STOP_WRAPPER\", \"time\": \"2026-12-19T04:57:40Z\", \"trigger\": \"child_killed_by_signal\", \"wrapper_pid\": 41169}}\n"
+  },
+  "midroot": {
+   "actual": {
+    "classification_ok": true,
+    "complete_eligible_roots": [],
+    "complete_empty_roots": [],
+    "complete_roots": [],
+    "errors": [],
+    "interrupted_roots": [
+     0
+    ],
+    "interrupted_scored": false,
+    "stop_json_present": false,
+    "stop_wrapper_present": true,
+    "trace_manifest_sha256": "4e1db540e0c8186d681ca3ba2f2ed8c612c771be7fa3d03c4da3dd60821fc1a3",
+    "unstarted_roots": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   },
+   "all_checks_pass": true,
+   "case": "midroot",
+   "checks": {
+    "classification_cli_rc_zero": true,
+    "classification_ok": true,
+    "complete_roots_match": true,
+    "eligible_match": true,
+    "empty_match": true,
+    "interrupted_match": true,
+    "interrupted_unscored": true,
+    "stop_json_absent": true,
+    "stop_wrapper_last_root_present": true,
+    "stop_wrapper_present": true,
+    "stop_wrapper_signal": true,
+    "stop_wrapper_time": true,
+    "unstarted_match": true
+   },
+   "description": "kill during a prefix epoch of root-0",
+   "expected": {
+    "complete_eligible_roots": [],
+    "complete_empty_roots": [],
+    "complete_roots": [],
+    "interrupted_roots": [
+     0
+    ],
+    "stop_json_present": false,
+    "stop_wrapper_present": true,
+    "unstarted_roots": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   },
+   "publish_dir": "case-midroot",
+   "raw_output_dir": "/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/tmp-77-add8-20261219/raw/midroot/out",
+   "state_at_action": {
+    "action_dirs": [],
+    "complete_exists": false,
+    "prefix_files": [
+     "prefix-1.json"
+    ],
+    "ready": "root0_prefix1_written_mid_epoch",
+    "root1_dir_exists": false,
+    "root_record_exists": false,
+    "root_record_size": null
+   },
+   "stop_wrapper": {
+    "child_pid": 41152,
+    "last_root": "root-0",
+    "last_root_dir": "/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/tmp-77-add8-20261219/raw/midroot/out/root-0",
+    "last_root_id": 0,
+    "out_dir": "/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/tmp-77-add8-20261219/raw/midroot/out",
+    "pilot_stop_json_present": false,
+    "returncode": -9,
+    "schema": "sgd_dl_pilot_stop_wrapper/v1",
+    "signal": "SIGKILL",
+    "signal_number": 9,
+    "status": "STOP_WRAPPER",
+    "time": "2026-12-19T04:57:35Z",
+    "trigger": "child_killed_by_signal",
+    "wrapper_pid": 41138
+   },
+   "verifier_returncode": 0,
+   "wrapper_returncode": 137,
+   "wrapper_stdout": "{\"elapsed_s\": 2.759093, \"pilot_stop_json_present\": false, \"returncode\": -9, \"status\": \"STOP_WRAPPER\", \"stop_wrapper\": {\"child_pid\": 41152, \"last_root\": \"root-0\", \"last_root_dir\": \"/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/tmp-77-add8-20261219/raw/midroot/out/root-0\", \"last_root_id\": 0, \"out_dir\": \"/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/tmp-77-add8-20261219/raw/midroot/out\", \"pilot_stop_json_present\": false, \"returncode\": -9, \"schema\": \"sgd_dl_pilot_stop_wrapper/v1\", \"signal\": \"SIGKILL\", \"signal_number\": 9, \"status\": \"STOP_WRAPPER\", \"time\": \"2026-12-19T04:57:35Z\", \"trigger\": \"child_killed_by_signal\", \"wrapper_pid\": 41138}}\n"
+  },
+  "watchdog": {
+   "actual": {
+    "classification_ok": true,
+    "complete_eligible_roots": [],
+    "complete_empty_roots": [],
+    "complete_roots": [],
+    "errors": [],
+    "interrupted_roots": [
+     0
+    ],
+    "interrupted_scored": false,
+    "stop_json_present": false,
+    "stop_wrapper_present": true,
+    "trace_manifest_sha256": "403a59dbf002fac40f7e080f07010e1bfa775b1392c745244f5be8002b75e67e",
+    "unstarted_roots": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   },
+   "all_checks_pass": true,
+   "case": "watchdog",
+   "checks": {
+    "classification_cli_rc_zero": true,
+    "classification_ok": true,
+    "complete_roots_match": true,
+    "eligible_match": true,
+    "empty_match": true,
+    "interrupted_match": true,
+    "interrupted_unscored": true,
+    "stop_json_absent": true,
+    "stop_wrapper_last_root_present": true,
+    "stop_wrapper_present": true,
+    "stop_wrapper_signal": true,
+    "stop_wrapper_time": true,
+    "unstarted_match": true
+   },
+   "description": "wrapper watchdog SIGKILL via stop-request file; no in-process STOP.json",
+   "expected": {
+    "complete_eligible_roots": [],
+    "complete_empty_roots": [],
+    "complete_roots": [],
+    "interrupted_roots": [
+     0
+    ],
+    "stop_json_present": false,
+    "stop_wrapper_present": true,
+    "unstarted_roots": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   },
+   "publish_dir": "case-watchdog",
+   "raw_output_dir": "/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/tmp-77-add8-20261219/raw/watchdog/out",
+   "state_at_action": {
+    "ready": "root0_prefix1_written_mid_epoch",
+    "stop_request_written": true
+   },
+   "stop_wrapper": {
+    "child_pid": 41267,
+    "last_root": "root-0",
+    "last_root_dir": "/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/tmp-77-add8-20261219/raw/watchdog/out/root-0",
+    "last_root_id": 0,
+    "out_dir": "/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/tmp-77-add8-20261219/raw/watchdog/out",
+    "pilot_stop_json_present": false,
+    "returncode": -9,
+    "schema": "sgd_dl_pilot_stop_wrapper/v1",
+    "signal": "SIGKILL",
+    "signal_number": 9,
+    "status": "STOP_WRAPPER",
+    "time": "2026-12-19T04:57:50Z",
+    "trigger": "stop_request_file",
+    "wrapper_pid": 41265
+   },
+   "verifier_returncode": 0,
+   "wrapper_returncode": 137,
+   "wrapper_stdout": "{\"elapsed_s\": 1.978194, \"pilot_stop_json_present\": false, \"returncode\": -9, \"status\": \"STOP_WRAPPER\", \"stop_wrapper\": {\"child_pid\": 41267, \"last_root\": \"root-0\", \"last_root_dir\": \"/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/tmp-77-add8-20261219/raw/watchdog/out/root-0\", \"last_root_id\": 0, \"out_dir\": \"/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/tmp-77-add8-20261219/raw/watchdog/out\", \"pilot_stop_json_present\": false, \"returncode\": -9, \"schema\": \"sgd_dl_pilot_stop_wrapper/v1\", \"signal\": \"SIGKILL\", \"signal_number\": 9, \"status\": \"STOP_WRAPPER\", \"time\": \"2026-12-19T04:57:50Z\", \"trigger\": \"stop_request_file\", \"wrapper_pid\": 41265}}\n"
+  }
+ },
+ "deployed_commit": "84054a395c8197a4ce66140346d2673f018f9cf8",
+ "generated_utc": "2026-12-19T04:57:32Z",
+ "harness_sha256": "f536d3d57c6d96e9f0e4e0813b2def6a66e27de3298eb057847dfe8dbce8b4d2",
+ "roots": 6,
+ "schema": "paperc_sgd_dl_pilot_kill_cases/v1",
+ "verifier_sha256": "ab99002b98434d56b73b46acc7d9dcbdf1abb1fd4a4d5b6b503f0c86480d28be",
+ "wrapper_sha256": "d9d860fade2fdd2f16411272c0c5aca068e88e7a4545977e6a1a90303e7dec94"
+}

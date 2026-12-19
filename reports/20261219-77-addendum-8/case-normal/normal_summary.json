@@ -1,0 +1,49 @@
+{
+ "actual": {
+  "classification_ok": true,
+  "complete_eligible_roots": [
+   0,
+   1
+  ],
+  "complete_empty_roots": [],
+  "complete_roots": [
+   0,
+   1
+  ],
+  "errors": [],
+  "interrupted_roots": [],
+  "stop_wrapper_present": false,
+  "trace_manifest_sha256": "38feaa926c8109ae662de1db5d7f7220f066afb1fded6c17d43d394f2d9e8a0f",
+  "unstarted_roots": []
+ },
+ "all_checks_pass": true,
+ "case": "normal",
+ "checks": {
+  "classification_ok": true,
+  "complete_roots": [
+   0,
+   1
+  ],
+  "no_stop_wrapper": true,
+  "verifier_rc_zero": true,
+  "wrapper_rc_zero": true
+ },
+ "deployed_commit": "84054a395c8197a4ce66140346d2673f018f9cf8",
+ "description": "uninterrupted synthetic CPU run of the deployed CLI under the wrapper",
+ "expected": {
+  "complete_eligible_roots": [
+   0,
+   1
+  ],
+  "complete_empty_roots": [],
+  "complete_roots": [
+   0,
+   1
+  ],
+  "interrupted_roots": [],
+  "stop_wrapper_present": false,
+  "unstarted_roots": []
+ },
+ "verifier_returncode": 0,
+ "wrapper_returncode": 0
+}

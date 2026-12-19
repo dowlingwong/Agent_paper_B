@@ -1,0 +1,36 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.12.8, pytest-9.0.3, pluggy-1.6.0 -- /Users/wongdowling/anaconda3/envs/hupdate/bin/python
+rootdir: /Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/wt-report-round-close-z-20261215T204536Z
+configfile: pyproject.toml
+plugins: jaxtyping-0.3.10, timeout-2.4.0, anyio-4.8.0
+collecting ... collected 27 items
+
+r1/tests/test_sgd_dl_pilot.py::test_plan_balanced_seeds_and_stage_request_inputs PASSED [  3%]
+r1/tests/test_sgd_dl_pilot.py::test_guard_alone_blocks_admission PASSED  [  7%]
+r1/tests/test_sgd_dl_pilot.py::test_seed_keys_and_leadingones_membership_helper PASSED [ 11%]
+r1/tests/test_sgd_dl_pilot.py::test_design_row_and_pilot_summary_support_rank_failures PASSED [ 14%]
+r1/tests/test_sgd_dl_pilot.py::test_execute_root_eligible_and_restore_verification PASSED [ 18%]
+r1/tests/test_sgd_dl_pilot.py::test_prefix_failure_empty_root_and_branch_failure_keeps_earlier_target PASSED [ 22%]
+r1/tests/test_sgd_dl_pilot.py::test_execute_pilot_and_plan_cli PASSED    [ 25%]
+r1/tests/test_sgd_dl_pilot.py::test_full_cli_run_synthetic_cpu_and_second_run_refused PASSED [ 29%]
+r1/tests/test_sgd_dl_pilot.py::test_all_v1_1_divergence_triggers_preserve_finite_raw_losses PASSED [ 33%]
+r1/tests/test_sgd_dl_pilot.py::test_pre_action_checkpoint_and_suffix_order_streams PASSED [ 37%]
+r1/tests/test_sgd_dl_pilot.py::test_eligible_root_standardization_and_unpenalized_rank PASSED [ 40%]
+r1/tests/test_sgd_dl_pilot.py::test_failure_at_epoch6_scores_twenty_without_losing_raw_trace PASSED [ 44%]
+r1/tests/test_sgd_dl_pilot.py::test_infrastructure_failure_is_recorded_not_scored PASSED [ 48%]
+r1/tests/test_sgd_dl_pilot.py::test_summary_trace_directory_alone_matches_and_reports_fields PASSED [ 51%]
+r1/tests/test_sgd_dl_restore.py::test_access_denied_before_io PASSED     [ 55%]
+r1/tests/test_sgd_dl_restore.py::test_bad_training_bytes PASSED          [ 59%]
+r1/tests/test_sgd_dl_restore.py::test_seeds_and_pins PASSED              [ 62%]
+r1/tests/test_sgd_dl_restore.py::test_three_live_branches_two_restores[0] PASSED [ 66%]
+r1/tests/test_sgd_dl_restore.py::test_three_live_branches_two_restores[1] PASSED [ 70%]
+r1/tests/test_sgd_dl_restore.py::test_mismatch_refuses_completion PASSED [ 74%]
+r1/tests/test_sgd_dl_restore.py::test_nonfinite_stops PASSED             [ 77%]
+r1/tests/test_sgd_dl_restore.py::test_full_model_synthetic_qualification PASSED [ 81%]
+r1/tests/test_sgd_dl_pilot_verify.py::test_wrapper_d3c_admission_gate PASSED [ 85%]
+r1/tests/test_sgd_dl_pilot_verify.py::test_verifier_classifies_complete_and_empty_and_interrupted PASSED [ 88%]
+r1/tests/test_sgd_dl_pilot_verify.py::test_verifier_tamper_checkpoint_and_extra_files_and_stop_wrapper PASSED [ 92%]
+r1/tests/test_sgd_dl_pilot_verify.py::test_wrapper_refuses_on_admission_and_existing_out PASSED [ 96%]
+r1/tests/test_sgd_dl_pilot_verify.py::test_wrapper_writes_stop_wrapper_on_stop_request PASSED [100%]
+
+============================== 27 passed in 8.85s ==============================

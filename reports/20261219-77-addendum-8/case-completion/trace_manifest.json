@@ -1,0 +1,215 @@
+{
+ "complete_roots": [],
+ "files": [
+  {
+   "bytes": 594,
+   "kind": "other",
+   "path": "STOP_WRAPPER.json",
+   "root": null,
+   "sha256": "687b6ea1568933388c1d6299dfdff5c5e552911e6dfff2ac57cc3a4656423602"
+  },
+  {
+   "bytes": 6838,
+   "kind": "other",
+   "path": "config.json",
+   "root": null,
+   "sha256": "6962425f5994160f0f6391fd1a9b3cd4a545593fa7877adda38336390fc073b1"
+  },
+  {
+   "bytes": 1675,
+   "kind": "other",
+   "path": "root-0/action-0/action.json",
+   "root": 0,
+   "sha256": "1ea436a6e1d7ebd7bfaae66f07e691d7feee471af4667cf519a7601b938f691f"
+  },
+  {
+   "bytes": 687,
+   "kind": "other",
+   "path": "root-0/action-0/epoch-10.json",
+   "root": 0,
+   "sha256": "3c067d9d77a7c0e3d35edd883420d1a2c5391cb28efd3676bca6970b96e9c201"
+  },
+  {
+   "bytes": 686,
+   "kind": "other",
+   "path": "root-0/action-0/epoch-6.json",
+   "root": 0,
+   "sha256": "d7a9dd0c12ada2781082493952d25a568c2600cf8e3449abcd56d9bcaba7e8f8"
+  },
+  {
+   "bytes": 681,
+   "kind": "other",
+   "path": "root-0/action-0/epoch-7.json",
+   "root": 0,
+   "sha256": "e8b713b9e402b2d137ad7216dac31c3e48b3e8af691a447913d5c5217a36110a"
+  },
+  {
+   "bytes": 684,
+   "kind": "other",
+   "path": "root-0/action-0/epoch-8.json",
+   "root": 0,
+   "sha256": "a6ea93efaf8893cc04d3a823e37f732d001d5071859a8c14559d41d090ec5143"
+  },
+  {
+   "bytes": 685,
+   "kind": "other",
+   "path": "root-0/action-0/epoch-9.json",
+   "root": 0,
+   "sha256": "d07658dbb02c70ac015fd200b0fc1fba619b2450f0efdde3a83681fef7ca8ed3"
+  },
+  {
+   "bytes": 1670,
+   "kind": "other",
+   "path": "root-0/action-1/action.json",
+   "root": 0,
+   "sha256": "67912e6abd63445b478e803784c35395f15dadd4495a5b1357f6c677f13f62c5"
+  },
+  {
+   "bytes": 686,
+   "kind": "other",
+   "path": "root-0/action-1/epoch-10.json",
+   "root": 0,
+   "sha256": "dfcebb27f387fe51798851715caf596cb3ac249e1af2d3fef99a4a3d67883973"
+  },
+  {
+   "bytes": 683,
+   "kind": "other",
+   "path": "root-0/action-1/epoch-6.json",
+   "root": 0,
+   "sha256": "5d16ce04c86bf540f1aa2fbe8883b591378963838f23569e16d0c5fd26e90066"
+  },
+  {
+   "bytes": 684,
+   "kind": "other",
+   "path": "root-0/action-1/epoch-7.json",
+   "root": 0,
+   "sha256": "0848111d38e18227e955b7d43801a31813973075954a1242e6335f152c31d228"
+  },
+  {
+   "bytes": 684,
+   "kind": "other",
+   "path": "root-0/action-1/epoch-8.json",
+   "root": 0,
+   "sha256": "6350297a5193e513b9bdd178dbeb9150f746ecc4dd11d0205a55f9255408660c"
+  },
+  {
+   "bytes": 685,
+   "kind": "other",
+   "path": "root-0/action-1/epoch-9.json",
+   "root": 0,
+   "sha256": "019cc42b11ba0cff3b3660d37138f056b288ebc6fbc10ab3c0691fb38a99021c"
+  },
+  {
+   "bytes": 1670,
+   "kind": "other",
+   "path": "root-0/action-2/action.json",
+   "root": 0,
+   "sha256": "5318b95099ff26da52ae21d647f4b6a773ee8a8d62681cd7036bc6cb64184c7a"
+  },
+  {
+   "bytes": 686,
+   "kind": "other",
+   "path": "root-0/action-2/epoch-10.json",
+   "root": 0,
+   "sha256": "39d3d33893cd30966d2b815e6f7541d93d620eb549e7a77f08c7f2c7c65c0e63"
+  },
+  {
+   "bytes": 683,
+   "kind": "other",
+   "path": "root-0/action-2/epoch-6.json",
+   "root": 0,
+   "sha256": "ee62e37c3fd2d2c389ffafd8e4739c678bb0778c63c8ebbede793e4c6e63e1a6"
+  },
+  {
+   "bytes": 683,
+   "kind": "other",
+   "path": "root-0/action-2/epoch-7.json",
+   "root": 0,
+   "sha256": "c826c754f42746509db6770f08eeb3eed12ad466b574a66bc3509c54d10524b7"
+  },
+  {
+   "bytes": 683,
+   "kind": "other",
+   "path": "root-0/action-2/epoch-8.json",
+   "root": 0,
+   "sha256": "b32535e9dc5cdf3baaeb2346eace5e15999c6fd0f0b1e05924b4a7cc3329ad1b"
+  },
+  {
+   "bytes": 685,
+   "kind": "other",
+   "path": "root-0/action-2/epoch-9.json",
+   "root": 0,
+   "sha256": "b742956711610574fdd91fa8ce7dc36db457e8f7e3ff2463e93a5fde8854ad6e"
+  },
+  {
+   "bytes": 517595,
+   "kind": "other",
+   "path": "root-0/checkpoint.pt",
+   "root": 0,
+   "sha256": "6839f5a2c2033d71cfd7590f66d6514db46a891046e6edc5a0888cc89d580dea"
+  },
+  {
+   "bytes": 1001,
+   "kind": "other",
+   "path": "root-0/manifest.json",
+   "root": 0,
+   "sha256": "ee99b021fc02a8be8f7753a4f7f3b42d3e1394ceebf054f20189c387ce5c57b5"
+  },
+  {
+   "bytes": 684,
+   "kind": "other",
+   "path": "root-0/prefix-1.json",
+   "root": 0,
+   "sha256": "4a82b7167d4f15d94b75e9f0dc17d15b94a2dae05271384230ad69c57a9dcf6f"
+  },
+  {
+   "bytes": 683,
+   "kind": "other",
+   "path": "root-0/prefix-2.json",
+   "root": 0,
+   "sha256": "db1c946a098c93d29480a213b15ad924c69ace71c47e5b05b3a9a42dbc7fc043"
+  },
+  {
+   "bytes": 685,
+   "kind": "other",
+   "path": "root-0/prefix-3.json",
+   "root": 0,
+   "sha256": "4ac196ab556ff80f998ca8644270c78a3f2a994a63eeae57018da957b7bdc292"
+  },
+  {
+   "bytes": 683,
+   "kind": "other",
+   "path": "root-0/prefix-4.json",
+   "root": 0,
+   "sha256": "e55164eb73cb63d27d8b7e5d4efce97848fb3821a4badc8b164f82ff996e88b9"
+  },
+  {
+   "bytes": 686,
+   "kind": "other",
+   "path": "root-0/prefix-5.json",
+   "root": 0,
+   "sha256": "bcc0c6077d2ba39599c7efe75b8ef74b6a971272c80fc115e3d55ed9b6f216b2"
+  },
+  {
+   "bytes": 2929,
+   "kind": "other",
+   "path": "root-0/root_record.json",
+   "root": 0,
+   "sha256": "ba0dbdd1df88f290c263dd3436019777254275186041e2fda62595934f3c25ba"
+  }
+ ],
+ "files_sha256": "cb470a9acc5aeb53ef9be374db2dd0f316e564f2c7b960ca6472a3e33340937d",
+ "interrupted_roots": [
+  0
+ ],
+ "out_dir": "/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/tmp-77-add8-20261219/raw/completion/out",
+ "planned_roots": 6,
+ "schema": "paperc_sgd_dl_pilot_trace_manifest/v1",
+ "unstarted_roots": [
+  1,
+  2,
+  3,
+  4,
+  5
+ ]
+}

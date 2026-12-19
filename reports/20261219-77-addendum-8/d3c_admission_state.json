@@ -1,0 +1,17 @@
+{
+ "checked_utc": "2026-12-19T04:58:34Z",
+ "d3c_plan_row": false,
+ "d3c_stage_accept": false,
+ "evidence": {
+  "note": "Coordinator amendment 4 freezes D.3c PLAN from pilot admission until terminal record (<=1,830 s + wrapper close); Compute rechecks immediately before submission.",
+  "origin_coordinator_commit": "1db1c58d5d7fa479094428d1b1ab5e6ceed818f9",
+  "origin_main_commit": "8c6c59df7ed983916496dae59f8211684d9b443f",
+  "plan_search": "no R1-D3C 144-campaign production stage row in docs/r1/PLAN.md at origin/main",
+  "science_case": "20261219-d3c-144-stage-r3",
+  "science_decision": "REVISE",
+  "science_verdict_path": "/Users/wongdowling/Documents/agent_paper_B/.work-edits/paperbc-flow/science/20261219-d3c-144-stage-r3/verdict.json",
+  "science_verdict_sha256": "54682dafcdbaaa9a60895c3c208327c448cefcbe37cb48b681c9284c53525158"
+ },
+ "schema": "sgd_dl_pilot_d3c_admission/v1",
+ "source": "pre-admission read of fetched origin/coord/coordinator and origin/main; Science d3c stage r3 verdict REVISE; no D.3c 144-campaign production PLAN row"
+}

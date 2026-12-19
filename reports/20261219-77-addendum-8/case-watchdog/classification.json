@@ -1,0 +1,77 @@
+{
+ "classification_ok": true,
+ "complete_eligible_roots": [],
+ "complete_empty_roots": [],
+ "complete_roots": [],
+ "errors": [],
+ "interrupted_details": [
+  {
+   "empty": false,
+   "kind": null,
+   "reasons": [
+    "root_record:unreadable: [Errno 2] No such file or directory: '/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/tmp-77-add8-20261219/raw/watchdog/out/root-0/root_record.json'"
+   ],
+   "root": 0,
+   "root_dir": "/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/tmp-77-add8-20261219/raw/watchdog/out/root-0",
+   "scored": false,
+   "status": "interrupted"
+  }
+ ],
+ "interrupted_roots": [
+  0
+ ],
+ "interrupted_scored": false,
+ "note": "Independent of summarize_trace_directory; complete requires validated root_record.json and matching complete.json; interrupted roots are unscored; unstarted roots have no directory.",
+ "out_dir": "/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/tmp-77-add8-20261219/raw/watchdog/out",
+ "planned_roots": 6,
+ "schema": "paperc_sgd_dl_pilot_classification/v1",
+ "stop_json": null,
+ "stop_wrapper": {
+  "child_pid": 41267,
+  "last_root": "root-0",
+  "last_root_dir": "/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/tmp-77-add8-20261219/raw/watchdog/out/root-0",
+  "last_root_id": 0,
+  "out_dir": "/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/tmp-77-add8-20261219/raw/watchdog/out",
+  "pilot_stop_json_present": false,
+  "returncode": -9,
+  "schema": "sgd_dl_pilot_stop_wrapper/v1",
+  "signal": "SIGKILL",
+  "signal_number": 9,
+  "status": "STOP_WRAPPER",
+  "time": "2026-12-19T04:57:50Z",
+  "trigger": "stop_request_file",
+  "wrapper_pid": 41265
+ },
+ "trace_manifest": [
+  {
+   "bytes": 585,
+   "kind": "other",
+   "path": "STOP_WRAPPER.json",
+   "root": null,
+   "sha256": "aa3ade7ad84a93eac71aed0ce7c664d97424fa3ece08e414fdd26054b9d01c0a"
+  },
+  {
+   "bytes": 6838,
+   "kind": "other",
+   "path": "config.json",
+   "root": null,
+   "sha256": "ed68e3525b155274650eba59f8f4443ef2d5f0d3cfc854dd168cf351c46e3742"
+  },
+  {
+   "bytes": 730,
+   "kind": "other",
+   "path": "root-0/prefix-1.json",
+   "root": 0,
+   "sha256": "32b2773e569d92654c94a0615d022155de7dbe3ff780f2c475d87e87c752eaa8"
+  }
+ ],
+ "trace_manifest_entries": 3,
+ "trace_manifest_sha256": "403a59dbf002fac40f7e080f07010e1bfa775b1392c745244f5be8002b75e67e",
+ "unstarted_roots": [
+  1,
+  2,
+  3,
+  4,
+  5
+ ]
+}

@@ -1,0 +1,16 @@
+{
+ "child_pid": 41152,
+ "last_root": "root-0",
+ "last_root_dir": "/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/tmp-77-add8-20261219/raw/midroot/out/root-0",
+ "last_root_id": 0,
+ "out_dir": "/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/tmp-77-add8-20261219/raw/midroot/out",
+ "pilot_stop_json_present": false,
+ "returncode": -9,
+ "schema": "sgd_dl_pilot_stop_wrapper/v1",
+ "signal": "SIGKILL",
+ "signal_number": 9,
+ "status": "STOP_WRAPPER",
+ "time": "2026-12-19T04:57:35Z",
+ "trigger": "child_killed_by_signal",
+ "wrapper_pid": 41138
+}

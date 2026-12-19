@@ -1,0 +1,1 @@
+{"complete_eligible_roots": [0, 1], "complete_empty_roots": [], "complete_roots": [0, 1], "errors": [], "interrupted_roots": [], "ok": true, "planned_roots": 2, "trace_manifest_file_sha256": "c2eda8149c168d37d194140cc2de42bca505e07954573ea240d7d4976801ffdc", "trace_manifest_sha256": "38feaa926c8109ae662de1db5d7f7220f066afb1fded6c17d43d394f2d9e8a0f", "unstarted_roots": []}

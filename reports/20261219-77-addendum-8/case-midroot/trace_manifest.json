@@ -1,0 +1,40 @@
+{
+ "complete_roots": [],
+ "files": [
+  {
+   "bytes": 588,
+   "kind": "other",
+   "path": "STOP_WRAPPER.json",
+   "root": null,
+   "sha256": "997b5d4bb434cf20adae6cc97d9b44e64e07b49b32e836918b602126e8c14e02"
+  },
+  {
+   "bytes": 6838,
+   "kind": "other",
+   "path": "config.json",
+   "root": null,
+   "sha256": "ed68e3525b155274650eba59f8f4443ef2d5f0d3cfc854dd168cf351c46e3742"
+  },
+  {
+   "bytes": 730,
+   "kind": "other",
+   "path": "root-0/prefix-1.json",
+   "root": 0,
+   "sha256": "3ddef3d6bd42ef47c7c5ff882973687d11bc290b41e77c3b88de4b5e6b70d76b"
+  }
+ ],
+ "files_sha256": "4e1db540e0c8186d681ca3ba2f2ed8c612c771be7fa3d03c4da3dd60821fc1a3",
+ "interrupted_roots": [
+  0
+ ],
+ "out_dir": "/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/tmp-77-add8-20261219/raw/midroot/out",
+ "planned_roots": 6,
+ "schema": "paperc_sgd_dl_pilot_trace_manifest/v1",
+ "unstarted_roots": [
+  1,
+  2,
+  3,
+  4,
+  5
+ ]
+}
