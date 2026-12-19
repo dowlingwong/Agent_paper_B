@@ -1,0 +1,4 @@
+variant_before_now action= budget_stop reason= invalid_or_untrusted_telemetry card_seconds= 2000.0 calls= [('v', 'invalid_or_untrusted_telemetry')] stopped= True undercount= True
+variant_before_now settle outcome_assigned= False outcome= None charged_card_seconds= 16880.4213
+variant_matching_telemetry_floor action= continue card_seconds= 2000.0 stopped= False
+variant_fresh_below_wall action= budget_stop card_seconds= 2000.0 stopped= True undercount= True
