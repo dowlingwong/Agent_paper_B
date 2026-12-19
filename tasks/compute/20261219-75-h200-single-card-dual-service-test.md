@@ -486,3 +486,9 @@ Science D.3c r5 says: "Continued polling after unconfirmed release does not esta
 2. **Charging while release is unconfirmed.** Until a release is confirmed, the ledger charges the unit up to its hard limit, not only up to the last poll. The charge bound is then min(U_max + 60 s, the scheduler limit), with no dependence on callbacks.
 
 If these change `bc_lease_guard.py`, keep it identical on both branches.
+
+## Addendum 31 · 14:02 CET 19 Dec 2026 · §4F minor M1, first (small), then the D.3c fixes in -76 addendum 16
+
+Local -80 addendum 4 (`coord/local` f65bf66b0) gives the §4F binding b99e3343e **ACCEPT WITH MINORS**. Fix M1: `B4FBudgetGuard.mark_release_unconfirmed` (`b4f_guards.py:594-619`) must refuse unless `unit_id` matches the active unit. A stray call must not raise S. Add one test.
+
+Then refresh stage record revision 4 to **4a**, with only the hash and binding changes. Fold in Local -74 addendum 6's actual results by digest: `actual_contract_results.json` `e5b8a5eb…`, where every family overlap is 0. State the K/P **deployed weight pins as a launch-time condition**: the refits run inside the stage, and their digests are checked at the blind order-0 checkpoint **before exposure**, distinct K/P and each matching its loaded refit. The Coordinator then submits to Science; no further Local re-check is needed for M1.

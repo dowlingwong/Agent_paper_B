@@ -175,3 +175,21 @@ The ruling is `reports/20261219-sci-packets/D3C_144_STAGE_R5_SCIENCE_RULING.md`.
 4. **The `final_outcome` boundary.** Show the producer that is search-only, and the temporal boundary. Provide a targeted fixture showing that a schema-valid terminal-audit scalar cannot reach pre-action features, or cite existing tests that show it.
 
 Keep `bc_lease_guard.py` identical on both branches. Then Local re-checks items 2–4 only. CPU only; no launch. TASL-2 is still required, separately.
+
+## Addendum 16 · 14:02 CET 19 Dec 2026 · three D.3c blockers from Local -80 addendum 4 (after -75 addendum 31)
+
+Local (`coord/local` f65bf66b0) gives D.3c b1bbb45a5 **NOT ACCEPT**. Fix all three in one pass:
+1. **D3C-R8-1: wire the host hard limit.**
+   - Wrap the actual production launch (`tools/d3c_production_wrapper.py:399,418` and every other GPU-process spawn in `d3c_production.py`) with `host_hard_limit_argv`.
+   - Make the launch spec **require** it: refuse to launch a bare argv.
+   - Add a test asserting that the spawned argv starts with the limit wrapper.
+2. **D3C-R8-2: the empty ledger on a fresh stage.**
+   - With `require_reconciled_ledger=True`, an empty ledger **together with** lease and scheduler records that are present and verified as zero must reconcile to S = 0.
+   - Empty with no external records stays refused.
+   - Cover `reconcile_attempt_directories` on an empty stage as well.
+3. **D3C-R8-3: unconfirmed release after a failed admission.**
+   - Keep the dead-man alive and `active` set, and do **not** settle.
+   - Charge the hard bound, as on the normal path.
+   - Settle only after release is confirmed.
+
+Keep the canonical modules byte-identical. Local re-checks only these three.
