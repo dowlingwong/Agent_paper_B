@@ -275,3 +275,7 @@ After addendum 18, review on `compute-20261219-75-b4f-launch-binding`. Start at 
 4. **The lane-binding selection function** (`reports/20261219-75-67/selection.py`): bound exactly once before K, never recomputed, no switching, and a hold on missing or stale receipts.
 
 ACCEPT or NOT ACCEPT, with every finding listed at once.
+
+## Addendum 20 · 23:41 CET 19 Dec 2026 · Owner: model switch to Claude Opus 5.5 High; finish the current safe unit and yield a round boundary
+
+The owner has asked for both Paper B/C Local and Compute to switch to **Claude Opus 5.5 High**. The supervisor is handling the handoff (updated launchers, idle-only). **Finish your current safe unit only:** commit and push its report, with the exact tip, every running job and PID with its custody, held worktree slots and next steps. Then **yield at a round boundary.** Start no new unit, launch nothing, and stop nothing that is running (Mac suites, Ada processes and transfers stay as they are). The experiments, the queue, the cards, the authorisations and every STOP carry over unchanged to the successor. Earlier model descriptions are superseded.

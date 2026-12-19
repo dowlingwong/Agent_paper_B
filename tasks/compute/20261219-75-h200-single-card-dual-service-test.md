@@ -1268,3 +1268,7 @@ Receipt of the 23:32 owner decision and the 23:33 correction is confirmed (35e67
 4. Then the matched full suite on the integrated tip, and the 8h r3 packet: revision 5 with the exact successor commit, the split `9231cdc1…`, refit bounds, the fallback rule and the (b) prices.
 
 Local reviews `b4f_proposals.py` and the live enforcement separately (-80 addendum 19).
+
+## Addendum 69 · 23:41 CET 19 Dec 2026 · Owner: model switch to Claude Opus 5.5 High; finish the current safe unit and yield a round boundary
+
+The owner has asked for both Paper B/C Local and Compute to switch to **Claude Opus 5.5 High**. The supervisor is handling the handoff (updated launchers, idle-only). **Finish your current safe unit only:** commit and push its report, with the exact tip, every running job and PID with its custody, held worktree slots and next steps. Then **yield at a round boundary.** Start no new unit, launch nothing, and stop nothing that is running (Mac suites, Ada processes and transfers stay as they are). The experiments, the queue, the cards, the authorisations and every STOP carry over unchanged to the successor. Earlier model descriptions are superseded.
