@@ -114,6 +114,8 @@ class B4FUnitRunner:
         self.terminal: dict[str, Any] | None = None
         self.admission_refusal: dict[str, Any] | None = None
         self.error: str | None = None
+        self._release_confirmed = False
+        self._release_results: list[dict[str, Any]] = []
         self._stop_event = threading.Event()
         self._stop_reason: str | None = None
         self._monitor_stop = threading.Event()
@@ -129,27 +131,41 @@ class B4FUnitRunner:
         return arms
 
     def _default_stop_hook(self, unit_id: str, reason: str) -> dict[str, Any]:
-        """Controlled release of the active unit through the bound release callbacks."""
-        result: dict[str, Any] = {"unit_id": unit_id, "reason": reason, "attempts": []}
-        primary_ok = False
-        for name, callback in (("primary", self.release_primary), ("fallback", self.release_fallback)):
-            if callback is None:
-                continue
-            try:
-                value = callback(unit_id, reason)
-                released = not (isinstance(value, Mapping) and value.get("released") is False)
-                result["attempts"].append({"channel": name, "released": bool(released),
-                                           "result": value})
-                if name == "primary":
-                    primary_ok = bool(released)
-                    if primary_ok:
-                        break
-            except Exception as exc:
-                result["attempts"].append({"channel": name, "released": False,
-                                           "error": f"{type(exc).__name__}: {exc}"})
-        result["released"] = bool(primary_ok or any(
-            a.get("channel") == "fallback" and a.get("released") for a in result["attempts"]))
+        """Controlled bounded release of the active unit through bound callbacks."""
+        result = G.bounded_release_callbacks(
+            self.release_primary, self.release_fallback, unit_id, reason,
+            timeout_s=G.RELEASE_CALL_BOUND_SECONDS)
+        return {"unit_id": unit_id, "reason": reason, **result}
+
+    def _bounded_release_unit(self, reason: str, *,
+                              timeout_s: float | None = None) -> dict[str, Any]:
+        if self._release_confirmed and self._release_results:
+            return self._release_results[-1]
+        result = G.bounded_release_callbacks(
+            self.release_primary, self.release_fallback, self.unit_id, reason,
+            timeout_s=(G.RELEASE_CALL_BOUND_SECONDS if timeout_s is None
+                       else max(0.0, float(timeout_s))))
+        self._release_results.append(result)
+        if result.get("released"):
+            self._release_confirmed = True
         return result
+
+    def abort_active_unit(self, reason: str) -> dict[str, Any]:
+        """Persist STOP, release the card within bound, and clear an active unit."""
+        active = self.budget.state.get("active")
+        if active is None:
+            self.admitted = False
+            return {"released": False, "settled": None, "active": None}
+        self.budget.persist_stop_before_release(self.unit_id, reason)
+        release = self._bounded_release_unit(reason)
+        record = self.budget.settle(
+            self.unit_id, actual_card_seconds=0.0, status="stopped",
+            evidence={"admission_failed": True, "abort_reason": reason,
+                      "release_result": release})
+        self.admitted = False
+        self._release_confirmed = False
+        return {"released": bool(release.get("released")), "settled": record,
+                "release_result": release}
 
     def _now(self, now: float | None) -> float:
         return float(self.clock()) if now is None else float(now)
@@ -175,15 +191,51 @@ class B4FUnitRunner:
               host_free_entries: Mapping[str, int], retained_bytes: int = 0,
               retained_entries: int = 0, further_attempt: bool = False,
               now: float | None = None,
+              acquired_at: float | None = None,
               projected_gpu_h: float = G.U_MAX_GPU_H,
               copy_host: str | None = None,
               copy_free_bytes: int | None = None,
               copy_free_entries: int | None = None) -> dict[str, Any]:
-        """Check storage, admit the budget unit (starts dead-man), then create the root."""
+        """Reconcile ledger, check budgets/storage, admit (dead-man on), create root."""
         if self.admitted:
             raise B4FRunnerError("unit already admitted")
         if self.host not in host_free_bytes or self.host not in host_free_entries:
             raise B4FRunnerError("host free bytes/entries for the target host are required")
+        acquisition_now = self._now(acquired_at if acquired_at is not None else now)
+        # Call site 0: cumulative ledger S and recovery eligibility before any admission.
+        roots = []
+        if self.launch_root is not None:
+            roots.append(self.launch_root)
+        roots.append(str(self.attempt_root.parent))
+        ledger = self.budget.reconcile_attempt_directories(
+            roots, exclude_paths=(self.attempt_root,))
+        if not ledger.get("reconciled"):
+            self.admission_refusal = {"stage": "budget_admission",
+                                      "reason": "ledger_unreconciled_or_ambiguous",
+                                      "detail": ledger}
+            raise G.B4FBudgetStop("ledger_unreconciled_or_ambiguous")
+        entries = list(self.budget.state.get("ledger_entries") or [])
+        recovery = self.budget.check_recovery_eligibility(self.unit_id, self.attempt_id, entries)
+        if not recovery["allow"]:
+            self.budget.state["stopped"] = True
+            self.budget.state["stop_reason"] = "budget_stop_recovery_refused_" + recovery["reason"]
+            self.budget._event("budget_stop_recovery_refused",
+                               unit_id=self.unit_id, attempt_id=self.attempt_id,
+                               reason=recovery["reason"])
+            self.admission_refusal = {"stage": "budget_admission",
+                                      "reason": self.budget.state["stop_reason"]}
+            raise G.B4FBudgetStop(self.budget.state["stop_reason"])
+        try:
+            self.budget.require_admissible(self.unit_id, projected_gpu_h)
+        except G.B4FBudgetStop as exc:
+            self.admission_refusal = {"stage": "budget_admission", "reason": str(exc)}
+            raise
+        # Direct runner callers without an explicit copy volume still check the
+        # actual volume twice; the HTCondor wrapper requires explicit copy fields.
+        if copy_host is None:
+            copy_host = self.host
+            copy_free_bytes = int(host_free_bytes[self.host])
+            copy_free_entries = int(host_free_entries[self.host])
         # Call site 1: storage base-admission and pre-attempt checks before any start.
         base = self.storage.base_admission_check(self.unit_id, host_free_bytes, host_free_entries)
         pre = self.storage.pre_attempt_check(
@@ -200,40 +252,54 @@ class B4FUnitRunner:
         if not pre["allow"]:
             self.admission_refusal = {"stage": "storage_pre_attempt", "decision": pre}
             raise G.B4FStorageStop("storage_stop_pre_attempt_space")
-        # Call site 2: budget admission; this starts the independent dead-man timer.
+        # Call site 2: budget admission; this starts the independent dead-man timer
+        # with the job/acquisition start time (staging included in U_max).
         try:
             active = self.budget.admit(
-                self.unit_id, [self.card], self._now(now),
+                self.unit_id, [self.card], acquisition_now,
                 projected_gpu_h=projected_gpu_h,
                 evidence={"attempt_id": self.attempt_id, "host": self.host,
-                          "card": self.card,
+                          "card": self.card, "acquired_at": acquisition_now,
+                          "job_started_at": acquisition_now,
                           "storage_base": base["event"],
                           "storage_pre_attempt": pre["event"]})
         except G.B4FBudgetStop as exc:
             self.admission_refusal = {"stage": "budget_admission", "reason": str(exc)}
             raise
         self.admitted = True
-        self.attempt_root.mkdir(parents=True, exist_ok=False)
-        self.consumers = CS.B4FConsumerBoundary(
-            admission_unit_id=self.unit_id, attempt_id=self.attempt_id,
-            unit_root=self.attempt_root, policy=self.path_policy,
-            prior_unit_roots=self.prior_unit_roots,
-            prior_audit_roots=self.prior_audit_roots,
-            baseline_expected_sha256=self.baseline_expected_sha256)
-        consumer_roots = self.consumers.prepare_roots()
-        receipt = {
-            "schema": "b4f_unit_admission/v1",
-            "unit_id": self.unit_id, "attempt_id": self.attempt_id, "host": self.host,
-            "card": self.card, "launch_root": self.launch_root,
-            "storage_base": base, "storage_pre_attempt": pre,
-            "budget_active": active,
-            "budget_snapshot": self.budget.snapshot(),
-            "deadman_started": self.budget.deadman is not None,
-            "consumer_roots": {k: str(v) for k, v in consumer_roots.items()},
-            "isolation_key": ["admission_unit_id", "campaign_id", "attempt_id"],
-        }
-        _atomic_json(self.attempt_root / "admission.json", receipt)
-        return receipt
+        self._release_confirmed = False
+        self._release_results = []
+        try:
+            self.attempt_root.mkdir(parents=True, exist_ok=False)
+            self.consumers = CS.B4FConsumerBoundary(
+                admission_unit_id=self.unit_id, attempt_id=self.attempt_id,
+                unit_root=self.attempt_root, policy=self.path_policy,
+                prior_unit_roots=self.prior_unit_roots,
+                prior_audit_roots=self.prior_audit_roots,
+                baseline_expected_sha256=self.baseline_expected_sha256)
+            consumer_roots = self.consumers.prepare_roots()
+            receipt = {
+                "schema": "b4f_unit_admission/v1",
+                "unit_id": self.unit_id, "attempt_id": self.attempt_id, "host": self.host,
+                "card": self.card, "launch_root": self.launch_root,
+                "acquired_at": acquisition_now,
+                "storage_base": base, "storage_pre_attempt": pre,
+                "budget_active": active,
+                "budget_snapshot": self.budget.snapshot(),
+                "deadman_started": self.budget.deadman is not None,
+                "consumer_roots": {k: str(v) for k, v in consumer_roots.items()},
+                "isolation_key": ["admission_unit_id", "campaign_id", "attempt_id"],
+            }
+            _atomic_json(self.attempt_root / "admission.json", receipt)
+            return receipt
+        except BaseException:
+            # Admission armed the dead-man and may hold the card: persist STOP,
+            # bound the release, clear active and stop the poller before raising.
+            try:
+                self.abort_active_unit("admission_failed_after_deadman_start")
+            except Exception:
+                pass
+            raise
 
     def heartbeat(self, *, now: float | None = None, observed_card_seconds: float | None = None,
                   last_telemetry_at: float | None = None,
@@ -297,6 +363,8 @@ class B4FUnitRunner:
             raise B4FRunnerError("an arm_executor is required (no campaign launch from this draft)")
         error: str | None = None
         complete_arms: list[str] = []
+        audit_unit_open = False
+        audit_settled = False
         try:
             for index, arm in enumerate(self.arm_order):
                 if self._stop_event.is_set() or self.budget.state["stopped"]:
@@ -305,17 +373,44 @@ class B4FUnitRunner:
                 if hb.get("action") == "budget_stop":
                     break
                 campaign_id = f"b4f:{arm}:{self.unit_id}"
+                limits = (self.consumers.campaign_limits(arm)
+                          if self.consumers is not None else None)
                 arm_fn(campaign_id=campaign_id, arm=arm, index=index,
-                       attempt_id=self.attempt_id, consumers=self.consumers)
+                       attempt_id=self.attempt_id, consumers=self.consumers,
+                       limits=limits, refit_guard=self.refit_guard)
                 complete_arms.append(campaign_id)
             if not self._stop_event.is_set() and not self.budget.state["stopped"] and audit_fn is not None:
                 hb = self.heartbeat_once()
                 if hb.get("action") != "budget_stop":
-                    audit_fn(unit_id=self.unit_id, attempt_id=self.attempt_id,
-                             attempt_root=self.attempt_root, consumers=self.consumers)
+                    self.admit_audit_unit()
+                    audit_unit_open = True
+                    audit_limits = (self.consumers.campaign_limits("K")
+                                    if self.consumers is not None else None)
+                    audit_result = audit_fn(
+                        unit_id=self.unit_id, attempt_id=self.attempt_id,
+                        attempt_root=self.attempt_root, consumers=self.consumers,
+                        audit_fit=self.charge_audit_fit, limits=audit_limits)
+                    if isinstance(audit_result, Mapping):
+                        fits = audit_result.get("fits")
+                        if isinstance(fits, int) and not isinstance(fits, bool) and fits > 0:
+                            for _ in range(fits):
+                                self.charge_audit_fit(cpu_seconds=0.0)
+                        else:
+                            fit_seconds = audit_result.get("fit_cpu_seconds")
+                            if isinstance(fit_seconds, (list, tuple)):
+                                for seconds in fit_seconds:
+                                    self.charge_audit_fit(cpu_seconds=float(seconds))
+                    self.settle_audit_unit(status="complete")
+                    audit_settled = True
+                    audit_unit_open = False
         except BaseException as exc:  # preserve evidence, settle interrupted, re-raise after
             error = f"{type(exc).__name__}: {exc}"
             self.error = error
+            if audit_unit_open and not audit_settled:
+                try:
+                    self.settle_audit_unit(status="interrupted")
+                except Exception:
+                    pass
         stopped = bool(self._stop_event.is_set() or self.budget.state["stopped"])
         status = "stopped" if stopped else ("interrupted" if error is not None else "complete")
         sample = self._telemetry()
@@ -330,7 +425,8 @@ class B4FUnitRunner:
                                        "telemetry": sample})
         record["error"] = error
         record["completed_arms"] = complete_arms
-        _atomic_json(self.attempt_root / "terminal.json", record)
+        if self.attempt_root.exists():
+            _atomic_json(self.attempt_root / "terminal.json", record)
         self.terminal = record
         if error is not None:
             raise B4FRunnerError(error)
@@ -339,10 +435,32 @@ class B4FUnitRunner:
     def settle(self, *, status: str = "complete", actual_card_seconds: float | None = None,
                outcome: Any = None,
                evidence: Mapping[str, Any] | None = None) -> dict[str, Any]:
-        # Call site 3: settlement stops the dead-man poller inside the budget guard.
-        record = self.budget.settle(
-            self.unit_id, actual_card_seconds=actual_card_seconds, status=status,
-            outcome=outcome, evidence=evidence)
+        # Call site 3: persist STOP (when interrupted/stopped), confirm bounded
+        # release of the card/lease, and only then stop the dead-man and settle.
+        if self.budget.state.get("active") is not None:
+            if status in {"stopped", "interrupted"} or self.budget.state.get("stopped"):
+                if not self.budget.state.get("stopped"):
+                    self.budget.persist_stop_before_release(self.unit_id, status)
+            release = self._bounded_release_unit(status)
+            if not release.get("released"):
+                record = {"unit_id": self.unit_id, "status": status,
+                          "released": False, "settled": None,
+                          "release_result": release,
+                          "poller_alive": bool(self.budget.deadman is not None and
+                                               self.budget.deadman.armed),
+                          "scientific_outcome_assigned": False, "outcome": None}
+                self.terminal = record
+                return record
+            merged_evidence = dict(evidence if evidence is not None else {})
+            merged_evidence["release_result"] = release
+            record = self.budget.settle(
+                self.unit_id, actual_card_seconds=actual_card_seconds, status=status,
+                outcome=outcome, evidence=merged_evidence)
+            self._release_confirmed = False
+        else:
+            record = self.budget.settle(
+                self.unit_id, actual_card_seconds=actual_card_seconds, status=status,
+                outcome=outcome, evidence=evidence)
         self.admitted = False
         self.terminal = record
         if self.attempt_root.exists():

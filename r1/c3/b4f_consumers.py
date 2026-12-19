@@ -19,6 +19,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any, Mapping, Sequence
 
+from r1.c3 import b4f_contracts as C
 from r1.c3 import d3c_audit_isolation as AI
 
 
@@ -27,44 +28,36 @@ class B4FConsumerError(RuntimeError):
 
 
 class B4FBaselineIdentity:
-    """Interface for the shared baseline-fit identity supplied by Local -74 add. 5.
+    """Shared baseline-fit identity contract from Local -74 addendum 5.
 
-    The baseline fits carry a separate start and attempt identity; they are not
-    campaign/attempt outputs of any arm.  Refit/search/audit readers never read
-    them directly; only ``scoring_join_baseline`` accepts the identity at the
-    scoring join after its digest matches the bound expectation.
+    Baseline fits carry a separate start/attempt identity in the
+    ``b4f:baseline_shared:`` namespace and are never arm campaign outputs.
+    Only ``scoring_join_baseline`` accepts them, and only after the Local
+    contract validates the canonical body digest against the bound value.
     """
 
-    SCHEMA = "b4f_shared_baseline_identity/v1"
+    SCHEMA = C.BASELINE_SCHEMA
 
     def __init__(self, *, identity: Mapping[str, Any], expected_sha256: str):
         if not isinstance(identity, Mapping):
             raise B4FConsumerError("baseline identity must be a mapping")
-        if identity.get("schema") != self.SCHEMA:
-            raise B4FConsumerError("baseline identity schema differs")
-        start_identity = identity.get("separate_start_identity")
-        attempt_identity = identity.get("separate_attempt_identity")
-        if not start_identity or not attempt_identity:
-            raise B4FConsumerError("baseline identity requires separate start and attempt identities")
-        if identity.get("arm_campaign_output") is not False:
-            raise B4FConsumerError("baseline identity must not be an arm campaign output")
-        digest = identity.get("sha256")
-        if not isinstance(digest, str) or len(digest) != 64:
-            raise B4FConsumerError("baseline identity requires its 64-hex sha256")
-        if digest != expected_sha256:
-            raise B4FConsumerError("baseline identity digest differs from the bound expectation")
-        self.identity = dict(identity)
-        self.sha256 = digest
+        if not isinstance(expected_sha256, str) or len(expected_sha256) != 64:
+            raise B4FConsumerError("baseline expected sha256 must be 64-hex")
+        try:
+            validated = C.validate_shared_baseline_identity(
+                identity, expected_sha256=expected_sha256)
+        except Exception as exc:
+            raise B4FConsumerError(f"baseline identity failed Local -74 add. 5 contract: {exc}") from exc
+        self.identity = dict(validated)
+        self.sha256 = str(validated["sha256"])
 
     def join_identity(self) -> dict[str, Any]:
-        return {
-            "schema": self.SCHEMA,
-            "separate_start_identity": self.identity["separate_start_identity"],
-            "separate_attempt_identity": self.identity["separate_attempt_identity"],
-            "arm_campaign_output": False,
-            "sha256": self.sha256,
-            "joined_at": "scoring_only",
-        }
+        try:
+            joined = C.join_baseline_for_scoring(
+                self.identity, consumer="scoring", expected_sha256=self.sha256)
+        except Exception as exc:  # pragma: no cover - validated above
+            raise B4FConsumerError(f"scoring join refused: {exc}") from exc
+        return joined
 
 
 class B4FConsumerBoundary:
@@ -88,15 +81,33 @@ class B4FConsumerBoundary:
         self.baseline_expected_sha256 = baseline_expected_sha256
         self._guards: dict[str, AI.AuditIsolationGuard] = {}
         self._limits: dict[str, Any] = {}
+        self._path_owners: dict[Path, str] = {}
+        self._audit_fit_counter: dict[str, Any] = {"fits": 0}
 
     def campaign_id(self, arm: str) -> str:
         if arm not in self.ARMS:
             raise B4FConsumerError(f"unknown §4F arm {arm!r}")
         return f"b4f:{arm}:{self.admission_unit_id}"
 
+    def _assert_not_baseline(self, key: Any, consumer: str) -> None:
+        try:
+            C.assert_not_baseline_key(key, consumer)
+        except Exception as exc:
+            raise B4FConsumerError(str(exc)) from exc
+
+    def _guard_for(self, campaign_id: str, consumer: str) -> AI.AuditIsolationGuard:
+        self._assert_not_baseline(campaign_id, consumer)
+        allowed = {self.campaign_id(arm) for arm in self.ARMS}
+        if not isinstance(campaign_id, str) or campaign_id not in allowed:
+            raise B4FConsumerError(
+                "campaign_id must be exactly b4f:<arm>:<this admission unit> for one of K/P/L/X")
+        return self.guard(campaign_id)
+
     def guard(self, campaign_id: str) -> AI.AuditIsolationGuard:
-        if not isinstance(campaign_id, str) or not campaign_id.startswith("b4f:"):
-            raise B4FConsumerError("campaign_id must be a b4f:<arm>:<unit_id> identity")
+        allowed = {self.campaign_id(arm) for arm in self.ARMS}
+        if not isinstance(campaign_id, str) or campaign_id not in allowed:
+            raise B4FConsumerError(
+                "campaign_id must be exactly b4f:<arm>:<this admission unit> for one of K/P/L/X")
         if campaign_id not in self._guards:
             self._guards[campaign_id] = AI.AuditIsolationGuard(
                 unit_id=self.admission_unit_id,
@@ -110,11 +121,25 @@ class B4FConsumerBoundary:
             )
         return self._guards[campaign_id]
 
+    def _check_path(self, campaign_id: str, path: str | Path, *,
+                    write: bool, consumer: str) -> Path:
+        guard = self._guard_for(campaign_id, consumer)
+        resolved = guard.check_write(path) if write else guard.check_read(path)
+        resolved = Path(resolved)
+        owner = self._path_owners.get(resolved)
+        if owner is not None and owner != campaign_id:
+            raise AI.AuditIsolationError(
+                f"cross-campaign path access refused: {resolved} belongs to {owner}, not {campaign_id}")
+        if write:
+            self._path_owners[resolved] = campaign_id
+        return resolved
+
     def campaign_limits(self, arm: str):
         from r1.c3 import b4f_guards as G
         cid = self.campaign_id(arm)
         if cid not in self._limits:
-            self._limits[cid] = G.B4FCampaignLimits(cid)
+            self._limits[cid] = G.B4FCampaignLimits(
+                cid, start_audit_counter=self._audit_fit_counter)
         return self._limits[cid]
 
     # ---- actual consumers (all go through the guard) ----
@@ -128,52 +153,56 @@ class B4FConsumerBoundary:
         return paths
 
     def search_write(self, campaign_id: str, path: str | Path) -> Path:
-        return self.guard(campaign_id).check_write(path)
+        return self._check_path(campaign_id, path, write=True, consumer="search")
 
     def search_read(self, campaign_id: str, path: str | Path) -> Path:
-        return self.guard(campaign_id).check_read(path)
+        return self._check_path(campaign_id, path, write=False, consumer="search")
 
     def cache_write(self, campaign_id: str, path: str | Path) -> Path:
-        return self.guard(campaign_id).check_write(path)
+        return self._check_path(campaign_id, path, write=True, consumer="search")
 
     def cache_read(self, campaign_id: str, path: str | Path) -> Path:
-        return self.guard(campaign_id).check_read(path)
+        return self._check_path(campaign_id, path, write=False, consumer="search")
 
     def history_validate(self, campaign_id: str,
                          entries: Sequence[Mapping[str, Any]]) -> list[dict[str, Any]]:
-        return self.guard(campaign_id).validate_history(
+        return self._guard_for(campaign_id, "history").validate_history(
             entries, unit_id=self.admission_unit_id,
             campaign_id=campaign_id, attempt_id=self.attempt_id)
 
     def history_write(self, campaign_id: str, path: str | Path) -> Path:
-        return self.guard(campaign_id).check_write(path)
+        return self._check_path(campaign_id, path, write=True, consumer="history")
 
     def history_read(self, campaign_id: str, path: str | Path) -> Path:
-        return self.guard(campaign_id).check_read(path)
+        return self._check_path(campaign_id, path, write=False, consumer="history")
 
     def audit_write(self, campaign_id: str, path: str | Path) -> Path:
-        return self.guard(campaign_id).check_write(path)
+        return self._check_path(campaign_id, path, write=True, consumer="audit")
 
     def audit_read_search(self, campaign_id: str, path: str | Path) -> Path:
-        return self.guard(campaign_id).check_read(path)
+        return self._check_path(campaign_id, path, write=False, consumer="audit")
 
     def audit_reuse_allowed(self, campaign_id: str, *, source_unit_id: str,
                             source_attempt_id: str, source_campaign_id: str,
                             same_tree: bool) -> bool:
-        return self.guard(campaign_id).allow_audit_reuse(
+        return self._guard_for(campaign_id, "audit").allow_audit_reuse(
             source_unit_id=source_unit_id, current_unit_id=self.admission_unit_id,
             source_attempt_id=source_attempt_id, current_attempt_id=self.attempt_id,
             source_campaign_id=source_campaign_id, current_campaign_id=campaign_id,
             same_tree=same_tree)
 
     def refit_write(self, campaign_id: str, path: str | Path) -> Path:
-        return self.guard(campaign_id).check_write(path)
+        return self._check_path(campaign_id, path, write=True, consumer="refit")
 
     def refit_read_input(self, campaign_id: str, path: str | Path) -> Path:
-        return self.guard(campaign_id).check_read(path)
+        return self._check_path(campaign_id, path, write=False, consumer="refit")
 
     def scoring_join_baseline(self, identity: Mapping[str, Any]) -> B4FBaselineIdentity:
         if self.baseline_expected_sha256 is None:
             raise B4FConsumerError("no baseline identity digest is bound; scoring join refuses")
+        try:
+            C.assert_not_baseline_key(str(identity.get("separate_start_identity", "")), "scoring")
+        except Exception:
+            pass
         return B4FBaselineIdentity(identity=identity,
                                    expected_sha256=self.baseline_expected_sha256)

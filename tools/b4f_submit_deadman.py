@@ -16,8 +16,10 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import re
 import subprocess
+import threading
 import time
 from datetime import datetime, timezone
 from pathlib import Path
@@ -62,45 +64,147 @@ def command_release(spec: Mapping[str, Any]) -> Callable[[str, str, str], dict[s
 
 
 class B4FSubmitDeadmanMonitor:
-    """Watch one heartbeat file; release the exact job when the heartbeat is stale."""
+    """Watch one heartbeat file/log; release the exact job when it is stale."""
 
     def __init__(self, *, heartbeat_path: str | Path, job_id: str, unit_id: str,
                  release: Callable[[str, str, str], Mapping[str, Any]] | None = None,
                  release_spec: Mapping[str, Any] | None = None,
                  detection_latency_s: float = 5.0,
                  release_bound_s: float = 55.0,
+                 heartbeat_log_path: str | Path | None = None,
+                 job_start_utc: str | None = None,
+                 poll_interval_s: float = 1.0,
                  clock: Callable[[], float] = time.time):
         if not JOB_ID_RE.fullmatch(str(job_id)):
             raise B4FDeadmanMonitorError("job_id must be an exact ClusterId.ProcId")
         if not unit_id:
             raise B4FDeadmanMonitorError("unit_id is required")
         self.heartbeat_path = Path(heartbeat_path)
+        self.heartbeat_log_path = Path(heartbeat_log_path) if heartbeat_log_path is not None else None
         self.job_id = str(job_id)
         self.unit_id = str(unit_id)
-        self.release = release or command_release(release_spec or {})
         self.detection_latency_s = float(detection_latency_s)
         self.release_bound_s = float(release_bound_s)
+        self.poll_interval_s = float(poll_interval_s)
+        if self.detection_latency_s < 0 or self.release_bound_s < 0 or self.poll_interval_s < 0:
+            raise B4FDeadmanMonitorError("monitor timings must be non-negative")
+        if self.detection_latency_s + self.release_bound_s > 60.0 + 1e-9:
+            raise B4FDeadmanMonitorError(
+                "detection latency + release bound must fit the 60 s reserve")
+        if release is None:
+            spec = release_spec or {}
+            if not isinstance(spec, Mapping) or spec.get("kind") != "command":
+                raise B4FDeadmanMonitorError("release must be a bound command spec")
+            try:
+                spec_timeout = float(spec.get("timeout_s", 55.0))
+            except (TypeError, ValueError, OverflowError) as exc:
+                raise B4FDeadmanMonitorError("release.timeout_s is invalid") from exc
+            if (not math.isfinite(spec_timeout) or spec_timeout <= 0.0
+                    or spec_timeout > self.release_bound_s + 1e-9
+                    or self.detection_latency_s + spec_timeout > 60.0 + 1e-9):
+                raise B4FDeadmanMonitorError(
+                    "release.timeout_s must fit inside the shared release bound")
+            self.release = command_release(spec)
+        else:
+            self.release = release
+        self.job_start_epoch: float | None = None
+        if job_start_utc is not None:
+            self.job_start_epoch = parse_utc(job_start_utc)
         self.clock = clock
         self.released = False
         self.last_result: dict[str, Any] | None = None
         self.events: list[dict[str, Any]] = []
 
-    def read_heartbeat(self) -> dict[str, Any] | None:
-        try:
-            data = json.loads(self.heartbeat_path.read_text())
-        except Exception:
-            return None
+    def _valid_heartbeat(self, data: Any) -> dict[str, Any] | None:
         if not isinstance(data, Mapping) or data.get("schema") != HEARTBEAT_SCHEMA:
             return None
         if data.get("unit_id") != self.unit_id or data.get("job_id") not in (None, self.job_id):
             return None
         return dict(data)
 
+    def _read_log_heartbeat(self) -> dict[str, Any] | None:
+        if self.heartbeat_log_path is None:
+            return None
+        try:
+            lines = self.heartbeat_log_path.read_text(errors="replace").splitlines()
+        except Exception:
+            return None
+        for line in reversed(lines[-512:]):
+            try:
+                payload = json.loads(line)
+            except Exception:
+                continue
+            candidate = payload.get("b4f_heartbeat") if isinstance(payload, Mapping) else None
+            if candidate is None:
+                candidate = payload
+            valid = self._valid_heartbeat(candidate)
+            if valid is not None:
+                return valid
+        return None
+
+    def read_heartbeat(self) -> dict[str, Any] | None:
+        try:
+            data = json.loads(self.heartbeat_path.read_text())
+        except Exception:
+            data = None
+        valid = self._valid_heartbeat(data)
+        if valid is not None:
+            return valid
+        return self._read_log_heartbeat()
+
+    def _bounded_release(self, reason: str) -> dict[str, Any]:
+        effective = min(
+            self.release_bound_s,
+            max(0.0, 60.0 - self.detection_latency_s - self.poll_interval_s))
+        result: dict[str, Any] = {}
+
+        def worker() -> None:
+            try:
+                result["value"] = self.release(self.job_id, self.unit_id, reason)
+            except Exception as exc:  # pragma: no cover - fault path
+                result["error"] = f"{type(exc).__name__}: {exc}"
+
+        thread = threading.Thread(target=worker, daemon=True)
+        started = time.monotonic()
+        thread.start()
+        thread.join(max(0.0, effective))
+        if thread.is_alive():
+            return {"released": False, "stalled": True, "bounded": True,
+                    "timeout_s": effective}
+        if "error" in result:
+            return {"released": False, "error": result["error"], "bounded": True}
+        value = result.get("value")
+        released = bool(isinstance(value, Mapping) and value.get("released"))
+        return {"released": released, "bounded": True, "value": value}
+
+    def _request_release(self, now: float, reason: str, age: float) -> dict[str, Any]:
+        if not self.released:
+            call = self._bounded_release(reason)
+            release = call.get("value") if isinstance(call.get("value"), Mapping) else call
+            self.released = bool(call.get("released"))
+            release_result = dict(release) if isinstance(release, Mapping) else {"released": self.released}
+            release_result["bounded_call"] = call
+        else:
+            release_result = {"released": True, "already_released": True}
+        result = {"action": "release_requested" if self.released else "release_failed",
+                  "age_s": age, "job_id": self.job_id,
+                  "unit_id": self.unit_id, "reason": reason,
+                  "release_bound_s": self.release_bound_s,
+                  "release": release_result, "at_epoch": now}
+        self.events.append(result)
+        self.last_result = result
+        return result
+
     def evaluate_once(self) -> dict[str, Any]:
         now = float(self.clock())
         heartbeat = self.read_heartbeat()
         if heartbeat is None:
-            result = {"action": "no_heartbeat", "job_id": self.job_id, "unit_id": self.unit_id}
+            if self.job_start_epoch is not None:
+                age = max(0.0, now - self.job_start_epoch)
+                if age >= self.detection_latency_s:
+                    return self._request_release(now, "no_heartbeat_after_start_deadline", age)
+            result = {"action": "no_heartbeat", "job_id": self.job_id, "unit_id": self.unit_id,
+                      "job_start_tracked": self.job_start_epoch is not None}
             self.last_result = result
             return result
         try:
@@ -115,20 +219,10 @@ class B4FSubmitDeadmanMonitor:
             result = {"action": "ok", "age_s": age, "seq": heartbeat.get("seq")}
             self.last_result = result
             return result
-        if not self.released:
-            release = self.release(self.job_id, self.unit_id, "stale_heartbeat_deadman")
-            self.released = bool(isinstance(release, Mapping) and release.get("released"))
-        else:
-            release = {"released": True, "already_released": True}
-        result = {"action": "release_requested" if self.released else "release_failed",
-                  "age_s": age, "job_id": self.job_id, "unit_id": self.unit_id,
-                  "release_bound_s": self.release_bound_s, "release": dict(release),
-                  "at_epoch": now}
-        self.events.append(result)
-        self.last_result = result
-        return result
+        return self._request_release(now, "stale_heartbeat_deadman", age)
 
     def run(self, *, interval_s: float = 1.0, max_iterations: int | None = None) -> dict[str, Any]:
+        self.poll_interval_s = max(0.0, float(interval_s))
         iterations = 0
         while max_iterations is None or iterations < max_iterations:
             result = self.evaluate_once()
@@ -137,7 +231,7 @@ class B4FSubmitDeadmanMonitor:
             iterations += 1
             if max_iterations is not None and iterations >= max_iterations:
                 break
-            time.sleep(float(interval_s))
+            time.sleep(self.poll_interval_s)
         return self.last_result or {"action": "no_iteration"}
 
 
@@ -149,6 +243,10 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--release-command", required=True,
                         help="JSON argv list; {job_id}, {unit_id}, {reason} are substituted")
     parser.add_argument("--interval-s", type=float, default=1.0)
+    parser.add_argument("--heartbeat-log-file", default=None,
+                        help="submit-host HTCondor stdout log carrying b4f_heartbeat lines")
+    parser.add_argument("--job-start-utc", default=None,
+                        help="job start UTC (ISO-8601 ending in Z) for pre-heartbeat deadline")
     parser.add_argument("--once", action="store_true")
     args = parser.parse_args(argv)
     argv_spec = json.loads(args.release_command)
@@ -156,7 +254,9 @@ def main(argv: list[str] | None = None) -> int:
         raise SystemExit("--release-command must be a JSON list of strings")
     monitor = B4FSubmitDeadmanMonitor(
         heartbeat_path=args.heartbeat_file, job_id=args.job_id, unit_id=args.unit_id,
-        release_spec={"kind": "command", "argv": argv_spec})
+        release_spec={"kind": "command", "argv": argv_spec},
+        heartbeat_log_path=args.heartbeat_log_file, job_start_utc=args.job_start_utc,
+        poll_interval_s=args.interval_s)
     if args.once:
         print(json.dumps(monitor.evaluate_once(), sort_keys=True))
         return 0 if monitor.last_result and monitor.last_result.get("action") in ("ok", "release_requested") else 1

@@ -19,6 +19,7 @@ from pathlib import Path
 import pytest
 
 from r1.c3 import b4f_consumers as CS
+from r1.c3 import b4f_contracts as C
 from r1.c3 import b4f_guards as G
 from r1.c3 import b4f_runner as R
 from r1.c3 import d3c_audit_isolation as AI
@@ -68,7 +69,8 @@ def _admit_kwargs():
 
 def _runner(tmp_path: Path, *, clock=None, release_primary=None, release_fallback=None,
             deadman_poll_interval_s: float = 1.0, stop_hook=None,
-            budget_state_path=None, storage_state_path=None, arm_executor=None):
+            budget_state_path=None, storage_state_path=None, arm_executor=None,
+            audit_state_path=None):
     return R.B4FUnitRunner(
         unit_id="digits_mlp__s11300001",
         attempt_id="digits_mlp__s11300001__a01",
@@ -80,6 +82,7 @@ def _runner(tmp_path: Path, *, clock=None, release_primary=None, release_fallbac
                     "arm_order": ["P", "K", "X", "L"]},
         budget_state_path=budget_state_path,
         storage_state_path=storage_state_path,
+        audit_state_path=audit_state_path,
         release_primary=release_primary,
         release_fallback=release_fallback,
         stop_hook=stop_hook,
@@ -223,6 +226,9 @@ def test_wrapper_storage_refusal_before_any_arm(tmp_path):
         # the pre-attempt check needs ~15 GiB and refuses.
         "host_free_bytes": {"c03-001-175.gridka.de": 14 * G.GIB},
         "host_free_entries": {"c03-001-175.gridka.de": 1_800_000},
+        "copy_host": "c03-001-175.gridka.de",
+        "copy_free_bytes": 20 * G.GIB,
+        "copy_free_entries": 2_000_000,
         "retained_bytes": 10 * G.GIB,
         "retained_entries": 0,
     }
@@ -265,6 +271,11 @@ def test_wrapper_heartbeat_arms_and_complete_settlement(tmp_path):
                        "arm_order": ["P", "K", "X", "L"]},
         "host_free_bytes": {"c03-001-175.gridka.de": 20 * G.GIB},
         "host_free_entries": {"c03-001-175.gridka.de": 2_000_000},
+        "copy_host": "c03-001-175.gridka.de",
+        "copy_free_bytes": 20 * G.GIB,
+        "copy_free_entries": 2_000_000,
+        "retained_bytes": 0,
+        "retained_entries": 0,
     }
     wrapper = wrapper_mod.B4FJobWrapper(
         config, release_primary=primary, release_fallback=fallback, clock=clock,
@@ -435,14 +446,10 @@ def test_consumer_history_final_outcome_is_canonical_search_only(tmp_path):
 
 
 def test_consumer_audit_refit_and_baseline_isolation_receipt(tmp_path):
-    import hashlib
-    baseline_identity = {
-        "schema": CS.B4FBaselineIdentity.SCHEMA,
-        "separate_start_identity": "baseline_fits_shared__s0",
-        "separate_attempt_identity": "baseline_fits_shared__a00",
-        "arm_campaign_output": False,
-        "sha256": hashlib.sha256(b"baseline").hexdigest(),
-    }
+    baseline_identity = C.build_shared_baseline_identity({
+        "campaign_id": "digits_mlp__s11300001",
+        "audit_seeds": [11, 12, 13, 14, 15, 16, 17, 18, 19, 20],
+    })
     boundary, unit_root, inputs, prior, sealed, shared_cache, foreign = _consumer_boundary(
         tmp_path, baseline_sha=baseline_identity["sha256"])
     boundary.prepare_roots()
@@ -542,6 +549,83 @@ def test_guards_enforce_refit_and_audit_and_campaign_limits(tmp_path):
         limits.audit_fit()
 
 
+def test_submit_deadman_reads_log_heartbeat_and_start_deadline(tmp_path):
+    monitor_mod = _load_tool("b4f_submit_deadman")
+    log = tmp_path / "job.log"
+    payload = {
+        "schema": "b4f_job_heartbeat/v1", "unit_id": "digits_mlp__s11300001",
+        "job_id": "760500.0", "seq": 2, "utc": "2026-12-19T06:00:00Z"}
+    log.write_text("noise\n" + json.dumps({"b4f_heartbeat": payload}) + "\n")
+    releases = []
+    monitor = monitor_mod.B4FSubmitDeadmanMonitor(
+        heartbeat_path=tmp_path / "missing.json", heartbeat_log_path=log,
+        job_id="760500.0", unit_id="digits_mlp__s11300001",
+        release=lambda job_id, unit_id, reason: (releases.append(reason) or
+                                                 {"released": True}),
+        clock=lambda: 1797660001.0)
+    ok = monitor.evaluate_once()
+    assert ok["action"] == "ok" and ok["seq"] == 2 and releases == []
+    # Without any heartbeat, a bound job start triggers release after detection.
+    monitor2 = monitor_mod.B4FSubmitDeadmanMonitor(
+        heartbeat_path=tmp_path / "missing.json",
+        job_id="760500.0", unit_id="digits_mlp__s11300001",
+        job_start_utc="2026-12-19T06:00:00Z",
+        release=lambda job_id, unit_id, reason: (releases.append(reason) or
+                                                 {"released": True}),
+        clock=lambda: 1797660006.0)
+    released = monitor2.evaluate_once()
+    assert released["action"] == "release_requested"
+    assert releases == ["no_heartbeat_after_start_deadline"]
+
+
+def test_wrapper_rejects_release_timeout_beyond_bound(tmp_path):
+    wrapper_mod = _load_tool("b4f_job_wrapper")
+    config = {
+        "unit_id": "digits_mlp__s11300001",
+        "attempt_id": "digits_mlp__s11300001__a01",
+        "host": "c03-001-175.gridka.de",
+        "card": "GPU-test-0001",
+        "attempt_root": str(tmp_path / "attempt"),
+        "launch_root": str(tmp_path),
+        "heartbeat_path": str(tmp_path / "attempt" / "heartbeat.json"),
+        "job_id": "760500.0",
+        "host_free_bytes": {"c03-001-175.gridka.de": 20 * G.GIB},
+        "host_free_entries": {"c03-001-175.gridka.de": 2_000_000},
+        "copy_host": "c03-001-175.gridka.de",
+        "copy_free_bytes": 20 * G.GIB,
+        "copy_free_entries": 2_000_000,
+        "retained_bytes": 0,
+        "retained_entries": 0,
+        "roster_row": {"campaign_id": "digits_mlp__s11300001",
+                       "arm_order": ["K", "P", "L", "X"]},
+        "release": {"primary": {"kind": "command", "argv": ["true"], "timeout_s": 60.0},
+                    "fallback": {"kind": "command", "argv": ["true"], "timeout_s": 5.0}},
+    }
+    with pytest.raises(wrapper_mod.B4FLaunchBindingError):
+        wrapper_mod.B4FJobWrapper(config, arm_executor=lambda **kw: None)
+
+
+def test_runner_refuses_audit_when_start_guard_consumed(tmp_path):
+    audit_path = tmp_path / "audit.json"
+    audit = G.B4FAuditGuard(audit_path)
+    audit.admit_unit("digits_mlp__s11300001__a01", 100.0)
+    for _ in range(G.AUDIT_FITS_PER_START):
+        audit.charge_fit("digits_mlp__s11300001__a01", cpu_seconds=1.0)
+    audit.settle_unit("digits_mlp__s11300001__a01")
+    calls, primary, fallback = _release_recorder()
+    audits = []
+    runner = _runner(
+        tmp_path, release_primary=primary, release_fallback=fallback,
+        audit_state_path=audit_path, arm_executor=lambda **kw: None)
+    runner.audit_executor = lambda **kw: audits.append(kw)
+    runner.admit(**_admit_kwargs())
+    with pytest.raises(R.B4FRunnerError):
+        runner.execute()
+    assert audits == []
+    assert runner.budget.state["active"] is None
+    assert runner.budget.state["stopped"] is True
+
+
 def test_storage_copy_refusal(tmp_path):
     wrapper_mod = _load_tool("b4f_job_wrapper")
     calls, primary, fallback = _release_recorder()
@@ -561,6 +645,8 @@ def test_storage_copy_refusal(tmp_path):
         "copy_host": "copy-submit-host",
         "copy_free_bytes": 5 * G.GIB,
         "copy_free_entries": 2_000_000,
+        "retained_bytes": 0,
+        "retained_entries": 0,
     }
     wrapper = wrapper_mod.B4FJobWrapper(
         config, release_primary=primary, release_fallback=fallback,

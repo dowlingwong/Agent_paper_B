@@ -113,6 +113,10 @@ class B4FJobWrapper:
         "unit_id", "attempt_id", "host", "card", "attempt_root", "heartbeat_path",
         "host_free_bytes", "host_free_entries",
     )
+    REQUIRED_STORAGE_CONFIG = (
+        "copy_host", "copy_free_bytes", "copy_free_entries",
+        "retained_bytes", "retained_entries",
+    )
 
     def __init__(self, launch_config: Mapping[str, Any], *,
                  release_primary: Callable[[str, str], Any] | None = None,
@@ -133,6 +137,16 @@ class B4FJobWrapper:
         self.config = dict(launch_config)
         job_id = self.config.get("job_id")
         release_cfg = self.config.get("release") or {}
+        for channel in ("primary", "fallback"):
+            spec = release_cfg.get(channel) if isinstance(release_cfg, Mapping) else None
+            if spec is not None and isinstance(spec, Mapping) and spec.get("timeout_s") is not None:
+                try:
+                    spec_timeout = float(spec.get("timeout_s"))
+                except (TypeError, ValueError, OverflowError) as exc:
+                    raise B4FLaunchBindingError(f"release.{channel}.timeout_s is invalid") from exc
+                if not (0.0 < spec_timeout <= G.RELEASE_CALL_BOUND_SECONDS):
+                    raise B4FLaunchBindingError(
+                        f"release.{channel}.timeout_s must fit inside the shared release bound")
         self.release_primary = release_primary or command_release(
             release_cfg.get("primary") if isinstance(release_cfg, Mapping) else None,
             name="primary", job_id=job_id)
@@ -140,6 +154,7 @@ class B4FJobWrapper:
             release_cfg.get("fallback") if isinstance(release_cfg, Mapping) else None,
             name="fallback", job_id=job_id)
         self.clock = clock or time.monotonic
+        self._started_at = self.clock()
         self.heartbeat_interval_s = float(heartbeat_interval_s)
         self.heartbeat_path = Path(self.config["heartbeat_path"])
         self.telemetry_probe = telemetry_probe
@@ -205,6 +220,11 @@ class B4FJobWrapper:
 
     def run(self) -> dict[str, Any]:
         cfg = self.config
+        missing_storage = [k for k in self.REQUIRED_STORAGE_CONFIG if k not in cfg]
+        if missing_storage:
+            raise B4FLaunchBindingError(
+                "launch_config missing required storage bindings: " +
+                ", ".join(missing_storage))
         runner = R.B4FUnitRunner(
             unit_id=cfg["unit_id"], attempt_id=cfg["attempt_id"], host=cfg["host"],
             card=cfg["card"], attempt_root=cfg["attempt_root"],
@@ -225,20 +245,31 @@ class B4FJobWrapper:
             audit_state_path=cfg.get("audit_state_path"))
         self.runner = runner
         # Call sites: storage admission, budget admission (dead-man start) and root creation.
-        runner.admit(
-            host_free_bytes=cfg["host_free_bytes"],
-            host_free_entries=cfg["host_free_entries"],
-            retained_bytes=int(cfg.get("retained_bytes", 0)),
-            retained_entries=int(cfg.get("retained_entries", 0)),
-            further_attempt=bool(cfg.get("further_attempt", False)),
-            copy_host=cfg.get("copy_host"),
-            copy_free_bytes=cfg.get("copy_free_bytes"),
-            copy_free_entries=cfg.get("copy_free_entries"))
-        self.start_heartbeat(runner)
+        acquired_at = cfg.get("job_started_at", self._started_at)
         try:
-            terminal = runner.execute()
-        finally:
+            runner.admit(
+                host_free_bytes=cfg["host_free_bytes"],
+                host_free_entries=cfg["host_free_entries"],
+                retained_bytes=int(cfg["retained_bytes"]),
+                retained_entries=int(cfg["retained_entries"]),
+                further_attempt=bool(cfg.get("further_attempt", False)),
+                acquired_at=float(acquired_at),
+                copy_host=cfg["copy_host"],
+                copy_free_bytes=int(cfg["copy_free_bytes"]),
+                copy_free_entries=int(cfg["copy_free_entries"]))
+            self.start_heartbeat(runner)
+            try:
+                terminal = runner.execute()
+            finally:
+                self.stop_heartbeat()
+        except BaseException:
             self.stop_heartbeat()
+            if runner.budget.state.get("active") is not None:
+                try:
+                    runner.abort_active_unit("wrapper_failure_before_settlement")
+                except Exception:
+                    pass
+            raise
         self.terminal = terminal
         _atomic_json(runner.attempt_root / "wrapper.json", {
             "schema": "b4f_job_wrapper_receipt/v1",
