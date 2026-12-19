@@ -69,3 +69,9 @@ Codex reviewed your staged, unsubmitted `stage/probe75.py`. It must not be submi
 5. **Process health.** Replace the `os.kill(pid, 0)` health check with `Popen.poll()`: a zombie child passes `os.kill(pid, 0)`.
 
 Re-run the dry-run match with the fixed script, then submit. Report the script SHA-256 and the submit ID. If a live allocation already exists, do not interrupt it or edit its files: report its state instead.
+
+## Addendum 10 · 02:31 CET 19 Dec · staging details (check before submission)
+
+1. **Archive paths.** The earlier packing command used `tar -C code r1 docs`, but the probe expects `src/r1` and `src/docs`. Build the archive so its members sit under `src/`. Before submitting, list it with `tar -tf` and confirm that `src/r1/...` and `src/docs/...` are present.
+2. **Artefacts.** Transfer **only** these files under `artefacts/`, keeping their subpaths: the A5 `stage_s/best` files, `calibrated/temperature.json` and `docs/r1/reports/trackp_p4_arm_pins_20261207/full/kev-4b.json`. Together that is exactly the 7 files listed in deepthought `/tmp/pbc-75-check-WePzKD/source.sha256`. **Do not transfer the whole `artefacts/` tree.**
+3. **Digests.** Full source digest verification has already PASSED, Gemma included (`coord/infra` 4a6deaf83; `source.sha256` SHA-256 692845bb…). No further full source copy is needed. Inside the job, re-hash only the transferred files against `source.sha256`, and STOP on any mismatch.
