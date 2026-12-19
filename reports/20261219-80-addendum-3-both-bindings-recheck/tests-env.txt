@@ -1,0 +1,15 @@
+Environment for Local -80 addendum 3 receipts
+Python: .scratch/venv-bc-20261216/bin/python -B (Python 3.14.5)
+pytest: 9.2.0
+AR_HARNESS_ROOT: /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/frozen18h
+PYTHONDONTWRITEBYTECODE=1; fresh TMPDIR per run; serial one run at a time.
+
+§4F baseline at d008d6b11eab155afb892293655519734c19b988:
+  python -B -m pytest -q -p no:cacheprovider r1/tests/test_bc_lease_guard.py r1/tests/test_b4f.py r1/tests/test_b4f_contracts.py r1/tests/test_b4f_launch_binding.py r1/tests/test_b4f_launch_binding_attack.py r1/tests/test_b4f_launch_binding_joint_attack.py
+§4F review at 1b438b9aa89044a27513ec8c2d0af1584593f320:
+  same command plus r1/tests/test_local_80_addendum_3_b4f_attack.py
+
+D.3c baseline at ffa8eb5715140aa73ac9ad429ca0b4e0a39eb379:
+  python -B -m unittest r1.tests.test_bc_lease_guard r1.tests.test_d3c_budget r1.tests.test_d3c_audit_isolation r1.tests.test_d3c_budget_isolation_attack r1.tests.test_d3c_revision4 r1.tests.test_d3c_isolation_integration r1.tests.test_d3c_revision4_attack r1.tests.test_d3c_revision6 r1.tests.test_d3c_revision6_attack r1.tests.test_d3c_joint_crossport_attack
+D.3c review at 4dd2fc7318eeaab75c37c28f0626cb9d7830de85:
+  same command plus r1.tests.test_local_80_addendum_3_d3c_attack
