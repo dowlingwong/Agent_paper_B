@@ -740,3 +740,15 @@ Deliver the two packets as .md and JSON files. No GPU, no host write, no launch.
 - any pool-local scratch on the execute node.
 
 Report also the spool and output bytes per job, and run the admission check on those. Make no host write, submission or deletion; this is read-only. Report the options; the Coordinator chooses.
+
+## Addendum 44 · 20:37 CET 19 Dec 2026 · qualification protocol r2, CPU work only (Science protocol r1 REVISE)
+
+The ruling is `reports/20261219-sci-packets/B4F_QUALIFICATION_PROTOCOL_R1_SCIENCE_RULING.md`. Revise the protocol in one pass:
+- **Item 2 · seeds.** Reuse the 44 released D3 seed ids as **fixed engineering fixtures** only. Record and reconcile exactly the 88 collisions in the qualification manifest. Verify their cleared provenance, their isolation from Paper C state and inputs, and that §4F and §4A stay excluded. Keep the failed scan and the unchanged production collision checker. Any additional collision blocks the reuse.
+- **Item 3 · bound.** Plan on **5,676 s per job and 7.147 GPU-h** (four full reservations total 7.146666667 including the 0.84 spent). Specify the amendment of the conflicting 1.0 GPU-h per-start guard and of every dependent enforcement and ledger binding. Write it, but do not apply it before the owner approves.
+- **Item 4 · rehearsal.** Plan, without submitting, the changed-bound rehearsal: actual card release with both callbacks stalled, measuring enforcement latency and billing, and held or evicted partial retrieval with hashes and no re-execution. **Do not submit anything.** Every write on DeepThought is blocked by the §4A hold (addendum 43). Say whether any part can be rehearsed with zero bytes on DeepThought, for example on TASL-7.
+- **Item 6.** Freeze the component maxima, floors, shared overhead, billed reconciliation, rounding and the c → m formula; any failed, truncated or stopped job invalidates the qualification.
+- **Item 7.** Correct the CPU accounting to **370 units**: 2,347.912 s total overhead, about 6.3457 s per unit, with the fit STOP kept.
+- **Item 8.** Give the list of checks before admission. The divergence quote is now in `PREDICTION_AND_ANALYSIS.md` revision 3.
+
+Deliver protocol revision 2 as .md and JSON.
