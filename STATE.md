@@ -23,14 +23,16 @@ This section and the section "Queue 16 Dec" supersede every order, hold and sign
 
 | Role | Order | Notes |
 |---|---|---|
-| **Local** | `-72` (C proof check) → `-73` (C reproduction, part 1 implement only) → `-70` (B P1, preparation) → `-71` (P2, design) | accepted: … -62, -64, -65, -66 |
-| **Compute** | **`-63` running (first, always)**; beside it, Mac CPU only: `-67` addendum 1 (Science REVISE) → `-68` (B P1) → `-69` (C P1 design + pilot) | accepted: … -61, -63 first start, -67 (dev) |
+| **Local** | `-73` add. 1 → `-78` (C SGD-DL code) → `-74` (§4F implementation) | accepted: … -66, -70, -71, -72, -73 part 1 |
+| **Compute** | **`-63` first**; `-75` (H200 test, now) → `-76` (D.3c) → `-77` (C SGD-DL qualification); Mac: `-69` add. 5; `-68` parked | accepted: … -63 first start, -67, -69 add. 4, -68 add. 4 |
 | **Writer** | `-26` (B follow-up: B and C now, A after -65/-66) → `-25` (C fragment; not ready until a prospective C evidence stage) | accepted: … -23, -24 (manuscript main 7918fca3a; research pin updated) |
 | **Science** | no open request | §4A pilot result ACCEPT (N = 329); §4A confirmation v3 ACCEPT (1efcefb8…) |
 | **Coordinator** | technical acceptance, merges, B stage packet, canon/COMPUTE.md update after compute -01, daily Chinese digest | |
 
 Priorities: P0 = Paper B evidence, L1, M1, LeadingOnes, §4A, manuscript. P1 = outer-selection follow-up, M2, M3 pilot, Paper C low-cost CPU. P2 = D.3c and other extensions. If one large new experiment fits, it is §4A.
 All cards dated before 16 Dec are historical unless named above.
+
+**19 Dec 01:52 — owner instruction relayed by Codex (R1-BC-PARALLEL-DEC19; Codex writes PLAN/runbook/canon): three parallel items dispatched, -63 untouched and first. §4F: local -74 (implementation; Science design review 20261219-b-4f-design), compute -75 (HTCondor H200 single-card dual-service test, cap 2 GPU-h eng.). D.3c: compute -76 (repair, Linux on TASL-7, TASL-2 check, 144-campaign stage prep; cap 80 GPU-h). C: local -78 (SGD-DL CIFAR train-only code), compute -77 (env + 100-epoch qualification on TASL-7 4090; cap 2.25 GPU-h; 64 roots only after ACCEPT + PLAN). -68 BLOCKED a second time (amended; allowlist, tuning leakage, budget semantics, implementation): parked; joint root-cause check per rule 5 before any resubmission.** Handled tips unchanged.
 
 **19 Dec 01:48 — accepted: compute -69 add. 4 (10d9b4a3f: two stale digests recorded, reference v1 4f41ebd4…, observable rule = SPEC §3), compute -68 add. 4 (a74b41e45: amended record; 70 of 103 sources are host-only, so the host copy is the open blocker), local -73 part 1 (e7e757f1d: own code b12ab03b…, input checks 13/13, 272,000 recommendations, toy tests 6/6; no mixture run), local -70 (bed87780b: §4F four-arm packet; disjoint seed block 11,300,001–; 203–364 pairs at 0.20; held until after §4A), local -71 (ae02b148e: critical-step fork design). SPEC v2 (6dc80eef…): weights, disclosure, compared fields, reference completeness, key map. local -73 add. 1, compute -69 add. 5.** Handled tips: compute a74b41e45, local ae02b148e, writer 581729e35, infra 45bd76e5c.
 

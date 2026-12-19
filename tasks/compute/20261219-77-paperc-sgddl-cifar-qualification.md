@@ -1,0 +1,7 @@
+# compute/20261219-77 — P0 (C) · SGD-DL CIFAR train-only restoration: environment and 100-epoch qualification on TASL-7 4090 (tier 2 now)
+
+for: compute · written 01:52 CET 19 Dec · after -76's qualification; needs Local -78's code.
+
+Authority: owner instruction of 19 Dec relayed by Codex ("我同意你说的建议并行的三件事，以及新资源分配。去做，修改现有实验顺序和新增计算预算，修改 runbook，启动新实验"), recorded by Codex as R1-BC-PARALLEL-DEC19 (PLAN, runbook, canon on `codex/bc-parallel-20261219`, merged on delivery). It supersedes "after §4A" and "Mac only" **for these three work items only**. **-63 stays untouched and first**; nothing here may touch deepthought2's L40S pair, the confirmation roots, or charge anything to -63. Engineering and qualification (tier 2) launch now; any evidence stage starts only after Science ACCEPT and its PLAN row, which I obtain. Count every failed attempt against the cap. All remote submissions are recorded with their IDs in your report.
+
+**Cap (C): 2.25 GPU-hours including all checks and failed attempts.** On the TASL-7 RTX 4090 under its own lease (D.3c's lease first when both are ready): build the environment for Local -78's train-only restoration code, verify checkpoint save/restore byte-equal, and run one **100-epoch qualification** on the CIFAR training split only (no official test split is touched or loaded). Report environment digest, epoch time, GPU-hours, determinism of restore, and the measured cost of one development root. **The development run (at most 64 roots) starts only after Science ACCEPT and PLAN**, which I obtain from your report and Local's.
