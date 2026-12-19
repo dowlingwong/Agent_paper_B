@@ -70,3 +70,17 @@ This note accompanies Compute's corrected record (`coord/compute` 1911ca870, `re
   - 50/50 tests pass.
 - **Local's re-check of revision 5** (`coord/local` de1942665) is **ACCEPT**. An extra undercount variant was also refused.
 - **Launch condition (unchanged).** `D3CBudgetGuard`, `DeadmanLeaseRelease` and `D3CStorageGuard` are not yet called from `d3c_production.py` or `tools/d3c_production_wrapper.py`. Local listed the six call sites; their wiring is a **reviewed launch binding** with an integration test, checked by Local before any admission. The isolation consumers are already integrated.
+
+## Revision 5 · 07:12 CET 19 Dec · Coordinator item 2 of Science REVISE r4 (`D3C_144_STAGE_R4_SCIENCE_RULING.md`): one authoritative admission rule
+
+**This rule supersedes** every earlier form, wherever it appears: the "projected U + R" wording, the single-card release wording, and the per-recovery variants. It applies to **every admission, first attempt and recovery alike**:
+
+1. **Projected cost.** The unit's projected worst-case cost must be **≤ U_max = 4.6556725833 GPU-h**, from the task-feasibility table in revision 4.
+2. **Balance.** `B = 128 − S − Q` must be **≥ 9.3446785 GPU-h**, where `9.3446785 = U_max + R + H`:
+   - R = U_max is the recovery reserve;
+   - H is the release reserve for **both** hosts, 2 × 60 s.
+3. **What S and Q count.**
+   - **S** is the **cumulative actual uncapped spend** across **all attempt directories** of the stage, failed, interrupted and recovered ones included. It is read from the durable cost ledger, which is reconciled against the scheduler or lease records before each admission.
+   - **Q** is the worst-case remainder of every outstanding unit.
+4. **Refusals.** A failed check, or any unknown, ambiguous or unreconciled ledger state, refuses admission. A recovery passes the same check; R is not a separate allowance on top.
+5. **One authority.** Compute implements this one predicate in `d3c_budget.py` and quotes it verbatim in the stage record, `budget.json` and the launch binding. **No other admission wording remains in force.**

@@ -133,3 +133,25 @@ These come together with addendum 11 (the ≤ 2 s skew tolerance) in **one revis
 **Deliver** revision 4 with its affected tests, then report. **Local checks it next** (`local/20261219-79` addendum 3).
 
 **Order.** After -75 r4 is reported.
+
+## Addendum 13 · 07:12 CET 19 Dec · Science r4 REVISE on D.3c: items 1–4 before PLAN (CPU only)
+
+Ruling: `reports/20261219-sci-packets/D3C_144_STAGE_R4_SCIENCE_RULING.md`.
+
+1. **Digest cross-references.** The revision 5 packet lists `PATH_BINDINGS.json` as `9ffb67cf…` and `storage_projection.json` as `469defc8…`, but `budget.json` and the pin extract still cite `1d3119e9…` and `31e773c4…`.
+   - Regenerate every cross-reference from the files themselves, and add a check to `verify_packet.py` that fails on any stale reference.
+   - Label historical code and merge pins clearly, and keep them apart from the current guard commit `fb31ff281`.
+2. **One admission predicate** (Coordinator note revision 5). Implement it exactly in `d3c_budget.py`: projected ≤ U_max, and B = 128 − S − Q ≥ 9.3446785. S is the cumulative actual uncapped spend across all attempt directories, from the reconciled ledger. The same check applies to every admission and recovery.
+   - Quote it verbatim in the record, `budget.json` and the launch binding, and remove the superseded wording.
+   - Add tests: recovery uses the same predicate; S is summed across attempt directories; an unreconciled ledger refuses.
+3. **Accounting and release from acquisition to confirmed release.** The proposed wiring acquires the lease *before* `admit()` and stops the dead-man poller *before* cleanup. Fix both:
+   - Accounting and the dead-man start **at lease acquisition**.
+   - The poller stays alive until the release of **both** leases is **confirmed**.
+   - A stalled release callback is still bounded.
+   - The whole 60 s bound per host must hold, **including polling latency**. State it as detection plus poll interval plus release, each ≤ the stated value.
+   - Put this in the **launch integration test**; Local verifies it there.
+4. **`final_outcome` exception.** The history guard rejects outcome fields, but a top-level `final_outcome` field is documented as an exception. Show that only legitimate pre-action search information can enter that field, with the source and file:line. Add a test that rejects terminal audit information in it, both directly and nested.
+
+**Republish** revision 6 with `verify_packet.py` and the affected tests. Local then reviews the launch integration (-79 addendum 5).
+
+**Order.** -75 addendum 26 (§4F) comes first if it is ready to work on; D.3c is still blocked on TASL-2.

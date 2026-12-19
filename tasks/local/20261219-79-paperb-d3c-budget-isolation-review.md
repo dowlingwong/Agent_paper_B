@@ -67,3 +67,14 @@ Compute fixed your -79 addendum 3 findings (`coord/compute` c3ef1f94d, branch `c
 3. Give a verdict.
 
 **Order:** after -74 addendum 4.
+
+## Addendum 5 · 07:12 CET 19 Dec · after Compute -76 addendum 13 (revision 6): review the launch integration test
+
+Science r4 asks Local to check, in the **reviewed launch integration test**, these gaps:
+- accounting and dead-man coverage **from lease acquisition** until **confirmed release of both leases**: acquire before admit, and a poller stopped before cleanup;
+- **stalled release callbacks**;
+- the **complete 60 s bound**, including polling latency.
+
+Also check the single admission predicate (projected ≤ U_max, and B ≥ 9.3446785 with S cumulative across attempt directories), and the test that rejects terminal audit information in `final_outcome`.
+
+Verdict with file:line. **Order:** after -74 addendum 5 and -78 addendum 11.
