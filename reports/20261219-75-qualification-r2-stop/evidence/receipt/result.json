@@ -1,0 +1,533 @@
+{
+  "after": {
+    "free": 40461,
+    "name": "NVIDIA A100-PCIE-40GB",
+    "total": 40960,
+    "used": 4,
+    "uuid": "GPU-adfd71c5-135a-106c-5c3a-61eb8e713132"
+  },
+  "assignment": {
+    "PBC_ASSIGNED": "GPU-adfd71c5",
+    "_CONDOR_AssignedGPUs": "GPU-adfd71c5",
+    "_CONDOR_MACHINE_AD": "GPU-adfd71c5"
+  },
+  "binaries": {
+    "libggml-cuda.so": "56bdbdc3bcfa109e57406af682c991ea4b1250d946a0ab95e6fc8135ac79859a",
+    "libggml-cuda.so.0": "56bdbdc3bcfa109e57406af682c991ea4b1250d946a0ab95e6fc8135ac79859a",
+    "libggml-cuda.so.0.27.0": "56bdbdc3bcfa109e57406af682c991ea4b1250d946a0ab95e6fc8135ac79859a",
+    "llama-server": "5ceec2eb60dce54a651d49361a076e5d3d051cf8fa87af8b0f4f801afb25185e"
+  },
+  "cleanup_extra": {
+    "sidecar_iso": {
+      "exit": 0,
+      "forced_kill": false
+    }
+  },
+  "commit": "620d2225cc436ab0b001e3200e590e3b286ef9ab",
+  "cuda_visible_devices": "GPU-adfd71c5-135a-106c-5c3a-61eb8e713132",
+  "decision_checks": {},
+  "errors": [
+    "Traceback (most recent call last):\n  File \"/var/lib/condor/execute/dir_1073368/replay75.py\", line 357, in call_sidecar\n    return valid_sidecar(r)\n           ^^^^^^^^^^^^^^^^\n  File \"/var/lib/condor/execute/dir_1073368/replay75.py\", line 331, in valid_sidecar\n    raise ValueError(\"sidecar HTTP request failed\")\nValueError: sidecar HTTP request failed\n\nThe above exception was the direct cause of the following exception:\n\nTraceback (most recent call last):\n  File \"/var/lib/condor/execute/dir_1073368/replay75.py\", line 504, in main\n    iso_side.append(call_sidecar(st, step_index=i))\n                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/var/lib/condor/execute/dir_1073368/replay75.py\", line 359, in call_sidecar\n    fail_request(r, rec, f\"sidecar request at step {step_index}\", exc)\n  File \"/var/lib/condor/execute/dir_1073368/replay75.py\", line 132, in fail_request\n    raise ValueError(f\"{label} failed: {exc}; status={detail['status']}; body={detail['body']!r}; \"\nValueError: sidecar request at step 5 failed: sidecar HTTP request failed; status=500; body='{\"error\": \"ContextOverflow(\\'state exceeds 1024 tokens: 1104\\')\"}'; exception_chain=Traceback (most recent call last):\n  File \"/var/lib/condor/execute/dir_1073368/replay75.py\", line 357, in call_sidecar\n    return valid_sidecar(r)\n           ^^^^^^^^^^^^^^^^\n  File \"/var/lib/condor/execute/dir_1073368/replay75.py\", line 331, in valid_sidecar\n    raise ValueError(\"sidecar HTTP request failed\")\nValueError: sidecar HTTP request failed\n; response_chain=Traceback (most recent call last):\n  File \"/var/lib/condor/execute/dir_1073368/replay75.py\", line 82, in http_json\n    with urllib.request.urlopen(req, timeout=timeout) as resp:\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/r1/pythons/cpython-3.12.15-linux-x86_64-gnu/lib/python3.12/urllib/request.py\", line 215, in urlopen\n    return opener.open(url, data, timeout)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/r1/pythons/cpython-3.12.15-linux-x86_64-gnu/lib/python3.12/urllib/request.py\", line 521, in open\n    response = meth(req, response)\n               ^^^^^^^^^^^^^^^^^^^\n  File \"/opt/r1/pythons/cpython-3.12.15-linux-x86_64-gnu/lib/python3.12/urllib/request.py\", line 630, in http_response\n    response = self.parent.error(\n               ^^^^^^^^^^^^^^^^^^\n  File \"/opt/r1/pythons/cpython-3.12.15-linux-x86_64-gnu/lib/python3.12/urllib/request.py\", line 559, in error\n    return self._call_chain(*args)\n           ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/r1/pythons/cpython-3.12.15-linux-x86_64-gnu/lib/python3.12/urllib/request.py\", line 492, in _call_chain\n    result = func(*args)\n             ^^^^^^^^^^^\n  File \"/opt/r1/pythons/cpython-3.12.15-linux-x86_64-gnu/lib/python3.12/urllib/request.py\", line 639, in http_error_default\n    raise HTTPError(req.full_url, code, msg, hdrs, fp)\nurllib.error.HTTPError: HTTP Error 500: Internal Server Error\n\n"
+  ],
+  "finished": "2026-12-19T03:03:35Z",
+  "fixture": {
+    "sha256": "4c6a0eb4dd24fa5cc23c8e7ae844dd1c69a8a89f548b45688f51e23643bdb3a0",
+    "steps": [
+      {
+        "node": "openml_ionosphere",
+        "prompt_chars": 2301,
+        "seed": 1901510013,
+        "trial_id": "openml_ionosphere__s103-trial-002"
+      },
+      {
+        "node": "digits_mlp",
+        "prompt_chars": 2503,
+        "seed": 1203278704,
+        "trial_id": "digits_mlp__s104-trial-003"
+      },
+      {
+        "node": "tabular_mlp",
+        "prompt_chars": 2632,
+        "seed": 699152544,
+        "trial_id": "tabular_mlp__s102-trial-004"
+      },
+      {
+        "node": "openml_breast_w",
+        "prompt_chars": 2802,
+        "seed": 1602223309,
+        "trial_id": "openml_breast_w__s105-trial-006"
+      },
+      {
+        "node": "openml_ionosphere",
+        "prompt_chars": 3016,
+        "seed": 1833089500,
+        "trial_id": "openml_ionosphere__s103-trial-008"
+      },
+      {
+        "node": "openml_ionosphere",
+        "prompt_chars": 3255,
+        "seed": 2231542582,
+        "trial_id": "openml_ionosphere__s103-trial-010"
+      },
+      {
+        "node": "openml_ionosphere",
+        "prompt_chars": 3483,
+        "seed": 2960460167,
+        "trial_id": "openml_ionosphere__s103-trial-012"
+      },
+      {
+        "node": "openml_breast_w",
+        "prompt_chars": 3765,
+        "seed": 2309438797,
+        "trial_id": "openml_breast_w__s105-trial-014"
+      }
+    ]
+  },
+  "fixture_sha256": "4c6a0eb4dd24fa5cc23c8e7ae844dd1c69a8a89f548b45688f51e23643bdb3a0",
+  "hashes": {
+    ".gitattributes": "34448b82c17d60fec9b65b1f093c115ddbaadc04beb1b0140b6bfed2e012a930",
+    "LICENSE": "50cbab8a892c5f2993b8c7351a99182507472def3b1374558308605d99b86b32",
+    "README.md": "76ead24ea3de5a52610c755ffa0b6e7cb51e3c413f124a3776bc6f16b694474e",
+    "config.json": "ddc63e1c717afa86c865bb5e01313d89d72bb53b97ad4a8a03ba8510c0621670",
+    "google_gemma-4-31B-it-Q4_K_M.gguf": "2959c1b0a4f792493bb0092846ea06aec54547e47be979c282634d938d501b75",
+    "merges.txt": "a9d356d7bdf1ef4949e3e748e95b8e10ad9d4e2e838eddc38a0a7b6b94d1db8d",
+    "model.safetensors-00001-of-00002.safetensors": "df547074dce70532a0493e5433152bd17a65efb89088cfabc2e7e2371a93d712",
+    "model.safetensors-00002-of-00002.safetensors": "590fbaac095dd31db886c322d9d2f7df47777966391acf306ddddc3e4e3a15ef",
+    "model.safetensors.index.json": "eae340074abb0a5f31a6621f7ae8e8248a7c1790df04a722c4e4b70c2a6d1dbb",
+    "preprocessor_config.json": "27225450ac9c6529872ee1924fcb0962ff5634834f817040f444118116f4e516",
+    "tokenizer.json": "fe000e3ed39ed12b8d2481d527d44f93c65d37e87645d2dcc80d1bf9d50d2927",
+    "tokenizer_config.json": "3891e840d7dc5fca0af33d3a25083a735e36fe06214e3f707024820cb6b9f89c",
+    "video_preprocessor_config.json": "d039cd7d88b3502a99edd455496b75b44ecf7dd3b3669748bafac37e6cecc085",
+    "vocab.json": "ce99b4cb2983d118806ce0a8b777a35b093e2000a503ebde25853284c9dfa003"
+  },
+  "http_exchanges": [
+    {
+      "body": "{\"choices\":[{\"finish_reason\":\"stop\",\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"{\\\"summary\\\": \\\"increase-C-1.0\\\", \\\"rationale\\\": \\\"Increasing the regularization strength C may allow the model to fit the training data better, potentially improving the AUC on this small dataset.\\\", \\\"objective\\\": \\\"In config.yaml, change C from 0.15 to 1.0. Edit only config.yaml.\\\", \\\"param\\\": \\\"C\\\", \\\"old_value\\\": \\\"0.15\\\", \\\"new_value\\\": \\\"1.0\\\"}\"}}],\"created\":1797649333,\"model\":\"gemma4_31b\",\"system_fingerprint\":\"b11669-620d2225c\",\"object\":\"chat.completion\",\"usage\":{\"completion_tokens\":99,\"prompt_tokens\":650,\"total_tokens\":749,\"prompt_tokens_details\":{\"cached_tokens\":0}},\"id\":\"chatcmpl-3Hx6ZBKO5bjVwQgNBRc19vnuLVM3gM4B\",\"timings\":{\"cache_n\":0,\"prompt_n\":650,\"prompt_ms\":859.963,\"prompt_per_token_ms\":1.3230199999999999,\"prompt_per_second\":755.846472464513,\"predicted_n\":99,\"predicted_ms\":2760.25,\"predicted_per_token_ms\":28.165816326530614,\"predicted_per_second\":35.504030432026084}}",
+      "body_truncated": false,
+      "error": null,
+      "exception_chain": [],
+      "mode": "isolated_proposer",
+      "ok": true,
+      "raw_bytes": 982,
+      "seconds": 3.6283550090010976,
+      "service": "proposer",
+      "status": 200,
+      "step_index": 0,
+      "trial_id": "openml_ionosphere__s103-trial-002"
+    },
+    {
+      "body": "{\"choices\":[{\"finish_reason\":\"stop\",\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"{\\\"summary\\\": \\\"reduce-alpha-1e-5\\\", \\\"rationale\\\": \\\"Reducing regularization may allow the model to fit the digits dataset more closely, potentially increasing validation accuracy.\\\", \\\"objective\\\": \\\"In train.py, change ALPHA from 1e-4 to 1e-5. Edit only train.py.\\\", \\\"param\\\": \\\"ALPHA\\\", \\\"old_value\\\": \\\"1e-4\\\", \\\"new_value\\\": \\\"1e-5\\\"}\"}}],\"created\":1797649337,\"model\":\"gemma4_31b\",\"system_fingerprint\":\"b11669-620d2225c\",\"object\":\"chat.completion\",\"usage\":{\"completion_tokens\":96,\"prompt_tokens\":753,\"total_tokens\":849,\"prompt_tokens_details\":{\"cached_tokens\":0}},\"id\":\"chatcmpl-0f0a8wnEkC5fC14z7YmKMe8e4hR4GPWi\",\"timings\":{\"cache_n\":0,\"prompt_n\":753,\"prompt_ms\":839.731,\"prompt_per_token_ms\":1.1151806108897742,\"prompt_per_second\":896.7157339671871,\"predicted_n\":96,\"predicted_ms\":2699.533,\"predicted_per_token_ms\":28.416136842105264,\"predicted_per_second\":35.191271971855876}}",
+      "body_truncated": false,
+      "error": null,
+      "exception_chain": [],
+      "mode": "isolated_proposer",
+      "ok": true,
+      "raw_bytes": 972,
+      "seconds": 3.704703253999469,
+      "service": "proposer",
+      "status": 200,
+      "step_index": 1,
+      "trial_id": "digits_mlp__s104-trial-003"
+    },
+    {
+      "body": "{\"choices\":[{\"finish_reason\":\"stop\",\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"{\\\"summary\\\": \\\"increase-alpha-1e-3\\\", \\\"rationale\\\": \\\"Increasing L2 regularization may help the model generalize better and reduce overfitting to the 8% label noise.\\\", \\\"objective\\\": \\\"In train.py, change ALPHA from 1e-4 to 1e-3. Edit only train.py.\\\", \\\"param\\\": \\\"ALPHA\\\", \\\"old_value\\\": \\\"1e-4\\\", \\\"new_value\\\": \\\"1e-3\\\"}\"}}],\"created\":1797649341,\"model\":\"gemma4_31b\",\"system_fingerprint\":\"b11669-620d2225c\",\"object\":\"chat.completion\",\"usage\":{\"completion_tokens\":98,\"prompt_tokens\":817,\"total_tokens\":915,\"prompt_tokens_details\":{\"cached_tokens\":0}},\"id\":\"chatcmpl-WVtldf82frXaC3KOjc31N8UZNfepTZup\",\"timings\":{\"cache_n\":0,\"prompt_n\":817,\"prompt_ms\":922.667,\"prompt_per_token_ms\":1.1293353733170135,\"prompt_per_second\":885.4765587151161,\"predicted_n\":98,\"predicted_ms\":2762.19,\"predicted_per_token_ms\":28.476185567010308,\"predicted_per_second\":35.117062910227034}}",
+      "body_truncated": false,
+      "error": null,
+      "exception_chain": [],
+      "mode": "isolated_proposer",
+      "ok": true,
+      "raw_bytes": 957,
+      "seconds": 3.876903027005028,
+      "service": "proposer",
+      "status": 200,
+      "step_index": 2,
+      "trial_id": "tabular_mlp__s102-trial-004"
+    },
+    {
+      "body": "{\"choices\":[{\"finish_reason\":\"stop\",\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"{\\\"summary\\\": \\\"reduce-C-0.1\\\", \\\"rationale\\\": \\\"Since increasing C led to a decrease in val_auc, increasing regularization by decreasing C may improve generalization.\\\", \\\"objective\\\": \\\"In config.yaml, change C from 0.3 to 0.1. Edit only config.yaml.\\\", \\\"param\\\": \\\"C\\\", \\\"old_value\\\": \\\"0.3\\\", \\\"new_value\\\": \\\"0.1\\\"}\"}}],\"created\":1797649345,\"model\":\"gemma4_31b\",\"system_fingerprint\":\"b11669-620d2225c\",\"object\":\"chat.completion\",\"usage\":{\"completion_tokens\":93,\"prompt_tokens\":927,\"total_tokens\":1020,\"prompt_tokens_details\":{\"cached_tokens\":0}},\"id\":\"chatcmpl-V5y1IDqeIjhUo4FfiF1zCpZ1MG2NX1qR\",\"timings\":{\"cache_n\":0,\"prompt_n\":927,\"prompt_ms\":1027.255,\"prompt_per_token_ms\":1.1081499460625674,\"prompt_per_second\":902.4049530058261,\"predicted_n\":93,\"predicted_ms\":2624.196,\"predicted_per_token_ms\":28.52386956521739,\"predicted_per_second\":35.05835692151044}}",
+      "body_truncated": false,
+      "error": null,
+      "exception_chain": [],
+      "mode": "isolated_proposer",
+      "ok": true,
+      "raw_bytes": 952,
+      "seconds": 3.862195406007231,
+      "service": "proposer",
+      "status": 200,
+      "step_index": 3,
+      "trial_id": "openml_breast_w__s105-trial-006"
+    },
+    {
+      "body": "{\"choices\":[{\"finish_reason\":\"stop\",\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"{\\\"summary\\\": \\\"reduce-C-0.8\\\", \\\"rationale\\\": \\\"Since increasing C beyond 1.0 led to a performance drop, slightly increasing regularization by reducing C may improve generalization.\\\", \\\"objective\\\": \\\"In config.yaml, change C from 1.0 to 0.8. Edit only config.yaml.\\\", \\\"param\\\": \\\"C\\\", \\\"old_value\\\": \\\"1.0\\\", \\\"new_value\\\": \\\"0.8\\\"}\"}}],\"created\":1797649349,\"model\":\"gemma4_31b\",\"system_fingerprint\":\"b11669-620d2225c\",\"object\":\"chat.completion\",\"usage\":{\"completion_tokens\":96,\"prompt_tokens\":1028,\"total_tokens\":1124,\"prompt_tokens_details\":{\"cached_tokens\":0}},\"id\":\"chatcmpl-FSR4KJxQRVbXQpxg48IfVlY9WLNUXAXi\",\"timings\":{\"cache_n\":0,\"prompt_n\":1028,\"prompt_ms\":1099.54,\"prompt_per_token_ms\":1.0695914396887158,\"prompt_per_second\":934.9364279607836,\"predicted_n\":96,\"predicted_ms\":2731.652,\"predicted_per_token_ms\":28.75423157894737,\"predicted_per_second\":34.77748995845737}}",
+      "body_truncated": false,
+      "error": null,
+      "exception_chain": [],
+      "mode": "isolated_proposer",
+      "ok": true,
+      "raw_bytes": 968,
+      "seconds": 4.074937736993888,
+      "service": "proposer",
+      "status": 200,
+      "step_index": 4,
+      "trial_id": "openml_ionosphere__s103-trial-008"
+    },
+    {
+      "body": "{\"choices\":[{\"finish_reason\":\"stop\",\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"{\\\"summary\\\": \\\"reduce-C-0.8\\\", \\\"rationale\\\": \\\"Since increasing C beyond 1.0 led to a performance drop, slightly increasing regularization by reducing C may improve generalization.\\\", \\\"objective\\\": \\\"In config.yaml, change C from 1.0 to 0.8. Edit only config.yaml.\\\", \\\"param\\\": \\\"C\\\", \\\"old_value\\\": \\\"1.0\\\", \\\"new_value\\\": \\\"0.8\\\"}\"}}],\"created\":1797649353,\"model\":\"gemma4_31b\",\"system_fingerprint\":\"b11669-620d2225c\",\"object\":\"chat.completion\",\"usage\":{\"completion_tokens\":96,\"prompt_tokens\":1147,\"total_tokens\":1243,\"prompt_tokens_details\":{\"cached_tokens\":0}},\"id\":\"chatcmpl-WnIn3Tk08tykL3nrVuog9IKcXN5Vg1XU\",\"timings\":{\"cache_n\":0,\"prompt_n\":1147,\"prompt_ms\":1246.948,\"prompt_per_token_ms\":1.0871386224934614,\"prompt_per_second\":919.8458957390365,\"predicted_n\":96,\"predicted_ms\":2732.642,\"predicted_per_token_ms\":28.764652631578947,\"predicted_per_second\":34.76489053450836}}",
+      "body_truncated": false,
+      "error": null,
+      "exception_chain": [],
+      "mode": "isolated_proposer",
+      "ok": true,
+      "raw_bytes": 970,
+      "seconds": 4.243782936013304,
+      "service": "proposer",
+      "status": 200,
+      "step_index": 5,
+      "trial_id": "openml_ionosphere__s103-trial-010"
+    },
+    {
+      "body": "{\"choices\":[{\"finish_reason\":\"stop\",\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"{\\\"summary\\\": \\\"reduce-C-0.8\\\", \\\"rationale\\\": \\\"Since increasing C beyond 1.0 led to a performance drop, testing a slightly more regularized model may improve generalization.\\\", \\\"objective\\\": \\\"In config.yaml, change C from 1.0 to 0.8. Edit only config.yaml.\\\", \\\"param\\\": \\\"C\\\", \\\"old_value\\\": \\\"1.0\\\", \\\"new_value\\\": \\\"0.8\\\"}\"}}],\"created\":1797649357,\"model\":\"gemma4_31b\",\"system_fingerprint\":\"b11669-620d2225c\",\"object\":\"chat.completion\",\"usage\":{\"completion_tokens\":97,\"prompt_tokens\":1251,\"total_tokens\":1348,\"prompt_tokens_details\":{\"cached_tokens\":0}},\"id\":\"chatcmpl-ltbDJAaVEIvEpeCtQhjr1HDDEar09KZ3\",\"timings\":{\"cache_n\":0,\"prompt_n\":1251,\"prompt_ms\":1333.683,\"prompt_per_token_ms\":1.066093525179856,\"prompt_per_second\":938.0040084487844,\"predicted_n\":97,\"predicted_ms\":2782.207,\"predicted_per_token_ms\":28.981322916666667,\"predicted_per_second\":34.50498111750851}}",
+      "body_truncated": false,
+      "error": null,
+      "exception_chain": [],
+      "mode": "isolated_proposer",
+      "ok": true,
+      "raw_bytes": 962,
+      "seconds": 4.37657826099894,
+      "service": "proposer",
+      "status": 200,
+      "step_index": 6,
+      "trial_id": "openml_ionosphere__s103-trial-012"
+    },
+    {
+      "body": "{\"choices\":[{\"finish_reason\":\"stop\",\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"{\\\"summary\\\": \\\"reduce-C-0.1\\\", \\\"rationale\\\": \\\"Since increasing C consistently led to a decrease in val_auc, testing a smaller regularization strength may improve generalization.\\\", \\\"objective\\\": \\\"In config.yaml, change C from 0.3 to 0.1. Edit only config.yaml.\\\", \\\"param\\\": \\\"C\\\", \\\"old_value\\\": \\\"0.3\\\", \\\"new_value\\\": \\\"0.1\\\"}\"}}],\"created\":1797649362,\"model\":\"gemma4_31b\",\"system_fingerprint\":\"b11669-620d2225c\",\"object\":\"chat.completion\",\"usage\":{\"completion_tokens\":94,\"prompt_tokens\":1442,\"total_tokens\":1536,\"prompt_tokens_details\":{\"cached_tokens\":0}},\"id\":\"chatcmpl-SkZ3JjgtyGHXAJyfN2BGH43QpFdHNZSo\",\"timings\":{\"cache_n\":0,\"prompt_n\":1442,\"prompt_ms\":1535.459,\"prompt_per_token_ms\":1.0648120665742025,\"prompt_per_second\":939.1328586435716,\"predicted_n\":94,\"predicted_ms\":2694.245,\"predicted_per_token_ms\":28.97037634408602,\"predicted_per_second\":34.51801896264074}}",
+      "body_truncated": false,
+      "error": null,
+      "exception_chain": [],
+      "mode": "isolated_proposer",
+      "ok": true,
+      "raw_bytes": 967,
+      "seconds": 4.500316648991429,
+      "service": "proposer",
+      "status": 200,
+      "step_index": 7,
+      "trial_id": "openml_breast_w__s105-trial-014"
+    },
+    {
+      "body": "{\"probs\": [0.01067715192622978, 0.019244175687995663, 0.016164181045726377, 0.0573438988937764, 0.12802293958860758, 0.1601546001612205, 0.1630439921834064, 0.1756264822089296, 0.15185554447277422, 0.08383669291336068, 0.014957354417346328, 0.019072986500626474], \"version\": \"A5/c3_sidecar/v1/Qwen/Qwen3.5-4B-Base@1001bb4d826a52d1f399e183466143f4da7b741b\", \"digest\": \"a27ed3f1cd136a8aaef6104f84d40c39defa7ecee3138b7b3a75a00c14caea0e\", \"compute_s\": 0.3172320659941761}",
+      "body_truncated": false,
+      "error": null,
+      "exception_chain": [],
+      "mode": "isolated_sidecar",
+      "ok": true,
+      "raw_bytes": 467,
+      "seconds": 0.3189071320084622,
+      "service": "sidecar",
+      "status": 200,
+      "step_index": 0,
+      "trial_id": "openml_ionosphere__s103-trial-002"
+    },
+    {
+      "body": "{\"probs\": [0.004003322101157545, 0.01896240699728217, 0.01506934310265323, 0.04915768707248964, 0.11181406267720113, 0.15324740462271294, 0.16940442332859731, 0.19526246410221326, 0.160738389933776, 0.08815382481759751, 0.015432300203827057, 0.018754371040492237], \"version\": \"A5/c3_sidecar/v1/Qwen/Qwen3.5-4B-Base@1001bb4d826a52d1f399e183466143f4da7b741b\", \"digest\": \"a27ed3f1cd136a8aaef6104f84d40c39defa7ecee3138b7b3a75a00c14caea0e\", \"compute_s\": 0.3461997090053046}",
+      "body_truncated": false,
+      "error": null,
+      "exception_chain": [],
+      "mode": "isolated_sidecar",
+      "ok": true,
+      "raw_bytes": 468,
+      "seconds": 0.3478236359951552,
+      "service": "sidecar",
+      "status": 200,
+      "step_index": 1,
+      "trial_id": "digits_mlp__s104-trial-003"
+    },
+    {
+      "body": "{\"probs\": [0.0036711236639812342, 0.018711238932708454, 0.014837777109209001, 0.04940927555981644, 0.11330275938374225, 0.15577691833712848, 0.17392882298102216, 0.20076817004670808, 0.16096218093084474, 0.08091209389892205, 0.01307444165101589, 0.014645197504901243], \"version\": \"A5/c3_sidecar/v1/Qwen/Qwen3.5-4B-Base@1001bb4d826a52d1f399e183466143f4da7b741b\", \"digest\": \"a27ed3f1cd136a8aaef6104f84d40c39defa7ecee3138b7b3a75a00c14caea0e\", \"compute_s\": 0.3386915000010049}",
+      "body_truncated": false,
+      "error": null,
+      "exception_chain": [],
+      "mode": "isolated_sidecar",
+      "ok": true,
+      "raw_bytes": 472,
+      "seconds": 0.3403815960045904,
+      "service": "sidecar",
+      "status": 200,
+      "step_index": 2,
+      "trial_id": "tabular_mlp__s102-trial-004"
+    },
+    {
+      "body": "{\"probs\": [0.011328661565135987, 0.016604272190777123, 0.011690552061405207, 0.04306986193670932, 0.12717221882249397, 0.17451511424262944, 0.19293788756356683, 0.19098072948298225, 0.1400233414388609, 0.06127340648015661, 0.011407540190182044, 0.018996414025100265], \"version\": \"A5/c3_sidecar/v1/Qwen/Qwen3.5-4B-Base@1001bb4d826a52d1f399e183466143f4da7b741b\", \"digest\": \"a27ed3f1cd136a8aaef6104f84d40c39defa7ecee3138b7b3a75a00c14caea0e\", \"compute_s\": 0.3841984790051356}",
+      "body_truncated": false,
+      "error": null,
+      "exception_chain": [],
+      "mode": "isolated_sidecar",
+      "ok": true,
+      "raw_bytes": 471,
+      "seconds": 0.3865300589968683,
+      "service": "sidecar",
+      "status": 200,
+      "step_index": 3,
+      "trial_id": "openml_breast_w__s105-trial-006"
+    },
+    {
+      "body": "{\"probs\": [0.017405822070992897, 0.01578262652215809, 0.01112140894655982, 0.0448080348336307, 0.12634963979213235, 0.16683185401872333, 0.184140525703315, 0.19522525820995296, 0.15137862577299505, 0.06498818206429086, 0.009655669682394868, 0.012312352382854115], \"version\": \"A5/c3_sidecar/v1/Qwen/Qwen3.5-4B-Base@1001bb4d826a52d1f399e183466143f4da7b741b\", \"digest\": \"a27ed3f1cd136a8aaef6104f84d40c39defa7ecee3138b7b3a75a00c14caea0e\", \"compute_s\": 0.39308156599872746}",
+      "body_truncated": false,
+      "error": null,
+      "exception_chain": [],
+      "mode": "isolated_sidecar",
+      "ok": true,
+      "raw_bytes": 468,
+      "seconds": 0.3950374889973318,
+      "service": "sidecar",
+      "status": 200,
+      "step_index": 4,
+      "trial_id": "openml_ionosphere__s103-trial-008"
+    },
+    {
+      "body": "{\"error\": \"ContextOverflow('state exceeds 1024 tokens: 1104')\"}",
+      "body_truncated": false,
+      "error": "HTTPError 500",
+      "exception_chain": "Traceback (most recent call last):\n  File \"/var/lib/condor/execute/dir_1073368/replay75.py\", line 82, in http_json\n    with urllib.request.urlopen(req, timeout=timeout) as resp:\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/r1/pythons/cpython-3.12.15-linux-x86_64-gnu/lib/python3.12/urllib/request.py\", line 215, in urlopen\n    return opener.open(url, data, timeout)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/r1/pythons/cpython-3.12.15-linux-x86_64-gnu/lib/python3.12/urllib/request.py\", line 521, in open\n    response = meth(req, response)\n               ^^^^^^^^^^^^^^^^^^^\n  File \"/opt/r1/pythons/cpython-3.12.15-linux-x86_64-gnu/lib/python3.12/urllib/request.py\", line 630, in http_response\n    response = self.parent.error(\n               ^^^^^^^^^^^^^^^^^^\n  File \"/opt/r1/pythons/cpython-3.12.15-linux-x86_64-gnu/lib/python3.12/urllib/request.py\", line 559, in error\n    return self._call_chain(*args)\n           ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/r1/pythons/cpython-3.12.15-linux-x86_64-gnu/lib/python3.12/urllib/request.py\", line 492, in _call_chain\n    result = func(*args)\n             ^^^^^^^^^^^\n  File \"/opt/r1/pythons/cpython-3.12.15-linux-x86_64-gnu/lib/python3.12/urllib/request.py\", line 639, in http_error_default\n    raise HTTPError(req.full_url, code, msg, hdrs, fp)\nurllib.error.HTTPError: HTTP Error 500: Internal Server Error\n",
+      "mode": "isolated_sidecar",
+      "ok": false,
+      "raw_bytes": 63,
+      "seconds": 0.016373256003134884,
+      "service": "sidecar",
+      "status": 500,
+      "step_index": 5,
+      "trial_id": "openml_ionosphere__s103-trial-010"
+    }
+  ],
+  "image": "ghcr.io/dowlingwong/r1-htc-gpu@sha256:49dd9900e0bbb004fe1f45573583cf0cffeb9fe3d98f0ef6d3aa16fb4fe75949",
+  "initial": {
+    "free": 40461,
+    "name": "NVIDIA A100-PCIE-40GB",
+    "total": 40960,
+    "used": 4,
+    "uuid": "GPU-adfd71c5-135a-106c-5c3a-61eb8e713132"
+  },
+  "job_ad": {
+    "RemoteWallClockTime": null,
+    "containerimage": "docker://ghcr.io/dowlingwong/r1-htc-gpu@sha256:49dd9900e0bbb004fe1f45573583cf0cffeb9fe3d98f0ef6d3aa16fb4fe75949",
+    "globaljobid": "deepthought.etp.kit.edu#760392.0#1797648928",
+    "jobstartdate": "1797648992",
+    "numjobstarts": "0",
+    "qdate": "1797648928",
+    "requestgpus": "1"
+  },
+  "key": "pbc-20261219-75-a100-qual-r2",
+  "modes": {
+    "isolated_proposer": {
+      "min_free_mib": 18881,
+      "peak_gpu_mib": 21583,
+      "samples": 74
+    },
+    "isolated_sidecar": {
+      "min_free_mib": 31081,
+      "peak_gpu_mib": 9383,
+      "samples": 81
+    }
+  },
+  "prop_matching": {},
+  "request_failures": [
+    {
+      "body": "{\"error\": \"ContextOverflow('state exceeds 1024 tokens: 1104')\"}",
+      "body_truncated": false,
+      "error": "HTTPError 500",
+      "exception_chain": "Traceback (most recent call last):\n  File \"/var/lib/condor/execute/dir_1073368/replay75.py\", line 82, in http_json\n    with urllib.request.urlopen(req, timeout=timeout) as resp:\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/r1/pythons/cpython-3.12.15-linux-x86_64-gnu/lib/python3.12/urllib/request.py\", line 215, in urlopen\n    return opener.open(url, data, timeout)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/r1/pythons/cpython-3.12.15-linux-x86_64-gnu/lib/python3.12/urllib/request.py\", line 521, in open\n    response = meth(req, response)\n               ^^^^^^^^^^^^^^^^^^^\n  File \"/opt/r1/pythons/cpython-3.12.15-linux-x86_64-gnu/lib/python3.12/urllib/request.py\", line 630, in http_response\n    response = self.parent.error(\n               ^^^^^^^^^^^^^^^^^^\n  File \"/opt/r1/pythons/cpython-3.12.15-linux-x86_64-gnu/lib/python3.12/urllib/request.py\", line 559, in error\n    return self._call_chain(*args)\n           ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/r1/pythons/cpython-3.12.15-linux-x86_64-gnu/lib/python3.12/urllib/request.py\", line 492, in _call_chain\n    result = func(*args)\n             ^^^^^^^^^^^\n  File \"/opt/r1/pythons/cpython-3.12.15-linux-x86_64-gnu/lib/python3.12/urllib/request.py\", line 639, in http_error_default\n    raise HTTPError(req.full_url, code, msg, hdrs, fp)\nurllib.error.HTTPError: HTTP Error 500: Internal Server Error\n",
+      "label": "sidecar request at step 5",
+      "mode": "isolated_sidecar",
+      "ok": false,
+      "raw_bytes": 63,
+      "response_exception_chain": "Traceback (most recent call last):\n  File \"/var/lib/condor/execute/dir_1073368/replay75.py\", line 82, in http_json\n    with urllib.request.urlopen(req, timeout=timeout) as resp:\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/r1/pythons/cpython-3.12.15-linux-x86_64-gnu/lib/python3.12/urllib/request.py\", line 215, in urlopen\n    return opener.open(url, data, timeout)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/r1/pythons/cpython-3.12.15-linux-x86_64-gnu/lib/python3.12/urllib/request.py\", line 521, in open\n    response = meth(req, response)\n               ^^^^^^^^^^^^^^^^^^^\n  File \"/opt/r1/pythons/cpython-3.12.15-linux-x86_64-gnu/lib/python3.12/urllib/request.py\", line 630, in http_response\n    response = self.parent.error(\n               ^^^^^^^^^^^^^^^^^^\n  File \"/opt/r1/pythons/cpython-3.12.15-linux-x86_64-gnu/lib/python3.12/urllib/request.py\", line 559, in error\n    return self._call_chain(*args)\n           ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/r1/pythons/cpython-3.12.15-linux-x86_64-gnu/lib/python3.12/urllib/request.py\", line 492, in _call_chain\n    result = func(*args)\n             ^^^^^^^^^^^\n  File \"/opt/r1/pythons/cpython-3.12.15-linux-x86_64-gnu/lib/python3.12/urllib/request.py\", line 639, in http_error_default\n    raise HTTPError(req.full_url, code, msg, hdrs, fp)\nurllib.error.HTTPError: HTTP Error 500: Internal Server Error\n",
+      "seconds": 0.016373256003134884,
+      "service": "sidecar",
+      "status": 500,
+      "step_index": 5,
+      "trial_id": "openml_ionosphere__s103-trial-010",
+      "validation_error": "ValueError('sidecar HTTP request failed')",
+      "validation_exception_chain": "Traceback (most recent call last):\n  File \"/var/lib/condor/execute/dir_1073368/replay75.py\", line 357, in call_sidecar\n    return valid_sidecar(r)\n           ^^^^^^^^^^^^^^^^\n  File \"/var/lib/condor/execute/dir_1073368/replay75.py\", line 331, in valid_sidecar\n    raise ValueError(\"sidecar HTTP request failed\")\nValueError: sidecar HTTP request failed\n"
+    }
+  ],
+  "requests": [
+    {
+      "mode": "isolated_proposer",
+      "responses": [
+        {
+          "completion_tokens": 99,
+          "content": "{\"summary\": \"increase-C-1.0\", \"rationale\": \"Increasing the regularization strength C may allow the model to fit the training data better, potentially improving the AUC on this small dataset.\", \"objective\": \"In config.yaml, change C from 0.15 to 1.0. Edit only config.yaml.\", \"param\": \"C\", \"old_value\": \"0.15\", \"new_value\": \"1.0\"}",
+          "content_sha256": "f99af83feb36069be424806c691099463ad013982600c3e6da8f12fbd657c0c9",
+          "prompt_tokens": 650,
+          "raw_bytes": 982,
+          "seconds": 3.6283550090010976
+        },
+        {
+          "completion_tokens": 96,
+          "content": "{\"summary\": \"reduce-alpha-1e-5\", \"rationale\": \"Reducing regularization may allow the model to fit the digits dataset more closely, potentially increasing validation accuracy.\", \"objective\": \"In train.py, change ALPHA from 1e-4 to 1e-5. Edit only train.py.\", \"param\": \"ALPHA\", \"old_value\": \"1e-4\", \"new_value\": \"1e-5\"}",
+          "content_sha256": "defea4c156b0f049bf12e3c15543e51d587f3ddc9fe933db4f9ef9b32a26080b",
+          "prompt_tokens": 753,
+          "raw_bytes": 972,
+          "seconds": 3.704703253999469
+        },
+        {
+          "completion_tokens": 98,
+          "content": "{\"summary\": \"increase-alpha-1e-3\", \"rationale\": \"Increasing L2 regularization may help the model generalize better and reduce overfitting to the 8% label noise.\", \"objective\": \"In train.py, change ALPHA from 1e-4 to 1e-3. Edit only train.py.\", \"param\": \"ALPHA\", \"old_value\": \"1e-4\", \"new_value\": \"1e-3\"}",
+          "content_sha256": "59d2dc9e3f6e638f39d605fd2573cd4e4c25f7dbb553b61cbac21d4d738e3663",
+          "prompt_tokens": 817,
+          "raw_bytes": 957,
+          "seconds": 3.876903027005028
+        },
+        {
+          "completion_tokens": 93,
+          "content": "{\"summary\": \"reduce-C-0.1\", \"rationale\": \"Since increasing C led to a decrease in val_auc, increasing regularization by decreasing C may improve generalization.\", \"objective\": \"In config.yaml, change C from 0.3 to 0.1. Edit only config.yaml.\", \"param\": \"C\", \"old_value\": \"0.3\", \"new_value\": \"0.1\"}",
+          "content_sha256": "c5453327a0fda91494ccfaaa39acca74e129e447f4a6b50c5fc062c22b65d1e6",
+          "prompt_tokens": 927,
+          "raw_bytes": 952,
+          "seconds": 3.862195406007231
+        },
+        {
+          "completion_tokens": 96,
+          "content": "{\"summary\": \"reduce-C-0.8\", \"rationale\": \"Since increasing C beyond 1.0 led to a performance drop, slightly increasing regularization by reducing C may improve generalization.\", \"objective\": \"In config.yaml, change C from 1.0 to 0.8. Edit only config.yaml.\", \"param\": \"C\", \"old_value\": \"1.0\", \"new_value\": \"0.8\"}",
+          "content_sha256": "29c41f8947e80e5c6615de2fa54b0a28b0a8e0583f554659ad202ff735cbccfa",
+          "prompt_tokens": 1028,
+          "raw_bytes": 968,
+          "seconds": 4.074937736993888
+        },
+        {
+          "completion_tokens": 96,
+          "content": "{\"summary\": \"reduce-C-0.8\", \"rationale\": \"Since increasing C beyond 1.0 led to a performance drop, slightly increasing regularization by reducing C may improve generalization.\", \"objective\": \"In config.yaml, change C from 1.0 to 0.8. Edit only config.yaml.\", \"param\": \"C\", \"old_value\": \"1.0\", \"new_value\": \"0.8\"}",
+          "content_sha256": "29c41f8947e80e5c6615de2fa54b0a28b0a8e0583f554659ad202ff735cbccfa",
+          "prompt_tokens": 1147,
+          "raw_bytes": 970,
+          "seconds": 4.243782936013304
+        },
+        {
+          "completion_tokens": 97,
+          "content": "{\"summary\": \"reduce-C-0.8\", \"rationale\": \"Since increasing C beyond 1.0 led to a performance drop, testing a slightly more regularized model may improve generalization.\", \"objective\": \"In config.yaml, change C from 1.0 to 0.8. Edit only config.yaml.\", \"param\": \"C\", \"old_value\": \"1.0\", \"new_value\": \"0.8\"}",
+          "content_sha256": "2795aa5016103a9c4e34c0023b35d4c6776035538dd221cc885d9dfc600cd935",
+          "prompt_tokens": 1251,
+          "raw_bytes": 962,
+          "seconds": 4.37657826099894
+        },
+        {
+          "completion_tokens": 94,
+          "content": "{\"summary\": \"reduce-C-0.1\", \"rationale\": \"Since increasing C consistently led to a decrease in val_auc, testing a smaller regularization strength may improve generalization.\", \"objective\": \"In config.yaml, change C from 0.3 to 0.1. Edit only config.yaml.\", \"param\": \"C\", \"old_value\": \"0.3\", \"new_value\": \"0.1\"}",
+          "content_sha256": "444eb0265fbd576393ab5dbb602ffae75a9a9c8a35209bc69bde211e0f88fa51",
+          "prompt_tokens": 1442,
+          "raw_bytes": 967,
+          "seconds": 4.500316648991429
+        }
+      ]
+    }
+  ],
+  "script_end_epoch": 1797649415.2525964,
+  "script_runtime_s": 128.08917212486267,
+  "script_start_epoch": 1797649287.1634243,
+  "services": {
+    "isolated_proposer": {
+      "proposer_iso": {
+        "argv": [
+          "/opt/r1/llama/bin/llama-server",
+          "-m",
+          "/var/lib/condor/execute/dir_1073368/google_gemma-4-31B-it-Q4_K_M.gguf",
+          "--alias",
+          "gemma4_31b",
+          "-c",
+          "32768",
+          "-ngl",
+          "999",
+          "-np",
+          "1",
+          "--jinja",
+          "--chat-template-kwargs",
+          "{\"enable_thinking\":false}",
+          "--cache-type-k",
+          "q8_0",
+          "--cache-type-v",
+          "q8_0",
+          "--no-webui",
+          "--host",
+          "127.0.0.1",
+          "--port",
+          "18097",
+          "--threads",
+          "2"
+        ],
+        "cuda": "GPU-adfd71c5-135a-106c-5c3a-61eb8e713132",
+        "health": {
+          "first_http_s": 0.001310218998696655,
+          "json": {
+            "status": "ok"
+          },
+          "ok": true,
+          "seconds": 10.898311807992286
+        },
+        "mode": "isolated_proposer",
+        "pid": 1211,
+        "startup_s": 10.899674396991031
+      },
+      "stop": {
+        "proposer_iso": {
+          "exit": 0,
+          "forced_kill": false
+        }
+      }
+    },
+    "isolated_sidecar": {
+      "sidecar_iso": {
+        "argv": [
+          "/opt/r1/envs/trackp/bin/python3",
+          "-I",
+          "-B",
+          "/var/lib/condor/execute/dir_1073368/sidecar_qual.py",
+          "/var/lib/condor/execute/dir_1073368",
+          "18098",
+          "/var/lib/condor/execute/dir_1073368/receipt/placement_isolated.json"
+        ],
+        "cuda": "GPU-adfd71c5-135a-106c-5c3a-61eb8e713132",
+        "health": {
+          "first_http_s": 0.0023520510003436357,
+          "json": {
+            "digest": "a27ed3f1cd136a8aaef6104f84d40c39defa7ecee3138b7b3a75a00c14caea0e",
+            "status": "ok",
+            "version": "A5/c3_sidecar/v1/Qwen/Qwen3.5-4B-Base@1001bb4d826a52d1f399e183466143f4da7b741b"
+          },
+          "ok": true,
+          "seconds": 46.197085620005964
+        },
+        "mode": "isolated_sidecar",
+        "pid": 1624,
+        "startup_s": 46.19840739898791
+      }
+    }
+  },
+  "sidecar_matching": {},
+  "started": "2026-12-19T03:01:27Z",
+  "status": "FAIL",
+  "task": "compute/20261219-75",
+  "version": {
+    "cmd": [
+      "/opt/r1/llama/bin/llama-server",
+      "--version"
+    ],
+    "rc": 0,
+    "stderr": "version: 0.7.0-dev (build 11669, commit 620d2225c)\nbuilt with GNU 11.5.0 for Linux x86_64\n",
+    "stdout": ""
+  },
+  "workload": {
+    "arm_weights": {
+      "K": 0.25,
+      "L": 0.25,
+      "P": 0.25,
+      "X": 0.25
+    },
+    "manager_calls_per_campaign": 20,
+    "sidecar_forecasts_per_sidecar_arm_campaign": 6,
+    "tolerances": {
+      "forecast_l1": 0.0001,
+      "forecast_max_abs": 1e-05
+    },
+    "worker_runs_per_campaign": 20,
+    "worker_seconds_per_campaign": 32.27698792645242
+  }
+}
