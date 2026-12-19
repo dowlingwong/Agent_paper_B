@@ -32,6 +32,8 @@ This section and the section "Queue 16 Dec" supersede every order, hold and sign
 Priorities: P0 = Paper B evidence, L1, M1, LeadingOnes, §4A, manuscript. P1 = outer-selection follow-up, M2, M3 pilot, Paper C low-cost CPU. P2 = D.3c and other extensions. If one large new experiment fits, it is §4A.
 All cards dated before 16 Dec are historical unless named above.
 
+**19 Dec 02:23 — research main b76b79b61 (merged codex/bc-parallel-runtime aae0d2e9e, runbook A100 checks; D8 ok). local -73 add. 1 (5ed60891a) received: SPEC v2 code 2e916b4eb, schema published; KEY_MAP in progress. -75 addendum 7 (exact Qwen path on deepthought; pilot sidecar binding lines 34–68); -78 addendum 4 (concurrent with -74).** Handled tips: compute dd49db75f, local 5ed60891a, writer 74ee31a8f, infra 88d3b473f.
+
 **19 Dec 02:20 — -75 addendum 6: the pilot's libggml-cuda.so is sm_89 only (Codex cuobjdump), so the A100 probe uses the pinned Track P v2.2 multiarch server from the same source 620d2225c (Coordinator technical approval, §4F engineering only; model digests fixed; executable/library/image/argv recorded; fixture qualification before evidence; no §4A change). Qwen base shards readable on deepthought /work.** Handled tips unchanged.
 
 **19 Dec 02:18 — Codex dry-run match for -75 on TOpAS c03-001-175 (infra 055b868c6: 100 % match, no submission); passed to Compute as -75 addendum 5 (fit check on 40 GB A100 before choosing it). Local round started ~02:16 (read -70…-78 cards).** Handled tips: compute dd49db75f, local ae02b148e, writer 74ee31a8f, infra 055b868c6.

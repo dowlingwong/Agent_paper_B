@@ -17,3 +17,7 @@ Single training split, two engineering roots and three actions, 100 epoch units 
 ## Addendum 3 · 02:02 CET 19 Dec · Codex's code to review
 
 Review `codex/bc-sgddl-restore-20261219` at **821ad18f54f610b484ac81fceb20ffeffd3c66bb** (note `coord/infra` 446999cd2): the checks of addendum 2, plus seed streams `seeds(0)`/`seeds(1)` and the test-loader denial. After -74. Then write the development-pilot logic for at most 64 roots (you own it) for a stage request.
+
+## Addendum 4 · 02:23 CET 19 Dec · correction to addendum 3: concurrent, not "after -74"
+
+Addendum 3 said "After -74". That is superseded by `-74` addendum 3: do **-78 concurrently with -74** in the same round (review of 821ad18f5 and the 64-root pilot logic); when one waits, work on the other; -74 first in the report.
