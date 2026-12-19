@@ -32,6 +32,8 @@ This section and the section "Queue 16 Dec" supersede every order, hold and sign
 Priorities: P0 = Paper B evidence, L1, M1, LeadingOnes, §4A, manuscript. P1 = outer-selection follow-up, M2, M3 pilot, Paper C low-cost CPU. P2 = D.3c and other extensions. If one large new experiment fits, it is §4A.
 All cards dated before 16 Dec are historical unless named above.
 
+**19 Dec 20:39 — Published §4F prediction rev 3 on main 282da3cb4 (docs/r1/reports/b4f_20261219/, sha 78d5ccb3, before any exposure; D8 check passed).** Handled tips unchanged.
+
 **19 Dec 20:38 — Science stage r5 REVISE (filed): bind prediction rev 3 digest + reconcile stale refs + permitted reads/reporting/publication scope; publish prediction on main before exposure; prove divergence invariants (KEPT non-finite rejected, zero-keep incumbent = start, invalid non-cap STOP excluded despite early final); full matched base-vs-candidate suite (not targeted). Qualification separate. Compute -75 add. 45 dispatched.** Handled tips unchanged.
 
 **19 Dec 20:37 — Science qualification-protocol r1 REVISE (filed): seeds reusable as engineering fixtures (88 collisions reconciled); owner approval needed for 5,676 s/job + 7.147 GPU-h and amendment of 1.0 GPU-h/start guard; changed-bound rehearsal with real card release; staging interchangeable but §4A admission required (refused route held); CPU accounting 370 units (6.3457 s/unit overhead); c floors imply m ≤ 21, N ≤ 147. Compute -75 add. 44 (protocol r2, CPU only, no submission). Stage r5 still at Science.** Handled tips unchanged.

@@ -773,3 +773,5 @@ The Coordinator publishes the prediction artefact on main before any exposure an
 Quote file:line and sha256. If any invariant does not hold, say so plainly and propose the smallest fix. Do not change code before the Coordinator decides.
 
 **3 · Full matched comparison.** Run the **full** suite at release base `a4c3262c6` in the same environment, the same shared repository state and the same interpreter as your addendum 42 candidate run at 2abadb886. Compare the FAILED/ERROR id sets. Zero new ids is required. Reuse the candidate log from addendum 42 if the environment is unchanged; otherwise run both again.
+
+**Addendum 45, note at 20:39.** The prediction artefact revision 3 is published on main at `282da3cb4465d95ccab23bea0f21b56fea30d579`, path `docs/r1/reports/b4f_20261219/PREDICTION_AND_ANALYSIS.md`, sha256 `78d5ccb3760ccbc856f146a1d757023b607a1614b17c2f56730031f44569ed6c`, identical to the coord copy. Bind both in record 8e.
