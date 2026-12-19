@@ -11,6 +11,7 @@ reservation is run.  They exercise the guard wiring through the actual
 """
 from __future__ import annotations
 
+import hashlib
 import importlib.util
 import json
 import time
@@ -1285,3 +1286,80 @@ def test_wrapper_accepts_exact_production_hooks_from_json_config_path(tmp_path):
     assert callable(wrapper.audit_executor) and wrapper.audit_executor.__name__ == "audit_executor"
     runner = _runner(tmp_path / "runner-json", executor_config=cfg_path)
     assert runner.executor_config == cfg_path
+
+
+def test_bound_launch_hook_identities_and_nested_maps_are_immutable(tmp_path):
+    """Add.41: hook identities (and every nested mapping) are frozen; strict
+    revalidation checks the captured production identity."""
+    from r1.c3 import b4f_executor as E
+    wrapper_mod = _load_tool("b4f_job_wrapper")
+    config = _wrapper_min_config(tmp_path, executor_config=_executor_config())
+    config["arm_executor"] = R.PRODUCTION_ARM_EXECUTOR
+    config["audit_executor"] = R.PRODUCTION_AUDIT_EXECUTOR
+    wrapper = wrapper_mod.B4FJobWrapper(
+        config,
+        release_primary=lambda unit, reason: {"released": True},
+        release_fallback=lambda unit, reason: {"released": True})
+    identity = wrapper.bound_launch.hook_identities["executor.audit_environment_probe"]
+    before = dict(identity)
+    with pytest.raises(TypeError):
+        identity["pinned"] = False
+    with pytest.raises(TypeError):
+        identity["declaration"] = "injected_callable"
+    with pytest.raises(TypeError):
+        wrapper.bound_launch.hook_identities["executor.extra"] = {}
+    assert dict(wrapper.bound_launch.hook_identities[
+        "executor.audit_environment_probe"]) == before
+    assert R.PINNED_EXECUTOR_MODULE_SHA256 == hashlib.sha256(
+        Path(E.__file__).read_bytes()).hexdigest()
+    assert R.PINNED_LAUNCH_HOOKS["audit_runner"] == E.PRODUCTION_AUDIT_RUNNER
+    assert R.PINNED_LAUNCH_HOOK_IDENTITIES["audit_runner"]["qualname"] == (
+        "production_audit_runner")
+
+
+def test_production_json_binds_pinned_default_audit_runner(tmp_path):
+    """Add.41: a production JSON config with only module:name declarations binds
+    the pinned production audit_runner so audit_executor cannot fail late."""
+    from r1.c3 import b4f_executor as E
+    wrapper_mod = _load_tool("b4f_job_wrapper")
+    cfg_path = tmp_path / "executor_config.json"
+    cfg_path.write_text(json.dumps({
+        "schema": "paperb_b4f_executor_config/v1",
+        "proposer_manifest": {"proposer": {}},
+        "audit_environment_probe": E.PRODUCTION_AUDIT_ENVIRONMENT_PROBE,
+    }), encoding="utf-8")
+    config = _wrapper_min_config(tmp_path, executor_config_path=cfg_path)
+    config["arm_executor"] = R.PRODUCTION_ARM_EXECUTOR
+    config["audit_executor"] = R.PRODUCTION_AUDIT_EXECUTOR
+    wrapper = wrapper_mod.B4FJobWrapper(
+        config, release_primary=lambda unit, reason: {"released": True},
+        release_fallback=lambda unit, reason: {"released": True})
+    bound = wrapper.bound_launch
+    assert bound.executor_hook("audit_runner") is E.production_audit_runner
+    identity = dict(bound.hook_identities["executor.audit_runner"])
+    assert identity["declaration"] == "module:name" and identity["pinned"] is True
+    assert identity["module"] == "r1.c3.b4f_executor"
+    assert identity["qualname"] == "production_audit_runner"
+    assert identity["file_sha256"] == R.PINNED_EXECUTOR_MODULE_SHA256
+    # The pinned default is accepted by the runner launch binding too.
+    runner = _runner(tmp_path / "runner-json", executor_config=cfg_path)
+    assert runner.bound_launch is not None
+    assert runner.bound_launch.executor_hook("audit_runner") is E.production_audit_runner
+    # An explicit unpinned audit_runner declaration is still refused.
+    bad = tmp_path / "bad_executor_config.json"
+    bad.write_text(json.dumps({
+        "schema": "paperb_b4f_executor_config/v1",
+        "proposer_manifest": {"proposer": {}},
+        "audit_environment_probe": E.PRODUCTION_AUDIT_ENVIRONMENT_PROBE,
+        "audit_runner": "os:getcwd",
+    }), encoding="utf-8")
+    with pytest.raises((wrapper_mod.B4FLaunchBindingError, R.B4FRunnerError),
+                       match="production|unavailable|callable|resolve"):
+        bad_config = _wrapper_min_config(tmp_path / "bad",
+                                         executor_config_path=bad)
+        bad_config["arm_executor"] = R.PRODUCTION_ARM_EXECUTOR
+        bad_config["audit_executor"] = R.PRODUCTION_AUDIT_EXECUTOR
+        wrapper_mod.B4FJobWrapper(
+            bad_config,
+            release_primary=lambda unit, reason: {"released": True},
+            release_fallback=lambda unit, reason: {"released": True})

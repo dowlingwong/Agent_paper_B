@@ -37,6 +37,8 @@ import json
 import math
 import os
 import subprocess
+import sys
+import tempfile
 import time
 from pathlib import Path
 from typing import Any, Callable, Mapping, Sequence
@@ -877,7 +879,10 @@ def _find_arm_search(attempt_root: Path, arm: str, attempt_id: str) -> Path | No
 
 
 PRODUCTION_AUDIT_ENVIRONMENT_PROBE = "r1.c3.b4f_executor:production_audit_environment_probe"
+PRODUCTION_AUDIT_RUNNER = "r1.c3.b4f_executor:production_audit_runner"
 AUDIT_ENVIRONMENT_PROBE_SCHEMA = "paperb_b4f_audit_environment_probe/v1"
+_PRODUCTION_AUDIT_RUNNERS: dict[tuple[str, str, str], Any] = {}
+_PRODUCTION_AUDIT_SCRATCH_ROOT: Path | None = None
 
 
 def production_audit_environment_probe() -> dict[str, Any]:
@@ -926,6 +931,63 @@ def production_audit_environment_probe() -> dict[str, Any]:
         "required_modules": modules,
         "data_cache_root": cache_root,
     }
+
+
+def _production_audit_scratch_root() -> Path:
+    """Process scratch root for the production audit harness runner.
+
+    ``B4F_AUDIT_SCRATCH_ROOT`` may name a cleared writable directory.  When it
+    is absent, one private temporary directory is created for the process and
+    reused by every fit; the released ``run_config`` creates a fresh work
+    directory inside it per fit and preserves the scene.
+    """
+    global _PRODUCTION_AUDIT_SCRATCH_ROOT
+    configured = os.environ.get("B4F_AUDIT_SCRATCH_ROOT")
+    if configured:
+        root = Path(configured)
+        if not root.is_dir():
+            raise G.B4FEnvironmentRefusal(
+                "audit scratch root missing or not a directory")
+        return root
+    if (_PRODUCTION_AUDIT_SCRATCH_ROOT is None
+            or not _PRODUCTION_AUDIT_SCRATCH_ROOT.is_dir()):
+        _PRODUCTION_AUDIT_SCRATCH_ROOT = Path(
+            tempfile.mkdtemp(prefix="b4f_audit_scratch_"))
+    return _PRODUCTION_AUDIT_SCRATCH_ROOT
+
+
+def production_audit_runner(node: str, files: Mapping[str, str],
+                            seeds: Sequence[int]) -> list[Any]:
+    """Pinned production ``audit_runner`` for the §4F audit executor.
+
+    Uses the released D.3 ``harness_runner`` (the ``r1.c3.audit.run_config``
+    path used by §4A) with the pinned audit environment validated by
+    :func:`production_audit_environment_probe`: the worker interpreter must be
+    the running interpreter, the harness root is taken from
+    ``B4F_AUDIT_HARNESS_ROOT``, and the process scratch root is private.
+    """
+    probe = production_audit_environment_probe()
+    harness_root = str(Path(probe["harness_root"]).resolve())
+    worker_python = str(Path(probe["python"]).resolve())
+    current_python = str(Path(sys.executable).resolve())
+    if current_python != worker_python:
+        raise G.B4FEnvironmentRefusal(
+            "audit worker python differs from the running interpreter")
+    scratch = _production_audit_scratch_root()
+    key = (harness_root, str(scratch), worker_python)
+    runner = _PRODUCTION_AUDIT_RUNNERS.get(key)
+    if runner is None:
+        runner = G6.harness_runner(scratch)
+        _PRODUCTION_AUDIT_RUNNERS[key] = runner
+    previous = os.environ.get("AR_HARNESS_ROOT")
+    os.environ["AR_HARNESS_ROOT"] = harness_root
+    try:
+        return runner(node, dict(files), [int(s) for s in seeds])
+    finally:
+        if previous is None:
+            os.environ.pop("AR_HARNESS_ROOT", None)
+        else:
+            os.environ["AR_HARNESS_ROOT"] = previous
 
 
 def _environment_refusal_reason(cfg: Any, runner_fn: Any,
@@ -979,7 +1041,11 @@ def audit_executor(*, unit_id: str, attempt_id: str, attempt_root: str | Path,
     attempt_root = Path(attempt_root)
     bound = _bound_launch(executor_config, attempt_root=attempt_root)
     cfg = bound.executor_config
-    roster_row = _require_roster_row(cfg, unit_id)
+    try:
+        roster_row = _require_roster_row(cfg, unit_id)
+    except B4FExecutorError as exc:
+        raise B4FExecutorError(
+            f"audit_runner requires a valid roster_row: {exc}") from exc
     seeds = [int(s) for s in roster_row["audit_seeds"]]
     task = str(roster_row["task"])
     start_seed = int(roster_row["start_seed"])

@@ -50,15 +50,17 @@ PRODUCTION_ARM_EXECUTOR = "r1.c3.b4f_executor:arm_executor"
 PRODUCTION_AUDIT_EXECUTOR = "r1.c3.b4f_executor:audit_executor"
 PRODUCTION_AUDIT_ENVIRONMENT_PROBE = (
     "r1.c3.b4f_executor:production_audit_environment_probe")
+PRODUCTION_AUDIT_RUNNER = "r1.c3.b4f_executor:production_audit_runner"
 PINNED_LAUNCH_HOOKS = {
     "arm_executor": PRODUCTION_ARM_EXECUTOR,
     "audit_executor": PRODUCTION_AUDIT_EXECUTOR,
     "audit_environment_probe": PRODUCTION_AUDIT_ENVIRONMENT_PROBE,
+    "audit_runner": PRODUCTION_AUDIT_RUNNER,
 }
 # The stage-record code hash of the module that defines each pinned hook.
-# Updated with the stage record at revision 8c.
+# Updated with the stage record at revision 8d.
 PINNED_EXECUTOR_MODULE_SHA256 = (
-    "23c459f25aa2689e9fb9e9959b67eacbc6cc2005caf50f2f5fa37e293ec7b2cd")
+    "1ccfc6a997b82d6ea88cea05f62dffab36c9c039c74dcdebcc6de0e7b7834e2d")
 PINNED_LAUNCH_HOOK_IDENTITIES = {
     "arm_executor": {
         "spec": PRODUCTION_ARM_EXECUTOR,
@@ -76,6 +78,12 @@ PINNED_LAUNCH_HOOK_IDENTITIES = {
         "spec": PRODUCTION_AUDIT_ENVIRONMENT_PROBE,
         "module": "r1.c3.b4f_executor",
         "qualname": "production_audit_environment_probe",
+        "file_sha256": PINNED_EXECUTOR_MODULE_SHA256,
+    },
+    "audit_runner": {
+        "spec": PRODUCTION_AUDIT_RUNNER,
+        "module": "r1.c3.b4f_executor",
+        "qualname": "production_audit_runner",
         "file_sha256": PINNED_EXECUTOR_MODULE_SHA256,
     },
 }
@@ -347,6 +355,70 @@ def _bind_hook_tree(config: Mapping[str, Any], *, prefix: str, strict: bool,
     return hooks, identities
 
 
+def _pin_default_audit_runner(hooks: dict[str, Callable[..., Any]],
+                              identities: dict[str, dict[str, Any]]) -> None:
+    """Bind the pinned production audit runner when no hook was declared.
+
+    Production JSON cannot carry a Python callable.  The released production
+    default is the pinned ``production_audit_runner`` identity; an unpinned
+    ``module:name`` declaration is still refused by ``resolve_launch_hook``.
+    """
+    if "executor.audit_runner" in hooks:
+        return
+    target = resolve_launch_hook(
+        PRODUCTION_AUDIT_RUNNER, what="executor_config.audit_runner",
+        key="audit_runner", strict=True)
+    if target is None:
+        raise B4FRunnerError(
+            "executor_config.audit_runner production default unavailable (refused)")
+    identity = _callable_identity(target)
+    identity["declaration"] = "module:name"
+    identity["pinned"] = True
+    hooks["executor.audit_runner"] = target
+    identities["executor.audit_runner"] = identity
+
+
+def _validate_bound_hook_identities(bound: BoundLaunch, *, strict: bool) -> None:
+    """Re-check captured hook identities without trusting mutable metadata.
+
+    ``hook_identities`` and its nested mappings are frozen at binding.  A
+    pinned hook is re-checked against the stage-record production identity of
+    the bound callable object itself; an unpinned ``module:name`` declaration
+    is refused in strict mode.
+    """
+    for hook_key, identity in bound.hook_identities.items():
+        if not isinstance(identity, Mapping):
+            raise B4FRunnerError(
+                f"{hook_key} hook identity must be a mapping (refused)")
+        declaration = identity.get("declaration")
+        pinned = identity.get("pinned") is True
+        if declaration == "module:name":
+            if strict and not pinned:
+                raise B4FRunnerError(
+                    f"{hook_key} module:name declaration has no stage-record "
+                    f"production identity; refused (pin missing)")
+            if pinned:
+                base = str(hook_key).rsplit(".", 1)[-1]
+                expected = PINNED_LAUNCH_HOOK_IDENTITIES.get(base)
+                if expected is None or base not in PINNED_LAUNCH_HOOKS:
+                    raise B4FRunnerError(
+                        f"{hook_key} is pinned without a stage-record production "
+                        f"identity; refused (production identity pin)")
+                target = bound.callables.get(hook_key)
+                if not callable(target):
+                    raise B4FRunnerError(
+                        f"{hook_key} pinned hook has no bound callable; "
+                        f"refused (production identity pin)")
+                found = _callable_identity(target)
+                for field in ("module", "qualname", "file_sha256"):
+                    if (found.get(field) != expected.get(field)
+                            or identity.get(field) != expected.get(field)):
+                        raise B4FRunnerError(
+                            f"{hook_key} pinned identity differs from the "
+                            f"stage-record production identity; refused "
+                            f"(production identity pin)")
+
+
 def _validate_bound_launch_requirements(bound: BoundLaunch, *,
                                         require_manifest: bool,
                                         require_probe: bool) -> None:
@@ -380,13 +452,7 @@ def bind_executor_config(executor_config: Any, *, strict: bool = True,
                          source_path: str | None = None) -> BoundLaunch:
     """Bind an executor config once into an immutable :class:`BoundLaunch`."""
     if isinstance(executor_config, BoundLaunch):
-        if strict:
-            for hook_key, identity in executor_config.hook_identities.items():
-                if (identity.get("declaration") == "module:name"
-                        and not identity.get("pinned")):
-                    raise B4FRunnerError(
-                        f"{hook_key} module:name declaration has no stage-record "
-                        f"production identity; refused (pin missing)")
+        _validate_bound_hook_identities(executor_config, strict=strict)
         _validate_bound_launch_requirements(
             executor_config, require_manifest=require_manifest,
             require_probe=require_probe)
@@ -411,6 +477,7 @@ def bind_executor_config(executor_config: Any, *, strict: bool = True,
     if not isinstance(raw, Mapping):
         raise B4FRunnerError("executor_config must be a mapping or JSON path")
     hooks, identities = _bind_hook_tree(raw, prefix="executor", strict=strict)
+    _pin_default_audit_runner(hooks, identities)
     frozen_executor = _freeze_config(raw)
     empty_launch = _FrozenDict()
     bound = BoundLaunch(
@@ -421,7 +488,7 @@ def bind_executor_config(executor_config: Any, *, strict: bool = True,
         source=source,
         source_file_sha256=source_file_sha256,
         callables=_FrozenDict(hooks),
-        hook_identities=_FrozenDict(identities),
+        hook_identities=_freeze_config(identities),
     )
     _validate_bound_launch_requirements(
         bound, require_manifest=require_manifest, require_probe=require_probe)
@@ -464,7 +531,7 @@ def bind_launch_config(launch_config: Mapping[str, Any], *, strict: bool = True,
         source=bound_executor.source,
         source_file_sha256=bound_executor.source_file_sha256,
         callables=_FrozenDict(combined_hooks),
-        hook_identities=_FrozenDict(combined_identities),
+        hook_identities=_freeze_config(combined_identities),
     )
 
 
