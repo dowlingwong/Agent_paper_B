@@ -1,0 +1,93 @@
+{
+  "budget_after": {
+    "remaining_gpu_h": 1.4475,
+    "remaining_s": 5211,
+    "spent_gpu_h": 0.5525,
+    "spent_s": 1989
+  },
+  "charge_remote_wall_clock_s": 435.0,
+  "cleanup_extra": {
+    "sidecar_iso": {
+      "exit": 0,
+      "forced_kill": false
+    }
+  },
+  "exit": 2,
+  "failure": {
+    "body": "{\"error\": \"ContextOverflow('state exceeds 1024 tokens: 1104')\"}",
+    "error": "HTTPError 500",
+    "mode": "isolated_sidecar",
+    "raw_bytes": 63,
+    "seconds": 0.016373256003134884,
+    "service": "sidecar",
+    "status": 500,
+    "step_index": 5,
+    "trial_id": "openml_ionosphere__s103-trial-010"
+  },
+  "finished": "2026-12-19T03:03:35Z",
+  "gpu_baseline": {
+    "after": {
+      "free": 40461,
+      "name": "NVIDIA A100-PCIE-40GB",
+      "total": 40960,
+      "used": 4,
+      "uuid": "GPU-adfd71c5-135a-106c-5c3a-61eb8e713132"
+    },
+    "initial": {
+      "free": 40461,
+      "name": "NVIDIA A100-PCIE-40GB",
+      "total": 40960,
+      "used": 4,
+      "uuid": "GPU-adfd71c5-135a-106c-5c3a-61eb8e713132"
+    }
+  },
+  "http_exchanges_by_service_status": {
+    "proposer": {
+      "200": 8
+    },
+    "sidecar": {
+      "200": 5,
+      "500": 1
+    }
+  },
+  "job": "760392.0",
+  "placement": {
+    "cuda_device_name": "NVIDIA A100-PCIE-40GB",
+    "cuda_event_count": 112,
+    "cuda_visible_devices": "GPU-adfd71c5-135a-106c-5c3a-61eb8e713132",
+    "kineto_thread_error_present": false,
+    "leaf_module_count": 1903,
+    "leaf_module_type_count": 11,
+    "main_thread_ident": 140143690991424,
+    "main_thread_native_id": 1624,
+    "operator_event_total": 188,
+    "parameter_buffer_counts_by_device": {
+      "cuda:0": 4239535169
+    },
+    "placement_check_seconds": 1.5773003810027149,
+    "placement_check_thread_ident": 140143690991424,
+    "placement_check_trial_id": "openml_ionosphere__s103-trial-002",
+    "placement_result": {
+      "probs_finite": true,
+      "probs_len": 12,
+      "probs_sum": 1.0
+    },
+    "profiler_closed_before_start": true,
+    "serving_errors": [
+      "serve_request_6 ContextOverflow('state exceeds 1024 tokens: 1104')"
+    ],
+    "serving_profiler_used": false,
+    "serving_request_count": 6,
+    "serving_request_thread_idents": [
+      140109430122048
+    ],
+    "torch_version": "2.6.0+cu124"
+  },
+  "root_cause": "cleared fixture prompts 5-7 exceed the sidecar Kev pointer model max_state=1024 tokens; request 6 state=1104 tokens -> HTTP 500 ContextOverflow (sidecar source report docs/r1/reports/qwen4_kev_exp2_20261206/REPORT.md:128 max_state=1024)",
+  "script_runtime_s": 128.08917212486267,
+  "started": "2026-12-19T03:01:27Z",
+  "status": "FAIL",
+  "task": "compute/20261219-75 addendum 20 corrected qualification attempt 760392.0",
+  "time_execute_s": 132,
+  "time_slot_busy_s": 424
+}
