@@ -79,3 +79,29 @@ ACCEPT this stage as bound, or list every remaining blocker at once.
 - **What -77 computed.** Inside engineering roots 0 and 1 only, it computed validation losses for the restoration comparison, and only after that pin. It recorded traces and released no metrics.
 - **What -77 did not compute.** There is no development-root or evaluation map.
 - **Conclusion.** The criteria were frozen and published before any validation computation, and no development quantity has been exposed.
+
+
+## 7. Amendment 2 (05:41 CET 19 Dec): items 2, 3 and 5 delivered; seed-overlap note
+
+- **Item 2 (Local and Compute: allocation, checks, scoring).** Local -78 addendum 9 (`coord/local` b9c579724, `reports/20261219-78-addendum-9.md`), new tip `395783f8d43a9c5d87d6ddd41cc095f15c4a5abe`, stage-inputs digest `c0eab9ecb02a878025b4453c824f1f4c7a60622a5e5ba0de199a2b5f9c75d0ed`.
+  - **Allocation:** 32/32 roots, even IDs on prefix 0.001 and odd IDs on 0.01.
+  - **Checks, each with its test:**
+    - the pre-fork state fingerprint;
+    - an identical restored checkpoint for all three actions;
+    - identical suffix order fingerprints;
+    - eligible-root standardisation with the population SD;
+    - a nine-column unpenalised design rank;
+    - all seven v1.1 divergence triggers, with the finite raw losses preserved.
+  - **Scoring:** a failed action scores 20 from the failing epoch onward, and the earlier epoch-6 target is kept.
+  - **Summary:** it is reconstructed from the raw trace directory alone and never reads `summary.json`.
+  - **Guard:** 0.7288 GPU-h, within the bound of 2.2321.
+- **Item 3 (Compute: resource and retry bounds).** Compute -77 addendum 7 (`coord/compute` 544ac529f, `reports/20261219-77-pilot-bounds.md`).
+- **Item 5 (matched full suite, technical acceptance, publication order), done in that order.**
+  - **Matched full suite**, identical interpreter, flags and skips. The base 710ca9c14 and the final 395783f8d have an **identical FAILED/ERROR set**, `611332a1…`: 184 IDs, **0 new, 0 missing**. Torch modules: 22 passed under `hupdate`.
+  - **One flake:** a first final run showed one new ID in an untouched module (`test_a4_v7_points.py::test_no_work_before_the_guard_runs`, CPU accounting unavailable). It passed alone, and it was absent from the matched run 2. Both runs are preserved.
+  - **Technical acceptance and publication:** the Coordinator accepted 395783f8d technically and merged it into research main **8c6c59df7** (D8 ok). This is engineering code only; **a run still requires Science stage ACCEPT and PLAN.**
+- **Seed-overlap note** (Codex supplement, documented and not acted on).
+  - Codex's audit (`coord/compute` faf49657d, `reports/20261219-17-sgddl-seed-check.md`) found **0 overlaps** of the 64 development seeds with §4F and the sparse LeadingOnes ledger.
+  - The torch low-32 value 6735205 falls only *nominally* inside the E-SYN `p8_dev` INDEX interval. The actual DEV range is 6000000..6001199, and E-SYN uses a different generator, so the two do not share streams.
+  - **The roster is kept; nothing was replaced ad hoc.**
+- **Before admission, the item 5 checks are bound to Compute's sole submission:** deployed code = 8c6c59df7 / 395783f8d; the environment; the GPU lease; the seed roster `7c46a5bd…`; the file, order and split digests; the attempt ledger and the remaining balance. -77 is reused only where its dependencies match.
