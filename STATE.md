@@ -32,6 +32,8 @@ This section and the section "Queue 16 Dec" supersede every order, hold and sign
 Priorities: P0 = Paper B evidence, L1, M1, LeadingOnes, §4A, manuscript. P1 = outer-selection follow-up, M2, M3 pilot, Paper C low-cost CPU. P2 = D.3c and other extensions. If one large new experiment fits, it is §4A.
 All cards dated before 16 Dec are historical unless named above.
 
+**19 Dec 02:02 — Codex branches posted and put on the cards: -76 fix e5f6413b9 (on a9d93b127; infra 58db41113), -77/-78 restoration code 821ad18f5 (infra 446999cd2). Compute still in its 01:48 round (-69 add. 5); -75/-76/-77 next.** Handled tips: compute a74b41e45, local ae02b148e, writer 74ee31a8f, infra 446999cd2.
+
 **19 Dec 01:59 — writer -26 (74ee31a8f) accepted: manuscript main 4287bc499 (D.3 tail filled from -66, C1 bounds verbatim, 0.20σ scale examples); research pin updated, main 710ca9c14 (D8 ok). Science ACCEPT on §4F design v2 (b47c030f…): N = 7·min(52, ⌊260/(30.8c)⌋) from qualified c; descriptive primary; launch blockers listed (accounting, qualification, Local checks, stage/PLAN). local -74 and compute -75 addenda 2.** Handled tips: compute a74b41e45, local ae02b148e, writer 74ee31a8f, infra 5b89be9b2.
 
 **19 Dec 01:56 — Codex implements the -76 timestamp regression fix (on a9d93b127) and the -78 SGD-DL restoration code on separate branches (to be posted on coord/infra): marked in -76/-77/-78 addenda 2; Local reviews -78 and does its pilot analysis, owns -74; Compute uses Codex's branches, stays the only remote submitter. No restart.** Handled tips unchanged.

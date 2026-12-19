@@ -13,3 +13,7 @@ Single training split, two engineering roots and three actions, 100 epoch units 
 ## Addendum 2 · 01:56 CET 19 Dec · implementation by Codex (owner relay)
 
 **Codex writes the SGD-DL restoration engineering code** on a separate branch (posted on `coord/infra`); do **not** implement it yourself. Your part of -78 becomes: after the branch is posted, technical review and acceptance of that code (train-only assertion, byte-equal restore, branch at restored state, three actions, per-root record, CPU unit tests), and later the pilot analysis on top of it. -74 stays yours and goes first.
+
+## Addendum 3 · 02:02 CET 19 Dec · Codex's code to review
+
+Review `codex/bc-sgddl-restore-20261219` at **821ad18f54f610b484ac81fceb20ffeffd3c66bb** (note `coord/infra` 446999cd2): the checks of addendum 2, plus seed streams `seeds(0)`/`seeds(1)` and the test-loader denial. After -74. Then write the development-pilot logic for at most 64 roots (you own it) for a stage request.

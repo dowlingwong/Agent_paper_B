@@ -13,3 +13,7 @@ Start as soon as -75 is submitted (or waiting on a slot): Linux repair and quali
 ## Addendum 2 · 01:56 CET 19 Dec · implementation by Codex (owner relay)
 
 **Codex supplies the timestamp regression-test correction for the Linux receipts** on top of `a9d93b127`, on a separate branch (posted on `coord/infra`). Do not write your own fix: use Codex's branch for the Linux receipts once posted; I will add its tip here. Until then do the other -76 parts (TASL-7 qualification steps not depending on the fix, TASL-2 availability). You remain the only remote submitter.
+
+## Addendum 3 · 02:02 CET 19 Dec · Codex's fix is posted — use it now
+
+Branch `codex/bc-d3c-timestamp-20261219` at **e5f6413b98ecbc309eee34c4063bc365c4c405a9** on base `a9d93b127f4b3844de34dd7d3290cf9572e5abc8` (note `coord/infra` 58db41113, `reports/20261219-05-d3c-timestamp.md`). Only `r1/tests/test_t1_g5_job.py` changed. Make a fresh Linux attempt on TASL-7: do **not** fast-forward the research tree to the old base; keep the prior failure and all historical evidence; rebind the candidate SHA and its digests in a new receipt script; keep the intended matched Linux base and every check. Linux qualification and my technical acceptance are still required. Report actual IDs.
