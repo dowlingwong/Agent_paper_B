@@ -108,6 +108,82 @@ class BudgetTests(unittest.TestCase):
             self.assertAlmostEqual(h.spent_gpu_h, 1.0)
             self.assertEqual(h.state["units"][0]["unit_id"], "u0")
 
+    def test_future_or_backward_telemetry_does_not_delay_deadline(self):
+        g = B.D3CBudgetGuard()
+        g.admit("u", ["c1", "c2"], 1000.0)
+        calls = []
+        def hook(uid, reason):
+            calls.append((uid, reason))
+            return {"released": True, "bounded": True}
+        r = g.watchdog(1000.0 + B.UNIT_DEADLINE_CARD_SECONDS / 2.0 + 100.0,
+                       observed_card_seconds=10.0,
+                       last_telemetry_at=1000.0 + 1_000_000.0, stop_hook=hook)
+        self.assertEqual(r["action"], "budget_stop")
+        self.assertEqual(len(calls), 1)
+        self.assertTrue(g.state["stopped"])
+        g = B.D3CBudgetGuard()
+        g.admit("neg", ["c1"], 1000.0)
+        calls = []
+        r = g.watchdog(1000.0 + 20000.0, observed_card_seconds=0.0,
+                       last_telemetry_at=-100.0, stop_hook=hook)
+        self.assertEqual(r["action"], "budget_stop")
+        self.assertTrue(g.state["stopped"])
+
+    def test_stop_hook_exception_persists_stop_and_refuses_admission(self):
+        with tempfile.TemporaryDirectory() as td:
+            p = Path(td) / "budget.json"
+            g = B.D3CBudgetGuard(p)
+            g.admit("u", ["c1"], 1000.0)
+            def failing_release(uid, reason):
+                raise RuntimeError("release channel down")
+            with self.assertRaises(RuntimeError):
+                g.watchdog(1000.0 + B.UNIT_DEADLINE_CARD_SECONDS + 1.0,
+                           stop_hook=failing_release)
+            h = B.D3CBudgetGuard(p)
+            self.assertTrue(h.state["stopped"])
+            self.assertFalse(h.can_admit()["admit"])
+            self.assertIn("stop_hook_error", h.state["events"][-1])
+            with self.assertRaises(B.BudgetStop):
+                h.admit("next", ["c1"], 1000.0 + 100000.0)
+
+    def test_settle_after_watchdog_stop_assigns_no_outcome(self):
+        g = B.D3CBudgetGuard()
+        g.admit("u", ["c1"], 1000.0)
+        r = g.watchdog(1000.0 + B.UNIT_DEADLINE_CARD_SECONDS + 1.0,
+                       stop_hook=lambda uid, reason: {"released": True})
+        self.assertEqual(r["action"], "budget_stop")
+        rec = g.settle("u", actual_card_seconds=100.0, status="complete", outcome=0.75)
+        self.assertFalse(rec["scientific_outcome_assigned"])
+        self.assertIsNone(rec["outcome"])
+
+    def test_nonfinite_and_overflow_telemetry_safe_stop_persists(self):
+        for kwargs in ({"now": 1e308}, {"now": 1010.0, "observed_card_seconds": 1.0,
+                                        "last_telemetry_at": float("nan")},
+                       {"now": 1010.0, "observed_card_seconds": float("inf")}):
+            with tempfile.TemporaryDirectory() as td:
+                p = Path(td) / "budget.json"
+                g = B.D3CBudgetGuard(p)
+                g.admit("u", ["c1", "c2"], 1000.0)
+                now = kwargs.pop("now")
+                r = g.watchdog(now, stop_hook=lambda uid, reason: {"released": True}, **kwargs)
+                self.assertEqual(r["action"], "budget_stop")
+                h = B.D3CBudgetGuard(p)
+                self.assertTrue(h.state["stopped"])
+                self.assertFalse(h.can_admit()["admit"])
+
+    def test_overrun_attempt_clamps_charge_and_records_request(self):
+        g = B.D3CBudgetGuard()
+        g.admit("u", ["c1"], 1000.0)
+        rec = g.settle("u", actual_card_seconds=200.0 * 3600.0, status="complete", outcome=0.1)
+        self.assertTrue(rec["overrun_clamped"])
+        self.assertAlmostEqual(rec["charged_gpu_h"], B.CAP_GPU_H, places=9)
+        self.assertAlmostEqual(rec["requested_card_seconds"], 200.0 * 3600.0)
+        self.assertAlmostEqual(g.spent_gpu_h, B.CAP_GPU_H, places=9)
+        self.assertGreaterEqual(g.balance_gpu_h, -1e-9)
+        self.assertTrue(g.state["stopped"])
+        self.assertFalse(rec["scientific_outcome_assigned"])
+        self.assertIsNone(rec["outcome"])
+
 
 if __name__ == "__main__":
     unittest.main()

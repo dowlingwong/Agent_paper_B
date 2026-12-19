@@ -120,6 +120,34 @@ class IsolationTests(unittest.TestCase):
         p = I.PathPolicy.from_mapping(doc)
         self.assertEqual(len(p.permitted_read_roots), 1)
 
+    def test_nested_audit_outcome_keys_refused_recursively(self):
+        with self.assertRaises(I.AuditIsolationError):
+            self.guard.validate_history([{"unit_id": "unit_b", "meta": {"audit_result": 0.5}}])
+        with self.assertRaises(I.AuditIsolationError):
+            self.guard.validate_history([{"unit_id": "unit_b", "provenance": {"terminal_audit": "x"}}])
+        with self.assertRaises(I.AuditIsolationError):
+            self.guard.validate_history([{"unit_id": "unit_b", "rows": [{"nested": {"outcome": 1}}]}])
+        ok = self.guard.validate_history([{"unit_id": "unit_b", "meta": {"step": 2, "decision": "kept"}}])
+        self.assertEqual(len(ok), 1)
+
+    def test_cross_attempt_audit_reuse_refused(self):
+        g = I.AuditIsolationGuard(unit_id="unit_b", unit_root=self.unit_b, policy=self.policy,
+                                  prior_unit_roots=[self.prior_a],
+                                  prior_audit_roots=[self.prior_a / "audits"],
+                                  current_attempt_id="attempt-2")
+        self.assertTrue(g.allow_audit_reuse(source_unit_id="unit_b", current_unit_id="unit_b",
+                                            same_tree=True, source_attempt_id="attempt-2",
+                                            current_attempt_id="attempt-2"))
+        with self.assertRaises(I.AuditIsolationError):
+            g.allow_audit_reuse(source_unit_id="unit_b", current_unit_id="unit_b", same_tree=True,
+                                source_attempt_id="attempt-1", current_attempt_id="attempt-2")
+        with self.assertRaises(I.AuditIsolationError):
+            g.allow_audit_reuse(source_unit_id="unit_b", current_unit_id="unit_b", same_tree=True,
+                                source_attempt_id="attempt-1")
+        with self.assertRaises(I.AuditIsolationError):
+            g.allow_audit_reuse(source_unit_id="unit_b", current_unit_id="unit_b", same_tree=True,
+                                current_attempt_id="attempt-1")
+
 
 if __name__ == "__main__":
     unittest.main()
