@@ -11,3 +11,14 @@ Science chose an independent reproduction (case 20261219-c-decomposition-reliabi
 ## Addendum 1 · 01:48 CET 19 Dec · answers; SPEC v2 (sha 6dc80eef6ce2c537eb604a9592037b0667c590b2695f585fa8bb686022b9d04f)
 
 Part 1 (`coord/local` e7e757f1d, branch tip a6274a9fa) accepted on reading. SPEC v2 §7 answers your five questions: weights as you read them; disclosure as you implemented it (Bayes rule gets the profile, learner keeps ρ = 1 cues); outputs must include, for the fitted rule, **per-seed (32) values for every group** (G, B, H, M and integer counts) besides the means, and immediate ties, terminal ties and cancellation cells at every level; H3 check values only; keep your 18 categories. **Now:** adjust the code to SPEC v2 (toy tests only), and publish your **output schema** (every key and its meaning, no values) as `reports/20261219-73-output-schema.json` with the new code digest. Still no run on the mixture.
+
+## Addendum 2 · 03:01 CET 19 Dec · enforceable CPU limit for Part 2 (Science REVISE r2 item 3) — prepare only, do not run
+
+For Part 2 (after stage ACCEPT + PLAN only), write and test on a toy command the launcher you will use:
+- **Step 1, input check:** `( ulimit -t 900; /usr/bin/time -p python -B -m r1.c3.paperc_repro input-check --root . )`. Record u₁, the process CPU-s.
+- **Step 2, run:** `( ulimit -t $((900 - ceil(u₁))); /usr/bin/time -p python -B -m r1.c3.paperc_repro run --root . --out <fresh>/paperc_repro_outputs.json )`.
+- **Retry:** only for an infrastructure death before any output is written. Reconcile the used total (u₁ plus the failed run's CPU) first, then retry in fresh storage under `ulimit -t ⌊900 − used⌋`.
+- **STOP** if any CPU measurement is missing or uncertain, or the remainder is below 199 CPU-s. A kill by the limit (SIGXCPU/SIGKILL) is a cap STOP, never an infrastructure retry.
+- Record the `ulimit -t` value, the measured CPU-s of each step and the cumulative total in the receipt.
+
+Show a toy demonstration that `ulimit -t 1` kills a CPU-bound Python loop on this Mac. Report it with the launcher script's SHA-256.

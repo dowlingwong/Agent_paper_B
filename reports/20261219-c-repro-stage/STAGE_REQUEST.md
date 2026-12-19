@@ -85,3 +85,25 @@ ACCEPT this stage as bound, or name every remaining blocker at once.
   - reference v2: 192.4239 CPU-s, plus five failed development invocations whose CPU time was not recorded (kept as unrecorded, not estimated);
   - reference v3: 2.1384 CPU-s inside its own 10 CPU-min cap.
 - **This stage's allowance.** It is **15 CPU-minutes cumulative for Local's Part 2**: the attempt plus the single pre-output infrastructure retry together. The retry must use fresh storage. Local measures process CPU time with `/usr/bin/time -p` and records it. The run STOPs if the cumulative total would pass 15 CPU-min. Local has used 0 CPU-s of this allowance so far: its Part 1 toy tests and input check ran under -73 and are recorded there. The Mac is not a shared host, so no CPU admission rule applies.
+
+
+## 7. Revision 3 (03:01 CET 19 Dec, answering Science REVISE `20261219-c-repro-stage-r2`, all three items)
+
+**Item 1 · provenance of the 7,251 inherited v2 values.** v2 took its values from `results_67_add1.json` (current level) and `results_69_add3.json` (the other levels). It recomputed them and preserved every v1 value. The producing runs' input receipts agree with the §6 manifest:
+- **-67 addendum 1.** Receipt `coord/compute:reports/20261219-67-addendum-1-science-revise/pins_hashes_add1.txt` lists all **13 of 13 manifest files with identical SHA-256** (checked by the Coordinator, path by path). The 128 fit digests and the 272,000-recommendation verification against `predictions.jsonl` `24b73344…` were also done in that run.
+- **-69 addendum 3.** Its report (`reports/20261219-69-addendum-3-signal-reliability-design.md`, "Source pins", verified against research main 66f9a4c13) lists the 8 inputs it read, each identical to the manifest: `test.json`, `fits.jsonl`, `verdict.json`, `cue_rule.py`, `cue_worlds.py`, `cue_summary.py`, `oracle_prices.py`, `oracle_exact.py`. It did not read `lock.json`, `predictions.jsonl`, `ORACLE.md`, `PREDICTION.md` or the manifest JSON. Its inherited current-level inputs are `results_67_add1.json`.
+- **Reference v2 and v1.** The v2 run's `pins_sha256.txt` (6a5ec2981) and the v1 reference's digest check (`reports/20261219-69-addendum-4-…`, all 13) also match the manifest. Reference v3 then verified all 14 fail closed.
+
+**Item 2 · inequalities are required to hold (KEY_MAP v3 `aa63a9b4…`, changes in `KEY_MAP_v3_CHANGES.md`).**
+- For every level, **G_full ≥ G_obs** and **G_obs ≥ max(0, G_fit)** must be true. They are evaluated exactly on the compared gains, and Local's booleans must be `true`.
+- **G_obs must be nondecreasing across none ≤ weak ≤ current ≤ strong ≤ disclosure.**
+- A false value fails the reproduction even when both sides agree. These checks are bound before Local runs.
+
+**Item 3 · enforceable CPU limit (Local -73 addendum 2).**
+- **The limit.** 900 CPU-s in total for the stage, enforced by the kernel through `RLIMIT_CPU`: `ulimit -t` is set in a subshell before each process.
+- **Input check.** Step 1 is the repeated `input-check`, run under `ulimit -t 900`; its process CPU (u₁ from `/usr/bin/time -p`) is recorded.
+- **The run.** Step 2 runs under `ulimit -t ⌊900 − u₁⌋`.
+- **Retry.** Only the single eligible fresh-storage retry, for an infrastructure death before outputs, is allowed. Before it, Local reconciles consumption (u₁ plus the CPU of the failed run) and runs it under `ulimit -t ⌊900 − used⌋`.
+- **STOP conditions.**
+  - If any measurement is missing or uncertain, or the remainder would be below the measured prior run time (199 CPU-s), Local STOPs.
+  - A kill by `SIGXCPU` or `SIGKILL` from the limit is a cap STOP. It is not an infrastructure failure, and no retry follows it.
