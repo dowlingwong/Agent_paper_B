@@ -10,3 +10,7 @@ Rules for every card of this round (author decision relayed 19 Dec): the §4A co
 
 **Correction: this card is Paper B P1, not Paper C, and no price is changed.** Per search phase (early / middle / late; cut points fixed before computing), compare the **task prior** against **Kev** and **History-only** under the **same fixed price and decision rule**: RPS, calibration (reliability table), execute and keep rates, and utility. Step 0 (coverage of released/permitted records, stop and report if not covered) stays. Mac CPU only, -63 first, no B resource.
 Keep any result already produced under the earlier wording, labelled as such; use new results only within existing permissions; do not widen any read.
+
+## Addendum 2 · 01:18 CET 19 Dec · keep the fixed phases and price; feasibility checks in the coverage table only
+
+Keep the phase cut points and the price fixed as already stated (§4I: thirds of the original run cap spent before the action). In the step-0 coverage table **additionally check, without scoring**: (a) whether a sensitivity with cut points at **one quarter and three quarters** of the pre-decision budget spent is covered by released records; (b) whether a development comparison of a **fixed mixture** and a **linearly decaying task-prior weight** relative to History-only is feasible from released records. Score none of these unless approved; report feasibility, coverage and what approval would be needed. Keep results already produced; descriptive only; released or permitted records only; no new read; -63 untouched.

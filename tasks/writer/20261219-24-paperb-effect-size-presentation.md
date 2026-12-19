@@ -9,3 +9,7 @@ Edit the formal LaTeX of Paper B (manuscript main `fc3c3dc1a`) so that every **r
 ## Addendum 1 · 01:06 CET 19 Dec · C1 acceptance counts (relayed source correction)
 
 Where the text uses the C1 acceptances: they are the published C1 Sweep 2 summary over seven main tasks (`docs/r1/reviews/C1_FULL_FIRST_READER_REVIEW_20261213.md` §3.1; `generated/c1-pooled.tex`): 520 accepted = 188 with Δ ≤ 0 + 162 with 0 < Δ < δ + 170 with Δ ≥ δ; 1,695 rejected, 617 with Δ > 0, 174 of them ≥ δ. Z = 1,446 / 2,215 is a pooled denominator and does not separate exact zeros from the negative tail among the accepted: do not state a zero or severe-loss share that the summaries do not identify; say it is not identifiable (bounds only after Science checks Local -65). Published summaries only; no C1 read.
+
+## Addendum 2 · 01:18 CET 19 Dec · do not wait
+
+Do not wait for -66, -68, -70 or any new analysis: deliver -24 with released results only. After my acceptance I publish the manuscript and update the research repo's `papers/manuscript` pin (now 3476f259) to the published SHA.
