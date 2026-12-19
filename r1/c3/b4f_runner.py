@@ -60,7 +60,7 @@ PINNED_LAUNCH_HOOKS = {
 # The stage-record code hash of the module that defines each pinned hook.
 # Updated with the stage record at revision 8e.
 PINNED_EXECUTOR_MODULE_SHA256 = (
-    "b79a3811888816b7269a16b74de9fbc0302b9de5159507288c09539663958adb")
+    "41d68e8bd864257a1b5939c39cdc87e6537b3fda90598336c53c219aaa15607b")
 PINNED_LAUNCH_HOOK_IDENTITIES = {
     "arm_executor": {
         "spec": PRODUCTION_ARM_EXECUTOR,
@@ -1040,6 +1040,7 @@ class B4FUnitRunner:
         if self.consumers is not None:
             self.consumers.terminal_seals = {}
         audit_unit_open = False
+        audit_result = None
         audit_settled = False
         try:
             for index, arm in enumerate(self.arm_order):
@@ -1114,7 +1115,10 @@ class B4FUnitRunner:
         if observed is None and started is not None:
             observed = max(0.0, float(sample["now"]) - float(started))
         record = self.settle(status=status, actual_card_seconds=observed,
-                             evidence={"completed_arms": complete_arms, "invalid_arms": invalid_arms,
+                             evidence={"attempt_id": self.attempt_id,
+                                       "audit_start_sha256": (audit_result.get("audit_start_sha256")
+                                                              if isinstance(audit_result, Mapping) else None),
+                                       "completed_arms": complete_arms, "invalid_arms": invalid_arms,
                                        "terminal_seals": getattr(self.consumers, "terminal_seals", {}),
                                        "error": error,
                                        "stop_reason": self._stop_reason,

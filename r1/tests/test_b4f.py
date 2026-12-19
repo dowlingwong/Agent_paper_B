@@ -209,8 +209,9 @@ def test_engineering_epoch_divergence_unreachable_from_b4f_and_nonfinite_audit_e
     roster = R.build_roster(14)
     scales = R.load_task_scales(REPO / CONSTANTS_REL)
     audits = _audits(roster, scales["sigma_node"], include_traces=False)
+    seals = _settlements(audits)
     audits["starts"][0]["arms"]["K"]["audit_raw_gains"][0] = float("nan")
-    out = A.analyze(audits, roster, _scoring(), scales)
+    out = A.analyze(audits, roster, _scoring(), scales, settlements=seals)
     assert out["status"] == "MISSING_PRIMARY"
     assert out["missingness"]["by_arm"]["K"] == 1
     assert out["primary_contrast"]["estimable"] is False
@@ -496,15 +497,36 @@ def _audits(roster, sigma, *, missing_k=False, include_traces=True):
                  "remaining": {"runs": 19, "calls": 79}, "action": "discard"},
             ]
             rec["traces"] = {"K": trace_k, "P": trace_p}
+        cid = rec["campaign_id"]
+        rec["attempt_id"] = cid + "__a01"
+        for arm, doc in arms.items():
+            if doc["status"] != "COMPLETE":
+                continue
+            stopped = doc["cap_stop"]
+            end = "llm_call_cap" if stopped else "worker_runs"
+            term = dict(schema="paperb_b4f_arm_terminal/v1", unit_id=cid, arm=arm,
+                        campaign_id=f"b4f:{arm}:{cid}", attempt_id=rec["attempt_id"],
+                        final_snapshot_sha256="a"*64, cap_stop=True, ended_on=end,
+                        status="STOP" if stopped else "COMPLETE", stop_class=end if stopped else None)
+            doc.update(search_terminal=term, search_terminal_sha256=A.terminal_digest(term),
+                       search_status=term["status"], final_snapshot_sha256="a"*64, cap_stop=True)
         starts.append(rec)
     return {"schema": A.AUDITS_SCHEMA, "starts": starts}
+
+
+def _settlements(audits):
+    return {s["campaign_id"]: dict(unit_id=s["campaign_id"], evidence=dict(
+        attempt_id=s["attempt_id"], audit_start_sha256=A.terminal_digest(s),
+        terminal_seals={a: d.get("search_terminal_sha256") for a, d in s["arms"].items()}))
+        for s in audits["starts"]}
 
 
 def test_analysis_primary_references_position_and_missingness():
     roster = R.build_roster(14)
     scales = R.load_task_scales(REPO / CONSTANTS_REL)
     audits = _audits(roster, scales["sigma_node"])
-    out = A.analyze(audits, roster, _scoring(), scales)
+    seals = _settlements(audits)
+    out = A.analyze(audits, roster, _scoring(), scales, settlements=seals)
     assert out["schema"] == A.SCHEMA
     assert out["descriptive_only"] is True and out["confirmatory_claim"] is False
     assert out["equivalence_claim"] is False
@@ -521,11 +543,17 @@ def test_analysis_primary_references_position_and_missingness():
     assert out["arm_summaries"]["K"]["complete_all_tasks"] is True
     assert out["arm_summaries"]["K"]["equal_task_mean_normalized"] is not None
     assert out["missingness"]["total_missing_endpoints"] == 0
-    assert out["missingness"]["cap_stops_by_arm"]["X"] == 1
+    assert out["missingness"]["cap_stops_by_arm"]["X"] == len(roster["starts"])
+    # Both legal endings are caps. Isolate the single X STOP for the original count check.
+    one = copy.deepcopy(audits)
+    for s in one["starts"][1:]:
+        s["arms"]["X"] = {"status": "MISSING"}
+    single = A.analyze(one, roster, _scoring(), scales, settlements=_settlements(one))
+    assert single["missingness"]["cap_stops_by_arm"]["X"] == 1
     assert out["first_actionable_disagreements"][roster["starts"][0]["campaign_id"]]["found"] is True
     # A missing primary endpoint blocks the planned complete-pair interpretation.
     missing = _audits(roster, scales["sigma_node"], missing_k=True, include_traces=False)
-    out_missing = A.analyze(missing, roster, _scoring(), scales)
+    out_missing = A.analyze(missing, roster, _scoring(), scales, settlements=_settlements(missing))
     assert out_missing["status"] == "MISSING_PRIMARY"
     assert out_missing["missingness"]["primary_missing"] is True
     assert out_missing["missingness"]["by_arm"]["K"] == 1
@@ -561,3 +589,33 @@ def test_first_actionable_disagreement_matching_rules():
     assert A.first_actionable_disagreement(a, d)["reason"] == "unavailable_prefix"
     assert A.first_actionable_disagreement(a, a[:1])["reason"] == "unavailable_prefix"
     assert A.first_actionable_disagreement(a, copy.deepcopy(a))["reason"] == "no_disagreement"
+
+
+def test_analysis_requires_runner_seals_and_only_policy_endings():
+    roster = R.build_roster(14)
+    scales = R.load_task_scales(REPO / CONSTANTS_REL)
+    audits = _audits(roster, scales["sigma_node"])
+    seals = _settlements(audits)
+    rec = audits["starts"][0]
+    cid = rec["campaign_id"]
+    doc = rec["arms"]["K"]
+    term = doc["search_terminal"]
+    for end in ("error", "no_fundable_candidate", "other", "", None):
+        term.update(ended_on=end, cap_stop=False)
+        doc.update(search_terminal_sha256=A.terminal_digest(term), cap_stop=False)
+        fresh = _settlements(audits)
+        assert not A.authenticated_endpoint(doc, cid, "K", rec["attempt_id"],
+                                            start=rec, settlement=fresh[cid])
+    term.update(ended_on="llm_call_cap", cap_stop=True)
+    doc.update(search_terminal_sha256=A.terminal_digest(term), cap_stop=True)
+    forged = _settlements(audits)
+    for key in ("terminal_seals", "audit_start_sha256"):
+        expected = copy.deepcopy(forged)
+        expected[cid]["evidence"][key] = seals[cid]["evidence"][key]
+        report = A.analyze(audits, roster, _scoring(), scales, settlements=expected)
+        assert report["status"] == "MISSING_PRIMARY"
+        assert report["missingness"]["by_arm"]["K"] == 1
+    assert A.analyze(audits, roster, _scoring(), scales)["status"] == "MISSING_PRIMARY"
+    doc["audit_raw_gains"][0] += 1
+    assert not A.authenticated_endpoint(doc, cid, "K", rec["attempt_id"],
+                                        start=rec, settlement=forged[cid])

@@ -234,31 +234,56 @@ def eligible_terminal(term, unit_id, arm, attempt, snapshot_hash):
     if not isinstance(snapshot_hash, str) or len(snapshot_hash) != 64 or any(
             c not in "0123456789abcdef" for c in snapshot_hash):
         return False
-    cap = term.get("ended_on") in ("worker_runs", "llm_call_cap")
+    # b4f_executor -> d3.adapter._ended_on -> accounting.table_ended_on.
+    # No FIXR3/EGATE unfundable exit exists for these four policies.
+    if term.get("ended_on") not in ("worker_runs", "llm_call_cap"):
+        return False
     return (term.get("schema") == "paperb_b4f_arm_terminal/v1"
             and term.get("unit_id") == unit_id and term.get("arm") == arm
             and term.get("campaign_id") == f"b4f:{arm}:{unit_id}"
             and term.get("attempt_id") == attempt
             and term.get("final_snapshot_sha256") == snapshot_hash
             and term.get("endpoint_status") != "MISSING"
-            and term.get("cap_stop") is cap
-            and term.get("ended_on") not in (None, "", "stop")
+            and term.get("cap_stop") is True
             and (term.get("status") == "COMPLETE" or (
-                cap and term.get("status") == "STOP"
+                term.get("status") == "STOP"
                 and term.get("stop_class") == term.get("ended_on")))
             and not term.get("early_final_error"))
 
 
-def authenticated_endpoint(doc, unit_id, arm, attempt):
+def _sealed_start(start, unit_id, attempt, settlement):
+    """The caller supplies the independent durable runner settlement, never audit metadata."""
+    if not isinstance(settlement, Mapping) or settlement.get("unit_id") != unit_id:
+        return False
+    evidence = settlement.get("evidence")
+    if not isinstance(evidence, Mapping) or not isinstance(start, Mapping):
+        return False
+    try:
+        return (start.get("campaign_id") == unit_id and start.get("attempt_id") == attempt
+                and evidence.get("attempt_id") == attempt
+                and evidence.get("audit_start_sha256") == terminal_digest(start))
+    except (ValueError, TypeError):
+        return False
+
+
+def authenticated_endpoint(doc, unit_id, arm, attempt, *, start=None, settlement=None):
+    if not _sealed_start(start, unit_id, attempt, settlement):
+        return False
+    arms = start.get("arms")
+    seals = settlement["evidence"].get("terminal_seals")
+    if not isinstance(arms, Mapping) or not isinstance(seals, Mapping):
+        return False
+    if not isinstance(doc, Mapping) or terminal_digest(doc) != terminal_digest(arms.get(arm)):
+        return False
     term = doc.get("search_terminal")
     return (eligible_terminal(term, unit_id, arm, attempt, doc.get("final_snapshot_sha256"))
             and doc.get("search_status") == term["status"]
             and doc.get("cap_stop") is term["cap_stop"]
-            and doc.get("search_terminal_sha256") == terminal_digest(term))
+            and doc.get("search_terminal_sha256") == terminal_digest(term) == seals.get(arm))
 
 
 def validate_audits(audits: Mapping[str, Any], roster: Mapping[str, Any],
-                    task_scales: Mapping[str, Any]) -> tuple[dict[str, Any], dict[str, Any], dict[str, Any]]:
+                    task_scales: Mapping[str, Any], *, settlements=None) -> tuple[dict, dict]:
     """Validate audit records against the roster, endpoint rules and frozen sigma."""
     try:
         roster_report = R.check_roster(roster)
@@ -305,6 +330,7 @@ def validate_audits(audits: Mapping[str, Any], roster: Mapping[str, Any],
         arms = rec.get("arms")
         if not isinstance(arms, Mapping) or set(arms) != set(ARMS):
             raise B4FAnalysisError(f"audit start {cid}: arms must contain exactly K, P, L, X")
+        settlement = settlements.get(cid) if isinstance(settlements, Mapping) else None
         for arm in ARMS:
             arm_doc = arms[arm]
             if not isinstance(arm_doc, Mapping):
@@ -313,7 +339,8 @@ def validate_audits(audits: Mapping[str, Any], roster: Mapping[str, Any],
             gains = arm_doc.get("audit_raw_gains")
             valid = (
                 status == "COMPLETE"
-                and authenticated_endpoint(arm_doc, cid, arm, rec.get("attempt_id"))
+                and authenticated_endpoint(arm_doc, cid, arm, rec.get("attempt_id"),
+                                           start=rec, settlement=settlement)
                 and isinstance(gains, list)
                 and len(gains) == R.AUDIT_K
                 and all(_finite(g) for g in gains)
@@ -332,7 +359,7 @@ def validate_audits(audits: Mapping[str, Any], roster: Mapping[str, Any],
             raw_values[(task, int(seed), arm)] = raw_mean
             values[(task, int(seed), arm)] = raw_mean / sigma[task]
         # Optional first-disagreement traces for K vs P.
-        if "traces" in rec:
+        if "traces" in rec and _sealed_start(rec, cid, rec.get("attempt_id"), settlement):
             traces = rec["traces"]
             if not isinstance(traces, Mapping) or "K" not in traces or "P" not in traces:
                 raise B4FAnalysisError(f"audit start {cid}: traces must include K and P")
@@ -390,13 +417,13 @@ def _arm_summary(roster: Mapping[str, Any], raw_map: Mapping[tuple[str, int, str
 
 
 def analyze(audits: Mapping[str, Any], roster: Mapping[str, Any],
-            scoring_config: Mapping[str, Any], task_scales: Mapping[str, Any]) -> dict[str, Any]:
+            scoring_config: Mapping[str, Any], task_scales: Mapping[str, Any], *, settlements=None) -> dict[str, Any]:
     """Run the frozen descriptive §4F analysis and return the report document."""
     try:
         scoring = R.check_scoring_rules(scoring_config)
     except R.RosterError as exc:
         raise B4FAnalysisError(str(exc)) from exc
-    values, meta = validate_audits(audits, roster, task_scales)
+    values, meta = validate_audits(audits, roster, task_scales, settlements=settlements)
     raw_map = meta["raw"]
     sigma = meta["sigma_node"]
     missingness = meta["missingness"]

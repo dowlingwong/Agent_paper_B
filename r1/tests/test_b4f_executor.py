@@ -379,7 +379,7 @@ def test_b4f_executor_end_to_end_fixture_start(tmp_path, sidecars, task_name):
             })
     scales = R.load_task_scales(REPO / CONSTANTS, expected_sha256=R.LADDER_CONSTANTS_SHA256)
     analysis = BA.analyze(full_audits, roster, BP.FROZEN_SCORING_CONFIG,
-                          {"sigma_node": scales["sigma_node"]})
+                          {"sigma_node": scales["sigma_node"]}, settlements={unit_id: terminal})
     assert analysis["status"] == "MISSING_PRIMARY"
     missing = analysis["missingness"]["records"]
     assert any(m["campaign_id"] == unit_id and m["arm"] == "X" for m in missing)

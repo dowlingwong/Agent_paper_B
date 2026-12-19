@@ -43,13 +43,14 @@ def test_invalid_stop_and_unusable_metrics(tmp_path, sidecars, task, monkeypatch
         assert result["status"] == "interrupted"
         attempt = self.attempt_id
         root = self.attempt_root
-        arms = json.loads((root / "audits" / f"audits-{attempt}.json").read_text())["starts"][0]["arms"]
+        start = json.loads((root / "audits" / f"audits-{attempt}.json").read_text())["starts"][0]
+        arms = start["arms"]
         assert arms["K"]["status"] == "MISSING_ENDPOINT"
         assert arms["K"]["search_status"] == "STOP"
         assert "audit_raw_gains" not in arms["K"]
-        assert BA.authenticated_endpoint(arms["P"], self.unit_id, "P", attempt)
+        assert BA.authenticated_endpoint(arms["P"], self.unit_id, "P", attempt, start=start, settlement=result)
         assert not BA.authenticated_endpoint(dict(arms["P"], search_status="STOP"),
-                                             self.unit_id, "P", attempt)
+                                             self.unit_id, "P", attempt, start=start, settlement=result)
         for arm in ("K", "L"):
             folder = root / "search" / arm / attempt
             term = json.loads((folder / "terminal.json").read_text())

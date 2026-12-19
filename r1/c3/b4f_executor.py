@@ -1137,6 +1137,7 @@ def audit_executor(*, unit_id: str, attempt_id: str, attempt_root: str | Path,
     # Locate search outputs first so all four arms share one start configuration.
     # Every search-tree read passes through the consumer read guard.
     snapshots: dict[str, tuple[Path, dict[str, Any], dict[str, Any]]] = {}
+    from r1.c3 import b4f_analysis as analysis
     search_roots: dict[str, Path] = {}
     for arm in R.ARMS:
         root_path = _guard_search_read(
@@ -1150,7 +1151,6 @@ def audit_executor(*, unit_id: str, attempt_id: str, attempt_root: str | Path,
         final_path = _guard_search_read(
             consumers, arm,
             search_root / "chunk" / "campaigns" / campaign_id / "snapshots" / "final.json")
-        from r1.c3 import b4f_analysis as analysis
         seal = getattr(consumers, "terminal_seals", {}).get(arm)
         if (not seal or seal != analysis.terminal_digest(term)
                 or not final_path.is_file()
@@ -1293,6 +1293,7 @@ def audit_executor(*, unit_id: str, attempt_id: str, attempt_root: str | Path,
         "fit_cpu_seconds": fit_seconds,
         "audit_records_path": str(out_path),
         "audit_records_sha256": _sha256_file(out_path),
+        "audit_start_sha256": analysis.terminal_digest(record["starts"][0]),
         "arm_statuses": {arm: arm_docs[arm]["status"] for arm in R.ARMS},
         "failures": record["failures"],
     }
