@@ -226,3 +226,13 @@ The proposed design is:
 - a second layer that kills, at the deadline, every PID that `nvidia-smi --query-compute-apps` reports on the leased GPU.
 
 Enabling Linger is a host change, so the Coordinator is asking the author. **Do not change any host setting, and do not code this yet.** D.3c stays P2, and TASL-2 is still offline.
+
+### §4A storage protection · 16:40 CET 19 Dec 2026 (owner notice, 15:42; applies to this card)
+
+Compute acknowledged the notice on -63 at 99dea2944. It applies here too. Latest sample, 15:35Z: `state=protected`; `/work/dwong` has 31.19 GB free against a floor of 28.19 GB, leaving a **margin of 0.53 GB**; `/home/dwong` has **0 bytes free**.
+- On both DeepThought hosts: **no new staging in `/home/dwong`**. `/work/dwong` is reserved for the §4A relay and for existing commitments.
+- **Defer** discretionary staging, bulk archives and caches there until §4A is reconciled. This includes any further archive to `/work/dwong/r1_archive` (-77 addendum 16); the -75 qualification archive that is already done stays as it is.
+- **Before any new optional write on those hosts**, including HTCondor submit dirs, spool and transfer staging: run `python3 -B .work-edits/storage-20261219/section4a_space.py --admit EXTRA_BYTES` on the Mac with the peak in bytes, concurrent writes included. A nonzero exit holds that write alone.
+- For §4F, put the peak staging location and its byte count for the cost qualification, and for production, in the plan. The 29.16 GB r4 bundle must not land on `/home/dwong` or `/work/dwong`.
+
+No deletion, move, re-link, host setting, spending or restart is authorised by this notice. Keep independent work going.

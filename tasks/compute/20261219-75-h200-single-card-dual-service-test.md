@@ -641,3 +641,13 @@ Local (`coord/local` cf441411c; attack file on its review branch) gives the exec
 Local's attack tests must pass unchanged. Then Local re-checks once.
 
 **Note on cost qualification (Science r3, `B4F_COST_QUALIFICATION_R3_SCIENCE_RULING.md`).** Option A is accepted subject to verification, with one serial A100 job per four-arm start. The qualification needs owner approval for two things: the per-start job bound of **5,675 s (1.576389 GPU-h)** and an engineering cap of **7.146 GPU-h**. Do not prepare any submission until the Coordinator records that approval.
+
+### §4A storage protection · 16:40 CET 19 Dec 2026 (owner notice, 15:42; applies to this card)
+
+Compute acknowledged the notice on -63 at 99dea2944. It applies here too. Latest sample, 15:35Z: `state=protected`; `/work/dwong` has 31.19 GB free against a floor of 28.19 GB, leaving a **margin of 0.53 GB**; `/home/dwong` has **0 bytes free**.
+- On both DeepThought hosts: **no new staging in `/home/dwong`**. `/work/dwong` is reserved for the §4A relay and for existing commitments.
+- **Defer** discretionary staging, bulk archives and caches there until §4A is reconciled. This includes any further archive to `/work/dwong/r1_archive` (-77 addendum 16); the -75 qualification archive that is already done stays as it is.
+- **Before any new optional write on those hosts**, including HTCondor submit dirs, spool and transfer staging: run `python3 -B .work-edits/storage-20261219/section4a_space.py --admit EXTRA_BYTES` on the Mac with the peak in bytes, concurrent writes included. A nonzero exit holds that write alone.
+- For §4F, put the peak staging location and its byte count for the cost qualification, and for production, in the plan. The 29.16 GB r4 bundle must not land on `/home/dwong` or `/work/dwong`.
+
+No deletion, move, re-link, host setting, spending or restart is authorised by this notice. Keep independent work going.
