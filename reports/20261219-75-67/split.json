@@ -1,0 +1,163 @@
+{
+  "exclusions_required": [
+    "3-test-gate",
+    "4a-confirmation-starts",
+    "4a-pilot-starts",
+    "confirmation-audits"
+  ],
+  "roles": {
+    "digits_mlp": {
+      "calibration": [
+        "digits_mlp__s134"
+      ],
+      "early_stop": [
+        "digits_mlp__s144"
+      ],
+      "sft": [
+        "digits_mlp__s104",
+        "digits_mlp__s154",
+        "digits_mlp__s264",
+        "digits_mlp__s224",
+        "digits_mlp__s164",
+        "digits_mlp__s214",
+        "digits_mlp__s194"
+      ]
+    },
+    "openml_breast_w": {
+      "calibration": [
+        "openml_breast_w__s205"
+      ],
+      "early_stop": [
+        "openml_breast_w__s155"
+      ],
+      "sft": [
+        "openml_breast_w__s135",
+        "openml_breast_w__s125",
+        "openml_breast_w__s165",
+        "openml_breast_w__s275",
+        "openml_breast_w__s235",
+        "openml_breast_w__s265",
+        "openml_breast_w__s225"
+      ]
+    },
+    "openml_climate": {
+      "calibration": [
+        "openml_climate__s124"
+      ],
+      "early_stop": [
+        "openml_climate__s184"
+      ],
+      "sft": [
+        "openml_climate__s144",
+        "openml_climate__s134",
+        "openml_climate__s114",
+        "openml_climate__s274",
+        "openml_climate__s174",
+        "openml_climate__s204",
+        "openml_climate__s104"
+      ]
+    },
+    "openml_credit_approval": {
+      "calibration": [
+        "openml_credit_approval__s110"
+      ],
+      "early_stop": [
+        "openml_credit_approval__s160"
+      ],
+      "sft": [
+        "openml_credit_approval__s140",
+        "openml_credit_approval__s260",
+        "openml_credit_approval__s170",
+        "openml_credit_approval__s240",
+        "openml_credit_approval__s130",
+        "openml_credit_approval__s220",
+        "openml_credit_approval__s100"
+      ]
+    },
+    "openml_ionosphere": {
+      "calibration": [
+        "openml_ionosphere__s133"
+      ],
+      "early_stop": [
+        "openml_ionosphere__s243"
+      ],
+      "sft": [
+        "openml_ionosphere__s153",
+        "openml_ionosphere__s163",
+        "openml_ionosphere__s183",
+        "openml_ionosphere__s203",
+        "openml_ionosphere__s273",
+        "openml_ionosphere__s263",
+        "openml_ionosphere__s113"
+      ]
+    },
+    "openml_sonar": {
+      "calibration": [
+        "openml_sonar__s225"
+      ],
+      "early_stop": [
+        "openml_sonar__s125"
+      ],
+      "sft": [
+        "openml_sonar__s165",
+        "openml_sonar__s255",
+        "openml_sonar__s215",
+        "openml_sonar__s155",
+        "openml_sonar__s105",
+        "openml_sonar__s115",
+        "openml_sonar__s265"
+      ]
+    },
+    "openml_wdbc": {
+      "calibration": [
+        "openml_wdbc__s260"
+      ],
+      "early_stop": [
+        "openml_wdbc__s110"
+      ],
+      "sft": [
+        "openml_wdbc__s270",
+        "openml_wdbc__s200",
+        "openml_wdbc__s210",
+        "openml_wdbc__s100",
+        "openml_wdbc__s220",
+        "openml_wdbc__s180",
+        "openml_wdbc__s170"
+      ]
+    },
+    "tabular_mlp": {
+      "calibration": [
+        "tabular_mlp__s162"
+      ],
+      "early_stop": [
+        "tabular_mlp__s152"
+      ],
+      "sft": [
+        "tabular_mlp__s182",
+        "tabular_mlp__s212",
+        "tabular_mlp__s112",
+        "tabular_mlp__s242",
+        "tabular_mlp__s222",
+        "tabular_mlp__s252",
+        "tabular_mlp__s142"
+      ]
+    }
+  },
+  "sources": [
+    {
+      "commit": "7ad7f3c7f64092a236232bfb9fbd881eb62f5652",
+      "name": "l1-fold-inputs-manifest",
+      "path": "reports/20261216-12-fold-bundle/counts/fold_inputs_manifest.json",
+      "sha256": "244b37ed2231990960ba804a8e4e6d7b355d3d581d52bcbbcc1d002fc892ee86",
+      "split": "l1_development"
+    },
+    {
+      "commit": "7ad7f3c7f64092a236232bfb9fbd881eb62f5652",
+      "name": "l1-grouped-folds",
+      "path": "reports/20261216-05-l1-audit/evidence/attempt-01/folds.json",
+      "sha256": "88c5253528367d5c40a2febd7426c4db1825d401f719db56339ce149ec90d984",
+      "split": "l1_development"
+    }
+  ],
+  "status": "prospective root partition only"
+}
