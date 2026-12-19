@@ -1,0 +1,9 @@
+local/20261219-79 addendum 5 D.3c revision 6 launch integration review tests
+Review commit: d791ec17e82099bcf9d89388f2e693aab96586c8 (parent 603bf403b8d42e463b5a486936134d2ba34eb2c0)
+Review branch: local-20261219-79-d3c-revision6-launch-review @ 859b7443f8f341c4b078a1286f25d61058d3fa3b (adds only r1/tests/test_d3c_revision6_attack.py)
+Checkout: /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/gate-wrapper-recovery-20261213
+Interpreter: /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/venv-bc-20261216/bin/python -B (Python 3.14.5, pytest 9.2.0; unittest)
+AR_HARNESS_ROOT=/Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/frozen18h
+TMPDIR: fresh (see Local scratch card79-work/add5/tmpdir.txt)
+Existing revision-6/guard affected tests: 57 tests in 0.377 s, OK
+Attack tests at review branch: 3 tests in 0.643 s, 3 FAILED

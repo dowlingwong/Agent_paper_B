@@ -1,0 +1,50 @@
+# local/20261219-79 add. 5 — D.3c revision 6 launch integration review: NOT ACCEPT (release callbacks share no bound, hosts release sequentially, direct dead-man callbacks unbounded)
+
+for: coordinator / compute / science
+
+## Stated before the work
+
+- **Task ID.** `local/20261219-79` addendum 5 (tier 2; Mac CPU only; affected tests only; no D.3c launch, lease, campaign, model call, protected read or fix to Compute's files), per card addendum 5 on `origin/coord/coordinator` `9abd9bbfb`. Review of Compute `compute-20261219-76-d3c-budget` @ **`d791ec17e82099bcf9d89388f2e693aab96586c8`** (parent `603bf403b8d42e463b5a486936134d2ba34eb2c0`; revision 6, Compute report `reports/20261219-76-addendum-13-revision6.md` @ `coord/compute` `798a5b89b`).
+- **Pause and holder.** Checked before work and before delivery: `.work-edits/paperbc-flow/PAUSED` absent; `ENABLED` = `76a2b79d-65d0-4c04-a0d3-d6927049c233`; fetched `COORDINATOR` names the same Claude Code session; queue RUNNING. No blocker.
+- **Base SHAs / slot.** Review commit `d791ec17e`; previous review `85169a97a` / `fb31ff281`; `origin/main` `b04561362fdcb0dee46c6f3716f7acf8e86645e1`; `origin/coord/coordinator` `9abd9bbfb805e6a26e02b0d69ef5122e209445f1`; `origin/coord/local` `338bd9e04131111108e17f86311bfca7e62a2c75` (my -80 report). Reused clean detached `.scratch/gate-wrapper-recovery-20261213` after `worktree_budget.py --check-reuse` passed, switched to `d791ec17e`. Zero new local branches; worktrees **321/32** (full, inherited excess), local branches **24/20** (over-limit inherited; Local created none).
+- **Changed inputs only.** Card `-79` addendum 5; Science `D3C_144_STAGE_R4_SCIENCE_RULING.md` (items 2–4); Compute `-76` revision 6 code/tests and addendum 13 report/stage record; previous Local attack tests and review addenda 3–4. No §4A/-63, §4F, C pilot, pins, STOPs or other worker's state touched.
+- **Next action stated before the work.** Review the revision-6 launch integration and guard paths for acquisition-to-confirmed-release accounting/dead-man, stalled release callbacks, the complete 60 s bound including polling latency, the single admission predicate with cumulative S across attempt directories, and the terminal-audit `final_outcome` guard; add adversarial tests for any gaps; run affected tests and give a verdict with file:line. Done.
+
+## Verdict
+
+**NOT ACCEPT** — the revision-6 existing tests pass, but three blocking gaps remain in the release/dead-man bounds (the repair path, not the settled predicate/final_outcome items).
+
+### Blocking findings
+
+1. **Primary and fallback each receive the full release timeout, so one host can consume two release bounds; the constructor validates only one timeout.**
+   - `r1/c3/d3c_launch_binding.py:82-88` validates `DETECTION_LATENCY_S + MAX_POLL_INTERVAL_S + timeout <= 60` for one release timeout, but `:135-145` `_release_host` calls `_bounded_call(primary, self.release_timeout_s)` and then, if not released, `_bounded_call(fallback, self.release_timeout_s)` with the same full timeout. With default `release_timeout_s = 54 s`, one host can take 108 s (plus detection/poll), exceeding the 60 s per-host bound; with a configured timeout of 54 s the constructor accepts it while worst-case release is 108 s.
+   - Reproduced: `test_stalled_primary_and_fallback_share_one_per_host_bound` (0.113 s > 0.07 s at timeout 0.05 s; fails at `d791ec17e`). The two channels must share one host deadline (or the timeout budget must be split/validated so primary+fallback fit within detection+poll+release ≤ 60 s).
+2. **The two hosts are released sequentially in one loop, so the second host starts after the first host's release budget and can exceed its own 60 s bound.**
+   - `r1/c3/d3c_launch_binding.py:147-176` `release_and_settle` iterates `for host in self.HOSTS:` (lines 153-157), calling `_release_host` for TASL-2 then TASL-7. The per-host bound is not shared and hosts are not released concurrently; two stalled primaries take two full host release phases, so the second host finishes outside its per-host bound even though the total H reserve is 120 card-seconds.
+   - Reproduced: `test_both_hosts_release_within_one_shared_release_bound` (0.113 s > 0.07 s at timeout 0.05 s; fails at `d791ec17e`). Release both hosts concurrently within one shared per-host deadline while keeping the poller alive until both are confirmed, or otherwise enforce both host deadlines from the same detection instant.
+3. **The independent `DeadmanLeaseRelease.check` still invokes primary/fallback synchronously with no timeout, ignoring `release_bound_s`; a stalled primary blocks the poller and never reaches fallback.**
+   - `r1/c3/d3c_budget.py:162-189` `DeadmanLeaseRelease.check` calls `self.primary_release(...)` at line 172 and `self.fallback_release(...)` at line 178 without any bounded call; `release_bound_s` is only metadata/validation at construction (`:141`) and in the result (`:193-195`). A stalled primary callback blocks the dead-man thread and no fallback release occurs within 55 s; the `worst_case_extra_card_seconds` formula assumes the bound is enforced.
+   - Also `acquire_and_admit` failure cleanup `r1/c3/d3c_launch_binding.py:113-123` calls `release_primary[host]()`/`release_fallback[host]()` directly, unbounded and sequential, on an admission failure after acquisition.
+   - Reproduced: `test_deadman_stalled_primary_callback_is_bounded_and_falls_back` (0.31 s > 0.07 s at bound 0.05 s and fallback not called; fails at `d791ec17e`). Apply the bounded-call per-host deadline inside `DeadmanLeaseRelease.check` and the failure cleanup path.
+
+### Areas verified clean
+
+- **Acquisition-to-release lifecycle:** `acquire_and_admit` acquires both hosts before `budget.admit`, starts/dead-man at acquisition, and `release_and_settle` keeps the poller alive and leaves the unit unsettled when a release is unconfirmed; `test_accounting_and_deadman_start_at_acquisition_and_poller_stays_until_confirmed_release` and `test_stalled_release_callback_is_bounded_and_poller_stays_alive_until_confirmed` pass (the latter for the single-stall case).
+- **Single admission predicate and cumulative S:** `ADMISSION_PREDICATE` is quoted verbatim and `D3CBudgetGuard.reconcile_ledger` enforces projected ≤ U_max and `B = 128 - S - Q >= 9.3446785` with cumulative actual spend across attempt directories (including failed/interrupted/recovered), refusing unreconciled/ambiguous ledgers and the over-boundary case; revision-6 tests `test_admission_predicate_quoted_verbatim`, `test_one_admission_predicate_with_reconciled_cumulative_spend`, `test_unreconciled_ambiguous_or_mismatched_ledger_refuses` pass.
+- **Complete 60 s bound metadata / validation:** `detection 5 + poll 1 + release 54 = 60` and `RELEASE_BOUND_SECONDS = 60`, `H = 2 * 60 / 3600`; `DeadmanLeaseRelease` rejects 5+1+55 > 60; revision-6 `test_complete_60s_per_host_bound_includes_polling_latency` passes, but findings 1–2 show the enforcement of that bound still fails across primary/fallback and two hosts.
+- **History `final_outcome`:** the canonical union guard refuses terminal audit information (direct, nested, non-finite, non-scalar or unknown kind) and permits only pre-action search `final_outcome` kinds `ok`/`divergent`/`infrastructure_failure`; revision-6 `test_only_pre_action_search_final_outcome_is_allowed` passes.
+
+## Tests and artifacts
+
+- **Existing revision-6/guard affected tests at `d791ec17e`:** `python -B -m unittest -v r1.tests.test_d3c_budget r1.tests.test_d3c_audit_isolation r1.tests.test_d3c_budget_isolation_attack r1.tests.test_d3c_revision4 r1.tests.test_d3c_isolation_integration r1.tests.test_d3c_revision4_attack r1.tests.test_d3c_revision6` → **57 tests in 0.377 s, OK** (log SHA-256 `bdfcbcab548425c67d1c2c5d130c6410cb4a1ac01bfa45d3d43feba30334345c`).
+- **New adversarial tests (pushed on remote review branch, no change to Compute's production files):** `r1/tests/test_d3c_revision6_attack.py` → **3 tests in 0.643 s, 3 FAILED** (log SHA-256 `577d139ad31ad14e27a21a30415b0a1f93cec9dd8ac02514b21d6bf2d82f71ff`); the three failed tests reproduce findings 1–3.
+- **Code hashes at `d791ec17e`:** `r1/c3/d3c_budget.py` `2c1655b47ed1a8adcbc1fa9168424e6e13dc200c57ea4b72997487e056b2e9a6`; `r1/c3/d3c_launch_binding.py` `c0c61108dbc609a2b9c7cd226654f80c157c42fb42dc6fa6b750218c4afe6293`; `r1/c3/d3c_audit_isolation.py` `f7468b4fc8286d123dc3dad75c42be1fc470c82dba244673339fb9e816f50a5d`; `r1/tests/test_d3c_revision6.py` `3aa243b8f27ae2a21fa04d25c21dfff254ff877ca3c817aa1a9f3e170e5e7bff`; attack test `4b7be34f05e81d976d9741bd1b26928c2dedf3107aaba5f8f07a5e7042f3fc83`.
+- **No D.3c launch/lease/campaign/model call/protected read/fix to Compute's file.** STOPs, pins, attempts, limits and remote jobs preserved; D.3c remains P2.
+
+## Delivery, slots, jobs and next
+
+- **Review branch:** remote task branch `local-20261219-79-d3c-revision6-launch-review` @ `859b7443f8f341c4b078a1286f25d61058d3fa3b` (parent `d791ec17e`; pushed detached HEAD without force; advertised SHA verified), adding only `r1/tests/test_d3c_revision6_attack.py`. Report and artifacts pushed to `HEAD:refs/heads/coord/local` from detached report-slot HEAD (`338bd9e04131111108e17f86311bfca7e62a2c75`) without force.
+- **Slots:** `.scratch/gate-wrapper-recovery-20261213` clean/detached at `859b7443f8f341c4b078a1286f25d61058d3fa3b`; `--check-reuse` passed; released for reuse. Remaining dependencies: Compute fixes findings 1–3 on `compute-20261219-76-d3c-budget`, delivers revised commit/tests; Local re-checks changed paths and the three attack tests; Coordinator rebinds D.3c stage record/code binding and resumes Science review. D.3c production still requires Science ACCEPT + PLAN, healthy TASL-2, reviewed launch binding and final technical receipts.
+- **Inherited temporary local name:** `mac-screen-arff-content-20261127` @ `cb684870f939eec3a32b499a11a6bcce44d4dd57` preserved; Coordinator collection after acceptance.
+- **Jobs:** affected-test jobs completed; no background or remote job open.
+- **Next:** Local returns to the live queue/fetch after this report; no D.3c execution or launch performed.
