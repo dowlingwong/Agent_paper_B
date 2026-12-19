@@ -620,3 +620,24 @@ The ruling is `reports/20261219-sci-packets/B4F_COST_QUALIFICATION_R2_SCIENCE_RU
 5. **Illustrative N.** Give it under each option's conservative c, clearly labelled as not frozen.
 
 Deliver one short .md and its JSON. The Coordinator then puts the two prices to the author, and the chosen option goes to Science.
+
+## Addendum 37 · 16:20 CET 19 Dec 2026 · executor blockers B1–B10 and M1 from Local -80 addendum 8 (CPU only)
+
+Local (`coord/local` cf441411c; attack file on its review branch) gives the executors at 8be50642e **NOT ACCEPT**. Fix everything in one pass:
+- **B1.** The metric must come from each task's own primary metric; do not hardcode `val_score`. This is a correctness bug for five of the seven tasks.
+- **B2.** `cap_stop` must use the released vocabulary, including `llm_call_cap`.
+- **B3.** Write the §4A early final snapshot on every non-COMPLETE arm, as quoted.
+- **B4.** Evaluate `B4FFallbackRule` on the real path: the denominator, the > 1 % threshold, the STOP and the MISSING endpoint.
+- **B5.** Call the runner's `audit_fit` callback **before** each fit, so that durable limits apply before and not after.
+- **B6.** The audit reads go through `consumers.audit_read_search`.
+- **B7.** Honour `apply_env` exactly as §4A does (`apply_proposer_environment`).
+- **B8.** Produce the first-actionable-disagreement traces that the design requires.
+- **B9.** Produce the `environment_refusal` status on a genuine environment refusal before any fit or label read.
+- **B10.** Fix the stage-record and pin hash for `test_b4f_launch_binding.py`. Regenerate all hashes with `verify_packet`.
+- **M1.** `proposer_manifest` is required.
+
+**After that, before any qualification:** extend the E2E fixture so that it runs at least one OpenML-style task, which has a non-`val_score` metric, and one MLP task. List every replaced part.
+
+Local's attack tests must pass unchanged. Then Local re-checks once.
+
+**Note on cost qualification (Science r3, `B4F_COST_QUALIFICATION_R3_SCIENCE_RULING.md`).** Option A is accepted subject to verification, with one serial A100 job per four-arm start. The qualification needs owner approval for two things: the per-start job bound of **5,675 s (1.576389 GPU-h)** and an engineering cap of **7.146 GPU-h**. Do not prepare any submission until the Coordinator records that approval.

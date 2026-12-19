@@ -209,3 +209,20 @@ Local -80 addendum 5 (`coord/local` b07266873) found that `timeout` kills the dr
 **M2.** The wrapper uses the declared `implementation`.
 
 Keep `bc_lease_guard.py` identical across branches. Local re-checks R8-1 only.
+
+## Addendum 18 · 16:20 CET 19 Dec 2026 · R8-1 is held for an owner decision on Linger (no code work yet)
+
+Local -80 addendum 7 (`coord/local` 9ab96ed81) shows that user-space reaping cannot bound the real path:
+- the workers are non-dumpable;
+- a child can clear its own tag;
+- the reaper can die;
+- `Linger=no` makes the user scope unsafe.
+
+This is the third return of the same kind, so the Coordinator records the joint root cause: **only a cgroup gives a whole-tree bound that holds on the real path.**
+
+The proposed design is:
+- a `systemd-run --user --scope` with `RuntimeMaxSec` as the **only** implementation;
+- **Linger enabled** for the run user on TASL-7 and TASL-2;
+- a second layer that kills, at the deadline, every PID that `nvidia-smi --query-compute-apps` reports on the leased GPU.
+
+Enabling Linger is a host change, so the Coordinator is asking the author. **Do not change any host setting, and do not code this yet.** D.3c stays P2, and TASL-2 is still offline.
