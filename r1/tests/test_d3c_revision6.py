@@ -19,6 +19,10 @@ class FakeClock:
 
 
 class Revision6AdmissionPredicateTests(unittest.TestCase):
+    def test_admission_predicate_quoted_verbatim(self):
+        self.assertIn('projected <= U_max and B = 128 - S - Q >= 9.3446785 GPU-h', L.ADMISSION_PREDICATE)
+        self.assertIn('cumulative actual uncapped spend across all attempt directories', L.ADMISSION_PREDICATE)
+
     def test_one_admission_predicate_with_reconciled_cumulative_spend(self):
         g = B.D3CBudgetGuard(require_reconciled_ledger=True)
         self.assertFalse(g.can_admit()["admit"])

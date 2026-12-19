@@ -22,6 +22,13 @@ from typing import Any, Callable, Mapping, Sequence
 
 from r1.c3 import d3c_budget as B
 
+# Coordinator note revision 5: the single authoritative admission predicate.
+ADMISSION_PREDICATE = (
+    "projected <= U_max and B = 128 - S - Q >= 9.3446785 GPU-h for every admission and recovery; "
+    "S is the cumulative actual uncapped spend across all attempt directories of the stage "
+    "(failed, interrupted and recovered included), read from the durable cost ledger reconciled "
+    "before each admission; Q is the worst-case remainder of every outstanding unit")
+
 
 class D3CLaunchBindingError(RuntimeError):
     """The launch binding cannot proceed or release safely."""
