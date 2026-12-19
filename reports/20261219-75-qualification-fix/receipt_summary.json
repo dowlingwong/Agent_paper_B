@@ -1,0 +1,62 @@
+{
+  "diagnosis": {
+    "link_established": false,
+    "profiler_location": "old sidecar_qual.py entered/exited torch.profiler inside the first HTTP request handler (request thread), lines 62-87; Kineto client registered during model load/start in main thread",
+    "profiler_python_errors": [],
+    "request_6_status_body_recorded": false,
+    "why": "old client valid_sidecar discarded HTTPError status/body; serve.py handler returns HTTP 500 {\"error\": repr(exc)[:300]} without server traceback; placement has 5 successful requests and process remained alive; receipt contains no thread IDs"
+  },
+  "error": [
+    "Traceback (most recent call last):\n  File \"/var/lib/condor/execute/dir_861633/replay75.py\", line 448, in main\n    iso_side.append(call_sidecar(st))\n                    ^^^^^^^^^^^^^^^^\n  File \"/var/lib/condor/execute/dir_861633/replay75.py\", line 303, in call_sidecar\n    return valid_sidecar(r)\n           ^^^^^^^^^^^^^^^^\n  File \"/var/lib/condor/execute/dir_861633/replay75.py\", line 282, in valid_sidecar\n    raise ValueError(\"sidecar HTTP request failed\")\nValueError: sidecar HTTP request failed\n"
+  ],
+  "exit": 2,
+  "job": "760391.0",
+  "placement": {
+    "errors": [],
+    "leaf_module_count": 1903,
+    "model_parameter_buffer_counts_by_device": {
+      "cuda:0": 4239535169
+    },
+    "profiler_cuda_event_count": 130,
+    "profiler_event_total": 188,
+    "signal": 15
+  },
+  "proposer_phase": {
+    "responses": 8,
+    "seconds": [
+      3.674,
+      3.716,
+      3.89,
+      3.877,
+      4.081,
+      4.243,
+      4.405,
+      4.498
+    ],
+    "startup_s": 10.576
+  },
+  "script_runtime_s": 126.94075512886047,
+  "sidecar_log_lines": [
+    "Current Triton version 3.2.0 is below the recommended 3.3.0 version. Errors may occur and these issues will not be fixed. Please consider upgrading Triton.",
+    "/opt/r1/envs/trackp/lib/python3.12/site-packages/fla/utils/_device.py:100: UserWarning: Triton is not supported on current platform, roll back to CPU.",
+    "  _cpu_device_warning()",
+    "Loading weights:   0%|          | 0/426 [00:00<?, ?it/s]",
+    "Loading weights: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 426/426 [00:00<00:00, 5142.27it/s]",
+    "{\"digest\": \"a27ed3f1cd136a8aaef6104f84d40c39defa7ecee3138b7b3a75a00c14caea0e\", \"pid\": 1613, \"url\": \"http://127.0.0.1:18098\", \"version\": \"A5/c3_sidecar/v1/Qwen/Qwen3.5-4B-Base@1001bb4d826a52d1f399e183466143f4da7b741b\"}",
+    "ERROR: External init callback must run in same thread as registerClient (786294336 != 1466140480)",
+    "[transformers] `chunk_gated_delta_rule` is falling back to its reference PyTorch implementation because `flash-linear-attention` is not installed. This is correct but much slower; install `flash-linear-attention` for the optimized kernel."
+  ],
+  "sidecar_phase": {
+    "recorded_requests": 5,
+    "request_seconds": [
+      8.274,
+      0.321,
+      0.344,
+      0.362,
+      0.35
+    ],
+    "startup_s": 37.552
+  },
+  "status": "FAIL",
+  "task": "compute/20261219-75 addenda 18-19 qualification attempt 760391.0 (FAIL) diagnosis"
+}

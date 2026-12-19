@@ -1,0 +1,681 @@
+--- /Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/work-rbc-75-qual/replay75.py	2026-12-19 03:13:53
++++ /Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/work-rbc-75-qual-r2/replay75.py	2026-12-19 03:32:33
+@@ -6,7 +6,7 @@
+ import urllib.error, urllib.request
+ 
+ IWD = Path(__file__).resolve().parent
+-JOB_KEY = "pbc-20261219-75-a100-qual"
++JOB_KEY = "pbc-20261219-75-a100-qual-r2"
+ TASK = "compute/20261219-75"
+ FIXTURE_SHA = "4c6a0eb4dd24fa5cc23c8e7ae844dd1c69a8a89f548b45688f51e23643bdb3a0"
+ IMAGE_DIGEST = "ghcr.io/dowlingwong/r1-htc-gpu@sha256:49dd9900e0bbb004fe1f45573583cf0cffeb9fe3d98f0ef6d3aa16fb4fe75949"
+@@ -44,7 +44,8 @@
+                      "worker_seconds_per_campaign": 32.27698792645242,
+                      "sidecar_forecasts_per_sidecar_arm_campaign": 6, "arm_weights": {"K":0.25,"P":0.25,"L":0.25,"X":0.25},
+                      "tolerances": {"forecast_max_abs": 1e-5, "forecast_l1": 1e-4}},
+-        "requests": [], "decision_checks": {}, "prop_matching": {}, "sidecar_matching": {}}
++        "requests": [], "http_exchanges": [], "request_failures": [],
++        "decision_checks": {}, "prop_matching": {}, "sidecar_matching": {}}
+ 
+ def utc():
+     return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+@@ -69,6 +70,9 @@
+     except Exception as exc:
+         return {"cmd": cmd, "error": repr(exc), "rc": None, "stdout": "", "stderr": ""}
+ 
++def _body_text(raw):
++    return raw[:4096].decode("utf-8", errors="replace")
++
+ def http_json(url, payload=None, timeout=300):
+     t0 = time.perf_counter(); data = None; headers = {"Accept": "application/json"}
+     if payload is not None:
+@@ -76,13 +80,58 @@
+     req = urllib.request.Request(url, data=data, headers=headers, method="POST" if payload is not None else "GET")
+     try:
+         with urllib.request.urlopen(req, timeout=timeout) as resp:
+-            raw = resp.read(); return {"ok": True, "status": resp.status, "seconds": time.perf_counter() - t0,
+-                                      "json": json.loads(raw.decode()), "raw_bytes": len(raw)}
++            raw = resp.read(); elapsed = time.perf_counter() - t0
++            body = {"ok": True, "status": resp.status, "seconds": elapsed,
++                    "raw_bytes": len(raw), "body": _body_text(raw),
++                    "body_truncated": len(raw) > 4096, "exception_chain": []}
++            try:
++                body["json"] = json.loads(raw.decode())
++            except Exception as exc:
++                body.update(ok=False, error=f"invalid JSON response: {exc!r}",
++                            exception_chain=traceback.format_exc(limit=12))
++            return body
+     except urllib.error.HTTPError as exc:
+-        raw = exc.read(); return {"ok": False, "status": exc.code, "seconds": time.perf_counter() - t0,
+-                                  "body": raw.decode(errors="replace")[:1000], "error": f"HTTPError {exc.code}"}
++        try:
++            raw = exc.read()
++        except Exception as read_exc:
++            raw = b""; body_read_error = repr(read_exc)
++        else:
++            body_read_error = None
++        return {"ok": False, "status": exc.code, "seconds": time.perf_counter() - t0,
++                "raw_bytes": len(raw), "body": _body_text(raw),
++                "body_truncated": len(raw) > 4096,
++                "error": f"HTTPError {exc.code}" + (f"; body_read_error {body_read_error}" if body_read_error else ""),
++                "exception_chain": traceback.format_exc(limit=12)}
+     except Exception as exc:
+-        return {"ok": False, "status": None, "seconds": time.perf_counter() - t0, "error": repr(exc)}
++        return {"ok": False, "status": None, "seconds": time.perf_counter() - t0,
++                "raw_bytes": 0, "body": "", "body_truncated": False,
++                "error": repr(exc), "exception_chain": traceback.format_exc(limit=12)}
++
++def exchange_record(service, step, step_index, r):
++    return {"service": service, "mode": MODE.get("name"),
++            "step_index": step_index,
++            "trial_id": step.get("trial_id") if isinstance(step, dict) else None,
++            "status": r.get("status"), "ok": bool(r.get("ok")),
++            "seconds": r.get("seconds"), "raw_bytes": r.get("raw_bytes"),
++            "body": r.get("body", "")[:4096],
++            "body_truncated": bool(r.get("body_truncated")),
++            "error": r.get("error"),
++            "exception_chain": r.get("exception_chain") or []}
++
++def record_exchange(rec):
++    DATA.setdefault("http_exchanges", []).append(rec)
++
++def fail_request(r, rec, label, exc):
++    detail = {"label": label, "status": r.get("status"), "body": r.get("body", "")[:4096],
++              "body_truncated": bool(r.get("body_truncated")), "error": r.get("error"),
++              "response_exception_chain": r.get("exception_chain") or [],
++              "validation_error": repr(exc),
++              "validation_exception_chain": traceback.format_exc(limit=12)}
++    DATA.setdefault("request_failures", []).append({**rec, **detail})
++    save()
++    raise ValueError(f"{label} failed: {exc}; status={detail['status']}; body={detail['body']!r}; "
++                     f"exception_chain={detail['validation_exception_chain']}; "
++                     f"response_chain={detail['response_exception_chain']}") from exc
+ 
+ def wait_health(url, pid, timeout=300, digest_expected=None):
+     t0 = time.perf_counter(); last = ""
+@@ -288,19 +337,26 @@
+     return {"probs": [float(x) for x in probs], "digest": j.get("digest"), "version": j.get("version"),
+             "compute_s": j.get("compute_s"), "seconds": r["seconds"]}
+ 
+-def call_manager(step, seed=None):
++def call_manager(step, seed=None, step_index=None):
+     payload = {"model": "gemma4_31b", "messages": [{"role": "user", "content": step["prompt"]}],
+                "max_tokens": 4096, "temperature": 0.2, "seed": int(seed if seed is not None else step["seed"]),
+                "cache_prompt": False}
+     r = http_json(SERVER + str(PROPOSER_PORT) + "/v1/chat/completions", payload, 600)
+-    v = valid_proposer(r)
+-    return v
++    rec = exchange_record("proposer", step, step_index, r); record_exchange(rec)
++    try:
++        return valid_proposer(r)
++    except Exception as exc:
++        fail_request(r, rec, f"proposer request at step {step_index}", exc)
+ 
+-def call_sidecar(step):
++def call_sidecar(step, step_index=None):
+     payload = {"row": {"node": step["node"], "features": {"synthetic": "cleared_timing_fixture"},
+                        "prompt": {"state": step["prompt"], "proposal": step["sidecar_proposal"]}}}
+     r = http_json(SERVER + str(SIDECAR_PORT) + "/forecast", payload, 600)
+-    return valid_sidecar(r)
++    rec = exchange_record("sidecar", step, step_index, r); record_exchange(rec)
++    try:
++        return valid_sidecar(r)
++    except Exception as exc:
++        fail_request(r, rec, f"sidecar request at step {step_index}", exc)
+ 
+ def read_placement(path):
+     try:
+@@ -436,16 +492,16 @@
+         MODE["name"] = "isolated_proposer"
+         p = launch("proposer_iso", prop_base, PROPOSER_PORT, cv, mode="isolated_proposer")
+         iso_prop = []
+-        for st in fixture["steps"]:
+-            iso_prop.append(call_manager(st))
++        for i, st in enumerate(fixture["steps"]):
++            iso_prop.append(call_manager(st, step_index=i))
+         stop_out = stop_services(); DATA["services"]["isolated_proposer"]["stop"] = stop_out
+         DATA["requests"].append({"mode": "isolated_proposer", "responses": iso_prop}); save()
+         MODE["name"] = "isolated_sidecar"
+         sc_cmd = [sys.executable, "-I", "-B", str(IWD / "sidecar_qual.py"), str(IWD), str(SIDECAR_PORT), str(OUT / "placement_isolated.json")]
+         p = launch("sidecar_iso", sc_cmd, SIDECAR_PORT, cv, digest=SIDECAR_DIGEST, mode="isolated_sidecar")
+         iso_side = []
+-        for st in fixture["steps"]:
+-            iso_side.append(call_sidecar(st))
++        for i, st in enumerate(fixture["steps"]):
++            iso_side.append(call_sidecar(st, step_index=i))
+         stop_out = stop_services(); DATA["services"]["isolated_sidecar"]["stop"] = stop_out
+         DATA["requests"].append({"mode": "isolated_sidecar", "responses": iso_side}); save()
+         # 2. co-resident order proposer->sidecar
+@@ -453,12 +509,12 @@
+         launch("proposer_ab", prop_base, PROPOSER_PORT, cv, mode="co_ab")
+         sc_cmd_ab = [sys.executable, "-I", "-B", str(IWD / "sidecar_qual.py"), str(IWD), str(SIDECAR_PORT), str(OUT / "placement_ab.json")]
+         launch("sidecar_ab", sc_cmd_ab, SIDECAR_PORT, cv, digest=SIDECAR_DIGEST, mode="co_ab")
+-        ab_prop = [call_manager(st) for st in fixture["steps"]]
+-        ab_side = [call_sidecar(st) for st in fixture["steps"]]
++        ab_prop = [call_manager(st, step_index=i) for i, st in enumerate(fixture["steps"])]
++        ab_side = [call_sidecar(st, step_index=i) for i, st in enumerate(fixture["steps"])]
+         # concurrent pair
+         with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:
+-            f1 = pool.submit(call_manager, fixture["steps"][0], fixture["steps"][0]["seed"] + 1000003)
+-            f2 = pool.submit(call_sidecar, fixture["steps"][0])
++            f1 = pool.submit(call_manager, fixture["steps"][0], fixture["steps"][0]["seed"] + 1000003, 0)
++            f2 = pool.submit(call_sidecar, fixture["steps"][0], 0)
+             pair = {"ok": True}
+             try:
+                 pair["proposer"] = f1.result(); pair["sidecar"] = f2.result()
+@@ -472,8 +528,8 @@
+         sc_cmd_ba = [sys.executable, "-I", "-B", str(IWD / "sidecar_qual.py"), str(IWD), str(SIDECAR_PORT), str(OUT / "placement_ba.json")]
+         launch("sidecar_ba", sc_cmd_ba, SIDECAR_PORT, cv, digest=SIDECAR_DIGEST, mode="co_ba")
+         launch("proposer_ba", prop_base, PROPOSER_PORT, cv, mode="co_ba")
+-        ba_prop = [call_manager(st) for st in fixture["steps"]]
+-        ba_side = [call_sidecar(st) for st in fixture["steps"]]
++        ba_prop = [call_manager(st, step_index=i) for i, st in enumerate(fixture["steps"])]
++        ba_side = [call_sidecar(st, step_index=i) for i, st in enumerate(fixture["steps"])]
+         stop_out = stop_services(); DATA["services"]["co_ba"]["stop"] = stop_out
+         DATA["requests"].append({"mode": "co_ba", "responses_proposer": ba_prop, "responses_sidecar": ba_side}); save()
+         # comparisons
+--- /Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/work-rbc-75-qual/sidecar_qual.py	2026-12-19 03:11:49
++++ /Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/work-rbc-75-qual-r2/sidecar_qual.py	2026-12-19 03:32:20
+@@ -1,8 +1,20 @@
+-import json, os, signal, sys, time, traceback
++"""compute/20261219-75 addendum 20: placement-checked A5 sidecar (engineering only).
++
++Placement instrumentation runs once in the main thread before the threaded HTTP
++server is started.  During serving the wrapper records only torch.cuda.memory_*
++counters and thread identity; no profiler is used inside a request path.
++"""
++import hashlib
++import json
++import os
++import signal
++import sys
++import threading
++import time
++import traceback
+ from pathlib import Path
+-from urllib.parse import urlparse
+ 
+-root = Path(sys.argv[1]).resolve()
++root = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else Path(".")
+ port = int(sys.argv[2]) if len(sys.argv) > 2 else 18098
+ placement_path = Path(sys.argv[3]) if len(sys.argv) > 3 else root / "placement.json"
+ src = root / "src"
+@@ -13,117 +25,350 @@
+         sys.path.insert(0, p)
+ os.environ["AR_HARNESS_ROOT"] = str(harness)
+ os.environ["PYTHONDONTWRITEBYTECODE"] = "1"
++
+ from r1.c3 import d3c_sidecar as C
+ from r1.c3.d3 import learned
+ from r1.c3 import serve as serve_mod
+ 
+ SIDECAR_DIGEST = "a27ed3f1cd136a8aaef6104f84d40c39defa7ecee3138b7b3a75a00c14caea0e"
+-PLACEMENT = {"schema": "pbc_4f_a100_sidecar_placement/v1", "requests": [], "model": {}, "profiler": {}, "errors": []}
++FIXTURE_SHA = "4c6a0eb4dd24fa5cc23c8e7ae844dd1c69a8a89f548b45688f51e23643bdb3a0"
++PLACEMENT_SCHEMA = "pbc_4f_a100_sidecar_placement/v2"
++_ACTIVE = {"recorder": None}
+ 
+-def save():
+-    tmp = placement_path.with_suffix(".tmp")
+-    tmp.write_text(json.dumps(PLACEMENT, indent=2, sort_keys=True, allow_nan=False) + "\n")
+-    tmp.replace(placement_path)
+ 
+-class InstrumentedLoader(learned.FrozenA5Loader):
+-    def _build(self, spec):
+-        model = super()._build(spec)
+-        self._built_model = model
+-        return model
++def utc():
++    return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+ 
+-    def load(self, pin):
+-        predict = super().load(pin)
++
++def native_id():
++    fn = getattr(threading, "get_native_id", None)
++    return int(fn()) if callable(fn) else None
++
++
++def cuda_memory():
++    """Best-effort torch.cuda.memory_* snapshot (serving path only, no profiler)."""
++    try:
+         import torch
+-        model = getattr(self, "_built_model", None)
+-        if model is not None:
+-            devs = {}; dtypes = {}; mods = []
+-            for name, p in list(model.named_parameters()) + list(model.named_buffers()):
+-                key = str(p.device); devs[key] = devs.get(key, 0) + int(p.numel())
+-                dk = str(p.dtype); dtypes[dk] = dtypes.get(dk, 0) + int(p.numel())
+-            for m in model.modules():
+-                if len(list(m.children())) == 0:
+-                    mods.append({"name": type(m).__name__, "device": str(next(m.parameters(), torch.empty(0)).device) if list(m.parameters()) else "n/a"})
+-            PLACEMENT["model"] = {
++        if not torch.cuda.is_available():
++            return {"cuda_available": False}
++        return {
++            "cuda_available": True,
++            "allocated": int(torch.cuda.memory_allocated()),
++            "reserved": int(torch.cuda.memory_reserved()),
++            "max_allocated": int(torch.cuda.max_memory_allocated()),
++            "max_reserved": int(torch.cuda.max_memory_reserved()) if hasattr(torch.cuda, "max_memory_reserved") else None,
++        }
++    except BaseException as exc:
++        return {"cuda_available": None, "error": repr(exc)}
++
++
++class PlacementRecorder:
++    def __init__(self, path):
++        self.path = Path(path)
++        self.lock = threading.RLock()
++        self.requests = 0
++        self.placement = {
++            "schema": PLACEMENT_SCHEMA,
++            "created": utc(),
++            "pid": os.getpid(),
++            "environment": {},
++            "model": {},
++            "placement_check": {},
++            "serving": {"profiler_used": False, "instrumentation": ["torch.cuda.memory_*", "nvidia-smi monitor"]},
++            "requests": [],
++            "errors": [],
++        }
++
++    def save_locked(self):
++        tmp = self.path.with_suffix(".tmp")
++        tmp.write_text(json.dumps(self.placement, indent=2, sort_keys=True, allow_nan=False) + "\n")
++        tmp.replace(self.path)
++
++    def save(self):
++        with self.lock:
++            self.save_locked()
++
++    def note_signal(self, signum):
++        with self.lock:
++            self.placement["signal"] = signum
++            self.placement["signal_time"] = utc()
++            self.save_locked()
++
++    def record_environment(self):
++        import torch
++        with self.lock:
++            self.placement["environment"] = {
++                "cuda_visible_devices": os.environ.get("CUDA_VISIBLE_DEVICES"),
+                 "torch_version": torch.__version__,
+                 "cuda_available": bool(torch.cuda.is_available()),
+-                "cuda_device_count": int(torch.cuda.device_count()),
+-                "cuda_device_name": torch.cuda.get_device_name(0) if torch.cuda.is_available() else None,
++                "cuda_device_count": int(torch.cuda.device_count()) if hasattr(torch.cuda, "device_count") else None,
++                "cuda_device_name": torch.cuda.get_device_name(0) if torch.cuda.is_available() and hasattr(torch.cuda, "get_device_name") else None,
++                "main_thread_ident": threading.get_ident(),
++                "main_thread_native_id": native_id(),
++                "main_thread_name": threading.current_thread().name,
++            }
++            self.save_locked()
++
++    def record_model(self, model, pin):
++        import torch
++        if model is None:
++            with self.lock:
++                self.placement["errors"].append("record_model: _built_model is None")
++                self.save_locked()
++            return
++        devs = {}
++        dtypes = {}
++        for name, p in list(model.named_parameters()) + list(model.named_buffers()):
++            key = str(p.device)
++            devs[key] = devs.get(key, 0) + int(p.numel())
++            dk = str(p.dtype)
++            dtypes[dk] = dtypes.get(dk, 0) + int(p.numel())
++        leaves = {}
++        leaf_count = 0
++        for m in model.modules():
++            if len(list(m.children())) == 0:
++                leaf_count += 1
++                mtype = type(m).__name__
++                entry = leaves.setdefault(mtype, {"count": 0, "devices": {}})
++                entry["count"] += 1
++                mdevs = set()
++                for p in list(m.parameters(recurse=False)) + list(m.buffers(recurse=False)):
++                    mdevs.add(str(p.device))
++                if not mdevs:
++                    mdevs.add("n/a")
++                for d in mdevs:
++                    entry["devices"][d] = entry["devices"].get(d, 0) + 1
++        with self.lock:
++            self.placement["model"] = {
++                "torch_version": torch.__version__,
++                "cuda_available": bool(torch.cuda.is_available()),
++                "cuda_device_count": int(torch.cuda.device_count()) if hasattr(torch.cuda, "device_count") else None,
++                "cuda_device_name": torch.cuda.get_device_name(0) if torch.cuda.is_available() and hasattr(torch.cuda, "get_device_name") else None,
+                 "parameter_buffer_counts_by_device": devs,
+                 "dtype_counts": dtypes,
+-                "leaf_module_count": len(mods),
+-                "leaf_module_types": sorted({m["name"] for m in mods}),
++                "leaf_module_count": leaf_count,
++                "leaf_modules_by_type_device": leaves,
+                 "model_class": type(model).__name__,
++                "pin_model_spec": dict(getattr(pin, "model", None) or {}),
++                "model_recording_thread_ident": threading.get_ident(),
++                "model_recording_thread_native_id": native_id(),
+             }
+-        PLACEMENT["model"]["pin_model_spec"] = dict(pin.model or {})
+-        first = {"done": False}
++            self.save_locked()
++
++    def wrap(self, predict):
++        recorder = self
++
+         def wrapped(row):
++            with recorder.lock:
++                recorder.requests += 1
++                idx = recorder.requests
++            before = cuda_memory()
++            rec = {
++                "index": idx,
++                "thread_ident": threading.get_ident(),
++                "thread_native_id": native_id(),
++                "thread_name": threading.current_thread().name,
++                "cuda_memory_before": before,
++                "started": utc(),
++            }
+             t0 = time.perf_counter()
+-            prof = None
+-            if not first["done"]:
+-                first["done"] = True
+-                try:
+-                    from torch.profiler import profile, ProfilerActivity
+-                    prof = profile(activities=[ProfilerActivity.CPU, ProfilerActivity.CUDA], record_shapes=False, profile_memory=False)
+-                    prof.__enter__()
+-                except BaseException as exc:
+-                    PLACEMENT["errors"].append("profiler_setup " + repr(exc))
+-                    prof = None
+             try:
+                 result = predict(row)
+-            finally:
+-                if prof is not None:
+-                    try:
+-                        prof.__exit__(None, None, None)
+-                        evs = []
+-                        for ev in prof.key_averages():
+-                            evs.append({"key": str(ev.key), "count": int(ev.count),
+-                                        "self_cpu_time_total": float(getattr(ev, "self_cpu_time_total", 0.0)),
+-                                        "self_device_time_total": float(getattr(ev, "self_device_time_total", 0.0)),
+-                                        "device_type": str(getattr(ev, "device_type", ""))})
+-                        PLACEMENT["profiler"] = {"events": evs[:200],
+-                                                 "cuda_event_count": sum(1 for e in evs if "cuda" in e["key"].lower() or e["self_device_time_total"] > 0),
+-                                                 "event_total": len(evs)}
+-                    except BaseException as exc:
+-                        PLACEMENT["errors"].append("profiler_summary " + repr(exc))
+-            dt = time.perf_counter() - t0
+-            rec = {"seconds": dt,
+-                   "cuda_allocated": int(torch.cuda.memory_allocated()) if torch.cuda.is_available() else None,
+-                   "cuda_reserved": int(torch.cuda.memory_reserved()) if torch.cuda.is_available() else None,
+-                   "cuda_max_allocated": int(torch.cuda.max_memory_allocated()) if torch.cuda.is_available() else None}
+-            PLACEMENT["requests"].append(rec)
+-            try:
+-                save()
+             except BaseException as exc:
+-                PLACEMENT["errors"].append("save " + repr(exc))
++                rec.update({
++                    "seconds": time.perf_counter() - t0,
++                    "ok": False,
++                    "error": repr(exc),
++                    "exception_chain": traceback.format_exc(limit=12),
++                    "cuda_memory_after": cuda_memory(),
++                    "finished": utc(),
++                })
++                with recorder.lock:
++                    recorder.placement["requests"].append(rec)
++                    recorder.placement["errors"].append("serve_request_" + str(idx) + " " + repr(exc))
++                    recorder.save_locked()
++                raise
++            rec.update({
++                "seconds": time.perf_counter() - t0,
++                "ok": True,
++                "cuda_memory_after": cuda_memory(),
++                "finished": utc(),
++            })
++            with recorder.lock:
++                recorder.placement["requests"].append(rec)
++                recorder.save_locked()
+             return result
++
+         return wrapped
+ 
++    def run_placement_check(self, predict, row, meta):
++        import torch
++        main_ident = self.placement["environment"].get("main_thread_ident")
++        if threading.get_ident() != main_ident:
++            raise ValueError("placement check must run in the main thread")
++        if not torch.cuda.is_available() or int(torch.cuda.device_count()) != 1:
++            raise ValueError("placement check requires exactly one visible CUDA device")
++        profiler_mod = getattr(torch, "profiler", None)
++        profile = getattr(profiler_mod, "profile", None)
++        activities = getattr(profiler_mod, "ProfilerActivity", None)
++        if profile is None or activities is None:
++            raise ValueError("torch.profiler unavailable for placement check")
++        t0 = time.perf_counter()
++        sync = getattr(torch.cuda, "synchronize", None)
++        with profile(activities=[activities.CPU, activities.CUDA], record_shapes=False, profile_memory=False) as prof:
++            probs = predict(row)
++            if callable(sync):
++                sync()
++        forward_seconds = time.perf_counter() - t0
++        try:
++            probs_list = [float(x) for x in probs]
++            finite = all(x == x and abs(x) != float("inf") for x in probs_list)
++            probs_sum = sum(probs_list)
++            probs_len = len(probs_list)
++        except BaseException as exc:
++            probs_list = []
++            finite = False
++            probs_sum = None
++            probs_len = None
++            self.placement["errors"].append("placement_result " + repr(exc))
++        if probs_len != 12 or not finite:
++            raise ValueError(f"placement check forward returned invalid probabilities: len={probs_len} finite={finite}")
++        evs = []
++        for ev in prof.key_averages():
++            evs.append({
++                "key": str(ev.key),
++                "count": int(ev.count),
++                "self_cpu_time_total": float(getattr(ev, "self_cpu_time_total", 0.0)),
++                "self_device_time_total": float(getattr(ev, "self_device_time_total", 0.0)),
++                "device_type": str(getattr(ev, "device_type", "")),
++            })
++        cuda_events = [e for e in evs if "CUDA" in e["device_type"] or e["self_device_time_total"] > 0]
++        top = sorted(evs, key=lambda e: (-e["self_device_time_total"], -e["count"], e["key"]))[:250]
++        with self.lock:
++            self.placement["placement_check"] = {
++                "trial_id": meta.get("trial_id"),
++                "node": meta.get("node"),
++                "fixture_step_index": meta.get("fixture_step_index"),
++                "prompt_chars": meta.get("prompt_chars"),
++                "seconds": forward_seconds,
++                "finished": utc(),
++                "thread_ident": threading.get_ident(),
++                "thread_native_id": native_id(),
++                "thread_name": threading.current_thread().name,
++                "profiler_closed_before_start": True,
++                "profiler_events": top,
++                "cuda_event_count": len(cuda_events),
++                "operator_event_total": len(evs),
++                "all_events_cuda_or_device": [e["key"] for e in cuda_events][:120],
++                "result": {"probs_len": probs_len, "probs_sum": probs_sum, "probs_finite": bool(finite)},
++            }
++            self.placement["serving"]["profiler_used"] = False
++            self.placement["serving"]["profiler_end_before_server_start"] = True
++            self.save_locked()
++        return {"seconds": forward_seconds, "probs_len": probs_len, "probs_sum": probs_sum, "finite": bool(finite)}
++
++    def record_service(self, sidecar, started):
++        with self.lock:
++            self.placement["digest"] = sidecar.digest
++            self.placement["version"] = sidecar.version
++            self.placement["url"] = started
++            self.placement["serving_started"] = utc()
++            self.placement["serving_started_thread_ident"] = threading.get_ident()
++            self.placement["serving_started_thread_native_id"] = native_id()
++            self.save_locked()
++
++
++class InstrumentedLoader(learned.FrozenA5Loader):
++    def __init__(self, recorder):
++        super().__init__()
++        self.recorder = recorder
++        self._built_model = None
++        self._base_predict = None
++        self._pin = None
++
++    def _build(self, spec):
++        model = super()._build(spec)
++        self._built_model = model
++        return model
++
++    def load(self, pin):
++        predict = super().load(pin)
++        self._pin = pin
++        self._base_predict = predict
++        self.recorder.record_model(getattr(self, "_built_model", None), pin)
++        return self.recorder.wrap(predict)
++
++    def run_placement_check(self, row, meta):
++        if self._base_predict is None:
++            raise ValueError("no loaded predictor for placement check")
++        return self.recorder.run_placement_check(self._base_predict, row, meta)
++
++
++def cleared_fixture_row(root):
++    path = Path(root) / "replay_fixture.json"
++    raw = path.read_bytes()
++    digest = hashlib.sha256(raw).hexdigest()
++    if digest != FIXTURE_SHA:
++        raise ValueError(f"fixture sha256 differs: {digest}")
++    fixture = json.loads(raw.decode())
++    step = fixture["steps"][0]
++    row = {
++        "node": step["node"],
++        "features": {"synthetic": "cleared_timing_fixture"},
++        "prompt": {"state": step["prompt"], "proposal": step["sidecar_proposal"]},
++    }
++    meta = {
++        "trial_id": step["trial_id"],
++        "node": step["node"],
++        "prompt_chars": len(step["prompt"]),
++        "fixture_step_index": 0,
++    }
++    return row, meta
++
++
+ def handle_signal(signum, frame):
+-    try:
+-        PLACEMENT["signal"] = signum
+-        save()
+-    finally:
+-        raise SystemExit(0)
++    rec = _ACTIVE.get("recorder")
++    if rec is not None:
++        try:
++            rec.note_signal(signum)
++        finally:
++            raise SystemExit(0)
++    raise SystemExit(0)
+ 
+-signal.signal(signal.SIGTERM, handle_signal)
+-signal.signal(signal.SIGINT, handle_signal)
+ 
+-dep = C.bind_d3c_a5(
+-    record_path=src / "docs/r1/arms_frozen/C3_ARMS_FROZEN_20261208.md",
+-    record_sha256="4818c70bb888fbb57518ba22cef2289417e718981aeb455432d616567545d178",
+-    artifacts=root / "artefacts",
+-    base=root / "qwen3.5-4b-base",
+-    host_config=src / "r1/scripts/configs/trackp_ada_v1.json",
+-    manifest_path=src / "docs/r1/proposals/d3c_sidecar_20261211/DEPLOYMENT_PINS.json",
+-)
+-assert dep.digest == SIDECAR_DIGEST
+-sidecar = C.serve(dep, loader=InstrumentedLoader())
+-started = sidecar.start("127.0.0.1", port)
+-PLACEMENT["digest"] = sidecar.digest
+-PLACEMENT["version"] = sidecar.version
+-PLACEMENT["url"] = started
+-save()
+-print(json.dumps({"url": started, "pid": os.getpid(), "digest": sidecar.digest,
+-                  "version": sidecar.version}, sort_keys=True), flush=True)
+-while True:
+-    time.sleep(3600)
++def build_and_start(dep, root_path, service_port, placement_file, expected_digest=SIDECAR_DIGEST, install_signals=True):
++    if expected_digest is not None and dep.digest != expected_digest:
++        raise ValueError("deployment digest differs from pinned A5 digest")
++    recorder = PlacementRecorder(placement_file)
++    _ACTIVE["recorder"] = recorder
++    recorder.record_environment()
++    if install_signals:
++        signal.signal(signal.SIGTERM, handle_signal)
++        signal.signal(signal.SIGINT, handle_signal)
++    loader = InstrumentedLoader(recorder)
++    sidecar = C.serve(dep, loader=loader)
++    row, meta = cleared_fixture_row(root_path)
++    loader.run_placement_check(row, meta)
++    started = sidecar.start("127.0.0.1", service_port)
++    recorder.record_service(sidecar, started)
++    print(json.dumps({"url": started, "pid": os.getpid(), "digest": sidecar.digest,
++                      "version": sidecar.version}, sort_keys=True), flush=True)
++    return sidecar, recorder, loader
++
++
++def main():
++    dep = C.bind_d3c_a5(
++        record_path=src / "docs/r1/arms_frozen/C3_ARMS_FROZEN_20261208.md",
++        record_sha256="4818c70bb888fbb57518ba22cef2289417e718981aeb455432d616567545d178",
++        artifacts=root / "artefacts",
++        base=root / "qwen3.5-4b-base",
++        host_config=src / "r1/scripts/configs/trackp_ada_v1.json",
++        manifest_path=src / "docs/r1/proposals/d3c_sidecar_20261211/DEPLOYMENT_PINS.json",
++    )
++    build_and_start(dep, root, port, placement_path)
++    while True:
++        time.sleep(3600)
++
++
++if __name__ == "__main__":
++    main()
+--- /Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/work-rbc-75-qual/replay75.jdl	2026-12-19 03:12:30
++++ /Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/work-rbc-75-qual-r2/replay75.jdl	2026-12-19 03:32:50
+@@ -1,5 +1,5 @@
+ # compute/20261219-75 addenda 18/19: A100 single-card dual-service qualification replay and c
+-# Stable remote key: pbc-20261219-75-a100-qual
++# Stable remote key: pbc-20261219-75-a100-qual-r2
+ universe = container
+ container_image = docker://ghcr.io/dowlingwong/r1-htc-gpu@sha256:49dd9900e0bbb004fe1f45573583cf0cffeb9fe3d98f0ef6d3aa16fb4fe75949
+ executable = replay75.sh
+@@ -10,8 +10,8 @@
+ transfer_output_files = receipt
+ output = replay.out
+ error = replay.err
+-log = pbc-20261219-75-a100-qual.log
+-+ProbeName = "pbc-20261219-75-a100-qual"
++log = pbc-20261219-75-a100-qual-r2.log
+++ProbeName = "pbc-20261219-75-a100-qual-r2"
+ +RequestWalltime = 2400
+ RequestCPUs = 2
+ RequestMemory = 65536
+--- /Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/work-rbc-75-qual/checks.sha256	2026-12-19 03:13:55
++++ /Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/work-rbc-75-qual-r2/checks.sha256	2026-12-19 03:33:41
+@@ -1,4 +1,4 @@
+-22bd1eb2b188db062b85900478ba074209e4791960555cf17fe2021984a8cc92  replay75.py
+-edd8216019b00b5f5623c4904fe4133da800f42e1e0a9ecd2875ee6219eb2623  sidecar_qual.py
++15abc1c988662959b7a019e5fa18c83d7089a6b3a6897cff857b6a0e2596a479  replay75.py
++14bda6b47ab2e75ddcc500c667828a10211dd3b51e7d9cadca0e323b38934557  sidecar_qual.py
+ 4c6a0eb4dd24fa5cc23c8e7ae844dd1c69a8a89f548b45688f51e23643bdb3a0  replay_fixture.json
+ 8a9a77073da481795b12288d8c2355435da758677ec569554949e10d36a6462b  replay75.sh
+--- /Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/work-rbc-75-qual/files.sha256	2026-12-19 03:13:55
++++ /Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/work-rbc-75-qual-r2/files.sha256	2026-12-19 03:33:41
+@@ -1,5 +1,5 @@
+-22bd1eb2b188db062b85900478ba074209e4791960555cf17fe2021984a8cc92  replay75.py
+-edd8216019b00b5f5623c4904fe4133da800f42e1e0a9ecd2875ee6219eb2623  sidecar_qual.py
++15abc1c988662959b7a019e5fa18c83d7089a6b3a6897cff857b6a0e2596a479  replay75.py
++14bda6b47ab2e75ddcc500c667828a10211dd3b51e7d9cadca0e323b38934557  sidecar_qual.py
+ 4c6a0eb4dd24fa5cc23c8e7ae844dd1c69a8a89f548b45688f51e23643bdb3a0  replay_fixture.json
+ 8a9a77073da481795b12288d8c2355435da758677ec569554949e10d36a6462b  replay75.sh
+-b55eed7a420cef314f7d6b359439558d146cdfbab4cde9f609251d29425cbdfd  replay75.jdl
++d07e4c642628c6550702782a0891a92a71d97474e69a1cd6984f0bf928fde723  replay75.jdl

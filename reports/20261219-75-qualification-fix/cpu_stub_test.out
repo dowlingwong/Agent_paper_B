@@ -1,0 +1,17 @@
+{"digest": "98420d92a4a6ed6692ae7d4caa5195b09062eacc095b3d76a1cd504a12973127", "pid": 91567, "url": "http://127.0.0.1:56500", "version": "A5/c3_sidecar/v1/stub@0"}
+{
+  "all_status_200": true,
+  "body_truncation_4096": true,
+  "concurrent_pair": 2,
+  "exchange_records": 10,
+  "failure_body": "{\"error\": \"ValueError('STUB_FAILURE_MARKER_6')\"}",
+  "failure_sixth_call_no_retry": 6,
+  "failure_status": 500,
+  "placement_thread_ident_main": true,
+  "profiler_calls": 1,
+  "profiler_closed_before_start": true,
+  "sequential_requests": 8,
+  "serving_profiler_used": false,
+  "serving_request_thread_different": true,
+  "status": "PASS"
+}
