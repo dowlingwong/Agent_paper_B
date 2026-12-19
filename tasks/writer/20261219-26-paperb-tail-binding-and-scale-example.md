@@ -9,3 +9,7 @@ for: writer · written 01:23 CET 19 Dec · before -25 (which waits for C). -63 f
 **Part C — standalone captions.** Following §4I "Reporting and acceptance", give the figures and tables touched in -24 and Part B captions (or a short report text) that can be read without an oral explanation: comparator, raw change, task SD and source, paired uncertainty, margin, runs/calls/cost together.
 
 Report on `coord/writer`; Part B and C may be delivered first, Part A as an addendum later.
+
+## Addendum 1 · 01:31 CET 19 Dec · sources for Part B (from Codex's independent check, `coord/infra` 45bd76e5c `reports/20261219-03-writer-unit-check.md`)
+
+Margin 0.20 from the approved `analysis-config.json` (sha 87d2db99…, at research `f8a4762cb`); the seven fixed task scales from `docs/r1/reports/d3_g2_20261127/d3_constants.json` (sha 4f5f686b…, at `66f9a4c13`), the same constants bound by the final pins `199b9e76…`. Codex's illustration (0.20 × σ, ×100 for accuracy): Digits 0.132266 pp, Breast-w 0.001248 AUC, Climate 0.001094 AUC, Credit 0.002923 AUC, Ionosphere 0.008475 AUC, Sonar 0.009278 AUC, Tabular 0.071228 pp. Recompute them yourself from the file and say if anything differs. Part A: -65 is delivered (`coord/local` a40a9574f); its severe-loss bounds are with Science (case 20261219-b-c1-loss-bounds); -66 not yet delivered — Part A stays open.
