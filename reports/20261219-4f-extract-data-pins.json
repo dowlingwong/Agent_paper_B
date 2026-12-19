@@ -2,7 +2,7 @@
  "active_binding": {
   "base_commit": "6c9fcd392e889aaab4976df0c01ae837f9520aad",
   "branch": "compute-20261219-75-b4f-launch-binding",
-  "commit": "d5b92e0c4a3daf8a91e77de7a742b82e8c4d64d3",
+  "commit": "2abadb8861471cbfa393018556561766e9e32e6c",
   "stage_inputs": {
    "commit": "c10519a120d20b419c4a42f88cc40f49e8aba28a",
    "path": "reports/20261219-74-addendum-5-baseline-contracts/stage-inputs.json",
@@ -27,7 +27,7 @@
    "pins": "reports/20261219-4f-pins-extract.json"
   },
   "cleared_roots": "launch-bound <cleared_t0_data_root>, <cleared_audit_data_cache_root>, <sealed_label_trees_root>; no data read in this packet",
-  "effective_code_commit": "d5b92e0c4a3daf8a91e77de7a742b82e8c4d64d3",
+  "effective_code_commit": "2abadb8861471cbfa393018556561766e9e32e6c",
   "roster_file_sha256": "2ab820d9bbd846a47535c7bdec3bab3d7804b4cee3056cde211023140209b2d6",
   "roster_sha256": "d42d8af1891b8557dfaea86f18699563924c446c20738d59152839f3e883029c",
   "stage_inputs": {
@@ -38,7 +38,7 @@
  },
  "generated_utc": "2026-12-19T14:52:04Z",
  "no_data_read": true,
- "record_revision": "8c",
+ "record_revision": "8d",
  "schema": "paperb_b4f_clear_extract_data/v1",
  "stage_inputs": {
   "commit": "c10519a120d20b419c4a42f88cc40f49e8aba28a",

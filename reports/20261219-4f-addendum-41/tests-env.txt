@@ -1,0 +1,12 @@
+Environment for Compute -75 addendum 41 launch-binding fixes and tests
+Python: /Users/wongdowling/Documents/agent_paper_B-workers/compute/.venv/bin/python -B (Python 3.12.8)
+pytest: 9.2.0
+AR_HARNESS_ROOT: /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/frozen18h
+PYTHONDONTWRITEBYTECODE=1; fresh TMPDIR per run; serial one run at a time.
+Code tip: compute-20261219-75-b4f-launch-binding @ 2abadb8861471cbfa393018556561766e9e32e6c (parent d5b92e0c4a3daf8a91e77de7a742b82e8c4d64d3)
+Local attack files materialized from local-20261219-80-addendum-12-b4f-recheck @ f9217210b011427649af1c80b3b73f235d3f17fc, unchanged (hashes in local-attack-hashes.txt).
+Affected six compute files: 90 passed (88 previous + 2 new add.41 regression tests).
+Combined affected suite incl. unchanged add.6/add.8/add.9/add.10/add.11 attack files: 138 passed.
+Local add.12 reproducers unchanged: 2 passed, 11 deselected (nested hook_identities immutability; production JSON audit_runner binding/refusal).
+Full add.12 file at the new tip: 12 passed, 1 failed only on its old hardcoded module file sha256 23c459f2... assertion (written at the prior tip d5b92e0c4; new module hash 1ccfc6a9...). Local re-checks changed paths and updated tip hash.
+No full suite: tier-2 affected-tests change, not a final code release candidate.

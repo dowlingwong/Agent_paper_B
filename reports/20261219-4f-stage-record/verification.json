@@ -532,7 +532,7 @@
    "ok": true
   },
   {
-   "detail": 39739,
+   "detail": 39811,
    "name": "extract_size:pins",
    "ok": true
   },
@@ -542,7 +542,7 @@
    "ok": true
   },
   {
-   "detail": 6868,
+   "detail": 6911,
    "name": "extract_size:deployment",
    "ok": true
   },
@@ -552,7 +552,7 @@
    "ok": true
   },
   {
-   "detail": 8587,
+   "detail": 8903,
    "name": "extract_size:path",
    "ok": true
   },
@@ -617,7 +617,7 @@
    "ok": true
   },
   {
-   "detail": 24189,
+   "detail": 26588,
    "name": "effective_pins_extract_exists",
    "ok": true
   },
@@ -1023,6 +1023,36 @@
   },
   {
    "detail": null,
+   "name": "r8d_addendum41_fixes",
+   "ok": true
+  },
+  {
+   "detail": null,
+   "name": "r8d_logs",
+   "ok": true
+  },
+  {
+   "detail": null,
+   "name": "r8d_executor_pin",
+   "ok": true
+  },
+  {
+   "detail": null,
+   "name": "r8d_code_binding",
+   "ok": true
+  },
+  {
+   "detail": null,
+   "name": "r8d_execution_and_extracts",
+   "ok": true
+  },
+  {
+   "detail": null,
+   "name": "r8d_record_files",
+   "ok": true
+  },
+  {
+   "detail": null,
    "name": "runbook_excerpt_sha",
    "ok": true
   },
@@ -1037,7 +1067,7 @@
    "ok": true
   }
  ],
- "checks_passed": 197,
+ "checks_passed": 203,
  "code_binding": {
   "accounting_binding": {
    "admission_predicate": "B = 260 - S - Q >= U_max + R + H = 2.0166666666; S cumulative uncapped actual spend across all attempt directories from reconciled ledger; Q outstanding reservations",
@@ -1068,7 +1098,7 @@
    ],
    "worst_case_scheduler_occupancy_s": 3659.804
   },
-  "active_launch_binding_commit": "d5b92e0c4a3daf8a91e77de7a742b82e8c4d64d3",
+  "active_launch_binding_commit": "2abadb8861471cbfa393018556561766e9e32e6c",
   "branch": "compute-20261219-75-b4f-launch-binding",
   "coordinator_note": {
    "commit": "138a974e9b9f3e680f6834e38a01e61697b58cb2",
@@ -1082,44 +1112,44 @@
    "r1/c3/b4f_roster.py": "f7e46017f8d90aa0e1f50af4254962813a38e8e72ad39a98979760d5db0d743c",
    "r1/tests/test_b4f.py": "b1e59623c6b3b22c9cac48660d959ae8b9362f972670c8f1563568e3f76a3b46"
   },
-  "final_tip": "d5b92e0c4a3daf8a91e77de7a742b82e8c4d64d3",
+  "final_tip": "2abadb8861471cbfa393018556561766e9e32e6c",
   "guard_reuse_source_commit": "85169a97a9852e04d2aa664090a1f9b15553cd92",
   "main_publication": {
    "branch": "local-20261219-74-paperb-4f-implementation",
    "commit": "a4c3262c6bf3ba7b16a1f53f3361b40d58547d8a",
    "note": "final Local -74 code merged to research main by Coordinator (D8 ok); engineering only"
   },
-  "rebound_utc": "2026-12-19T17:41:47Z",
-  "record_revision": "8c",
+  "rebound_utc": "2026-12-19T18:01:47Z",
+  "record_revision": "8d",
   "stage_inputs": {
    "commit": "c10519a120d20b419c4a42f88cc40f49e8aba28a",
    "path": "reports/20261219-74-addendum-5-baseline-contracts/stage-inputs.json",
    "sha256": "5e424532547c7c5cb1cec71af26bfbe651ec17c3c714d55f0251facdcf1c661d"
   },
-  "status": "ACTIVE_LAUNCH_BINDING_D5B92E0C_EXECUTORS_BOUND_LOCAL_ADD11_HOOKS_BOUND_ONCE_136_AFFECTED_TESTS_LOCAL_RECHECK_PENDING"
+  "status": "ACTIVE_LAUNCH_BINDING_2ABADB88_EXECUTORS_BOUND_LOCAL_ADD12_HOOK_IDENTITIES_FROZEN_AUDIT_RUNNER_PINNED_138_AFFECTED_TESTS_LOCAL_RECHECK_PENDING"
  },
  "extracts": {
   "deployment": {
-   "bytes": 6868,
+   "bytes": 6911,
    "path": "reports/20261219-4f-deployment-index.json",
-   "sha256": "81a6fb9ef8d40691b11fa99df15b4194ba59c95bbc25ab9c26059c1bb9ca8e3c"
+   "sha256": "c3a00ba4325c52f34717d97e05eb01d8c28f92cae4e322a5d444e9dce96f243d"
   },
   "path": {
-   "bytes": 8587,
+   "bytes": 8903,
    "path": "reports/20261219-4f-path-bindings.json",
-   "sha256": "ed385a5b66fc1a2e4b78a9d00bac259c4e52f6bbe8749e3e8b167eb3afda8e97"
+   "sha256": "6082a28bbc87c3586e7c152222703a57be2bc92eb54ed5afda8b611f20b22fec"
   },
   "pins": {
-   "bytes": 39739,
+   "bytes": 39811,
    "path": "reports/20261219-4f-pins-extract.json",
-   "sha256": "0a77ee1e7a8e69fb4455bdd3b48c5a88b3716ee449057a9306fce365daf86002"
+   "sha256": "d4f3178f1a62674a058599be902468cc26f194960933a114a011439f15eef4f2"
   }
  },
  "note": "Revision 7 (compute/20261219-75 addendum 34): active launch binding 6c9fcd392e889aaab4976df0c01ae837f9520aad; \u00a74F arm_executor and audit_executor bound as r1.c3.b4f_executor:arm_executor / audit_executor and required in launch config; search reuses released D3 run_chunk/run_real_campaign with \u00a74A helpers; audit emits paperb_b4f_audits/v1; affected tests 76 passed including E2E CPU fixture with one divergent search run and one non-finite audit gain; cost representativeness note says c=0.0564 GPU-h/campaign is not yet established as real-path upper bound and requires bounded measurement; previous revision 6 evidence retained; no launch, GPU, lease, model or data read.",
  "ok": true,
  "revision4": {
-  "active_launch_binding_commit": "d5b92e0c4a3daf8a91e77de7a742b82e8c4d64d3",
-  "effective_pins_extract_sha256": "d465428642355a312e6bdafe06cd44976f6551d69806ab520a6c3facbc47dd0c",
+  "active_launch_binding_commit": "2abadb8861471cbfa393018556561766e9e32e6c",
+  "effective_pins_extract_sha256": "a7d4694831ec8346e1d60f3f05dbbe298ff5609b0eb2cc02e4d64df5712d4298",
   "item3_baseline_outputs_sha256": "be9efd831ab5d1c77185e6f78d4f483ae3a044cff7ee3f0d80f2290ec7b158ed",
   "item3_consumer_outputs_sha256": "8dc2ef184247ae6b1da1015b738d442ce614d3c8dc2d2bbacab9d49bc71629c6",
   "item5_cpu_evidence_sha256": "fcbc3346a701dac3a4e2d0e7d57dca459e89ada50f1fce14cc3588ccea74bc94",
@@ -1130,11 +1160,11 @@
  "revision5": {
   "active_launch_binding_commit": "ae0e559aeecdfe9bfc5b62a8ffc037042ede7c48",
   "extracts": {
-   "analysis": "9177ee0ebcfc81a29bd8f3c3279dbbb2d3a03331e64f951975f913eaa00f911d",
-   "data": "c402a522a14c9c7f0b8e3648fe223f90c903df24be20707ac57e0cbc61e3e6b0",
-   "job": "6b28cc6a3b0e2a0cd37df6d2cba421e8418aa518e7ae988160da2201b9e93111",
-   "refit": "50a3eb49f33b226530453a3cea63cc5c5f8a309100c77e7748082aee56704001",
-   "roster": "bada7ca8ba915eff0ee999f17097324aa2f3632ac7df909e03dbb49b9b710edc"
+   "analysis": "06c6fc745ec8f3834e2a6973706a1e72aecb60b1e109562b1bf9c4dd5f57e95c",
+   "data": "e7e004bbeb119222ef773480319b7f392aff0aaa7b6a9b792a4a26a35d1f1ca0",
+   "job": "1ef5dc625d90273a5deba223d41f86fdf8a2db6c6663c668b55cd79bf93013c7",
+   "refit": "ef838aa9215350d93b68fd2805efa092721651c6f89505ff6a72990331c8d0bb",
+   "roster": "a7a5ea45133e293bd447fd15b47035c6700615d6390f63badc87ab2de6cd5d8b"
   },
   "item2_verdict": "STOP",
   "item3_status": "IMPLEMENTED_IN_ACTIVE_BINDING_AE0E559AE",
@@ -1146,11 +1176,11 @@
  "revision6": {
   "active_launch_binding_commit": "2e2e192594552940fe8c163a8c39ad9066d5da04",
   "extracts": {
-   "analysis": "9177ee0ebcfc81a29bd8f3c3279dbbb2d3a03331e64f951975f913eaa00f911d",
-   "data": "c402a522a14c9c7f0b8e3648fe223f90c903df24be20707ac57e0cbc61e3e6b0",
-   "job": "6b28cc6a3b0e2a0cd37df6d2cba421e8418aa518e7ae988160da2201b9e93111",
-   "refit": "50a3eb49f33b226530453a3cea63cc5c5f8a309100c77e7748082aee56704001",
-   "roster": "bada7ca8ba915eff0ee999f17097324aa2f3632ac7df909e03dbb49b9b710edc"
+   "analysis": "06c6fc745ec8f3834e2a6973706a1e72aecb60b1e109562b1bf9c4dd5f57e95c",
+   "data": "e7e004bbeb119222ef773480319b7f392aff0aaa7b6a9b792a4a26a35d1f1ca0",
+   "job": "1ef5dc625d90273a5deba223d41f86fdf8a2db6c6663c668b55cd79bf93013c7",
+   "refit": "ef838aa9215350d93b68fd2805efa092721651c6f89505ff6a72990331c8d0bb",
+   "roster": "a7a5ea45133e293bd447fd15b47035c6700615d6390f63badc87ab2de6cd5d8b"
   },
   "item1_executor_pin_gap_verdict": "GAP",
   "item2_charge_bound_card_seconds": 3660.0,
@@ -1171,13 +1201,13 @@
   "arm_executor": "r1.c3.b4f_executor:arm_executor",
   "audit_executor": "r1.c3.b4f_executor:audit_executor",
   "cost_note_sha256": "d1c0556bf15a55b9cd85024611c4edce2aaee5ab5f4e15185df4d30876822ef7",
-  "executor_pin_sha256": "35e4458d20a78eb213ecf893b1b8d66e031459235de86b493bc775c020ac5f53",
+  "executor_pin_sha256": "57003a7a82e750aff7d825b0e61e2a5a8263aa5f4114d2b70532842a78a23635",
   "extracts": {
-   "analysis": "9177ee0ebcfc81a29bd8f3c3279dbbb2d3a03331e64f951975f913eaa00f911d",
-   "data": "c402a522a14c9c7f0b8e3648fe223f90c903df24be20707ac57e0cbc61e3e6b0",
-   "job": "6b28cc6a3b0e2a0cd37df6d2cba421e8418aa518e7ae988160da2201b9e93111",
-   "refit": "50a3eb49f33b226530453a3cea63cc5c5f8a309100c77e7748082aee56704001",
-   "roster": "bada7ca8ba915eff0ee999f17097324aa2f3632ac7df909e03dbb49b9b710edc"
+   "analysis": "06c6fc745ec8f3834e2a6973706a1e72aecb60b1e109562b1bf9c4dd5f57e95c",
+   "data": "e7e004bbeb119222ef773480319b7f392aff0aaa7b6a9b792a4a26a35d1f1ca0",
+   "job": "1ef5dc625d90273a5deba223d41f86fdf8a2db6c6663c668b55cd79bf93013c7",
+   "refit": "ef838aa9215350d93b68fd2805efa092721651c6f89505ff6a72990331c8d0bb",
+   "roster": "a7a5ea45133e293bd447fd15b47035c6700615d6390f63badc87ab2de6cd5d8b"
   },
   "rules_extract_sha256": "c7af0327bf9ec800bc33774ac27b2db0f6ac8476eaaf38851d5ad17caa467357"
  },
@@ -1186,11 +1216,11 @@
   "addendum_34a_fixes_sha256": "dba7973b182a698f88b103ba2a8596f4aaea38b38b603f16a543dc7c79aa0f3a",
   "affected_tests_passed": 86,
   "extracts": {
-   "analysis": "9177ee0ebcfc81a29bd8f3c3279dbbb2d3a03331e64f951975f913eaa00f911d",
-   "data": "c402a522a14c9c7f0b8e3648fe223f90c903df24be20707ac57e0cbc61e3e6b0",
-   "job": "6b28cc6a3b0e2a0cd37df6d2cba421e8418aa518e7ae988160da2201b9e93111",
-   "refit": "50a3eb49f33b226530453a3cea63cc5c5f8a309100c77e7748082aee56704001",
-   "roster": "bada7ca8ba915eff0ee999f17097324aa2f3632ac7df909e03dbb49b9b710edc"
+   "analysis": "06c6fc745ec8f3834e2a6973706a1e72aecb60b1e109562b1bf9c4dd5f57e95c",
+   "data": "e7e004bbeb119222ef773480319b7f392aff0aaa7b6a9b792a4a26a35d1f1ca0",
+   "job": "1ef5dc625d90273a5deba223d41f86fdf8a2db6c6663c668b55cd79bf93013c7",
+   "refit": "ef838aa9215350d93b68fd2805efa092721651c6f89505ff6a72990331c8d0bb",
+   "roster": "a7a5ea45133e293bd447fd15b47035c6700615d6390f63badc87ab2de6cd5d8b"
   },
   "local_attack_file_sha256": "850a76f05592cf02fae642162564710489134b4b9c078f75b32b0200ddbfe2f1",
   "local_attack_tests_passed": 9,
@@ -1253,7 +1283,24 @@
   },
   "record_revision": "8c"
  },
- "revision8c_note": "Revision 8c (compute/20261219-75 addendum 40): active launch binding d5b92e0c4a3daf8a91e77de7a742b82e8c4d64d3; launch hooks bind once into immutable BoundLaunch (wrapper reads launch_config and executor_config once and records sha256s; B4FUnitRunner/arm_executor/audit_executor consume the bound object; string reaching executor refused); every _is_hook_key hook is pinned to a stage-record production identity checked by module, qualname and module file sha256 or refused as a module:name declaration; alias/re-export/same-named/post-binding monkeypatch fail; 88 compute-owned affected tests and 136 total affected tests passed including unchanged Local add.6 (9), add.8 (9), add.9 (7), add.10 (13) and add.11 (10) attack tests; hashes regenerated; previous revision 8b retained; no launch, GPU, lease, model or data read.",
+ "revision8c_note": "Revision 8c (compute/20261219-75 addendum 40): historical launch binding d5b92e0c4a3daf8a91e77de7a742b82e8c4d64d3; launch hooks bind once into immutable BoundLaunch (wrapper reads launch_config and executor_config once and records sha256s; B4FUnitRunner/arm_executor/audit_executor consume the bound object; string reaching executor refused); every _is_hook_key hook is pinned to a stage-record production identity checked by module, qualname and module file sha256 or refused as a module:name declaration; alias/re-export/same-named/post-binding monkeypatch fail; 88 compute-owned affected tests and 136 total affected tests passed including unchanged Local add.6 (9), add.8 (9), add.9 (7), add.10 (13) and add.11 (10) attack tests; hashes regenerated; previous revision 8b retained; no launch, GPU, lease, model or data read.",
+ "revision8d": {
+  "active_launch_binding_commit": "2abadb8861471cbfa393018556561766e9e32e6c",
+  "addendum_41_fixes_sha256": "a424e17feadb72de336867ac1735f508e62867fa5ed5df7a11636d89f7cfd205",
+  "affected_six_tests_passed": 90,
+  "affected_tests_passed": 138,
+  "executor_pin_sha256": "57003a7a82e750aff7d825b0e61e2a5a8263aa5f4114d2b70532842a78a23635",
+  "local_attack_tests_passed": {
+   "addendum10": 13,
+   "addendum11": 10,
+   "addendum12_reproducers": 2,
+   "addendum6": 9,
+   "addendum8": 9,
+   "addendum9": 7
+  },
+  "record_revision": "8d"
+ },
+ "revision8d_note": "Revision 8d (compute/20261219-75 addendum 41): active launch binding 2abadb8861471cbfa393018556561766e9e32e6c; BoundLaunch.hook_identities and every nested identity mapping frozen with strict revalidation re-checking the bound callable production identity; PINNED_LAUNCH_HOOKS/IDENTITIES add audit_runner = r1.c3.b4f_executor:production_audit_runner with a pinned production default bound at binding when a production JSON launch declares none; production_audit_runner uses the released D.3 harness_runner under validated B4F_AUDIT_* environment; 90 compute-owned affected tests and 138 total affected tests passed including unchanged Local add.6 (9), add.8 (9), add.9 (7), add.10 (13), add.11 (10) and the two add.12 reproducers (2); hashes regenerated; previous revision 8c retained; no launch, GPU, lease, model or data read.",
  "roster": {
   "collisions": 0,
   "file_sha256": "2ab820d9bbd846a47535c7bdec3bab3d7804b4cee3056cde211023140209b2d6",
@@ -1274,5 +1321,5 @@
   "total_bytes": 4197716556,
   "total_entries": 847113
  },
- "verified_utc": "2026-12-19T17:41:58Z"
+ "verified_utc": "2026-12-19T18:01:49Z"
 }

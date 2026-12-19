@@ -2,7 +2,7 @@
  "active_binding": {
   "base_commit": "6c9fcd392e889aaab4976df0c01ae837f9520aad",
   "branch": "compute-20261219-75-b4f-launch-binding",
-  "commit": "d5b92e0c4a3daf8a91e77de7a742b82e8c4d64d3",
+  "commit": "2abadb8861471cbfa393018556561766e9e32e6c",
   "stage_inputs": {
    "commit": "c10519a120d20b419c4a42f88cc40f49e8aba28a",
    "path": "reports/20261219-74-addendum-5-baseline-contracts/stage-inputs.json",
@@ -10,7 +10,7 @@
   }
  },
  "analysis_binding": {
-  "effective_code_commit": "d5b92e0c4a3daf8a91e77de7a742b82e8c4d64d3",
+  "effective_code_commit": "2abadb8861471cbfa393018556561766e9e32e6c",
   "note": "analysis code unchanged from 2e8b31cd5 through active launch binding 2e2e19259",
   "path": "r1/c3/b4f_analysis.py",
   "prediction_analysis_artifact": "reports/20261219-4f-stage/PREDICTION_AND_ANALYSIS.md",
@@ -52,6 +52,6 @@
   "summary": "code differs: (a) divergent/failed search-run caps/incumbent/retry not implemented; (b) terminal endpoint/start-config gain 0 not implemented; (c) non-finite audit gain -> MISSING_ENDPOINT matches; binding not changed",
   "verdict": "STOP"
  },
- "record_revision": "8c",
+ "record_revision": "8d",
  "schema": "paperb_b4f_clear_extract_analysis/v1"
 }

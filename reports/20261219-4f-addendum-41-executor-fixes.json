@@ -1,0 +1,144 @@
+{
+ "affected_six_tests": {
+  "log": "reports/20261219-4f-addendum-41/affected-six.log",
+  "passed": 90,
+  "sha256": "61fe2194f390089a3a51f20cb7301090c7cd4c3deeef458ad25df1b5485fdb50"
+ },
+ "affected_tests": {
+  "log": "reports/20261219-4f-addendum-41/affected-tests.log",
+  "passed": 138,
+  "sha256": "e5ef985d55ab9e746c4dc47d70b4718c01397f1f528e9936b6e381a448e79920"
+ },
+ "code_commit": "2abadb8861471cbfa393018556561766e9e32e6c",
+ "fixes": {
+  "audit_executor_roster_error": "audit_executor adds audit_runner context when executor_config.roster_row is missing or invalid (no late failure after four arms)",
+  "nested_hook_identities_immutable": "BoundLaunch.hook_identities and every nested identity mapping are frozen with _freeze_config; mutating a nested identity raises TypeError",
+  "production_audit_runner_default": "bind_executor_config binds the pinned production audit_runner default when a production JSON/mapping config declares no audit_runner, so a production JSON launch binds a real audit_runner before any arm; an explicit unpinned audit_runner declaration is still refused; injected callables remain only on the direct unit-test path",
+  "production_audit_runner_pinned": "PINNED_LAUNCH_HOOKS and PINNED_LAUNCH_HOOK_IDENTITIES add audit_runner = r1.c3.b4f_executor:production_audit_runner; production_audit_runner uses the released D.3 harness_runner under the validated B4F_AUDIT_* environment and requires the running interpreter to equal B4F_AUDIT_PYTHON",
+  "strict_revalidation_identity": "bind_executor_config(BoundLaunch, strict=True) re-checks the captured hook identity against PINNED_LAUNCH_HOOKS / PINNED_LAUNCH_HOOK_IDENTITIES and the bound callable object identity (module, qualname, module file sha256) rather than trusting mutable metadata"
+ },
+ "generated_utc": "2026-12-19T18:01:47Z",
+ "hook_binding": {
+  "bound_launch": {
+   "executors_accept": "BoundLaunch only on the launch path (direct unit-test callers bind a mapping once at entry)",
+   "hook_identities_frozen": "every nested hook identity mapping is read-only; strict revalidation re-checks the bound callable identity",
+   "post_binding_monkeypatch": "no effect: captured callable objects are used",
+   "records_sha256": [
+    "launch_config_sha256",
+    "executor_config_sha256",
+    "source_file_sha256"
+   ],
+   "schema": "paperb_b4f_bound_launch/v1",
+   "wrapper_reads_once": true
+  },
+  "helper": "r1/c3/b4f_runner.py:resolve_launch_hook + BoundLaunch",
+  "identity": {
+   "module": "r1.c3.b4f_executor",
+   "module_file_sha256": "1ccfc6a997b82d6ea88cea05f62dffab36c9c039c74dcdebcc6de0e7b7834e2d",
+   "quals": [
+    "arm_executor",
+    "audit_executor",
+    "production_audit_environment_probe",
+    "production_audit_runner"
+   ]
+  },
+  "pinned_hooks": {
+   "arm_executor": "r1.c3.b4f_executor:arm_executor",
+   "audit_environment_probe": "r1.c3.b4f_executor:production_audit_environment_probe",
+   "audit_executor": "r1.c3.b4f_executor:audit_executor",
+   "audit_runner": "r1.c3.b4f_executor:production_audit_runner"
+  },
+  "production_audit_runner": {
+   "callable": "r1.c3.b4f_executor:production_audit_runner",
+   "default_when_not_declared": true,
+   "implementation": "released D.3 audit.harness_runner (r1.c3.audit.run_config path) with the validated B4F_AUDIT_* environment; running interpreter must equal B4F_AUDIT_PYTHON; AR_HARNESS_ROOT bound temporarily to B4F_AUDIT_HARNESS_ROOT; private process scratch root (B4F_AUDIT_SCRATCH_ROOT or fresh private temp directory)",
+   "pinned": true,
+   "refusal": "B4FRunnerError/B4FExecutorError on unpinned or non-production declarations; a production JSON launch without audit_runner binds this pinned production default before any arm; a string reaching the executor is refused",
+   "signature": "(node, files, seeds) -> list[Run]"
+  },
+  "refusal": "B4FLaunchBindingError / B4FRunnerError on unresolvable, non-callable, unpinned or non-production module:name hook declarations; an unbound string reaching an executor is refused",
+  "rule": "Launch hooks bind once into an immutable BoundLaunch: the wrapper reads launch_config and executor_config once, records both sha256s, resolves every hook key once and freezes config, callables and every nested hook-identity mapping; B4FUnitRunner, arm_executor and audit_executor consume the bound object only, and a string reaching the executor is refused. Every hook key matched by _is_hook_key either has a stage-record production identity in PINNED_LAUNCH_HOOKS, checked against the resolved object (module, qualname and module file sha256 compared with the stage-record code hashes), or is refused as a module:name declaration; injected callables remain only on the direct unit-test path. A production JSON launch without audit_runner binds the pinned production_audit_runner default; strict BoundLaunch revalidation re-checks the bound callable identity and never trusts mutable metadata."
+ },
+ "local_attack_files": {
+  "r1/tests/test_local_80_addendum_10_b4f_attack.py": "f5ffd323f4bfb543086e415441c333d051824a7f1b2fd5029422584b4c9ac18e",
+  "r1/tests/test_local_80_addendum_11_b4f_attack.py": "6f9878621e3db22697c3e7cd01383b8248afe618aae66978a74e7a8be55590fc",
+  "r1/tests/test_local_80_addendum_12_b4f_attack.py": "664191f8b8fe04326056cf7f8ca1b32f3a1d4a3e4461c790e3dce3ee1308e892",
+  "r1/tests/test_local_80_addendum_6_b4f_attack.py": "850a76f05592cf02fae642162564710489134b4b9c078f75b32b0200ddbfe2f1",
+  "r1/tests/test_local_80_addendum_8_b4f_attack.py": "8ecfd3c9fa0293a78eb31b63554faea81bca6f9defb50169be0de48326bf62a3",
+  "r1/tests/test_local_80_addendum_9_b4f_attack.py": "f0c4271b6d0cc0c4dc6576218b4162db9ca2e8e408a9f3945f65ce70880f52ab"
+ },
+ "local_attack_tests": {
+  "addendum10": {
+   "log": "reports/20261219-4f-addendum-41/local-add10-thirteen-tests.log",
+   "passed": 13,
+   "sha256": "3c620371d3f41b6de5da8a04b56d286191367ff1f20759c6597d14aea4386b93"
+  },
+  "addendum11": {
+   "log": "reports/20261219-4f-addendum-41/local-add11-ten-tests.log",
+   "passed": 10,
+   "sha256": "63a775e3fbae9122580ba70d98210090956a87981ec87d36d9d4182290ade782"
+  },
+  "addendum12_reproducers": {
+   "log": "reports/20261219-4f-addendum-41/local-add12-reproducers.log",
+   "note": "the two addendum 12 reproducers (nested hook_identities immutability; production JSON audit_runner binding/refusal) pass unchanged at the new tip",
+   "passed": 2,
+   "sha256": "69565cd1b772fdc342d0609fb6bf595cd680ca83133131e84ddb5b5502eb0178"
+  },
+  "addendum6": {
+   "log": "reports/20261219-4f-addendum-41/local-add6-nine-tests.log",
+   "passed": 9,
+   "sha256": "12847b6405e794d411cec612f939279e4640a1084028c7c51c16217c65fa1785"
+  },
+  "addendum8": {
+   "log": "reports/20261219-4f-addendum-41/local-add8-nine-tests.log",
+   "passed": 9,
+   "sha256": "b9fb4ced208058ec070a88cd5be85698bb25995271397141f20aa1285ffcc6cd"
+  },
+  "addendum9": {
+   "log": "reports/20261219-4f-addendum-41/local-add9-seven-tests.log",
+   "passed": 7,
+   "sha256": "c928e2b325450f4fe53ea38feef281d6c7aed611956284bd9706a12f60e5c96a"
+  }
+ },
+ "local_attack_tests_unchanged": true,
+ "no_launch_statement": "No launch, GPU, lease, campaign, real model call, data read, protected read, retry or release performed.",
+ "parent_commit": "d5b92e0c4a3daf8a91e77de7a742b82e8c4d64d3",
+ "pinned_hooks": {
+  "arm_executor": "r1.c3.b4f_executor:arm_executor",
+  "audit_environment_probe": "r1.c3.b4f_executor:production_audit_environment_probe",
+  "audit_executor": "r1.c3.b4f_executor:audit_executor",
+  "audit_runner": "r1.c3.b4f_executor:production_audit_runner"
+ },
+ "production_audit_environment_probe": {
+  "callable": "r1.c3.b4f_executor:production_audit_environment_probe",
+  "env_optional": {
+   "B4F_AUDIT_DATA_CACHE_ROOT": "OpenML audit data cache root; checked when set",
+   "B4F_AUDIT_REQUIRED_MODULES": "comma-separated importable modules; default numpy",
+   "B4F_AUDIT_SCRATCH_ROOT": "optional cleared scratch directory for the production audit harness runner"
+  },
+  "env_required": [
+   "B4F_AUDIT_PYTHON",
+   "B4F_AUDIT_HARNESS_ROOT"
+  ],
+  "process": "before any audit fit, label read, cache open or search read",
+  "refusal": "B4FEnvironmentRefusal; runner settles zero-fit environment_refusal and allows only the single stage-wide retry",
+  "schema": "paperb_b4f_audit_environment_probe/v1"
+ },
+ "production_audit_runner": {
+  "callable": "r1.c3.b4f_executor:production_audit_runner",
+  "default_when_not_declared": true,
+  "implementation": "released D.3 audit.harness_runner (r1.c3.audit.run_config path) with the validated B4F_AUDIT_* environment; running interpreter must equal B4F_AUDIT_PYTHON; AR_HARNESS_ROOT bound temporarily to B4F_AUDIT_HARNESS_ROOT; private process scratch root (B4F_AUDIT_SCRATCH_ROOT or fresh private temp directory)",
+  "pinned": true,
+  "refusal": "B4FRunnerError/B4FExecutorError on unpinned or non-production declarations; a production JSON launch without audit_runner binds this pinned production default before any arm; a string reaching the executor is refused",
+  "signature": "(node, files, seeds) -> list[Run]"
+ },
+ "schema": "paperb_b4f_addendum_41_executor_fixes/v1",
+ "semantic_decisions": [
+  "The production audit_runner is a pinned callable in r1.c3.b4f_executor:production_audit_runner; it reuses the released D.3 audit.harness_runner (r1.c3.audit.run_config path) with B4F_AUDIT_HARNESS_ROOT as AR_HARNESS_ROOT during the call, requires the running interpreter to equal B4F_AUDIT_PYTHON, and uses B4F_AUDIT_SCRATCH_ROOT when set or one private temporary directory per process.",
+  "A production JSON/mapping executor config that declares no audit_runner binds the pinned production default at binding time; an explicit module:name audit_runner must be the exact pinned production identity (unpinned declarations refused). Injected audit_runner callables remain allowed only on the direct unit-test mapping path, as before.",
+  "BoundLaunch.hook_identities and every nested mapping are frozen at binding; strict revalidation of a BoundLaunch checks both the captured identity fields and the bound callable object identity against the stage-record module file sha256.",
+  "audit_executor reports missing/invalid roster_row with audit_runner context; no launch, lease, campaign, model, GPU, data or protected read was performed.",
+  "Two compute-owned regression tests were added to r1/tests/test_b4f_launch_binding.py; the full addendum 12 Local file's obsolete hardcoded prior-tip module hash assertion is expected to be rebound by Local at the new tip (the two reproducers pass unchanged)."
+ ],
+ "task": "compute/20261219-75 addendum 41"
+}

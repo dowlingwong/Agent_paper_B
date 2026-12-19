@@ -1,0 +1,10 @@
+...F.........                                                            [100%]
+=================================== FAILURES ===================================
+E   AssertionError: assert '1ccfc6a997b8...de0e7b7834e2d' == '23c459f25aa2...37e293ec7b2cd'
+      
+      - 23c459f25aa2689e9fb9e9959b67eacbc6cc2005caf50f2f5fa37e293ec7b2cd
+      + 1ccfc6a997b82d6ea88cea05f62dffab36c9c039c74dcdebcc6de0e7b7834e2d
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/wt-report-round-close-x-20261215T1940Z/r1/tests/test_local_80_addendum_12_b4f_attack.py:185: AssertionError: assert '1ccfc6a997b8...de0e7b7834e2d' == '23c459f25aa2...37e293ec7b2cd'
+=========================== short test summary info ============================
+FAILED r1/tests/test_local_80_addendum_12_b4f_attack.py::test_pinned_identity_file_hash_matches_stage_record
+1 failed, 12 passed in 0.80s
