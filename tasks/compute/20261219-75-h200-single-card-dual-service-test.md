@@ -1200,3 +1200,13 @@ The ruling is `reports/20261219-sci-packets/B4F_STAGE_8H_R2_SCIENCE_RULING.md`. 
 4. **(b) A common per-call max_tokens limit** for the campaigns, frozen before exposure, with the length-stop consequence defined. Propose the limit from the frozen design and give the total GPU-h. Name the changed consumers.
 
 Under (a) and (b) the estimand changes: performance under a token budget or a proposer constraint, not the original unrestricted effect. This is the owner's decision. **Do not choose.** State the cost and schedule consequences of each against the ICML deadlines (abstract 14 Jan, paper 22 Jan). Continue the refit-freeze items (Science items 2–3: FP32 without TF32, binary64 references, etc.) and the cleared extracts (item 6) in the background. No GPU work.
+
+## Addendum 65 · 23:17 CET 19 Dec 2026 · Estimand options with the owner; keep only option-independent CPU work
+
+The ruling is `reports/20261219-sci-packets/BC_WIDE_CASE_ESTIMAND_R1_SCIENCE_RULING.md`. Science recommends **(b) 1,024 tokens per call** for §4F and accepts the frozen temperature solver (item 5). The owner has been asked to choose an option and set the cap. **Until the owner decides:** implement nothing option-specific. Continue only the option-independent items:
+- the item 5 solver, with the flat, boundary and interior tests, the flat-case answer of 0.05, and 1e-12 normalisation at dispatch;
+- the r2 items 2–3 refit freeze;
+- the item 6 analysis binding `526d2aec…`;
+- the Mac suite 98017 matched comparison.
+
+No GPU work.

@@ -394,3 +394,7 @@ The ruling is `reports/20261219-sci-packets/D3C_ADA_RESIDENCY_R1_SCIENCE_RULING.
 5. **Item 10.** The transfer and receiver 1194027 readback, with no resend, when Ada answers. Poll at most once every 5 minutes.
 
 No GPU acquisition before stage ACCEPT, PLAN, technical acceptance and owner authorisation of the calibration.
+
+## Addendum 27 · 23:17 CET 19 Dec 2026 · Science recommends deferring the D.3c Ada lane; HOLD pending the owner
+
+The same ruling recommends **deferring the D.3c Ada evidence lane** to protect Paper B. If D.3c is kept, (b) at 512 per call, conditional on demonstrated feasibility. The owner has been asked. **Until then, HOLD:** no new D.3c implementation. Keep the completed transfer (28,575 files, manifest `0bc7a911…`), the candidate `8db7b3b1d`, the seals and every receipt untouched, with no deletion or move. Finish only the Mac suite 61394 comparison if it is already running.
