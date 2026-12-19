@@ -1,0 +1,19 @@
+Environment for Local -80 addendum 9 §4F executor re-check receipts
+Python: .scratch/venv-bc-20261216/bin/python -B (Python 3.14.5)
+pytest: 9.2.0
+AR_HARNESS_ROOT: /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/frozen18h
+PYTHONDONTWRITEBYTECODE=1; fresh TMPDIR per run; serial one run at a time.
+Reviewed tip: compute-20261219-75-b4f-launch-binding @ 5a68f3cf8f0a9ae2d9e74cc3997feec6fe8b742d
+  (parent 8be50642ebe94ae085bb98fb7caf1bd823c5c89d)
+Review branch: local-20261219-80-addendum-9-b4f-executors @ ddcc6a29489c713157fc024e819690f353b0352c
+  adds r1/tests/test_local_80_addendum_9_b4f_attack.py sha256 f0c4271b6d0cc0c4dc6576218b4162db9ca2e8e408a9f3945f65ce70880f52ab
+  plus the prior Local add.6 attack file unchanged (sha256 850a76f05592cf02fae642162564710489134b4b9c078f75b32b0200ddbfe2f1)
+  and the prior Local add.8 attack file unchanged (sha256 8ecfd3c9fa0293a78eb31b63554faea81bca6f9defb50169be0de48326bf62a3)
+Affected six existing files (test_b4f.py, test_b4f_contracts.py, test_b4f_launch_binding.py,
+  test_b4f_launch_binding_attack.py, test_b4f_launch_binding_joint_attack.py,
+  test_b4f_executor.py): 82 passed.
+Combined affected suite incl. add.6 and add.8 attack files unchanged: 100 passed.
+Local add.6 nine tests only: 9 passed unchanged.
+Local add.8 nine tests only: 9 passed unchanged.
+New add.9 attack file only: 2 failed, 5 passed.
+No full suite: tier-2 affected-tests review, not a final code release candidate.

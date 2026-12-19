@@ -1,0 +1,43 @@
+FF.....                                                                  [100%]
+=================================== FAILURES ===================================
+_____________ test_wrapper_refuses_launch_without_executor_config ______________
+
+tmp_path = PosixPath('/Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/card80-add9-work/tmp/pytest-of-wongdowling/pytest-1/test_wrapper_refuses_launch_wi0')
+
+    def test_wrapper_refuses_launch_without_executor_config(tmp_path):
+        """M1: a launch binding with no executor_config cannot establish the
+        required proposer_manifest; the wrapper must refuse it, not pass None to
+        the runner where the manifest requirement is skipped."""
+        cfg = _launch_config(tmp_path)
+>       with pytest.raises(W.B4FLaunchBindingError, match="executor_config"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE B4FLaunchBindingError
+
+r1/tests/test_local_80_addendum_9_b4f_attack.py:173: Failed
+__________ test_launch_binding_requires_environment_refusal_producer ___________
+
+tmp_path = PosixPath('/Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/card80-add9-work/tmp/pytest-of-wongdowling/pytest-1/test_launch_binding_requires_e0')
+
+    def test_launch_binding_requires_environment_refusal_producer(tmp_path):
+        """B9: the environment_refusal retry path needs a bound pre-fit producer.
+        A launch executor_config that supplies neither audit_environment_probe nor
+        an audit_runner exposing environment_probe/preflight provides no producer
+        and must be refused unless the binding records why no path can produce it."""
+        row = _roster_row()
+        def runner_fn(node, files, seeds):
+            raise RuntimeError("worker interpreter missing before any fit")
+        cfg = {
+            "schema": E.EXECUTOR_SCHEMA,
+            "roster_row": row,
+            "proposer_manifest": _proposer_manifest(row),
+            "audit_runner": runner_fn,
+        }
+>       with pytest.raises((BR.B4FRunnerError, W.B4FLaunchBindingError), match="environment"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE any of (B4FRunnerError, B4FLaunchBindingError)
+
+r1/tests/test_local_80_addendum_9_b4f_attack.py:194: Failed
+=========================== short test summary info ============================
+FAILED r1/tests/test_local_80_addendum_9_b4f_attack.py::test_wrapper_refuses_launch_without_executor_config
+FAILED r1/tests/test_local_80_addendum_9_b4f_attack.py::test_launch_binding_requires_environment_refusal_producer
+2 failed, 5 passed in 1.04s
