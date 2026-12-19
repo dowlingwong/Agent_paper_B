@@ -183,3 +183,13 @@ That is **52 of 52, with no key missing, extra or duplicated**. The Coordinator'
 
   Each case must give the right completed, interrupted and unstarted sets, and nothing scored for interrupted work. Local reviews the verifier and the four receipts.
 - **Reused:** the matched suite and the restoration receipts, since the pilot code is unchanged. Only the changed bindings and the affected controls are re-checked.
+
+**Amendment 4, delivery record (06:08 CET).**
+- **Compute's verifier and wrapper** (`coord/compute` 854283ae1, `reports/20261219-77-addendum-8-verifier.md`).
+  - The **four kill receipts and one normal receipt all PASS.** Truncated `root_record.json`: interrupted (`json_parse_error`). Wrapper-only SIGKILL: `STOP_WRAPPER` only.
+  - The D.3c admission gate is implemented in the wrapper. At 04:58Z it read `d3c_stage_accept=false` and `d3c_plan_row=false`.
+  - 27 affected tests pass, and the pilot code is unchanged (`pilot-binding-diff.txt` is empty).
+- **Local's review** (`coord/local` e8acd97a7) is **ACCEPT WITH MINORS**.
+  - Local independently re-classified all five raw outputs. It also added tests for reordered or duplicated epoch files and for a mismatched checkpoint digest.
+  - **Minor 1** (the manifest digest is compared after re-serialisation, not as raw bytes) and **minor 2** (no check for stray files in an empty root) are accepted as non-blocking.
+  - **Minor 3** is bound as a **launch condition**. The D.3c admission state must be regenerated **within 10 minutes before** the real submission, carry the `docs/r1/PLAN.md` commit and the Science case IDs it read, and be checked by the wrapper for age.
