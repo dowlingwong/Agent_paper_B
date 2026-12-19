@@ -32,6 +32,8 @@ This section and the section "Queue 16 Dec" supersede every order, hold and sign
 Priorities: P0 = Paper B evidence, L1, M1, LeadingOnes, §4A, manuscript. P1 = outer-selection follow-up, M2, M3 pilot, Paper C low-cost CPU. P2 = D.3c and other extensions. If one large new experiment fits, it is §4A.
 All cards dated before 16 Dec are historical unless named above.
 
+**19 Dec 12:40 — Compute -81 add. 1 delivered (7a8746b14): §4F d008d6b11, D.3c ffa8eb571, module a1a95e24 identical (Coordinator verified); 79/81 tests. Local -80 add. 3 re-checks the four only. In parallel Compute -75 add. 29 prepares concise §4F stage record rev 3 and D.3c rebind with item-by-item maps for Science.** Handled tips: compute 7a8746b14, local 70d1931f3, writer f3e873569, infra 701f82778.
+
 **19 Dec 12:36 — Local -80 add. 2 NOT ACCEPT: 9 joint blockers closed; decisions 1–7 and Compute's edits to old attack files accepted; 4 residual blockers (§4F-4 pre-owner write, D.3c charged-only fallback, unvalidated poll interval, stale reconciled flag on reload). Compute -81 add. 1 dispatched: fix all four in one pass, module identical on both tips.** Handled tips: compute c2957a962, local 70d1931f3, writer f3e873569, infra 701f82778.
 
 **19 Dec 12:06 — Compute -81 delivered (c2957a962): canonical bc_lease_guard.py b370ee61 byte-identical on §4F 84184b737 and D.3c 1279acb35 (Coordinator verified; isolation f7468b4f both); 75 and 77 tests; Compute edited old Local attack files (callbacks only + one stale assertion). Local -80 add. 2: one joint re-check of both tips (closes -79 too).** Handled tips: compute c2957a962, local bb07fd197, writer f3e873569, infra 701f82778.

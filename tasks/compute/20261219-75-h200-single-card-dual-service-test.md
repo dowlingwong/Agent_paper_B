@@ -433,3 +433,17 @@ Merging both into main would conflict, or would leave one stage with a guard nob
 - Alternatively, move the §4F-specific behaviour into `b4f_consumers.py` and leave `d3c_audit_isolation.py` unchanged on the §4F branch.
 
 Report the final commits for both branches and the single hash of the guard. Use affected tests only.
+
+## Addendum 29 · 12:40 CET 19 Dec 2026 · prepare §4F stage record revision 3 now, in parallel with Local -80 addendum 3
+
+So that the §4F Science resubmission can go out as soon as Local accepts, prepare **stage record revision 3** now. It binds:
+- the launch binding at **d008d6b11**, which already contains Local -74 addendum 5 (3083cd6b9; stage inputs `5e424532…`);
+- the canonical modules `bc_lease_guard.py` (a1a95e24) and `d3c_audit_isolation.py` (f7468b4f).
+
+Map **each of the six Science REVISE items** (`reports/20261219-sci-packets/B4F_STAGE_SCIENCE_RULING.md`) to the exact code, test or record that answers it, one line each. Include Coordinator note revision 1 for items 4 and 6.
+
+Keep it concise: Science refuses large inputs. Put the summary in a short `.md` of at most 15 KB plus one JSON, both under `reports/`.
+
+If Local's -80 addendum 3 changes the tip, rebind only the hashes. CPU only; no launch.
+
+**Same for D.3c (-76).** Prepare the D.3c record rebind to **ffa8eb571**, mapping the Science r4 items 1–4 in the same short format.

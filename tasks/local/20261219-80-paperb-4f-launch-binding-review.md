@@ -56,3 +56,13 @@ This also closes -79; there is no separate -79 addendum. Compute -81 (`coord/com
 4. **Your two joint files.** Run them unchanged on both tips: `6d970bc3…` and `26b2fafa…`.
 
 List every remaining blocker at once. The verdict covers both stages: ACCEPT / ACCEPT WITH MINORS / NOT ACCEPT, with file:line. Mac CPU only; no launch or protected read; do not edit Compute's production files.
+
+## Addendum 3 · 12:40 CET 19 Dec 2026 · re-check the four residuals only
+
+Compute -81 addendum 1 (`coord/compute` 7a8746b14) delivers two new tips: §4F **d008d6b11** and D.3c **ffa8eb571**. The canonical `bc_lease_guard.py` is now `a1a95e24…`; the Coordinator verified it is identical on both tips.
+
+Re-check only:
+- your four residual blockers, using your probes from `blocker-probes.txt` turned into tests;
+- the module diff b370ee61 → a1a95e24.
+
+Give one verdict that covers both stages, and list everything still open at once. If the verdict is ACCEPT, say so explicitly for each stage: §4F binding and D.3c binding. Mac CPU only.
