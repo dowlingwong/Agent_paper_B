@@ -135,7 +135,7 @@ ACCEPT this stage as bound, or list every remaining blocker at once.
   - **roots:** `planned_roots`, `returned_roots`, `missing_roots`, `eligible_roots`, `empty_roots`, `failed_roots`, `failed_branches`, and the `infrastructure_failed_*` fields;
   - **prefixes:** `prefix_planned`, `prefix_eligible`, `prefix_empty`, `min_eligible_per_prefix`, `eligible_ge_18_per_prefix`;
   - **design:** `design_rows`, `design_columns`, `design_rank`, `design_rank_unpenalized`, `design_full_rank`, `model_fit_eligible`;
-  - **support and divergence:** `support_per_action`, every divergence field (`prefix_/branch_divergences_by_trigger`, `divergences_by_trigger`, `divergence_count`, `branch_failure_count`);
+  - **support and divergence:** `support_per_action`, `prefix_divergences`, `branch_failures`, every divergence field (`prefix_/branch_divergences_by_trigger`, `divergences_by_trigger`, `divergence_count`, `branch_failure_count`);
   - **timing and resources:** `per_root_timings`, `total_/mean_root_elapsed_s`, `timed_roots`, `gpu_hours_*`, `device`;
   - **declarations:** `heldout_evaluation`, `official_test`.
 - **What the Coordinator additionally verifies.**
@@ -149,3 +149,37 @@ ACCEPT this stage as bound, or list every remaining blocker at once.
 - **Coordinator script.** It does not import `sgd_dl_pilot`. Its field list is frozen with this amendment.
 
 **Reused as Science allows:** the matched full suite (no dependency changed; no code change in this amendment) and the unchanged restoration qualification.
+
+
+## 9. Amendment 4 (05:48 CET 19 Dec), after Science REVISE r3 (`C_SGDDL_PILOT_STAGE_R3_SCIENCE_RULING.md`). This is the single amendment to the card.
+
+**Item 3 · Schema coverage (Coordinator; done).** `prefix_divergences` and `branch_failures` are now explicitly in Class A (§8 item 3, edited in place). The Coordinator checked the field lists against the 52 keys of `_summarize_seen` at 395783f8d, which it extracted from the source AST:
+- Class A: 38 keys;
+- Class B: 9 keys;
+- constants: 5 keys (`schema`, `split`, `z_standardization_rule`, `design_rank_rule`, `note`).
+
+That is **52 of 52, with no key missing, extra or duplicated**. The Coordinator's script recomputes every Class A and Class B field, including `prefix_divergences` and `branch_failures`.
+
+**Item 1 · D.3c release priority (the runbook rule is kept; no exception is requested).** We establish that **D.3c cannot become ready during the reserved interval**:
+- **No pilot admission while D.3c can launch.** Admission is refused unless, when it is checked, D.3c has **no Science stage ACCEPT and no PLAN row**. Today its stage is under REVISE r3, TASL-2 is offline, and Gate A is not authorized.
+- **The Coordinator freezes D.3c's PLAN.** From the pilot's admission until its terminal record (at most 1,830 s plus wrapper close), the Coordinator does not publish a D.3c PLAN row or any D.3c launch authority, and records the freeze in STATE. Because D.3c cannot launch without that row, it cannot become ready inside the interval.
+- **The order of checks.** Compute checks the D.3c state immediately before submission. If D.3c has gained ACCEPT and PLAN by then, the pilot is not admitted. It is then admitted only with a tested root-boundary handoff, which would require a new amendment.
+
+**Item 2 · Validated completion and the interruption checks (Compute, with Local reviewing).** The pilot code is unchanged.
+- **What counts as a complete root.** `root_record.json` must be present, **parse**, and agree with the -77 trace requirements:
+  - every listed prefix, action and epoch trace exists, and its SHA-256 matches;
+  - the -77 `complete.json` (or its equivalent) for the root matches;
+  - for each of the three actions, the action count, epoch count and checkpoint digest are consistent.
+- **Everything else:**
+  - a root directory that fails any of these checks is **interrupted**. It is preserved and **unscored**, and it is listed with the reason;
+  - IDs with no directory are **unstarted**;
+  - an empty root counts as complete when its prefix-failure record validates (the §8 exemption).
+- **Where the check lives.** In Compute's post-run verifier and launch wrapper, the deployed checks. They do not depend on `summarize_trace_directory` to classify, so a kill between writes cannot turn a partial root into a complete one.
+- **Exercising the checks.** Compute runs the deployed CLI under the deployed wrapper on CPU with synthetic data, killing it:
+  - (a) mid-root, during an epoch;
+  - (b) during completion, after the traces but before or while `root_record.json` is written, including a truncated `root_record.json`;
+  - (c) between roots;
+  - (d) **wrapper-only**: a watchdog SIGKILL with no in-process `STOP.json`, so only `STOP_WRAPPER.json` exists.
+
+  Each case must give the right completed, interrupted and unstarted sets, and nothing scored for interrupted work. Local reviews the verifier and the four receipts.
+- **Reused:** the matched suite and the restoration receipts, since the pilot code is unchanged. Only the changed bindings and the affected controls are re-checked.

@@ -58,3 +58,9 @@ Keep 88a072a6 unless a correction changes its pins (then publish the new tip and
 3. **Scoring:** raw finite losses preserved; 20 from the trigger onward; earlier targets retained; empty prefixes counted without replacement; **no loss assigned to infrastructure failures** (they are recorded as infrastructure, not scored).
 4. **Summary function:** name the exact cleared summary fields it outputs (counts planned / eligible / empty / failed, support per action, rank, divergences by trigger, timings), and make it runnable on the raw trace directory alone, so that an independent recomputation can be compared field by field.
 Affected tests only. The matched full suite of addendum 8 follows on the final tip.
+
+## Addendum 10 · 05:48 CET 19 Dec · review Compute's completion verifier and the four interruption receipts (after Compute -77 addendum 8)
+
+Once Compute delivers -77 addendum 8, review its verifier and wrapper against stage amendment 4, item 2: validated completion, interrupted work unscored, unstarted IDs, the empty-root exemption, and all four kill receipts. If a kill case is missing, add an adversarial case, for example a duplicated or reordered epoch file, or a mismatched checkpoint digest.
+
+Give a verdict with file:line. This is short. Order: after -74 addendum 4.

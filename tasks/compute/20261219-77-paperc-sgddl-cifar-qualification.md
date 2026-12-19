@@ -42,3 +42,25 @@ For the 64-root pilot (`reports/20261219-c-sgddl-pilot-stage/STAGE_REQUEST.md`, 
 - **Cost guard against actual spend:** before launch, booked spend (0.017873252) plus the whole 64-root estimate plus 0.5 guard must fit in 2.25; the job's hard wall timeout must keep actual held time within the remaining balance.
 - **Pre-admission checks you will run:** deployed `git rev-parse HEAD` = 88a072a6; environment equal to the −77 receipt (Python, torch, CUDA, driver, cuDNN); exactly one visible GPU matching the lease; seed roster digest `7c46a5bd…`; train-file, order and split digests; attempt ledger; remaining balance. −77 reuse only if every dependency matches.
 - **Raw-trace verification:** after the run, verify trace completeness and hashes for every root and action and publish the manifest.
+
+## Addendum 8 · 05:48 CET 19 Dec · Science REVISE r3 on the pilot stage: the completion verifier and the interruption checks (CPU only)
+
+Stage request amendment 4 (`reports/20261219-c-sgddl-pilot-stage/STAGE_REQUEST.md` §9, item 2) needs from you, as the only implementer:
+1. **Write the post-run verifier and launch wrapper** that classify roots.
+   - **Complete:** `root_record.json` parses and agrees with your -77 trace requirements: every listed trace exists, its SHA-256 matches, the -77 `complete.json` matches, and the counts and checkpoint digest are consistent across the three actions.
+   - **Interrupted:** preserved, unscored, and listed with the reason.
+   - **Unstarted:** no directory.
+   - **Empty roots:** valid when their prefix-failure record validates.
+   - **Watchdog kill:** the wrapper writes `STOP_WRAPPER.json` with the signal, the time and the last root directory.
+   - **Code:** the pilot code at 395783f8d stays unchanged.
+2. **Exercise the deployed CLI under that wrapper** on CPU with synthetic data, with kills at four points:
+   - (a) mid-root, during an epoch;
+   - (b) during completion, including a truncated `root_record.json`;
+   - (c) between roots;
+   - (d) wrapper-only SIGKILL, with no in-process `STOP.json`.
+
+   Publish the four receipts and the expected and actual classifications.
+3. **Also check before admission** (amendment 3 item 1): confirm the 32/32 allocation and the scoring on the deployed tree at 395783f8d, using the affected tests.
+4. **Admission rule** (amendment 4 item 1): immediately before submission, check that D.3c has no stage ACCEPT and no PLAN row. If it has both, do not submit.
+
+**Order.** Do this after -75 addendum 24 (the §4F stage record). Local reviews it afterwards (-78 addendum 10).
