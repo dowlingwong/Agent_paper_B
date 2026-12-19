@@ -1,0 +1,20 @@
+Environment for Local -80 addendum 11 §4F launch-path hook binding re-check receipts
+Python: .scratch/venv-bc-20261216/bin/python -B (Python 3.14.5)
+pytest: 9.2.0
+AR_HARNESS_ROOT: /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/frozen18h
+PYTHONDONTWRITEBYTECODE=1; fresh TMPDIR per run; serial one run at a time.
+Reviewed tip: compute-20261219-75-b4f-launch-binding @ a0c5183f324ef6538641a2a9860a0f3e1b8ebd0b
+  (parent 8f80d9e11444d8d41b049d776526d49455eb3175)
+Compute report tip: origin/coord/compute @ fecc54447e0b01496d6ebe698b80560ed36d547a (addendum 39, record rev 8b)
+Review branch: local-20261219-80-addendum-11-b4f-recheck @ 452b3dbc89c6586b6cc1d2efbad4f0ab234ddc7f
+  adds r1/tests/test_local_80_addendum_11_b4f_attack.py sha256 6f9878621e3db22697c3e7cd01383b8248afe618aae66978a74e7a8be55590fc (actual below)
+  plus prior Local add.6, add.8, add.9 and add.10 attack files unchanged.
+Affected six existing files: 88 passed.
+Combined affected suite incl. unchanged add.6, add.8, add.9 and add.10 attack files: 126 passed.
+Local add.6 nine tests only: 9 passed unchanged.
+Local add.8 nine tests only: 9 passed unchanged.
+Local add.9 seven tests only: 7 passed unchanged.
+Local add.10 thirteen tests only: 13 passed unchanged.
+New add.11 attack file only: 7 failed, 3 passed (the 7 failures reproduce two remaining class-level binding gaps).
+No full suite: tier-2 affected-tests review, not a final code release candidate.
+Packet verify_packet.py regenerated in temp root: 191/191 checks passed.

@@ -1,0 +1,201 @@
+...FFFFFFF                                                               [100%]
+=================================== FAILURES ===================================
+____ test_other_declared_hooks_refuse_same_named_callables[manager_factory] ____
+
+tmp_path = PosixPath('/Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/card80-add11-work/tmpfinal2.ZZE1fg/pytest-of-wongdowling/pytest-6/test_other_declared_hooks_refu0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10f0607c0>
+hook = 'manager_factory'
+
+    @pytest.mark.parametrize("hook", [
+        "manager_factory", "worker_factory", "x_supply", "audit_runner", "tokenizers",
+    ])
+    def test_other_declared_hooks_refuse_same_named_callables(
+            tmp_path, monkeypatch, hook):
+        """The class-level rule says every module:name declaration on the launch
+        path is pinned to its stage-record production identity.  For the declared
+        hooks other than the three in PINNED_LAUNCH_HOOKS, a same-named callable in
+        another module is accepted by both bindings instead of being pinned or
+        refused."""
+        same = _write_module(tmp_path, monkeypatch, f"add11_same_{hook}", _SAME_NAMES_SOURCE)
+        spec = f"{same}:{hook}"
+        cfg = _executor_config(**{hook: spec})
+>       with pytest.raises((W.B4FLaunchBindingError, BR.B4FRunnerError),
+                           match="production|bind|refuse|pin"):
+E                          Failed: DID NOT RAISE any of (B4FLaunchBindingError, B4FRunnerError)
+
+r1/tests/test_local_80_addendum_11_b4f_attack.py:255: Failed
+____ test_other_declared_hooks_refuse_same_named_callables[worker_factory] _____
+
+tmp_path = PosixPath('/Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/card80-add11-work/tmpfinal2.ZZE1fg/pytest-of-wongdowling/pytest-6/test_other_declared_hooks_refu1')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10f0605a0>
+hook = 'worker_factory'
+
+    @pytest.mark.parametrize("hook", [
+        "manager_factory", "worker_factory", "x_supply", "audit_runner", "tokenizers",
+    ])
+    def test_other_declared_hooks_refuse_same_named_callables(
+            tmp_path, monkeypatch, hook):
+        """The class-level rule says every module:name declaration on the launch
+        path is pinned to its stage-record production identity.  For the declared
+        hooks other than the three in PINNED_LAUNCH_HOOKS, a same-named callable in
+        another module is accepted by both bindings instead of being pinned or
+        refused."""
+        same = _write_module(tmp_path, monkeypatch, f"add11_same_{hook}", _SAME_NAMES_SOURCE)
+        spec = f"{same}:{hook}"
+        cfg = _executor_config(**{hook: spec})
+>       with pytest.raises((W.B4FLaunchBindingError, BR.B4FRunnerError),
+                           match="production|bind|refuse|pin"):
+E                          Failed: DID NOT RAISE any of (B4FLaunchBindingError, B4FRunnerError)
+
+r1/tests/test_local_80_addendum_11_b4f_attack.py:255: Failed
+_______ test_other_declared_hooks_refuse_same_named_callables[x_supply] ________
+
+tmp_path = PosixPath('/Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/card80-add11-work/tmpfinal2.ZZE1fg/pytest-of-wongdowling/pytest-6/test_other_declared_hooks_refu2')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10f110850>
+hook = 'x_supply'
+
+    @pytest.mark.parametrize("hook", [
+        "manager_factory", "worker_factory", "x_supply", "audit_runner", "tokenizers",
+    ])
+    def test_other_declared_hooks_refuse_same_named_callables(
+            tmp_path, monkeypatch, hook):
+        """The class-level rule says every module:name declaration on the launch
+        path is pinned to its stage-record production identity.  For the declared
+        hooks other than the three in PINNED_LAUNCH_HOOKS, a same-named callable in
+        another module is accepted by both bindings instead of being pinned or
+        refused."""
+        same = _write_module(tmp_path, monkeypatch, f"add11_same_{hook}", _SAME_NAMES_SOURCE)
+        spec = f"{same}:{hook}"
+        cfg = _executor_config(**{hook: spec})
+>       with pytest.raises((W.B4FLaunchBindingError, BR.B4FRunnerError),
+                           match="production|bind|refuse|pin"):
+E                          Failed: DID NOT RAISE any of (B4FLaunchBindingError, B4FRunnerError)
+
+r1/tests/test_local_80_addendum_11_b4f_attack.py:255: Failed
+_____ test_other_declared_hooks_refuse_same_named_callables[audit_runner] ______
+
+tmp_path = PosixPath('/Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/card80-add11-work/tmpfinal2.ZZE1fg/pytest-of-wongdowling/pytest-6/test_other_declared_hooks_refu3')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10f111250>
+hook = 'audit_runner'
+
+    @pytest.mark.parametrize("hook", [
+        "manager_factory", "worker_factory", "x_supply", "audit_runner", "tokenizers",
+    ])
+    def test_other_declared_hooks_refuse_same_named_callables(
+            tmp_path, monkeypatch, hook):
+        """The class-level rule says every module:name declaration on the launch
+        path is pinned to its stage-record production identity.  For the declared
+        hooks other than the three in PINNED_LAUNCH_HOOKS, a same-named callable in
+        another module is accepted by both bindings instead of being pinned or
+        refused."""
+        same = _write_module(tmp_path, monkeypatch, f"add11_same_{hook}", _SAME_NAMES_SOURCE)
+        spec = f"{same}:{hook}"
+        cfg = _executor_config(**{hook: spec})
+>       with pytest.raises((W.B4FLaunchBindingError, BR.B4FRunnerError),
+                           match="production|bind|refuse|pin"):
+E                          Failed: DID NOT RAISE any of (B4FLaunchBindingError, B4FRunnerError)
+
+r1/tests/test_local_80_addendum_11_b4f_attack.py:255: Failed
+______ test_other_declared_hooks_refuse_same_named_callables[tokenizers] _______
+
+tmp_path = PosixPath('/Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/card80-add11-work/tmpfinal2.ZZE1fg/pytest-of-wongdowling/pytest-6/test_other_declared_hooks_refu4')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10f0936b0>
+hook = 'tokenizers'
+
+    @pytest.mark.parametrize("hook", [
+        "manager_factory", "worker_factory", "x_supply", "audit_runner", "tokenizers",
+    ])
+    def test_other_declared_hooks_refuse_same_named_callables(
+            tmp_path, monkeypatch, hook):
+        """The class-level rule says every module:name declaration on the launch
+        path is pinned to its stage-record production identity.  For the declared
+        hooks other than the three in PINNED_LAUNCH_HOOKS, a same-named callable in
+        another module is accepted by both bindings instead of being pinned or
+        refused."""
+        same = _write_module(tmp_path, monkeypatch, f"add11_same_{hook}", _SAME_NAMES_SOURCE)
+        spec = f"{same}:{hook}"
+        cfg = _executor_config(**{hook: spec})
+>       with pytest.raises((W.B4FLaunchBindingError, BR.B4FRunnerError),
+                           match="production|bind|refuse|pin"):
+E                          Failed: DID NOT RAISE any of (B4FLaunchBindingError, B4FRunnerError)
+
+r1/tests/test_local_80_addendum_11_b4f_attack.py:255: Failed
+________ test_post_binding_monkeypatch_replaces_bound_production_probe _________
+
+tmp_path = PosixPath('/Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/card80-add11-work/tmpfinal2.ZZE1fg/pytest-of-wongdowling/pytest-6/test_post_binding_monkeypatch_0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10f11c140>
+
+    def test_post_binding_monkeypatch_replaces_bound_production_probe(
+            tmp_path, monkeypatch):
+        """After wrapper/runner binding validates the exact production probe, a
+        later monkeypatch of the production module attribute must not substitute a
+        different probe on the execution path."""
+        monkeypatch.delenv("B4F_AUDIT_PYTHON", raising=False)
+        monkeypatch.delenv("B4F_AUDIT_HARNESS_ROOT", raising=False)
+        cfg = _executor_config()
+        wrapper = W.B4FJobWrapper(
+            _launch_config(tmp_path, executor_config=cfg),
+            release_primary=_release, release_fallback=_release)
+        runner = BR.B4FUnitRunner(**_runner_kwargs(tmp_path, executor_config=cfg))
+        # Binding validation has passed for both.
+        assert callable(wrapper.audit_executor) and callable(runner.audit_executor)
+        calls = []
+    
+        def patched_probe():
+            calls.append("patched")
+            return {"ok": True}
+    
+        monkeypatch.setattr(E, "production_audit_environment_probe", patched_probe)
+        # Execution path helper used by audit_executor resolves the config string
+        # again through b4f_executor._resolve_callable.
+        result = E._environment_refusal_reason(runner.executor_config, None, {})
+>       assert calls == [], (
+            "post-binding monkeypatch substituted the bound production probe on the "
+            "execution path")
+E       AssertionError: post-binding monkeypatch substituted the bound production probe on the execution path
+E       assert ['patched'] == []
+E         
+E         Left contains one more item: 'patched'
+E         Use -v to get more diff
+
+r1/tests/test_local_80_addendum_11_b4f_attack.py:299: AssertionError
+_______ test_post_binding_monkeypatch_replaces_declared_config_path_hook _______
+
+tmp_path = PosixPath('/Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/card80-add11-work/tmpfinal2.ZZE1fg/pytest-of-wongdowling/pytest-6/test_post_binding_monkeypatch_1')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10f04baf0>
+
+    def test_post_binding_monkeypatch_replaces_declared_config_path_hook(
+            tmp_path, monkeypatch):
+        """A non-pinned hook declared only through executor_config_path is
+        resolved again at execution; a post-binding monkeypatch of its module
+        attribute replaces the bound callable."""
+        mod = _write_module(tmp_path, monkeypatch, "add11_patchable",
+                            _PATCHABLE_SOURCE)
+        cfg = _executor_config(manager_factory=f"{mod}:manager_factory")
+        path = tmp_path / "executor_config.json"
+        path.write_text(json.dumps(cfg), encoding="utf-8")
+        BR.B4FUnitRunner._validate_launch_executor_config(path)
+        imported = __import__(mod)
+        original = imported.manager_factory
+    
+        def patched_manager_factory(*args, **kwargs):
+            return "patched-manager-factory"
+    
+        monkeypatch.setattr(imported, "manager_factory", patched_manager_factory)
+        resolved = E._resolve_callable(cfg["manager_factory"], what="manager_factory")
+>       assert resolved is original, (
+            "execution re-imports the declared hook string instead of using the "
+            "callable resolved at binding")
+E       AssertionError: execution re-imports the declared hook string instead of using the callable resolved at binding
+E       assert <function test_post_binding_monkeypatch_replaces_declared_config_path_hook.<locals>.patched_manager_factory at 0x10f120300> is <function manager_factory at 0x10f1200f0>
+
+r1/tests/test_local_80_addendum_11_b4f_attack.py:324: AssertionError
+=========================== short test summary info ============================
+FAILED r1/tests/test_local_80_addendum_11_b4f_attack.py::test_other_declared_hooks_refuse_same_named_callables[manager_factory]
+FAILED r1/tests/test_local_80_addendum_11_b4f_attack.py::test_other_declared_hooks_refuse_same_named_callables[worker_factory]
+FAILED r1/tests/test_local_80_addendum_11_b4f_attack.py::test_other_declared_hooks_refuse_same_named_callables[x_supply]
+FAILED r1/tests/test_local_80_addendum_11_b4f_attack.py::test_other_declared_hooks_refuse_same_named_callables[audit_runner]
+FAILED r1/tests/test_local_80_addendum_11_b4f_attack.py::test_other_declared_hooks_refuse_same_named_callables[tokenizers]
+FAILED r1/tests/test_local_80_addendum_11_b4f_attack.py::test_post_binding_monkeypatch_replaces_bound_production_probe
+FAILED r1/tests/test_local_80_addendum_11_b4f_attack.py::test_post_binding_monkeypatch_replaces_declared_config_path_hook
+7 failed, 3 passed in 0.79s
