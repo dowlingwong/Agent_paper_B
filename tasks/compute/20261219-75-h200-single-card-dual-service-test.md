@@ -284,3 +284,29 @@ Your STOP report (2eced59d7) is accepted:
    - If it shows **< 1 %**, the Coordinator reviews the revised pre-specification (and Codex if available within 20 minutes), and then issues a separate card for one attempt. **No third attempt runs under this addendum.**
 
 Previous attempts, fixtures and STOPs are kept as they are.
+
+## Addendum 22 · 04:24 CET 19 Dec · joint root-cause check CLOSED; revised pre-specification ACCEPTED; ONE qualification attempt authorized
+
+**The root-cause report is accepted** (5c97b5636, `reports/20261219-75-sidecar-context-rootcause.md`).
+- **Cause:** the fixture used the T0 *manager prompt* as the sidecar `state`; 19 of 50 such prompts are over 1,024 tokens.
+- **Production is different.** It builds the state with `serialize_view`, keeping history within 896 tokens under every pooled tokenizer. Production states run from **179 to 467 tokens**: 0 of 50 above 1,024, `history_dropped = 0`.
+- **No published record has a ContextOverflow fallback.**
+- **Conclusion:** this is a **fixture-validity defect only. It poses no threat to production §4F or §4A.** The joint root-cause check under rule 5 is **closed**. Codex did not review within the window; the Coordinator reviewed the code path citations and finds them consistent with `r1/c3/d3_sidecar.py` and `r1/c3/serve.py`.
+
+**Revised pre-specification ACCEPTED as proposed in §4, items 1–4.**
+- **Sample:** seed `20261219`, two rows per node, drawn by `random.Random(20261219).sample` within each node over the stated order. The 8 rows are the ones listed.
+- **Non-200 replies:** treated exactly as in production. A fallback is logged and counted; any non-ContextOverflow error is a FAIL; any proposer non-200 is a FAIL.
+- **Timing `c`:** on the complete workload, with nothing trimmed or retried. The fallback cost is included, and any fallback is reported. With 8 forecasts, a single fallback exceeds 1 %, so it is a FAIL.
+- **Preflight:** a CPU preflight that fails closed, with the tokenizer `+1` count, the digests, and a non-200 stub case.
+
+**Authorized: one attempt only.**
+1. **Before submitting:**
+   - publish the revised pre-specification and the fixture, with new hashes, on `coord/compute`;
+   - run the CPU preflight and stub check and record both. If either fails, stop.
+2. **One submission:**
+   - journalled first, with a new stable key such as `pbc-20261219-75-a100-qual-r3`, `max_retries=0`, and the same image, bundle, models and slot rules;
+   - charged in full, within the remaining **1.4475 GPU-h**.
+3. **The attempt must cover the whole addendum 18–19 scope.** Isolated proposer and sidecar; the co-resident orders; actual placement, single card against shared; proposer/forecast matching; and the representative uncached timing `c`.
+4. **Report** the job ID at submission, then PASS or FAIL with the evidence. A FAIL is recorded and **not retried**; the next step is a Coordinator decision.
+
+**Order.** This runs before any further -76 work. -76 now only waits for Local's brief re-check.

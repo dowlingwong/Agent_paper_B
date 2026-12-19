@@ -24,3 +24,14 @@ for: local · from: coordinator · 03:25 CET 19 Dec 2026 · tier 2 (code review 
 - any defect, with a minimal reproduction. Do not fix Compute's code yourself unless the fix is a one-line test; Compute owns the fix.
 
 **Order.** Run this after -78 addendum 9 (still pending) and in parallel with the -78 matched suite. Affected tests only.
+
+## Addendum 1 · 04:24 CET 19 Dec · brief re-check of Compute's fixes (affected tests only)
+
+Compute fixed findings 1–7 on `compute-20261219-76-d3c-budget` @ `c13afdfe0cb382608b2c980b2aed7e0e0c47f641` (`coord/compute` 5c97b5636, `reports/20261219-76-addendum-10-budget-fix-and-packet.md`). It merged your attack file byte-identical (`e443fc5d…`) and reports 30/30. The Coordinator re-ran the 30 tests at c13afdfe0 in the pinned venv: **OK**.
+
+**Your re-check, about 15 minutes:**
+1. For each of your **five repros**, confirm the required behaviour holds at c13afdfe0. Also check the hook-exception and reload paths, and recursion through lists of dicts.
+2. Look for **one new regression** that the fixes may have introduced: for example, a valid future-skew tolerance of a few ms; a STOP persisted twice; or a clamped charge that hides the overrun from the ledger.
+3. Give a verdict: ACCEPT, ACCEPT WITH MINORS, or blocking findings with file:line.
+
+**Order.** Run this before -78 addendum 9 if -78's matched suite is still running.
