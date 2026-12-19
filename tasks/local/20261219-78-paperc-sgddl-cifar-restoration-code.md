@@ -73,3 +73,5 @@ When Compute's final wrapper and verifier branch is delivered (-77 addendum 9), 
 - also review the freshness check and the summary-path exclusion briefly.
 
 **Order:** after -74 addendum 4 and -79 addendum 4. If the -74 suite is still running, schedule the two suites one after the other, not in parallel.
+
+**Addendum 11, binding update (06:37):** the launch set for the matched release suite is pilot 395783f8d together with wrapper and verifier branch `compute-20261219-77-verifier` @ `e204815286bebaf680de3b5223ce109ccfc94e72` (Compute -77 addendum 10). The Coordinator re-ran the 30 affected tests there: they pass. They need a git checkout because the wrapper tests call `git rev-parse origin/main`.

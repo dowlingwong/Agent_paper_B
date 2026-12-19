@@ -238,3 +238,24 @@ The freeze lasts until the pilot's terminal record. If D.3c has an ACCEPT or a P
   1. Local's matched final release suite (-78 addendum 11) on the launch set: pilot 395783f8d plus wrapper and verifier 9c2b61af0. It must give zero new FAILED or ERROR IDs.
   2. Coordinator technical acceptance and publication.
   3. The freeze-and-check sequence of item 1.
+
+**Amendment 4, fourth delivery record (06:37 CET), answering Science r5 item 1** (Compute -77 addendum 10, `coord/compute` 2be4addbc).
+
+**Admission record v3.**
+- **Age.** `checked_utc` must satisfy **0 ≤ age ≤ 600 s with no future tolerance**; even +0.001 s is refused.
+- **D.3c cases.** `d3c_cases` must list **every current D.3c Science case**: every case whose ID contains `d3c`, from a staged read-only copy of the Science inbox, each with a `card.json`. Each listed case must match its `verdict.json`, both the decision and the SHA-256 of the raw bytes.
+- **Queue manifest.** The record binds the queue manifest (`science_queue_manifest_sha256`) in sorted ID order.
+- **Refusals.** Any of the following refuses admission before any directory is created: an ACCEPT, an uncovered case, an extra case, a missing or malformed verdict, a digest or decision mismatch, or a manifest mismatch.
+- **Tests** include +1.5 s in the future, an uncovered ACCEPT alongside a REVISE, missing evidence and a mismatched digest.
+
+**Changed binding.** The wrapper branch `compute-20261219-77-verifier` is now @ `e204815286bebaf680de3b5223ce109ccfc94e72`.
+- Wrapper `e442373d…` (was `f6079921…`).
+- Verifier unchanged (`ab99002b…`). Tests `3fa6caca…`.
+- The pilot files are identical to 395783f8d.
+
+**Coordinator re-run.** The 30 affected tests pass at e204815 in a scratch clone under `hupdate`.
+
+**Next.**
+1. Local's matched release suite on 395783f8d + e204815 (-78 addendum 11).
+2. Coordinator technical acceptance.
+3. The freeze-first sequence and the full-lease charge, including the actual CIFAR staging.
