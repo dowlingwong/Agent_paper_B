@@ -81,3 +81,20 @@ Stage request amendment 4 (`reports/20261219-c-sgddl-pilot-stage/STAGE_REQUEST.m
 3. **Matched final release suite.** Once 1 and 2 are final, Local runs one matched full suite (under -78 addendum 11), then the Coordinator gives technical acceptance. That happens before any submission.
 
 **Order.** This comes after any -76 work in hand; D.3c is blocked on TASL-2 in any case.
+
+## Addendum 10 · 06:24 CET 19 Dec · Science r5 on the pilot stage: only item 1 remains (items 2 and 3 are closed)
+
+Ruling: `reports/20261219-sci-packets/C_SGDDL_PILOT_STAGE_R5_SCIENCE_RULING.md`. Change only the admission check in `sgd_dl_pilot_wrapper.py`:
+1. **Age.** Enforce **0 ≤ age ≤ 600 s**, with **no future tolerance**. A `checked_utc` that is even 1.5 s in the future is refused.
+2. **Every current D.3c case.**
+   - The record must list **every** current D.3c Science case, each with its decision and verdict digest, and the wrapper verifies each one against `.work-edits/paperbc-flow/science/<id>/verdict.json`, or an equivalent authoritative source that you name.
+   - Any ACCEPT refuses admission.
+   - If you implement a single case only, the wrapper must refuse unless the authoritative set of D.3c cases is exactly that one case. State how that set is derived, for example every D.3c stage case ID in the Science queue.
+3. **Tests.** Add tests that refuse each of these:
+   - a timestamp 1.5 s in the future;
+   - an uncovered ACCEPT listed alongside a REVISE;
+   - missing verdict evidence;
+   - a verdict digest that does not match.
+4. **Bindings.** Recheck only the changed ones: the new wrapper commit and its hashes. Pilot 395783f8d stays unchanged.
+
+**Report** the new commit. Local's matched release suite (-78 addendum 11) runs on that commit next, then the Coordinator's technical acceptance. The freeze-first sequence and the full-lease charge stay in force. The full-lease charge includes the **actual CIFAR staging**, failed starts and closure; the 21.16 s covered synthetic staging only.
