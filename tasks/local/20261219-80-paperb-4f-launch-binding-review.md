@@ -88,3 +88,16 @@ Give one verdict that covers both stages, and list everything still open at once
   Check that the hard charge bound agrees with the admission arithmetic: U_max + H = 4.6556726 + 0.0333333.
 
 Attack the new paths, for example: a scheduler limit missing from the submit description; a wrapper that bypasses `timeout`; reconciliation reused after a spend change; a crash between `begin_acquisition` and the first acquisition. Give one verdict per stage, and list everything at once. Mac CPU only.
+
+## Addendum 5 · 14:30 CET 19 Dec 2026 · re-check the three D.3c fixes only
+
+Compute -76 addendum 16 (`coord/compute` 1820d05d3) moves D.3c to **06f05ba7d**. The canonical modules are unchanged. Re-check D3C-R8-1, R8-2 and R8-3 only, plus your attack tests unchanged.
+
+For R8-1, also attack:
+- a launch spec without `host_hard_limit`;
+- a pre-wrapped command;
+- a different spawn path in `d3c_production.py` that bypasses the wrapper.
+
+Compute used a test-only `ps` PATH shim in the wrapper tests. Check that production does not depend on it.
+
+Give one verdict for D.3c and list everything at once. Mac CPU only.
