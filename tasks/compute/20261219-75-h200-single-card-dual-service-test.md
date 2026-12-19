@@ -936,3 +936,20 @@ The ruling is `reports/20261219-sci-packets/B4F_QUALIFICATION_PROTOCOL_R3_SCIENC
 - **Item 8.** Ada c becomes admissible only after all four complete qualifying starts on the same deployment and occupancy as production. The frozen floors and rules stay.
 
 **Item 1, the guard authority, is with the owner.** Science asks for a narrow owner amendment if any ambiguity remains. The Coordinator has asked. Do not apply the guard profile until it is recorded.
+
+## Addendum 52 · 21:17 CET 19 Dec 2026 · Ada containment: Science REVISE, and the design it asks for (CPU and design only)
+
+The ruling is `reports/20261219-sci-packets/B4F_ADA_CONTAINMENT_R1_SCIENCE_RULING.md`. The teardown record amendment 1 extends the pidfd exception to §4F on strict terms.
+
+Design and then prove, on CPU only:
+1. **Path 2: a direct-parent watchdog.** It runs outside the scope and directly parents **every GPU-holding process** of the run. Hold each child's verified pidfd before admission. Enforce the expiry independently of the systemd manager. **Prove by construction** that nothing else can keep the GPU allocation:
+   - no GPU-holding descendant of those children;
+   - no external helper;
+   - no CUDA IPC handle or MPS;
+   - no file descriptor passing.
+
+   Workers and controllers that touch no CUDA must be shown to have no device visibility at all.
+2. **Path 1: the per-run scope,** as recorded. The two paths must have different dependencies: a failure of the manager must not disable path 2, and a failure of the watchdog must not disable path 1.
+3. **Timing.** Arm the protection **before** the first chargeable acquisition. Use absolute monotonic deadlines, with dispatch jitter counted inside D ≤ 1. Prove L ≤ 18 (3 + 2 + 10 + 3) on both paths under: manager failure, controller failure, stalled callbacks, observer restart, credible load and driver cleanup. If L ≤ 18 cannot be proved, give the **arithmetic redesign**. Science's maximum is a common L of 22.32 s if both reservations change, or a qualification L of up to 23 s with W = 5,645 while the rehearsal's L stays at 18. Remember that the Coordinator must take any change to a binding limit to the owner.
+4. **Write the exact design for record amendment 2** (process tree, spawn order, pidfd holding, deadlines, stop sequence), so that the Coordinator records it before any test.
+5. **Ada speed.** Say whether the productive T = 5,615 s is credible on RTX 6000 Ada, given what is known of its throughput relative to the A100 for these model sizes. A truncated qualification job is invalid. If the risk is material, say so plainly now.

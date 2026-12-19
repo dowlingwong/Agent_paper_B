@@ -24,3 +24,12 @@ The owner rule (19 Dec 20:42, and the non-interference clarification): record th
 - every step is logged against this record.
 
 Any departure from this record needs a new record first.
+
+## Amendment 1 · 21:17 CET 19 Dec 2026 · §4F second path, as a proposal (recorded before any test)
+
+Science (`B4F_ADA_CONTAINMENT_R1_SCIENCE_RULING.md`) requires two independently enforceable paths for §4F. It notes that the recorded pidfd exception covers D.3c only. The owner's rule allows signals to "positively identified processes belonging to that exact run with PID reuse protection". On that basis, the Coordinator **extends the pidfd exception to §4F, on these terms only:**
+- a dedicated §4F watchdog, outside the scope, is the **direct parent** of every GPU-holding payload process of the run (the llama-server manager and the K/P sidecars);
+- it holds each child's pidfd from spawn, before admission;
+- at the absolute monotonic deadline, it signals only those pidfds.
+
+There is no other signal, no UID or name matching and no GPU reset. Compute must prove by construction that no descendant, external helper or transferred resource can keep a GPU allocation. If any process could, the design fails and the lane is held. This amendment takes effect only when Compute's exact design is written here, as amendment 2, before any test.
