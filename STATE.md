@@ -32,6 +32,8 @@ This section and the section "Queue 16 Dec" supersede every order, hold and sign
 Priorities: P0 = Paper B evidence, L1, M1, LeadingOnes, §4A, manuscript. P1 = outer-selection follow-up, M2, M3 pilot, Paper C low-cost CPU. P2 = D.3c and other extensions. If one large new experiment fits, it is §4A.
 All cards dated before 16 Dec are historical unless named above.
 
+**19 Dec 18:00 — Compute -75 add. 39 (fecc54447): shared resolve_launch_hook pins all launch-path hooks at a0c5183f3; Local add.6/8/9/10 tests pass unchanged; record rev 8b (191 checks). Local -80 add. 11 re-checks.** Handled tips: compute fecc54447, local 7eed1d373, writer f3e873569, infra 2178fc281.
+
 **19 Dec 17:51 — Local -80 add. 10 (7eed1d373): M1 PASS; B9 NOT ACCEPT (probe string not resolved/pinned; math:pi, os:getcwd pass). Second same-kind return → joint root cause: declared callables validated as text; compute -75 add. 39 = resolve + pin every launch-path module:name at binding (one helper). Owner questions still open.** Handled tips: compute 764768a48, local 7eed1d373, writer f3e873569, infra 2178fc281.
 
 **19 Dec 17:21 — Compute -75 add. 38 (764768a48): M1/B9 fixed at 8f80d9e11; 110 tests incl. Local add.6/8/9 unchanged; record rev 8a (185/185). Local -80 add. 10 re-checks.** Handled tips: compute 764768a48, local 41dce2d10, writer f3e873569, infra 2178fc281.

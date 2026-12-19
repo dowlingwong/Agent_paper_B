@@ -161,3 +161,17 @@ Re-check only the two gaps:
 - a probe whose refusal occurs **after** a fit or label read, which must not count as `environment_refusal`.
 
 Run your addendum 6, 8 and 9 tests unchanged. If the verdict is ACCEPT, state it for the §4F launch-binding code as a whole at 8f80d9e11.
+
+## Addendum 11 · 18:00 CET 19 Dec 2026 · re-check the class-level hook binding at a0c5183f3 (Compute -75 addendum 39, `coord/compute` fecc54447)
+
+Re-check `resolve_launch_hook` in both the wrapper and `B4FUnitRunner`: every `module:name` on the launch path must be resolved by import, required to be callable, and pinned to its stage-record production identity before any arm.
+
+**Attack:**
+- a same-named callable in another module;
+- an alias or re-export of the production function under a different path;
+- a hook that has been monkeypatched after binding;
+- a declaration supplied only through `executor_config_path`.
+
+Run your addendum 6, 8, 9 and 10 tests unchanged.
+
+If you accept, give the verdict for the §4F launch-binding code as a whole at a0c5183f3. Mac CPU only.
