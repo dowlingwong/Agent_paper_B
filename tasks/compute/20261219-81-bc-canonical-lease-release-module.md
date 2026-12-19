@@ -46,3 +46,14 @@ CPU only. No launch, lease, GPU, campaign, refit, audit, model or protected read
 ## Deliver
 
 Both new tips; the module hash; the tests and logs; a list of the semantic decisions you made alone. Then Local re-checks both branches once, in one review.
+
+## Addendum 1 · 12:36 CET 19 Dec 2026 · four residual blockers, in one pass
+
+Local -80 addendum 2 (`coord/local` 70d1931f3) confirms that the 9 joint blockers are closed. It also accepts your semantic decisions 1–7 and your edits to Local's old attack files. Fix the **four residual blockers** it lists, using the smallest correction it names for each. The probe transcript is `reports/20261219-80-addendum-2-joint-recheck/blocker-probes.txt`.
+
+1. **§4F-4, cross-arm containment.** Reject structurally. Derive the arm or campaign from the arm-directory component, and refuse any request whose campaign does not match it, **before** any write. Pre-register every arm root to its canonical campaign at prepare time. Add P-first write and read tests: P writes under `search/K` before K does.
+2. **Ledger fallback.** Parameterise `reconcile_ledger_entries` with something like `allow_charged_fallback`. Set it True for §4F and False for D.3c. D.3c must accept only actual (uncapped) spend and refuse charged-only entries, as tip 35a1975bc did. Add a test that refuses a D.3c charged-only entry.
+3. **Poll interval.** In the canonical `bound_includes_poll` branch, restore the check `poll_interval_s <= release_bound_s`. In `B4FBudgetGuard` and the job wrapper, reject a poll interval above `MAX_POLL_INTERVAL_S`. Add tests that reject an over-bound poll interval.
+4. **Stale reconciliation flag.** When `require_reconciled_ledger=True`, clear any persisted `ledger_reconciled` on load, and require a fresh successful reconciliation in the same process immediately before `acquire_and_admit`. Add a test that refuses a reloaded guard carrying a stale flag.
+
+**The canonical module stays byte-identical on both branches.** Report its new SHA-256 from both tips. Rerun everything on both tips: all affected tests, plus every Local attack file in its current form. Then Local re-checks only these four, plus the module diff. CPU only; same limits as the card.
