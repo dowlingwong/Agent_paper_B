@@ -48,13 +48,22 @@ H_GPU_H = HELD_CARDS * RELEASE_BOUND_SECONDS / 3600.0
 ADMIT_RESERVE_GPU_H = U_MAX_GPU_H + R_GPU_H + H_GPU_H
 UNIT_DEADLINE_CARD_SECONDS = U_MAX_GPU_H * 3600.0
 RELEASE_RESERVE_CARD_SECONDS = H_GPU_H * 3600.0
-# Addendum 30a: a hard scheduler-side limit (allowed_job_duration/periodic_remove,
+# Addendum 30a: a hard scheduler-side limit (allowed_job_duration/periodic_hold,
 # U_max + 60 s reserve, staging included) bounds the job even if every release
 # callback stalls; the charge while release is unconfirmed is min(U_max + 60 s,
 # the scheduler limit) with no dependence on callbacks.
 SCHEDULER_HARD_LIMIT_S = UNIT_DEADLINE_CARD_SECONDS + RELEASE_RESERVE_CARD_SECONDS
 CHARGE_BOUND_CARD_SECONDS = min(UNIT_DEADLINE_CARD_SECONDS + RELEASE_RESERVE_CARD_SECONDS,
                                 SCHEDULER_HARD_LIMIT_S)
+# Addendum 33 item 2: PERIODIC_EXPR_INTERVAL=60 s can delay scheduler action.
+# Setting allowed_job_duration/periodic_hold to 3,599 s keeps the worst-case
+# occupancy 3,599 + 60 + 0.804 = 3,659.804 s <= 3,660 s; the charge bound stays
+# 3,660 s.  The in-job U_max watchdog at 3,600 s still fires first when live.
+PERIODIC_EXPR_INTERVAL_S = 60.0
+REMOVAL_LATENCY_S = 0.804
+SCHEDULER_JOB_LIMIT_S = 3599.0
+WORST_CASE_SCHEDULER_OCCUPANCY_S = (
+    SCHEDULER_JOB_LIMIT_S + PERIODIC_EXPR_INTERVAL_S + REMOVAL_LATENCY_S)
 ALLOW_CHARGED_FALLBACK = False
 CAPPED_ACTUAL_MARKERS = ("actual_capped", "capped_actual", "actual_spend_capped",
                          "actual_clamped", "capped_charge", "uncapped_actual_missing")
@@ -353,6 +362,10 @@ class B4FBudgetGuard:
                 "unit_deadline_card_seconds": UNIT_DEADLINE_CARD_SECONDS,
                 "release_reserve_card_seconds": RELEASE_RESERVE_CARD_SECONDS,
                 "scheduler_hard_limit_s": SCHEDULER_HARD_LIMIT_S,
+                "scheduler_job_limit_s": SCHEDULER_JOB_LIMIT_S,
+                "periodic_expr_interval_s": PERIODIC_EXPR_INTERVAL_S,
+                "removal_latency_s": REMOVAL_LATENCY_S,
+                "worst_case_scheduler_occupancy_s": WORST_CASE_SCHEDULER_OCCUPANCY_S,
                 "charge_bound_card_seconds": CHARGE_BOUND_CARD_SECONDS,
                 "allow_charged_fallback": ALLOW_CHARGED_FALLBACK,
                 "release_bound_seconds": RELEASE_BOUND_SECONDS,
@@ -606,17 +619,20 @@ class B4FBudgetGuard:
         active["release_unconfirmed"] = True
         active["charge_bound_card_seconds"] = bound
         active["scheduler_hard_limit_s"] = SCHEDULER_HARD_LIMIT_S
+        active["scheduler_job_limit_s"] = SCHEDULER_JOB_LIMIT_S
         self.state["unconfirmed_charge_card_seconds"] = max(
             float(self.state.get("unconfirmed_charge_card_seconds", 0.0)), bound)
         self._event("release_unconfirmed_charge_bound", unit_id=unit_id,
                     charge_bound_card_seconds=bound,
                     scheduler_hard_limit_s=SCHEDULER_HARD_LIMIT_S,
+                    scheduler_job_limit_s=SCHEDULER_JOB_LIMIT_S,
                     callback_independent=True,
                     S_gpu_h=self.accounting_spend_gpu_h,
                     release_result=dict(release_result or {}))
         return {"unit_id": unit_id, "charge_bound_card_seconds": bound,
                 "charge_bound_gpu_h": bound / 3600.0,
                 "scheduler_hard_limit_s": SCHEDULER_HARD_LIMIT_S,
+                "scheduler_job_limit_s": SCHEDULER_JOB_LIMIT_S,
                 "callback_independent": True,
                 "S_gpu_h": self.accounting_spend_gpu_h}
 

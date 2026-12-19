@@ -518,6 +518,7 @@ class B4FUnitRunner:
                           "charge_bound": bound,
                           "charge_bound_card_seconds": bound["charge_bound_card_seconds"],
                           "scheduler_hard_limit_s": bound["scheduler_hard_limit_s"],
+                          "scheduler_job_limit_s": bound["scheduler_job_limit_s"],
                           "ledger_charged_to_hard_bound_gpu_h": bound["charge_bound_gpu_h"],
                           "S_gpu_h": bound["S_gpu_h"],
                           "poller_alive": bool(self.budget.deadman is not None and

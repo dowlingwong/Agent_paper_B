@@ -105,6 +105,10 @@ def test_constants_match_stage_record():
     assert (G.RETAINED_BYTES_MAX, G.RETAINED_ENTRIES_MAX) == (2798477864, 564928)
     assert (G.TOTAL_OUTPUT_TREE_BYTES, G.TOTAL_OUTPUT_TREE_ENTRIES) == (4197716556, 847113)
     assert (G.HOST_REQUIRED_EACH_BYTES, G.HOST_REQUIRED_EACH_ENTRIES) == (13764142232, 1694226)
+    assert G.SCHEDULER_JOB_LIMIT_S == 3599.0
+    assert G.PERIODIC_EXPR_INTERVAL_S == 60.0 and G.REMOVAL_LATENCY_S == 0.804
+    assert G.CHARGE_BOUND_CARD_SECONDS == 3660.0
+    assert G.WORST_CASE_SCHEDULER_OCCUPANCY_S == pytest.approx(3659.804)
 
 
 def test_admission_refused_before_attempt_root(tmp_path):
@@ -797,9 +801,15 @@ def test_restart_reload_needs_fresh_reconciliation_and_Q_counts(tmp_path):
 def test_hard_scheduler_limit_and_unconfirmed_release_charge_bound(tmp_path):
     assert G.SCHEDULER_HARD_LIMIT_S == G.UNIT_DEADLINE_CARD_SECONDS + G.RELEASE_RESERVE_CARD_SECONDS
     assert G.SCHEDULER_HARD_LIMIT_S == 3660.0
-    assert G.CHARGE_BOUND_CARD_SECONDS == min(3660.0, G.SCHEDULER_HARD_LIMIT_S)
+    assert G.SCHEDULER_JOB_LIMIT_S == 3599.0
+    assert G.CHARGE_BOUND_CARD_SECONDS == min(3660.0, G.SCHEDULER_HARD_LIMIT_S) == 3660.0
+    assert G.WORST_CASE_SCHEDULER_OCCUPANCY_S == pytest.approx(3659.804)
+    assert G.WORST_CASE_SCHEDULER_OCCUPANCY_S <= G.CHARGE_BOUND_CARD_SECONDS
+    # The in-job U_max watchdog still fires before the scheduler expression when live.
+    assert G.SCHEDULER_JOB_LIMIT_S < G.UNIT_DEADLINE_CARD_SECONDS < (
+        G.SCHEDULER_JOB_LIMIT_S + G.PERIODIC_EXPR_INTERVAL_S)
     wrapper_mod = _load_tool("b4f_job_wrapper")
-    # The scheduler side hard limit is bound to U_max + 60 s and cannot be widened.
+    # The scheduler side action limit is 3,599 s and cannot be widened.
     base_config = {
         "unit_id": "digits_mlp__s11300001",
         "attempt_id": "digits_mlp__s11300001__a01",
@@ -811,13 +821,20 @@ def test_hard_scheduler_limit_and_unconfirmed_release_charge_bound(tmp_path):
         "copy_host": "c03-001-175.gridka.de",
         "copy_free_bytes": 20 * G.GIB, "copy_free_entries": 2_000_000,
         "retained_bytes": 0, "retained_entries": 0,
-        "allowed_job_duration_s": G.SCHEDULER_HARD_LIMIT_S + 1.0,
+        "allowed_job_duration_s": G.SCHEDULER_JOB_LIMIT_S + 1.0,
     }
     with pytest.raises(wrapper_mod.B4FLaunchBindingError):
         wrapper_mod.B4FJobWrapper(
             base_config, release_primary=lambda u, r: {"released": True},
             release_fallback=lambda u, r: {"released": True},
             arm_executor=lambda **kw: None)
+    # Default allowed_job_duration_s is the 3,599 s scheduler limit.
+    ok_config = {k: v for k, v in base_config.items() if k != "allowed_job_duration_s"}
+    wrapped = wrapper_mod.B4FJobWrapper(
+        ok_config, release_primary=lambda u, r: {"released": True},
+        release_fallback=lambda u, r: {"released": True},
+        arm_executor=lambda **kw: None)
+    assert wrapped.allowed_job_duration_s == G.SCHEDULER_JOB_LIMIT_S
     # Until a release is confirmed the ledger charges the hard bound, not the
     # last poll: min(U_max + 60 s, scheduler limit), independent of callbacks.
     calls, primary, fallback = _release_recorder()
@@ -830,6 +847,8 @@ def test_hard_scheduler_limit_and_unconfirmed_release_charge_bound(tmp_path):
     assert result["released"] is False and result["settled"] is None
     assert result["poller_alive"] is True
     assert result["charge_bound_card_seconds"] == G.CHARGE_BOUND_CARD_SECONDS
+    assert result["scheduler_job_limit_s"] == G.SCHEDULER_JOB_LIMIT_S
+    assert result["scheduler_hard_limit_s"] == G.SCHEDULER_HARD_LIMIT_S
     assert result["ledger_charged_to_hard_bound_gpu_h"] == pytest.approx(3660.0 / 3600.0)
     assert result["S_gpu_h"] >= 3660.0 / 3600.0
     assert runner.budget.state["active"] is not None

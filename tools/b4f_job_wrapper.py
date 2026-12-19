@@ -18,9 +18,11 @@ guard equivalents (``r1.c3.b4f_guards``) through ``r1.c3.b4f_runner``:
 Release callbacks are launch bindings, not hard-coded: they are supplied by
 the launch configuration (``release.primary`` / ``release.fallback`` command
 specs) or injected in integration tests.  The submit-host dead-man monitor
-(``tools/b4f_submit_deadman.py``) watches the heartbeat file and issues
-``condor_rm`` on the exact job ID.  No launch, lease, GPU, model or data read
-is performed here.
+(``tools/b4f_submit_deadman.py``) watches the heartbeat file and issues the
+bound release command on the exact job ID.  Addendum 33 uses hold-based
+termination (``condor_hold``) with ``ON_EXIT_OR_EVICT`` and submit-side
+``-spool`` so partial evidence is retrieved and hash-verified before any
+``condor_rm``.  No launch, lease, GPU, model or data read is performed here.
 """
 from __future__ import annotations
 
@@ -67,7 +69,9 @@ def command_release(spec: Mapping[str, Any] | None, *, name: str,
     """Build a release callback from a launch-bound command spec.
 
     ``{unit_id}``, ``{reason}`` and (when bound) ``{job_id}`` are substituted so
-    the primary channel can issue ``condor_rm`` on the exact HTCondor job ID.
+    a channel can issue the bound command (``condor_hold`` for evidence-
+    preserving termination; ``condor_rm`` only after verified transfer) on the
+    exact HTCondor job ID.
     """
     if not isinstance(spec, Mapping) or spec.get("kind") != "command":
         raise B4FLaunchBindingError(f"release.{name} must be a bound command spec")
@@ -153,16 +157,20 @@ class B4FJobWrapper:
             raise B4FLaunchBindingError(
                 "deadman_poll_interval_s must be finite and <= 1.0 s to keep the 60 s per-host bound")
         self.deadman_poll_interval_s = poll
-        # Addendum 30a: the scheduler-side hard limit does not depend on callbacks.
-        raw_sched_limit = launch_config.get("allowed_job_duration_s", G.SCHEDULER_HARD_LIMIT_S)
+        # Addendum 33 item 2: scheduler action is set to 3,599 s (with the
+        # 60 s periodic-expression interval + 0.804 s removal latency kept
+        # inside the 3,660 s charge bound); the in-job U_max watchdog at
+        # 3,600 s still fires first when live.
+        raw_sched_limit = launch_config.get("allowed_job_duration_s", G.SCHEDULER_JOB_LIMIT_S)
         try:
             sched_limit = float(raw_sched_limit)
         except (TypeError, ValueError, OverflowError) as exc:
             raise B4FLaunchBindingError("allowed_job_duration_s is invalid") from exc
         if (not math.isfinite(sched_limit) or sched_limit <= 0.0
-                or sched_limit > G.SCHEDULER_HARD_LIMIT_S + 1e-9):
+                or sched_limit > G.SCHEDULER_JOB_LIMIT_S + 1e-9):
             raise B4FLaunchBindingError(
-                "allowed_job_duration_s must be finite, positive and <= U_max + 60 s (3660 s)")
+                "allowed_job_duration_s must be finite, positive and <= 3,599 s "
+                "(U_max + 60 s reserve minus PERIODIC_EXPR_INTERVAL 60 s)")
         self.allowed_job_duration_s = sched_limit
         self.config = dict(launch_config)
         job_id = self.config.get("job_id")
@@ -307,7 +315,10 @@ class B4FJobWrapper:
             "schema": "b4f_job_wrapper_receipt/v1",
             "unit_id": cfg["unit_id"], "attempt_id": cfg["attempt_id"],
             "allowed_job_duration_s": self.allowed_job_duration_s,
+            "scheduler_job_limit_s": G.SCHEDULER_JOB_LIMIT_S,
             "scheduler_hard_limit_s": G.SCHEDULER_HARD_LIMIT_S,
+            "charge_bound_card_seconds": G.CHARGE_BOUND_CARD_SECONDS,
+            "worst_case_scheduler_occupancy_s": G.WORST_CASE_SCHEDULER_OCCUPANCY_S,
             "job_key": cfg.get("job_key"), "job_id": cfg.get("job_id"),
             "heartbeats_written": self.heartbeats_written,
             "last_heartbeat": self.last_heartbeat,

@@ -5,10 +5,12 @@ Runs outside the HTCondor job on the submit host.  It watches the job's
 heartbeat record (written atomically by ``tools/b4f_job_wrapper.py`` and also
 emitted to stdout so the HTCondor output log on the submit host carries it),
 and if the heartbeat is stale by the launch-bound detection latency it issues
-the bound release command (``condor_rm`` on the exact ``ClusterId.ProcId`` job
-ID, then the schedd periodic-hold path) within the 55 s release-after-detection
-bound.  The job's own ``B4FBudgetGuard`` watchdog and dead-man timer and the
-schedd ``periodic_hold`` job-start wall bound remain independent paths.
+the bound release command on the exact ``ClusterId.ProcId`` job ID within the
+55 s release-after-detection bound.  Addendum 33 binds that command to
+``condor_hold`` (with ``-spool`` and ``ON_EXIT_OR_EVICT``), so partial evidence
+is transferred and hash-verified before ``condor_rm``.  The job's own
+``B4FBudgetGuard`` watchdog and dead-man timer and the schedd
+``periodic_hold`` job-start wall bound remain independent paths.
 
 No scheduler submission, lease or GPU use is performed here.
 """
