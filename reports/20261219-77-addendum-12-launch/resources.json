@@ -1,0 +1,17 @@
+{
+ "cgroup_memory_max": "8G",
+ "cgroup_memory_swap_max": "0",
+ "cpu_lock": "/home/dowling/r1_locks/cpus-4-7.lock",
+ "cpu_set": "4-7",
+ "disk_free_kb": 307674644,
+ "foreign_compute_apps": 0,
+ "gpu_free_mib": 24025,
+ "gpu_lock": "/home/dowling/r1_locks/gpu0.lock",
+ "gpu_memory_ceiling_mib": 2048,
+ "gpu_uuid": "GPU-ab72fb4a-f3de-6e37-f03b-4b92654babb1",
+ "host": "TASL-7",
+ "mem_available_kb": 62148084,
+ "paid_or_external_calls": 0,
+ "task_timeout_s": 1800,
+ "watchdog_timeout_s": 1830
+}
