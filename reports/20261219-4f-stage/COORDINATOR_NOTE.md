@@ -109,3 +109,29 @@ The revision-2a verification is historical. Before resubmission, Compute rebinds
   - engineering: 2 GPU-h, of which 0.84 is spent.
 
   The 260 GPU-h cap is enforced by the ledger predicate B = 260 − S − Q ≥ 2.0167. The per-start U_max of 1.0 GPU-h does not enforce it.
+
+## Revision 3 · 14:34 CET 19 Dec 2026 · answers to Science `20261219-4f-stage-r3`, items 1–3 (the Coordinator's parts)
+
+**Item 1: one binding, one allowances file.** The d008d6b11 binding named in revision 2 is **superseded** by:
+- the launch binding `compute-20261219-75-b4f-launch-binding` @ **6151221de387b47ef4a20f5dcc3059d651757bda**, which is d008d6b11 plus the M1 fix and the item-4 and item-5 code, all reviewed by Local;
+- stage inputs **`5e424532…`**.
+
+**From now on, this note names no commit of its own.** The effective binding is the `active_binding` of the latest stage record revision, which must carry a fresh `verify_packet.py` receipt for that commit. Any later tip change requires a new record revision and a new receipt.
+
+The remaining-allowances file has two digests in circulation: `4d0cfe59…` in revision 4a and `2c3cfd7d…` elsewhere. Compute is publishing a single regenerated file (compute -75 addendum 32). Record revision 5 binds that one digest, and every other reference is withdrawn. The effective cleared extracts of the data, roster, refit, job and analysis pins, together with the current verification receipt, go to Science as **direct inputs**.
+
+**Item 2: interpretation.**
+- `PREDICTION_AND_ANALYSIS.md` revision 1, SHA-256 **`ca2d0470749b46bb7f4581e0a2835f0a80e7e43602d56408a6d3781c4ae86f73`**, supersedes `378c0b7f…`.
+- It classifies the interval **independently** against 0 and against +0.20, with strict inequalities matching `b4f_analysis._position`. Boundary values count as "includes".
+- It gives a fixed reading for every possible pair of classifications, including "above 0, below +0.20" (a positive gain below the useful threshold).
+- It binds the scoring consequences of divergent search runs and of divergent audit fits.
+
+**Item 3: weight verification versus the blind checkpoint, and durable consumption.** The fixed order for the stage is:
+1. **Refit K, then refit P.** These are one-time operations. **Before each refit**, a durable consumption record is written: refit name, recipe digest, inputs digest, start time and `consumed: true`. A refit whose consumption record exists but has no terminal receipt is **refused**, never re-run. The same applies after a restart, or if the record is ambiguous or duplicated. Refits have no recovery.
+2. **The pre-campaign loaded-weight gate.** This is not the checkpoint. Before **any** campaign of order 0, both deployed models are loaded on the target configuration, and the gate checks four things: their weight digests are published; K ≠ P; each matches its own refit receipt; and each matches the routing table. A failure is a stage STOP **before any exposure**.
+3. **Order 0's four search campaigns**, then the **blind technical checkpoint** of revision 1 item 4a. It checks technical fields only and never outcomes.
+4. **For every start: seal, then hash publication, then the single-use audit.** **Before each audit**, a durable consumption record is written: start, seeds, `consumed: true`. An audit whose consumption record exists without a terminal receipt is **refused** after restart or on ambiguity.
+
+The existing exceptions stand unchanged, and neither applies after any consumption:
+- **Search recovery:** only after a zero-exposure admission failure, at most one per start.
+- **R1-BC-CPU-ADMISSION-RETRY:** a single stage-wide exception, only when the audit consumption record shows that no fit and no label read has occurred.

@@ -492,3 +492,33 @@ If these change `bc_lease_guard.py`, keep it identical on both branches.
 Local -80 addendum 4 (`coord/local` f65bf66b0) gives the §4F binding b99e3343e **ACCEPT WITH MINORS**. Fix M1: `B4FBudgetGuard.mark_release_unconfirmed` (`b4f_guards.py:594-619`) must refuse unless `unit_id` matches the active unit. A stray call must not raise S. Add one test.
 
 Then refresh stage record revision 4 to **4a**, with only the hash and binding changes. Fold in Local -74 addendum 6's actual results by digest: `actual_contract_results.json` `e5b8a5eb…`, where every family overlap is 0. State the K/P **deployed weight pins as a launch-time condition**: the refits run inside the stage, and their digests are checked at the blind order-0 checkpoint **before exposure**, distinct K/P and each matching its loaded refit. The Coordinator then submits to Science; no further Local re-check is needed for M1.
+
+## Addendum 32 · 14:34 CET 19 Dec 2026 · Science §4F r3 REVISE: Compute items → stage record revision 5
+
+The ruling is `reports/20261219-sci-packets/B4F_STAGE_R3_SCIENCE_RULING.md`. The Coordinator's answers are in note revision 3 and `PREDICTION_AND_ANALYSIS.md` revision 1 (`ca2d0470749b46bb7f4581e0a2835f0a80e7e43602d56408a6d3781c4ae86f73`). Your items:
+
+1. **Binding and extracts.**
+   - Regenerate **one** remaining-allowances file from the reconciled ledger and withdraw the other digest. Explain where `2c3cfd7d…` and `4d0cfe59…` each came from.
+   - Publish the effective cleared extracts as **separate small files**, each under 15 KB: data pins, roster pins, refit pins, job pins and analysis pins. Also publish the current `verification.json`.
+   - Record revision 5 binds all of them by digest.
+2. **Verify my scoring bindings against the code** (note revision 3 and the prediction artefact), with file:line:
+   - a divergent or failed search run is `final_outcome` `divergent` or `infrastructure_failure`, counts against the caps, is never adopted as incumbent and is never retried;
+   - the terminal endpoint is the audited final incumbent, or the start configuration (gain 0) when there is no valid incumbent;
+   - a non-finite audit gain makes the endpoint invalid, and `MISSING_ENDPOINT` follows.
+
+   **If the code differs from any of these, stop and report it.** Do not change the binding yourself.
+3. **Item 3: durable consumption.** Implement or point to:
+   - the consumption record written **before** each one-time refit and each audit, with refusal on a record that has no terminal receipt, on restart and on ambiguity;
+   - the **pre-campaign loaded-weight gate** (digests published, K ≠ P, each matching its refit receipt and the routing table), run before any order-0 campaign and kept separate from the blind checkpoint.
+
+   Add tests.
+4. **Item 4: show that the scheduler enforces the bound when both callbacks stall.** Submit **CPU-only** HTCondor test jobs on the same schedd and pool, using the §4F submit template: the same `allowed_job_duration` and `periodic_remove` expressions, with the limit **scaled to 180 s**. The payload stalls both release callbacks and keeps the slot busy. Show from the scheduler's own records (`condor_history`, the user log) that the job is removed at about 180 s plus the scheduler's evaluation interval, and that the slot is freed. Report the observed overshoot, and derive the worst-case chargeable occupancy for 3,660 s from `PERIODIC_EXPR_INTERVAL` and the removal latency.
+5. **Item 5: recoverable partial evidence.** In the same CPU test series, write partial evidence files with known SHA-256, then:
+   - (a) `condor_rm` one job;
+   - (b) evict another with `condor_vacate_job` or the equivalent.
+
+   Retrieve the partial output: ON_EXIT_OR_EVICT spool, or `condor_transfer_data` where it applies. Show that the hashes match. Explain why job 760600's retrieval failed, and fix the cause.
+
+**Limits.** At most **4 CPU-only test jobs**: no GPU request, no model, no data, no exposure. The §4F engineering GPU allowance stays closed. Keep `bc_lease_guard.py` byte-identical across branches.
+
+**Deliver** record revision 5: a short .md, the JSON, and the small extract files. Local then re-checks only the item-3 code.
