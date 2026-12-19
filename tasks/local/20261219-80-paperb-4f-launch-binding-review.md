@@ -105,3 +105,12 @@ Give one verdict for D.3c and list everything at once. Mac CPU only.
 ### Addendum 5 note · 14:58 · the §4F re-check waits for compute -75 addendum 33
 
 Do -80 addendum 5 (the three D.3c fixes) now. The §4F re-check of item 3 (consumption records and the loaded-weight gate at ae0e559ae), together with the addendum 33 changes, follows as one review once Compute delivers record revision 6.
+
+## Addendum 7 · 15:43 CET 19 Dec 2026 · D.3c R8-1 re-check at 4a8e55869 (Compute -76 addendum 17, `coord/compute` 53e42111e)
+
+Re-check R8-1 only: the whole-tree hard limit, via a `systemd-run --user --scope` or the tag reaper; the `timeout` implementation is now refused. Also check M1 and M2. Attack:
+- a child that clears or rewrites `PBC_HOST_HARD_LIMIT_TAG` in its environment;
+- a reaper that dies before the deadline;
+- the macOS and `ps` fallbacks versus Linux `/proc`.
+
+**Rule explicitly on `Linger=no` on TASL-7.** With no lingering, the user systemd manager stops when the last login session ends. That would kill a detached run's scope early, or the scope might not exist at all under tmux or nohup. Is the scope path safe for a detached production run? If it is not, the reaper must be the default on TASL hosts, or Linger must be enabled. Enabling Linger is a host change, so the Coordinator would ask the author. One verdict.

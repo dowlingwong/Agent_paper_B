@@ -564,3 +564,16 @@ Addendum 33 found that **no executor exists** that runs K, P, L and X search cam
 6. **Cost representativeness.** In a short note, list what the r4 timing replay (`replay75.py`) did **not** exercise compared with the real executor path: task training, audits, staging. Say whether c = 0.0564 GPU-h per campaign still bounds the real path, or what would be needed to check it. **Do not run GPU**; the engineering cap stays closed. The Coordinator puts this to Science.
 
 **Deliver** stage record revision 7 with the executor pins and the quoted rules. Then Local reviews the executors together with the addendum 32 and 33 code, in one review.
+
+### Addendum 34a · 15:43 · fold Local -80 addendum 6 into addendum 34 (one review afterwards)
+
+Local (`coord/local` dd79148c5; attack file at review branch 0943c5bde) found five blockers and two minors on the item-3 code. Fix them together with the executors:
+- **B1.** The weight gate is skipped when the roster order is missing or has the wrong type. Validate the roster row and `order` strictly, and refuse otherwise.
+- **B2.** An orphan audit consumption record is missed after state loss. Scan the consumption root on disk, not only the in-memory state.
+- **B3.** The audit retry allowance must be **stage-wide**, one in total, not per start.
+- **B4.** `seeds` is required in audit consumption records.
+- **B5.** The consumption and weight-gate roots are **mandatory**; there is no silent disable.
+- **M1.** The audit retry is allowed only after a proven environment refusal before any fit or label read, as `execution_plan.json` binds it.
+- **M2.** The weight gate requires valid and distinct 64-hex K and P identity digests.
+
+Local's nine new tests must pass unchanged.
