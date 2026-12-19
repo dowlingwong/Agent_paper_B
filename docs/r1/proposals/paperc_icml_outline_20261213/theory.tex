@@ -92,6 +92,58 @@ subsequent gains are $p_K g$ and $p_D g$. Hence
 Discarding strictly improves terminal quality exactly when
 $(p_D-p_K)g>m$. With equal probabilities the immediate margin survives.
 
+\paragraph{How much of a possible gain can the controller see?}
+\emph{Information bounds for one decision, proof review pending (R1-PROOF-POLICY).}
+A small gain can have two explanations. The cues may hide which
+choice is better, or the fitted rule may misuse a useful cue. We
+can separate these effects when we know how the cues arise.
+
+Write $T$ for the hidden world and $X$ for the information available
+before the choice. In the synthetic example $X$ contains the immediate
+margin, remaining budgets and noisy clues. Let
+\[
+ Q=\mathbb E[Y_1^\pi-Y_0^\pi\mid X,T],
+ \qquad \bar Q=\mathbb E[Q\mid X].
+\]
+Both expectations use the same continuation. Even a controller that
+knows $T$ must act before it sees the next draw. Suppose both actions
+are free at this point, and let $b=\mathbf{1}\{m>0\}$.
+For any action $a$ based on $X$ and possibly $T$, define the gain
+over the immediate rule by $G(a)=\mathbb E[(a-b)Q]$.
+Write $[u]_+=\max(u,0)$. The best gains with and without the world
+identity are
+\begin{align*}
+ G_{\rm full}&=\mathbb E\big[[Q]_+-bQ\big],\\
+ G_{\rm obs}&=\mathbb E\big[[\bar Q]_+-b\bar Q\big].
+\end{align*}
+Indeed, for each visible history the expected return from keeping
+exceeds that from discarding by $\bar Q$. Choosing its positive
+sign maximizes conditional value. With the world revealed the same
+argument uses $Q$. For a fixed fitted rule $f(X)$ this gives
+\[
+ G_{\rm full}\ge G_{\rm obs}\ge\max\{0,G(f)\}.
+\]
+The immediate action is feasible in both cases. The fitted rule can
+lose value. Decomposing the entire opportunity gives
+\begin{align*}
+ G_{\rm full}={}&(G_{\rm full}-G_{\rm obs})\\
+                &+(G_{\rm obs}-G(f))+G(f).
+\end{align*}
+The first gap measures the cost of hidden information. The second
+measures the shortfall of the fitted rule given its inputs. The last
+term is the signed improvement a user would obtain at this decision.
+
+For example, consider two equally likely worlds with the same
+observations, $m=0$ and terminal margins $+h$ and $-h$ for $h>0$.
+Knowing the world is worth $h/2$. With no distinguishing cue the
+expected margin is zero. No amount of training on those inputs can
+recover the difference. A cue that names the correct world with
+symmetric accuracy $p>1/2$ lets the controller gain $(p-1/2)h$
+by keeping only on a positive signal. This example also explains
+why we must average the margins of indistinguishable worlds
+\emph{before} choosing. Optimizing separately in each hidden world
+would credit the controller with information it lacks.
+
 % Published at a523a4766, paperC/docs/reports/oracle_v3/score/verdict.json.
 % Design 6f5709704, PREDICTION.md. Result review 2a80b690, 13 Dec.
 \paragraph{Can noisy clues predict a useful switch?}
@@ -119,6 +171,10 @@ None & $-0.000464$ & $[-0.000485,-0.000443]$ \\
 \end{tabular}
 \end{center}
 
+These are additive gains per decision. On this scale the mean over
+all profiles amounts to 1.28 units per 10,000 independent decisions
+drawn from the same mixture. It is not a percentage change in model
+accuracy or a prediction for a search that takes 10,000 steps.
 We averaged over the exact probabilities of all possible clues.
 The marginal intervals measure variation across 32 training
 samples (approximately 95\%, $\bar d\pm 2.04s/\sqrt{32}$ for sample
@@ -127,6 +183,12 @@ channels favored opposite actions, their effects could cancel.
 The interval spans zero. We could establish no improvement
 for this group. With no channel, the immediate choice was already
 optimal. Noise induced harmful switches.
+
+The learner saw the same kind of clue in every group. The group
+labels help us describe the results after the decision. Giving
+the controller these labels before it chooses would change the
+information available to it. The table estimates $G(f)$ and leaves
+open how much of the available improvement the rule captured.
 
 As predicted, the joint test failed. It required positive lower
 bounds overall and in both active groups. The null control contributed to

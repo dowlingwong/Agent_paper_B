@@ -1,8 +1,11 @@
 # When Is Looking Ahead Worth It?
 
-**Paper C · ICML argument outline · 17 December 2026 · writer/20261217-44**
+**Paper C · ICML argument outline · 19 December 2026 · R1-BC-EFFECT-SIZE**
 
-**When does looking ahead help?** In synthetic worlds, a rule trained on
+**When does looking ahead help?** Changing a decision can matter even when the
+controller cannot tell which way to change it. We separate how much a controller
+could gain with knowledge of the environment, how much it could gain from the
+available clues, and how much the fitted rule achieved. In synthetic worlds, a rule trained on
 noisy clues improved a single decision when one mechanism shaped later
 search. With opposing mechanisms the interval included zero. With no
 mechanism the rule caused harm. On digits, the fitted rule recommended
@@ -67,6 +70,13 @@ uses $\widehat m$. A switch away from that reference need not be an oracle rever
 The empirical test needs an out-of-sample recommendation before the choice and a fresh
 measurement of both terminal outcomes. Counting sign changes after seeing the answers
 would give the controller information it cannot use.
+
+**How much of the gain is visible?** Suppose two equally likely worlds give identical
+clues but opposite terminal margins of equal size. Knowing the world lets us keep only
+in the favorable case. A learner with no distinguishing clue cannot improve on discarding.
+The example in [the theory draft](theory.tex) shows how the best gain grows as the clue
+becomes more reliable. Use one continuation in both branches. A full-information rule
+knows the world law and still faces random future outcomes.
 
 ## Page 3 · When is information worth a run?
 
@@ -154,6 +164,21 @@ This [reviewed calculation](../../reviews/PAPERC_Q2_REVISION_REVIEW_20261213.md#
 demonstrates what can happen under the specified synthetic laws. It supplies
 no empirical evidence about real search histories, deployed policies (Q1)
 or learning methods (Q3). The digits STOP stands.
+
+**Reading the scale.** The overall mean is 1.28 additive units per 10,000 independent
+decisions drawn from this mixture. This change of units does not predict the cumulative
+gain along a search. A single campaign changes the histories a controller will encounter.
+A small number alone cannot tell us whether the gain is close to the attainable value.
+
+**Planned comparison, separate from the published joint test.** Use the
+[§4I information bounds](../../runbooks/AUTOML_AS_DAC_NEXT_PHASE_20261126.md#i-effect-sizes-and-information-limits) to put the fitted gain beside two benchmarks.
+The full-information rule sees the environment. The observable rule averages all compatible
+environments using their cue likelihoods and then acts. Compare their gains over the same
+immediate action. Show the cost of hidden information and the shortfall of the fitted
+rule separately. Evaluate the rule chosen for the mixture within each group. Keep the
+losses on null profiles and any missed gains on opposing profiles visible. Report a share
+only for a positive denominator and retain absolute values. The new ceilings and the
+five-level reliability curve await verification and an evidence verdict.
 
 ## Page 4 · Can we tell a useful switch from a preference for keeping?
 
@@ -315,6 +340,10 @@ unit. **Pending** screen, methods, tests, costs and all Q3 outcomes.
   If so, improving the immediate forecast remains a plausible explanation.
 - **Near ties.** Show measured and audited ties separately. A very small margin
   can change sign often while contributing little accuracy. Report losses too.
+- **Information available at the time.** If the best visible rule has little to gain,
+  ask whether a better observation is worth its cost. If the fitted rule falls well short
+  of that benchmark, test whether it ignores useful clues or switches on misleading ones.
+  Even a high fraction of a small opportunity may be worth less than a planner call.
 - **Missing support.** Forced forks can compare actions at visited points. They
   cannot establish how often another policy would visit them. Leave uncovered
   states open. The development fit supplied no late discard group.
@@ -339,6 +368,7 @@ these tests and leaves the practical choice open.
 |---|---|---|
 | 1a · Where the action changes | Horizontal $m$, vertical $C^\pi$. Draw $m=0$ and $C^\pi=-m$. Shade disagreements by direction. Draw equal-loss contours in each reversal region. Mark discard ties and the zero-loss terminal boundary. | [Theory](theory.tex) schematic only, proof review pending (R1-PROOF-POLICY). Keep the symbolic example separate from the fitted rule. |
 | 1b · When does looking ahead pay? | Plot the four means and marginal 95% intervals on one horizontal axis in synthetic gain per decision. Draw a vertical line at zero. Put the overall mean above the three groups and label each interval numerically so the crossing at zero is visible. | [Released verdict](../../../../paperC/docs/reports/oracle_v3/score/verdict.json) and [checksums](../../../../paperC/docs/reports/oracle_v3/score/SHA256SUMS). Use the same 32 training samples in every row. Mark the failed joint criterion. |
+| 1c · How much can the controller see? | Plot signed gain above the immediate rule against cue reliability. Compare known world, best observable and frozen learner. Mark the current law and show negative gains below zero. Give training-sample intervals for the learner. | Proposed Q2 diagnostic only. Use §4I after review. Keep the original joint criterion in 1b. |
 | 2 · Which information arrives when | Reference ledger → uniform eligible point → locked inputs and actions → information cutoff → two restored branches → common N0 → paired audits. Mark both budgets and pre-fork costs. Show one call per run in the digits example. | Design diagram possible now from [Paper C §3](../../../../canon/PAPER_C_PLAN.md) and v2. Label as the closed design. No fresh cohort exists. |
 | 3 · Who gains and who loses | Signed root scores by switch direction on a common accuracy axis for each comparator. Separate agreements from tied switches. Mark harmful switches, overall mean and paired interval. List empty roots and failures separately. | Requires released fresh actions and independent paired audits joined by root. No plot yet. The [feasibility means](../../reports/paperc_digits_e2_fork_20261206/RESULT.md) cannot supply this distribution. |
 | 4 · Does the gain survive deployment? | Paired policy differences and intervals centered on zero with margin lines, separate static reference and aligned cost columns. Give eligible counts, scope and adjusted decisions. | Requires released Q1 campaigns, independent audits and cost records. No plot yet. Keep Q2 and Paper B estimates separate. |

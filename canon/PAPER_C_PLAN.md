@@ -1,10 +1,10 @@
 # Paper C · When Is Looking Ahead Worth It?
 
-[Operating rule](SCIENTIFIC_AUTHORITY.md) · Owner pause applies until explicit restart. One Science agent handles design, scientific review, interpretation and within-scope frozen changes. Explore on development inputs, test engineering changes, use one stage record and one released verdict for evidence.
+[Operating rule](SCIENTIFIC_AUTHORITY.md) · Check the [current queue](https://github.com/dowlingwong/Agent_paper_B/blob/coord/coordinator/STATE.md), holder and local pause flag before dispatch. One Science agent handles design, scientific review, interpretation and within-scope frozen changes. Explore on development inputs, test engineering changes, use one stage record and one released verdict for evidence.
 
 > **Binding rows (27 Nov 2026, R1-PAPERC-ROWS-CONFIRMED).** The 18 R1-PAPERC rows of 15/19/22 Nov are in force. G3 of 22 Nov supersedes the older addendum §A.4 wording. The node-value stakes floor is met by either criterion: median retained increment ≥ 0.5 σ_d, or decision regret ≥ 0.1 σ_d. Each experiment's eligibility check follows.
 
-**ICML research plan · 16 December 2026.** When does a contextual bandit suffice for a long
+**ICML research plan · 19 December 2026.** When does a contextual bandit suffice for a long
 search? Can Kev identify, before acting, the steps where looking ahead improves the final result?
 When it helps, does learning from trajectory returns improve on strong non-RL alternatives?
 
@@ -23,12 +23,12 @@ The existing autoresearch study remains a separate application test. The digits 
 freeze stopped under R1-PAPERC-Q2-FREEZE-STOP. The proposed late digits collection stays closed.
 Tabular and OpenML retain their descriptive roles.
 
-**Scope frozen · R1-BC-ICML-FOCUS.** Stay with the three shared questions. After restart,
+**Scope frozen · R1-BC-ICML-FOCUS.** Stay with the three shared questions. In parallel with B,
 continue the reduction argument, counterexamples and low-cost checks of action gaps and critical
 steps on spare CPU capacity. Start with the shared bit-string kernels and small ToySGD instances.
 During B's submission work, defer expensive collection, training and trajectory RL. Leave B's
 compute, inference services and audit capacity available under the [resource priority](../docs/r1/runbooks/AUTOML_AS_DAC_NEXT_PHASE_20261126.md#research-scope-and-resource-priority).
-Retain Q2 → Q1 → Q3 and separate C roots. The owner pause remains in force.
+Retain Q2 → Q1 → Q3 and separate C roots.
 
 Use the [shared batch protocol](../docs/r1/runbooks/BATCH_EXECUTION.md) only for authorized future
 multi-root work. Preserve complete paired starts, stage limits and independent audits.
@@ -115,6 +115,37 @@ A disagreement with a noisy estimated immediate value can also reflect an error 
    and exogenous proposals. Show true margins, predicted switches, missed opportunities and realized value.
 3. Test the frozen direction on new real forks. A signed payoff, including losses on bad switches, is
    informative even when individual sign labels from two repeats are noisy.
+
+### How much of the opportunity can a controller see?
+
+**R1-BC-EFFECT-SIZE · [Runbook §4I](../docs/r1/runbooks/AUTOML_AS_DAC_NEXT_PHASE_20261126.md#i-effect-sizes-and-information-limits).** At a single keep decision,
+hold the immediate margin, budgets and continuation fixed. Compare four expected terminal values.
+The myopic rule uses the immediate margin. The full-information rule also knows the environment
+law. The best observable rule sees only the learner's pre-action inputs and knows their joint law.
+The fitted rule must learn how to act. None sees future realizations. Decompose
+
+$$
+V_{\rm full}-V_{\rm myopic}
+=(V_{\rm full}-V_{\rm obs})+(V_{\rm obs}-V_{\rm fit})+(V_{\rm fit}-V_{\rm myopic}).
+$$
+
+**P0.** Separate what hidden information costs, how far the fitted rule falls short given
+its inputs and what the rule actually gains. Compare the same mixture of 37 synthetic profiles
+under the [existing cue law](../docs/r1/proposals/paperc_icml_outline_20261213/PREDICTION.md).
+Retain opposing effects, cancellations and harmful switches in null worlds. The observable rule
+must pool indistinguishable histories before choosing. Conditioning its choice on a hidden group
+would inflate its value. Report signed gains and misses alongside fractions of positive headroom.
+
+**P1.** Vary only cue reliability from no information to disclosure of the environment. Compare
+the attainable gain curve with the frozen learner under the same change. A low observable ceiling
+limits what a better fit can achieve. A wide gap below that ceiling motivates checking the fit.
+Neither establishes that a trained policy improves whole searches.
+
+**P2.** Use B's descriptive first disagreements to design an independent, low-cost test under
+[§4G](../docs/r1/runbooks/AUTOML_AS_DAC_NEXT_PHASE_20261126.md#g-learning-when-to-look-ahead).
+Compare one action change with matched alternatives and a shared continuation before asking
+whether a policy can find these opportunities online. Leave the stopped digits design closed.
+Only theory and small checks on spare CPU proceed alongside B. Defer new forks and training.
 
 ### DACBench · Can we locate decisions that benefit from planning?
 
@@ -296,13 +327,13 @@ Never present development forks or synthetic controls as a win in real whole-pol
 | Stage | Result and scope |
 |---|---|
 | Critical decisions | Core question under R1-BC-RESEARCH-QUESTIONS. The OneMax calculation checks the target. Kev training, held-out fork scoring and whole-policy validation remain separate planned stages. |
-| DACBench controls and SGD-DL | Added to the programme on 15 December. The worked examples are known design cases. Independent validation and SGD-DL branches remain to be run. |
+| DACBench controls and SGD-DL | [Exact grid, 17 Dec](../docs/r1/reports/paperc_exact_controls_20261217/score/REPORT.md). OneMax tied the first possible call, so its strict timing claim failed. ToySGD beat all five timing controls. LeadingOnes had no gap. SGD-DL transfer remains open. |
 | CPU census and digits E2 relevance | The guarded census selected digits for E2 development; tabular and OpenML are descriptive. On digits, 889/1,200 eligible decisions from 60 roots fell within the declared 0.5 σ_node band. This measures proximity to the decision threshold. [Core readout](../paperC/docs/reports/PAPERC_CORE_DECISION_DRAFT_20261201.md) |
 | Restore and forks | All 12 A/A restore checks passed. The 48 paired repetitions at 24 sampled states estimate fixed-continuation contrasts. Natural behavior kept once in 24 states. See §1 for the measured gains and the [support design](../paperC/docs/proposals/digits_e2_support_precision_20261206/DESIGN.md) for natural, randomized and forced counts. |
 | Fixed-memory E-INT | At 2176 MiB the proposed feasibility boundary failed to replicate on both confirmation seeds: A+B also ran out of memory on seed 61007. Keep the result descriptive. [Cap-check record](../docs/r1/reports/paperc_eint_cap_check_20261130/RECORD.md) |
 | Whole-policy Q1 and RL Q3 | No confirmatory real-task result. The digits design uses a raw gain margin of 0.002; 96–192 paired roots are costing scenarios. Whole-pipeline power, adequate support, frozen comparators and an affordable authorized design are needed for Q1. Q3 additionally follows the existing RL go/no-go. |
 
-After resumption, reconcile the existing C CPU stage and the merged kernels before new work.
+Reuse the completed exact controls. Next resolve the Q2 information limits in §4I on spare CPU.
 Lock the comparison matrix, L1–L3 splits and exact regret checks before scoring. Prepare the SGD-DL
 restore and coverage design on paper. Defer execution that would compete with B. Check the
 prevalence and size of correctable losses before training a Kev trigger. If support is weak,
