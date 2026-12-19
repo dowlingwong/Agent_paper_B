@@ -275,3 +275,30 @@ This supersedes the hardware hold and the TASL-only placement for §4F and D.3c.
   - Local -80 addendum 7's five R8-1 findings closed on this path: non-dumpable workers, tag escape, a dead reaper, Linger, and the stop grace.
 - **Requalify on Ada.** That means timing, equivalence, pins, isolation, recovery, release and data integrity. Build the environment under the `d3c` root, and copy and hash-verify the inputs.
 - **Then:** Local re-checks the hard limit on the Ada path. The Coordinator sends the stage to Science, then PLAN. Launch on 6–7 only after validation.
+
+## Addendum 20 · D.3c Ada lane · correction to addendum 19
+
+**CORRECTION · owner clarification 20:46 CET 19 Dec 2026 · Ada non-interference. This supersedes every teardown or cleanup wording in -75 addendum 47 and -76 addendum 19.**
+
+The Ada account is **shared**. **Neither the same UID nor a GPU lease is ever sufficient to signal a process.** Withdrawn:
+- "kill only processes on our own leased GPU UUIDs";
+- "in our scope **or owned by our user**";
+- any `nvidia-smi --query-compute-apps`–based kill.
+
+**Allowed:**
+- (a) stop a **verified, job-specific cgroup**, namely the `systemd-run --user --scope` unit created for that exact run, with its unit name and invocation id recorded at start; or
+- (b) signal processes **positively identified as belonging to that exact run**, with protection against PID reuse. Before signalling, match the PID **and** its start time (`/proc/<pid>/stat` field 22) **and** its cgroup path against the run's own durable record. A pidfd where available is preferred.
+
+**Forbidden:** broad same-UID sweeps, `pkill`/`killall` by name or user, signalling by GPU occupancy, and `nvidia-smi --gpu-reset` or any GPU reset.
+
+**On ambiguity:** leave every unrelated process untouched, **hold the affected lane** and report.
+
+**Write down the teardown design before testing it:** the exact unit naming, the identity record (unit, invocation id, PIDs with start times, cgroup path) and the stop sequence. The Coordinator records it before any teardown test runs.
+
+**Reusable verified assets** (owner's independent read-only checks). Under `/data1/zli538/paperb_d3a_20261129/`:
+- the Gemma model in `models/` matches sha256 `2959c1b0…`;
+- `llama-server` in `opt/llama.cpp/build/bin/` matches sha256 `1d01aca7…`.
+
+Reuse them **read-only**, after re-verifying the full sha256 yourself against the pinned deployment values. Do not copy them unless that is needed, which saves `/data1` space. **Check the shared libraries separately**: `ldd` of the binary, the hash of every resolved `.so` and of the CUDA and driver runtime, against what the deployment requires. Write nothing into that old directory; new writes go only under the new private root.
+
+For D.3c: the whole-tree hard limit is the job-specific `systemd-run --user --scope -p RuntimeMaxSec=...` unit alone. The \"second layer\" in addendum 19 is **withdrawn** as written. Any second layer may act only through (b), on processes positively identified as belonging to that exact run.
