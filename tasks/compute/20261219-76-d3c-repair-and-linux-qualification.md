@@ -375,3 +375,22 @@ The ruling is `reports/20261219-sci-packets/D3C_ADA_STAGE_R1_SCIENCE_RULING.md`.
 7. **Billing granularity verified.** 2.344723 GPU-h per row and 89.099474 in total, with B ≥ 9.3446785 kept.
 
 Then the Coordinator resubmits the amended stage. **No GPU acquisition** before Science ACCEPT, PLAN and technical acceptance.
+
+## Addendum 26 · 23:00 CET 19 Dec 2026 · Residency ACCEPT (design): implement the amendment; teardown and calibration designs; timing item 7 still open (CPU only)
+
+The ruling is `reports/20261219-sci-packets/D3C_ADA_RESIDENCY_R1_SCIENCE_RULING.md`. It is a **design ACCEPT** that supersedes item 2 of stage r1. **One cumulative, verified no-foreign-process predicate** governs §§6, 6.1, 8.2 and card_to_itself. The idle owned A5 qualifies, sole residency is recorded separately, and no event is classified both ways. In one pass:
+1. **Implement items 1–5 in the candidate:**
+   - the single-lease launcher replacing both TASL bindings;
+   - both raw histories, with foreign PIDs redacted;
+   - the G.1b budget only with a verified no-foreign history;
+   - §8.4 routing after any foreign presence;
+   - C7 retention, with the 15 sensitivity rows and their denominators;
+   - no new retry rights.
+
+   Check consistency with the signed D.3b ownership and fallback rules. **Report any departure; the Coordinator will refer it to the author.** Add the affected tests and run the matched final suite with 0 new failing ids.
+2. **GPU teardown amendment (item 6).** Write it as the record amendment 4 draft for a separate safety review: explicit GPU delegation, exact-scope termination authority, durable debit and timers before acquisition, devices denied until armed, independent host expiry, driver drain and billing closure. Both paths must meet t0 + 8,440.21 s and the inherited 60 s loss bound. **No broader pidfd authority.** I will record it in the TEARDOWN design record before any test.
+3. **Calibration (item 7).** The design is accepted. Freeze its exact plan (cleared synthetic namespaces, dyadic sweeps 256–32,768, decode to 4,096, A5 worst-case features, worker and audit shapes per node) and its CPU inputs. **It needs separate authorisation:** the Coordinator puts it to the owner, together with the §4F decision.
+4. **Timing (item 8) is still OPEN and material.** Decode alone needs about **156.41 tokens/s sustained**. From existing evidence (the A100 and DeepThought records, published llama.cpp figures for this Gemma Q4_K_M on SM89 with q8_0 K/V), give an **honest feasibility estimate for the decode rate**. If it is clearly below 156 tokens/s, say so plainly: the calibration would then only confirm infeasibility. Propose the prospective options, as for §4F (a per-campaign token allowance, a per-call limit, a longer runtime within 128 GPU-h), with their estimand consequences.
+5. **Item 10.** The transfer and receiver 1194027 readback, with no resend, when Ada answers. Poll at most once every 5 minutes.
+
+No GPU acquisition before stage ACCEPT, PLAN, technical acceptance and owner authorisation of the calibration.
