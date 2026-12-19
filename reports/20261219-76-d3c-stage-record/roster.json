@@ -1,0 +1,2250 @@
+{
+  "arms": [
+    "A0",
+    "A2",
+    "A3",
+    "A5"
+  ],
+  "base_main_commit": "710ca9c146d170a8530bb5146d13213ce85ac471",
+  "baseline_policy": "counted_in_w",
+  "campaign_ids": [
+    "d3c:A0:mlab_cifar10__s71001",
+    "d3c:A2:mlab_cifar10__s71001",
+    "d3c:A3:mlab_cifar10__s71001",
+    "d3c:A5:mlab_cifar10__s71001",
+    "d3c:A0:mlab_cifar10__s71002",
+    "d3c:A2:mlab_cifar10__s71002",
+    "d3c:A3:mlab_cifar10__s71002",
+    "d3c:A5:mlab_cifar10__s71002",
+    "d3c:A0:mlab_cifar10__s71003",
+    "d3c:A2:mlab_cifar10__s71003",
+    "d3c:A3:mlab_cifar10__s71003",
+    "d3c:A5:mlab_cifar10__s71003",
+    "d3c:A0:mlab_cifar10__s71004",
+    "d3c:A2:mlab_cifar10__s71004",
+    "d3c:A3:mlab_cifar10__s71004",
+    "d3c:A5:mlab_cifar10__s71004",
+    "d3c:A0:mlab_cifar10__s71005",
+    "d3c:A2:mlab_cifar10__s71005",
+    "d3c:A3:mlab_cifar10__s71005",
+    "d3c:A5:mlab_cifar10__s71005",
+    "d3c:A0:mlab_cifar10__s71006",
+    "d3c:A2:mlab_cifar10__s71006",
+    "d3c:A3:mlab_cifar10__s71006",
+    "d3c:A5:mlab_cifar10__s71006",
+    "d3c:A0:mlab_cifar10__s71007",
+    "d3c:A2:mlab_cifar10__s71007",
+    "d3c:A3:mlab_cifar10__s71007",
+    "d3c:A5:mlab_cifar10__s71007",
+    "d3c:A0:mlab_cifar10__s71008",
+    "d3c:A2:mlab_cifar10__s71008",
+    "d3c:A3:mlab_cifar10__s71008",
+    "d3c:A5:mlab_cifar10__s71008",
+    "d3c:A0:mlab_cifar10__s71009",
+    "d3c:A2:mlab_cifar10__s71009",
+    "d3c:A3:mlab_cifar10__s71009",
+    "d3c:A5:mlab_cifar10__s71009",
+    "d3c:A0:mlab_cifar10__s71010",
+    "d3c:A2:mlab_cifar10__s71010",
+    "d3c:A3:mlab_cifar10__s71010",
+    "d3c:A5:mlab_cifar10__s71010",
+    "d3c:A0:mlab_cifar10__s71011",
+    "d3c:A2:mlab_cifar10__s71011",
+    "d3c:A3:mlab_cifar10__s71011",
+    "d3c:A5:mlab_cifar10__s71011",
+    "d3c:A0:mlab_cifar10__s71012",
+    "d3c:A2:mlab_cifar10__s71012",
+    "d3c:A3:mlab_cifar10__s71012",
+    "d3c:A5:mlab_cifar10__s71012",
+    "d3c:A0:mlgym_fmnist__s71013",
+    "d3c:A2:mlgym_fmnist__s71013",
+    "d3c:A3:mlgym_fmnist__s71013",
+    "d3c:A5:mlgym_fmnist__s71013",
+    "d3c:A0:mlgym_fmnist__s71014",
+    "d3c:A2:mlgym_fmnist__s71014",
+    "d3c:A3:mlgym_fmnist__s71014",
+    "d3c:A5:mlgym_fmnist__s71014",
+    "d3c:A0:mlgym_fmnist__s71015",
+    "d3c:A2:mlgym_fmnist__s71015",
+    "d3c:A3:mlgym_fmnist__s71015",
+    "d3c:A5:mlgym_fmnist__s71015",
+    "d3c:A0:mlgym_fmnist__s71016",
+    "d3c:A2:mlgym_fmnist__s71016",
+    "d3c:A3:mlgym_fmnist__s71016",
+    "d3c:A5:mlgym_fmnist__s71016",
+    "d3c:A0:mlgym_fmnist__s71017",
+    "d3c:A2:mlgym_fmnist__s71017",
+    "d3c:A3:mlgym_fmnist__s71017",
+    "d3c:A5:mlgym_fmnist__s71017",
+    "d3c:A0:mlgym_fmnist__s71018",
+    "d3c:A2:mlgym_fmnist__s71018",
+    "d3c:A3:mlgym_fmnist__s71018",
+    "d3c:A5:mlgym_fmnist__s71018",
+    "d3c:A0:mlgym_fmnist__s71019",
+    "d3c:A2:mlgym_fmnist__s71019",
+    "d3c:A3:mlgym_fmnist__s71019",
+    "d3c:A5:mlgym_fmnist__s71019",
+    "d3c:A0:mlgym_fmnist__s71020",
+    "d3c:A2:mlgym_fmnist__s71020",
+    "d3c:A3:mlgym_fmnist__s71020",
+    "d3c:A5:mlgym_fmnist__s71020",
+    "d3c:A0:mlgym_fmnist__s71021",
+    "d3c:A2:mlgym_fmnist__s71021",
+    "d3c:A3:mlgym_fmnist__s71021",
+    "d3c:A5:mlgym_fmnist__s71021",
+    "d3c:A0:mlgym_fmnist__s71022",
+    "d3c:A2:mlgym_fmnist__s71022",
+    "d3c:A3:mlgym_fmnist__s71022",
+    "d3c:A5:mlgym_fmnist__s71022",
+    "d3c:A0:mlgym_fmnist__s71023",
+    "d3c:A2:mlgym_fmnist__s71023",
+    "d3c:A3:mlgym_fmnist__s71023",
+    "d3c:A5:mlgym_fmnist__s71023",
+    "d3c:A0:mlgym_fmnist__s71024",
+    "d3c:A2:mlgym_fmnist__s71024",
+    "d3c:A3:mlgym_fmnist__s71024",
+    "d3c:A5:mlgym_fmnist__s71024",
+    "d3c:A0:mlgym_breakout_minatar__s71025",
+    "d3c:A2:mlgym_breakout_minatar__s71025",
+    "d3c:A3:mlgym_breakout_minatar__s71025",
+    "d3c:A5:mlgym_breakout_minatar__s71025",
+    "d3c:A0:mlgym_breakout_minatar__s71026",
+    "d3c:A2:mlgym_breakout_minatar__s71026",
+    "d3c:A3:mlgym_breakout_minatar__s71026",
+    "d3c:A5:mlgym_breakout_minatar__s71026",
+    "d3c:A0:mlgym_breakout_minatar__s71027",
+    "d3c:A2:mlgym_breakout_minatar__s71027",
+    "d3c:A3:mlgym_breakout_minatar__s71027",
+    "d3c:A5:mlgym_breakout_minatar__s71027",
+    "d3c:A0:mlgym_breakout_minatar__s71028",
+    "d3c:A2:mlgym_breakout_minatar__s71028",
+    "d3c:A3:mlgym_breakout_minatar__s71028",
+    "d3c:A5:mlgym_breakout_minatar__s71028",
+    "d3c:A0:mlgym_breakout_minatar__s71029",
+    "d3c:A2:mlgym_breakout_minatar__s71029",
+    "d3c:A3:mlgym_breakout_minatar__s71029",
+    "d3c:A5:mlgym_breakout_minatar__s71029",
+    "d3c:A0:mlgym_breakout_minatar__s71030",
+    "d3c:A2:mlgym_breakout_minatar__s71030",
+    "d3c:A3:mlgym_breakout_minatar__s71030",
+    "d3c:A5:mlgym_breakout_minatar__s71030",
+    "d3c:A0:mlgym_breakout_minatar__s71031",
+    "d3c:A2:mlgym_breakout_minatar__s71031",
+    "d3c:A3:mlgym_breakout_minatar__s71031",
+    "d3c:A5:mlgym_breakout_minatar__s71031",
+    "d3c:A0:mlgym_breakout_minatar__s71032",
+    "d3c:A2:mlgym_breakout_minatar__s71032",
+    "d3c:A3:mlgym_breakout_minatar__s71032",
+    "d3c:A5:mlgym_breakout_minatar__s71032",
+    "d3c:A0:mlgym_breakout_minatar__s71033",
+    "d3c:A2:mlgym_breakout_minatar__s71033",
+    "d3c:A3:mlgym_breakout_minatar__s71033",
+    "d3c:A5:mlgym_breakout_minatar__s71033",
+    "d3c:A0:mlgym_breakout_minatar__s71034",
+    "d3c:A2:mlgym_breakout_minatar__s71034",
+    "d3c:A3:mlgym_breakout_minatar__s71034",
+    "d3c:A5:mlgym_breakout_minatar__s71034",
+    "d3c:A0:mlgym_breakout_minatar__s71035",
+    "d3c:A2:mlgym_breakout_minatar__s71035",
+    "d3c:A3:mlgym_breakout_minatar__s71035",
+    "d3c:A5:mlgym_breakout_minatar__s71035",
+    "d3c:A0:mlgym_breakout_minatar__s71036",
+    "d3c:A2:mlgym_breakout_minatar__s71036",
+    "d3c:A3:mlgym_breakout_minatar__s71036",
+    "d3c:A5:mlgym_breakout_minatar__s71036"
+  ],
+  "campaigns_total": 144,
+  "fixed_verify_call_index": null,
+  "instances": [
+    {
+      "audit_seed_range": [
+        72001,
+        72010
+      ],
+      "audit_seeds": [
+        72001,
+        72002,
+        72003,
+        72004,
+        72005,
+        72006,
+        72007,
+        72008,
+        72009,
+        72010
+      ],
+      "campaign_ids": [
+        "d3c:A0:mlab_cifar10__s71001",
+        "d3c:A2:mlab_cifar10__s71001",
+        "d3c:A3:mlab_cifar10__s71001",
+        "d3c:A5:mlab_cifar10__s71001"
+      ],
+      "instance_seed": 71001,
+      "node": "mlab_cifar10",
+      "node_index": 0,
+      "root_index": 0,
+      "verify_seed_block": [
+        73001,
+        73160
+      ]
+    },
+    {
+      "audit_seed_range": [
+        72011,
+        72020
+      ],
+      "audit_seeds": [
+        72011,
+        72012,
+        72013,
+        72014,
+        72015,
+        72016,
+        72017,
+        72018,
+        72019,
+        72020
+      ],
+      "campaign_ids": [
+        "d3c:A0:mlab_cifar10__s71002",
+        "d3c:A2:mlab_cifar10__s71002",
+        "d3c:A3:mlab_cifar10__s71002",
+        "d3c:A5:mlab_cifar10__s71002"
+      ],
+      "instance_seed": 71002,
+      "node": "mlab_cifar10",
+      "node_index": 1,
+      "root_index": 1,
+      "verify_seed_block": [
+        73161,
+        73320
+      ]
+    },
+    {
+      "audit_seed_range": [
+        72021,
+        72030
+      ],
+      "audit_seeds": [
+        72021,
+        72022,
+        72023,
+        72024,
+        72025,
+        72026,
+        72027,
+        72028,
+        72029,
+        72030
+      ],
+      "campaign_ids": [
+        "d3c:A0:mlab_cifar10__s71003",
+        "d3c:A2:mlab_cifar10__s71003",
+        "d3c:A3:mlab_cifar10__s71003",
+        "d3c:A5:mlab_cifar10__s71003"
+      ],
+      "instance_seed": 71003,
+      "node": "mlab_cifar10",
+      "node_index": 2,
+      "root_index": 2,
+      "verify_seed_block": [
+        73321,
+        73480
+      ]
+    },
+    {
+      "audit_seed_range": [
+        72031,
+        72040
+      ],
+      "audit_seeds": [
+        72031,
+        72032,
+        72033,
+        72034,
+        72035,
+        72036,
+        72037,
+        72038,
+        72039,
+        72040
+      ],
+      "campaign_ids": [
+        "d3c:A0:mlab_cifar10__s71004",
+        "d3c:A2:mlab_cifar10__s71004",
+        "d3c:A3:mlab_cifar10__s71004",
+        "d3c:A5:mlab_cifar10__s71004"
+      ],
+      "instance_seed": 71004,
+      "node": "mlab_cifar10",
+      "node_index": 3,
+      "root_index": 3,
+      "verify_seed_block": [
+        73481,
+        73640
+      ]
+    },
+    {
+      "audit_seed_range": [
+        72041,
+        72050
+      ],
+      "audit_seeds": [
+        72041,
+        72042,
+        72043,
+        72044,
+        72045,
+        72046,
+        72047,
+        72048,
+        72049,
+        72050
+      ],
+      "campaign_ids": [
+        "d3c:A0:mlab_cifar10__s71005",
+        "d3c:A2:mlab_cifar10__s71005",
+        "d3c:A3:mlab_cifar10__s71005",
+        "d3c:A5:mlab_cifar10__s71005"
+      ],
+      "instance_seed": 71005,
+      "node": "mlab_cifar10",
+      "node_index": 4,
+      "root_index": 4,
+      "verify_seed_block": [
+        73641,
+        73800
+      ]
+    },
+    {
+      "audit_seed_range": [
+        72051,
+        72060
+      ],
+      "audit_seeds": [
+        72051,
+        72052,
+        72053,
+        72054,
+        72055,
+        72056,
+        72057,
+        72058,
+        72059,
+        72060
+      ],
+      "campaign_ids": [
+        "d3c:A0:mlab_cifar10__s71006",
+        "d3c:A2:mlab_cifar10__s71006",
+        "d3c:A3:mlab_cifar10__s71006",
+        "d3c:A5:mlab_cifar10__s71006"
+      ],
+      "instance_seed": 71006,
+      "node": "mlab_cifar10",
+      "node_index": 5,
+      "root_index": 5,
+      "verify_seed_block": [
+        73801,
+        73960
+      ]
+    },
+    {
+      "audit_seed_range": [
+        72061,
+        72070
+      ],
+      "audit_seeds": [
+        72061,
+        72062,
+        72063,
+        72064,
+        72065,
+        72066,
+        72067,
+        72068,
+        72069,
+        72070
+      ],
+      "campaign_ids": [
+        "d3c:A0:mlab_cifar10__s71007",
+        "d3c:A2:mlab_cifar10__s71007",
+        "d3c:A3:mlab_cifar10__s71007",
+        "d3c:A5:mlab_cifar10__s71007"
+      ],
+      "instance_seed": 71007,
+      "node": "mlab_cifar10",
+      "node_index": 6,
+      "root_index": 6,
+      "verify_seed_block": [
+        73961,
+        74120
+      ]
+    },
+    {
+      "audit_seed_range": [
+        72071,
+        72080
+      ],
+      "audit_seeds": [
+        72071,
+        72072,
+        72073,
+        72074,
+        72075,
+        72076,
+        72077,
+        72078,
+        72079,
+        72080
+      ],
+      "campaign_ids": [
+        "d3c:A0:mlab_cifar10__s71008",
+        "d3c:A2:mlab_cifar10__s71008",
+        "d3c:A3:mlab_cifar10__s71008",
+        "d3c:A5:mlab_cifar10__s71008"
+      ],
+      "instance_seed": 71008,
+      "node": "mlab_cifar10",
+      "node_index": 7,
+      "root_index": 7,
+      "verify_seed_block": [
+        74121,
+        74280
+      ]
+    },
+    {
+      "audit_seed_range": [
+        72081,
+        72090
+      ],
+      "audit_seeds": [
+        72081,
+        72082,
+        72083,
+        72084,
+        72085,
+        72086,
+        72087,
+        72088,
+        72089,
+        72090
+      ],
+      "campaign_ids": [
+        "d3c:A0:mlab_cifar10__s71009",
+        "d3c:A2:mlab_cifar10__s71009",
+        "d3c:A3:mlab_cifar10__s71009",
+        "d3c:A5:mlab_cifar10__s71009"
+      ],
+      "instance_seed": 71009,
+      "node": "mlab_cifar10",
+      "node_index": 8,
+      "root_index": 8,
+      "verify_seed_block": [
+        74281,
+        74440
+      ]
+    },
+    {
+      "audit_seed_range": [
+        72091,
+        72100
+      ],
+      "audit_seeds": [
+        72091,
+        72092,
+        72093,
+        72094,
+        72095,
+        72096,
+        72097,
+        72098,
+        72099,
+        72100
+      ],
+      "campaign_ids": [
+        "d3c:A0:mlab_cifar10__s71010",
+        "d3c:A2:mlab_cifar10__s71010",
+        "d3c:A3:mlab_cifar10__s71010",
+        "d3c:A5:mlab_cifar10__s71010"
+      ],
+      "instance_seed": 71010,
+      "node": "mlab_cifar10",
+      "node_index": 9,
+      "root_index": 9,
+      "verify_seed_block": [
+        74441,
+        74600
+      ]
+    },
+    {
+      "audit_seed_range": [
+        72101,
+        72110
+      ],
+      "audit_seeds": [
+        72101,
+        72102,
+        72103,
+        72104,
+        72105,
+        72106,
+        72107,
+        72108,
+        72109,
+        72110
+      ],
+      "campaign_ids": [
+        "d3c:A0:mlab_cifar10__s71011",
+        "d3c:A2:mlab_cifar10__s71011",
+        "d3c:A3:mlab_cifar10__s71011",
+        "d3c:A5:mlab_cifar10__s71011"
+      ],
+      "instance_seed": 71011,
+      "node": "mlab_cifar10",
+      "node_index": 10,
+      "root_index": 10,
+      "verify_seed_block": [
+        74601,
+        74760
+      ]
+    },
+    {
+      "audit_seed_range": [
+        72111,
+        72120
+      ],
+      "audit_seeds": [
+        72111,
+        72112,
+        72113,
+        72114,
+        72115,
+        72116,
+        72117,
+        72118,
+        72119,
+        72120
+      ],
+      "campaign_ids": [
+        "d3c:A0:mlab_cifar10__s71012",
+        "d3c:A2:mlab_cifar10__s71012",
+        "d3c:A3:mlab_cifar10__s71012",
+        "d3c:A5:mlab_cifar10__s71012"
+      ],
+      "instance_seed": 71012,
+      "node": "mlab_cifar10",
+      "node_index": 11,
+      "root_index": 11,
+      "verify_seed_block": [
+        74761,
+        74920
+      ]
+    },
+    {
+      "audit_seed_range": [
+        72121,
+        72130
+      ],
+      "audit_seeds": [
+        72121,
+        72122,
+        72123,
+        72124,
+        72125,
+        72126,
+        72127,
+        72128,
+        72129,
+        72130
+      ],
+      "campaign_ids": [
+        "d3c:A0:mlgym_fmnist__s71013",
+        "d3c:A2:mlgym_fmnist__s71013",
+        "d3c:A3:mlgym_fmnist__s71013",
+        "d3c:A5:mlgym_fmnist__s71013"
+      ],
+      "instance_seed": 71013,
+      "node": "mlgym_fmnist",
+      "node_index": 0,
+      "root_index": 12,
+      "verify_seed_block": [
+        74921,
+        75080
+      ]
+    },
+    {
+      "audit_seed_range": [
+        72131,
+        72140
+      ],
+      "audit_seeds": [
+        72131,
+        72132,
+        72133,
+        72134,
+        72135,
+        72136,
+        72137,
+        72138,
+        72139,
+        72140
+      ],
+      "campaign_ids": [
+        "d3c:A0:mlgym_fmnist__s71014",
+        "d3c:A2:mlgym_fmnist__s71014",
+        "d3c:A3:mlgym_fmnist__s71014",
+        "d3c:A5:mlgym_fmnist__s71014"
+      ],
+      "instance_seed": 71014,
+      "node": "mlgym_fmnist",
+      "node_index": 1,
+      "root_index": 13,
+      "verify_seed_block": [
+        75081,
+        75240
+      ]
+    },
+    {
+      "audit_seed_range": [
+        72141,
+        72150
+      ],
+      "audit_seeds": [
+        72141,
+        72142,
+        72143,
+        72144,
+        72145,
+        72146,
+        72147,
+        72148,
+        72149,
+        72150
+      ],
+      "campaign_ids": [
+        "d3c:A0:mlgym_fmnist__s71015",
+        "d3c:A2:mlgym_fmnist__s71015",
+        "d3c:A3:mlgym_fmnist__s71015",
+        "d3c:A5:mlgym_fmnist__s71015"
+      ],
+      "instance_seed": 71015,
+      "node": "mlgym_fmnist",
+      "node_index": 2,
+      "root_index": 14,
+      "verify_seed_block": [
+        75241,
+        75400
+      ]
+    },
+    {
+      "audit_seed_range": [
+        72151,
+        72160
+      ],
+      "audit_seeds": [
+        72151,
+        72152,
+        72153,
+        72154,
+        72155,
+        72156,
+        72157,
+        72158,
+        72159,
+        72160
+      ],
+      "campaign_ids": [
+        "d3c:A0:mlgym_fmnist__s71016",
+        "d3c:A2:mlgym_fmnist__s71016",
+        "d3c:A3:mlgym_fmnist__s71016",
+        "d3c:A5:mlgym_fmnist__s71016"
+      ],
+      "instance_seed": 71016,
+      "node": "mlgym_fmnist",
+      "node_index": 3,
+      "root_index": 15,
+      "verify_seed_block": [
+        75401,
+        75560
+      ]
+    },
+    {
+      "audit_seed_range": [
+        72161,
+        72170
+      ],
+      "audit_seeds": [
+        72161,
+        72162,
+        72163,
+        72164,
+        72165,
+        72166,
+        72167,
+        72168,
+        72169,
+        72170
+      ],
+      "campaign_ids": [
+        "d3c:A0:mlgym_fmnist__s71017",
+        "d3c:A2:mlgym_fmnist__s71017",
+        "d3c:A3:mlgym_fmnist__s71017",
+        "d3c:A5:mlgym_fmnist__s71017"
+      ],
+      "instance_seed": 71017,
+      "node": "mlgym_fmnist",
+      "node_index": 4,
+      "root_index": 16,
+      "verify_seed_block": [
+        75561,
+        75720
+      ]
+    },
+    {
+      "audit_seed_range": [
+        72171,
+        72180
+      ],
+      "audit_seeds": [
+        72171,
+        72172,
+        72173,
+        72174,
+        72175,
+        72176,
+        72177,
+        72178,
+        72179,
+        72180
+      ],
+      "campaign_ids": [
+        "d3c:A0:mlgym_fmnist__s71018",
+        "d3c:A2:mlgym_fmnist__s71018",
+        "d3c:A3:mlgym_fmnist__s71018",
+        "d3c:A5:mlgym_fmnist__s71018"
+      ],
+      "instance_seed": 71018,
+      "node": "mlgym_fmnist",
+      "node_index": 5,
+      "root_index": 17,
+      "verify_seed_block": [
+        75721,
+        75880
+      ]
+    },
+    {
+      "audit_seed_range": [
+        72181,
+        72190
+      ],
+      "audit_seeds": [
+        72181,
+        72182,
+        72183,
+        72184,
+        72185,
+        72186,
+        72187,
+        72188,
+        72189,
+        72190
+      ],
+      "campaign_ids": [
+        "d3c:A0:mlgym_fmnist__s71019",
+        "d3c:A2:mlgym_fmnist__s71019",
+        "d3c:A3:mlgym_fmnist__s71019",
+        "d3c:A5:mlgym_fmnist__s71019"
+      ],
+      "instance_seed": 71019,
+      "node": "mlgym_fmnist",
+      "node_index": 6,
+      "root_index": 18,
+      "verify_seed_block": [
+        75881,
+        76040
+      ]
+    },
+    {
+      "audit_seed_range": [
+        72191,
+        72200
+      ],
+      "audit_seeds": [
+        72191,
+        72192,
+        72193,
+        72194,
+        72195,
+        72196,
+        72197,
+        72198,
+        72199,
+        72200
+      ],
+      "campaign_ids": [
+        "d3c:A0:mlgym_fmnist__s71020",
+        "d3c:A2:mlgym_fmnist__s71020",
+        "d3c:A3:mlgym_fmnist__s71020",
+        "d3c:A5:mlgym_fmnist__s71020"
+      ],
+      "instance_seed": 71020,
+      "node": "mlgym_fmnist",
+      "node_index": 7,
+      "root_index": 19,
+      "verify_seed_block": [
+        76041,
+        76200
+      ]
+    },
+    {
+      "audit_seed_range": [
+        72201,
+        72210
+      ],
+      "audit_seeds": [
+        72201,
+        72202,
+        72203,
+        72204,
+        72205,
+        72206,
+        72207,
+        72208,
+        72209,
+        72210
+      ],
+      "campaign_ids": [
+        "d3c:A0:mlgym_fmnist__s71021",
+        "d3c:A2:mlgym_fmnist__s71021",
+        "d3c:A3:mlgym_fmnist__s71021",
+        "d3c:A5:mlgym_fmnist__s71021"
+      ],
+      "instance_seed": 71021,
+      "node": "mlgym_fmnist",
+      "node_index": 8,
+      "root_index": 20,
+      "verify_seed_block": [
+        76201,
+        76360
+      ]
+    },
+    {
+      "audit_seed_range": [
+        72211,
+        72220
+      ],
+      "audit_seeds": [
+        72211,
+        72212,
+        72213,
+        72214,
+        72215,
+        72216,
+        72217,
+        72218,
+        72219,
+        72220
+      ],
+      "campaign_ids": [
+        "d3c:A0:mlgym_fmnist__s71022",
+        "d3c:A2:mlgym_fmnist__s71022",
+        "d3c:A3:mlgym_fmnist__s71022",
+        "d3c:A5:mlgym_fmnist__s71022"
+      ],
+      "instance_seed": 71022,
+      "node": "mlgym_fmnist",
+      "node_index": 9,
+      "root_index": 21,
+      "verify_seed_block": [
+        76361,
+        76520
+      ]
+    },
+    {
+      "audit_seed_range": [
+        72221,
+        72230
+      ],
+      "audit_seeds": [
+        72221,
+        72222,
+        72223,
+        72224,
+        72225,
+        72226,
+        72227,
+        72228,
+        72229,
+        72230
+      ],
+      "campaign_ids": [
+        "d3c:A0:mlgym_fmnist__s71023",
+        "d3c:A2:mlgym_fmnist__s71023",
+        "d3c:A3:mlgym_fmnist__s71023",
+        "d3c:A5:mlgym_fmnist__s71023"
+      ],
+      "instance_seed": 71023,
+      "node": "mlgym_fmnist",
+      "node_index": 10,
+      "root_index": 22,
+      "verify_seed_block": [
+        76521,
+        76680
+      ]
+    },
+    {
+      "audit_seed_range": [
+        72231,
+        72240
+      ],
+      "audit_seeds": [
+        72231,
+        72232,
+        72233,
+        72234,
+        72235,
+        72236,
+        72237,
+        72238,
+        72239,
+        72240
+      ],
+      "campaign_ids": [
+        "d3c:A0:mlgym_fmnist__s71024",
+        "d3c:A2:mlgym_fmnist__s71024",
+        "d3c:A3:mlgym_fmnist__s71024",
+        "d3c:A5:mlgym_fmnist__s71024"
+      ],
+      "instance_seed": 71024,
+      "node": "mlgym_fmnist",
+      "node_index": 11,
+      "root_index": 23,
+      "verify_seed_block": [
+        76681,
+        76840
+      ]
+    },
+    {
+      "audit_seed_range": [
+        72241,
+        72250
+      ],
+      "audit_seeds": [
+        72241,
+        72242,
+        72243,
+        72244,
+        72245,
+        72246,
+        72247,
+        72248,
+        72249,
+        72250
+      ],
+      "campaign_ids": [
+        "d3c:A0:mlgym_breakout_minatar__s71025",
+        "d3c:A2:mlgym_breakout_minatar__s71025",
+        "d3c:A3:mlgym_breakout_minatar__s71025",
+        "d3c:A5:mlgym_breakout_minatar__s71025"
+      ],
+      "instance_seed": 71025,
+      "node": "mlgym_breakout_minatar",
+      "node_index": 0,
+      "root_index": 24,
+      "verify_seed_block": [
+        76841,
+        77000
+      ]
+    },
+    {
+      "audit_seed_range": [
+        72251,
+        72260
+      ],
+      "audit_seeds": [
+        72251,
+        72252,
+        72253,
+        72254,
+        72255,
+        72256,
+        72257,
+        72258,
+        72259,
+        72260
+      ],
+      "campaign_ids": [
+        "d3c:A0:mlgym_breakout_minatar__s71026",
+        "d3c:A2:mlgym_breakout_minatar__s71026",
+        "d3c:A3:mlgym_breakout_minatar__s71026",
+        "d3c:A5:mlgym_breakout_minatar__s71026"
+      ],
+      "instance_seed": 71026,
+      "node": "mlgym_breakout_minatar",
+      "node_index": 1,
+      "root_index": 25,
+      "verify_seed_block": [
+        77001,
+        77160
+      ]
+    },
+    {
+      "audit_seed_range": [
+        72261,
+        72270
+      ],
+      "audit_seeds": [
+        72261,
+        72262,
+        72263,
+        72264,
+        72265,
+        72266,
+        72267,
+        72268,
+        72269,
+        72270
+      ],
+      "campaign_ids": [
+        "d3c:A0:mlgym_breakout_minatar__s71027",
+        "d3c:A2:mlgym_breakout_minatar__s71027",
+        "d3c:A3:mlgym_breakout_minatar__s71027",
+        "d3c:A5:mlgym_breakout_minatar__s71027"
+      ],
+      "instance_seed": 71027,
+      "node": "mlgym_breakout_minatar",
+      "node_index": 2,
+      "root_index": 26,
+      "verify_seed_block": [
+        77161,
+        77320
+      ]
+    },
+    {
+      "audit_seed_range": [
+        72271,
+        72280
+      ],
+      "audit_seeds": [
+        72271,
+        72272,
+        72273,
+        72274,
+        72275,
+        72276,
+        72277,
+        72278,
+        72279,
+        72280
+      ],
+      "campaign_ids": [
+        "d3c:A0:mlgym_breakout_minatar__s71028",
+        "d3c:A2:mlgym_breakout_minatar__s71028",
+        "d3c:A3:mlgym_breakout_minatar__s71028",
+        "d3c:A5:mlgym_breakout_minatar__s71028"
+      ],
+      "instance_seed": 71028,
+      "node": "mlgym_breakout_minatar",
+      "node_index": 3,
+      "root_index": 27,
+      "verify_seed_block": [
+        77321,
+        77480
+      ]
+    },
+    {
+      "audit_seed_range": [
+        72281,
+        72290
+      ],
+      "audit_seeds": [
+        72281,
+        72282,
+        72283,
+        72284,
+        72285,
+        72286,
+        72287,
+        72288,
+        72289,
+        72290
+      ],
+      "campaign_ids": [
+        "d3c:A0:mlgym_breakout_minatar__s71029",
+        "d3c:A2:mlgym_breakout_minatar__s71029",
+        "d3c:A3:mlgym_breakout_minatar__s71029",
+        "d3c:A5:mlgym_breakout_minatar__s71029"
+      ],
+      "instance_seed": 71029,
+      "node": "mlgym_breakout_minatar",
+      "node_index": 4,
+      "root_index": 28,
+      "verify_seed_block": [
+        77481,
+        77640
+      ]
+    },
+    {
+      "audit_seed_range": [
+        72291,
+        72300
+      ],
+      "audit_seeds": [
+        72291,
+        72292,
+        72293,
+        72294,
+        72295,
+        72296,
+        72297,
+        72298,
+        72299,
+        72300
+      ],
+      "campaign_ids": [
+        "d3c:A0:mlgym_breakout_minatar__s71030",
+        "d3c:A2:mlgym_breakout_minatar__s71030",
+        "d3c:A3:mlgym_breakout_minatar__s71030",
+        "d3c:A5:mlgym_breakout_minatar__s71030"
+      ],
+      "instance_seed": 71030,
+      "node": "mlgym_breakout_minatar",
+      "node_index": 5,
+      "root_index": 29,
+      "verify_seed_block": [
+        77641,
+        77800
+      ]
+    },
+    {
+      "audit_seed_range": [
+        72301,
+        72310
+      ],
+      "audit_seeds": [
+        72301,
+        72302,
+        72303,
+        72304,
+        72305,
+        72306,
+        72307,
+        72308,
+        72309,
+        72310
+      ],
+      "campaign_ids": [
+        "d3c:A0:mlgym_breakout_minatar__s71031",
+        "d3c:A2:mlgym_breakout_minatar__s71031",
+        "d3c:A3:mlgym_breakout_minatar__s71031",
+        "d3c:A5:mlgym_breakout_minatar__s71031"
+      ],
+      "instance_seed": 71031,
+      "node": "mlgym_breakout_minatar",
+      "node_index": 6,
+      "root_index": 30,
+      "verify_seed_block": [
+        77801,
+        77960
+      ]
+    },
+    {
+      "audit_seed_range": [
+        72311,
+        72320
+      ],
+      "audit_seeds": [
+        72311,
+        72312,
+        72313,
+        72314,
+        72315,
+        72316,
+        72317,
+        72318,
+        72319,
+        72320
+      ],
+      "campaign_ids": [
+        "d3c:A0:mlgym_breakout_minatar__s71032",
+        "d3c:A2:mlgym_breakout_minatar__s71032",
+        "d3c:A3:mlgym_breakout_minatar__s71032",
+        "d3c:A5:mlgym_breakout_minatar__s71032"
+      ],
+      "instance_seed": 71032,
+      "node": "mlgym_breakout_minatar",
+      "node_index": 7,
+      "root_index": 31,
+      "verify_seed_block": [
+        77961,
+        78120
+      ]
+    },
+    {
+      "audit_seed_range": [
+        72321,
+        72330
+      ],
+      "audit_seeds": [
+        72321,
+        72322,
+        72323,
+        72324,
+        72325,
+        72326,
+        72327,
+        72328,
+        72329,
+        72330
+      ],
+      "campaign_ids": [
+        "d3c:A0:mlgym_breakout_minatar__s71033",
+        "d3c:A2:mlgym_breakout_minatar__s71033",
+        "d3c:A3:mlgym_breakout_minatar__s71033",
+        "d3c:A5:mlgym_breakout_minatar__s71033"
+      ],
+      "instance_seed": 71033,
+      "node": "mlgym_breakout_minatar",
+      "node_index": 8,
+      "root_index": 32,
+      "verify_seed_block": [
+        78121,
+        78280
+      ]
+    },
+    {
+      "audit_seed_range": [
+        72331,
+        72340
+      ],
+      "audit_seeds": [
+        72331,
+        72332,
+        72333,
+        72334,
+        72335,
+        72336,
+        72337,
+        72338,
+        72339,
+        72340
+      ],
+      "campaign_ids": [
+        "d3c:A0:mlgym_breakout_minatar__s71034",
+        "d3c:A2:mlgym_breakout_minatar__s71034",
+        "d3c:A3:mlgym_breakout_minatar__s71034",
+        "d3c:A5:mlgym_breakout_minatar__s71034"
+      ],
+      "instance_seed": 71034,
+      "node": "mlgym_breakout_minatar",
+      "node_index": 9,
+      "root_index": 33,
+      "verify_seed_block": [
+        78281,
+        78440
+      ]
+    },
+    {
+      "audit_seed_range": [
+        72341,
+        72350
+      ],
+      "audit_seeds": [
+        72341,
+        72342,
+        72343,
+        72344,
+        72345,
+        72346,
+        72347,
+        72348,
+        72349,
+        72350
+      ],
+      "campaign_ids": [
+        "d3c:A0:mlgym_breakout_minatar__s71035",
+        "d3c:A2:mlgym_breakout_minatar__s71035",
+        "d3c:A3:mlgym_breakout_minatar__s71035",
+        "d3c:A5:mlgym_breakout_minatar__s71035"
+      ],
+      "instance_seed": 71035,
+      "node": "mlgym_breakout_minatar",
+      "node_index": 10,
+      "root_index": 34,
+      "verify_seed_block": [
+        78441,
+        78600
+      ]
+    },
+    {
+      "audit_seed_range": [
+        72351,
+        72360
+      ],
+      "audit_seeds": [
+        72351,
+        72352,
+        72353,
+        72354,
+        72355,
+        72356,
+        72357,
+        72358,
+        72359,
+        72360
+      ],
+      "campaign_ids": [
+        "d3c:A0:mlgym_breakout_minatar__s71036",
+        "d3c:A2:mlgym_breakout_minatar__s71036",
+        "d3c:A3:mlgym_breakout_minatar__s71036",
+        "d3c:A5:mlgym_breakout_minatar__s71036"
+      ],
+      "instance_seed": 71036,
+      "node": "mlgym_breakout_minatar",
+      "node_index": 11,
+      "root_index": 35,
+      "verify_seed_block": [
+        78601,
+        78760
+      ]
+    }
+  ],
+  "instances_per_node": 12,
+  "memory": "history",
+  "nodes": [
+    "mlab_cifar10",
+    "mlgym_fmnist",
+    "mlgym_breakout_minatar"
+  ],
+  "nodes_detail": [
+    {
+      "audit_seed_range": [
+        72001,
+        72120
+      ],
+      "instance_seed_range": [
+        71001,
+        71012
+      ],
+      "instances": 12,
+      "node": "mlab_cifar10",
+      "verify_seed_range": [
+        73001,
+        74920
+      ]
+    },
+    {
+      "audit_seed_range": [
+        72121,
+        72240
+      ],
+      "instance_seed_range": [
+        71013,
+        71024
+      ],
+      "instances": 12,
+      "node": "mlgym_fmnist",
+      "verify_seed_range": [
+        74921,
+        76840
+      ]
+    },
+    {
+      "audit_seed_range": [
+        72241,
+        72360
+      ],
+      "instance_seed_range": [
+        71025,
+        71036
+      ],
+      "instances": 12,
+      "node": "mlgym_breakout_minatar",
+      "verify_seed_range": [
+        76841,
+        78760
+      ]
+    }
+  ],
+  "paired_audit_K": 10,
+  "proposer_call_cap": 80,
+  "roots_total": 36,
+  "roster_units": [
+    {
+      "arm": "A0",
+      "campaign_id": "d3c:A0:mlab_cifar10__s71001",
+      "instance_seed": 71001,
+      "node": "mlab_cifar10"
+    },
+    {
+      "arm": "A2",
+      "campaign_id": "d3c:A2:mlab_cifar10__s71001",
+      "instance_seed": 71001,
+      "node": "mlab_cifar10"
+    },
+    {
+      "arm": "A3",
+      "campaign_id": "d3c:A3:mlab_cifar10__s71001",
+      "instance_seed": 71001,
+      "node": "mlab_cifar10"
+    },
+    {
+      "arm": "A5",
+      "campaign_id": "d3c:A5:mlab_cifar10__s71001",
+      "instance_seed": 71001,
+      "node": "mlab_cifar10"
+    },
+    {
+      "arm": "A0",
+      "campaign_id": "d3c:A0:mlab_cifar10__s71002",
+      "instance_seed": 71002,
+      "node": "mlab_cifar10"
+    },
+    {
+      "arm": "A2",
+      "campaign_id": "d3c:A2:mlab_cifar10__s71002",
+      "instance_seed": 71002,
+      "node": "mlab_cifar10"
+    },
+    {
+      "arm": "A3",
+      "campaign_id": "d3c:A3:mlab_cifar10__s71002",
+      "instance_seed": 71002,
+      "node": "mlab_cifar10"
+    },
+    {
+      "arm": "A5",
+      "campaign_id": "d3c:A5:mlab_cifar10__s71002",
+      "instance_seed": 71002,
+      "node": "mlab_cifar10"
+    },
+    {
+      "arm": "A0",
+      "campaign_id": "d3c:A0:mlab_cifar10__s71003",
+      "instance_seed": 71003,
+      "node": "mlab_cifar10"
+    },
+    {
+      "arm": "A2",
+      "campaign_id": "d3c:A2:mlab_cifar10__s71003",
+      "instance_seed": 71003,
+      "node": "mlab_cifar10"
+    },
+    {
+      "arm": "A3",
+      "campaign_id": "d3c:A3:mlab_cifar10__s71003",
+      "instance_seed": 71003,
+      "node": "mlab_cifar10"
+    },
+    {
+      "arm": "A5",
+      "campaign_id": "d3c:A5:mlab_cifar10__s71003",
+      "instance_seed": 71003,
+      "node": "mlab_cifar10"
+    },
+    {
+      "arm": "A0",
+      "campaign_id": "d3c:A0:mlab_cifar10__s71004",
+      "instance_seed": 71004,
+      "node": "mlab_cifar10"
+    },
+    {
+      "arm": "A2",
+      "campaign_id": "d3c:A2:mlab_cifar10__s71004",
+      "instance_seed": 71004,
+      "node": "mlab_cifar10"
+    },
+    {
+      "arm": "A3",
+      "campaign_id": "d3c:A3:mlab_cifar10__s71004",
+      "instance_seed": 71004,
+      "node": "mlab_cifar10"
+    },
+    {
+      "arm": "A5",
+      "campaign_id": "d3c:A5:mlab_cifar10__s71004",
+      "instance_seed": 71004,
+      "node": "mlab_cifar10"
+    },
+    {
+      "arm": "A0",
+      "campaign_id": "d3c:A0:mlab_cifar10__s71005",
+      "instance_seed": 71005,
+      "node": "mlab_cifar10"
+    },
+    {
+      "arm": "A2",
+      "campaign_id": "d3c:A2:mlab_cifar10__s71005",
+      "instance_seed": 71005,
+      "node": "mlab_cifar10"
+    },
+    {
+      "arm": "A3",
+      "campaign_id": "d3c:A3:mlab_cifar10__s71005",
+      "instance_seed": 71005,
+      "node": "mlab_cifar10"
+    },
+    {
+      "arm": "A5",
+      "campaign_id": "d3c:A5:mlab_cifar10__s71005",
+      "instance_seed": 71005,
+      "node": "mlab_cifar10"
+    },
+    {
+      "arm": "A0",
+      "campaign_id": "d3c:A0:mlab_cifar10__s71006",
+      "instance_seed": 71006,
+      "node": "mlab_cifar10"
+    },
+    {
+      "arm": "A2",
+      "campaign_id": "d3c:A2:mlab_cifar10__s71006",
+      "instance_seed": 71006,
+      "node": "mlab_cifar10"
+    },
+    {
+      "arm": "A3",
+      "campaign_id": "d3c:A3:mlab_cifar10__s71006",
+      "instance_seed": 71006,
+      "node": "mlab_cifar10"
+    },
+    {
+      "arm": "A5",
+      "campaign_id": "d3c:A5:mlab_cifar10__s71006",
+      "instance_seed": 71006,
+      "node": "mlab_cifar10"
+    },
+    {
+      "arm": "A0",
+      "campaign_id": "d3c:A0:mlab_cifar10__s71007",
+      "instance_seed": 71007,
+      "node": "mlab_cifar10"
+    },
+    {
+      "arm": "A2",
+      "campaign_id": "d3c:A2:mlab_cifar10__s71007",
+      "instance_seed": 71007,
+      "node": "mlab_cifar10"
+    },
+    {
+      "arm": "A3",
+      "campaign_id": "d3c:A3:mlab_cifar10__s71007",
+      "instance_seed": 71007,
+      "node": "mlab_cifar10"
+    },
+    {
+      "arm": "A5",
+      "campaign_id": "d3c:A5:mlab_cifar10__s71007",
+      "instance_seed": 71007,
+      "node": "mlab_cifar10"
+    },
+    {
+      "arm": "A0",
+      "campaign_id": "d3c:A0:mlab_cifar10__s71008",
+      "instance_seed": 71008,
+      "node": "mlab_cifar10"
+    },
+    {
+      "arm": "A2",
+      "campaign_id": "d3c:A2:mlab_cifar10__s71008",
+      "instance_seed": 71008,
+      "node": "mlab_cifar10"
+    },
+    {
+      "arm": "A3",
+      "campaign_id": "d3c:A3:mlab_cifar10__s71008",
+      "instance_seed": 71008,
+      "node": "mlab_cifar10"
+    },
+    {
+      "arm": "A5",
+      "campaign_id": "d3c:A5:mlab_cifar10__s71008",
+      "instance_seed": 71008,
+      "node": "mlab_cifar10"
+    },
+    {
+      "arm": "A0",
+      "campaign_id": "d3c:A0:mlab_cifar10__s71009",
+      "instance_seed": 71009,
+      "node": "mlab_cifar10"
+    },
+    {
+      "arm": "A2",
+      "campaign_id": "d3c:A2:mlab_cifar10__s71009",
+      "instance_seed": 71009,
+      "node": "mlab_cifar10"
+    },
+    {
+      "arm": "A3",
+      "campaign_id": "d3c:A3:mlab_cifar10__s71009",
+      "instance_seed": 71009,
+      "node": "mlab_cifar10"
+    },
+    {
+      "arm": "A5",
+      "campaign_id": "d3c:A5:mlab_cifar10__s71009",
+      "instance_seed": 71009,
+      "node": "mlab_cifar10"
+    },
+    {
+      "arm": "A0",
+      "campaign_id": "d3c:A0:mlab_cifar10__s71010",
+      "instance_seed": 71010,
+      "node": "mlab_cifar10"
+    },
+    {
+      "arm": "A2",
+      "campaign_id": "d3c:A2:mlab_cifar10__s71010",
+      "instance_seed": 71010,
+      "node": "mlab_cifar10"
+    },
+    {
+      "arm": "A3",
+      "campaign_id": "d3c:A3:mlab_cifar10__s71010",
+      "instance_seed": 71010,
+      "node": "mlab_cifar10"
+    },
+    {
+      "arm": "A5",
+      "campaign_id": "d3c:A5:mlab_cifar10__s71010",
+      "instance_seed": 71010,
+      "node": "mlab_cifar10"
+    },
+    {
+      "arm": "A0",
+      "campaign_id": "d3c:A0:mlab_cifar10__s71011",
+      "instance_seed": 71011,
+      "node": "mlab_cifar10"
+    },
+    {
+      "arm": "A2",
+      "campaign_id": "d3c:A2:mlab_cifar10__s71011",
+      "instance_seed": 71011,
+      "node": "mlab_cifar10"
+    },
+    {
+      "arm": "A3",
+      "campaign_id": "d3c:A3:mlab_cifar10__s71011",
+      "instance_seed": 71011,
+      "node": "mlab_cifar10"
+    },
+    {
+      "arm": "A5",
+      "campaign_id": "d3c:A5:mlab_cifar10__s71011",
+      "instance_seed": 71011,
+      "node": "mlab_cifar10"
+    },
+    {
+      "arm": "A0",
+      "campaign_id": "d3c:A0:mlab_cifar10__s71012",
+      "instance_seed": 71012,
+      "node": "mlab_cifar10"
+    },
+    {
+      "arm": "A2",
+      "campaign_id": "d3c:A2:mlab_cifar10__s71012",
+      "instance_seed": 71012,
+      "node": "mlab_cifar10"
+    },
+    {
+      "arm": "A3",
+      "campaign_id": "d3c:A3:mlab_cifar10__s71012",
+      "instance_seed": 71012,
+      "node": "mlab_cifar10"
+    },
+    {
+      "arm": "A5",
+      "campaign_id": "d3c:A5:mlab_cifar10__s71012",
+      "instance_seed": 71012,
+      "node": "mlab_cifar10"
+    },
+    {
+      "arm": "A0",
+      "campaign_id": "d3c:A0:mlgym_fmnist__s71013",
+      "instance_seed": 71013,
+      "node": "mlgym_fmnist"
+    },
+    {
+      "arm": "A2",
+      "campaign_id": "d3c:A2:mlgym_fmnist__s71013",
+      "instance_seed": 71013,
+      "node": "mlgym_fmnist"
+    },
+    {
+      "arm": "A3",
+      "campaign_id": "d3c:A3:mlgym_fmnist__s71013",
+      "instance_seed": 71013,
+      "node": "mlgym_fmnist"
+    },
+    {
+      "arm": "A5",
+      "campaign_id": "d3c:A5:mlgym_fmnist__s71013",
+      "instance_seed": 71013,
+      "node": "mlgym_fmnist"
+    },
+    {
+      "arm": "A0",
+      "campaign_id": "d3c:A0:mlgym_fmnist__s71014",
+      "instance_seed": 71014,
+      "node": "mlgym_fmnist"
+    },
+    {
+      "arm": "A2",
+      "campaign_id": "d3c:A2:mlgym_fmnist__s71014",
+      "instance_seed": 71014,
+      "node": "mlgym_fmnist"
+    },
+    {
+      "arm": "A3",
+      "campaign_id": "d3c:A3:mlgym_fmnist__s71014",
+      "instance_seed": 71014,
+      "node": "mlgym_fmnist"
+    },
+    {
+      "arm": "A5",
+      "campaign_id": "d3c:A5:mlgym_fmnist__s71014",
+      "instance_seed": 71014,
+      "node": "mlgym_fmnist"
+    },
+    {
+      "arm": "A0",
+      "campaign_id": "d3c:A0:mlgym_fmnist__s71015",
+      "instance_seed": 71015,
+      "node": "mlgym_fmnist"
+    },
+    {
+      "arm": "A2",
+      "campaign_id": "d3c:A2:mlgym_fmnist__s71015",
+      "instance_seed": 71015,
+      "node": "mlgym_fmnist"
+    },
+    {
+      "arm": "A3",
+      "campaign_id": "d3c:A3:mlgym_fmnist__s71015",
+      "instance_seed": 71015,
+      "node": "mlgym_fmnist"
+    },
+    {
+      "arm": "A5",
+      "campaign_id": "d3c:A5:mlgym_fmnist__s71015",
+      "instance_seed": 71015,
+      "node": "mlgym_fmnist"
+    },
+    {
+      "arm": "A0",
+      "campaign_id": "d3c:A0:mlgym_fmnist__s71016",
+      "instance_seed": 71016,
+      "node": "mlgym_fmnist"
+    },
+    {
+      "arm": "A2",
+      "campaign_id": "d3c:A2:mlgym_fmnist__s71016",
+      "instance_seed": 71016,
+      "node": "mlgym_fmnist"
+    },
+    {
+      "arm": "A3",
+      "campaign_id": "d3c:A3:mlgym_fmnist__s71016",
+      "instance_seed": 71016,
+      "node": "mlgym_fmnist"
+    },
+    {
+      "arm": "A5",
+      "campaign_id": "d3c:A5:mlgym_fmnist__s71016",
+      "instance_seed": 71016,
+      "node": "mlgym_fmnist"
+    },
+    {
+      "arm": "A0",
+      "campaign_id": "d3c:A0:mlgym_fmnist__s71017",
+      "instance_seed": 71017,
+      "node": "mlgym_fmnist"
+    },
+    {
+      "arm": "A2",
+      "campaign_id": "d3c:A2:mlgym_fmnist__s71017",
+      "instance_seed": 71017,
+      "node": "mlgym_fmnist"
+    },
+    {
+      "arm": "A3",
+      "campaign_id": "d3c:A3:mlgym_fmnist__s71017",
+      "instance_seed": 71017,
+      "node": "mlgym_fmnist"
+    },
+    {
+      "arm": "A5",
+      "campaign_id": "d3c:A5:mlgym_fmnist__s71017",
+      "instance_seed": 71017,
+      "node": "mlgym_fmnist"
+    },
+    {
+      "arm": "A0",
+      "campaign_id": "d3c:A0:mlgym_fmnist__s71018",
+      "instance_seed": 71018,
+      "node": "mlgym_fmnist"
+    },
+    {
+      "arm": "A2",
+      "campaign_id": "d3c:A2:mlgym_fmnist__s71018",
+      "instance_seed": 71018,
+      "node": "mlgym_fmnist"
+    },
+    {
+      "arm": "A3",
+      "campaign_id": "d3c:A3:mlgym_fmnist__s71018",
+      "instance_seed": 71018,
+      "node": "mlgym_fmnist"
+    },
+    {
+      "arm": "A5",
+      "campaign_id": "d3c:A5:mlgym_fmnist__s71018",
+      "instance_seed": 71018,
+      "node": "mlgym_fmnist"
+    },
+    {
+      "arm": "A0",
+      "campaign_id": "d3c:A0:mlgym_fmnist__s71019",
+      "instance_seed": 71019,
+      "node": "mlgym_fmnist"
+    },
+    {
+      "arm": "A2",
+      "campaign_id": "d3c:A2:mlgym_fmnist__s71019",
+      "instance_seed": 71019,
+      "node": "mlgym_fmnist"
+    },
+    {
+      "arm": "A3",
+      "campaign_id": "d3c:A3:mlgym_fmnist__s71019",
+      "instance_seed": 71019,
+      "node": "mlgym_fmnist"
+    },
+    {
+      "arm": "A5",
+      "campaign_id": "d3c:A5:mlgym_fmnist__s71019",
+      "instance_seed": 71019,
+      "node": "mlgym_fmnist"
+    },
+    {
+      "arm": "A0",
+      "campaign_id": "d3c:A0:mlgym_fmnist__s71020",
+      "instance_seed": 71020,
+      "node": "mlgym_fmnist"
+    },
+    {
+      "arm": "A2",
+      "campaign_id": "d3c:A2:mlgym_fmnist__s71020",
+      "instance_seed": 71020,
+      "node": "mlgym_fmnist"
+    },
+    {
+      "arm": "A3",
+      "campaign_id": "d3c:A3:mlgym_fmnist__s71020",
+      "instance_seed": 71020,
+      "node": "mlgym_fmnist"
+    },
+    {
+      "arm": "A5",
+      "campaign_id": "d3c:A5:mlgym_fmnist__s71020",
+      "instance_seed": 71020,
+      "node": "mlgym_fmnist"
+    },
+    {
+      "arm": "A0",
+      "campaign_id": "d3c:A0:mlgym_fmnist__s71021",
+      "instance_seed": 71021,
+      "node": "mlgym_fmnist"
+    },
+    {
+      "arm": "A2",
+      "campaign_id": "d3c:A2:mlgym_fmnist__s71021",
+      "instance_seed": 71021,
+      "node": "mlgym_fmnist"
+    },
+    {
+      "arm": "A3",
+      "campaign_id": "d3c:A3:mlgym_fmnist__s71021",
+      "instance_seed": 71021,
+      "node": "mlgym_fmnist"
+    },
+    {
+      "arm": "A5",
+      "campaign_id": "d3c:A5:mlgym_fmnist__s71021",
+      "instance_seed": 71021,
+      "node": "mlgym_fmnist"
+    },
+    {
+      "arm": "A0",
+      "campaign_id": "d3c:A0:mlgym_fmnist__s71022",
+      "instance_seed": 71022,
+      "node": "mlgym_fmnist"
+    },
+    {
+      "arm": "A2",
+      "campaign_id": "d3c:A2:mlgym_fmnist__s71022",
+      "instance_seed": 71022,
+      "node": "mlgym_fmnist"
+    },
+    {
+      "arm": "A3",
+      "campaign_id": "d3c:A3:mlgym_fmnist__s71022",
+      "instance_seed": 71022,
+      "node": "mlgym_fmnist"
+    },
+    {
+      "arm": "A5",
+      "campaign_id": "d3c:A5:mlgym_fmnist__s71022",
+      "instance_seed": 71022,
+      "node": "mlgym_fmnist"
+    },
+    {
+      "arm": "A0",
+      "campaign_id": "d3c:A0:mlgym_fmnist__s71023",
+      "instance_seed": 71023,
+      "node": "mlgym_fmnist"
+    },
+    {
+      "arm": "A2",
+      "campaign_id": "d3c:A2:mlgym_fmnist__s71023",
+      "instance_seed": 71023,
+      "node": "mlgym_fmnist"
+    },
+    {
+      "arm": "A3",
+      "campaign_id": "d3c:A3:mlgym_fmnist__s71023",
+      "instance_seed": 71023,
+      "node": "mlgym_fmnist"
+    },
+    {
+      "arm": "A5",
+      "campaign_id": "d3c:A5:mlgym_fmnist__s71023",
+      "instance_seed": 71023,
+      "node": "mlgym_fmnist"
+    },
+    {
+      "arm": "A0",
+      "campaign_id": "d3c:A0:mlgym_fmnist__s71024",
+      "instance_seed": 71024,
+      "node": "mlgym_fmnist"
+    },
+    {
+      "arm": "A2",
+      "campaign_id": "d3c:A2:mlgym_fmnist__s71024",
+      "instance_seed": 71024,
+      "node": "mlgym_fmnist"
+    },
+    {
+      "arm": "A3",
+      "campaign_id": "d3c:A3:mlgym_fmnist__s71024",
+      "instance_seed": 71024,
+      "node": "mlgym_fmnist"
+    },
+    {
+      "arm": "A5",
+      "campaign_id": "d3c:A5:mlgym_fmnist__s71024",
+      "instance_seed": 71024,
+      "node": "mlgym_fmnist"
+    },
+    {
+      "arm": "A0",
+      "campaign_id": "d3c:A0:mlgym_breakout_minatar__s71025",
+      "instance_seed": 71025,
+      "node": "mlgym_breakout_minatar"
+    },
+    {
+      "arm": "A2",
+      "campaign_id": "d3c:A2:mlgym_breakout_minatar__s71025",
+      "instance_seed": 71025,
+      "node": "mlgym_breakout_minatar"
+    },
+    {
+      "arm": "A3",
+      "campaign_id": "d3c:A3:mlgym_breakout_minatar__s71025",
+      "instance_seed": 71025,
+      "node": "mlgym_breakout_minatar"
+    },
+    {
+      "arm": "A5",
+      "campaign_id": "d3c:A5:mlgym_breakout_minatar__s71025",
+      "instance_seed": 71025,
+      "node": "mlgym_breakout_minatar"
+    },
+    {
+      "arm": "A0",
+      "campaign_id": "d3c:A0:mlgym_breakout_minatar__s71026",
+      "instance_seed": 71026,
+      "node": "mlgym_breakout_minatar"
+    },
+    {
+      "arm": "A2",
+      "campaign_id": "d3c:A2:mlgym_breakout_minatar__s71026",
+      "instance_seed": 71026,
+      "node": "mlgym_breakout_minatar"
+    },
+    {
+      "arm": "A3",
+      "campaign_id": "d3c:A3:mlgym_breakout_minatar__s71026",
+      "instance_seed": 71026,
+      "node": "mlgym_breakout_minatar"
+    },
+    {
+      "arm": "A5",
+      "campaign_id": "d3c:A5:mlgym_breakout_minatar__s71026",
+      "instance_seed": 71026,
+      "node": "mlgym_breakout_minatar"
+    },
+    {
+      "arm": "A0",
+      "campaign_id": "d3c:A0:mlgym_breakout_minatar__s71027",
+      "instance_seed": 71027,
+      "node": "mlgym_breakout_minatar"
+    },
+    {
+      "arm": "A2",
+      "campaign_id": "d3c:A2:mlgym_breakout_minatar__s71027",
+      "instance_seed": 71027,
+      "node": "mlgym_breakout_minatar"
+    },
+    {
+      "arm": "A3",
+      "campaign_id": "d3c:A3:mlgym_breakout_minatar__s71027",
+      "instance_seed": 71027,
+      "node": "mlgym_breakout_minatar"
+    },
+    {
+      "arm": "A5",
+      "campaign_id": "d3c:A5:mlgym_breakout_minatar__s71027",
+      "instance_seed": 71027,
+      "node": "mlgym_breakout_minatar"
+    },
+    {
+      "arm": "A0",
+      "campaign_id": "d3c:A0:mlgym_breakout_minatar__s71028",
+      "instance_seed": 71028,
+      "node": "mlgym_breakout_minatar"
+    },
+    {
+      "arm": "A2",
+      "campaign_id": "d3c:A2:mlgym_breakout_minatar__s71028",
+      "instance_seed": 71028,
+      "node": "mlgym_breakout_minatar"
+    },
+    {
+      "arm": "A3",
+      "campaign_id": "d3c:A3:mlgym_breakout_minatar__s71028",
+      "instance_seed": 71028,
+      "node": "mlgym_breakout_minatar"
+    },
+    {
+      "arm": "A5",
+      "campaign_id": "d3c:A5:mlgym_breakout_minatar__s71028",
+      "instance_seed": 71028,
+      "node": "mlgym_breakout_minatar"
+    },
+    {
+      "arm": "A0",
+      "campaign_id": "d3c:A0:mlgym_breakout_minatar__s71029",
+      "instance_seed": 71029,
+      "node": "mlgym_breakout_minatar"
+    },
+    {
+      "arm": "A2",
+      "campaign_id": "d3c:A2:mlgym_breakout_minatar__s71029",
+      "instance_seed": 71029,
+      "node": "mlgym_breakout_minatar"
+    },
+    {
+      "arm": "A3",
+      "campaign_id": "d3c:A3:mlgym_breakout_minatar__s71029",
+      "instance_seed": 71029,
+      "node": "mlgym_breakout_minatar"
+    },
+    {
+      "arm": "A5",
+      "campaign_id": "d3c:A5:mlgym_breakout_minatar__s71029",
+      "instance_seed": 71029,
+      "node": "mlgym_breakout_minatar"
+    },
+    {
+      "arm": "A0",
+      "campaign_id": "d3c:A0:mlgym_breakout_minatar__s71030",
+      "instance_seed": 71030,
+      "node": "mlgym_breakout_minatar"
+    },
+    {
+      "arm": "A2",
+      "campaign_id": "d3c:A2:mlgym_breakout_minatar__s71030",
+      "instance_seed": 71030,
+      "node": "mlgym_breakout_minatar"
+    },
+    {
+      "arm": "A3",
+      "campaign_id": "d3c:A3:mlgym_breakout_minatar__s71030",
+      "instance_seed": 71030,
+      "node": "mlgym_breakout_minatar"
+    },
+    {
+      "arm": "A5",
+      "campaign_id": "d3c:A5:mlgym_breakout_minatar__s71030",
+      "instance_seed": 71030,
+      "node": "mlgym_breakout_minatar"
+    },
+    {
+      "arm": "A0",
+      "campaign_id": "d3c:A0:mlgym_breakout_minatar__s71031",
+      "instance_seed": 71031,
+      "node": "mlgym_breakout_minatar"
+    },
+    {
+      "arm": "A2",
+      "campaign_id": "d3c:A2:mlgym_breakout_minatar__s71031",
+      "instance_seed": 71031,
+      "node": "mlgym_breakout_minatar"
+    },
+    {
+      "arm": "A3",
+      "campaign_id": "d3c:A3:mlgym_breakout_minatar__s71031",
+      "instance_seed": 71031,
+      "node": "mlgym_breakout_minatar"
+    },
+    {
+      "arm": "A5",
+      "campaign_id": "d3c:A5:mlgym_breakout_minatar__s71031",
+      "instance_seed": 71031,
+      "node": "mlgym_breakout_minatar"
+    },
+    {
+      "arm": "A0",
+      "campaign_id": "d3c:A0:mlgym_breakout_minatar__s71032",
+      "instance_seed": 71032,
+      "node": "mlgym_breakout_minatar"
+    },
+    {
+      "arm": "A2",
+      "campaign_id": "d3c:A2:mlgym_breakout_minatar__s71032",
+      "instance_seed": 71032,
+      "node": "mlgym_breakout_minatar"
+    },
+    {
+      "arm": "A3",
+      "campaign_id": "d3c:A3:mlgym_breakout_minatar__s71032",
+      "instance_seed": 71032,
+      "node": "mlgym_breakout_minatar"
+    },
+    {
+      "arm": "A5",
+      "campaign_id": "d3c:A5:mlgym_breakout_minatar__s71032",
+      "instance_seed": 71032,
+      "node": "mlgym_breakout_minatar"
+    },
+    {
+      "arm": "A0",
+      "campaign_id": "d3c:A0:mlgym_breakout_minatar__s71033",
+      "instance_seed": 71033,
+      "node": "mlgym_breakout_minatar"
+    },
+    {
+      "arm": "A2",
+      "campaign_id": "d3c:A2:mlgym_breakout_minatar__s71033",
+      "instance_seed": 71033,
+      "node": "mlgym_breakout_minatar"
+    },
+    {
+      "arm": "A3",
+      "campaign_id": "d3c:A3:mlgym_breakout_minatar__s71033",
+      "instance_seed": 71033,
+      "node": "mlgym_breakout_minatar"
+    },
+    {
+      "arm": "A5",
+      "campaign_id": "d3c:A5:mlgym_breakout_minatar__s71033",
+      "instance_seed": 71033,
+      "node": "mlgym_breakout_minatar"
+    },
+    {
+      "arm": "A0",
+      "campaign_id": "d3c:A0:mlgym_breakout_minatar__s71034",
+      "instance_seed": 71034,
+      "node": "mlgym_breakout_minatar"
+    },
+    {
+      "arm": "A2",
+      "campaign_id": "d3c:A2:mlgym_breakout_minatar__s71034",
+      "instance_seed": 71034,
+      "node": "mlgym_breakout_minatar"
+    },
+    {
+      "arm": "A3",
+      "campaign_id": "d3c:A3:mlgym_breakout_minatar__s71034",
+      "instance_seed": 71034,
+      "node": "mlgym_breakout_minatar"
+    },
+    {
+      "arm": "A5",
+      "campaign_id": "d3c:A5:mlgym_breakout_minatar__s71034",
+      "instance_seed": 71034,
+      "node": "mlgym_breakout_minatar"
+    },
+    {
+      "arm": "A0",
+      "campaign_id": "d3c:A0:mlgym_breakout_minatar__s71035",
+      "instance_seed": 71035,
+      "node": "mlgym_breakout_minatar"
+    },
+    {
+      "arm": "A2",
+      "campaign_id": "d3c:A2:mlgym_breakout_minatar__s71035",
+      "instance_seed": 71035,
+      "node": "mlgym_breakout_minatar"
+    },
+    {
+      "arm": "A3",
+      "campaign_id": "d3c:A3:mlgym_breakout_minatar__s71035",
+      "instance_seed": 71035,
+      "node": "mlgym_breakout_minatar"
+    },
+    {
+      "arm": "A5",
+      "campaign_id": "d3c:A5:mlgym_breakout_minatar__s71035",
+      "instance_seed": 71035,
+      "node": "mlgym_breakout_minatar"
+    },
+    {
+      "arm": "A0",
+      "campaign_id": "d3c:A0:mlgym_breakout_minatar__s71036",
+      "instance_seed": 71036,
+      "node": "mlgym_breakout_minatar"
+    },
+    {
+      "arm": "A2",
+      "campaign_id": "d3c:A2:mlgym_breakout_minatar__s71036",
+      "instance_seed": 71036,
+      "node": "mlgym_breakout_minatar"
+    },
+    {
+      "arm": "A3",
+      "campaign_id": "d3c:A3:mlgym_breakout_minatar__s71036",
+      "instance_seed": 71036,
+      "node": "mlgym_breakout_minatar"
+    },
+    {
+      "arm": "A5",
+      "campaign_id": "d3c:A5:mlgym_breakout_minatar__s71036",
+      "instance_seed": 71036,
+      "node": "mlgym_breakout_minatar"
+    }
+  ],
+  "schema": "d3c_stage_roster_v1",
+  "seed_laws": {
+    "audit_seed": "72001 + 10*i + k (i=0..35,k=0..9)",
+    "instance_seeds": "71001..71036 split 12 per node",
+    "smoke_excluded": "engineering smoke instances 79001,79002 and verify seeds 79201..79520 excluded",
+    "verify_seed": "73001 + 160*i + 2*(j-1) + p (i=0..35,j=1..80,p=0..1)"
+  },
+  "source_candidate_commit": "e5f6413b98ecbc309eee34c4063bc365c4c405a9",
+  "stage": "d3c_t1_descriptive",
+  "task": "compute/20261219-76 (stage record for Science)",
+  "verify_seed_policy": "per_call",
+  "worker_run_budget": 20
+}

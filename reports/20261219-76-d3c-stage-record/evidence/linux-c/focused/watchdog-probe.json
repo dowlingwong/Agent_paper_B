@@ -1,0 +1,53 @@
+{
+ "adapter_marker": "d3c_health_adapter.py",
+ "adapter_pid": 795548,
+ "basis": "watchdog started with default markers (no --adapter-marker/--server-marker overrides); release matched both real cmdlines and terminated both dummy processes",
+ "both_markers_enforced_on_linux": true,
+ "heartbeat_timeout_s": 20.0,
+ "host": "TASL-7",
+ "markers_passed_as_args": false,
+ "pass": true,
+ "platform": "Linux",
+ "release_record": {
+  "errors": [],
+  "finished_utc": "2026-12-19T01:18:43Z",
+  "heartbeat": {
+   "armed": true,
+   "count": 1,
+   "first_heartbeat_utc": "2026-12-19T01:18:13Z",
+   "last_heartbeat_utc": "2026-12-19T01:18:13Z",
+   "silence_s": 30.177,
+   "timeout_s": 20.0
+  },
+  "lease": {
+   "ended_utc": "2026-12-19T01:18:43Z",
+   "gpu_uuid": "GPU-22222222-2222-2222-2222-222222222222",
+   "held_seconds": 350323.788357,
+   "host": "TASL-7",
+   "lease_path": "/home/dowling/r1_tracks/d3c_prod_r18_linux_receipts_20261219c/focused/wd-probe-lbu1wg64/gpu0.lock",
+   "pid": 795547,
+   "proposer_pid": 795549,
+   "schema": "d3c_gpu_lease/v1",
+   "started_utc": "2026-12-15T00:00:00Z"
+  },
+  "lease_fallback_written": true,
+  "lease_lock_free": true,
+  "lease_path": "/home/dowling/r1_tracks/d3c_prod_r18_linux_receipts_20261219c/focused/wd-probe-lbu1wg64/gpu0.lock",
+  "proposer_dir": "/home/dowling/r1_tracks/d3c_prod_r18_linux_receipts_20261219c/focused/wd-probe-lbu1wg64/proposer",
+  "release_elapsed_s": 10.137,
+  "remaining_pids": [],
+  "requested_utc": "2026-12-19T01:18:33Z",
+  "schema": "d3c_proposer_release_record/v1",
+  "sigkill_pids": [],
+  "status": "RELEASED",
+  "targets": {
+   "adapter": 795548,
+   "server": 795549
+  },
+  "trigger": "heartbeat_timeout"
+ },
+ "release_within_s": 30.199,
+ "schema": "d3c_watchdog_marker_probe/v1",
+ "server_marker": "llama-server",
+ "server_pid": 795549
+}

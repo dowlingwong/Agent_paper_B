@@ -1,0 +1,35 @@
+[2026-12-19T01:11:33Z] remote-name=d3c-prod-r18-linux-receipts-20261219c task=compute/20261219-76 host=TASL-7
+[2026-12-19T01:11:33Z] interpreter=/home/dowling/r1_trackp/venvs/trackp-gpu/bin/python3 (Python 3.12.15, numpy 2.4.4, pytest 9.0.3)
+[2026-12-19T01:11:33Z] platform=Linux 6.8.0-149-generic x86_64 kernel=#149~22.04.1-Ubuntu SMP PREEMPT_DYNAMIC Wed Oct 28 20:58:45 UTC 
+pack	31f69f2142fac525b609a9374a28a33b39aa9131
+[2026-12-19T01:11:37Z] PASS: checkouts: paper_tip e5f6413b98ecbc309eee34c4063bc365c4c405a9 tree a93399096c90f4fe189aa993507c67c70f280f8d; paper_base 97417f5e7436b289a743199613d123ae86e6408b tree e5182c1c807bea0e1b3142599ca591a2cc70c4bd; harness_tip 51c4a1695ad04b2a0bf87f3bc017d9ffffc59b09
+=== file hashes at tip ===
+bea5edc5b7475bf86e29c33b2512a86fd29bccc380fdd1b5be1a01d116a680ac  /home/dowling/r1_tracks/d3c_prod_r18_linux_receipts_20261219c/paper_tip/r1/tests/test_t1_g5_job.py
+323bfd721909799bf07cc0d2d796e0e6359817387697840206f82c7d29ed01c9  /home/dowling/r1_tracks/d3c_prod_r18_linux_receipts_20261219c/paper_tip/r1/c3/d3c_production.py
+6c6c26546ad9831cd710c909140aa5a00e5ac7aa8ed4a07be1180988da62d4a3  /home/dowling/r1_tracks/d3c_prod_r18_linux_receipts_20261219c/paper_tip/r1/tests/test_d3c_production.py
+9177031e389538d56baeacee47f760132f8cec37bbe309ce9aa3db6a1a646522  /home/dowling/r1_tracks/d3c_prod_r18_linux_receipts_20261219c/paper_tip/tools/d3c_production_wrapper.py
+8ab70a1dd229083e08fce36cdbf0b5d5884429dea812f5166b292c1c84e780ec  /home/dowling/r1_tracks/d3c_prod_r18_linux_receipts_20261219c/paper_tip/r1/tests/test_d3c_production_wrapper.py
+85581ef16391516b03242b7be5960f2b1c93af197b7eecd43cae52e29f62551d  /home/dowling/r1_tracks/d3c_prod_r18_linux_receipts_20261219c/paper_tip/r1/c3/d3c_tree.py
+2a525c21009d3cbcef767ed7fdab7ee5ade1e1f0f7f5c38ea6ae5815670ac862  /home/dowling/r1_tracks/d3c_prod_r18_linux_receipts_20261219c/paper_tip/tools/d3c_proposer_heartbeat.py
+6ca8b0db2b70256d7dda8c25c0b30e5b333c30313ed8180862ce39622532110d  /home/dowling/r1_tracks/d3c_prod_r18_linux_receipts_20261219c/paper_tip/r1/c3/d3c_runner.py
+9f76088f9613c79dc5d02e80ef4b4049f66239b20e3616c08025f30401b38f05  /home/dowling/r1_tracks/d3c_prod_r18_linux_receipts_20261219c/paper_tip/tools/d3c_proposer_release_watchdog.py
+80ce7de15102e56cf00420f64dcbd76fb5bdffd92a03a99843cb142be8978a33  /home/dowling/r1_tracks/d3c_prod_r18_linux_receipts_20261219c/paper_tip/r1/tests/test_d3c_proposer_release_watchdog.py
+[2026-12-19T01:11:37Z] focused final_fixture: python -m pytest -q -p no:cacheprovider -rfE r1/tests/test_d3c_final_fixture_receipt.py
+[2026-12-19T01:11:51Z] focused final_fixture rc=0 summary: 2 passed in 14.44s
+[2026-12-19T01:11:51Z] focused focused_tests: python -m pytest -q -p no:cacheprovider -rfE r1/tests/test_d3c_production.py
+[2026-12-19T01:13:46Z] focused focused_tests rc=0 summary: 62 passed in 114.37s (0:01:54)
+[2026-12-19T01:13:46Z] focused gate_a: python -m pytest -q -p no:cacheprovider -rfE r1/tests/test_d3c_production.py
+[2026-12-19T01:15:41Z] focused gate_a rc=0 summary: 62 passed in 114.36s (0:01:54)
+[2026-12-19T01:15:41Z] focused launch_fixture: python -m pytest -q -p no:cacheprovider -rfE r1/tests/test_d3c_production.py
+[2026-12-19T01:17:36Z] focused launch_fixture rc=0 summary: 62 passed in 114.38s (0:01:54)
+[2026-12-19T01:17:36Z] focused audit_readiness: python -m pytest -q -p no:cacheprovider -rfE r1/tests/test_d3c_audit.py
+[2026-12-19T01:17:42Z] focused audit_readiness rc=0 summary: 12 passed in 6.41s
+[2026-12-19T01:17:42Z] focused watchdog: python -m pytest -q -p no:cacheprovider -rfE r1/tests/test_d3c_production_wrapper.py r1/tests/test_d3c_proposer_release_watchdog.py
+[2026-12-19T01:18:12Z] focused watchdog rc=0 summary: 22 passed in 29.74s
+ROSTER_PROBE {"arms": ["A0", "A2", "A3", "A5"], "nodes": ["mlab_cifar10", "mlgym_fmnist", "mlgym_breakout_minatar"], "roots": 36, "roster": 144}
+WATCHDOG_PROBE {"lease_lock_free": true, "release_within_s": 30.199, "status": "RELEASED", "trigger": "heartbeat_timeout"}
+[2026-12-19T01:28:54Z] base suite: 67 failed, 6515 passed, 147 skipped, 29 warnings, 71 subtests passed in 607.96s (0:10:07)
+[2026-12-19T01:41:39Z] tip suite: 68 failed, 6599 passed, 147 skipped, 29 warnings, 71 subtests passed in 762.84s (0:12:42)
+MATCHED_SUITE_RECEIPT {"base": {"errors": 0, "failed": 67, "passed": 6515, "skipped": 147}, "base_ids": 67, "excluded_ids": ["r1/tests/test_c3_a4_run.py::test_proc_reader_reads_live_linux_process"], "focused": {"audit_readiness": {"evidence_sha256": "321ad86893d0b5ccfc3e4f1ad331d060443f49fe9e0f75e7bf7919119b27e055", "log_sha256": "93a385b11bd679676a912240075ac39fe2516f9bcc4b949016404d9c9c8b12fc", "passed": 12, "skipped": 0}, "final_fixture": {"evidence_sha256": "79d29bab95dc4b1d381186103aa0331337871f609e58ef1952d0a4cc1eaf6b52", "log_sha256": "562b23c9cb6b69448b49dd894a48466f29c8043037b56ac5e1f4183335b3392b", "passed": 2, "skipped": 0}, "focused_tests": {"evidence_sha256": "e273372b70a6f5c7d314e5e4f1f23831db5bb793efa53eca72c4d25c9b3b92cb", "log_sha256": "b0e0c849ed7f70e3f0ec83851f569f39fe2ea07503c51601d774a7554c346e2b", "passed": 62, "skipped": 0}, "gate_a": {"evidence_sha256": "6db7cf313db8af46a019932e52a3f841a2a018f5f994ad9f7e936adb726543af", "log_sha256": "c481755f91c91eb8866252f2a06f4bddc6e61a91fc8cc5dbf942a68009788a98", "passed": 62, "skipped": 0}, "launch_fixture": {"evidence_sha256": "c43edeb66bc331c43273b331383ff5ca5420e16898cd393c574f184c5f7e3beb", "log_sha256": "b7f7810e94def79bbcf4d99b494d6b782eadb77f111aef37a9fd939508975d22", "passed": 62, "skipped": 0}, "watchdog": {"evidence_sha256": "335cfd0ffab7d96a603658c93e0dc2317800aaee427c95dbbf002059718bac30", "log_sha256": "f1cf8b54a9d3b5fad5bb85da9012049922b8c3d6f920c54ea5d8b0ae3620fec2", "passed": 22, "skipped": 0}}, "missing_ids": [], "new_ids": [], "path": "/home/dowling/r1_tracks/d3c_prod_r18_linux_receipts_20261219c/matched-suite.json", "sha256": "180e474cc919337eb754eb9194c02956f24013742020bb0cc50163bb40b69895", "tip": {"errors": 0, "failed": 67, "passed": 6599, "skipped": 147}, "tip_ids": 67}
+[2026-12-19T01:41:42Z] PASS: DONE remote-name=d3c-prod-r18-linux-receipts-20261219c
+[2026-12-19T01:41:42Z] EXIT rc=0

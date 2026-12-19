@@ -1,0 +1,1 @@
+ROSTER_PROBE {"arms": ["A0", "A2", "A3", "A5"], "nodes": ["mlab_cifar10", "mlgym_fmnist", "mlgym_breakout_minatar"], "roots": 36, "roster": 144}

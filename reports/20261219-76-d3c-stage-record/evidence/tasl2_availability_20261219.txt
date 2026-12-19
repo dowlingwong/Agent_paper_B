@@ -1,0 +1,11 @@
+=== TASL-2 availability check 2026-12-19T01:19:37Z ===
+command: ssh -o BatchMode=yes -o ConnectTimeout=8 tasl2 'hostname; date -u +%FT%TZ'
+ssh: connect to host 100.120.160.70 port 22: Operation timed out
+rc=0
+nc port 22:
+nc: connectx to 100.120.160.70 port 22 (tcp) failed: Operation timed out
+=== from TASL-7 ===
+ssh: connect to host 100.120.160.70 port 22: Connection timed out
+rc=0
+=== conclusion ===
+TASL-2 unreachable by SSH from Mac and TASL-7; cannot inspect GPUs/users/disk or take lease.
