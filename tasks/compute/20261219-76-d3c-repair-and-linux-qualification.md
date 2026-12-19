@@ -51,3 +51,33 @@ Also carry Codex's merge check (below) into the record and final integration che
 **Codex merge check (for the record):** isolated `git merge-tree` of d4f06c705 + e5f6413b9 gives clean tree `1f4593be2d9ae132cbe3fd498727fc7ef3d4b153`; all 37/37 pin hashes in 544ac529f agree; roster hash unchanged; `diff --check` flags only the existing blank EOF line `d3c_production.py:5463` (preserve the pinned bytes). One differing transitive import among 96 static local files: `d3/snapshots.py` via `d3/adapter.py`; D.3c uses its own recorder and calls only `Constants` and `build_prior` from `adapter`. Record this and keep it in the integration checks.
 
 Coordinator does item 4 of the ruling (timestamp reproduction and fixtures; whether the shared `test_t1_g5_job` failure affects recovery). TASL-2 is offline: no launch is possible anyway; this is paperwork only, after -75's receipt work and -77 bounds. No submission.
+
+## Addendum 9 · 03:10 CET 19 Dec · Science REVISE r2: the science terms are decided; three blockers remain (ruling `reports/20261219-sci-packets/D3C_144_STAGE_R2_SCIENCE_RULING.md`)
+
+**Science has decided OPEN items 1–3 of §2.1. Write them into the record verbatim:**
+1. **No separate directional prediction.** The descriptive question is bound to R8 digest `ab8aa744…`. No predicted ranking, no effect threshold and no confirmatory test. This decision is frozen with the stage before exposure.
+2. **No cross-node pooling.** Keep all five within-node contrasts, C7 and the 15 prescribed sharing-sensitivity rows.
+3. **Divergence.**
+   - Explicit numerical divergence, or a nonfinite required training output, is a **scientific failure**.
+   - Failed proposals and verifications are charged under W. The incumbent is retained, and selective replay is prohibited.
+   - Finite poor scores are preserved.
+   - A baseline failure, or a failed or nonfinite terminal audit, **stops the stage**, after the applicable infrastructure classification.
+   - Only independently confirmed eligible infrastructure losses permit recovery under R8.
+   - Observations are never imputed or replaced.
+
+**Your blockers. Return one record that resolves all of them:**
+1. **An enforceable 128 GPU-h bound.**
+   - The wrapper must never admit a unit whose projected cost can overrun the remaining allowance. Admit only if B ≥ U_max + R + H, where U_max is the unit's worst-case cost (stress), not the central one.
+   - Quantify the recovery reserve R and the both-host release reserve H exactly once.
+   - Budget the distinct audits.
+   - Demonstrate, on a synthetic test, either a bounded release or a safe budget STOP **before exhaustion, even during a stalled unit**. A watchdog on held card-seconds with a hard deadline does this.
+   - Interrupted evidence is preserved, and no scientific outcome is assigned to it.
+   - Local will check the overrun, lost-telemetry and recovery cases. Give it the code and the tests.
+2. **Deployment bindings and audit isolation.**
+   - Supply the cleared deployment bindings that `pins.json` references.
+   - Demonstrate that later campaigns and retries **cannot consume earlier audits** through files, caches or histories: separate roots, read-only mounts or allowlists, and a test.
+   - Bind the permitted and sealed paths to match.
+   - The storage projection must cover all three tasks, terminal audits and retained failed attempts.
+3. **Publication and review.** These are the Coordinator's; see `reports/20261219-b-d3c-stage/COORDINATOR_NOTE.md`, revision 2.
+
+Keep the corrected roster, the cap and the prior receipts. This is paperwork; there is no launch, and TASL-2 is offline. Do it after the -75 qualification work is submitted.

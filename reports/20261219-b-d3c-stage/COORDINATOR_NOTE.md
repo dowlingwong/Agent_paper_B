@@ -23,3 +23,14 @@ This note accompanies Compute's corrected record (`coord/compute` 1911ca870, `re
 | Storage | Each host needs at least twice the projected D.3c output and tree storage, plus 5 GiB, free at admission and at every unit boundary, or admission stops. Compute computes the projection from the smoke trees. |
 
 **Left to Science:** items 1 (whether a directional prediction artefact is required), 2 (any cross-node pooled estimator) and 3 (the D.3c training-divergence rule).
+
+
+## Revision 2 · 03:10 CET 19 Dec · Coordinator blocker 3 (Science REVISE r2)
+
+**Publication.**
+- **Public eligibility.** Only material that is publicly eligible under R8 and canon is published: aggregate per-node results, contrasts, coverage, failures, STOPs and resources. Raw receipts that hold sealed or non-public material (validation partitions, labels, paths to sealed data) are kept privately, on the hosts and in a private evidence directory with digests. Only their digests are published.
+- **The R8 STOP rule governs.** If the stage stops or is incomplete, the report gives **coverage and resources only**: completed units, failures, STOP reason, GPU-h and CPU-h. It reports no contrasts or effect estimates.
+
+**Before analysis, bound now.** Two things must happen before the analysis code runs on real rows:
+1. **Independent sensitivity-code review.** Local reviews the analysis and sensitivity code: the five within-node contrasts, C7 and the 15 sharing-sensitivity rows. The review checks boundary fixtures for zero pairs, all-failed arms, ties, a single eligible start and nonfinite inputs, and must PASS.
+2. **Independent recomputation.** The Coordinator independently recomputes the summaries from the raw rows, as the first revision states, and compares them field by field.
