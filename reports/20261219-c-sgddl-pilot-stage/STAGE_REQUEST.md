@@ -259,3 +259,11 @@ The freeze lasts until the pilot's terminal record. If D.3c has an ACCEPT or a P
 1. Local's matched release suite on 395783f8d + e204815 (-78 addendum 11).
 2. Coordinator technical acceptance.
 3. The freeze-first sequence and the full-lease charge, including the actual CIFAR staging.
+
+**Amendment 4, fifth delivery record (07:32 CET): release suite and technical acceptance.**
+- **Local's matched release suite** (-78 addendum 11, `coord/local` 83e496251) ran on the launch set: pilot 395783f8d plus wrapper and verifier e204815.
+  - **General suite: an identical FAILED/ERROR set**, `611332a1…`: 184 IDs, **0 new, 0 missing**.
+  - **Torch modules** under `hupdate`: 72 passed.
+  - **Review:** Local also briefly reviewed the v3 freshness rule (0 ≤ age ≤ 600 s, every future timestamp refused, PLAN and Science-inbox binding) and the summary-path exclusion. PASS.
+- **Technical acceptance and publication.** The Coordinator merged e204815 into research main **e29e9eb33** (D8 ok). The pilot files are byte-identical to 395783f8d.
+- **Before admission, unchanged:** the freeze-first sequence, the admission record v3 generated and checked within 10 minutes, and the whole-lease charge including the actual CIFAR staging.
