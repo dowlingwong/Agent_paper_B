@@ -1,0 +1,62 @@
+"""Offline r6 price scenarios. No authority or host operations."""
+from decimal import Decimal as D
+from pathlib import Path as P
+import json,hashlib,subprocess,math
+assert __debug__
+def sha(b):return hashlib.sha256(b).hexdigest()
+base='b102057b6d8a3570a7e17600edf121e2d41be4a1'
+q='d42fb4935e1e5455002f6dc0882e6f2965f8de2f'
+pins={}
+def get(rev,path):
+ b=subprocess.check_output(['git','show',rev+':'+path])
+ pins[rev+':'+path]=sha(b)
+ return b
+def report(s):return get(base,'reports/20261219-'+s)
+old=report('75-58/r5.json')
+assert sha(old)=='ced8fe3bac65e9df410d8425ffc450064368ae2fa27e9e39c5e01fd46a1283e6'
+a=json.loads(old)
+extract=json.loads(report('75-58/r5-extract.json'))
+assert extract['r5_json_sha256']==sha(old)
+get(q,'tasks/compute/20261219-75-h200-single-card-dual-service-test.md')
+get(q,'reports/20261219-sci-packets/B4F_QUALIFICATION_PROTOCOL_R5_SCIENCE_RULING.md')
+for line in report('75-59-readback/SHA256SUMS').decode().splitlines():
+ h,f=line.split()
+ assert sha(report('75-59-readback/'+f))==h
+ids=report('75-59-readback/ids.1').decode().splitlines()
+counts=[len(s.split())-1 for s in ids]
+assert counts==[s['usage']['prompt_tokens'] for s in a['cpu_seal']['historical']['steps']]
+f,p,d=D('.301912'),D('.001358400'),D('.028934645')
+def manager(n,x,y):return n*f+x*p+y*d
+hist=manager(80,209463,11870)
+assert hist==D('652.14173535')
+cold,side,res=D('11.086519'),D('44.174'),D('17.787096')+D('43.357235')
+forecast=D('68.218880')/80
+floor=max(hist,D('4.681477')*80,D('1060.824'))
+def wall(m):return 4*(D('174.370')+max(floor,m)+D('14.671')+cold)+2*(80*forecast+side)+res
+assert wall(hist)==D('5329.736167')
+def price(limit,ratio,wide):
+ rows=[]
+ for j,r in enumerate(a['serial_seconds']):
+  if j<3:
+   n,x,loads,sc=(8,sum(counts),1,0) if j<2 else (25,3*sum(counts)+counts[0],3,3)
+   t=manager(n,x,n*limit)+loads*cold+sc*side+(25*forecast if sc else 0)+res+D('14.671')
+  elif j==4:t=D(95)
+  else:t=wall(manager(80,80*32768,80*4096) if wide else hist)
+  need=math.ceil(t*(ratio if j!=4 else 1))
+  rows.append([r['job'],str(t),need,max(0,need-r['T']),max(need,r['T'])+25])
+ total=3024+sum(r[-1] for r in rows)
+ return dict(rows=rows,seconds=total,excess=total-36414,hours_rounded_up=str(D(math.ceil(D(total)*1000000/3600))/1000000))
+out=dict(revision=6,status='STOP / cost and refit amendment required',parent_sha256=sha(old),
+ task='compute/20261219-75 addendum 61',pins=pins,generator_sha256=sha(P(__file__).read_bytes()),
+ text_sha256=sha(P('r6.md').read_bytes()) if P('r6.md').exists() else None,
+ columns=['job','reference_s','ceil_projected_T','extra_T','repriced_W'],counts=counts,
+ pricing={f'{limit}_{rate}_{span}':price(limit,D(rate),span=='wide') for limit in [128,4096] for rate in ['1','1.25'] for span in ['historic','wide']})
+print([(k,v['seconds'],v['excess'],v['hours_rounded_up'],[x[2] for x in v['rows'][:6]]) for k,v in out['pricing'].items()])
+def pack(x):return (json.dumps(x,ensure_ascii=False,sort_keys=True,separators=(',',':'))+'\n').encode()
+full=pack(dict(out,parent=a))
+brief=pack(dict(out,parent_extract=extract,r6_sha256=sha(full)))
+print(sha(full),len(brief))
+assert len(brief)<=60000
+if out['text_sha256']:
+ P('r6.json').write_bytes(full)
+ P('r6-extract.json').write_bytes(brief)
