@@ -25,12 +25,14 @@ This section and the section "Queue 16 Dec" supersede every order, hold and sign
 |---|---|---|
 | **Local** | `-74` add. 5 (§4F identities, disjointness, baseline identity) → `-80` (§4F launch binding review) → `-79` add. 5 (D.3c integration) | accepted: … -74 add. 4 (main a4c3262c6), -78 add. 11 (main e29e9eb33), -79 add. 4 |
 | **Compute** | `-77` add. 11 RELEASED (64-root pilot, one invocation) → `-75` add. 27 (one canonical isolation module) → `-76` (D.3c rev 6 waits Local) | accepted: … -75 r4 PASS, -75 add. 24–26 (§4F record rev 2, launch binding ce20f5a16), -76 rev 6, -77 add. 8–10 |
-| **Writer** | idle (no open card) | accepted: … -24, -25 (Paper C fragment, research main d0316a5dd), -26 (manuscript main 4287bc499) |
+| **Writer** | `-27` (Paper C SGD-DL pilot paragraph) | accepted: … -24, -25 (main d0316a5dd), -26 (manuscript main 4287bc499) |
 | **Science** | no open request | §4A pilot result ACCEPT (N = 329); §4A confirmation v3 ACCEPT (1efcefb8…) |
 | **Coordinator** | technical acceptance, merges, B stage packet, canon/COMPUTE.md update after compute -01, daily Chinese digest | |
 
 Priorities: P0 = Paper B evidence, L1, M1, LeadingOnes, §4A, manuscript. P1 = outer-selection follow-up, M2, M3 pilot, Paper C low-cost CPU. P2 = D.3c and other extensions. If one large new experiment fits, it is §4A.
 All cards dated before 16 Dec are historical unless named above.
+
+**19 Dec 08:03 — Science result verdict C SGD-DL pilot ACCEPT (20261219-c-sgddl-pilot-result; ruling filed d2114ba80); evidence published on research main 75316a722 (docs/r1/reports/c_sgddl_pilot_20261219/; D8 ok). Writer -27 (Paper C pilot paragraph, Science wording).** Handled tips unchanged.
 
 **19 Dec 08:01 — C SGD-DL pilot: verified trace copy (Compute 168073251; Coordinator re-verified 1,667/1,667, 0 mismatch); Coordinator independent recomputation 52/52 fields exact (coord 5b2dd02ef, result/RESULT_REPORT.md); lease residual 8.30 s reconciled. Outcomes: 64 eligible, 0 divergences, design rank 9, model_fit_eligible true; Class B: 37/64 switches. Result verdict requested (20261219-c-sgddl-pilot-result, 197ffb34…).** Handled tips: compute 168073251, local 83e496251, writer f9eeda895, infra 701f82778.
 
