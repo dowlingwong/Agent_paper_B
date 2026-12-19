@@ -1,6 +1,6 @@
-# Paper C · independent reproduction of the decomposition (-67) and reliability grid (-69) · frozen specification v1
+# Paper C · independent reproduction of the decomposition (-67) and reliability grid (-69) · frozen specification v2
 
-Written by the Coordinator 01:34 CET 19 Dec 2026 from §4I (research main 66f9a4c13) and the released oracle_v3 Q2 definitions; not from Compute's scripts. Version v1; any change makes a v2 with its own digest.
+Written by the Coordinator 01:34 CET 19 Dec 2026 from §4I (research main 66f9a4c13) and the released oracle_v3 Q2 definitions; not from Compute's scripts. Version v2 (supersedes v1 cb5d85fd…; changes listed in §7); any change makes a v3 with its own digest.
 
 ## 1. Inputs (released only)
 
@@ -32,3 +32,11 @@ Local commits its outputs and their SHA-256 **before** any comparison. The Coord
 ## 6. Resources and STOPs
 
 Mac CPU only (no B GPU or host, no remote job); hard cap 15 CPU-minutes for the run (measured prior use 52 s + 147 s); one attempt, one retry only if the process dies for an infrastructure reason before writing outputs; no CPU-admission rule applies (no shared host). STOP on any input hash mismatch, ambiguity of §2, cap reached, or any need to open a file outside §1. Evidence: code, command, environment, outputs, logs, comparison report, kept in `reports/` on `coord/local` and published to research main after the single result verdict.
+
+## 7. Changes in v2 (01:48 CET 19 Dec, answering Local -73 part 1 questions and Compute -69 addendum 4)
+
+1. **Weights (§2) fixed:** profiles 1/37; the four budgets 1/4 each; the 17 margins 1/17 each; cue triple weight P_t(x) = ∏_k C(4, r_k) p_k^r_k (1 − p_k)^(4 − r_k) with p_k = (1 + ρ t_k)/2, as in `PREDICTION.md` and the released README.
+2. **Disclosure (§4):** the Bayes observable rule's information set includes the profile, so at disclosure it equals the full rule (G_obs = G_full); the fitted learner has no profile input and keeps the strong-level (ρ = 1) cues. ("Disclosure gives only the oracle the profile": the oracle is the Bayes rule, not the learner.)
+3. **Fields compared (§4, §5):** for every level, rule and group: G, B, H, M; counts and masses of agreements, switches, beneficial, harmful and neutral switches, missed gains, immediate ties (m = 0), terminal ties (q_t = 0) and cancellation cells (C_t = 0, with their switches); identities; ratios on "all"; the fitted rule **per seed (32) for every group** (G, B, H, M and integer counts) and the 32-seed means; derived interval for the fitted mean of G on every group; input checks; H3 check values (7/60 and 0) only.
+4. **Reference completeness:** the reference file must hold every field of item 3. Fields missing from the existing Compute results are computed by Compute with its own code **before** Local's run and frozen with a new digest (reference v2).
+5. **Key map:** Local's output schema (keys, no values) and Compute's reference schema are mapped field by field in `KEY_MAP.json`, written by the Coordinator and frozen in the stage record; an unmapped field fails the comparison.
