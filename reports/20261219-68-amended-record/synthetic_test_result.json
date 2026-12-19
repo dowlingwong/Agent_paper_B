@@ -1,0 +1,295 @@
+{
+ "task": "compute/20261219-68 addendum 4",
+ "test_scope": "synthetic rows only; no real outcomes, labels, increments or predictions read",
+ "checks_total": 70,
+ "checks_failed": 0,
+ "checks": [
+  {
+   "name": "dist_sum_one",
+   "ok": true
+  },
+  {
+   "name": "mix_weights",
+   "ok": true
+  },
+  {
+   "name": "budget_conv_0",
+   "ok": true
+  },
+  {
+   "name": "budget_conv_1",
+   "ok": true
+  },
+  {
+   "name": "budget_conv_2",
+   "ok": true
+  },
+  {
+   "name": "budget_conv_3",
+   "ok": true
+  },
+  {
+   "name": "budget_conv_4",
+   "ok": true
+  },
+  {
+   "name": "budget_conv_5",
+   "ok": true
+  },
+  {
+   "name": "budget_conv_6",
+   "ok": true
+  },
+  {
+   "name": "budget_conv_7",
+   "ok": true
+  },
+  {
+   "name": "budget_conv_8",
+   "ok": true
+  },
+  {
+   "name": "budget_conv_9",
+   "ok": true
+  },
+  {
+   "name": "budget_conv_10",
+   "ok": true
+  },
+  {
+   "name": "budget_conv_11",
+   "ok": true
+  },
+  {
+   "name": "budget_conv_12",
+   "ok": true
+  },
+  {
+   "name": "budget_conv_13",
+   "ok": true
+  },
+  {
+   "name": "budget_conv_14",
+   "ok": true
+  },
+  {
+   "name": "budget_conv_15",
+   "ok": true
+  },
+  {
+   "name": "budget_conv_16",
+   "ok": true
+  },
+  {
+   "name": "budget_conv_17",
+   "ok": true
+  },
+  {
+   "name": "budget_conv_18",
+   "ok": true
+  },
+  {
+   "name": "budget_conv_19",
+   "ok": true
+  },
+  {
+   "name": "budget_conv_20",
+   "ok": true
+  },
+  {
+   "name": "thirds_0",
+   "ok": true
+  },
+  {
+   "name": "thirds_6",
+   "ok": true
+  },
+  {
+   "name": "thirds_7",
+   "ok": true
+  },
+  {
+   "name": "thirds_13",
+   "ok": true
+  },
+  {
+   "name": "thirds_14",
+   "ok": true
+  },
+  {
+   "name": "thirds_20",
+   "ok": true
+  },
+  {
+   "name": "quarters_0",
+   "ok": true
+  },
+  {
+   "name": "quarters_4",
+   "ok": true
+  },
+  {
+   "name": "quarters_5",
+   "ok": true
+  },
+  {
+   "name": "quarters_14",
+   "ok": true
+  },
+  {
+   "name": "quarters_15",
+   "ok": true
+  },
+  {
+   "name": "quarters_20",
+   "ok": true
+  },
+  {
+   "name": "boundary_later_thirds_7",
+   "ok": true
+  },
+  {
+   "name": "boundary_later_thirds_14",
+   "ok": true
+  },
+  {
+   "name": "boundary_later_quarters_5",
+   "ok": true
+  },
+  {
+   "name": "boundary_later_quarters_15",
+   "ok": true
+  },
+  {
+   "name": "rps_identical_zero",
+   "ok": true
+  },
+  {
+   "name": "rps_positive_prob",
+   "ok": true
+  },
+  {
+   "name": "rps_range",
+   "ok": true
+  },
+  {
+   "name": "frozen_action_keys",
+   "ok": true
+  },
+  {
+   "name": "frozen_action_valid",
+   "ok": true
+  },
+  {
+   "name": "frozen_noop_skip",
+   "ok": true
+  },
+  {
+   "name": "frozen_dup_skip",
+   "ok": true
+  },
+  {
+   "name": "frozen_actions_list",
+   "ok": true
+  },
+  {
+   "name": "aggregate_tasks_equal",
+   "ok": true
+  },
+  {
+   "name": "aggregate_counts",
+   "ok": true
+  },
+  {
+   "name": "bootstrap_fields",
+   "ok": true
+  },
+  {
+   "name": "bootstrap_deterministic",
+   "ok": true
+  },
+  {
+   "name": "reliability_ece",
+   "ok": true
+  },
+  {
+   "name": "decision_identity",
+   "ok": true
+  },
+  {
+   "name": "decision_counts",
+   "ok": true
+  },
+  {
+   "name": "directional_counts",
+   "ok": true
+  },
+  {
+   "name": "calibration_fields",
+   "ok": true
+  },
+  {
+   "name": "select_w_prior_perfect",
+   "ok": true
+  },
+  {
+   "name": "select_w_tie_smallest",
+   "ok": true
+  },
+  {
+   "name": "analyze_schema",
+   "ok": true
+  },
+  {
+   "name": "analyze_phases",
+   "ok": true
+  },
+  {
+   "name": "analyze_forecasts",
+   "ok": true
+  },
+  {
+   "name": "analyze_w",
+   "ok": true
+  },
+  {
+   "name": "analyze_compare",
+   "ok": true
+  },
+  {
+   "name": "outputs_schema_required",
+   "ok": true
+  },
+  {
+   "name": "outputs_phase_fields",
+   "ok": true
+  },
+  {
+   "name": "edit_key_deterministic",
+   "ok": true
+  },
+  {
+   "name": "projection_keys",
+   "ok": true
+  },
+  {
+   "name": "join_counts",
+   "ok": true
+  },
+  {
+   "name": "phase_conversion",
+   "ok": true
+  },
+  {
+   "name": "missingness",
+   "ok": true
+  }
+ ],
+ "cpu_seconds": 0.152569,
+ "bootstrap_prefix_check": {
+  "draws": 2000,
+  "seed": 20261219,
+  "price": 0.1,
+  "cap": 20
+ }
+}

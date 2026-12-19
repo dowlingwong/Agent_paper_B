@@ -1,0 +1,133 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "paperb_phase_prior_analysis/v1",
+ "title": "Paper B P1 phase-wise prior/Kev/history analysis output schema",
+ "type": "object",
+ "required": ["schema", "task", "settings", "phase_coverage", "forecasts", "comparisons", "w_selection"],
+ "properties": {
+  "schema": {"const": "paperb_phase_prior_analysis/v1"},
+  "task": {"type": "string"},
+  "settings": {
+   "type": "object",
+   "required": ["price_units", "original_cap", "phase_schedules", "bootstrap", "kev_selection_frozen", "aggregation", "phase_boundary", "w_tuning"],
+   "properties": {
+    "price_units": {"const": 0.1},
+    "original_cap": {"const": 20},
+    "phase_schedules": {"type": "array", "items": {"enum": ["thirds", "quarters"]}},
+    "bootstrap": {
+     "type": "object",
+     "required": ["draws", "seed", "unit", "generator"],
+     "properties": {"draws": {"const": 2000}, "seed": {"const": 20261219},
+                    "unit": {"type": "string"}, "generator": {"type": "string"}}
+    },
+    "kev_selection_frozen": {"type": "object"},
+    "aggregation": {"type": "string"},
+    "phase_boundary": {"const": "later bin"},
+    "w_tuning": {"type": "object"}
+   }
+  },
+  "phase_coverage": {
+   "type": "object",
+   "required": ["thirds", "quarters"],
+   "additionalProperties": {
+    "type": "object",
+    "additionalProperties": {
+     "type": "object",
+     "required": ["rows", "roots", "tasks", "soft_rows", "known_increment_rows", "unsupported_rows"],
+     "properties": {"rows": {"type": "integer"}, "roots": {"type": "integer"},
+                    "tasks": {"type": "integer"}, "soft_rows": {"type": "integer"},
+                    "known_increment_rows": {"type": "integer"}, "unsupported_rows": {"type": "integer"}}
+    }
+   }
+  },
+  "forecasts": {
+   "type": "object",
+   "additionalProperties": {
+    "type": "object",
+    "properties": {
+     "actions": {"type": "array", "items": {"enum": ["skip", "run_discard", "run_keep"]}},
+     "rps_all": {"type": "array", "items": {"type": ["number", "null"]}},
+     "thirds": {"type": "object", "additionalProperties": {"$ref": "#/$defs/phase_result"}},
+     "quarters": {"type": "object", "additionalProperties": {"$ref": "#/$defs/phase_result"}}
+    }
+   }
+  },
+  "comparisons": {
+   "type": "object",
+   "required": ["thirds", "quarters"],
+   "additionalProperties": {"type": "object"}
+  },
+  "w_selection": {
+   "type": ["object", "null"],
+   "properties": {
+    "chosen_w": {"type": "number", "minimum": 0, "maximum": 1},
+    "objective": {"type": "string"},
+    "grid": {"type": "array", "items": {"type": "number"}},
+    "tie_tolerance": {"type": "number"},
+    "tie_rule": {"type": "string"},
+    "tied_w": {"type": "array", "items": {"type": "number"}},
+    "best_score": {"type": "number"},
+    "grid_scores": {"type": "array"},
+    "tuning_rows": {"type": "integer"},
+    "tuning_roots": {"type": "integer"}
+   }
+  }
+ },
+ "additionalProperties": true,
+ "$defs": {
+  "phase_result": {
+   "type": "object",
+   "required": ["rows", "rps", "soft_rows", "positive_calibration", "no_effect_calibration", "decisions"],
+   "properties": {
+    "rows": {"type": "integer"},
+    "soft_rows": {"type": "integer"},
+    "rps": {
+     "type": "object",
+     "required": ["task_equal_mean", "aggregation"],
+     "properties": {"task_equal_mean": {"type": ["number", "null"]}, "aggregation": {"type": "object"}}
+    },
+    "positive_calibration": {"$ref": "#/$defs/calibration"},
+    "no_effect_calibration": {"$ref": "#/$defs/calibration"},
+    "decisions": {
+     "type": "object",
+     "required": ["per_row", "counts", "metrics"],
+     "properties": {
+      "per_row": {"type": "array", "items": {"type": ["object", "null"]}},
+      "counts": {
+       "type": "object",
+       "required": ["eligible_rows", "missing_increment_rows", "skip", "run_discard", "run_keep",
+                    "charged_runs", "execute_rate", "keep_rate",
+                    "identity_G_eq_B_minus_H_residual"],
+       "properties": {"eligible_rows": {"type": "integer"}, "missing_increment_rows": {"type": "integer"},
+                      "skip": {"type": "integer"}, "run_discard": {"type": "integer"},
+                      "run_keep": {"type": "integer"}, "charged_runs": {"type": "integer"},
+                      "execute_rate": {"type": ["number", "null"]}, "keep_rate": {"type": ["number", "null"]},
+                      "identity_G_eq_B_minus_H_residual": {"type": ["number", "null"]}}
+      },
+      "metrics": {
+       "type": "object",
+       "required": ["B_z", "H_z", "M_z", "C_z", "U_z", "B_raw", "H_raw", "M_raw", "C_raw", "U_raw"],
+       "additionalProperties": {
+        "type": "object",
+        "required": ["sum", "task_equal_mean", "aggregation"],
+        "properties": {"sum": {"type": ["number", "null"]}, "task_equal_mean": {"type": ["number", "null"]},
+                       "aggregation": {"type": "object"}}
+       }
+      }
+     }
+    }
+   }
+  },
+  "calibration": {
+   "type": "object",
+   "required": ["n", "mean_pred", "mean_obs", "ece_all_bins", "bands"],
+   "properties": {
+    "n": {"type": "integer"},
+    "mean_pred": {"type": ["number", "null"]},
+    "mean_obs": {"type": ["number", "null"]},
+    "ece_all_bins": {"type": "number"},
+    "bands": {"type": "array", "items": {"type": "object"}}
+   }
+  }
+ }
+}
