@@ -1237,3 +1237,20 @@ No GPU work.
 - release only verified run-owned processes; the same UID or a lease never proves ownership.
 
 Protect §4A, the services, the relay, storage and all other users. Keep every STOP.
+
+## Addendum 67 · 23:34 CET 19 Dec 2026 · Owner operational correction to add. 66: a validated single-card idle fallback among 4–7; bind the actual release bytes
+
+**Owner correction.** At 23:33, Ada GPU 5 was 99 % used with 4 processes, GPU 4 was busy, and 6 and 7 were empty. A busy GPU 5 must not stall the lane. **Before the 8h r3 freeze**, prepare a validated **single-card** fallback:
+1. **Eligible set and selection rule, frozen prospectively in 8h r3.**
+   - An ordered candidate list of physical UUIDs among GPUs 4–7 on ucrtasl (proposed order 5, 6, 7, 4), each **resolved and recorded by UUID**, not by index.
+   - At the **first acquisition of the lane** (the K refit), the first candidate that is completely idle under the locked all-user check (processes, contexts, memory, leases) is selected and recorded durably before acquisition.
+   - **That one UUID is then bound for the whole lane:** K, P, conformance, controller, rehearsal and the four starts. There is no mid-lane switching, no mixing and no aliasing.
+   - If the bound UUID is busy at a later entry, defer that entry, and reprice and hold if needed. Never move to another card silently. A change of card mid-lane needs a new Science ruling.
+2. **Interchangeability evidence for every candidate (CPU and read-only queries only).**
+   - Same SKU, memory, driver and CUDA runtime, VBIOS, MIG off, ECC mode, power and clock limits, compute mode, PCIe and NUMA topology, and visibility through the private launcher.
+   - The native build (`620d2225c`, SM89) and its loaded libraries are unchanged.
+   - Timing bindings: state whether the r6 rates and the calibration rows need any card-specific term. If they do, include it.
+3. **Science bindings.** The r2 rulings name "the exclusive GPU 5 UUID". The 8h r3 packet must state the eligible set, the selection rule and the evidence explicitly, so that Science can accept them as part of the stage.
+4. **Release bytes.** The owner verified `r1/c3/b4f_analysis.py` SHA-256 `526d2aec…` at `53839ac38`, while **main currently holds `206a6081…`**. Prediction revision 5 §3 and every PLAN and stage binding must bind **the actual bytes that will run**, that is the exact commit and file digests deployed from the task branch (`53839ac38` or its frozen successor). Name main's `206a6081` explicitly as historical and not used. If release requires these bytes on main, say so; the Coordinator will publish through the D8-checked slot.
+
+D.3c stays deferred and intact; §4A and all other users are protected. No acquisition before stage ACCEPT, PLAN and technical acceptance.
