@@ -1,0 +1,54 @@
+# captured 2026-12-19T11:57:55Z
+## filesystems
+Filesystem                                                         Type     1K-blocks          Used    Available Use% Mounted on
+work:/work_storage/work/dwong                                      nfs4     209715200     178522112     31193088  86% /work/dwong
+[2a00:1398:5:fe01:3eec:efff:fe38:7926],[129.13.101.127]:/ceph_data ceph 1429404282880 1078504873984 350899408896  76% /ceph
+  File: "/work/dwong"
+    ID: 0        Namelen: 255     Type: nfs
+Block size: 1048576    Fundamental block size: 1048576
+Blocks: Total: 204800     Free: 30462      Available: 30462
+Inodes: Total: 64738143   Free: 62385056
+  File: "/ceph/dwong"
+    ID: d9bf86fffffffff Namelen: 255     Type: ceph
+Block size: 4194304    Fundamental block size: 4194304
+Blocks: Total: 348975655  Free: 85668801   Available: 85668801
+Inodes: Total: 216906423  Free: -1
+---findmnt---
+TARGET      SOURCE                        FSTYPE OPTIONS
+/work/dwong work:/work_storage/work/dwong nfs4   rw,relatime,vers=4.2,rsize=1048576,wsize=1048576,namlen=255,hard,fatal_neterrors=none,proto=tcp,timeo=600,retrans=2,sec=sys,clientaddr=129.13.101.137,local_lock=none,addr=129.13.101.134
+TARGET SOURCE                                                             FSTYPE OPTIONS
+/ceph  [2a00:1398:5:fe01:3eec:efff:fe38:7926],[129.13.101.127]:/ceph_data ceph   rw,relatime,name=user,secret=<hidden>,fsid=9ba8cf2a-86bf-11ed-9dd7-3cecef387926,acl
+## xattrs
+WORK
+CEPH
+getfattr: Removing leading '/' from absolute path names
+# file: ceph/dwong
+ceph.dir.rentries="1454166"
+
+getfattr: Removing leading '/' from absolute path names
+# file: ceph/dwong
+ceph.quota.max_files="1500000"
+
+getfattr: Removing leading '/' from absolute path names
+# file: ceph/dwong
+ceph.quota.max_bytes="0"
+
+RENTRIES_PA49
+getfattr: Removing leading '/' from absolute path names
+# file: ceph/dwong/paper-a-pa49
+ceph.dir.rentries="1296"
+
+## rootA
+2026-12-19T11:58:03Z
+Filesystem                 Type 1K-blocks      Used Available Use% Mounted on
+/dev/mapper/almalinux-root xfs  994893824 416387940 578505884  42% /
+72498
+10132295405	/var/tmp/pbc-20261218-59-a4c
+0
+{"attempt_dirs": 312, "complete_attempts": 311, "iteration": 117, "last_verified_campaign": "openml_climate__s11100103", "pair_checks_nonpass": 0, "pair_checks_pass": 103, "pair_hours_used": 19.655846559074188, "proposer_free_mib": 9876, "proposer_procs": 1, "retried_arms": 0, "return_code": null, "service_scope": "pbc-a4-start_services-20261218T163341Z-2634541.scope", "service_scopes_active": 1, "services_alive": 2, "sidecar_free_mib": 21922, "sidecar_procs": 1, "stopped_terminals": 0, "ts": "2026-12-19T11:57:13Z", "verified_pairs": 103}
+## rootB
+2026-12-19T11:58:05Z
+72464
+72465
+774653984	/work/dwong/pbc-20261218-59-a4c
+0

@@ -1,0 +1,13 @@
+2026-12-19T11:58:34Z
+2633041 cwd=/home/dwong exe=/usr/bin/sleep ceph_fds=[]
+2634620 cwd=/dev/shm/pbc-a4-wd-tzpcsttq exe=/usr/bin/python3.9 ceph_fds=[]
+2634634 cwd=/dev/shm/pbc-a4-wd-tzpcsttq exe=/usr/bin/python3.9 ceph_fds=[]
+2634649 cwd=/var/tmp/pbc-20261218-59-a4c exe=/home/dwong/anaconda3/bin/python3.12 ceph_fds=[]
+2634661 cwd=/var/tmp/pbc-20261218-59-a4c exe=/ceph/dwong/paperc_a03_20261202/opt/llama.cpp/build/bin/llama-server ceph_fds=[]
+2646823 cwd=/var/tmp/pbc-20261218-59-a4c exe=/usr/bin/bash ceph_fds=[]
+2646826 cwd=/var/tmp/pbc-20261218-59-a4c exe=/home/dwong/anaconda3/bin/python3.12 ceph_fds=[]
+2646954 cwd=/var/tmp/pbc-20261218-59-a4c exe=/home/dwong/anaconda3/bin/python3.12 ceph_fds=[]
+2646966 cwd=/var/tmp/pbc-20261218-59-a4c exe=/home/dwong/anaconda3/bin/python3.12 ceph_fds=[]
+2664232 cwd=/home/dwong exe=/usr/bin/bash ceph_fds=[]
+2664234 cwd=/home/dwong exe=/usr/bin/python3.9 ceph_fds=[]
+3073138 cwd=? exe=? ceph_fds=[]
