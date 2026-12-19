@@ -22,3 +22,17 @@ For Part 2 (after stage ACCEPT + PLAN only), write and test on a toy command the
 - Record the `ulimit -t` value, the measured CPU-s of each step and the cumulative total in the receipt.
 
 Show a toy demonstration that `ulimit -t 1` kills a CPU-bound Python loop on this Mac. Report it with the launcher script's SHA-256.
+
+## Addendum 3 · 03:06 CET 19 Dec · RELEASED: Part 2 may run (Science ACCEPT + PLAN R1-C-REPRO-P0 on research main 542ccbe21)
+
+Science ACCEPT for `20261219-c-repro-stage-r3` is filed at `reports/20261219-sci-packets/C_REPRO_STAGE_R3_SCIENCE_RULING.md`; the PLAN row is `R1-C-REPRO-P0`. In this round, do the following:
+1. **Launcher first.** Build and test the launcher of addendum 2 (`ulimit -t` toy demonstration, then record the launcher's SHA-256). Then run Part 2 with it in a clean detached checkout of **`2e916b4eb`** with a fresh TMPDIR, using the pinned venv Python 3.14.5:
+   - **Step 1:** `input-check` under `ulimit -t 900`; commit its output.
+   - **Step 2:** `run` under `ulimit -t ⌊900 − u₁⌋`, with `--out` pointing to a fresh directory.
+2. **Commit before any comparison.** Commit the outputs, their SHA-256, the command, the environment, the CPU-s of each step, the cumulative total and the log to `coord/local`.
+3. **Stay isolated.** Do **not** open the reference (`coord/compute` reports/20261219-69-*), KEY_MAP or any pilot table before your outputs and hashes are committed. You do not compare anything yourself.
+4. **STOP conditions.** STOP on any input hash mismatch, an ambiguity in SPEC §2, a cap kill, an uncertain CPU measurement, or any need to read outside SPEC §1.
+5. **Retry.** At most the single pre-output infrastructure retry, in fresh storage, after reconciling the CPU used.
+6. **Report.** Give the outputs' SHA-256 and the CPU totals. The Coordinator then runs the 2,623-entry comparison.
+
+Do this **concurrently with -78 addenda 8 and 9**. -78 is still pending; report on both in this round.

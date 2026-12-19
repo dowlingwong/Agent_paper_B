@@ -32,6 +32,8 @@ This section and the section "Queue 16 Dec" supersede every order, hold and sign
 Priorities: P0 = Paper B evidence, L1, M1, LeadingOnes, §4A, manuscript. P1 = outer-selection follow-up, M2, M3 pilot, Paper C low-cost CPU. P2 = D.3c and other extensions. If one large new experiment fits, it is §4A.
 All cards dated before 16 Dec are historical unless named above.
 
+**19 Dec 03:06 — Science ACCEPT C reproduction (20261219-c-repro-stage-r3, 9facddec…); PLAN R1-C-REPRO-P0 on research main 542ccbe21 (D8 ok); Local -73 addendum 3 releases Part 2 (RLIMIT_CPU 900 CPU-s; commit before comparison). Compute -76 addendum 8 corrected D.3c record delivered (1911ca870), to be resubmitted to Science.** Handled tips: compute 1911ca870, local b376b2d7f, writer 74ee31a8f, infra 701f82778.
+
 **19 Dec 03:01 — -75 addendum 18: attempt c PASS recorded (synthetic only; not qualification, not c); Compute's -75 submission right is restored when Codex posts the release; next the addendum 2 qualification and c on the same A100 configuration within 1.6925 GPU-h. C repro revision 3 submitted to Science (9facddec…).** Handled tips unchanged.
 
 **19 Dec 03:01 — C repro: Science REVISE r2 (3 items) answered as revision 3 (provenance receipts -67 add. 1 13/13 and -69 add. 3 8 used files match; KEY_MAP v3 aa63a9b4… with must-hold inequalities and G_obs monotone across levels; Local -73 addendum 2 for RLIMIT_CPU enforcement). -75 attempt c 760390.0 PASS (Codex): exit 0, 369 s, §4F engineering total 0.3075 GPU-h, 1.6925 left.** Handled tips unchanged.
