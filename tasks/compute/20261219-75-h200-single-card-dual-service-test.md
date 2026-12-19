@@ -752,3 +752,24 @@ The ruling is `reports/20261219-sci-packets/B4F_QUALIFICATION_PROTOCOL_R1_SCIENC
 - **Item 8.** Give the list of checks before admission. The divergence quote is now in `PREDICTION_AND_ANALYSIS.md` revision 3.
 
 Deliver protocol revision 2 as .md and JSON.
+
+## Addendum 45 · 20:38 CET 19 Dec 2026 · stage r5 items 1–3: record 8e, divergence invariants, full matched comparison (CPU only)
+
+The ruling is `reports/20261219-sci-packets/B4F_STAGE_R5_SCIENCE_RULING.md`. It runs alongside addendum 44.
+
+**1 · Stage record revision 8e at 2abadb886.**
+- Bind the prediction artefact revision 3: `coord/coordinator` `reports/20261219-4f-stage/PREDICTION_AND_ANALYSIS.md`, sha256 `78d5ccb3760ccbc856f146a1d757023b607a1614b17c2f56730031f44569ed6c`.
+- Replace the stale references to prediction revision 2 (`66df1d17…`) and to stage revision 4, keeping the supersessions.
+- Record the permitted reads, the complete reporting scope and the publication scope.
+- Verify the resulting pins with `verify_packet`.
+
+The Coordinator publishes the prediction artefact on main before any exposure and gives you the main commit to bind as well.
+
+**2 · Divergence invariants from the pinned path.** Supply decisive source and test receipts, adding a test only where none exists, showing that:
+- (a) a KEPT run with a non-finite or missing executed metric is rejected and never becomes the incumbent;
+- (b) with zero keeps, the incumbent equals the shared start;
+- (c) an invalid non-cap STOP is excluded from the primary endpoint **even when an early final exists**.
+
+Quote file:line and sha256. If any invariant does not hold, say so plainly and propose the smallest fix. Do not change code before the Coordinator decides.
+
+**3 · Full matched comparison.** Run the **full** suite at release base `a4c3262c6` in the same environment, the same shared repository state and the same interpreter as your addendum 42 candidate run at 2abadb886. Compare the FAILED/ERROR id sets. Zero new ids is required. Reuse the candidate log from addendum 42 if the environment is unchanged; otherwise run both again.
