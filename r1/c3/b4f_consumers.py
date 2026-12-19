@@ -1,7 +1,7 @@
 """§4F consumer isolation for arm outputs, caches, history/ledger, audits and refits.
 
-Reuses the cleared ``r1.c3.d3c_audit_isolation`` module (exact rev-5 branch
-content, sha256 ``0df87f3edd2705f1b7ff6fec8dc7d31748e6709ea670f062cffa9f033a725336``)
+Reuses the cleared ``r1.c3.d3c_audit_isolation`` module (exact canonical
+content, sha256 ``f7468b4fc8286d123dc3dad75c42be1fc470c82dba244673339fb9e816f50a5d``)
 with the §4F isolation key ``[admission_unit_id, campaign_id, attempt_id]``.
 The actual consumers below call the guard before every read/write/history use:
 

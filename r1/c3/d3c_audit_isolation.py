@@ -58,8 +58,31 @@ def _check_history_keys(value: Any, entry_index: int, path: str = "entry") -> No
     if isinstance(value, Mapping):
         for key, child in value.items():
             low = str(key).casefold()
-            if any(tok in low for tok in FORBIDDEN_HISTORY_KEYS) and not (
-                    path == "entry" and key == "final_outcome"):
+            if path == "entry" and key == "final_outcome":
+                # The only permitted outcome-like field is the live current-campaign
+                # pre-action ledger outcome written by the search path.  It may carry
+                # only the search trial kind and its finite scalar value; terminal
+                # audit information (direct extra keys or nested objects/lists) is
+                # refused here so it cannot enter history from an audit tree.
+                if not isinstance(child, Mapping):
+                    raise AuditIsolationError(
+                        f"history entry {entry_index} final_outcome must be a mapping")
+                extra = set(child) - {"kind", "value"}
+                if extra:
+                    raise AuditIsolationError(
+                        f"history entry {entry_index} final_outcome carries non-search keys {sorted(extra)}")
+                kind = child.get("kind")
+                if kind not in {"ok", "divergent", "infrastructure_failure"}:
+                    raise AuditIsolationError(
+                        f"history entry {entry_index} final_outcome kind is invalid: {kind!r}")
+                if "value" in child:
+                    v = child["value"]
+                    if isinstance(v, bool) or not isinstance(v, (int, float)) or v != v or \
+                            v in (float("inf"), float("-inf")):
+                        raise AuditIsolationError(
+                            f"history entry {entry_index} final_outcome value must be a finite scalar")
+                continue
+            if any(tok in low for tok in FORBIDDEN_HISTORY_KEYS):
                 raise AuditIsolationError(
                     f"history entry {entry_index} carries audit/outcome key {path}.{key}")
             _check_history_keys(child, entry_index, f"{path}.{key}")

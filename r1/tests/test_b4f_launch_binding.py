@@ -378,7 +378,7 @@ def test_consumer_history_isolation_receipt(tmp_path):
     cid = boundary.campaign_id("K")
     ok_entries = [{"trial": 1, "action": "keep", "unit_id": "digits_mlp__s11300001",
                    "campaign_id": cid, "attempt_id": "digits_mlp__s11300001__a01",
-                   "final_outcome": {"keep": True}}]
+                   "final_outcome": {"kind": "ok", "value": 0.5}}]
     out = boundary.history_validate(cid, ok_entries)
     assert len(out) == 1 and out[0]["campaign_id"] == cid
     bad_entries = [
@@ -399,6 +399,39 @@ def test_consumer_history_isolation_receipt(tmp_path):
                  sealed / "ledger.jsonl"):
         with pytest.raises(AI.AuditIsolationError):
             boundary.history_read(cid, path)
+
+
+def test_consumer_history_final_outcome_is_canonical_search_only(tmp_path):
+    """Canonical shared guard: final_outcome is a pre-action search outcome only."""
+    boundary, unit_root, inputs, prior, sealed, shared_cache, foreign = _consumer_boundary(tmp_path)
+    boundary.prepare_roots()
+    cid = boundary.campaign_id("K")
+    base = {"unit_id": "digits_mlp__s11300001", "campaign_id": cid,
+            "attempt_id": "digits_mlp__s11300001__a01"}
+    ok = boundary.history_validate(cid, [
+        {**base, "final_outcome": {"kind": "ok", "value": 0.5}},
+        {**base, "final_outcome": {"kind": "divergent"}},
+        {**base, "final_outcome": {"kind": "infrastructure_failure"}},
+    ])
+    assert len(ok) == 3
+    bad_outcomes = [
+        {"kind": "ok", "value": 0.5, "audit_seed": 1},
+        {"kind": "ok", "value": 0.5, "terminal_audit": {"score": 0.5}},
+        {"kind": "ok", "value": {"audit_score": 0.5}},
+        {"kind": "ok", "value": [0.5, 0.6]},
+        {"kind": "ok", "value": 0.5, "nested": {"audit_value": 0.5}},
+        {"kind": "ok", "value": float("nan")},
+        {"kind": "ok", "value": float("inf")},
+        {"kind": "unknown"},
+        {"keep": True},
+        "ok",
+    ]
+    for outcome in bad_outcomes:
+        with pytest.raises(AI.AuditIsolationError):
+            boundary.history_validate(cid, [{**base, "final_outcome": outcome}])
+    for entry in ({**base, "audit_value": 0.5}, {**base, "outcome": 0.5}):
+        with pytest.raises(AI.AuditIsolationError):
+            boundary.history_validate(cid, [entry])
 
 
 def test_consumer_audit_refit_and_baseline_isolation_receipt(tmp_path):
