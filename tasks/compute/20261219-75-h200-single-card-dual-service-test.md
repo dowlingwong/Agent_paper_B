@@ -731,3 +731,12 @@ The ruling is `reports/20261219-sci-packets/B4F_STAGE_R4_SCIENCE_RULING.md`. Sci
 **Also:** run the matched final-release suite at 2abadb886, which must show 0 new FAILED or ERROR ids against the release baseline, and report it for the Coordinator's technical acceptance (r4 item 5).
 
 Deliver the two packets as .md and JSON files. No GPU, no host write, no launch.
+
+## Addendum 43 · 20:34 CET 19 Dec 2026 · a qualification staging route with no new bytes on deepthought (read-only investigation)
+
+`section4a_space.py --admit 29162928357` returned rc 1 (margin 0.51 GB). That staging route is closed while §4A runs. Find a route that **writes no new bytes** to deepthought `/home/dwong`, `/work/dwong` or its `/tmp`, or one that passes the admission check, and list every option with its exact byte count and the volume it lands on. Candidates:
+- reuse an **existing, hash-verified** copy of the r4 bundle in place and read-only, for example the -75 r1–r4 archive at `/work/dwong/r1_archive/pbc-20261219-75-qual/`, provided it holds the bundle and its hashes match. Any new bytes stay at zero, apart from small outputs, which must also be admitted;
+- HTCondor file transfer from a source that never lands on deepthought, such as the execute node fetching directly. Check the schedd spool location and its byte cost;
+- any pool-local scratch on the execute node.
+
+Report also the spool and output bytes per job, and run the admission check on those. Make no host write, submission or deletion; this is read-only. Report the options; the Coordinator chooses.
