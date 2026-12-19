@@ -9,3 +9,7 @@ Authority: owner instruction of 19 Dec relayed by Codex ("我同意你说的建�
 ## Addendum 1 · 01:56 CET 19 Dec · do not wait for -75
 
 Start as soon as -75 is submitted (or waiting on a slot): Linux repair and qualification on TASL-7, TASL-2 availability. Verify real service operation, not only environment checks. ≤ 144 campaigns within 80 GPU-h. Report actual IDs.
+
+## Addendum 2 · 01:56 CET 19 Dec · implementation by Codex (owner relay)
+
+**Codex supplies the timestamp regression-test correction for the Linux receipts** on top of `a9d93b127`, on a separate branch (posted on `coord/infra`). Do not write your own fix: use Codex's branch for the Linux receipts once posted; I will add its tip here. Until then do the other -76 parts (TASL-7 qualification steps not depending on the fix, TASL-2 availability). You remain the only remote submitter.

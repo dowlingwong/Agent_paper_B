@@ -23,7 +23,7 @@ This section and the section "Queue 16 Dec" supersede every order, hold and sign
 
 | Role | Order | Notes |
 |---|---|---|
-| **Local** | `-73` add. 1 → `-78` (C SGD-DL code) → `-74` (§4F implementation) | accepted: … -66, -70, -71, -72, -73 part 1 |
+| **Local** | `-73` add. 1 → `-74` (§4F implementation) → `-78` (review of Codex's SGD-DL code, then pilot analysis) | accepted: … -66, -70, -71, -72, -73 part 1 |
 | **Compute** | **`-63` first**; `-75` (H200 test, now) → `-76` (D.3c) → `-77` (C SGD-DL qualification); Mac: `-69` add. 5; `-68` parked | accepted: … -63 first start, -67, -69 add. 4, -68 add. 4 |
 | **Writer** | `-26` (B follow-up: B and C now, A after -65/-66) → `-25` (C fragment; not ready until a prospective C evidence stage) | accepted: … -23, -24 (manuscript main 7918fca3a; research pin updated) |
 | **Science** | no open request | §4A pilot result ACCEPT (N = 329); §4A confirmation v3 ACCEPT (1efcefb8…) |
@@ -31,6 +31,8 @@ This section and the section "Queue 16 Dec" supersede every order, hold and sign
 
 Priorities: P0 = Paper B evidence, L1, M1, LeadingOnes, §4A, manuscript. P1 = outer-selection follow-up, M2, M3 pilot, Paper C low-cost CPU. P2 = D.3c and other extensions. If one large new experiment fits, it is §4A.
 All cards dated before 16 Dec are historical unless named above.
+
+**19 Dec 01:56 — Codex implements the -76 timestamp regression fix (on a9d93b127) and the -78 SGD-DL restoration code on separate branches (to be posted on coord/infra): marked in -76/-77/-78 addenda 2; Local reviews -78 and does its pilot analysis, owns -74; Compute uses Codex's branches, stays the only remote submitter. No restart.** Handled tips unchanged.
 
 **19 Dec 01:56 — units correction (owner): §4F 260 = GPU-hours of campaign execution, up to 364 starts × 4 arms = 1,456 campaigns. Codex branch b273f06e2 merged: research main 55ba2f4f4 (R1-BC-PARALLEL-DEC19, D8 ok). Science 4F design ACCEPT was on the wrong count (63 starts); v2 resubmitted. Addenda: local -74, compute -75 (fixture replay; go on with -76/-77 while waiting), -76, -77, local -78. Worker status: Compute in its round since 01:48 (cards seen at next pass); Local's running loop (started Wed) sleeps 30 min after a round — next pass about 02:15; not restarted.** Handled tips: compute a74b41e45, local ae02b148e, writer 581729e35, infra 5b89be9b2.
 

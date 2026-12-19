@@ -9,3 +9,7 @@ Authority: owner instruction of 19 Dec relayed by Codex ("我同意你说的建�
 ## Addendum 1 · 01:56 CET 19 Dec · scope (R1-BC-PARALLEL-DEC19)
 
 Single training split, **two engineering roots and three actions**, 100 epoch units, then at most 64 development roots, all within 2.25 GPU-h. Stage the environment on TASL-7 now, even before Local -78's code arrives and while -75 waits. No official test. One stage decision and PLAN entry per evidence block (I obtain them).
+
+## Addendum 2 · 01:56 CET 19 Dec · implementation by Codex (owner relay)
+
+**The restoration code comes from Codex** (separate branch, posted on `coord/infra`), not from Local; Local reviews it. Stage the environment now; run the restoration qualification with Codex's code once posted and I add its tip here. You remain the only remote submitter.

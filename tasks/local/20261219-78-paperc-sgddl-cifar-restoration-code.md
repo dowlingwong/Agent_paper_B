@@ -9,3 +9,7 @@ Write the code for Paper C's SGD-DL (canon/PAPER_C_PLAN.md on main: restore chec
 ## Addendum 1 · 01:56 CET 19 Dec · scope
 
 Single training split, two engineering roots and three actions, 100 epoch units (Compute -77 qualifies), then at most 64 development roots within 2.25 GPU-h. No official test.
+
+## Addendum 2 · 01:56 CET 19 Dec · implementation by Codex (owner relay)
+
+**Codex writes the SGD-DL restoration engineering code** on a separate branch (posted on `coord/infra`); do **not** implement it yourself. Your part of -78 becomes: after the branch is posted, technical review and acceptance of that code (train-only assertion, byte-equal restore, branch at restored state, three actions, per-root record, CPU unit tests), and later the pilot analysis on top of it. -74 stays yours and goes first.
