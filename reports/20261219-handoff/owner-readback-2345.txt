@@ -1,0 +1,42 @@
+Sat Dec 19 23:45:15 CET 2026
+pbc-20261218-63c-relay 77734 0
+pbc-20261219-76-ada26-mac-8db7b3b1d 61394 0
+pbc-4a-space-guard 82640 0
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+deepthought2
+Sat Dec 19 23:45:18 CET 2026
+Total for query: 0 jobs; 0 completed, 0 removed, 0 idle, 0 running, 0 held, 0 suspended 
+pbc-20261218-63c-continuation: 1 windows (created Fri Dec 18 17:34:27 2026)
+pbc-20261218-63c-watch-2: 1 windows (created Fri Dec 18 17:35:33 2026)
+pbc-a4c-anchor-2: 1 windows (created Fri Dec 18 17:33:35 2026)
+{"attempt_dirs": 451, "complete_attempts": 450, "iteration": 181, "last_verified_campaign": "openml_credit_approval__s11100149", "pair_checks_nonpass": 0, "pair_checks_pass": 150, "pair_hours_used": 30.354504204392434, "proposer_free_mib": 9876, "proposer_procs": 1, "retried_arms": 0, "return_code": null, "service_scope": "pbc-a4-start_services-20261218T163341Z-2634541.scope", "service_scopes_active": 1, "services_alive": 2, "sidecar_free_mib": 21922, "sidecar_procs": 1, "stopped_terminals": 0, "ts": "2026-12-19T22:39:08Z", "verified_pairs": 149}
+2633041 sleep
+2634620 python3
+2634634 python3
+2634649 python3
+2634661 llama-server
+2646823 cont_continuati
+2646826 python3
+2646966 python3
+2664232 cont_watch_2.sh
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+deepthought
+Sat Dec 19 23:45:22 CET 2026
+Total for query: 0 jobs; 0 completed, 0 removed, 0 idle, 0 running, 0 held, 0 suspended 
+Sat Dec 19 23:45:22 CET 2026
+ucrtasl
+Sat Dec 19 02:45:37 PM PST 2026
+index, memory.used [MiB], utilization.gpu [%]
+0, 6781 MiB, 91 %
+1, 35192 MiB, 83 %
+2, 21135 MiB, 62 %
+3, 21135 MiB, 46 %
+4, 21135 MiB, 52 %
+5, 6781 MiB, 91 %
+6, 6781 MiB, 94 %
+7, 6781 MiB, 93 %
+Ada query exit=0
