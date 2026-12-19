@@ -1,0 +1,505 @@
+{
+ "all_exact": true,
+ "all_within_1e-9": true,
+ "covered_keys": 52,
+ "divergences_by_prefix_rate_epoch": {},
+ "extra": [],
+ "fields": [
+  {
+   "exact": true,
+   "field": "planned_roots",
+   "within_1e-9": true
+  },
+  {
+   "exact": true,
+   "field": "returned_roots",
+   "within_1e-9": true
+  },
+  {
+   "exact": true,
+   "field": "missing_roots",
+   "within_1e-9": true
+  },
+  {
+   "exact": true,
+   "field": "eligible_roots",
+   "within_1e-9": true
+  },
+  {
+   "exact": true,
+   "field": "empty_roots",
+   "within_1e-9": true
+  },
+  {
+   "exact": true,
+   "field": "failed_roots",
+   "within_1e-9": true
+  },
+  {
+   "exact": true,
+   "field": "failed_branches",
+   "within_1e-9": true
+  },
+  {
+   "exact": true,
+   "field": "infrastructure_failed_roots",
+   "within_1e-9": true
+  },
+  {
+   "exact": true,
+   "field": "infrastructure_failed_root_ids",
+   "within_1e-9": true
+  },
+  {
+   "exact": true,
+   "field": "infrastructure_failed_actions",
+   "within_1e-9": true
+  },
+  {
+   "exact": true,
+   "field": "prefix_planned",
+   "within_1e-9": true
+  },
+  {
+   "exact": true,
+   "field": "prefix_eligible",
+   "within_1e-9": true
+  },
+  {
+   "exact": true,
+   "field": "prefix_empty",
+   "within_1e-9": true
+  },
+  {
+   "exact": true,
+   "field": "z_mean",
+   "within_1e-9": true
+  },
+  {
+   "exact": true,
+   "field": "z_population_sd",
+   "within_1e-9": true
+  },
+  {
+   "exact": true,
+   "field": "standardized_z_by_root",
+   "within_1e-9": true
+  },
+  {
+   "exact": true,
+   "field": "design_rows",
+   "within_1e-9": true
+  },
+  {
+   "exact": true,
+   "field": "design_columns",
+   "within_1e-9": true
+  },
+  {
+   "exact": true,
+   "field": "design_rank",
+   "within_1e-9": true
+  },
+  {
+   "exact": true,
+   "field": "design_rank_unpenalized",
+   "within_1e-9": true
+  },
+  {
+   "exact": true,
+   "field": "design_full_rank",
+   "within_1e-9": true
+  },
+  {
+   "exact": true,
+   "field": "model_fit_eligible",
+   "within_1e-9": true
+  },
+  {
+   "exact": true,
+   "field": "min_eligible_per_prefix",
+   "within_1e-9": true
+  },
+  {
+   "exact": true,
+   "field": "eligible_ge_18_per_prefix",
+   "within_1e-9": true
+  },
+  {
+   "exact": true,
+   "field": "support_per_action",
+   "within_1e-9": true
+  },
+  {
+   "exact": true,
+   "field": "per_rate",
+   "within_1e-9": true
+  },
+  {
+   "exact": true,
+   "field": "best_rate_counts_epoch6",
+   "within_1e-9": true
+  },
+  {
+   "exact": true,
+   "field": "best_rate_counts_terminal",
+   "within_1e-9": true
+  },
+  {
+   "exact": true,
+   "field": "switch_count_terminal_vs_epoch6",
+   "within_1e-9": true
+  },
+  {
+   "exact": true,
+   "field": "switch_directions",
+   "within_1e-9": true
+  },
+  {
+   "exact": true,
+   "field": "recommendations_vary_within_prefix_empirical",
+   "within_1e-9": true
+  },
+  {
+   "exact": true,
+   "field": "prefix_divergences",
+   "within_1e-9": true
+  },
+  {
+   "exact": true,
+   "field": "branch_failures",
+   "within_1e-9": true
+  },
+  {
+   "exact": true,
+   "field": "prefix_divergences_by_trigger",
+   "within_1e-9": true
+  },
+  {
+   "exact": true,
+   "field": "branch_divergences_by_trigger",
+   "within_1e-9": true
+  },
+  {
+   "exact": true,
+   "field": "divergences_by_trigger",
+   "within_1e-9": true
+  },
+  {
+   "exact": true,
+   "field": "divergence_count",
+   "within_1e-9": true
+  },
+  {
+   "exact": true,
+   "field": "branch_failure_count",
+   "within_1e-9": true
+  },
+  {
+   "exact": true,
+   "field": "heldout_evaluation",
+   "within_1e-9": true
+  },
+  {
+   "exact": true,
+   "field": "official_test",
+   "within_1e-9": true
+  },
+  {
+   "exact": true,
+   "field": "schema",
+   "kind": "constant",
+   "within_1e-9": true
+  },
+  {
+   "exact": true,
+   "field": "split",
+   "kind": "constant",
+   "within_1e-9": true
+  },
+  {
+   "exact": true,
+   "field": "z_standardization_rule",
+   "kind": "constant",
+   "within_1e-9": true
+  },
+  {
+   "exact": true,
+   "field": "design_rank_rule",
+   "kind": "constant",
+   "within_1e-9": true
+  },
+  {
+   "exact": true,
+   "field": "note",
+   "kind": "constant-present",
+   "within_1e-9": true
+  },
+  {
+   "exact": true,
+   "field": "per_root_timings (epoch sums from traces)",
+   "within_1e-9": true
+  },
+  {
+   "exact": true,
+   "field": "total/mean/gpu_hours root elapsed",
+   "within_1e-9": true
+  }
+ ],
+ "label": "Coordinator independent recomputation (does not import sgd_dl_pilot)",
+ "mismatches": [],
+ "recomputed": {
+  "best_rate_counts_epoch6": {
+   "0.001": {
+    "0.001": 0,
+    "0.01": 28,
+    "0.05": 4
+   },
+   "0.01": {
+    "0.001": 27,
+    "0.01": 5,
+    "0.05": 0
+   }
+  },
+  "best_rate_counts_terminal": {
+   "0.001": {
+    "0.001": 0,
+    "0.01": 31,
+    "0.05": 1
+   },
+   "0.01": {
+    "0.001": 0,
+    "0.01": 1,
+    "0.05": 31
+   }
+  },
+  "branch_divergences_by_trigger": {
+   "divergence_ceiling": 0,
+   "nonfinite_epoch_train_loss": 0,
+   "nonfinite_gradient": 0,
+   "nonfinite_optimizer_buffer": 0,
+   "nonfinite_training_loss": 0,
+   "nonfinite_validation": 0,
+   "nonfinite_weight": 0
+  },
+  "branch_failure_count": 0,
+  "branch_failures": [],
+  "design_columns": 9,
+  "design_full_rank": true,
+  "design_rank": 9,
+  "design_rank_unpenalized": 9,
+  "design_rows": 192,
+  "divergence_count": 0,
+  "divergences_by_trigger": {
+   "divergence_ceiling": 0,
+   "nonfinite_epoch_train_loss": 0,
+   "nonfinite_gradient": 0,
+   "nonfinite_optimizer_buffer": 0,
+   "nonfinite_training_loss": 0,
+   "nonfinite_validation": 0,
+   "nonfinite_weight": 0
+  },
+  "eligible_ge_18_per_prefix": true,
+  "eligible_roots": 64,
+  "empty_roots": 0,
+  "failed_branches": 0,
+  "failed_roots": 0,
+  "heldout_evaluation": false,
+  "infrastructure_failed_actions": 0,
+  "infrastructure_failed_root_ids": [],
+  "infrastructure_failed_roots": 0,
+  "min_eligible_per_prefix": 18,
+  "missing_roots": [],
+  "model_fit_eligible": true,
+  "official_test": "never_loaded",
+  "per_rate": {
+   "0.001": {
+    "complete_branches": 64,
+    "failed_branches": 0,
+    "mean_epoch6_loss": 1.266398218206,
+    "mean_terminal_loss": 1.003248674069
+   },
+   "0.01": {
+    "complete_branches": 64,
+    "failed_branches": 0,
+    "mean_epoch6_loss": 1.186678905205,
+    "mean_terminal_loss": 0.974701974025
+   },
+   "0.05": {
+    "complete_branches": 64,
+    "failed_branches": 0,
+    "mean_epoch6_loss": 1.349593320788,
+    "mean_terminal_loss": 1.065335948981
+   }
+  },
+  "planned_roots": 64,
+  "prefix_divergences": [],
+  "prefix_divergences_by_trigger": {
+   "divergence_ceiling": 0,
+   "nonfinite_epoch_train_loss": 0,
+   "nonfinite_gradient": 0,
+   "nonfinite_optimizer_buffer": 0,
+   "nonfinite_training_loss": 0,
+   "nonfinite_validation": 0,
+   "nonfinite_weight": 0
+  },
+  "prefix_eligible": {
+   "0.001": 32,
+   "0.01": 32
+  },
+  "prefix_empty": {
+   "0.001": 0,
+   "0.01": 0
+  },
+  "prefix_planned": {
+   "0.001": 32,
+   "0.01": 32
+  },
+  "recommendations_vary_within_prefix_empirical": {
+   "0.001": true,
+   "0.01": true
+  },
+  "returned_roots": 64,
+  "standardized_z_by_root": {
+   "0": 0.857877272219,
+   "1": -0.916394534957,
+   "10": 0.901450576581,
+   "11": -1.034280351365,
+   "12": 1.008725210601,
+   "13": -1.024847436988,
+   "14": 0.952906197893,
+   "15": -1.063621601615,
+   "16": 1.122700598602,
+   "17": -0.910569544099,
+   "18": 1.018329603306,
+   "19": -0.940535762431,
+   "2": 0.924974728595,
+   "20": 1.080366686261,
+   "21": -1.079442276849,
+   "22": 1.055488497438,
+   "23": -0.912153472513,
+   "24": 0.955798092504,
+   "25": -1.033940616091,
+   "26": 0.996729278444,
+   "27": -0.908781639224,
+   "28": 0.961718708575,
+   "29": -1.020346258965,
+   "3": -1.109672571393,
+   "30": 1.15891618854,
+   "31": -1.10160338592,
+   "32": 0.899434027477,
+   "33": -0.898488531321,
+   "34": 0.992937173685,
+   "35": -1.151824312048,
+   "36": 0.993622759994,
+   "37": -0.904195191682,
+   "38": 0.988942981594,
+   "39": -0.987647877456,
+   "4": 0.980031504661,
+   "40": 0.966434772592,
+   "41": -1.066265663257,
+   "42": 0.958934343775,
+   "43": -0.956362528846,
+   "44": 1.047449270214,
+   "45": -0.996402064924,
+   "46": 1.004031395384,
+   "47": -0.932404990525,
+   "48": 1.117534880579,
+   "49": -1.042126197759,
+   "5": -0.96538830673,
+   "50": 1.031344300565,
+   "51": -1.050515478799,
+   "52": 0.946657810633,
+   "53": -1.056539480935,
+   "54": 1.089993515633,
+   "55": -1.051542039592,
+   "56": 0.878484535831,
+   "57": -1.017073363113,
+   "58": 1.095408032634,
+   "59": -0.997241558375,
+   "6": 1.08840003977,
+   "60": 0.868550857624,
+   "61": -0.930579353209,
+   "62": 1.0135913779,
+   "63": -1.098218719533,
+   "7": -0.810373071729,
+   "8": 0.94846489626,
+   "9": -0.936851934118
+  },
+  "support_per_action": {
+   "0.001": {
+    "complete_branches": 64,
+    "epoch6_targets": 64,
+    "failed_branches": 0,
+    "mean_epoch6_loss": 1.266398218206,
+    "mean_epoch6_raw": 1.266398218206,
+    "mean_terminal_loss": 1.003248674069,
+    "mean_terminal_raw": 1.003248674069,
+    "raw_finite_epoch6_targets": 64,
+    "raw_finite_terminal_targets": 64,
+    "support": 64,
+    "support_by_prefix": {
+     "0.001": 32,
+     "0.01": 32
+    },
+    "terminal_targets": 64
+   },
+   "0.01": {
+    "complete_branches": 64,
+    "epoch6_targets": 64,
+    "failed_branches": 0,
+    "mean_epoch6_loss": 1.186678905205,
+    "mean_epoch6_raw": 1.186678905205,
+    "mean_terminal_loss": 0.974701974025,
+    "mean_terminal_raw": 0.974701974025,
+    "raw_finite_epoch6_targets": 64,
+    "raw_finite_terminal_targets": 64,
+    "support": 64,
+    "support_by_prefix": {
+     "0.001": 32,
+     "0.01": 32
+    },
+    "terminal_targets": 64
+   },
+   "0.05": {
+    "complete_branches": 64,
+    "epoch6_targets": 64,
+    "failed_branches": 0,
+    "mean_epoch6_loss": 1.349593320788,
+    "mean_epoch6_raw": 1.349593320788,
+    "mean_terminal_loss": 1.065335948981,
+    "mean_terminal_raw": 1.065335948981,
+    "raw_finite_epoch6_targets": 64,
+    "raw_finite_terminal_targets": 64,
+    "support": 64,
+    "support_by_prefix": {
+     "0.001": 32,
+     "0.01": 32
+    },
+    "terminal_targets": 64
+   }
+  },
+  "switch_count_terminal_vs_epoch6": 37,
+  "switch_directions": {
+   "0.001->0.01": 1,
+   "0.001->0.05": 26,
+   "0.01->0.05": 6,
+   "0.05->0.01": 4
+  },
+  "z_mean": 1.333278924736,
+  "z_population_sd": 0.288842345628
+ },
+ "summary_keys": 52,
+ "timing_reconciliation": {
+  "device": "cuda",
+  "gpu_hours_total_match": true,
+  "lease_held_s": 870.406399711,
+  "lease_minus_root_elapsed_s": 8.302112,
+  "match": true,
+  "mean_match": true,
+  "timed_roots": 64,
+  "total_recomputed": 862.104288,
+  "total_root_elapsed_s_summary": 862.104288
+ },
+ "uncovered": []
+}
