@@ -1,0 +1,380 @@
+.........FFFFFFF...F.F.................................................. [ 41%]
+........................................................................ [ 83%]
+..............s..............                                          [100%]
+=================================== FAILURES ===================================
+_______ test_wrapper_preserves_exit_code_arms_release_and_injects_token ________
+
+tmp_path = PosixPath('/private/tmp/local80add15-d3c-affected.NDcfh2/pytest-of-wongdowling/pytest-0/test_wrapper_preserves_exit_co0')
+watchdog = <function watchdog.<locals>.make at 0x10b6d9170>
+stub_driver = PosixPath('/private/tmp/local80add15-d3c-affected.NDcfh2/pytest-of-wongdowling/pytest-0/test_wrapper_preserves_exit_co0/stub_driver.py')
+
+    def test_wrapper_preserves_exit_code_arms_release_and_injects_token(tmp_path, watchdog, stub_driver):
+        w = watchdog()
+        record = tmp_path / "driver-record.json"
+        cmd = _wrapper_cmd(stub_driver, w, w.token_file, driver_args=["0", str(record), "0.3"])
+        result = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, timeout=30)
+>       assert result.returncode == 0, result.stderr
+E       AssertionError: 2026-12-19T20:36:53Z D3C_PRODUCTION_WRAPPER_START scope_unit=pbc-d3c-37a31d1b24eecd4dbf457d6fdeddab7f.scope wrapper_pid=23514 driver_python=/Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/venv-bc-20261216/bin/python driver_script=/private/tmp/local80add15-d3c-affected.NDcfh2/pytest-of-wongdowling/pytest-0/test_wrapper_preserves_exit_co0/stub_driver.py watchdog_url=http://127.0.0.1:64278 interval_s=0.2 timeout_s=0.2 max_failures=3 host_hard_limit_implementation=systemd-run host_hard_limit_s=8440.21065
+E         2026-12-19T20:36:53Z D3C_PRODUCTION_WRAPPER_ERROR reason=wrapper_identity_unavailable
+E         
+E       assert 2 == 0
+E        +  where 2 = CompletedProcess(args=['/Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/venv-bc-20261216/bin/python'...host_hard_limit_s=8440.21065\n2026-12-19T20:36:53Z D3C_PRODUCTION_WRAPPER_ERROR reason=wrapper_identity_unavailable\n').returncode
+
+r1/tests/test_d3c_production_wrapper.py:204: AssertionError
+_______________ test_wrapper_preserves_nonzero_driver_exit_code ________________
+
+tmp_path = PosixPath('/private/tmp/local80add15-d3c-affected.NDcfh2/pytest-of-wongdowling/pytest-0/test_wrapper_preserves_nonzero0')
+watchdog = <function watchdog.<locals>.make at 0x10b5ff320>
+stub_driver = PosixPath('/private/tmp/local80add15-d3c-affected.NDcfh2/pytest-of-wongdowling/pytest-0/test_wrapper_preserves_nonzero0/stub_driver.py')
+
+    def test_wrapper_preserves_nonzero_driver_exit_code(tmp_path, watchdog, stub_driver):
+        w = watchdog()
+        record = tmp_path / "driver-record.json"
+        cmd = _wrapper_cmd(stub_driver, w, w.token_file, driver_args=["7", str(record), "0.1"])
+        result = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, timeout=30)
+>       assert result.returncode == 7, result.stderr
+E       AssertionError: 2026-12-19T20:36:53Z D3C_PRODUCTION_WRAPPER_START scope_unit=pbc-d3c-3b65ce445aef374df9b34584c727ed5e.scope wrapper_pid=23535 driver_python=/Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/venv-bc-20261216/bin/python driver_script=/private/tmp/local80add15-d3c-affected.NDcfh2/pytest-of-wongdowling/pytest-0/test_wrapper_preserves_nonzero0/stub_driver.py watchdog_url=http://127.0.0.1:64281 interval_s=0.2 timeout_s=0.2 max_failures=3 host_hard_limit_implementation=systemd-run host_hard_limit_s=8440.21065
+E         2026-12-19T20:36:53Z D3C_PRODUCTION_WRAPPER_ERROR reason=wrapper_identity_unavailable
+E         
+E       assert 2 == 7
+E        +  where 2 = CompletedProcess(args=['/Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/venv-bc-20261216/bin/python'...host_hard_limit_s=8440.21065\n2026-12-19T20:36:53Z D3C_PRODUCTION_WRAPPER_ERROR reason=wrapper_identity_unavailable\n').returncode
+
+r1/tests/test_d3c_production_wrapper.py:221: AssertionError
+_ test_wrapper_sigkill_alone_stops_heartbeat_and_watchdog_releases_within_60s __
+
+tmp_path = PosixPath('/private/tmp/local80add15-d3c-affected.NDcfh2/pytest-of-wongdowling/pytest-0/test_wrapper_sigkill_alone_sto0')
+watchdog = <function watchdog.<locals>.make at 0x10b5fee50>
+stub_driver = PosixPath('/private/tmp/local80add15-d3c-affected.NDcfh2/pytest-of-wongdowling/pytest-0/test_wrapper_sigkill_alone_sto0/stub_driver.py')
+
+    def test_wrapper_sigkill_alone_stops_heartbeat_and_watchdog_releases_within_60s(tmp_path, watchdog, stub_driver):
+        w = watchdog(heartbeat_timeout_s=2.0)
+        record = tmp_path / "driver-record.json"
+        cmd = _wrapper_cmd(stub_driver, w, w.token_file, driver_args=["0", str(record), "300"])
+        wrapper = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+        driver_pid = None
+        try:
+            deadline = time.monotonic() + 8
+            while time.monotonic() < deadline:
+                if record.exists():
+                    driver_pid = json.loads(record.read_text(encoding="utf-8"))["pid"]
+                try:
+                    _, health = _request(w.port, "GET", "/health")
+                    if driver_pid and health.get("heartbeat", {}).get("armed"):
+                        break
+                except (OSError, urllib.error.URLError, json.JSONDecodeError):
+                    pass
+                time.sleep(0.05)
+            else:
+>               raise AssertionError("wrapper sender did not arm the watchdog")
+E               AssertionError: wrapper sender did not arm the watchdog
+
+r1/tests/test_d3c_production_wrapper.py:246: AssertionError
+__________________ test_wrapper_driver_loss_requests_release ___________________
+
+tmp_path = PosixPath('/private/tmp/local80add15-d3c-affected.NDcfh2/pytest-of-wongdowling/pytest-0/test_wrapper_driver_loss_reque0')
+watchdog = <function watchdog.<locals>.make at 0x10b5fc460>
+stub_driver = PosixPath('/private/tmp/local80add15-d3c-affected.NDcfh2/pytest-of-wongdowling/pytest-0/test_wrapper_driver_loss_reque0/stub_driver.py')
+
+    def test_wrapper_driver_loss_requests_release(tmp_path, watchdog, stub_driver):
+        w = watchdog(heartbeat_timeout_s=3.0)
+        record = tmp_path / "driver-record.json"
+        cmd = _wrapper_cmd(stub_driver, w, w.token_file, driver_args=["0", str(record), "0.5"])
+        result = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, timeout=30)
+>       assert result.returncode == 0, result.stderr
+E       AssertionError: 2026-12-19T20:37:02Z D3C_PRODUCTION_WRAPPER_START scope_unit=pbc-d3c-c674c6e4613433109c0e182f64164087.scope wrapper_pid=24463 driver_python=/Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/venv-bc-20261216/bin/python driver_script=/private/tmp/local80add15-d3c-affected.NDcfh2/pytest-of-wongdowling/pytest-0/test_wrapper_driver_loss_reque0/stub_driver.py watchdog_url=http://127.0.0.1:64438 interval_s=0.2 timeout_s=0.2 max_failures=3 host_hard_limit_implementation=systemd-run host_hard_limit_s=8440.21065
+E         2026-12-19T20:37:02Z D3C_PRODUCTION_WRAPPER_ERROR reason=wrapper_identity_unavailable
+E         
+E       assert 2 == 0
+E        +  where 2 = CompletedProcess(args=['/Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/venv-bc-20261216/bin/python'...host_hard_limit_s=8440.21065\n2026-12-19T20:37:02Z D3C_PRODUCTION_WRAPPER_ERROR reason=wrapper_identity_unavailable\n').returncode
+
+r1/tests/test_d3c_production_wrapper.py:272: AssertionError
+_________________ test_wrapper_driver_sigkill_requests_release _________________
+
+tmp_path = PosixPath('/private/tmp/local80add15-d3c-affected.NDcfh2/pytest-of-wongdowling/pytest-0/test_wrapper_driver_sigkill_re0')
+watchdog = <function watchdog.<locals>.make at 0x10b5fd430>
+stub_driver = PosixPath('/private/tmp/local80add15-d3c-affected.NDcfh2/pytest-of-wongdowling/pytest-0/test_wrapper_driver_sigkill_re0/stub_driver.py')
+
+    def test_wrapper_driver_sigkill_requests_release(tmp_path, watchdog, stub_driver):
+        w = watchdog(heartbeat_timeout_s=3.0)
+        record = tmp_path / "driver-record.json"
+        cmd = _wrapper_cmd(stub_driver, w, w.token_file, driver_args=["0", str(record), "300"])
+        wrapper = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+        try:
+            deadline = time.monotonic() + 8
+            driver_pid = None
+            while time.monotonic() < deadline:
+                if record.exists():
+                    driver_pid = json.loads(record.read_text(encoding="utf-8"))["pid"]
+                    break
+                time.sleep(0.05)
+>           assert driver_pid, "driver did not start"
+E           AssertionError: driver did not start
+E           assert None
+
+r1/tests/test_d3c_production_wrapper.py:291: AssertionError
+______ test_wrapper_first_heartbeat_failure_freezes_driver_and_logs_alert ______
+
+tmp_path = PosixPath('/private/tmp/local80add15-d3c-affected.NDcfh2/pytest-of-wongdowling/pytest-0/test_wrapper_first_heartbeat_f0')
+stub_driver = PosixPath('/private/tmp/local80add15-d3c-affected.NDcfh2/pytest-of-wongdowling/pytest-0/test_wrapper_first_heartbeat_f0/stub_driver.py')
+
+    def test_wrapper_first_heartbeat_failure_freezes_driver_and_logs_alert(tmp_path, stub_driver):
+        dead_port = _free_port()
+        token_file = tmp_path / "token"
+        token_file.write_text(TOKEN + "\n", encoding="utf-8")
+        token_file.chmod(0o600)
+        record = tmp_path / "driver-record.json"
+        log_path = tmp_path / "wrapper.log"
+        cmd = [sys.executable, str(WRAPPER),
+               "--driver-python", sys.executable, "--driver-script", str(stub_driver),
+               "--watchdog-url", f"http://127.0.0.1:{dead_port}",
+               "--token-file", str(token_file), "--heartbeat-sender", str(HEARTBEAT),
+               "--heartbeat-interval", "0.1", "--heartbeat-timeout", "0.1",
+               "--max-failures", "5", "--freeze-grace-s", "2.0",
+               "--log-path", str(log_path),
+               "--", "0", str(record), "300"]
+        result = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, timeout=20)
+        assert result.returncode != 0
+>       driver_pid = json.loads(record.read_text(encoding="utf-8"))["pid"]
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+r1/tests/test_d3c_production_wrapper.py:322: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/opt/homebrew/Cellar/python@3.14/3.14.5/Frameworks/Python.framework/Versions/3.14/lib/python3.14/pathlib/__init__.py:787: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/private/tmp/local80add15-d3c-affected.NDcfh2/pytest-of-wongdowling/pytest-0/test_wrapper_first_heartbeat_f0/driver-record.json')
+mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/private/tmp/local80add15-d3c-affected.NDcfh2/pytest-of-wongdowling/pytest-0/test_wrapper_first_heartbeat_f0/driver-record.json'
+
+/opt/homebrew/Cellar/python@3.14/3.14.5/Frameworks/Python.framework/Versions/3.14/lib/python3.14/pathlib/__init__.py:771: FileNotFoundError
+______________ test_wrapper_pid_identity_changed_freezes_dispatch ______________
+
+tmp_path = PosixPath('/private/tmp/local80add15-d3c-affected.NDcfh2/pytest-of-wongdowling/pytest-0/test_wrapper_pid_identity_chan0')
+watchdog = <function watchdog.<locals>.make at 0x10b61b060>
+stub_driver = PosixPath('/private/tmp/local80add15-d3c-affected.NDcfh2/pytest-of-wongdowling/pytest-0/test_wrapper_pid_identity_chan0/stub_driver.py')
+
+    def test_wrapper_pid_identity_changed_freezes_dispatch(tmp_path, watchdog, stub_driver):
+        w = watchdog(heartbeat_timeout_s=5.0)
+        script = tmp_path / "fake_wrapper.py"
+        script.write_text(
+            "import importlib.util, pathlib, sys\n"
+            f"spec=importlib.util.spec_from_file_location('d3c_wrapper', {str(WRAPPER)!r})\n"
+            "mod=importlib.util.module_from_spec(spec); spec.loader.exec_module(mod)\n"
+            "orig=mod.process_identity\n"
+            "calls={'n':0}\n"
+            "def changed(pid):\n"
+            "    calls['n']+=1\n"
+            "    if calls['n'] > 4 and pid != mod.os.getpid(): return 'proc:changed'\n"
+            "    return orig(pid)\n"
+            "mod.process_identity=changed\n"
+            "raise SystemExit(mod.main(sys.argv[1:]))\n", encoding="utf-8")
+        token_file = tmp_path / "token"
+        token_file.write_text(TOKEN + "\n", encoding="utf-8")
+        token_file.chmod(0o600)
+        record = tmp_path / "driver-record.json"
+        result = subprocess.run(
+            [sys.executable, str(script),
+             "--driver-python", sys.executable, "--driver-script", str(stub_driver),
+             "--watchdog-url", f"http://127.0.0.1:{w.port}",
+             "--token-file", str(token_file), "--heartbeat-sender", str(HEARTBEAT),
+             "--heartbeat-interval", "1", "--heartbeat-timeout", "1",
+             "--max-failures", "5", "--freeze-grace-s", "2.0",
+             "--", "0", str(record), "300"],
+            stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, timeout=20)
+        assert result.returncode != 0
+>       driver_pid = json.loads(record.read_text(encoding="utf-8"))["pid"]
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+r1/tests/test_d3c_production_wrapper.py:360: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/opt/homebrew/Cellar/python@3.14/3.14.5/Frameworks/Python.framework/Versions/3.14/lib/python3.14/pathlib/__init__.py:787: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/private/tmp/local80add15-d3c-affected.NDcfh2/pytest-of-wongdowling/pytest-0/test_wrapper_pid_identity_chan0/driver-record.json')
+mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/private/tmp/local80add15-d3c-affected.NDcfh2/pytest-of-wongdowling/pytest-0/test_wrapper_pid_identity_chan0/driver-record.json'
+
+/opt/homebrew/Cellar/python@3.14/3.14.5/Frameworks/Python.framework/Versions/3.14/lib/python3.14/pathlib/__init__.py:771: FileNotFoundError
+_ test_wrapper_first_heartbeat_failure_freezes_then_resumes_without_killing_driver _
+
+tmp_path = PosixPath('/private/tmp/local80add15-d3c-affected.NDcfh2/pytest-of-wongdowling/pytest-0/test_wrapper_first_heartbeat_f1')
+stub_driver = PosixPath('/private/tmp/local80add15-d3c-affected.NDcfh2/pytest-of-wongdowling/pytest-0/test_wrapper_first_heartbeat_f1/stub_driver.py')
+
+    def test_wrapper_first_heartbeat_failure_freezes_then_resumes_without_killing_driver(tmp_path, stub_driver):
+        state = {"fail": True, "failed": 0, "ok": 0, "releases": 0}
+        lock = threading.Lock()
+        class Handler(http.server.BaseHTTPRequestHandler):
+            def _send(self, code, payload):
+                body = json.dumps(payload).encode()
+                self.send_response(code)
+                self.send_header("Content-Type", "application/json")
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+            def do_POST(self):
+                length = int(self.headers.get("Content-Length", "0"))
+                self.rfile.read(length)
+                if self.path == "/heartbeat":
+                    with lock:
+                        if state["fail"]:
+                            state["failed"] += 1
+                            self._send(500, {"status": "failed"})
+                        else:
+                            state["ok"] += 1
+                            self._send(200, {"status": "ok",
+                                             "heartbeat": {"armed": True, "count": state["ok"]}})
+                elif self.path == "/release":
+                    with lock:
+                        state["releases"] += 1
+                    self._send(200, {"status": "RELEASED", "lease_lock_free": True,
+                                     "remaining_pids": [], "errors": []})
+                else:
+                    self._send(404, {"status": "not_found"})
+            def log_message(self, *_args):
+                return
+        server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        token_file = tmp_path / "token"
+        token_file.write_text(TOKEN + "\n", encoding="utf-8")
+        token_file.chmod(0o600)
+        record = tmp_path / "driver-record.json"
+        out_root = tmp_path / "attempt-01"
+        marker = tmp_path / "attempt-01.heartbeat-freeze.json"
+        log_path = tmp_path / "wrapper.log"
+        port = server.server_address[1]
+        cmd = [sys.executable, str(WRAPPER),
+               "--driver-python", sys.executable, "--driver-script", str(stub_driver),
+               "--watchdog-url", f"http://127.0.0.1:{port}",
+               "--token-file", str(token_file), "--heartbeat-sender", str(HEARTBEAT),
+               "--heartbeat-interval", "0.1", "--heartbeat-timeout", "0.1",
+               "--max-failures", "5", "--freeze-grace-s", "2.0",
+               "--log-path", str(log_path),
+               "--", "0", str(record), "300", "--out-root", str(out_root)]
+        wrapper = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+        driver_pid = None
+        try:
+            deadline = time.monotonic() + 10
+            while time.monotonic() < deadline:
+                if record.exists():
+                    driver_pid = json.loads(record.read_text(encoding="utf-8"))["pid"]
+                with lock:
+                    failed = state["failed"]
+                if driver_pid and failed >= 1 and marker.exists():
+                    break
+                time.sleep(0.05)
+            else:
+>               raise AssertionError("first heartbeat failure did not freeze dispatch")
+E               AssertionError: first heartbeat failure did not freeze dispatch
+
+r1/tests/test_d3c_production_wrapper.py:539: AssertionError
+______________ test_wrapper_force_stop_run_loop_terminates_driver ______________
+
+tmp_path = PosixPath('/private/tmp/local80add15-d3c-affected.NDcfh2/pytest-of-wongdowling/pytest-0/test_wrapper_force_stop_run_lo0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10b6e1d30>
+
+    def test_wrapper_force_stop_run_loop_terminates_driver(tmp_path, monkeypatch):
+        token_file = tmp_path / "token"
+        token_file.write_text(TOKEN + "\n", encoding="utf-8")
+        token_file.chmod(0o600)
+        log_path = tmp_path / "wrapper.log"
+        def make_wrapper(freeze_marker, driver_args):
+            args = types.SimpleNamespace(
+                token_file=str(token_file), log_path=str(log_path), token_env="D3C_WATCHDOG_TOKEN",
+                driver_args=driver_args, freeze_marker=freeze_marker, freeze_grace_s=2.0)
+            wrapper = W.Wrapper(args)
+            wrapper.sender = types.SimpleNamespace(poll=lambda: None, returncode=None)
+            return wrapper
+        def start_driver():
+            return subprocess.Popen([sys.executable, "-c", "import time; time.sleep(60)"])
+        def assert_stopped(wrapper, driver):
+            try:
+                wrapper._watch_driver()
+                deadline = time.monotonic() + 5
+                while driver.poll() is None and time.monotonic() < deadline:
+                    time.sleep(0.05)
+                assert driver.poll() is not None
+                assert wrapper.freeze_reason == wrapper.force_stop_reason
+            finally:
+                if driver.poll() is None:
+                    driver.kill()
+                    driver.wait(timeout=3)
+        # Both marker write paths fail: the freeze cannot be reported to the driver,
+        # so the run loop must terminate it instead of continuing to dispatch.
+        blocked_parent = tmp_path / "blocked-parent"
+        blocked_parent.write_text("not a directory\n", encoding="utf-8")
+        wrapper = make_wrapper(str(blocked_parent / "freeze-marker.json"), [])
+        driver = start_driver()
+        wrapper.driver = driver
+        wrapper._activate_freeze("HEARTBEAT_FAILED")
+        assert wrapper.force_stop_reason == "freeze_marker_write_failed"
+        assert "freeze_new_dispatch" not in log_path.read_text(encoding="utf-8")
+>       assert_stopped(wrapper, driver)
+
+r1/tests/test_d3c_production_wrapper.py:660: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+r1/tests/test_d3c_production_wrapper.py:640: in assert_stopped
+    wrapper._watch_driver()
+tools/d3c_production_wrapper.py:386: in _watch_driver
+    self._terminate(self.driver, grace=self.args.freeze_grace_s, label="driver")
+tools/d3c_production_wrapper.py:350: in _terminate
+    scope.stop_scope(self.scope_unit)
+r1/c3/d3c_scope.py:84: in stop_scope
+    verified(unit)
+r1/c3/d3c_scope.py:73: in verified
+    doc = json.loads(record_path(unit).read_text())
+                     ^^^^^^^^^^^^^^^^^
+r1/c3/d3c_scope.py:54: in record_path
+    directory = Path(os.environ["PBC_D3C_RUN_DIR"]).resolve(strict=True)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = environ({'TMPDIR': '/tmp/local80add15-d3c-affected.NDcfh2', 'NVM_INC': '/Users/wongdowling/.nvm/versions/node/v18.20.3...T_CURRENT_TEST': 'r1/tests/test_d3c_production_wrapper.py::test_wrapper_force_stop_run_loop_terminates_driver (call)'})
+key = 'PBC_D3C_RUN_DIR'
+
+>   ???
+E   KeyError: 'PBC_D3C_RUN_DIR'
+
+<frozen os>:709: KeyError
+----------------------------- Captured stderr call -----------------------------
+2026-12-19T20:37:25Z D3C_PRODUCTION_WRAPPER_ALERT reason=freeze_marker_replace_failed detail=FileExistsError
+2026-12-19T20:37:25Z D3C_PRODUCTION_WRAPPER_ALERT reason=freeze_marker_write_failed detail=NotADirectoryError
+2026-12-19T20:37:25Z D3C_PRODUCTION_WRAPPER_ALERT reason=first_heartbeat_failure detail=HEARTBEAT_FAILED
+2026-12-19T20:37:25Z D3C_PRODUCTION_WRAPPER_ALERT reason=freeze_new_dispatch cause=freeze_marker_write_failed
+=========================== short test summary info ============================
+FAILED r1/tests/test_d3c_production_wrapper.py::test_wrapper_preserves_exit_code_arms_release_and_injects_token
+FAILED r1/tests/test_d3c_production_wrapper.py::test_wrapper_preserves_nonzero_driver_exit_code
+FAILED r1/tests/test_d3c_production_wrapper.py::test_wrapper_sigkill_alone_stops_heartbeat_and_watchdog_releases_within_60s
+FAILED r1/tests/test_d3c_production_wrapper.py::test_wrapper_driver_loss_requests_release
+FAILED r1/tests/test_d3c_production_wrapper.py::test_wrapper_driver_sigkill_requests_release
+FAILED r1/tests/test_d3c_production_wrapper.py::test_wrapper_first_heartbeat_failure_freezes_driver_and_logs_alert
+FAILED r1/tests/test_d3c_production_wrapper.py::test_wrapper_pid_identity_changed_freezes_dispatch
+FAILED r1/tests/test_d3c_production_wrapper.py::test_wrapper_first_heartbeat_failure_freezes_then_resumes_without_killing_driver
+FAILED r1/tests/test_d3c_production_wrapper.py::test_wrapper_force_stop_run_loop_terminates_driver
+9 failed, 163 passed, 1 skipped, 2 subtests passed in 232.91s (0:03:52)

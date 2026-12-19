@@ -1,0 +1,66 @@
+.....FF.                                                                 [100%]
+=================================== FAILURES ===================================
+_______ test_production_workers_still_join_sibling_cgroup_outside_scope ________
+
+    def test_production_workers_still_join_sibling_cgroup_outside_scope():
+        # The D.3c production runtime keeps a driver and a worker cgroup as sibling
+        # delegated scopes under app.slice, and workers/audits join the sibling via
+        # join_cgroup_preexec / ResourceLimits.cgroup_parent.  The new transient scope
+        # is a third sibling leaf: it does not contain the worker cgroup, so stopping
+        # the scope does not end the workers or audits.
+        parent = Path("/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice")
+        runtime = {"driver_cgroup_scope": str(parent / "d3c-driver"),
+                   "worker_cgroup_parent": str(parent / "d3c-worker")}
+        info = PX.validate_cgroup_scopes(runtime, SimpleNamespace(), live=False)
+        assert info["driver_scope"] != info["worker_scope"]
+    
+        captured = {}
+    
+        class Limits:
+            def __init__(self, **kwargs):
+                captured.update(kwargs)
+    
+        spec = SimpleNamespace(worker={"gpu_uuid": GPU})
+        build_runtime = {"worker_cgroup_parent": runtime["worker_cgroup_parent"],
+                         "worker_cpu_list": [0], "worker_memory_limit": "10G",
+                         "nodes": {"n0": {"measured_run_seconds": 1.0}}}
+        PX.build_resource_limits(spec, "n0", build_runtime,
+                                 SimpleNamespace(ResourceLimits=Limits))
+        assert captured["cgroup_parent"] == runtime["worker_cgroup_parent"]
+    
+        scope_cgroup = parent / UNIT
+>       assert Path(runtime["worker_cgroup_parent"]).is_relative_to(scope_cgroup), (
+            "production workers/audits join sibling worker_cgroup_parent outside the "
+            "driver's transient systemd-run scope; the scope is not a whole-tree limit")
+E       AssertionError: production workers/audits join sibling worker_cgroup_parent outside the driver's transient systemd-run scope; the scope is not a whole-tree limit
+E       assert False
+E        +  where False = is_relative_to(PosixPath('/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/pbc-d3c-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.scope'))
+E        +    where is_relative_to = PosixPath('/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/d3c-worker').is_relative_to
+E        +      where PosixPath('/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/d3c-worker') = Path('/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/d3c-worker')
+
+r1/tests/test_local_80_addendum_15_d3c_ada_scope_attack.py:291: AssertionError
+_______ test_scope_identity_env_has_a_production_producer_and_validation _______
+
+    def test_scope_identity_env_has_a_production_producer_and_validation():
+        # The gate requires PBC_D3C_RUN_DIR, PBC_RUN_KEY and PBC_ATTEMPT_ID; the wrapper
+        # must supply or validate them before spawning a scope.  No in-repo producer exists.
+        sources = [
+            REPO / "tools" / "d3c_production_wrapper.py",
+            REPO / "r1" / "c3" / "d3c_production.py",
+            REPO / "r1" / "c3" / "d3c_smoke.py",
+            REPO / "r1" / "c3" / "d3c_budget.py",
+        ]
+        text = "\n".join(path.read_text(encoding="utf-8") for path in sources)
+        missing = [name for name in ("PBC_D3C_RUN_DIR", "PBC_RUN_KEY", "PBC_ATTEMPT_ID")
+                   if not re.search(re.escape(name) + r"\s*\]?\s*=|setdefault\(" + re.escape(name), text)]
+>       assert not missing, (
+            f"no production module supplies/validates required scope identity env vars {missing}; "
+            "the new gate fails after a scope is spawned unless an out-of-repo caller sets them")
+E       AssertionError: no production module supplies/validates required scope identity env vars ['PBC_D3C_RUN_DIR', 'PBC_RUN_KEY', 'PBC_ATTEMPT_ID']; the new gate fails after a scope is spawned unless an out-of-repo caller sets them
+E       assert not ['PBC_D3C_RUN_DIR', 'PBC_RUN_KEY', 'PBC_ATTEMPT_ID']
+
+r1/tests/test_local_80_addendum_15_d3c_ada_scope_attack.py:308: AssertionError
+=========================== short test summary info ============================
+FAILED r1/tests/test_local_80_addendum_15_d3c_ada_scope_attack.py::test_production_workers_still_join_sibling_cgroup_outside_scope
+FAILED r1/tests/test_local_80_addendum_15_d3c_ada_scope_attack.py::test_scope_identity_env_has_a_production_producer_and_validation
+2 failed, 6 passed in 1.05s

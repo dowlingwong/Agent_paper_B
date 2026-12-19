@@ -1,0 +1,14 @@
+Environment for Local -80 addendum 15 D.3c Ada scope re-check receipts
+Python: /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/venv-bc-20261216/bin/python -B (Python 3.14.5)
+pytest: 9.2.0
+AR_HARNESS_ROOT: /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/frozen18h
+PYTHONDONTWRITEBYTECODE=1; fresh TMPDIR per run; serial one run at a time.
+Reviewed tip: compute-20261219-76-d3c-budget @ ce4e724180f709aea6e359dc64bb1e4106ebd428
+  (parent 4a8e55869ed0fb7d6cfb385576bf0871dab1d80d; compute -76 add. 19/20)
+Review branch: local-20261219-80-addendum-15-d3c-ada-scope-review @ 63783a4699e83882ff74ad9aaff8c7607f994b18
+  adds r1/tests/test_local_80_addendum_15_d3c_ada_scope_attack.py
+New add.15 D.3c attack file only: 6 passed, 2 failed (two blocking findings).
+Affected set (test_d3c_scope, production_wrapper, production, smoke, revision6):
+  163 passed, 9 failed, 1 skipped, 2 subtests passed; all 9 failures in
+  test_d3c_production_wrapper.py (including KeyError PBC_D3C_RUN_DIR in stop_scope).
+No full suite: tier-2 re-check of a P2 Ada scope candidate, not a final code release candidate.
