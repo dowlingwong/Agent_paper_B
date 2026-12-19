@@ -595,3 +595,28 @@ The Science ruling is `reports/20261219-sci-packets/B4F_COST_QUALIFICATION_SCIEN
 5. **Reconcile** R3's 207.52 GPU-h projection with the 90.37 buffered GPU-h that r4 implies at N = 364.
 
 **Deliver** one short plan (.md of at most 15 KB plus a JSON). The Coordinator checks the allowances and submits it to Science. CPU only.
+
+## Addendum 36 · 16:09 CET 19 Dec 2026 · cost qualification r2 REVISE: verified coverage, priced as two options (CPU only)
+
+The ruling is `reports/20261219-sci-packets/B4F_COST_QUALIFICATION_R2_SCIENCE_RULING.md`. Produce one revised plan that prices **two options**. The author chooses the budget, and Science rules on the coverage.
+
+**Option A, compressed with a 4 × 4 Latin square.**
+- **Starts.** Add `openml_credit_approval`, the highest OpenML worker demand at 64.9 s, as a fourth start, so the set is {digits_mlp, tabular_mlp, openml_climate, openml_credit_approval}.
+- **Arm orders.** Use a **4 × 4 Latin square**, so that every arm occupies every position exactly once. This answers "three orders leave arm positions uncovered".
+- **Coverage of the three tasks that remain omitted (sonar, ionosphere, breast_w).** Verify it independently, **component by component and at the level of the selected start**, not from historical per-task maxima:
+  - OpenML training and verification: model type, max_iter, trees and depth bounds against the cells of each selected start;
+  - audit-fit CPU: per-fit bounds, since equal counts do not bound the CPU;
+  - inference: show that the selected tabular start actually reaches the prompt and proposer maxima, or else add an allowance;
+  - I/O.
+- **Allowances.** Where coverage is not shown, add a conservative explicit allowance. Cover zero-observation cases, unexercised runs, tokens, forecasts and loading.
+
+**Option B, all seven tasks.** One high-demand cleared development start per task, 28 campaigns. Rotate arm orders so that every arm × position is covered.
+
+**For both options:**
+1. **Price** them with c as the sum of the arm-specific component maxima plus shared overhead, divided by 4. Shared overhead is **included**: Science computes about 0.182 GPU-h per campaign, giving an illustrative m = 46. Count occupied waiting, cold, partial and shared costs exactly once.
+2. **Reservation.** The reservation is **1.016667 GPU-h per job**, the 3,660 s charge bound, not 1.0.
+3. **Serial admission ledger.** For every job in order, give the settled spend, the outstanding liability and the required headroom at each admission. State the exact total cap needed and the increase over 2.0, **rounded up**.
+4. **Audit CPU.** Check the exact per-fit ceiling, and the cumulative CPU allowance covering qualification, production (18,200 fits = 46.58 CPU-h at the ceiling), overhead and recovery, against 48 CPU-h. Say plainly if the margin is too thin.
+5. **Illustrative N.** Give it under each option's conservative c, clearly labelled as not frozen.
+
+Deliver one short .md and its JSON. The Coordinator then puts the two prices to the author, and the chosen option goes to Science.
