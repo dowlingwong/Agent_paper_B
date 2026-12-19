@@ -32,6 +32,8 @@ This section and the section "Queue 16 Dec" supersede every order, hold and sign
 Priorities: P0 = Paper B evidence, L1, M1, LeadingOnes, §4A, manuscript. P1 = outer-selection follow-up, M2, M3 pilot, Paper C low-cost CPU. P2 = D.3c and other extensions. If one large new experiment fits, it is §4A.
 All cards dated before 16 Dec are historical unless named above.
 
+**19 Dec 22:03 — Local -80 add. 16 (0c0fdce16): §4F endpoint repairs 58b8a6fd7 ACCEPT (record 8f, 169 pass). Prediction rev 4 published on main 034b15561 (sha 3395b95a…, quote at 58b8a6fd7; before any exposure). Compute -75 add. 56 (record 8g + matched suite). Local -80 add. 15 (4fd190123): D.3c Ada scope ce4e72418 NOT ACCEPT (workers/audits outside scope; identity env unproduced) → -76 add. 21.** Handled tips: compute cb3eb857c, local 0c0fdce16, writer f3e873569, infra 2178fc281.
+
 **19 Dec 21:32 — Compute cb3eb857c: Ada reachable again 20:31:50 UTC; native build exited 0 (hashes to verify before reliance); D.3c receiver alive, manifest 6,150 lines, progress unconfirmed; lanes still HOLD pending verification; next poll ≥20:36:50 UTC. Owner budget question open.** Handled tips: compute cb3eb857c, local 0f342bdcd, writer f3e873569, infra 2178fc281.
 
 **19 Dec 21:26 — Compute add. 55 (b1f092177): startup reconciled — A=[t0,t0+4) acquisition/scope/dispatch only; all six cold loads (4 managers + K/P sidecars) inside T; composite 5,603.74 s fits T=5,615 by 11.26 s (one extra cold load fails); 25% option composite 6,662.17 within T=6,677. Ada unreachable again (~20:25 UTC SSH banner timeout): build and D.3c transfer state unknown; both Ada lanes HOLD; ≤1 read-only query per 5 min. Owner budget question open.** Handled tips: compute b1f092177, local 0f342bdcd, writer f3e873569, infra 2178fc281.
