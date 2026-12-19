@@ -75,3 +75,25 @@ Re-run the dry-run match with the fixed script, then submit. Report the script S
 1. **Archive paths.** The earlier packing command used `tar -C code r1 docs`, but the probe expects `src/r1` and `src/docs`. Build the archive so its members sit under `src/`. Before submitting, list it with `tar -tf` and confirm that `src/r1/...` and `src/docs/...` are present.
 2. **Artefacts.** Transfer **only** these files under `artefacts/`, keeping their subpaths: the A5 `stage_s/best` files, `calibrated/temperature.json` and `docs/r1/reports/trackp_p4_arm_pins_20261207/full/kev-4b.json`. Together that is exactly the 7 files listed in deepthought `/tmp/pbc-75-check-WePzKD/source.sha256`. **Do not transfer the whole `artefacts/` tree.**
 3. **Digests.** Full source digest verification has already PASSED, Gemma included (`coord/infra` 4a6deaf83; `source.sha256` SHA-256 692845bb…). No further full source copy is needed. Inside the job, re-hash only the transferred files against `source.sha256`, and STOP on any mismatch.
+
+## Addendum 11 · 02:35 CET 19 Dec · URGENT: job 760388.0 is mis-packaged. Hold and repair go to Codex; Compute does the corrected submission
+
+**Facts.** Compute submitted **760388.0** at 02:33:58 CET, before it had read addenda 9 and 10. Codex checked it read-only: at 02:34:26 and 02:35:08 it showed `JobStatus = 1` (idle) and `NumJobStarts = 0`. Codex's `tar` listing of the staged archive shows it cannot pass:
+- members are `r1/…` and `docs/…`, without the `src/` prefix;
+- the arm is wrong: `qwen3.5-4b-base-lr0.0001-s0/attempt-01` and `qwen3.5-4b-base.json`.
+
+The required arm is `out/trackp-p4-p2-a5-20261206-a/full/pooled/kev-4b-lr0.0001-s0/attempt-02/stage_s/best`, its sibling `calibrated/temperature.json`, and `docs/r1/reports/trackp_p4_arm_pins_20261207/full/kev-4b.json` under `artefacts/`. These are the 7 files of deepthought `/tmp/pbc-75-check-WePzKD/source.sha256`. The remote `probe75.py` also lacks the GPU-identity and response checks of addendum 9.
+
+**Ownership change, for this narrow unit only.** Compute cannot read this before its current round ends.
+- Codex is temporary sole operator for:
+  - **holding 760388.0**, atomically and only if it is still idle with 0 starts: `condor_hold -constraint 'ClusterId == 760388 && ProcId == 0 && NumJobStarts == 0 && JobStatus == 1'`;
+  - **repairing the staged archive**: `src/r1`, `src/docs`, exactly those 7 artefact files with their subpaths, re-hashed against `source.sha256`.
+- If 760388.0 has already started, Codex does nothing to it, and Compute follows addendum 9: do not interrupt or edit; verify containment and outcomes; no automatic retry.
+- Codex journals the hold and the repaired archive (member list and SHA-256) on `coord/infra`, then releases the unit.
+
+**Compute, at your next round.**
+1. Read addenda 9–11.
+2. Fix `probe75.py` per addendum 9 and verify the repaired archive with `tar -tf`.
+3. `condor_rm` the held 760388.0 and record it as **withdrawn before start (0 starts, 0 GPU-h)**. It does not count as the attempt.
+4. Submit the corrected probe **once** and report its ID.
+5. Submit nothing else for -75 until then.
