@@ -25,12 +25,14 @@ This section and the section "Queue 16 Dec" supersede every order, hold and sign
 |---|---|---|
 | **Local** | `-65` → `-66` (P0) → `-72` (C P0 proof check) → `-70` (P1, preparation) → `-71` (P2, design) | accepted: … -60, -62, -64 |
 | **Compute** | **`-63` running (first, always)**; beside it, Mac CPU only: `-67` (C P0) → `-68` (B P1) → `-69` (C P1 design) | accepted: … -61, -63 first start |
-| **Writer** | `-24` (P0, effect-size presentation) | accepted: … -22, -23 (manuscript main fc3c3dc1a) |
+| **Writer** | `-24` (P0) → `-25` (C fragment; ready only after the Science verdict on -67) | accepted: … -22, -23 (manuscript main fc3c3dc1a) |
 | **Science** | no open request | §4A pilot result ACCEPT (N = 329); §4A confirmation v3 ACCEPT (1efcefb8…) |
 | **Coordinator** | technical acceptance, merges, B stage packet, canon/COMPUTE.md update after compute -01, daily Chinese digest | |
 
 Priorities: P0 = Paper B evidence, L1, M1, LeadingOnes, §4A, manuscript. P1 = outer-selection follow-up, M2, M3 pilot, Paper C low-cost CPU. P2 = D.3c and other extensions. If one large new experiment fits, it is §4A.
 All cards dated before 16 Dec are historical unless named above.
+
+**19 Dec 01:13 — compute -67 (533e68bb2) accepted: exact decomposition on oracle_v3 Q2, residual 0, released G_real reproduced exactly; single-group Δ_policy −7.15e−07 (mixture action is not a group upper bound). Science reading requested (case 20261219-c-decomposition-67-reading). -69 addendum 2 (§4I grid ρ ∈ {0, 3/8, 3/4, 1} + full; result to Science then Writer). Writer -25 queued, not ready until the verdict. Writer polling since 01:12 (-24).** Handled tips: compute 533e68bb2, local 63386231a, writer daf07d490, infra 7d0227e5f.
 
 **19 Dec 01:11 — Codex delivery (coord/infra 7d0227e5f, branch 516c61f55) merged: research main e07616cd1 (8 doc/LaTeX files, PLAN one row R1-BC-EFFECT-SIZE, no code; D8 ok). compute -69 addendum 1: monotonicity guaranteed only for the optimal observable policy under nested signals. local -72 issued: independent proof check of the new C theory (after -66). Local and Writer: events of 01:06 pending, consumed at their next 30-minute poll (local round ended 00:55 before the cards, writer 00:42); no restart.** Handled tips: compute 2ad99f335, local 63386231a, writer daf07d490, infra 7d0227e5f.
 
