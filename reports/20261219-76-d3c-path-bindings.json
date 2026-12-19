@@ -35,6 +35,19 @@
     "history may contain only current unit/campaign live pre-action ledger entries without audit/outcome fields",
     "same-unit identical-tree start/final audit reuse only; no cross-campaign or cross-retry audit reuse"
   ],
+  "launch_binding": {
+    "accounting_deadman": "accounting and independent dead-man start at lease acquisition; poller stays alive until release of both leases is confirmed; stalled release callback bounded by release_timeout_s",
+    "admission_predicate_verbatim": "projected <= U_max and B = 128 - S - Q >= 9.3446785 GPU-h for every admission and recovery; S is the cumulative actual uncapped spend across all attempt directories of the stage (failed, interrupted and recovered included), read from the durable cost ledger reconciled before each admission; Q is the worst-case remainder of every outstanding unit",
+    "branch": "compute-20261219-76-d3c-budget",
+    "commit": "d791ec17e82099bcf9d89388f2e693aab96586c8",
+    "files": {
+      "r1/c3/d3c_audit_isolation.py": "f7468b4fc8286d123dc3dad75c42be1fc470c82dba244673339fb9e816f50a5d",
+      "r1/c3/d3c_budget.py": "2c1655b47ed1a8adcbc1fa9168424e6e13dc200c57ea4b72997487e056b2e9a6",
+      "r1/c3/d3c_launch_binding.py": "c0c61108dbc609a2b9c7cd226654f80c157c42fb42dc6fa6b750218c4afe6293"
+    },
+    "integration_tests": "r1/tests/test_d3c_revision6.py (5 tests: admission predicate, unreconciled refuses, final_outcome, launch acquisition/release, stalled callback bounded/60s bound)",
+    "release_bound": "detection 5 s + poll interval <=1 s + release <=54 s = 60 s per host; H=2x60s=120 card-seconds"
+  },
   "launch_binding_fields_open": [
     "<launch_root>",
     "<unit_root>",
@@ -64,6 +77,7 @@
     "<unit_root>/ledger",
     "<unit_root>/evidence"
   ],
+  "revision6_utc": "2026-12-19T06:30:02Z",
   "schema": "d3c_path_bindings/v2",
   "sealed_markers": [
     "sealed",

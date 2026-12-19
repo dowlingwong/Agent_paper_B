@@ -10,6 +10,7 @@ MAIN_OLD = "d4f06c705067cbaa4ac9065ef2af6444ad79fc75"
 MAIN_NOW = "8c6c59df7ed983916496dae59f8211684d9b443f"
 CAND = "e5f6413b98ecbc309eee34c4063bc365c4c405a9"
 REV5 = "fb31ff2817234bec94d2e37ed98da278712548fc"
+REV6 = "d791ec17e82099bcf9d89388f2e693aab96586c8"
 R8C = "aec206c3a1dc42f8d15e98a2d4ad2f1ff9e1e808"
 MERGES = {
     "candidate_d4f_plus_e5f": ("1f4593be2d9ae132cbe3fd498727fc7ef3d4b153", MAIN_OLD, CAND),
@@ -33,10 +34,10 @@ def git_show(c, p):
     return subprocess.check_output(["git", "-C", str(REPO), "show", f"{c}:{p}"], errors="surrogateescape")
 
 
-res = {"schema": "d3c_stage_packet_verification_v5",
-       "task": "compute/20261219-76 addendum 12 (revision 5)",
+res = {"schema": "d3c_stage_packet_verification_v6",
+       "task": "compute/20261219-76 addendum 13 (revision 6)",
        "main_old_commit": MAIN_OLD, "main_now_commit": MAIN_NOW, "candidate_commit": CAND,
-       "revision4_commit": "85169a97a9852e04d2aa664090a1f9b15553cd92", "revision5_commit": REV5, "r8_commit": R8C}
+       "revision4_commit": "85169a97a9852e04d2aa664090a1f9b15553cd92", "revision5_commit": REV5, "current_guard_commit": REV6, "r8_commit": R8C}
 
 # roster (unchanged)
 rp = PACKET / "roster.json"; r = json.loads(rp.read_text())
@@ -152,8 +153,8 @@ for f in code_idx["files"]:
     fp = PACKET / "evidence" / "d3c_budget_isolation" / Path(f["file"]).name
     if not (fp.is_file() and sha(fp.read_bytes()) == f["sha256"] and fp.stat().st_size == f["bytes"]):
         bad_code.append(f["file"])
-res["code_evidence"] = {"commit": code_idx.get("commit"), "expected_commit": REV5,
-                        "commit_match": code_idx.get("commit") == REV5,
+res["code_evidence"] = {"commit": code_idx.get("commit"), "expected_commit": REV6,
+                        "commit_match": code_idx.get("commit") == REV6,
                         "files": len(code_idx["files"]),
                         "all_match": not bad_code, "bad": bad_code, "tests": code_idx.get("tests")}
 
@@ -188,12 +189,53 @@ res["budget"] = {
     "future_skew_tolerance_s": bud["revision2_budget_guard"]["future_skew_tolerance_s"],
     "deadman": bud["revision2_budget_guard"]["independent_deadman_release"],
     "deadman_math_ok": bud["revision2_budget_guard"]["independent_deadman_release"]["detection_latency_s"] +
+                       bud["revision2_budget_guard"]["independent_deadman_release"]["poll_interval_s_max"] +
                        bud["revision2_budget_guard"]["independent_deadman_release"]["release_after_detection_bound_s"] == 60.0}
 res["pins"] = {
     "schema": pins["schema"], "candidate_commit": pins["candidate_commit"],
     "guard_integration_commit": pins["guard_integration_commit"],
+    "current_guard_commit": pins.get("current_guard_commit"),
     "integration_code_present": "integration_code" in pins,
     "storage_projection": pins["storage_projection"], "path_bindings": pins["path_bindings"]}
+# revision-6 active cross-reference checks: all references regenerated from files, no stale active hash
+stale_hashes = ("1d3119e9c53672e2347265ddfcba35fb2cbe5f252b43503f11de9aa190636738",
+                "31e773c44b359e039ce0852737778e81398bb06d1c4d587269b9734ee85a90d2",
+                "9ffb67cfe8283d8bdf18ff295316b9f108bded34e8899903f052235afc4ba201")
+pb_file_sha = sha((PACKET / "PATH_BINDINGS.json").read_bytes())
+sp_file_sha = sha((PACKET / "storage_projection.json").read_bytes())
+pins_file_sha = sha((PACKET / "pins.json").read_bytes())
+bud_file = json.loads((PACKET / "budget.json").read_text())
+ce = json.loads((REPORTS / "20261219-76-d3c-pins-extract.json").read_text())
+active_docs = {"budget.json": bud_file, "pins.json": pins, "extract": ce}
+stale_hits = []
+for name, doc in active_docs.items():
+    blob = json.dumps(doc, sort_keys=True)
+    for h in stale_hashes:
+        if h in blob:
+            stale_hits.append({"doc": name, "hash": h})
+ref_ok = (bud_file["path_bindings"]["sha256"] == pb_file_sha and
+          bud_file["storage_projection"]["sha256"] == sp_file_sha and
+          pins["path_bindings"]["sha256"] == pb_file_sha and
+          pins["storage_projection"]["sha256"] == sp_file_sha and
+          ce["path_bindings"]["sha256"] == pb_file_sha and
+          ce["storage_projection"]["sha256"] == sp_file_sha and
+          ce["source_sha256"] == pins_file_sha and
+          ce["guard_integration_commit"] == REV6 and
+          pins["guard_integration_commit"] == REV6 and
+          pins.get("current_guard_commit") == REV6 and
+          not stale_hits and
+          "projected <= U_max and B = 128 - S - Q >= 9.3446785 GPU-h" in bud_file["revision6_note"]["admission_predicate_verbatim"] and
+          ce["revision6"]["admission_predicate_verbatim"] == pins["revision6"]["admission_predicate_verbatim"])
+res["revision6_cross_refs"] = {"pb_file_sha": pb_file_sha, "sp_file_sha": sp_file_sha,
+                               "pins_file_sha": pins_file_sha, "stale_hits": stale_hits,
+                               "ok": bool(ref_ok)}
+res["revision6_launch"] = {
+    "module_sha256": pins["revision6"]["files"].get("r1/c3/d3c_launch_binding.py"),
+    "tests_sha256": pins["revision6"]["files"].get("r1/tests/test_d3c_revision6.py"),
+    "predicate_quoted": bool(pins["revision6"]["admission_predicate_verbatim"]),
+    "per_host_bound_seconds": 5.0 + 1.0 + 54.0,
+    "H_gpu_h": bud_file["revision2_budget_guard"]["H_gpu_h"],
+}
 
 # stage required terms
 stage = (PACKET / "D3C_STAGE_RECORD_20261219.md").read_text()
@@ -203,8 +245,14 @@ terms = ["No separate directional prediction", "No cross-node pooling", "Explici
          "FUTURE_SKEW_TOLERANCE_S = 2.0", "DeadmanLeaseRelease", "D3CStorageGuard",
          "ProductionHarnessCampaign.run", "D3CController._prefix", "Cache.put",
          "pre_attempt_check", "actual_spent_card_seconds", "Revision 5",
-         "held-card wall time", "dead-man timer", "50/50"]
+         "held-card wall time", "dead-man timer", "50/50",
+         "Revision 6", "B = 128 - S - Q >= 9.3446785", "D3CLeaseLaunchBinding",
+         "detection 5 s", "poll interval 1 s", "release <= 54 s", "final_outcome"]
+# revision6 extra terms must appear in the revision-6 section, not only historical text
+rev6_stage = ("## Revision 6" + stage.split("## Revision 6", 1)[-1]) if "## Revision 6" in stage else ""
+terms += ["projected <= U_max", "cumulative actual uncapped spend", "released", "final_outcome"]
 res["stage_required_terms"] = {t: (t in stage) for t in terms}
+res["stage_revision6_terms"] = {t: (t in rev6_stage) for t in ("Revision 6", "projected <= U_max", "B = 128 - S - Q >= 9.3446785", "cumulative actual uncapped spend", "D3CLeaseLaunchBinding", "final_outcome", "57 passed")}
 
 # top-level extracts under reports/ each <= 40 KiB and byte-match packet copies
 extracts = {}
@@ -220,7 +268,7 @@ fp = REPORTS / "20261219-76-d3c-pins-extract.json"
 pe = json.loads(fp.read_text()) if fp.is_file() else {}
 extracts[fp.name] = {"exists": fp.is_file(), "bytes": fp.stat().st_size if fp.is_file() else None,
                      "under_40KiB": fp.is_file() and fp.stat().st_size <= 40960,
-                     "guard_commit_matches": pe.get("guard_integration_commit") == REV5,
+                     "guard_commit_matches": pe.get("guard_integration_commit") == REV6,
                      "source_sha_matches_packet": pe.get("source_sha256") == sha((PACKET / "pins.json").read_bytes())}
 res["top_level_extracts"] = extracts
 
@@ -233,13 +281,16 @@ for f in sorted(PACKET.rglob("*")):
 ok = (not bad and not bad_r5 and not bad_mod and all(v["match"] for v in mt.values()) and
       not bad_bind and not bad_code and res["code_evidence"]["commit_match"] and
       all(v for v in res["stage_required_terms"].values()) and
+      all(res["stage_revision6_terms"].values()) and
       all(v["under_40KiB"] and v["exists"] for v in extracts.values()) and
       res["storage"]["math_ok"] and res["budget"]["deadman_math_ok"] and
-      all(v["valid"] for vals in spans.values() for v in vals))
+      ref_ok and all(v["valid"] for vals in spans.values() for v in vals))
 res["ok"] = bool(ok)
 (PACKET / "verification.json").write_text(json.dumps(res, indent=2, sort_keys=True) + "\n")
 print(json.dumps({"ok": res["ok"], "root_bad": bad, "rev5_bad": bad_r5, "merges": {k: v["match"] for k, v in mt.items()},
                   "pins_checked": len(pins["candidate_pinned_files_sha256"]),
                   "stage_terms_ok": all(res["stage_required_terms"].values()),
+                  "stage_revision6_terms_ok": all(res["stage_revision6_terms"].values()),
+                  "cross_refs_ok": ref_ok, "stale_hits": stale_hits,
                   "extracts_ok": all(v["under_40KiB"] and v["exists"] for v in extracts.values())}, sort_keys=True))
 sys.exit(0 if res["ok"] else 1)

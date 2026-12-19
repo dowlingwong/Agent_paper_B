@@ -1,7 +1,7 @@
 {
   "branch": "compute-20261219-76-d3c-budget",
   "candidate_merged": "e5f6413b98ecbc309eee34c4063bc365c4c405a9",
-  "commit": "fb31ff2817234bec94d2e37ed98da278712548fc",
+  "commit": "d791ec17e82099bcf9d89388f2e693aab96586c8",
   "consumer_guard_calls": {
     "cache": [
       "r1/c3/d3c_audit.py:115-116 Cache.__init__ -> guard checks",
@@ -23,16 +23,22 @@
   },
   "files": [
     {
-      "bytes": 36324,
-      "file": "r1/c3/d3c_budget.py",
-      "packet_file": "d3c_budget.py",
-      "sha256": "e7430c00d12dc700db5522d80180b8972771384ca5f79c4c412c0471828d0a5d"
+      "bytes": 21136,
+      "file": "r1/c3/d3c_audit.py",
+      "packet_file": "d3c_audit.py",
+      "sha256": "d12ce2afa7e12d885f48e7a6fc308a60a58edef7ffc461b49c752801dc12ff54"
     },
     {
-      "bytes": 13938,
+      "bytes": 15437,
       "file": "r1/c3/d3c_audit_isolation.py",
       "packet_file": "d3c_audit_isolation.py",
-      "sha256": "0df87f3edd2705f1b7ff6fec8dc7d31748e6709ea670f062cffa9f033a725336"
+      "sha256": "f7468b4fc8286d123dc3dad75c42be1fc470c82dba244673339fb9e816f50a5d"
+    },
+    {
+      "bytes": 43478,
+      "file": "r1/c3/d3c_budget.py",
+      "packet_file": "d3c_budget.py",
+      "sha256": "2c1655b47ed1a8adcbc1fa9168424e6e13dc200c57ea4b72997487e056b2e9a6"
     },
     {
       "bytes": 10798,
@@ -41,10 +47,10 @@
       "sha256": "045e8e6efd5affff693cbaef45d0f970b75b036c79a76d5080d86c5d4465dcb7"
     },
     {
-      "bytes": 21136,
-      "file": "r1/c3/d3c_audit.py",
-      "packet_file": "d3c_audit.py",
-      "sha256": "d12ce2afa7e12d885f48e7a6fc308a60a58edef7ffc461b49c752801dc12ff54"
+      "bytes": 9134,
+      "file": "r1/c3/d3c_launch_binding.py",
+      "packet_file": "d3c_launch_binding.py",
+      "sha256": "c0c61108dbc609a2b9c7cd226654f80c157c42fb42dc6fa6b750218c4afe6293"
     },
     {
       "bytes": 329552,
@@ -53,16 +59,16 @@
       "sha256": "14951193872b03f6f972e16ff2facae16d547327956283b731b519ec4ccc5474"
     },
     {
-      "bytes": 10991,
-      "file": "r1/tests/test_d3c_budget.py",
-      "packet_file": "test_d3c_budget.py",
-      "sha256": "7e3f5e141aa4e0cfd9ba22069b0a5c9618cb2603d7139a3b9321e272406b9efb"
-    },
-    {
       "bytes": 8139,
       "file": "r1/tests/test_d3c_audit_isolation.py",
       "packet_file": "test_d3c_audit_isolation.py",
       "sha256": "25db241b700c364862d8d57478c5cd0624cf7014488561e0dd4df11e2a3f57cc"
+    },
+    {
+      "bytes": 10991,
+      "file": "r1/tests/test_d3c_budget.py",
+      "packet_file": "test_d3c_budget.py",
+      "sha256": "7e3f5e141aa4e0cfd9ba22069b0a5c9618cb2603d7139a3b9321e272406b9efb"
     },
     {
       "bytes": 8303,
@@ -71,10 +77,16 @@
       "sha256": "e443fc5dfc4dfe35094454b3d28ccacb7d82cf0dd324c59ab84ac0142cd8fadf"
     },
     {
-      "bytes": 10008,
+      "bytes": 7217,
+      "file": "r1/tests/test_d3c_isolation_integration.py",
+      "packet_file": "test_d3c_isolation_integration.py",
+      "sha256": "af7288af97a4319682fbb7dc6067efe2ea9be2d4c4888a07f64da5cc0e4ef809"
+    },
+    {
+      "bytes": 10193,
       "file": "r1/tests/test_d3c_revision4.py",
       "packet_file": "test_d3c_revision4.py",
-      "sha256": "75ff69493e27e5276d6421fbf809e9af1b4ab7121a965eb8683849cb5a39e8ec"
+      "sha256": "cf3602aa187e2d0feeeec05e1663d5c00f21aa48e4cb065de4c6ec094075c83a"
     },
     {
       "bytes": 4885,
@@ -83,34 +95,21 @@
       "sha256": "17740ce797a3250feca9837fae8507ba6374e6e487fc427dea490469afe3be09"
     },
     {
-      "bytes": 7217,
-      "file": "r1/tests/test_d3c_isolation_integration.py",
-      "packet_file": "test_d3c_isolation_integration.py",
-      "sha256": "af7288af97a4319682fbb7dc6067efe2ea9be2d4c4888a07f64da5cc0e4ef809"
+      "bytes": 10569,
+      "file": "r1/tests/test_d3c_revision6.py",
+      "packet_file": "test_d3c_revision6.py",
+      "sha256": "3aa243b8f27ae2a21fa04d25c21dfff254ff877ca3c817aa1a9f3e170e5e7bff"
     },
     {
-      "bytes": 8552,
-      "file": "test_output.txt",
+      "bytes": 156,
+      "file": "evidence/test_output.txt",
       "packet_file": "test_output.txt",
-      "sha256": "e98a51260e74a7bcf07e7299b63e492780123abb62b2689d01ab2e4a3e8f6b9c"
+      "sha256": "f56779193f539bb42a3eb58c4c1e65b3ef709b53294cafebab705c00753615ce"
     }
   ],
   "parent_main": "542ccbe21b87b6e967e4ddb7b1053cbe4ba6aada",
   "previous_revision_commit": "85169a97a9852e04d2aa664090a1f9b15553cd92",
+  "revision6_notes": "revision 6 code commit d791ec17e82099bcf9d89388f2e693aab96586c8 (parent rev5 fb31ff2817234bec94d2e37ed98da278712548fc): one admission predicate, reconciled S, launch binding, final_outcome guard",
   "schema": "d3c_budget_isolation_code_index/v3",
-  "tests": {
-    "additional_affected": "production consumers unchanged at revision 5; revision-4 run: pytest r1/tests/test_d3c_audit.py r1/tests/test_d3c_per_call_integration.py r1/tests/test_d3c_runner.py r1/tests/test_d3c_production.py -> 94 passed, 1 skipped in 189.57s; 62/62 production",
-    "command": "AR_HARNESS_ROOT=/Users/wongdowling/Documents/autoresearch_harness PYTHONPATH=. PYTHONDONTWRITEBYTECODE=1 TMPDIR=<fresh> /Users/wongdowling/Documents/agent_paper_B-workers/compute/.venv/bin/python -B -m unittest -v r1.tests.test_d3c_budget r1.tests.test_d3c_audit_isolation r1.tests.test_d3c_budget_isolation_attack r1.tests.test_d3c_revision4 r1.tests.test_d3c_isolation_integration r1.tests.test_d3c_revision4_attack",
-    "core_affected": {
-      "failed": 0,
-      "note": "Local -79 add.3 findings 1-2 fixed: held-card wall floor/undercount STOP and dead-man timer auto-start",
-      "passed": 50
-    },
-    "failed": 0,
-    "log": "test_output.txt",
-    "log_sha256": "e98a51260e74a7bcf07e7299b63e492780123abb62b2689d01ab2e4a3e8f6b9c",
-    "note": "revision 5: 48 previous tests (incl. Local -79 add.3 attack tests) + 2 new revision-5 tests; all six affected modules pass",
-    "passed": 50,
-    "seconds": 0.304
-  }
+  "tests": "57 affected budget/isolation/integration tests pass on revision 6 (50 previous + 7 revision-6/updated)"
 }

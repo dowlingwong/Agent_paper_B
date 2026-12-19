@@ -40,11 +40,11 @@ continuation again.
 
 ## Latest known state (outcome-blind metadata only)
 
-- Latest watcher line `2026-12-19T06:16:27Z`, iteration 83 (read `06:17Z`):
-  `return_code`: null (running); `complete_attempts`: 232; `attempt_dirs`: 233;
-  `stopped_terminals`: 0; `retried_arms`: 0; `pair_checks_pass`: 77;
-  `pair_checks_nonpass`: 0; `verified_pairs`: 77; `last_verified_campaign`:
-  `openml_breast_w__s11100077`; `pair_hours_used`: `13.976586500803629` of `243.313125`;
+- Latest watcher line `2026-12-19T06:26:28Z`, iteration 84 (read `06:31Z`):
+  `return_code`: null (running); `complete_attempts`: 234; `attempt_dirs`: 235;
+  `stopped_terminals`: 0; `retried_arms`: 0; `pair_checks_pass`: 78;
+  `pair_checks_nonpass`: 0; `verified_pairs`: 78; `last_verified_campaign`:
+  `openml_breast_w__s11100078`; `pair_hours_used`: `14.143568477365706` of `243.313125`;
   `services_alive`: 2 (1 proposer, 1 sidecar); `service_scopes_active`: 1;
   `proposer_free_mib`: `9876`; `sidecar_free_mib`: `21922`; no wake.
 - Live sessions rechecked `06:09Z`: deepthought2 `pbc-20261218-63c-continuation`
