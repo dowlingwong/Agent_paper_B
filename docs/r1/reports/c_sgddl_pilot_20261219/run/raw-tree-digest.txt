@@ -1,0 +1,8 @@
+remote_out=/home/dowling/r1_tracks/pbc-20261219-77-pilot-01/out
+raw_files=1731
+raw_bytes=164716231
+raw_tree_digest_sha256=580d113c64a8da6ebcbaa52b515d2803db39bc99cc7ce61bfa1d7397469d5fc9
+method=sorted per-file sha256sum lines over out/** hashed once with sha256sum
+complete_json_sha256=acbbde92fab62e778eaa7fe9359b1528cf1698a0bc4d12354e7509e39ee21e42
+config_json_sha256=25e5efead748c8213a40526ec4eb0842c0ae81e385977b768612e14b9d106da0
+summary_json_sha256=113d9a84be319c177b16f3b684cc98b7e9aed1323d578875663eb2e7001ce1ff
