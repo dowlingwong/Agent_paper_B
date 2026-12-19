@@ -32,6 +32,8 @@ This section and the section "Queue 16 Dec" supersede every order, hold and sign
 Priorities: P0 = Paper B evidence, L1, M1, LeadingOnes, §4A, manuscript. P1 = outer-selection follow-up, M2, M3 pilot, Paper C low-cost CPU. P2 = D.3c and other extensions. If one large new experiment fits, it is §4A.
 All cards dated before 16 Dec are historical unless named above.
 
+**19 Dec 07:34 — D.3c PLAN FREEZE IN FORCE (C SGD-DL pilot stage, Science ACCEPT 20261219-c-sgddl-pilot-stage-r6). From now until the pilot's terminal record, the Coordinator publishes no D.3c PLAN row or launch authority. Lifted only by a dated STATE entry after the pilot terminal record.** Handled tips unchanged.
+
 **19 Dec 07:33 — Local -78 add. 11 release suite PASS (83e496251; 0 new IDs) → pilot wrapper/verifier e204815 merged to research main e29e9eb33 (D8 ok); pilot stage r6 recheck submitted (89a633c0…). Compute: §4F launch binding (04414f9f0 → ce20f5a16), §4F record rev 2 (35fffb294, 112 checks), D.3c rev 6 (798a5b89b, d791ec17e, 57 tests). Divergent d3c_audit_isolation.py on the two branches → -75 addendum 27 (one canonical module). New local -80 (§4F launch binding review).** Handled tips: compute 798a5b89b, local 83e496251, writer f9eeda895, infra 701f82778.
 
 **19 Dec 07:12 — Science D.3c r4 REVISE (ruling filed): stale digest cross-refs; one admission predicate (Coordinator note rev 5: projected ≤ U_max and B ≥ 9.3446785 with S cumulative across attempts, every admission and recovery); accounting/dead-man from acquisition to confirmed release incl. polling latency; final_outcome exception. Compute -76 addendum 13; local -79 addendum 5.** Handled tips unchanged.
