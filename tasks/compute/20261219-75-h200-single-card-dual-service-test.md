@@ -842,3 +842,26 @@ This supersedes the hardware hold and the TASL-only placement for §4F and D.3c.
   5. Produce an Ada qualification protocol, r3, which the Coordinator sends to Science.
 
   Only after Science ACCEPT, PLAN and technical acceptance: the short rehearsal, then the four serial qualification jobs.
+
+## Addendum 48 · 20:45 CET 19 Dec 2026 · Coordinator decision on the addendum 45 item 2 STOP: the narrow endpoint-validity repairs are APPROVED (one implementer: Compute)
+
+Compute's report (`coord/compute` 62a7ecfbe) reproduces two failures of the invariants Science requires (stage r5 item 2). Hold all exposure. **Approved repairs, in one pass**, at a new tip on `compute-20261219-75-b4f-launch-binding`, parent 2abadb886:
+1. **KEPT validity.** A missing or non-finite executed primary metric can **never** be KEPT, nor become or replace the incumbent. Reject it at the worker-result boundary, so that it is recorded as `failed_invalid` / divergent and still charged. Also refuse an already-kept ledger row that has no finite metric, at extraction and at snapshot. Do this in the §4F executor layer. **Do not edit the pinned harness or the 11 pinned r1/c3 release files.** If the harness must change, STOP and report.
+2. **Zero keeps.** Add an explicit assertion, before a zero-keep final is accepted, that the final file map equals the shared start, byte for byte. Fail closed otherwise.
+3. **Invalid STOP exclusion.** The runner must honour the executor's terminal status. Any arm terminal other than COMPLETE or a legitimate cap stop (`worker_runs` or `llm_call_cap`) makes the endpoint **invalid**, even when an early final exists, and the audit of that arm is refused, so the endpoint is `MISSING_ENDPOINT`. The audit and the analysis require an authenticated successful terminal record bound to the snapshot. `b4f_analysis` checks the terminal status, not only the audit status and the gains.
+
+**Tests.** Your three `test_add45.py` diagnostics are converted into regression tests that must now pass for the right reason. All of Local's attack files, addenda 6 to 12, and your affected suites must pass unchanged. Regenerate the stage record as revision 8e, with code hashes plus the record items from addendum 45 item 1, and run `verify_packet`.
+
+**Consequence for the prediction artefact.** The quoted search-divergence rule in revision 3 describes the old code. Requote the changed code verbatim, with file:line and sha256, in a new `search_divergence_quote.md`. The Coordinator then issues prediction revision 4 and publishes it on main before any exposure. Local then attack-reviews the repairs.
+
+**Addendum 45 items 1 and 3** (the record and the full matched comparison) continue, at the **new** tip. The full base-versus-candidate comparison must be run at the final candidate.
+
+**Science protocol r2 ruling** (`B4F_QUALIFICATION_PROTOCOL_R2_SCIENCE_RULING.md`, REVISE) is filed. It was written for the A100 and HTCondor path, which addendum 47 now replaces with Ada. Carry its substance into the Ada protocol r3:
+- startup inside the 25 s, with a matching deadline origin;
+- component bounds proven before the rehearsal is spent: 5 s detection under load, 18 s through confirmed release, 2 s for clock and billing;
+- the release and callback windows reconciled with the 18 s;
+- a single durable liability;
+- duration invariance;
+- no second rehearsal.
+
+The HTCondor cadence question falls away on Ada, because the systemd scope with `RuntimeMaxSec` and our own watchdog is the enforcement. The 7.146 total stays.
