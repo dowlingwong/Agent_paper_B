@@ -171,6 +171,39 @@ class BudgetTests(unittest.TestCase):
                 self.assertTrue(h.state["stopped"])
                 self.assertFalse(h.can_admit()["admit"])
 
+    def test_future_skew_within_tolerance_does_not_stop(self):
+        for skew in (0.0015, 1.9):
+            with tempfile.TemporaryDirectory() as td:
+                p = Path(td) / "budget.json"
+                g = B.D3CBudgetGuard(p)
+                g.admit("u", ["c1", "c2"], 1000.0)
+                calls = []
+                now = 1010.0
+                r = g.watchdog(now, observed_card_seconds=20.0,
+                               last_telemetry_at=now + skew,
+                               stop_hook=lambda uid, reason: calls.append((uid, reason)) or {"released": True})
+                self.assertEqual(r["action"], "continue", skew)
+                self.assertEqual(calls, [], skew)
+                self.assertFalse(g.state["stopped"], skew)
+                h = B.D3CBudgetGuard(p)
+                self.assertFalse(h.state["stopped"])
+
+    def test_future_skew_beyond_tolerance_stops(self):
+        with tempfile.TemporaryDirectory() as td:
+            p = Path(td) / "budget.json"
+            g = B.D3CBudgetGuard(p)
+            g.admit("u", ["c1", "c2"], 1000.0)
+            calls = []
+            now = 1010.0
+            r = g.watchdog(now, observed_card_seconds=20.0,
+                           last_telemetry_at=now + 2.1,
+                           stop_hook=lambda uid, reason: calls.append((uid, reason)) or {"released": True})
+            self.assertEqual(r["action"], "budget_stop")
+            self.assertEqual(len(calls), 1)
+            self.assertTrue(g.state["stopped"])
+            with self.assertRaises(B.BudgetStop):
+                g.admit("next", ["c1"], 1020.0)
+
     def test_overrun_attempt_clamps_charge_and_records_request(self):
         g = B.D3CBudgetGuard()
         g.admit("u", ["c1"], 1000.0)

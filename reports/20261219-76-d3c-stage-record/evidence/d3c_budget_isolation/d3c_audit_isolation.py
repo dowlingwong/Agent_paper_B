@@ -48,11 +48,18 @@ def _overlaps(a: Path, b: Path) -> bool:
 
 
 def _check_history_keys(value: Any, entry_index: int, path: str = "entry") -> None:
-    """Reject forbidden audit/outcome keys recursively in mappings and nested lists."""
+    """Reject forbidden audit/outcome keys recursively in mappings and nested lists.
+
+    The live campaign ledger's own ``final_outcome`` field is part of the current campaign's
+    pre-action ledger history (its value is the worker outcome of the current campaign, not a
+    terminal audit); it is allowed only at the top level of a ledger entry and its value is still
+    checked recursively.
+    """
     if isinstance(value, Mapping):
         for key, child in value.items():
             low = str(key).casefold()
-            if any(tok in low for tok in FORBIDDEN_HISTORY_KEYS):
+            if any(tok in low for tok in FORBIDDEN_HISTORY_KEYS) and not (
+                    path == "entry" and key == "final_outcome"):
                 raise AuditIsolationError(
                     f"history entry {entry_index} carries audit/outcome key {path}.{key}")
             _check_history_keys(child, entry_index, f"{path}.{key}")
@@ -101,15 +108,20 @@ class AuditIsolationGuard:
                  prior_unit_roots: Sequence[str | Path] = (),
                  prior_audit_roots: Sequence[str | Path] = (),
                  current_attempt_id: str | None = None,
+                 campaign_id: str | None = None,
+                 admission_unit_id: str | None = None,
+                 attempt_id: str | None = None,
                  forbid_hardlinks: bool = True):
-        if not unit_id:
-            raise AuditIsolationError("unit_id is required")
-        self.unit_id = unit_id
+        if not unit_id and not admission_unit_id:
+            raise AuditIsolationError("unit_id or admission_unit_id is required")
+        self.unit_id = unit_id or admission_unit_id
+        self.admission_unit_id = admission_unit_id or self.unit_id
+        self.campaign_id = campaign_id or self.unit_id
         self.unit_root = _resolve(unit_root)
         self.policy = policy
         self.prior_unit_roots = tuple(_resolve(p) for p in prior_unit_roots)
         self.prior_audit_roots = tuple(_resolve(p) for p in prior_audit_roots)
-        self.current_attempt_id = current_attempt_id or unit_id
+        self.current_attempt_id = attempt_id or current_attempt_id or self.unit_id
         self.forbid_hardlinks = bool(forbid_hardlinks)
         for root in self.prior_unit_roots + self.prior_audit_roots:
             if _overlaps(self.unit_root, root):
@@ -170,21 +182,38 @@ class AuditIsolationGuard:
         self._check_hardlink(Path(path), resolved, "write")
         return resolved
 
+    def isolation_key(self) -> dict[str, str]:
+        return {"admission_unit_id": self.admission_unit_id, "campaign_id": self.campaign_id,
+                "attempt_id": self.current_attempt_id}
+
     def validate_history(self, entries: Iterable[Mapping[str, Any]],
-                         *, unit_id: str | None = None) -> list[dict[str, Any]]:
-        """Only the current campaign's live pre-action ledger prefix is allowed."""
-        uid = unit_id or self.unit_id
+                         *, unit_id: str | None = None,
+                         campaign_id: str | None = None,
+                         attempt_id: str | None = None) -> list[dict[str, Any]]:
+        """Only the current campaign/attempt's live pre-action ledger prefix is allowed."""
+        uid = unit_id or self.admission_unit_id
+        cid = campaign_id or self.campaign_id
+        aid = attempt_id or self.current_attempt_id
         out: list[dict[str, Any]] = []
         for i, raw in enumerate(entries):
             if not isinstance(raw, Mapping):
                 raise AuditIsolationError(f"history entry {i} is not a mapping")
             entry = dict(raw)
             _check_history_keys(entry, i)
-            for key in ("unit_id", "campaign_id", "attempt_id"):
-                if key in entry and str(entry[key]) != uid:
-                    raise AuditIsolationError(f"history entry {i} belongs to another {key}: {entry[key]!r}")
+            if "unit_id" in entry and str(entry["unit_id"]) != uid:
+                raise AuditIsolationError(f"history entry {i} belongs to another unit_id: {entry['unit_id']!r}")
+            if "admission_unit_id" in entry and str(entry["admission_unit_id"]) != self.admission_unit_id:
+                raise AuditIsolationError(f"history entry {i} belongs to another admission unit")
+            if "campaign_id" in entry and str(entry["campaign_id"]) != cid:
+                raise AuditIsolationError(f"history entry {i} belongs to another campaign_id: {entry['campaign_id']!r}")
+            if "attempt_id" in entry and str(entry["attempt_id"]) != aid:
+                raise AuditIsolationError(f"history entry {i} belongs to another attempt_id: {entry['attempt_id']!r}")
             if "source_unit_id" in entry and str(entry["source_unit_id"]) != uid:
                 raise AuditIsolationError(f"history entry {i} imports another unit")
+            if "source_campaign_id" in entry and str(entry["source_campaign_id"]) != cid:
+                raise AuditIsolationError(f"history entry {i} imports another campaign")
+            if "source_attempt_id" in entry and str(entry["source_attempt_id"]) != aid:
+                raise AuditIsolationError(f"history entry {i} imports another attempt")
             if "imported_from" in entry and entry["imported_from"]:
                 raise AuditIsolationError(f"history entry {i} is an imported record")
             entry["unit_id"] = uid
@@ -193,10 +222,18 @@ class AuditIsolationGuard:
 
     def allow_audit_reuse(self, *, source_unit_id: str, current_unit_id: str, same_tree: bool,
                           source_attempt_id: str | None = None,
-                          current_attempt_id: str | None = None) -> bool:
-        """R8 start==final reuse is same-unit/same-tree/same-attempt only; never cross-unit or cross-attempt."""
+                          current_attempt_id: str | None = None,
+                          source_campaign_id: str | None = None,
+                          current_campaign_id: str | None = None) -> bool:
+        """R8 start==final reuse is same-unit/campaign/tree/attempt only; never cross-attempt."""
         if source_unit_id != current_unit_id:
             raise AuditIsolationError("cross-unit/cross-attempt audit reuse is forbidden")
+        current_campaign = current_campaign_id if current_campaign_id is not None else self.campaign_id
+        if current_campaign_id is not None and current_campaign_id != self.campaign_id:
+            raise AuditIsolationError("audit reuse current campaign does not match this guard")
+        source_campaign = source_campaign_id if source_campaign_id is not None else current_campaign
+        if source_campaign != current_campaign:
+            raise AuditIsolationError("cross-campaign audit reuse is forbidden")
         current_attempt = current_attempt_id if current_attempt_id is not None else self.current_attempt_id
         if current_attempt_id is not None and current_attempt_id != self.current_attempt_id:
             raise AuditIsolationError("audit reuse current attempt does not match this guard")

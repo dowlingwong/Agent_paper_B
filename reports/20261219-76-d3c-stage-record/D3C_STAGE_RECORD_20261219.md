@@ -1,7 +1,7 @@
 # D.3c descriptive T1 pilot · corrected stage record for Science · 19 December 2026
 
-**Task:** `compute/20261219-76` addendum 8 / addendum 10 (P0 preparation, tier 2; campaigns only after Science
-ACCEPT + PLAN). **Revision 3 (19 Dec 2026, addendum 10):** Local -79 returned NOT ACCEPT with 5 blocking findings in the 128 GPU-h guard and isolation code; Compute fixed findings 1-7 on branch `compute-20261219-76-d3c-budget` commit `c13afdfe0cb382608b2c980b2aed7e0e0c47f641` (telemetry trust/safe STOP, STOP before release hook, outcome withholding after STOP, non-finite/overflow safety, recursive history isolation, attempt-bound audit reuse, cap-clamped overrun record), merged Local attack tests unchanged (`r1/tests/test_d3c_budget_isolation_attack.py` sha256 `e443fc5dfc4dfe35094454b3d28ccacb7d82cf0dd324c59ab84ac0142cd8fadf`), and all 30/30 affected tests pass; Local brief recheck is pending. No other stage term changed; no launch. Prepared by Compute for the Coordinator to submit to the single Science role under
+**Task:** `compute/20261219-76` addendum 8 / addendum 10 / addenda 11–12 (P0 preparation, tier 2; campaigns only after Science
+ACCEPT + PLAN). **Revision 4 (19 Dec 2026, addenda 11–12):** Science r3 REVISE (`eaadc5e2…`) and Local -79 addendum 1 `ACCEPT WITH MINORS` are answered together. Branch `compute-20261219-76-d3c-budget` commit `85169a97a9852e04d2aa664090a1f9b15553cd92` (merges production candidate `e5f6413b9` over revision-3 guard commit `c13afdfe0`) adds `FUTURE_SKEW_TOLERANCE_S = 2.0`, binds `U_max = 4.655672583333333 GPU-h` explicitly as the enforced per-unit interruption limit with a per-task feasibility table, adds independent dead-man release of both leases (5 s detection + 55 s release after detection inside the 60 s per-host bound; 120 worst-case extra card-seconds in H), keeps uncapped actual consumption beside the clamped charge, extends storage to retained partial audits with a pre-attempt free-space check, and integrates `AuditIsolationGuard` in the actual search, cache and history consumers. Core affected tests: 32/32 pass (30 previous + two skew tests); 43/43 with the revision-4 tests; 62/62 production driver tests pass. Local -79 addendum 3 checks this revision next. No other stage term changed; no launch. Prepared by Compute for the Coordinator to submit to the single Science role under
 R1-BC-THREE-TIERS. **This record grants no launch, lease, model call, read, retry or publication.**
 It returns **one** corrected record resolving together the items of Science rulings
 `reports/20261219-sci-packets/D3C_144_STAGE_SCIENCE_RULING.md` (request digest
@@ -93,9 +93,11 @@ passages are supplied in `R8_CITED_SECTIONS_EXCERPT.md`.
 4. Exact permitted-data file path allowlist and sealed-material path list for the launch binding.
 5. Exact public publication artifact manifest/file list beyond the R8 reporting fields.
 6. A mechanical, in-driver or launch-spec enforcement mechanism for the 128 GPU-h two-card cutoff
-   (current cleared production driver at `e5f6413b9` enforces W=20/80-call caps and the
-   150 GPU-h reporting threshold but has no GPU-hour cap field; the operational admission rule is
-   fixed in runbook/R8 and is stated in §4, but its mechanical enforcement binding is OPEN).
+   — **RESOLVED in revision 4 code** on branch `compute-20261219-76-d3c-budget` @
+   `85169a97a9852e04d2aa664090a1f9b15553cd92` (`r1/c3/d3c_budget.py`: explicit per-unit
+   interruption limit, independent dead-man release, storage guard; `d3c_audit_isolation.py`
+   and consumer guards) with synthetic/integration tests. Reviewed launch-wrapper hash binding
+   and launch integration remain launch-binding requirements (not yet a launch).
 7. Owner/checklist for an independent recomputation of the final D.3c analysis if required.
 8. Exact launch-time per-node `start_code_sha256`, `worker_cpu_list` (only TASL-2 CPUs 8–11
    exclusion is fixed), `xla_python_client_preallocate` for `torch312` (Breakout is fixed `false`),
@@ -130,11 +132,14 @@ Science decision 2, none; item 3 (divergence) — resolved by Science decision 3
 allow/sealed lists) — bound in `PATH_BINDINGS.json` and code `d3c_audit_isolation.py` (launch-time
 concrete `<launch_root>/<unit_id>` instantiated before Gate A); item 5 (publication manifest) —
 bound by Coordinator note rev 2 (public eligibility, private raw receipts, coverage/resources only
-on STOP/incomplete); item 6 (mechanical 128 GPU-h cutoff) — implemented in
-`r1/c3/d3c_budget.py` on branch `compute-20261219-76-d3c-budget` @ `c13afdfe0` with synthetic tests
-(Local -79 findings 1-7 fixed; Local attack tests merged; Local brief recheck pending); item 7 (independent recomputation/sensitivity review) — bound by Coordinator
-note rev 2 and pending before analysis; item 8 (launch-time values) — remains a launch-binding
-requirement (TASL-2 offline). Details in §9.
+on STOP/incomplete); item 6 (mechanical 128 GPU-h cutoff) — **revision 4** implemented in
+`r1/c3/d3c_budget.py` on branch `compute-20261219-76-d3c-budget` @
+`85169a97a9852e04d2aa664090a1f9b15553cd92` with synthetic and integration tests (Local -79
+addendum 1 `ACCEPT WITH MINORS`; the skew minor, per-unit limit, independent dead-man release,
+uncapped ledger, retained partial audits/pre-attempt check and consumer isolation integration are
+in revision 4; Local -79 addendum 3 next); item 7 (independent recomputation/sensitivity review) —
+bound by Coordinator note rev 2 and pending before analysis; item 8 (launch-time values) — remains
+a launch-binding requirement (TASL-2 offline). Details in §9 and §10.
 
 ## 3. Roster and provenance (Science item 2)
 
@@ -314,18 +319,38 @@ d4f06c705:24-25`). Old STOPs, smoke history and Linux attempts a/b are preserved
   release timeout 55.0 s (`tools/d3c_production_wrapper.py @ e5f6413b9`). Reserve at least 60 s per
   TASL-7 release = **0.016667 GPU-h** on that card (worker lease and both cards charged whenever
   held) inside `R`; measure actual release in Gate A (R8:984; 1031–1037).
-- **Enforceable two-card cutoff:** the cleared operating rule is: charge both cards, check elapsed
-  cost at every complete unit, stop when the admission guard refuses, preserve incompleteness,
-  report at once (runbook:143–152; R8:815–823, 1045–1086, 1300–1308). **Revision 2 code supplied:**
-  `r1/c3/d3c_budget.py` @ branch `compute-20261219-76-d3c-budget` commit `c13afdfe0` implements the
-  wrapper outside the cleared driver: `B = 128 − S − Q`, admit only if
-  `B ≥ U_max + R + H` (with `U_max = (133.74 + 33.864213)/36 = 4.6556725833` GPU-h worst-case unit,
-  `R = U_max` recovery reserve exactly once, `H = 2×60/3600 = 0.0333333333` GPU-h both-host release
-  reserve), distinct audits inside `U_max`, a held-card-second watchdog with hard deadline
-  `U_max×3600` card-seconds that calls a controlled stop/release hook (never `os.kill`) and charges
-  uncertain/missing telemetry conservatively; synthetic tests `test_d3c_budget.py` pass (13 total
-  with isolation tests). Local review/integration into the launch binding still required (
-  Coordinator note rev 2 revision 2).
+- **Enforceable two-card cutoff (revision 4):** the cleared operating rule is charge both cards,
+  check elapsed cost at every complete unit, stop when the admission guard refuses, preserve
+  incompleteness and report at once (runbook:143–152; R8:815–823, 1045–1086, 1300–1308).
+  `r1/c3/d3c_budget.py` @ branch `compute-20261219-76-d3c-budget` commit
+  `85169a97a9852e04d2aa664090a1f9b15553cd92` implements the wrapper outside the cleared driver:
+  `B = 128 − S − Q`, admit only if `projected ≤ U_max` and `B ≥ U_max + R + H`, with
+  **`U_max = (133.74 + 33.864213)/36 = 4.655672583333333` GPU-h explicitly bound as the enforced
+  per-unit interruption limit** (`UNIT_DEADLINE_CARD_SECONDS = 16760.4213`), not an average.
+  Task feasibility under that limit (per admission unit = one start with four arms + audits):
+  `mlab_cifar10` central 16.21/12 + 33.864213/36 = 2.291506 GPU-h; `mlgym_fmnist` central
+  20.54/12 + 33.864213/36 = 2.652339 GPU-h; `mlgym_breakout_minatar` central 40.93/12 +
+  33.864213/36 = 4.351506 GPU-h; the all-Breakout full-call stress upper bound is
+  `U_max = 4.655673` GPU-h for every task, so no task is structurally unable to finish inside
+  the limit. `R = U_max` recovery reserve once; `H = 2 hosts × 60 s / 3600 = 0.0333333333` GPU-h
+  includes independent-release detection latency (5 s) + release after detection (≤55 s) per host,
+  worst-case extra card-seconds **120** = H. `DeadmanLeaseRelease` gives an independent timer
+  path and fallback release for both hosts even if the watchdog stalls or its primary release
+  hook fails (TASL-7 host watchdog nominal 50.25 s from last heartbeat; TASL-2 host dead-man/lease
+  expiry bound in the launch wrapper); tests simulate stall + primary hook exception and record
+  detection latency/fallback. **Cost ledger:** `state.spent_card_seconds` is the clamped charged
+  ledger while `state.actual_spent_card_seconds` and per-unit `actual_card_seconds`/`actual_gpu_h`
+  keep uncapped actual consumption alongside it (overrun test: charged 128 GPU-h, actual 200
+  GPU-h). Skew tolerance `FUTURE_SKEW_TOLERANCE_S = 2.0` clamps a timestamp within 2 s to `now`
+  and STOPs beyond 2 s / negative / non-finite. Distinct audits are inside `U_max`; hard deadline
+  `U_max × 3600` card-seconds calls a controlled stop/release hook (never `os.kill`); uncertain/
+  missing/stale telemetry counts conservatively; interrupted or post-STOP units get no scientific
+  outcome. **Storage guard:** `D3CStorageGuard` records base admission space checks and a
+  pre-attempt free-space check before each further attempt (see §4.2). Synthetic/integration tests:
+  `r1/tests/test_d3c_budget.py`, `test_d3c_audit_isolation.py`,
+  `test_d3c_budget_isolation_attack.py` (Local unchanged), `test_d3c_revision4.py`,
+  `test_d3c_isolation_integration.py` (43/43 pass); `test_d3c_production.py` 62/62 pass. Local
+  addendum 3 recheck of integration/isolation is required before launch.
 - **Stop on uncertainty:** hold ambiguity for review; stop on unknown job state, conflicting
   receipt, unreconciled cost, missing/contradictory monitor record, uncertain ownership, malformed
   marker, refusal/operator error, pin/seed/hardware violation, data-boundary breach or evidence
@@ -344,7 +369,7 @@ d4f06c705:24-25`). Old STOPs, smoke history and Linux attempts a/b are preserved
 |---|---|---|
 | **CPU (worker)** | TASL-2 worker CPUs must exclude **8–11**; worker cgroup v2 sibling delegated scope `driver_cgroup_scope`/`worker_cgroup_parent` under `app.slice`, live fork/join probe; `worker_memory_limit` at least 8 GiB and covering reserve; swap 0 (`R8:584–595,1152-1153`; `d3c_production.py @ e5f6413b9` lines 836–860,1578–1590; `canon/COMPUTE.md @ d4f06c705:85-86`). | Exclusion/cgroup **FIXED**; exact `worker_cpu_list` and TASL-7 proposer CPU set **OPEN** (launch binding; R8 requires checked per-card and CPU leases). |
 | **Memory** | Worker reserve **≥1,110 MiB** every task; headroom **2,048 MiB**; A5 sidecar reserve **9,360 MiB**; minimum free A0/A2/A3 = **3,158 MiB**, A5 = **12,518 MiB**; sidecar peak measured 9,748 MiB total (402 idle + 9,346 incremental); enforce zero forecast/training overlap, sidecar absent outside A5, peak ≤ reserve, zero foreign processes at admission/campaign end (`R8:614-631,777-791,825-857`; `d3c_production.py @ e5f6413b9` lines 102–107, 906–966, 1022–1060). | **FIXED** |
-| **Storage** | Coordinator note rev 1/rev 2 storage binding + `storage_projection.json`: per-campaign bound 25 MiB (smoke 163,605,218 B /8 = 19.50 MiB rounded up 28% for all three tasks/logs), search + retained failed attempts (up to 2 extra attempts/campaign) + terminal audits (up to 20 runs/campaign) = **100 MiB/campaign**; 144 campaigns = **14,400 MiB = 14.0625 GiB** output/tree projection; each host requires **2× + 5 GiB = 33,920 MiB = 33.125 GiB** free at admission and every unit boundary, else admission stops. TASL-7 had 297 GiB free at 02:02Z 19 Dec; TASL-2 must pass before admission. Preflight re-stages nodes from harness `51c4a169` and verifies runtime/manifest/data hashes (`R8:762-764`). | **FIXED** in `storage_projection.json`; host free-space check applied at admission/boundaries. |
+| **Storage** | Coordinator storage binding + `storage_projection.json` schema `d3c_storage_projection/v2`: smoke basis 163,605,218 B /8 = 19.50 MiB/campaign; per-campaign bound **150 MiB** = search 25 + terminal audits 25 + up to 2 retained failed attempts × (25 MiB attempt tree + 25 MiB retained partial audits/evidence); **retained partial audits are included**. 144 campaigns = **21,600 MiB = 21.09375 GiB** total output/tree; each host requires **2× + 5 GiB = 47.1875 GiB (50,667,192,320 B)** free at admission and every unit boundary, else admission stops. **Further-attempt space check:** before each further (recovery/escalation) attempt `D3CStorageGuard.pre_attempt_check` refuses unless `free_bytes ≥ retained_bytes + attempt_worst_case_bytes (50 MiB) + 5 GiB margin` and records free/retained/required/allow in persisted state; tests cover allow/refuse. TASL-7 had 297 GiB free at 02:02Z 19 Dec; TASL-2 must pass before admission. |
 | **Retry / recovery** | One unit = one campaign plus its C6 audits; after confirmed infrastructure loss rerun **only the affected unit** from initial state in a **fresh** attempt directory with same command, assignment, seeds, pins, hardware class and caps, audits afresh, never resume a partial ledger/audit; import prior completions immutable; require one verified completion per campaign key; **automatic retry disabled**; R1-CARD-SHARE has no numerical limit on confirmed infrastructure losses; a second or later loss on one campaign needs exactly one matching coordinator-signed `r1_d3c_recovery_escalation/v1` for a further attempt; allowlisted causes verified; valid scientific failure/invalid proposal/failed or nonfinite audit/signed STOP ineligible; reported/charged once per physical execution (`R8:1043-1137`; `R1-D3C-PRODUCTION-AUTHOR-RULINGS @ docs/r1/PLAN.md @ d4f06c705:2310`). | **FIXED**; all failed attempts count against the 128 GPU-h cap. |
 
 ## 5. Pins and missing bindings added (Science item 4 / missing pin map bindings)
@@ -368,6 +393,23 @@ missing deployment/interpreter/dataset/environment bindings:
   `2a525c21…`; production runtime schema `d3c_t1_descriptive_runtime/v1`. Candidate is **not on
   `origin/main`**; Coordinator must publish/merge and rebind exact launch commit/pins (Codex merge
   check in §6 gives clean merge tree `1f4593be2d9ae132cbe3fd498727fc7ef3d4b153`).
+- **Revision 4 integration code:** branch `compute-20261219-76-d3c-budget` @
+  `85169a97a9852e04d2aa664090a1f9b15553cd92` merges production candidate `e5f6413b9` and modifies
+  `r1/c3/d3c_production.py` (`14951193…`), `r1/c3/d3c_control.py` (`045e8e6e…`),
+  `r1/c3/d3c_audit.py` (`d12ce2af…`), guard files (`d3c_budget.py` `7e6d3b8a…`,
+  `d3c_audit_isolation.py` `0df87f3e…`) and tests (`test_d3c_budget.py` `7e3f5e14…`,
+  `test_d3c_revision4.py` `fe6ab873…`, `test_d3c_isolation_integration.py` `af7288af…`; Local
+  attack file unchanged `e443fc5d…`). Candidate pins for the 34 untouched files remain verified
+  (37/37); the three modified production/consumer files are pinned at the revision-4 commit in
+  `revision4_modified_candidate_files_sha256`/`revision4_code_files_sha256`. Merge trees:
+  `origin/main d0316a5dd + 85169a97a = 1983037ce86645e14d04efe3c947e0bd81267cef`;
+  `d4f06c705 + 85169a97a = 4abc2343923c978e559a398734221b6bba31f881`; Coordinator must merge
+  the branch with the candidate and rebind the exact launch commit/pins before any launch. The
+  cleared extracts (`reports/20261219-76-d3c-pins-extract.json`,
+  `reports/20261219-76-d3c-deployment-index.json`,
+  `reports/20261219-76-d3c-deployment-pins.json`,
+  `reports/20261219-76-d3c-path-bindings.json`) are top-level JSON files under `reports/`, each
+  ≤ 40 KB, and byte-match the packet copies.
 - **Interpreters:** TASL-7 driver `/home/dowling/r1_trackp/venvs/trackp-gpu/bin/python3`
   (Python 3.12.15, NumPy 2.4.4, LightGBM 4.7.0 — R8:1152; `d3c_production.py @ e5f6413b9` lines
   115–119); TASL-2 `torch312`
@@ -421,6 +463,13 @@ missing deployment/interpreter/dataset/environment bindings:
   and both hosts' disjoint leases verified before GPU work. No automatic transition from smoke or
   into analysis. These gates may not be bypassed and no phase work is authorized by this record.
 
+- **Revision 4 merge/integration check:** `git merge-tree --write-tree origin/main 85169a97a`
+  is clean tree `1983037ce86645e14d04efe3c947e0bd81267cef`; `git merge-tree --write-tree
+  d4f06c705 85169a97a` is clean tree `4abc2343923c978e559a398734221b6bba31f881`. The original
+  Codex candidate merge check `d4f06c705 + e5f6413b9 = 1f4593be…` remains recorded. Consumer
+  guard calls are cited in §10.2 and `PATH_BINDINGS.json`; integration tests cover actual search,
+  cache/audit and history consumers.
+
 ## 7. Open blockers and required order
 
 1. **Science ACCEPT on this corrected record + PLAN row** required (no execution).
@@ -454,6 +503,15 @@ missing deployment/interpreter/dataset/environment bindings:
 - `verification.json` (independent Compute checks: merges, pins, roster, citations, line counts)
 - `packet_hashes.json`, `SHA256SUMS` (all regular files in this packet; `sha256sum -c` verified)
 - `evidence/linux-c/` (Linux attempt c receipt copies, unchanged), `evidence/tasl2_availability_20261219.txt`,
+- **Revision 4 additions:** updated `pins.json`, `budget.json`, `storage_projection.json`,
+  `PATH_BINDINGS.json`, `verification.json`, `packet_hashes.json`, `SHA256SUMS`; updated
+  `evidence/d3c_budget_isolation/` (revision 4 guard/consumer/test copies, `INDEX.json`,
+  `test_output.txt`); top-level extracts `reports/20261219-76-d3c-pins-extract.json`,
+  `reports/20261219-76-d3c-deployment-index.json`,
+  `reports/20261219-76-d3c-deployment-pins.json`,
+  `reports/20261219-76-d3c-path-bindings.json` (each ≤ 40 KB); report
+  `reports/20261219-76-addendum-12-revision4.md`.
+
   `evidence/tasl7_state_20261219_0115Z.txt`, `evidence/tasl2_tasl7_state_20261219_0200Z.txt`
 
 ## 9. Revision 2 · enforceable bound, audit isolation, bindings and storage (Science REVISE r2)
@@ -565,5 +623,111 @@ TASL-2 must pass before admission. Failed/partial evidence is retained, never de
 - **Prior receipts retained:** roster, cap, old STOP, smoke ledger, Linux attempts a/b/c and
   corrected record preserved; this is paperwork only; no launch/read/retry.
 
-**Status:** corrected preparation record only; no launch authority, no GPU work, no protected
-read, no retry, no release. Publication to `main` belongs to the Coordinator.
+**Status:** corrected preparation record revision 4 only; no launch authority, no GPU work, no
+protected read, no retry, no release. Local -79 addendum 3 and Coordinator Science resubmission
+are next. Publication to `main` belongs to the Coordinator.
+
+## 10. Revision 4 · answers to Science r3 REVISE (eaadc5e2…) and addendum 11
+
+### 10.1 Resource bound (Science r3 item 1)
+
+- **Per-unit cap, not an average.** `U_max = (133.74 + 33.864213)/36 = 4.655672583333333 GPU-h`
+  is explicitly bound as the enforced interruption limit per admission unit
+  (`PER_UNIT_INTERRUPTION_LIMIT_GPU_H = U_MAX_GPU_H`; `UNIT_DEADLINE_CARD_SECONDS =
+  16760.4213` card-seconds; hard deadline raises a persisted budget STOP). Task feasibility using
+  the smoke projection (search central per node over 12 admission units + stress distinct audits
+  per unit 33.864213/36): `mlab_cifar10` **2.291506 GPU-h**, `mlgym_fmnist` **2.652339 GPU-h**,
+  `mlgym_breakout_minatar` **4.351506 GPU-h**; each task's stress upper bound is U_max
+  (all-Breakout full-call case), so every task can finish inside the limit. Tests:
+  `test_d3c_revision4.py::test_per_unit_interruption_limit_and_task_feasibility`.
+- **Independent bounded release.** The TASL-7 host-side release watchdog
+  (`tools/d3c_proposer_release_watchdog.py`) detects heartbeat silence in ≤20 s and releases within
+  its 50.25 s nominal path (inside 60 s); `DeadmanLeaseRelease` in `r1/c3/d3c_budget.py` provides
+  an independent timer/fallback release for **both** leases when the budget watchdog stalls or
+  the primary release hook fails. Detection latency is **5 s** and release after detection is
+  bounded by **55 s** per host, so `H = 2 hosts × 60 s / 3600 = 0.03333333333333333 GPU-h`; the
+  worst-case extra card-seconds are **120** (= H), included once in `ADMIT_RESERVE_GPU_H =
+  U_max + R + H = 9.3446785 GPU-h`. Tests:
+  `test_revision4.py::test_independent_deadman_releases_both_leases_if_primary_hook_fails_or_watchdog_stalls`,
+  `test_guard_exposes_independent_deadman_after_admission`,
+  `test_h_includes_detection_latency_and_worst_case_extra_card_seconds`.
+- **Uncapped cost ledger.** `settle` keeps `charged_card_seconds` (clamped at remaining cap) and
+  also records `actual_card_seconds`/`actual_gpu_h` plus cumulative
+  `state.actual_spent_card_seconds`/`snapshot().actual_spent_gpu_h`; the event records both
+  charged and actual GPU-h. Overrun test: charged 128 GPU-h, actual 200 GPU-h, both preserved.
+- **Skew tolerance (addendum 11).** `FUTURE_SKEW_TOLERANCE_S = 2.0`; within tolerance a future
+  timestamp is clamped to `now` and does not STOP; beyond 2 s (tested 2.1 s), negative or
+  non-finite remains untrusted and STOPs. Two tests added in `test_d3c_budget.py`; core affected
+  tests **32/32 pass** (30 previous including unchanged Local attack tests + 2 skew tests).
+
+### 10.2 Verifiable bindings and consumer integration (Science r3 item 2)
+
+- **Cleared extracts (top-level under `reports/`, ≤40 KB each):**
+  `reports/20261219-76-d3c-pins-extract.json` (key pins from `pins.json`),
+  `reports/20261219-76-d3c-deployment-index.json` (`deployment_bindings/INDEX.json`),
+  `reports/20261219-76-d3c-deployment-pins.json` (`DEPLOYMENT_PINS.json`),
+  `reports/20261219-76-d3c-path-bindings.json` (`PATH_BINDINGS.json` schema
+  `d3c_path_bindings/v2` with `isolation_key = [admission_unit_id, campaign_id, attempt_id]`).
+  Packet copies: `D3C_STAGE_RECORD_20261219.md`, `pins.json`, `PATH_BINDINGS.json`,
+  `deployment_bindings/INDEX.json`, `deployment_bindings/DEPLOYMENT_PINS.json`.
+- **Isolation key.** `AuditIsolationGuard` now binds `admission_unit_id` (task start / four-arm
+  admission unit), `campaign_id` (`d3c:<arm>:<node>__s<seed>`) and `attempt_id`; history and
+  audit-reuse checks compare all three; earlier campaigns/arms/prior attempts are prior
+  read/write roots refused by `check_read`/`check_write`; live ledger `final_outcome` is allowed
+  as the current campaign's own pre-action ledger field while nested audit/outcome keys and
+  foreign campaign/attempt rows are refused.
+- **Integration evidence — actual consumers and guard call in front (`file:line` at commit
+  `85169a97a`):**
+  - **Search:** `r1/c3/d3c_production.py:3842` `ProductionHarnessCampaign.run` calls
+    `guard.check_read(node_dir)` at `:3846` and `guard.check_write(runs_root)` at `:3847` before
+    `harness.run_v2_diff_campaign`; `run_production` at `:5056-5068` obtains/checks
+    `unit_guard.check_read(node_dir)` and `unit_guard.check_write(target)` before
+    `R.run_campaign`; `build_production_campaign_factory` at `:4061-4103` passes the guard into
+    the campaign and `D3CController`.
+  - **Cache:** `r1/c3/d3c_audit.py:115-116` `Cache.__init__` checks `guard.check_read(cache)`/
+    `guard.check_write(cache)`; `:170` `Cache.put` checks write before appending;
+    `:259-264` `audit_campaign` checks campaign read/audit write/cache path;
+    `r1/c3/d3c_production.py:4135-4136` `run_production_audit` checks read campaign/write audit
+    and passes the guard to `A.audit_campaign` (`:4145-4147`).
+  - **History:** `r1/c3/d3c_control.py:90` `D3CController._prefix` calls
+    `guard.check_read(ledger_path)`, `:93` `guard.validate_history(rows)`, `:99`
+    `guard.validate_history(prefix)` before `d3c_features.history_rows_from_prefix` consumes
+    the prefix.
+  - **Integration tests (one per consumer):**
+    `r1/tests/test_d3c_isolation_integration.py::SearchConsumerIntegrationTests`
+    (current allowed; node tree pointed at prior audit refused before harness call),
+    `CacheConsumerIntegrationTests` (current cache allowed; prior audit/shared cache roots
+    refused; prior campaign refused before audit), and
+    `HistoryConsumerIntegrationTests` (current attempt live ledger prefix allowed; prior root,
+    foreign campaign row, and nested audit key refused). All pass in the 43-test revision-4
+    suite.
+
+### 10.3 Storage against R8 recovery (Science r3 item 3)
+
+`storage_projection.json` v2 includes retained partial audits: search 25 MiB + terminal audits
+25 MiB + up to 2 retained failed attempts × (25 MiB attempt tree + 25 MiB retained partial audits)
+= **150 MiB/campaign**, 144 campaigns = **21,600 MiB = 21.09375 GiB**; each host requires
+**2× + 5 GiB = 47.1875 GiB = 50,667,192,320 B**. `D3CStorageGuard.pre_attempt_check` refuses any
+further attempt unless `free_bytes ≥ retained_bytes + attempt_worst_case_bytes (50 MiB) +
+host_margin_bytes (5 GiB)` and records the check in persisted state/events; base admission records
+the per-host check. Tests:
+`test_d3c_revision4.py::test_projection_includes_retained_partial_audits`,
+`test_base_admission_and_pre_further_attempt_space_check_recorded`.
+
+### 10.4 Tests and evidence
+
+- Core command (pinned worker venv Python 3.12.8, `AR_HARNESS_ROOT` set only for imports):
+  `PYTHONPATH=. PYTHONDONTWRITEBYTECODE=1 python -B -m unittest r1.tests.test_d3c_budget
+  r1.tests.test_d3c_audit_isolation r1.tests.test_d3c_budget_isolation_attack
+  r1.tests.test_d3c_revision4 r1.tests.test_d3c_isolation_integration` → **43/43 passed**
+  (32 core + 7 revision4 + 4 integration).
+- Additional affected tests: `pytest -q -p no:cacheprovider r1/tests/test_d3c_audit.py
+  r1/tests/test_d3c_per_call_integration.py r1/tests/test_d3c_runner.py
+  r1/tests/test_d3c_production.py` → **94 passed, 1 skipped, 0 failed** (12 passed/1 skipped
+  audit+per-call, 20 runner, 62 production). Full logs in
+  `evidence/d3c_budget_isolation/test_output.txt`; evidence `INDEX.json` pins the revision-4
+  code/test copies at commit `85169a97a`.
+- **No authority created:** no D.3c launch, lease, GPU, campaign, model call or protected read.
+  Science ACCEPT/PLAN, Local addendum 3, launch binding (PATH_BINDINGS/guard factory/prior
+  roots), reviewed wrapper hash, TASL-2 health and full launch/technical checks remain required.
+

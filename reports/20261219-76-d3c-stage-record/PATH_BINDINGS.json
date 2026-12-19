@@ -1,5 +1,32 @@
 {
   "authority": "Coordinator note rev 1/2 (20261219-b-d3c-stage) + cleared smoke authorization @ d4f06c705:24-31 + canon/README.md @ d4f06c705:55-56; launch binding fills <launch_root>/<unit_id> before Gate A",
+  "consumer_guard_calls": {
+    "cache": [
+      "r1/c3/d3c_audit.py:115 Cache.__init__ -> guard.check_read(cache path)",
+      "r1/c3/d3c_audit.py:170 Cache.put -> guard.check_write(cache path)",
+      "r1/c3/d3c_audit.py:259 audit_campaign -> guard.check_read(campaign_dir)",
+      "r1/c3/d3c_audit.py:260 audit_campaign -> guard.check_write(out)",
+      "r1/c3/d3c_audit.py:263-264 audit_campaign -> cache path check",
+      "r1/c3/d3c_production.py:4135-4136 run_production_audit -> guard.check_read(campaign_dir)/check_write(audit_dir)"
+    ],
+    "history": [
+      "r1/c3/d3c_control.py:90 D3CController._prefix -> guard.check_read(ledger_path)",
+      "r1/c3/d3c_control.py:93 D3CController._prefix -> guard.validate_history(rows)",
+      "r1/c3/d3c_control.py:99 D3CController._prefix -> guard.validate_history(prefix)"
+    ],
+    "search": [
+      "r1/c3/d3c_production.py:3846 ProductionHarnessCampaign.run -> guard.check_read(node_dir)",
+      "r1/c3/d3c_production.py:3847 ProductionHarnessCampaign.run -> guard.check_write(runs_root)",
+      "r1/c3/d3c_production.py:5067 run_production -> unit_guard.check_read(node_dir)",
+      "r1/c3/d3c_production.py:5068 run_production -> unit_guard.check_write(target)"
+    ]
+  },
+  "isolation_key": [
+    "admission_unit_id",
+    "campaign_id",
+    "attempt_id"
+  ],
+  "isolation_key_rule": "Bind each guard to admission_unit_id (task start), campaign_id (arm/node/seed) and attempt_id within each four-arm admission unit; earlier arms/campaigns and prior attempts are prior_unit_roots/prior_audit_roots and refused for read and write; history accepts only the current campaign/attempt live pre-action ledger prefix.",
   "isolation_rules": [
     "each unit/attempt has a fresh exclusive unit_root; prior unit/audit roots are refused for read and write",
     "prior roots are never in permitted_read_roots or permitted_write_roots; they may only be mounted read-only for Coordinator reconciliation outside a campaign process",
@@ -37,7 +64,7 @@
     "<unit_root>/ledger",
     "<unit_root>/evidence"
   ],
-  "schema": "d3c_path_bindings/v1",
+  "schema": "d3c_path_bindings/v2",
   "sealed_markers": [
     "sealed",
     "test_batch",
@@ -61,5 +88,5 @@
     "/home/dowling/r1_tracks/d3c_cache",
     "<cleared_repo_root>/.cache"
   ],
-  "task": "compute/20261219-76 addendum 9"
+  "task": "compute/20261219-76 addendum 12 (revision 4)"
 }

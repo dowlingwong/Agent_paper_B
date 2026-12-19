@@ -1,13 +1,14 @@
 {
-  "admission_rule": "each host must have >= host_required_each_bytes free at admission and at every unit boundary; otherwise admission stops (Coordinator note rev 1 storage rule)",
   "all_three_tasks": {
-    "coverage": "per-campaign bound 25 MiB covers all three tasks; datasets are external read-only/not copied; CIFAR/FMNIST data symlinks and Breakout no-data; 28% over raw FMNIST smoke bytes/campaign for task/log variance",
+    "coverage": "per-campaign bound 25 MiB covers all three tasks; datasets are external read-only/not copied; CIFAR/FMNIST data symlinks and Breakout no-data; 28% over raw FMNIST smoke bytes/campaign for task/log variance and retained partial audit evidence",
     "tasks": [
       "mlab_cifar10",
       "mlgym_fmnist",
       "mlgym_breakout_minatar"
     ]
   },
+  "attempt_worst_case_bytes": 52428800,
+  "attempt_worst_case_note": "worst-case further attempt = 25 MiB attempt tree + 25 MiB retained partial audit/evidence",
   "basis": {
     "d3c_smoke_campaigns": 8,
     "d3c_smoke_root_bytes": 163605218,
@@ -15,22 +16,29 @@
     "source": "D3C_SMOKE_ENGINEERING_SUMMARY_20261215.md @ d4f06c705:20 root files/bytes 163,605,218 / 8 campaigns; smoke had no terminal audits"
   },
   "campaigns": 144,
-  "component_note": "search tree per campaign + up to 2 retained failed attempts (R8 recovery/escalation path retained, not deleted) + terminal audits up to 20 runs/campaign at same per-campaign bound; failed partial audit/evidence retained inside retained attempts/evidence",
+  "component_note": "search tree per campaign 25 MiB + terminal audits up to 20 runs/campaign 25 MiB + up to 2 retained failed attempts per campaign, each with 25 MiB attempt tree and 25 MiB retained partial audit/evidence (including partial audits from R8 recovery/escalation path, never deleted)",
   "components_bytes": {
-    "retained_failed_attempts_per_campaign": 52428800,
+    "retained_attempt_search_per_attempt": 26214400,
+    "retained_failed_attempts_base": 2,
+    "retained_failed_attempts_base_total_per_campaign": 104857600,
+    "retained_partial_audits_per_attempt": 26214400,
     "search_per_campaign": 26214400,
     "terminal_audits_per_campaign": 26214400
   },
-  "host_required_each_GiB": 33.125,
-  "host_required_each_bytes": 35567697920,
+  "further_attempt_rule": "Before each further attempt (recovery/escalation) refuse unless free_bytes >= retained_bytes + attempt_worst_case_bytes + host_margin_bytes; record the check (D3CStorageGuard.pre_attempt_check; code branch compute-20261219-76-d3c-budget @ 85169a97a9852e04d2aa664090a1f9b15553cd92)",
+  "host_margin_GiB": 5.0,
+  "host_margin_bytes": 5368709120,
+  "host_required_each_GiB": 47.1875,
+  "host_required_each_bytes": 50667192320,
+  "host_rule": "each host must have >= host_required_each_bytes free at admission and at every unit boundary, else admission stops (Coordinator note storage rule)",
   "measured_host_free_at_20261219_0200Z": {
     "TASL-2": "unreachable",
     "TASL-7_GiB": 297
   },
-  "per_campaign_MiB": 100.0,
-  "per_campaign_bytes": 104857600,
-  "schema": "d3c_storage_projection/v1",
-  "task": "compute/20261219-76 addendum 9",
-  "total_output_tree_GiB": 14.0625,
-  "total_output_tree_bytes": 15099494400
+  "per_campaign_MiB": 150.0,
+  "per_campaign_bytes": 157286400,
+  "schema": "d3c_storage_projection/v2",
+  "task": "compute/20261219-76 addendum 12 (revision 4)",
+  "total_output_tree_GiB": 21.09375,
+  "total_output_tree_bytes": 22649241600
 }

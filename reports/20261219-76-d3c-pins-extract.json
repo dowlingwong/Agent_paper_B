@@ -1,0 +1,236 @@
+{
+  "artifact_pins_from_R8": {
+    "A5_deployment_composite_digest": "a27ed3f1cd136a8aaef6104f84d40c39defa7ecee3138b7b3a75a00c14caea0e",
+    "R8_draft_sha256": "ab8aa74498b1fb30817dfb0ec776c037ef1d1f9a36cdc3c34b8b8ba8ec97225b",
+    "R8_draft_writer_branch_commit": "aec206c3a1dc42f8d15e98a2d4ad2f1ff9e1e808",
+    "analysis_sha256": "da298be13b8a38a8339dfa1c3de67484da7a4031cd2d58cc36e65faa717466ca",
+    "arms_frozen_record_sha256": "4818c70bb888fbb57518ba22cef2289417e718981aeb455432d616567545d178",
+    "audit_inclusive_projection_sha256": "f13f1dc84af6ef4a7f3f468eaba4ab9091b3cb7d721e0bb8a0eda134773f3ec0",
+    "production_driver_commit_reviewed": "a9d93b127f4b3844de34dd7d3290cf9572e5abc8",
+    "projection_sha256": "f5051ff18471f2a8147751f343c6967455c3d9e42dceb8d31704c838f0a73955",
+    "seed_namespace_record_sha256": "ca8bdb13b8d7d3efb4099bbdf7bfd8a206911f5574e760bebc30291c10e0c4c0",
+    "sigma_source_sha256": "945abc0a7ced28a7ffa27905c3282b7ad4b25ed6f9c49de01ca7c595491e7a67",
+    "smoke_receipt_sha256": "1cd1566de0a5935ce6cfa9e03de5a0ed0dd5c178238e65c00233a67ce1d5a71e",
+    "smoke_summary_sha256": "c792f2d11d94999161709cd6805e7a89588fe414597cb2f27c2e0b800c76388f"
+  },
+  "audit_isolation_code": {
+    "branch": "compute-20261219-76-d3c-budget",
+    "commit": "85169a97a9852e04d2aa664090a1f9b15553cd92",
+    "files": {
+      "r1/c3/d3c_audit_isolation.py": "0df87f3edd2705f1b7ff6fec8dc7d31748e6709ea670f062cffa9f033a725336",
+      "r1/tests/test_d3c_audit_isolation.py": "25db241b700c364862d8d57478c5cd0624cf7014488561e0dd4df11e2a3f57cc",
+      "r1/tests/test_d3c_budget_isolation_attack.py": "e443fc5dfc4dfe35094454b3d28ccacb7d82cf0dd324c59ab84ac0142cd8fadf"
+    },
+    "integration_files": {
+      "r1/c3/d3c_audit.py": "d12ce2afa7e12d885f48e7a6fc308a60a58edef7ffc461b49c752801dc12ff54",
+      "r1/c3/d3c_control.py": "045e8e6efd5affff693cbaef45d0f970b75b036c79a76d5080d86c5d4465dcb7",
+      "r1/c3/d3c_production.py": "14951193872b03f6f972e16ff2facae16d547327956283b731b519ec4ccc5474",
+      "r1/tests/test_d3c_isolation_integration.py": "af7288af97a4319682fbb7dc6067efe2ea9be2d4c4888a07f64da5cc0e4ef809",
+      "r1/tests/test_d3c_revision4.py": "fe6ab8737860f6c8073f7c35774334370c3b1448b6f201bf6f11ebc8eeef8a13"
+    },
+    "local_review": "Local -79 addendum 1 ACCEPT WITH MINORS; revision 4 binds admission_unit_id/campaign_id/attempt_id and integrates guard in actual search/cache/history consumers; Local -79 addendum 3 checks integration",
+    "tests": "42/42 isolation/budget/integration tests pass; production 62/62"
+  },
+  "authority": "R1-BC-PARALLEL-DEC19 (owner 19 Dec 2026) as corrected 19 Dec (PLAN row on research main d4f06c705, a3eec36b7; card addendum 7); R1-BC-THREE-TIERS; cap 128 GPU-h including engineering, search and audits, <=144 campaigns",
+  "authority_main_commit": "d4f06c705067cbaa4ac9065ef2af6444ad79fc75",
+  "bounds": {
+    "cap_gpu_hours": 128.0,
+    "central_both_held_max_gpu_hours": 111.5442,
+    "central_headroom_gpu_hours": 16.4558,
+    "cutoff_enforcement": "CODE SUPPLIED revision 4 on branch compute-20261219-76-d3c-budget @ 85169a97a9852e04d2aa664090a1f9b15553cd92; U_max bound explicitly as enforced per-unit interruption limit; task feasibility table; independent dead-man release in H; uncapped actual ledger; tested; launch binding/technical acceptance pending",
+    "cutoff_rule": "Before each four-arm start: B=128-S-Q; admit only if B>=U+R where U is projected next complete four-arm unit including both-held audits from elapsed time only and R is release allowance >=60s=0.016667 GPU-h on TASL-7; stop admitting otherwise, preserve incomplete evidence and report gap; no drop/sample change.",
+    "deadman_detection_latency_s": 5.0,
+    "deadman_release_after_detection_bound_s": 55.0,
+    "deadman_worst_case_extra_card_seconds": 120.0,
+    "exact_worker_cpu_list": "OPEN for launch binding (driver enforces distinct non-negative list excluding 8-11)",
+    "headroom_mib_min": 2048,
+    "min_free_mib_a5": 12518,
+    "min_free_mib_non_a5": 3158,
+    "nominal_release_budget_seconds": 50.25,
+    "per_unit_interruption_limit_gpu_h": 4.655672583333333,
+    "release_allowance_seconds": 60,
+    "retry": "Automatic retry disabled; affected unit only in fresh attempt dir, same command/seeds/pins/hardware/caps, audits afresh; second/later loss on one campaign requires exactly one coordinator-signed r1_d3c_recovery_escalation/v1; confirmed infra losses have no numerical cap but all attempts count against 128 GPU-h; valid scientific failure/invalid proposal/failed or nonfinite audit/signed STOP ineligible (R8:1043-1137).",
+    "sidecar_reserve_mib_min": 9360,
+    "storage_bound": "FIXED revision 4: 150 MiB/campaign incl. 2 retained attempts with retained partial audits; 144 campaigns = 21.09375 GiB; each host >= 47.1875 GiB free; further attempts require free >= retained + 50 MiB + 5 GiB recorded",
+    "storage_required_each_gib": 47.1875,
+    "storage_total_gib": 21.09375,
+    "stress_both_held_max_gpu_hours": 167.6042,
+    "task_feasibility_gpu_h": {
+      "mlab_cifar10": {
+        "central_unit_gpu_h": 2.291505916666667,
+        "upper_bound_gpu_h": 4.655672583333334
+      },
+      "mlgym_breakout_minatar": {
+        "central_unit_gpu_h": 4.3515059166666665,
+        "upper_bound_gpu_h": 4.655672583333334
+      },
+      "mlgym_fmnist": {
+        "central_unit_gpu_h": 2.65233925,
+        "upper_bound_gpu_h": 4.655672583333334
+      }
+    },
+    "tasl2_worker_cpu_exclusion": [
+      8,
+      9,
+      10,
+      11
+    ],
+    "tasl7_proposer_cpu_set": "OPEN for launch binding (R8 requires checked per-card and CPU leases)",
+    "worker_memory_limit_min_gib": 8,
+    "worker_memory_swap_max": 0,
+    "worker_reserve_mib_min": 1110
+  },
+  "budget_guard_code": {
+    "branch": "compute-20261219-76-d3c-budget",
+    "commit": "85169a97a9852e04d2aa664090a1f9b15553cd92",
+    "constants": {
+      "H_gpu_h": 0.03333333333333333,
+      "R_gpu_h": 4.655672583333334,
+      "U_max_gpu_h": 4.655672583333334,
+      "admit_reserve_gpu_h": 9.3446785,
+      "detection_latency_s": 5.0,
+      "future_skew_tolerance_s": 2.0,
+      "release_after_detection_bound_s": 55.0,
+      "unit_deadline_card_seconds": 16760.4213,
+      "worst_case_extra_card_seconds": 120.0
+    },
+    "files": {
+      "r1/c3/d3c_budget.py": "7e6d3b8a964b91502ae27b22dcc3863d7c9e05a58d5b525fc1343a44aba8f22a",
+      "r1/tests/test_d3c_budget.py": "7e3f5e141aa4e0cfd9ba22069b0a5c9618cb2603d7139a3b9321e272406b9efb",
+      "r1/tests/test_d3c_budget_isolation_attack.py": "e443fc5dfc4dfe35094454b3d28ccacb7d82cf0dd324c59ab84ac0142cd8fadf"
+    },
+    "launch_integration": "pending reviewed launch binding; live path constructor accepts optional guard factory; launch binding must supply PATH_BINDINGS.json and prior roots",
+    "local_review": "Local -79 NOT ACCEPT findings 1-7 fixed; Local -79 addendum 1 recheck ACCEPT WITH MINORS; revision 4 <=2 s skew tolerance and Science r3 items; Local -79 addendum 3 next",
+    "tests": "32/32 core budget+isolation tests pass; 43/43 including revision4 tests; production 62/62; audit/per-call 12 passed 1 skipped; runner 20 passed"
+  },
+  "candidate_commit": "e5f6413b98ecbc309eee34c4063bc365c4c405a9",
+  "candidate_parent": "a9d93b127f4b3844de34dd7d3290cf9572e5abc8",
+  "candidate_pinned_files_sha256": {
+    "docs/r1/arms_frozen/C3_ARMS_FROZEN_20261208.md": "4818c70bb888fbb57518ba22cef2289417e718981aeb455432d616567545d178",
+    "docs/r1/proposals/D3C_CODE_DIFF_SIDECAR_SMOKE_SPEC_20261130.md": "7db7efe3bbdbdd5c3a068d4231d96257e2aa16ee021142df795cacf4c089d4d9",
+    "docs/r1/proposals/d3c_sidecar_20261211/DEPLOYMENT_PINS.json": "8f507a54d4b79459236667b65a15db96ba12bbf49705177c508960143f21ffcd",
+    "docs/r1/reports/arms_t1_20261206/a1_a2_constants.json": "6cb2199b2aee3ce6491cafcd1785269ca1e4e07b797381b00ee8cb2f6536965c",
+    "r1/c3/d3/learned.py": "edc3a2aada2e9d7c1d8ff5692da83349743c7be8733033b915003e34f4bc3f71",
+    "r1/c3/d3_sidecar.py": "dd35e2e687927d36253635bdfb17f0fc028c96ab7caacb78d48d2eb256ce813e",
+    "r1/c3/d3c_audit.py": "dc7493f26c53187a95248d14e0afed90bf1f7004bfd86f18481498c5c479825e",
+    "r1/c3/d3c_control.py": "9fe873d44b29f75ee8bd0f5c97d6a002051d6f7c606523d8e72f744d2ee827f3",
+    "r1/c3/d3c_features.py": "4a296bf35c1985021e1c9ca9a5043c75ad54cfc918b6be6cf5c2811862be729e",
+    "r1/c3/d3c_namespaces.py": "72dbf25d3fbcd7e6225c6149a8209dec70b176977dd2b8a141e0fc5dae6dc165",
+    "r1/c3/d3c_outcome.py": "da298be13b8a38a8339dfa1c3de67484da7a4031cd2d58cc36e65faa717466ca",
+    "r1/c3/d3c_placement.py": "2e5d82fe5281e2862882ae793b3307ce3d83f964b3e8939739b1015acedf6743",
+    "r1/c3/d3c_production.py": "323bfd721909799bf07cc0d2d796e0e6359817387697840206f82c7d29ed01c9",
+    "r1/c3/d3c_runner.py": "6ca8b0db2b70256d7dda8c25c0b30e5b333c30313ed8180862ce39622532110d",
+    "r1/c3/d3c_sidecar.py": "d1007edcf9839784985be1749f8b7dc6dbd17e786093b61e5cd837c38d30e851",
+    "r1/c3/d3c_smoke.py": "5fdb57445fe7dd15359174c0fe89b590a1e432aa27b6c9be334a5ace14082df5",
+    "r1/c3/d3c_tree.py": "85581ef16391516b03242b7be5960f2b1c93af197b7eecd43cae52e29f62551d",
+    "r1/c3/prior_model.py": "4418c08343f573262c052876af62c23a4fdb6d1638e93ae33fd0435d07c01fc9",
+    "r1/c3/serve.py": "70062c60e2d987d7b2368e12965d48ff9f08819e64e20840150d1ce30ba73a5e",
+    "r1/scripts/configs/trackp_ada_v1.json": "bb0c7251a5d47e04e82e33c738160be317bfbf59984b82a0d611b0798c4fa908",
+    "r1/tests/fixtures/d3c_fixed_smoke/README.md": "31bda5e9a7c135085eda1837c11aa7a024131dfc179a60e311621d2f6a3755ef",
+    "r1/tests/fixtures/d3c_fixed_smoke/SHA256SUMS": "8b1840a50d0dc738083bc0660bf2da7f0b9c70efb9af0fd20d5c0d137329fd2d",
+    "r1/tests/fixtures/d3c_fixed_smoke/a0_proposals.json": "9da47750cc724b90f5d91fb639ddd5176914eb28a72652328506487a62a17ac0",
+    "r1/tests/fixtures/d3c_fixed_smoke/baseline_receipt.json": "7fd5c303180a1226945170661f5383b1875c46b035f23d22b542301f7a65aee1",
+    "r1/tests/fixtures/d3c_fixed_smoke/controlled_proposals.json": "bd51f1718aeacde99f398796205f47cb3cf03beb8361c0452d9670a381112e05",
+    "r1/tests/fixtures/d3c_fixed_smoke/e1_record.json": "f9948ba0979266154cb7ef7121ef2fdf8b07af87c55f2da2c24775549a8b859a",
+    "r1/tests/fixtures/d3c_fixed_smoke/expected.json": "ce106d9e09f3398e0081496211ca90ca8acf2b67d2b5ccb850a6863f70bd9a01",
+    "r1/tests/fixtures/d3c_fixed_smoke/node_spec.json": "2c177489dfea61b2550f85f929ae19cccc4e11a6976d3e2c0bfc98a55f505be2",
+    "r1/tests/test_d3c_production.py": "6c6c26546ad9831cd710c909140aa5a00e5ac7aa8ed4a07be1180988da62d4a3",
+    "r1/tests/test_d3c_production_wrapper.py": "8ab70a1dd229083e08fce36cdbf0b5d5884429dea812f5166b292c1c84e780ec",
+    "r1/tests/test_d3c_proposer_release_watchdog.py": "80ce7de15102e56cf00420f64dcbd76fb5bdffd92a03a99843cb142be8978a33",
+    "r1/tests/test_t1_g5_job.py": "bea5edc5b7475bf86e29c33b2512a86fd29bccc380fdd1b5be1a01d116a680ac",
+    "sweep2/t1_tasl/g1b_tasl_spec.json": "7ff3c95b963a2f1690461ca58dc98bec7ad79e31ccbbe159c57004716a8cc5f7",
+    "sweep2/t1_tasl/g5_features.py": "b857da4026b7f354b56114f898fd356d4d4cd3960b1f9187e214e4c4f5f8d047",
+    "tools/d3c_production_wrapper.py": "9177031e389538d56baeacee47f760132f8cec37bbe309ce9aa3db6a1a646522",
+    "tools/d3c_proposer_heartbeat.py": "2a525c21009d3cbcef767ed7fdab7ee5ade1e1f0f7f5c38ea6ae5815670ac862",
+    "tools/d3c_proposer_release_watchdog.py": "9f76088f9613c79dc5d02e80ef4b4049f66239b20e3616c08025f30401b38f05"
+  },
+  "candidate_tree": "a93399096c90f4fe189aa993507c67c70f280f8d",
+  "deployment_bindings_index": {
+    "files": 11,
+    "path": "deployment_bindings/INDEX.json",
+    "sha256": "ec340e13da8db244572a807471343f6e4aed441e269cd3a6e070f42fc469d728"
+  },
+  "guard_integration_commit": "85169a97a9852e04d2aa664090a1f9b15553cd92",
+  "guard_integration_parent": "179abae84 (merge of guard branch c13afdfe0 with production candidate e5f6413b9; parent main 542ccbe21)",
+  "integration_code": {
+    "base_candidate": "e5f6413b98ecbc309eee34c4063bc365c4c405a9",
+    "branch": "compute-20261219-76-d3c-budget",
+    "commit": "85169a97a9852e04d2aa664090a1f9b15553cd92",
+    "consumer_guard_calls": {
+      "cache": [
+        "r1/c3/d3c_audit.py:115 Cache.__init__ -> guard.check_read(cache)",
+        "r1/c3/d3c_audit.py:170 Cache.put -> guard.check_write(cache)",
+        "r1/c3/d3c_audit.py:259-260 audit_campaign -> guard.check_read(campaign_dir)/check_write(out)",
+        "r1/c3/d3c_audit.py:263-264 cache path check",
+        "r1/c3/d3c_production.py:4135-4136 run_production_audit -> guard check"
+      ],
+      "history": [
+        "r1/c3/d3c_control.py:90 D3CController._prefix -> guard.check_read(ledger_path)",
+        "r1/c3/d3c_control.py:93 -> guard.validate_history(rows)",
+        "r1/c3/d3c_control.py:99 -> guard.validate_history(prefix)"
+      ],
+      "search": [
+        "r1/c3/d3c_production.py:3846 ProductionHarnessCampaign.run -> guard.check_read(node_dir)",
+        "r1/c3/d3c_production.py:3847 -> guard.check_write(runs_root)",
+        "r1/c3/d3c_production.py:5067 run_production -> unit_guard.check_read(node_dir)",
+        "r1/c3/d3c_production.py:5068 -> unit_guard.check_write(target)"
+      ]
+    },
+    "merge_tree_main_d0316a5dd_plus_rev4": "1983037ce86645e14d04efe3c947e0bd81267cef",
+    "merge_tree_main_d4f06c705_plus_rev4": "4abc2343923c978e559a398734221b6bba31f881",
+    "note": "Launch must merge/publish this branch with production candidate e5f6413b9 and rebind exact launch commit/pins; candidate e5f pins remain recorded separately.",
+    "tests": {
+      "r1/tests/test_d3c_isolation_integration.py": "3 integration tests (search, cache/audit, history) pass",
+      "r1/tests/test_d3c_production.py": "62 passed"
+    }
+  },
+  "packet_files": {
+    "D3C_STAGE_RECORD_20261219.md": "1242f63412f1979dba48174e89954d4af5cfb132dafcc131cc5f6199a2c9a229",
+    "PATH_BINDINGS.json": "1d3119e9c53672e2347265ddfcba35fb2cbe5f252b43503f11de9aa190636738",
+    "budget.json": "cdc0e61f35bbcf87b009045ec882d76e03e1bac89413b6391a7a47b25eeae56e",
+    "deployment_bindings/DEPLOYMENT_PINS.json": "8f507a54d4b79459236667b65a15db96ba12bbf49705177c508960143f21ffcd",
+    "deployment_bindings/INDEX.json": "ec340e13da8db244572a807471343f6e4aed441e269cd3a6e070f42fc469d728",
+    "pins.json": "96825c288eed7d969061d036e415866e5bf115635069e10467c595ddaf958b22",
+    "storage_projection.json": "31e773c44b359e039ce0852737778e81398bb06d1c4d587269b9734ee85a90d2"
+  },
+  "packet_revision": "19 Dec 2026 revision 4 (compute/20261219-76 addenda 11-12; Science r3 REVISE eaadc5e2): skew tolerance <=2 s; per-unit enforced interruption limit and task feasibility; independent dead-man release in H; uncapped cost ledger; consumer isolation integration; storage with retained partial audits and pre-attempt check; cleared extracts supplied",
+  "path_bindings": {
+    "isolation_key": [
+      "admission_unit_id",
+      "campaign_id",
+      "attempt_id"
+    ],
+    "path": "PATH_BINDINGS.json",
+    "schema": "d3c_path_bindings/v2",
+    "sha256": "1d3119e9c53672e2347265ddfcba35fb2cbe5f252b43503f11de9aa190636738"
+  },
+  "revision4_code_files_sha256": {
+    "r1/c3/d3c_audit.py": "d12ce2afa7e12d885f48e7a6fc308a60a58edef7ffc461b49c752801dc12ff54",
+    "r1/c3/d3c_audit_isolation.py": "0df87f3edd2705f1b7ff6fec8dc7d31748e6709ea670f062cffa9f033a725336",
+    "r1/c3/d3c_budget.py": "7e6d3b8a964b91502ae27b22dcc3863d7c9e05a58d5b525fc1343a44aba8f22a",
+    "r1/c3/d3c_control.py": "045e8e6efd5affff693cbaef45d0f970b75b036c79a76d5080d86c5d4465dcb7",
+    "r1/c3/d3c_production.py": "14951193872b03f6f972e16ff2facae16d547327956283b731b519ec4ccc5474",
+    "r1/tests/test_d3c_audit_isolation.py": "25db241b700c364862d8d57478c5cd0624cf7014488561e0dd4df11e2a3f57cc",
+    "r1/tests/test_d3c_budget.py": "7e3f5e141aa4e0cfd9ba22069b0a5c9618cb2603d7139a3b9321e272406b9efb",
+    "r1/tests/test_d3c_budget_isolation_attack.py": "e443fc5dfc4dfe35094454b3d28ccacb7d82cf0dd324c59ab84ac0142cd8fadf",
+    "r1/tests/test_d3c_isolation_integration.py": "af7288af97a4319682fbb7dc6067efe2ea9be2d4c4888a07f64da5cc0e4ef809",
+    "r1/tests/test_d3c_revision4.py": "fe6ab8737860f6c8073f7c35774334370c3b1448b6f201bf6f11ebc8eeef8a13"
+  },
+  "revision4_modified_candidate_files_sha256": {
+    "r1/c3/d3c_audit.py": "d12ce2afa7e12d885f48e7a6fc308a60a58edef7ffc461b49c752801dc12ff54",
+    "r1/c3/d3c_control.py": "045e8e6efd5affff693cbaef45d0f970b75b036c79a76d5080d86c5d4465dcb7",
+    "r1/c3/d3c_production.py": "14951193872b03f6f972e16ff2facae16d547327956283b731b519ec4ccc5474"
+  },
+  "roster_sha256": "a0a1b50a19a662b616aa74863f79dccadb8f462e3000f56d119a2c63b4f67fda",
+  "schema": "d3c_stage_pins_extract_v4",
+  "source": "reports/20261219-76-d3c-stage-record/pins.json",
+  "source_sha256": "96825c288eed7d969061d036e415866e5bf115635069e10467c595ddaf958b22",
+  "storage_projection": {
+    "host_required_each_GiB": 47.1875,
+    "path": "storage_projection.json",
+    "per_campaign_MiB": 150.0,
+    "sha256": "31e773c44b359e039ce0852737778e81398bb06d1c4d587269b9734ee85a90d2",
+    "total_GiB": 21.09375
+  },
+  "task": "compute/20261219-76 (stage record for Science)"
+}

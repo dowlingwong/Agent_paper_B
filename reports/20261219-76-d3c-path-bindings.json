@@ -1,0 +1,92 @@
+{
+  "authority": "Coordinator note rev 1/2 (20261219-b-d3c-stage) + cleared smoke authorization @ d4f06c705:24-31 + canon/README.md @ d4f06c705:55-56; launch binding fills <launch_root>/<unit_id> before Gate A",
+  "consumer_guard_calls": {
+    "cache": [
+      "r1/c3/d3c_audit.py:115 Cache.__init__ -> guard.check_read(cache path)",
+      "r1/c3/d3c_audit.py:170 Cache.put -> guard.check_write(cache path)",
+      "r1/c3/d3c_audit.py:259 audit_campaign -> guard.check_read(campaign_dir)",
+      "r1/c3/d3c_audit.py:260 audit_campaign -> guard.check_write(out)",
+      "r1/c3/d3c_audit.py:263-264 audit_campaign -> cache path check",
+      "r1/c3/d3c_production.py:4135-4136 run_production_audit -> guard.check_read(campaign_dir)/check_write(audit_dir)"
+    ],
+    "history": [
+      "r1/c3/d3c_control.py:90 D3CController._prefix -> guard.check_read(ledger_path)",
+      "r1/c3/d3c_control.py:93 D3CController._prefix -> guard.validate_history(rows)",
+      "r1/c3/d3c_control.py:99 D3CController._prefix -> guard.validate_history(prefix)"
+    ],
+    "search": [
+      "r1/c3/d3c_production.py:3846 ProductionHarnessCampaign.run -> guard.check_read(node_dir)",
+      "r1/c3/d3c_production.py:3847 ProductionHarnessCampaign.run -> guard.check_write(runs_root)",
+      "r1/c3/d3c_production.py:5067 run_production -> unit_guard.check_read(node_dir)",
+      "r1/c3/d3c_production.py:5068 run_production -> unit_guard.check_write(target)"
+    ]
+  },
+  "isolation_key": [
+    "admission_unit_id",
+    "campaign_id",
+    "attempt_id"
+  ],
+  "isolation_key_rule": "Bind each guard to admission_unit_id (task start), campaign_id (arm/node/seed) and attempt_id within each four-arm admission unit; earlier arms/campaigns and prior attempts are prior_unit_roots/prior_audit_roots and refused for read and write; history accepts only the current campaign/attempt live pre-action ledger prefix.",
+  "isolation_rules": [
+    "each unit/attempt has a fresh exclusive unit_root; prior unit/audit roots are refused for read and write",
+    "prior roots are never in permitted_read_roots or permitted_write_roots; they may only be mounted read-only for Coordinator reconciliation outside a campaign process",
+    "read allowlist = cleared read-only inputs + current unit_root; write allowlist = current unit_root only",
+    "sealed paths/markers and shared caches refused; symlink/hardlink escapes refused",
+    "history may contain only current unit/campaign live pre-action ledger entries without audit/outcome fields",
+    "same-unit identical-tree start/final audit reuse only; no cross-campaign or cross-retry audit reuse"
+  ],
+  "launch_binding_fields_open": [
+    "<launch_root>",
+    "<unit_root>",
+    "<cleared_repo_root>",
+    "<cleared_harness_root>",
+    "<unit_id>",
+    "per-unit concrete roots on TASL-2 and TASL-7"
+  ],
+  "permitted_read_roots": [
+    "/home/dowling/exam-x/models/gemma4_31b/google_gemma-4-31B-it-Q4_K_M.gguf",
+    "/home/dowling/exam-x/work/llama.cpp/build-exam/bin/llama-server",
+    "/home/dowling/r1_trackp/venvs/trackp-gpu",
+    "/home/dowling/r1_tracks/t1_tasl/envs/torch312",
+    "/home/dowling/r1_tracks/t1_tasl/envs/jax312",
+    "/home/dowling/r1_tracks/t1_tasl/data/mlab_cifar10",
+    "/home/dowling/r1_tracks/t1_tasl/data/mlgym_fmnist",
+    "/home/dowling/r1_trackp/models/Qwen__Qwen3.5-4B-Base@1001bb4d826a",
+    "/home/dowling/r1_trackp/artefacts",
+    "<cleared_repo_root>",
+    "<cleared_harness_root>",
+    "<unit_root>/inputs"
+  ],
+  "permitted_write_roots": [
+    "<unit_root>/search",
+    "<unit_root>/audits",
+    "<unit_root>/logs",
+    "<unit_root>/ledger",
+    "<unit_root>/evidence"
+  ],
+  "schema": "d3c_path_bindings/v2",
+  "sealed_markers": [
+    "sealed",
+    "test_batch",
+    "test_labels",
+    "test_partition",
+    "eval_set",
+    "evaluation_set",
+    "official_test",
+    "heldout_test",
+    "held_out_test"
+  ],
+  "sealed_paths": [
+    "/home/dowling/r1_tracks/t1_tasl/data/mlab_cifar10/test_batch",
+    "/home/dowling/r1_tracks/t1_tasl/data/mlgym_fmnist/test",
+    "/home/dowling/r1_tracks/t1_tasl/data/sealed",
+    "/home/dowling/r1_trackp/d3c_sealed"
+  ],
+  "shared_cache_roots": [
+    "/home/dowling/.cache",
+    "/home/dowling/r1_tracks/t1_tasl/hf",
+    "/home/dowling/r1_tracks/d3c_cache",
+    "<cleared_repo_root>/.cache"
+  ],
+  "task": "compute/20261219-76 addendum 12 (revision 4)"
+}

@@ -1,17 +1,19 @@
 {
-  "budget_bytes": 14020,
-  "budget_sha256": "7f86af1db7c1a80228bbd27976bc78c0479655ddc3d27f2b60bf9a7aaddb3715",
+  "budget_bytes": 18525,
+  "budget_sha256": "cdc0e61f35bbcf87b009045ec882d76e03e1bac89413b6391a7a47b25eeae56e",
   "campaigns": 144,
-  "code_evidence_index_sha256": "ffa250c1fdd4571f8e3f2de178da74bef82eef716f21db1524135a4b51cd1e2b",
+  "candidate_commit": "e5f6413b98ecbc309eee34c4063bc365c4c405a9",
+  "code_commit": "85169a97a9852e04d2aa664090a1f9b15553cd92",
+  "code_evidence_index_sha256": "45a7960878988756194e2f9c72473f47d2812e76ce604f457495d75e3048b2fb",
   "deployment_bindings_index_sha256": "ec340e13da8db244572a807471343f6e4aed441e269cd3a6e070f42fc469d728",
   "files": {
     "D3C_STAGE_RECORD_20261219.md": {
-      "bytes": 55846,
-      "sha256": "69df73d58be5295b803f321a7dcc7ac9d2250a16f93e7e6bea7d9e5a534db290"
+      "bytes": 68792,
+      "sha256": "3b6ba3ca9fd32ee2651c307a55c3149c757d6b635d56e99fc031cc3dcc7ecb11"
     },
     "PATH_BINDINGS.json": {
-      "bytes": 2658,
-      "sha256": "ee51c76bfdc2c962bce34cbf5653b28375d30f9c99c93287939ec813da72f3a6"
+      "bytes": 4346,
+      "sha256": "1d3119e9c53672e2347265ddfcba35fb2cbe5f252b43503f11de9aa190636738"
     },
     "R8_CITED_SECTIONS_EXCERPT.md": {
       "bytes": 43952,
@@ -22,8 +24,8 @@
       "sha256": "5a36d342da6555a2204fe1be42f07e328c63a37b56b282078c02fafafb13cede"
     },
     "budget.json": {
-      "bytes": 14020,
-      "sha256": "7f86af1db7c1a80228bbd27976bc78c0479655ddc3d27f2b60bf9a7aaddb3715"
+      "bytes": 18525,
+      "sha256": "cdc0e61f35bbcf87b009045ec882d76e03e1bac89413b6391a7a47b25eeae56e"
     },
     "deployment_bindings/C3_ARMS_FROZEN_20261208.md": {
       "bytes": 82375,
@@ -74,40 +76,56 @@
       "sha256": "bb0c7251a5d47e04e82e33c738160be317bfbf59984b82a0d611b0798c4fa908"
     },
     "evidence/d3c_budget_isolation/INDEX.json": {
-      "bytes": 1296,
-      "sha256": "ffa250c1fdd4571f8e3f2de178da74bef82eef716f21db1524135a4b51cd1e2b"
+      "bytes": 4396,
+      "sha256": "45a7960878988756194e2f9c72473f47d2812e76ce604f457495d75e3048b2fb"
+    },
+    "evidence/d3c_budget_isolation/d3c_audit.py": {
+      "bytes": 21136,
+      "sha256": "d12ce2afa7e12d885f48e7a6fc308a60a58edef7ffc461b49c752801dc12ff54"
     },
     "evidence/d3c_budget_isolation/d3c_audit_isolation.py": {
-      "bytes": 11230,
-      "sha256": "8894619fa665b642da1b2bd88e2abf115136840a7d23176330d6efb4fb47f124"
+      "bytes": 13938,
+      "sha256": "0df87f3edd2705f1b7ff6fec8dc7d31748e6709ea670f062cffa9f033a725336"
     },
     "evidence/d3c_budget_isolation/d3c_budget.py": {
-      "bytes": 19714,
-      "sha256": "447b445f7dfbd8417f61ce9aed9fc2e92559bed4aae5019f3351cac6f1a96bbd"
+      "bytes": 34309,
+      "sha256": "7e6d3b8a964b91502ae27b22dcc3863d7c9e05a58d5b525fc1343a44aba8f22a"
+    },
+    "evidence/d3c_budget_isolation/d3c_control.py": {
+      "bytes": 10798,
+      "sha256": "045e8e6efd5affff693cbaef45d0f970b75b036c79a76d5080d86c5d4465dcb7"
+    },
+    "evidence/d3c_budget_isolation/d3c_production.py": {
+      "bytes": 329552,
+      "sha256": "14951193872b03f6f972e16ff2facae16d547327956283b731b519ec4ccc5474"
     },
     "evidence/d3c_budget_isolation/test_d3c_audit_isolation.py": {
       "bytes": 8139,
       "sha256": "25db241b700c364862d8d57478c5cd0624cf7014488561e0dd4df11e2a3f57cc"
     },
     "evidence/d3c_budget_isolation/test_d3c_budget.py": {
-      "bytes": 9394,
-      "sha256": "93a60726eb1479f4f3a9f24f5805dcb64e38163af0c40aa4e68dfd3841307b94"
+      "bytes": 10991,
+      "sha256": "7e3f5e141aa4e0cfd9ba22069b0a5c9618cb2603d7139a3b9321e272406b9efb"
     },
     "evidence/d3c_budget_isolation/test_d3c_budget_isolation_attack.py": {
       "bytes": 8303,
       "sha256": "e443fc5dfc4dfe35094454b3d28ccacb7d82cf0dd324c59ab84ac0142cd8fadf"
     },
+    "evidence/d3c_budget_isolation/test_d3c_isolation_integration.py": {
+      "bytes": 7217,
+      "sha256": "af7288af97a4319682fbb7dc6067efe2ea9be2d4c4888a07f64da5cc0e4ef809"
+    },
+    "evidence/d3c_budget_isolation/test_d3c_revision4.py": {
+      "bytes": 7663,
+      "sha256": "fe6ab8737860f6c8073f7c35774334370c3b1448b6f201bf6f11ebc8eeef8a13"
+    },
     "evidence/d3c_budget_isolation/test_output.txt": {
-      "bytes": 4927,
-      "sha256": "3b31f22d8d1ed662824f79b1626ebd0fdefa18356df2ffff822e56e292c1efb3"
+      "bytes": 1257,
+      "sha256": "e66b555f31f4f1a9f600f6fbd115ced09e1101487a521e48db95a81bc5abde57"
     },
     "evidence/linux-c/DONE": {
       "bytes": 54,
       "sha256": "6ea388287005c84c0e30f32e5153035a349c3f866e1c3284dfd47f0d7ced04df"
-    },
-    "evidence/linux-c/SHA256SUMS": {
-      "bytes": 3879,
-      "sha256": "150feec75feb08b43edb343598c440c22510cdd7e63ee1654d8aa6de434b79de"
     },
     "evidence/linux-c/evidence/tip-file-hashes.txt": {
       "bytes": 1691,
@@ -206,37 +224,38 @@
       "sha256": "a804d0426e9de2eedae4a4d122d3f732604870d25cfd2b7ace133e00a9e92f20"
     },
     "pins.json": {
-      "bytes": 39681,
-      "sha256": "f8d68d6c6d6a40a09c44be45eb99bf97cd13bf9bb3ef406870f61e8e118681e3"
+      "bytes": 45505,
+      "sha256": "96825c288eed7d969061d036e415866e5bf115635069e10467c595ddaf958b22"
     },
     "roster.json": {
       "bytes": 51936,
       "sha256": "a0a1b50a19a662b616aa74863f79dccadb8f462e3000f56d119a2c63b4f67fda"
     },
     "storage_projection.json": {
-      "bytes": 1680,
-      "sha256": "0d4ba3caad873ffa397ce7d5092ec111ff0805da5a04c1cc2a7260afc91b38f9"
+      "bytes": 2430,
+      "sha256": "31e773c44b359e039ce0852737778e81398bb06d1c4d587269b9734ee85a90d2"
     },
     "verification.json": {
-      "bytes": 16169,
-      "sha256": "583c014fa337b18e840c03976b9ace5198ac1d15ba86bec184283a871d49be0e"
+      "bytes": 22982,
+      "sha256": "eb407aa6a855107b1c2c31a45e7c7f25491681c0725030a57d91fe77dd404bed"
     },
     "verify_packet.py": {
-      "bytes": 7228,
-      "sha256": "adf09e7659fcc1bdd80f5f31424bc0d251407b9bad5e627314130ba786e0a2ab"
+      "bytes": 13576,
+      "sha256": "4f26a7322fbf26416158ddc84dd433e8345c48e4d0895712eccc8f766dd7fae5"
     }
   },
   "missing_paths": [],
-  "packet_revision": "19 Dec 2026 revision 3 (compute/20261219-76 addendum 10; Local -79 NOT ACCEPT findings 1-7 fixed): code branch compute-20261219-76-d3c-budget commit c13afdfe0cb382608b2c980b2aed7e0e0c47f641; Local attack tests merged unchanged; 30/30 affected tests pass; brief Local recheck pending",
-  "path_bindings_sha256": "ee51c76bfdc2c962bce34cbf5653b28375d30f9c99c93287939ec813da72f3a6",
-  "pins_bytes": 39681,
+  "packet_revision": "19 Dec 2026 revision 4 (compute/20261219-76 addenda 11-12; Science r3 REVISE): skew tolerance <=2 s; per-unit enforced interruption limit and task feasibility; independent dead-man release in H; uncapped cost ledger; search/cache/history consumer isolation integration; storage with retained partial audits and pre-attempt check; cleared extracts",
+  "path_bindings_sha256": "1d3119e9c53672e2347265ddfcba35fb2cbe5f252b43503f11de9aa190636738",
+  "pins_bytes": 45505,
   "pins_checked_at_candidate": 37,
-  "pins_sha256": "f8d68d6c6d6a40a09c44be45eb99bf97cd13bf9bb3ef406870f61e8e118681e3",
+  "pins_checked_revision4_code": 10,
+  "pins_sha256": "96825c288eed7d969061d036e415866e5bf115635069e10467c595ddaf958b22",
   "roster_bytes": 51936,
   "roster_sha256": "a0a1b50a19a662b616aa74863f79dccadb8f462e3000f56d119a2c63b4f67fda",
-  "schema": "d3c_stage_packet_hashes_v3",
-  "stage_record_sha256": "69df73d58be5295b803f321a7dcc7ac9d2250a16f93e7e6bea7d9e5a534db290",
-  "storage_projection_sha256": "0d4ba3caad873ffa397ce7d5092ec111ff0805da5a04c1cc2a7260afc91b38f9",
-  "task": "compute/20261219-76 addendum 10 (revision 3)",
-  "verification_sha256": "583c014fa337b18e840c03976b9ace5198ac1d15ba86bec184283a871d49be0e"
+  "schema": "d3c_stage_packet_hashes_v4",
+  "stage_record_sha256": "3b6ba3ca9fd32ee2651c307a55c3149c757d6b635d56e99fc031cc3dcc7ecb11",
+  "storage_projection_sha256": "31e773c44b359e039ce0852737778e81398bb06d1c4d587269b9734ee85a90d2",
+  "task": "compute/20261219-76 addendum 12 (revision 4)",
+  "verification_sha256": "eb407aa6a855107b1c2c31a45e7c7f25491681c0725030a57d91fe77dd404bed"
 }

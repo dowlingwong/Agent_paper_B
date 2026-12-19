@@ -1,39 +1,108 @@
 {
   "branch": "compute-20261219-76-d3c-budget",
-  "commit": "c13afdfe0cb382608b2c980b2aed7e0e0c47f641",
+  "candidate_merged": "e5f6413b98ecbc309eee34c4063bc365c4c405a9",
+  "commit": "85169a97a9852e04d2aa664090a1f9b15553cd92",
+  "consumer_guard_calls": {
+    "cache": [
+      "r1/c3/d3c_audit.py:115-116 Cache.__init__ -> guard checks",
+      "r1/c3/d3c_audit.py:170 Cache.put -> guard.check_write(cache)",
+      "r1/c3/d3c_audit.py:259-264 audit_campaign -> guard checks",
+      "r1/c3/d3c_production.py:4135-4136 run_production_audit -> guard checks"
+    ],
+    "history": [
+      "r1/c3/d3c_control.py:90 D3CController._prefix -> guard.check_read(ledger_path)",
+      "r1/c3/d3c_control.py:93 -> guard.validate_history(rows)",
+      "r1/c3/d3c_control.py:99 -> guard.validate_history(prefix)"
+    ],
+    "search": [
+      "r1/c3/d3c_production.py:3846 ProductionHarnessCampaign.run -> guard.check_read(node_dir)",
+      "r1/c3/d3c_production.py:3847 -> guard.check_write(runs_root)",
+      "r1/c3/d3c_production.py:5067 run_production -> unit_guard.check_read(node_dir)",
+      "r1/c3/d3c_production.py:5068 -> unit_guard.check_write(target)"
+    ]
+  },
   "files": [
     {
-      "bytes": 19714,
+      "bytes": 34309,
       "file": "r1/c3/d3c_budget.py",
-      "sha256": "447b445f7dfbd8417f61ce9aed9fc2e92559bed4aae5019f3351cac6f1a96bbd"
+      "packet_file": "d3c_budget.py",
+      "sha256": "7e6d3b8a964b91502ae27b22dcc3863d7c9e05a58d5b525fc1343a44aba8f22a"
     },
     {
-      "bytes": 11230,
+      "bytes": 13938,
       "file": "r1/c3/d3c_audit_isolation.py",
-      "sha256": "8894619fa665b642da1b2bd88e2abf115136840a7d23176330d6efb4fb47f124"
+      "packet_file": "d3c_audit_isolation.py",
+      "sha256": "0df87f3edd2705f1b7ff6fec8dc7d31748e6709ea670f062cffa9f033a725336"
     },
     {
-      "bytes": 9394,
+      "bytes": 10798,
+      "file": "r1/c3/d3c_control.py",
+      "packet_file": "d3c_control.py",
+      "sha256": "045e8e6efd5affff693cbaef45d0f970b75b036c79a76d5080d86c5d4465dcb7"
+    },
+    {
+      "bytes": 21136,
+      "file": "r1/c3/d3c_audit.py",
+      "packet_file": "d3c_audit.py",
+      "sha256": "d12ce2afa7e12d885f48e7a6fc308a60a58edef7ffc461b49c752801dc12ff54"
+    },
+    {
+      "bytes": 329552,
+      "file": "r1/c3/d3c_production.py",
+      "packet_file": "d3c_production.py",
+      "sha256": "14951193872b03f6f972e16ff2facae16d547327956283b731b519ec4ccc5474"
+    },
+    {
+      "bytes": 10991,
       "file": "r1/tests/test_d3c_budget.py",
-      "sha256": "93a60726eb1479f4f3a9f24f5805dcb64e38163af0c40aa4e68dfd3841307b94"
+      "packet_file": "test_d3c_budget.py",
+      "sha256": "7e3f5e141aa4e0cfd9ba22069b0a5c9618cb2603d7139a3b9321e272406b9efb"
     },
     {
       "bytes": 8139,
       "file": "r1/tests/test_d3c_audit_isolation.py",
+      "packet_file": "test_d3c_audit_isolation.py",
       "sha256": "25db241b700c364862d8d57478c5cd0624cf7014488561e0dd4df11e2a3f57cc"
     },
     {
       "bytes": 8303,
       "file": "r1/tests/test_d3c_budget_isolation_attack.py",
+      "packet_file": "test_d3c_budget_isolation_attack.py",
       "sha256": "e443fc5dfc4dfe35094454b3d28ccacb7d82cf0dd324c59ab84ac0142cd8fadf"
+    },
+    {
+      "bytes": 7663,
+      "file": "r1/tests/test_d3c_revision4.py",
+      "packet_file": "test_d3c_revision4.py",
+      "sha256": "fe6ab8737860f6c8073f7c35774334370c3b1448b6f201bf6f11ebc8eeef8a13"
+    },
+    {
+      "bytes": 7217,
+      "file": "r1/tests/test_d3c_isolation_integration.py",
+      "packet_file": "test_d3c_isolation_integration.py",
+      "sha256": "af7288af97a4319682fbb7dc6067efe2ea9be2d4c4888a07f64da5cc0e4ef809"
+    },
+    {
+      "bytes": 1257,
+      "file": "test_output.txt",
+      "packet_file": "test_output.txt",
+      "sha256": "e66b555f31f4f1a9f600f6fbd115ced09e1101487a521e48db95a81bc5abde57"
     }
   ],
   "parent_main": "542ccbe21b87b6e967e4ddb7b1053cbe4ba6aada",
-  "schema": "d3c_budget_isolation_code_index/v1",
+  "schema": "d3c_budget_isolation_code_index/v2",
   "tests": {
-    "command": "PYTHONPATH=. python3 -B -m unittest -v r1.tests.test_d3c_budget r1.tests.test_d3c_audit_isolation r1.tests.test_d3c_budget_isolation_attack",
+    "additional_affected": "pytest r1/tests/test_d3c_audit.py r1/tests/test_d3c_per_call_integration.py r1/tests/test_d3c_runner.py r1/tests/test_d3c_production.py -> 94 passed, 1 skipped in 189.57s; 62/62 production",
+    "command": "AR_HARNESS_ROOT=/Users/wongdowling/Documents/autoresearch_harness PYTHONPATH=. PYTHONDONTWRITEBYTECODE=1 python -B -m unittest r1.tests.test_d3c_budget r1.tests.test_d3c_audit_isolation r1.tests.test_d3c_budget_isolation_attack r1.tests.test_d3c_revision4 r1.tests.test_d3c_isolation_integration",
+    "core_affected": {
+      "failed": 0,
+      "note": "30 previous (incl. unchanged Local attack file) + 2 skew tests",
+      "passed": 32
+    },
     "failed": 0,
-    "passed": 30,
-    "seconds": 0.041
+    "log": "test_output.txt",
+    "log_sha256": "e66b555f31f4f1a9f600f6fbd115ced09e1101487a521e48db95a81bc5abde57",
+    "passed": 43,
+    "seconds": 0.065
   }
 }

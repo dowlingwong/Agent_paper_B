@@ -15,14 +15,21 @@
   },
   "audit_isolation_code": {
     "branch": "compute-20261219-76-d3c-budget",
-    "commit": "c13afdfe0cb382608b2c980b2aed7e0e0c47f641",
+    "commit": "85169a97a9852e04d2aa664090a1f9b15553cd92",
     "files": {
-      "r1/c3/d3c_audit_isolation.py": "8894619fa665b642da1b2bd88e2abf115136840a7d23176330d6efb4fb47f124",
+      "r1/c3/d3c_audit_isolation.py": "0df87f3edd2705f1b7ff6fec8dc7d31748e6709ea670f062cffa9f033a725336",
       "r1/tests/test_d3c_audit_isolation.py": "25db241b700c364862d8d57478c5cd0624cf7014488561e0dd4df11e2a3f57cc",
       "r1/tests/test_d3c_budget_isolation_attack.py": "e443fc5dfc4dfe35094454b3d28ccacb7d82cf0dd324c59ab84ac0142cd8fadf"
     },
-    "local_review": "Local -79 NOT ACCEPT (5 blocking findings); findings 1-7 fixed on branch commit c13afdfe0; attack tests merged unchanged; brief Local recheck pending",
-    "tests": "30/30 passed (13 original + 7 added for findings 1-7 + 10 Local -79 attack tests), 0.041 s"
+    "integration_files": {
+      "r1/c3/d3c_audit.py": "d12ce2afa7e12d885f48e7a6fc308a60a58edef7ffc461b49c752801dc12ff54",
+      "r1/c3/d3c_control.py": "045e8e6efd5affff693cbaef45d0f970b75b036c79a76d5080d86c5d4465dcb7",
+      "r1/c3/d3c_production.py": "14951193872b03f6f972e16ff2facae16d547327956283b731b519ec4ccc5474",
+      "r1/tests/test_d3c_isolation_integration.py": "af7288af97a4319682fbb7dc6067efe2ea9be2d4c4888a07f64da5cc0e4ef809",
+      "r1/tests/test_d3c_revision4.py": "fe6ab8737860f6c8073f7c35774334370c3b1448b6f201bf6f11ebc8eeef8a13"
+    },
+    "local_review": "Local -79 addendum 1 ACCEPT WITH MINORS; revision 4 binds admission_unit_id/campaign_id/attempt_id and integrates guard in actual search/cache/history consumers; Local -79 addendum 3 checks integration",
+    "tests": "42/42 isolation/budget/integration tests pass; production 62/62"
   },
   "authority": "R1-BC-PARALLEL-DEC19 (owner 19 Dec 2026) as corrected 19 Dec (PLAN row on research main d4f06c705, a3eec36b7; card addendum 7); R1-BC-THREE-TIERS; cap 128 GPU-h including engineering, search and audits, <=144 campaigns",
   "authority_main_commit": "d4f06c705067cbaa4ac9065ef2af6444ad79fc75",
@@ -63,18 +70,38 @@
     "cap_gpu_hours": 128.0,
     "central_both_held_max_gpu_hours": 111.5442,
     "central_headroom_gpu_hours": 16.4558,
-    "cutoff_enforcement": "OPEN: operational rule fixed in runbook/R8, but cleared production driver e5f6413b9 has no GPU-hour cap field/ledger; mechanical enforcement binding required before launch.",
+    "cutoff_enforcement": "CODE SUPPLIED revision 4 on branch compute-20261219-76-d3c-budget @ 85169a97a9852e04d2aa664090a1f9b15553cd92; U_max bound explicitly as enforced per-unit interruption limit; task feasibility table; independent dead-man release in H; uncapped actual ledger; tested; launch binding/technical acceptance pending",
     "cutoff_rule": "Before each four-arm start: B=128-S-Q; admit only if B>=U+R where U is projected next complete four-arm unit including both-held audits from elapsed time only and R is release allowance >=60s=0.016667 GPU-h on TASL-7; stop admitting otherwise, preserve incomplete evidence and report gap; no drop/sample change.",
+    "deadman_detection_latency_s": 5.0,
+    "deadman_release_after_detection_bound_s": 55.0,
+    "deadman_worst_case_extra_card_seconds": 120.0,
     "exact_worker_cpu_list": "OPEN for launch binding (driver enforces distinct non-negative list excluding 8-11)",
     "headroom_mib_min": 2048,
     "min_free_mib_a5": 12518,
     "min_free_mib_non_a5": 3158,
     "nominal_release_budget_seconds": 50.25,
+    "per_unit_interruption_limit_gpu_h": 4.655672583333333,
     "release_allowance_seconds": 60,
     "retry": "Automatic retry disabled; affected unit only in fresh attempt dir, same command/seeds/pins/hardware/caps, audits afresh; second/later loss on one campaign requires exactly one coordinator-signed r1_d3c_recovery_escalation/v1; confirmed infra losses have no numerical cap but all attempts count against 128 GPU-h; valid scientific failure/invalid proposal/failed or nonfinite audit/signed STOP ineligible (R8:1043-1137).",
     "sidecar_reserve_mib_min": 9360,
-    "storage_bound": "OPEN: no numeric storage/disk bound fixed in cleared D.3c records; preflight must verify runtime/manifest/data hashes and host free space",
+    "storage_bound": "FIXED revision 4: 150 MiB/campaign incl. 2 retained attempts with retained partial audits; 144 campaigns = 21.09375 GiB; each host >= 47.1875 GiB free; further attempts require free >= retained + 50 MiB + 5 GiB recorded",
+    "storage_required_each_gib": 47.1875,
+    "storage_total_gib": 21.09375,
     "stress_both_held_max_gpu_hours": 167.6042,
+    "task_feasibility_gpu_h": {
+      "mlab_cifar10": {
+        "central_unit_gpu_h": 2.291505916666667,
+        "upper_bound_gpu_h": 4.655672583333334
+      },
+      "mlgym_breakout_minatar": {
+        "central_unit_gpu_h": 4.3515059166666665,
+        "upper_bound_gpu_h": 4.655672583333334
+      },
+      "mlgym_fmnist": {
+        "central_unit_gpu_h": 2.65233925,
+        "upper_bound_gpu_h": 4.655672583333334
+      }
+    },
     "tasl2_worker_cpu_exclusion": [
       8,
       9,
@@ -89,23 +116,34 @@
   "budget_file": "budget.json",
   "budget_guard_code": {
     "branch": "compute-20261219-76-d3c-budget",
-    "commit": "c13afdfe0cb382608b2c980b2aed7e0e0c47f641",
+    "commit": "85169a97a9852e04d2aa664090a1f9b15553cd92",
     "constants": {
       "H_gpu_h": 0.03333333333333333,
       "R_gpu_h": 4.655672583333334,
       "U_max_gpu_h": 4.655672583333334,
       "admit_reserve_gpu_h": 9.3446785,
-      "unit_deadline_card_seconds": 16760.4213
+      "detection_latency_s": 5.0,
+      "future_skew_tolerance_s": 2.0,
+      "release_after_detection_bound_s": 55.0,
+      "unit_deadline_card_seconds": 16760.4213,
+      "worst_case_extra_card_seconds": 120.0
     },
     "files": {
-      "r1/c3/d3c_budget.py": "447b445f7dfbd8417f61ce9aed9fc2e92559bed4aae5019f3351cac6f1a96bbd",
-      "r1/tests/test_d3c_budget.py": "93a60726eb1479f4f3a9f24f5805dcb64e38163af0c40aa4e68dfd3841307b94",
+      "r1/c3/d3c_budget.py": "7e6d3b8a964b91502ae27b22dcc3863d7c9e05a58d5b525fc1343a44aba8f22a",
+      "r1/tests/test_d3c_budget.py": "7e3f5e141aa4e0cfd9ba22069b0a5c9618cb2603d7139a3b9321e272406b9efb",
       "r1/tests/test_d3c_budget_isolation_attack.py": "e443fc5dfc4dfe35094454b3d28ccacb7d82cf0dd324c59ab84ac0142cd8fadf"
     },
-    "launch_integration": "pending reviewed launch binding",
-    "local_review": "Local -79 NOT ACCEPT (5 blocking findings); findings 1-7 fixed on branch commit c13afdfe0; attack tests merged unchanged; brief Local recheck pending",
+    "launch_integration": "pending reviewed launch binding; live path constructor accepts optional guard factory; launch binding must supply PATH_BINDINGS.json and prior roots",
+    "local_review": "Local -79 NOT ACCEPT findings 1-7 fixed; Local -79 addendum 1 recheck ACCEPT WITH MINORS; revision 4 <=2 s skew tolerance and Science r3 items; Local -79 addendum 3 next",
     "parent_main": "542ccbe21b87b6e967e4ddb7b1053cbe4ba6aada",
-    "tests": "30/30 passed (13 original + 7 added for findings 1-7 + 10 Local -79 attack tests), 0.041 s"
+    "revision4_features": [
+      "FUTURE_SKEW_TOLERANCE_S=2.0",
+      "per-unit interruption limit U_max and task feasibility",
+      "DeadmanLeaseRelease independent both-host release; detection latency 5 s + 55 s inside 60 s per-host H",
+      "uncapped actual cost ledger beside clamped charge",
+      "D3CStorageGuard base admission and pre-attempt free-space checks including retained partial audits"
+    ],
+    "tests": "32/32 core budget+isolation tests pass; 43/43 including revision4 tests; production 62/62; audit/per-call 12 passed 1 skipped; runner 20 passed"
   },
   "candidate_commit": "e5f6413b98ecbc309eee34c4063bc365c4c405a9",
   "candidate_commit_note": "Codex timestamp test fix on a9d93b127; production files byte-identical to R18; not yet on origin/main; coordinator must publish/merge and rebind launch commit before any launch.",
@@ -429,6 +467,8 @@
       "xla_python_client_preallocate": "OPEN (must be boolean in runtime schema; R8 fixes false only for Breakout)"
     }
   },
+  "guard_integration_commit": "85169a97a9852e04d2aa664090a1f9b15553cd92",
+  "guard_integration_parent": "179abae84 (merge of guard branch c13afdfe0 with production candidate e5f6413b9; parent main 542ccbe21)",
   "harness": {
     "commit": "51c4a1695ad04b2a0bf87f3bc017d9ffffc59b09",
     "file_pins_sha256": {
@@ -459,6 +499,38 @@
       "Live Gate A two-host rehearsal, fresh proposer/watchdog attestations, final/launch fixtures, identity on all three nodes, sidecar faults, cost/audit paths, matched full paper and harness suites zero new failures/no required skip (R8:1211-1263,1283-1294)",
       "TASL-2 reachable and healthy, both hosts disjoint leases verified before GPU work"
     ]
+  },
+  "integration_code": {
+    "base_candidate": "e5f6413b98ecbc309eee34c4063bc365c4c405a9",
+    "branch": "compute-20261219-76-d3c-budget",
+    "commit": "85169a97a9852e04d2aa664090a1f9b15553cd92",
+    "consumer_guard_calls": {
+      "cache": [
+        "r1/c3/d3c_audit.py:115 Cache.__init__ -> guard.check_read(cache)",
+        "r1/c3/d3c_audit.py:170 Cache.put -> guard.check_write(cache)",
+        "r1/c3/d3c_audit.py:259-260 audit_campaign -> guard.check_read(campaign_dir)/check_write(out)",
+        "r1/c3/d3c_audit.py:263-264 cache path check",
+        "r1/c3/d3c_production.py:4135-4136 run_production_audit -> guard check"
+      ],
+      "history": [
+        "r1/c3/d3c_control.py:90 D3CController._prefix -> guard.check_read(ledger_path)",
+        "r1/c3/d3c_control.py:93 -> guard.validate_history(rows)",
+        "r1/c3/d3c_control.py:99 -> guard.validate_history(prefix)"
+      ],
+      "search": [
+        "r1/c3/d3c_production.py:3846 ProductionHarnessCampaign.run -> guard.check_read(node_dir)",
+        "r1/c3/d3c_production.py:3847 -> guard.check_write(runs_root)",
+        "r1/c3/d3c_production.py:5067 run_production -> unit_guard.check_read(node_dir)",
+        "r1/c3/d3c_production.py:5068 -> unit_guard.check_write(target)"
+      ]
+    },
+    "merge_tree_main_d0316a5dd_plus_rev4": "1983037ce86645e14d04efe3c947e0bd81267cef",
+    "merge_tree_main_d4f06c705_plus_rev4": "4abc2343923c978e559a398734221b6bba31f881",
+    "note": "Launch must merge/publish this branch with production candidate e5f6413b9 and rebind exact launch commit/pins; candidate e5f pins remain recorded separately.",
+    "tests": {
+      "r1/tests/test_d3c_isolation_integration.py": "3 integration tests (search, cache/audit, history) pass",
+      "r1/tests/test_d3c_production.py": "62 passed"
+    }
   },
   "interpreters": {
     "driver_tasl7": {
@@ -579,25 +651,21 @@
   "missing_paths_at_candidate": [],
   "open_items": [
     "Launch-time values: concrete <launch_root>/<unit_root>/<cleared_repo_root>/<cleared_harness_root>, per-node start_code_sha256/node_spec, exact worker_cpu_list (TASL-2 CPUs 8-11 excluded), torch312 preallocate boolean, TASL-7 proposer CPU set, sidecar interpreter/argv/paths and r1/batch dependency pins (bound in launch-spec addendum before Gate A).",
-    "Local brief recheck of the five Local -79 repros and findings 6-7 after Compute fixes on branch commit c13afdfe0; reviewed wrapper hash bound in launch binding.",
     "Local independent sensitivity-code review with boundary fixtures and Coordinator independent recomputation before analysis on real rows.",
-    "TASL-2 reachable/healthy and both hosts leases/free space verified before any GPU work."
+    "TASL-2 reachable/healthy and both hosts leases/free space verified before any GPU work.",
+    "Local -79 addendum 3 recheck of revision 4 consumer isolation/integration and budget/storage changes after Science r3 REVISE.",
+    "Launch binding: supply PATH_BINDINGS.json + prior roots to live guard factory; bind reviewed wrapper/guard hash; merge/publish branch 85169a97a9852e04d2aa664090a1f9b15553cd92 with candidate e5f6413b9 and rebind exact launch commit/pins."
   ],
-  "packet_revision": "19 Dec 2026 revision 3 (compute/20261219-76 addendum 10; Local -79 NOT ACCEPT findings 1-7 fixed): enforceable 128 GPU-h guard, audit isolation, attempt binding, deployment bindings, path policy, storage projection",
+  "packet_revision": "19 Dec 2026 revision 4 (compute/20261219-76 addenda 11-12; Science r3 REVISE eaadc5e2): skew tolerance <=2 s; per-unit enforced interruption limit and task feasibility; independent dead-man release in H; uncapped cost ledger; consumer isolation integration; storage with retained partial audits and pre-attempt check; cleared extracts supplied",
   "path_bindings": {
-    "path": "PATH_BINDINGS.json",
-    "sealed_markers": [
-      "sealed",
-      "test_batch",
-      "test_labels",
-      "test_partition",
-      "eval_set",
-      "evaluation_set",
-      "official_test",
-      "heldout_test",
-      "held_out_test"
+    "isolation_key": [
+      "admission_unit_id",
+      "campaign_id",
+      "attempt_id"
     ],
-    "sha256": "ee51c76bfdc2c962bce34cbf5653b28375d30f9c99c93287939ec813da72f3a6"
+    "path": "PATH_BINDINGS.json",
+    "schema": "d3c_path_bindings/v2",
+    "sha256": "1d3119e9c53672e2347265ddfcba35fb2cbe5f252b43503f11de9aa190636738"
   },
   "production_code_sha256": {
     "driver_sha256": "323bfd721909799bf07cc0d2d796e0e6359817387697840206f82c7d29ed01c9",
@@ -624,17 +692,32 @@
     "publication_manifest": "bound by Coordinator note rev 2: public eligibility; private raw receipts with published digests; STOP/incomplete reports coverage and resources only",
     "storage_bound": "fixed in storage_projection.json (100 MiB/campaign; 14.0625 GiB total; each host >=33.125 GiB free at admission and every unit boundary)"
   },
+  "revision4_code_files_sha256": {
+    "r1/c3/d3c_audit.py": "d12ce2afa7e12d885f48e7a6fc308a60a58edef7ffc461b49c752801dc12ff54",
+    "r1/c3/d3c_audit_isolation.py": "0df87f3edd2705f1b7ff6fec8dc7d31748e6709ea670f062cffa9f033a725336",
+    "r1/c3/d3c_budget.py": "7e6d3b8a964b91502ae27b22dcc3863d7c9e05a58d5b525fc1343a44aba8f22a",
+    "r1/c3/d3c_control.py": "045e8e6efd5affff693cbaef45d0f970b75b036c79a76d5080d86c5d4465dcb7",
+    "r1/c3/d3c_production.py": "14951193872b03f6f972e16ff2facae16d547327956283b731b519ec4ccc5474",
+    "r1/tests/test_d3c_audit_isolation.py": "25db241b700c364862d8d57478c5cd0624cf7014488561e0dd4df11e2a3f57cc",
+    "r1/tests/test_d3c_budget.py": "7e3f5e141aa4e0cfd9ba22069b0a5c9618cb2603d7139a3b9321e272406b9efb",
+    "r1/tests/test_d3c_budget_isolation_attack.py": "e443fc5dfc4dfe35094454b3d28ccacb7d82cf0dd324c59ab84ac0142cd8fadf",
+    "r1/tests/test_d3c_isolation_integration.py": "af7288af97a4319682fbb7dc6067efe2ea9be2d4c4888a07f64da5cc0e4ef809",
+    "r1/tests/test_d3c_revision4.py": "fe6ab8737860f6c8073f7c35774334370c3b1448b6f201bf6f11ebc8eeef8a13"
+  },
+  "revision4_modified_candidate_files_sha256": {
+    "r1/c3/d3c_audit.py": "d12ce2afa7e12d885f48e7a6fc308a60a58edef7ffc461b49c752801dc12ff54",
+    "r1/c3/d3c_control.py": "045e8e6efd5affff693cbaef45d0f970b75b036c79a76d5080d86c5d4465dcb7",
+    "r1/c3/d3c_production.py": "14951193872b03f6f972e16ff2facae16d547327956283b731b519ec4ccc5474"
+  },
   "roster_sha256": "a0a1b50a19a662b616aa74863f79dccadb8f462e3000f56d119a2c63b4f67fda",
-  "schema": "d3c_stage_pins_v2",
+  "schema": "d3c_stage_pins_v4",
   "stage": "d3c_t1_descriptive",
   "storage_projection": {
-    "campaigns": 144,
-    "host_required_each_GiB": 33.125,
+    "host_required_each_GiB": 47.1875,
     "path": "storage_projection.json",
-    "per_campaign_MiB": 100,
-    "rule": "each host >=2x projected output/tree + 5 GiB free at admission and every unit boundary; else admission stops",
-    "sha256": "0d4ba3caad873ffa397ce7d5092ec111ff0805da5a04c1cc2a7260afc91b38f9",
-    "total_GiB": 14.0625
+    "per_campaign_MiB": 150.0,
+    "sha256": "31e773c44b359e039ce0852737778e81398bb06d1c4d587269b9734ee85a90d2",
+    "total_GiB": 21.09375
   },
   "task": "compute/20261219-76 (stage record for Science)"
 }
