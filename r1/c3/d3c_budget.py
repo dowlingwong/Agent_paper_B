@@ -22,7 +22,7 @@ import threading
 import time
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Callable, Mapping
+from typing import Any, Callable, Mapping, Sequence
 
 CAP_GPU_H = 128.0
 STARTS_TOTAL = 36
@@ -32,8 +32,10 @@ U_MAX_GPU_H = (STRESS_SEARCH_GPU_H + STRESS_AUDITS_BOTH_HELD_GPU_H) / STARTS_TOT
 CENTRAL_BOTH_HELD_GPU_H = 111.5442
 R_GPU_H = U_MAX_GPU_H  # recovery reserve: exactly one worst-case affected/recovery unit
 DETECTION_LATENCY_S = 5.0
-RELEASE_AFTER_DETECTION_BOUND_SECONDS = 55.0
-RELEASE_BOUND_SECONDS = DETECTION_LATENCY_S + RELEASE_AFTER_DETECTION_BOUND_SECONDS  # 60 s total
+MAX_POLL_INTERVAL_S = 1.0
+RELEASE_AFTER_DETECTION_BOUND_SECONDS = 54.0
+# Whole 60 s per-host bound = detection 5 s + at most one poll interval 1 s + release <= 54 s.
+RELEASE_BOUND_SECONDS = DETECTION_LATENCY_S + MAX_POLL_INTERVAL_S + RELEASE_AFTER_DETECTION_BOUND_SECONDS  # 60 s total
 BOTH_HOSTS = 2
 H_GPU_H = BOTH_HOSTS * RELEASE_BOUND_SECONDS / 3600.0
 ADMIT_RESERVE_GPU_H = U_MAX_GPU_H + R_GPU_H + H_GPU_H
@@ -123,7 +125,8 @@ class DeadmanLeaseRelease:
                  fallback_release: Callable[[str, str], Any] | None = None,
                  detection_latency_s: float = DETECTION_LATENCY_S,
                  release_bound_s: float = RELEASE_AFTER_DETECTION_BOUND_SECONDS,
-                 poll_interval_s: float = 1.0, clock: Callable[[], float] = time.monotonic):
+                 poll_interval_s: float = MAX_POLL_INTERVAL_S,
+                 clock: Callable[[], float] = time.monotonic):
         if not unit_id or not hosts:
             raise ValueError("unit_id and hosts are required")
         self.unit_id = str(unit_id)
@@ -133,6 +136,10 @@ class DeadmanLeaseRelease:
         self.detection_latency_s = float(detection_latency_s)
         self.release_bound_s = float(release_bound_s)
         self.poll_interval_s = float(poll_interval_s)
+        if self.detection_latency_s < 0 or self.poll_interval_s < 0 or self.release_bound_s < 0:
+            raise ValueError("dead-man timings must be non-negative")
+        if self.detection_latency_s + self.poll_interval_s + self.release_bound_s > 60.0 + 1e-9:
+            raise ValueError("dead-man detection + poll interval + release must fit the 60 s per-host bound")
         self.clock = clock
         self.armed = False
         self.released = False
@@ -181,8 +188,11 @@ class DeadmanLeaseRelease:
             "schema": "d3c_independent_deadman_release/v1",
             "unit_id": self.unit_id, "hosts": list(self.hosts),
             "detected_after_s": silence, "detection_latency_s": self.detection_latency_s,
+            "poll_interval_s": self.poll_interval_s,
             "release_bound_s": self.release_bound_s,
-            "worst_case_extra_card_seconds": len(self.hosts) * (self.detection_latency_s + self.release_bound_s),
+            "per_host_release_bound_s": self.detection_latency_s + self.poll_interval_s + self.release_bound_s,
+            "worst_case_extra_card_seconds": len(self.hosts) * (
+                self.detection_latency_s + self.poll_interval_s + self.release_bound_s),
             "released": self.released, "release_result": result,
             "errors": errors, "at": _now_iso(),
         }
@@ -211,8 +221,11 @@ class DeadmanLeaseRelease:
             "armed": self.armed, "released": self.released,
             "last_heartbeat": self.last_heartbeat,
             "detection_latency_s": self.detection_latency_s,
+            "poll_interval_s": self.poll_interval_s,
             "release_bound_s": self.release_bound_s,
-            "worst_case_extra_card_seconds": len(self.hosts) * (self.detection_latency_s + self.release_bound_s),
+            "per_host_release_bound_s": self.detection_latency_s + self.poll_interval_s + self.release_bound_s,
+            "worst_case_extra_card_seconds": len(self.hosts) * (
+                self.detection_latency_s + self.poll_interval_s + self.release_bound_s),
             "events": list(self.events), "result": self.result,
         }
 
@@ -301,7 +314,8 @@ class D3CBudgetGuard:
                  deadman_primary_release: Callable[[str, str], Any] | None = None,
                  deadman_fallback_release: Callable[[str, str], Any] | None = None,
                  clock: Callable[[], float] | None = None,
-                 deadman_poll_interval_s: float = 1.0):
+                 deadman_poll_interval_s: float = MAX_POLL_INTERVAL_S,
+                 require_reconciled_ledger: bool = False):
         self.state_path = Path(state_path) if state_path else None
         self.cap_gpu_h = float(cap_gpu_h)
         self.deadman_primary_release = deadman_primary_release
@@ -311,12 +325,19 @@ class D3CBudgetGuard:
         # synthetic clocks and epoch/monotonic conventions cannot silence or pre-fire it.
         self.clock = clock or time.monotonic
         self.deadman_poll_interval_s = float(deadman_poll_interval_s)
+        if self.deadman_poll_interval_s < 0 or self.deadman_poll_interval_s > MAX_POLL_INTERVAL_S + 1e-9:
+            raise ValueError("deadman_poll_interval_s must be <= 1.0 s to keep the 60 s per-host bound")
+        self.require_reconciled_ledger = bool(require_reconciled_ledger)
         self.deadman: DeadmanLeaseRelease | None = None
         self.state: dict[str, Any] = {
             "schema": SCHEMA,
             "cap_gpu_h": self.cap_gpu_h,
             "spent_card_seconds": 0.0,
             "actual_spent_card_seconds": 0.0,
+            "reconciled_actual_card_seconds": 0.0,
+            "ledger_reconciled": not self.require_reconciled_ledger,
+            "ledger_reconciliation": None,
+            "require_reconciled_ledger": self.require_reconciled_ledger,
             "uncertain_card_seconds": 0.0,
             "outstanding_reserved_gpu_h": 0.0,
             "stopped": False,
@@ -332,13 +353,21 @@ class D3CBudgetGuard:
                 "unit_deadline_card_seconds": UNIT_DEADLINE_CARD_SECONDS,
                 "release_reserve_card_seconds": RELEASE_RESERVE_CARD_SECONDS,
                 "release_bound_seconds_per_host": RELEASE_BOUND_SECONDS,
+                "detection_latency_s": DETECTION_LATENCY_S,
+                "max_poll_interval_s": MAX_POLL_INTERVAL_S,
+                "release_after_detection_bound_s": RELEASE_AFTER_DETECTION_BOUND_SECONDS,
                 "both_hosts": BOTH_HOSTS,
+                "admission_predicate": "projected <= U_max and B = 128 - S - Q >= 9.3446785 GPU-h; S cumulative actual uncapped spend across all attempt directories from the reconciled ledger; Q worst-case remainder of outstanding units",
             },
         }
         if self.state_path and self.state_path.exists():
             loaded = json.loads(self.state_path.read_text())
             if loaded.get("schema") != SCHEMA:
                 raise ValueError("budget state schema differs")
+            loaded.setdefault("reconciled_actual_card_seconds", 0.0)
+            loaded.setdefault("ledger_reconciled", not self.require_reconciled_ledger)
+            loaded.setdefault("ledger_reconciliation", None)
+            loaded.setdefault("require_reconciled_ledger", self.require_reconciled_ledger)
             self.state = loaded
 
     @property
@@ -352,8 +381,19 @@ class D3CBudgetGuard:
 
     @property
     def balance_gpu_h(self) -> float:
-        """B = CAP - S - Q; uncertain consumption already counts in S."""
+        """Clamped charged balance (historical reporting field)."""
         return self.cap_gpu_h - self.spent_gpu_h - float(self.state["outstanding_reserved_gpu_h"])
+
+    @property
+    def accounting_spend_gpu_h(self) -> float:
+        """S = cumulative uncapped actual spend across attempts (reconciled ledger included)."""
+        reconciled = float(self.state.get("reconciled_actual_card_seconds", 0.0)) / 3600.0
+        return max(self.spent_gpu_h, self.actual_spent_gpu_h, reconciled)
+
+    @property
+    def admission_balance_gpu_h(self) -> float:
+        """B = 128 - S - Q with S the cumulative actual uncapped spend."""
+        return self.cap_gpu_h - self.accounting_spend_gpu_h - float(self.state["outstanding_reserved_gpu_h"])
 
     def _event(self, kind: str, **fields: Any) -> None:
         self.state["events"].append({"at": _now_iso(), "event": kind, **fields})
@@ -363,14 +403,91 @@ class D3CBudgetGuard:
         if self.state_path:
             _atomic_json(self.state_path, self.state)
 
+    def reconcile_ledger(self, attempt_entries: Sequence[Mapping[str, Any]], *,
+                         scheduler_actual_gpu_h: float | None = None,
+                         error: str | None = None, tolerance_gpu_h: float = 1e-6) -> dict[str, Any]:
+        """Reconcile S from all attempt directories (durable ledger) before admission.
+
+        Each entry must carry a unique attempt_id and its uncapped actual spend in
+        ``actual_card_seconds`` or ``actual_gpu_h``.  Unknown/duplicate entries, an
+        explicit error, or disagreement with the scheduler/lease total mark the ledger
+        unreconciled and refuse admission until reconciled.
+        """
+        reason = None
+        seen: set[str] = set()
+        total_card_seconds = 0.0
+        entries = list(attempt_entries or [])
+        if error:
+            reason = f"ledger_error: {error}"
+        elif not entries:
+            reason = "ledger_empty_or_unknown"
+        for i, raw in enumerate(entries):
+            if not isinstance(raw, Mapping):
+                reason = f"ledger_entry_{i}_malformed"
+                break
+            aid = raw.get("attempt_id") or raw.get("attempt") or raw.get("unit_id")
+            if not isinstance(aid, str) or not aid:
+                reason = f"ledger_entry_{i}_missing_attempt_id"
+                break
+            if aid in seen:
+                reason = f"ledger_duplicate_attempt_id:{aid}"
+                break
+            seen.add(aid)
+            value = None
+            if raw.get("actual_card_seconds") is not None:
+                value = _as_finite_float(raw.get("actual_card_seconds"))
+            elif raw.get("actual_gpu_h") is not None:
+                v = _as_finite_float(raw.get("actual_gpu_h"))
+                value = None if v is None else v * 3600.0
+            if value is None or value < 0.0:
+                reason = f"ledger_entry_{i}_invalid_actual_spend"
+                break
+            total_card_seconds += value
+        total_gpu_h = total_card_seconds / 3600.0
+        if reason is None and scheduler_actual_gpu_h is not None:
+            sched = _as_finite_float(scheduler_actual_gpu_h)
+            if sched is None or sched < 0.0 or abs(sched - total_gpu_h) > tolerance_gpu_h:
+                reason = "ledger_disagrees_with_scheduler_or_lease_records"
+        if reason is not None:
+            self.state["ledger_reconciled"] = False
+            self.state["ledger_reconciliation"] = {
+                "at": _now_iso(), "reconciled": False, "reason": reason,
+                "attempts": len(entries), "reconciled_actual_gpu_h": total_gpu_h,
+                "scheduler_actual_gpu_h": scheduler_actual_gpu_h}
+            self._event("ledger_unreconciled", reason=reason, attempts=len(entries),
+                        reconciled_actual_gpu_h=total_gpu_h)
+            return {"reconciled": False, "reason": reason,
+                    "reconciled_actual_gpu_h": total_gpu_h}
+        self.state["ledger_reconciled"] = True
+        self.state["reconciled_actual_card_seconds"] = total_card_seconds
+        self.state["ledger_reconciliation"] = {
+            "at": _now_iso(), "reconciled": True, "attempts": len(entries),
+            "reconciled_actual_gpu_h": total_gpu_h,
+            "scheduler_actual_gpu_h": scheduler_actual_gpu_h}
+        self._event("ledger_reconciled", attempts=len(entries),
+                    reconciled_actual_gpu_h=total_gpu_h, S_gpu_h=self.accounting_spend_gpu_h,
+                    B_gpu_h=self.admission_balance_gpu_h)
+        return {"reconciled": True, "attempts": len(entries),
+                "reconciled_actual_gpu_h": total_gpu_h}
+
     def can_admit(self, projected_gpu_h: float = U_MAX_GPU_H) -> dict[str, Any]:
         if float(projected_gpu_h) > U_MAX_GPU_H + 1e-12:
-            return {"admit": False, "reason": "projected_cost_exceeds_U_max", "balance_gpu_h": self.balance_gpu_h}
+            return {"admit": False, "reason": "projected_cost_exceeds_U_max",
+                    "balance_gpu_h": self.admission_balance_gpu_h,
+                    "U_max_gpu_h": U_MAX_GPU_H, "projected_gpu_h": float(projected_gpu_h)}
         if self.state["stopped"]:
-            return {"admit": False, "reason": self.state["stop_reason"], "balance_gpu_h": self.balance_gpu_h}
-        ok = self.balance_gpu_h + 1e-12 >= ADMIT_RESERVE_GPU_H
+            return {"admit": False, "reason": self.state["stop_reason"],
+                    "balance_gpu_h": self.admission_balance_gpu_h}
+        if not self.state.get("ledger_reconciled", not self.require_reconciled_ledger):
+            detail = (self.state.get("ledger_reconciliation") or {}).get("reason")
+            return {"admit": False, "reason": "ledger_unreconciled_or_ambiguous",
+                    "detail": detail, "balance_gpu_h": self.admission_balance_gpu_h}
+        balance = self.admission_balance_gpu_h
+        ok = balance + 1e-12 >= ADMIT_RESERVE_GPU_H
         return {"admit": bool(ok), "reason": "ok" if ok else "insufficient_balance_for_U_max_R_H",
-                "balance_gpu_h": self.balance_gpu_h, "required_gpu_h": ADMIT_RESERVE_GPU_H}
+                "balance_gpu_h": balance, "required_gpu_h": ADMIT_RESERVE_GPU_H,
+                "S_gpu_h": self.accounting_spend_gpu_h,
+                "Q_gpu_h": float(self.state["outstanding_reserved_gpu_h"])}
 
     def admit(self, unit_id: str, held_cards: list[str], now: float, *,
               projected_gpu_h: float = U_MAX_GPU_H, evidence: Mapping[str, Any] | None = None) -> dict[str, Any]:

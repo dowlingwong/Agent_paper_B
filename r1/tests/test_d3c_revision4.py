@@ -31,7 +31,9 @@ class Revision4BudgetTests(unittest.TestCase):
         self.assertAlmostEqual(B.H_GPU_H, 0.03333333333333333)
         self.assertAlmostEqual(B.H_GPU_H * 3600.0, 120.0)
         self.assertAlmostEqual(B.DETECTION_LATENCY_S, 5.0)
-        self.assertAlmostEqual(B.RELEASE_AFTER_DETECTION_BOUND_SECONDS, 55.0)
+        self.assertAlmostEqual(B.RELEASE_AFTER_DETECTION_BOUND_SECONDS, 54.0)
+        self.assertAlmostEqual(B.MAX_POLL_INTERVAL_S, 1.0)
+        self.assertAlmostEqual(B.DETECTION_LATENCY_S + B.MAX_POLL_INTERVAL_S + B.RELEASE_AFTER_DETECTION_BOUND_SECONDS, 60.0)
 
     def test_independent_deadman_releases_both_leases_if_primary_hook_fails_or_watchdog_stalls(self):
         calls = []
