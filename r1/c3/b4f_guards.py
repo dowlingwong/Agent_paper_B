@@ -282,6 +282,11 @@ class B4FBudgetGuard:
         self.deadman_fallback_release = deadman_fallback_release
         self.clock = clock or time.monotonic
         self.deadman_poll_interval_s = float(deadman_poll_interval_s)
+        if (not math.isfinite(self.deadman_poll_interval_s)
+                or self.deadman_poll_interval_s < 0.0
+                or self.deadman_poll_interval_s > MAX_POLL_INTERVAL_S + 1e-9):
+            raise ValueError(
+                "deadman_poll_interval_s must be finite and <= 1.0 s to keep the 60 s per-host bound")
         self.deadman: DeadmanLeaseRelease | None = None
         self.state: dict[str, Any] = {
             "schema": BUDGET_SCHEMA,

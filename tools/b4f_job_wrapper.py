@@ -27,6 +27,7 @@ from __future__ import annotations
 import argparse
 import importlib
 import json
+import math
 import os
 import re
 import subprocess
@@ -134,6 +135,24 @@ class B4FJobWrapper:
             raise B4FLaunchBindingError(f"launch_config missing: {', '.join(missing)}")
         if not (0.0 < float(heartbeat_interval_s) < G.DETECTION_LATENCY_S):
             raise B4FLaunchBindingError("heartbeat_interval_s must be positive and below the 5 s detection latency")
+        try:
+            param_poll = float(deadman_poll_interval_s)
+        except (TypeError, ValueError, OverflowError) as exc:
+            raise B4FLaunchBindingError("deadman_poll_interval_s is invalid") from exc
+        if (not math.isfinite(param_poll) or param_poll < 0.0
+                or param_poll > G.MAX_POLL_INTERVAL_S + 1e-9):
+            raise B4FLaunchBindingError(
+                "deadman_poll_interval_s must be finite and <= 1.0 s to keep the 60 s per-host bound")
+        raw_poll = launch_config.get("deadman_poll_interval_s", deadman_poll_interval_s)
+        try:
+            poll = float(raw_poll)
+        except (TypeError, ValueError, OverflowError) as exc:
+            raise B4FLaunchBindingError("deadman_poll_interval_s is invalid") from exc
+        if (not math.isfinite(poll) or poll < 0.0
+                or poll > G.MAX_POLL_INTERVAL_S + 1e-9):
+            raise B4FLaunchBindingError(
+                "deadman_poll_interval_s must be finite and <= 1.0 s to keep the 60 s per-host bound")
+        self.deadman_poll_interval_s = poll
         self.config = dict(launch_config)
         job_id = self.config.get("job_id")
         release_cfg = self.config.get("release") or {}
@@ -234,7 +253,7 @@ class B4FJobWrapper:
             release_primary=self.release_primary,
             release_fallback=self.release_fallback,
             clock=self.clock,
-            deadman_poll_interval_s=self.config.get("deadman_poll_interval_s", 1.0),
+            deadman_poll_interval_s=self.deadman_poll_interval_s,
             telemetry_probe=self.telemetry_probe,
             arm_executor=self.arm_executor, audit_executor=self.audit_executor,
             path_policy=cfg.get("path_policy"),

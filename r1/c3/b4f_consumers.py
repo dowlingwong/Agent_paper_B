@@ -64,6 +64,7 @@ class B4FConsumerBoundary:
     """Per-attempt consumer boundary bound to the §4F isolation key."""
 
     ARMS = ("K", "P", "L", "X")
+    ROOT_NAMES = ("search", "cache", "ledger", "audits", "refits", "logs", "evidence")
 
     def __init__(self, *, admission_unit_id: str, attempt_id: str, unit_root: str | Path,
                  policy: AI.PathPolicy,
@@ -83,6 +84,7 @@ class B4FConsumerBoundary:
         self._limits: dict[str, Any] = {}
         self._path_owners: dict[Path, str] = {}
         self._audit_fit_counter: dict[str, Any] = {"fits": 0}
+        self._register_arm_roots()
 
     def campaign_id(self, arm: str) -> str:
         if arm not in self.ARMS:
@@ -121,6 +123,18 @@ class B4FConsumerBoundary:
             )
         return self._guards[campaign_id]
 
+    def _register_arm_roots(self) -> None:
+        """Pre-register every arm directory to its canonical campaign."""
+        unit_root = self.unit_root.resolve()
+        for name in self.ROOT_NAMES:
+            for arm in self.ARMS:
+                arm_root = (unit_root / name / arm).resolve()
+                self._path_owners[arm_root] = self.campaign_id(arm)
+        for arm in self.ARMS:
+            self._path_owners[(unit_root / arm).resolve()] = self.campaign_id(arm)
+            self._path_owners[
+                (unit_root / f"b4f:{arm}").resolve()] = self.campaign_id(arm)
+
     def _arm_root(self, resolved: Path) -> Path | None:
         """Return the campaign/arm-scoped directory containing ``resolved``."""
         unit_root = self.unit_root.resolve()
@@ -134,6 +148,28 @@ class B4FConsumerBoundary:
                 return unit_root.joinpath(*parts[: index + 1])
         return None
 
+    def _path_campaign_claim(
+            self, resolved: Path) -> tuple[Path, str | None] | None:
+        """Derive the canonical campaign encoded by an arm-directory component."""
+        unit_root = self.unit_root.resolve()
+        try:
+            rel = resolved.resolve().relative_to(unit_root)
+        except ValueError:
+            return None
+        for index, part in enumerate(rel.parts):
+            if part in self.ARMS:
+                arm_root = unit_root.joinpath(*rel.parts[: index + 1])
+                return arm_root, self.campaign_id(part)
+            if part.startswith("b4f:"):
+                arm_root = unit_root.joinpath(*rel.parts[: index + 1])
+                tokens = part.split(":")
+                if len(tokens) >= 3 and tokens[0] == "b4f" and tokens[1] in self.ARMS:
+                    return arm_root, f"b4f:{tokens[1]}:{':'.join(tokens[2:])}"
+                if len(tokens) == 2 and tokens[1] in self.ARMS:
+                    return arm_root, self.campaign_id(tokens[1])
+                return arm_root, None
+        return None
+
     def _record_owner(self, resolved: Path, campaign_id: str) -> None:
         self._path_owners[resolved] = campaign_id
         arm_root = self._arm_root(resolved)
@@ -144,6 +180,15 @@ class B4FConsumerBoundary:
                     write: bool, consumer: str) -> Path:
         guard = self._guard_for(campaign_id, consumer)
         resolved = Path(guard.check_write(path) if write else guard.check_read(path))
+        # Cross-arm containment is structural: an arm/campaign directory
+        # component must match the requesting campaign before any write.
+        claim = self._path_campaign_claim(resolved)
+        if claim is not None:
+            claimed_root, claimed_campaign = claim
+            if claimed_campaign != campaign_id:
+                raise AI.AuditIsolationError(
+                    f"cross-campaign directory access refused: {resolved} is under "
+                    f"{claimed_root} belonging to {claimed_campaign}, not {campaign_id}")
         # Cross-arm containment is by directory: no campaign may read or write
         # another campaign's directory or anything beneath it.
         for owned, owner in list(self._path_owners.items()):
@@ -167,9 +212,10 @@ class B4FConsumerBoundary:
 
     # ---- actual consumers (all go through the guard) ----
     def prepare_roots(self) -> dict[str, Path]:
+        self._register_arm_roots()
         base = self.guard(self.campaign_id("K"))
         paths = {}
-        for name in ("search", "cache", "ledger", "audits", "refits", "logs", "evidence"):
+        for name in self.ROOT_NAMES:
             p = self.unit_root / name
             paths[name] = base.check_write(p)
             p.mkdir(parents=True, exist_ok=True)

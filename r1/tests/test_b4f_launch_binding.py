@@ -658,3 +658,61 @@ def test_storage_copy_refusal(tmp_path):
     assert runner.storage.state["events"][-1]["copy_allow"] is False
     assert runner.budget.state["active"] is None
     assert not (tmp_path / "attempt").exists()
+
+
+def test_cross_arm_p_first_write_and_read_refused(tmp_path):
+    boundary, unit_root, *_ = _consumer_boundary(tmp_path)
+    boundary.prepare_roots()
+    p_cid = boundary.campaign_id("P")
+    k_cid = boundary.campaign_id("K")
+    k_dir = unit_root / "search" / "K"
+    k_file = k_dir / "out.jsonl"
+    with pytest.raises((AI.AuditIsolationError, CS.B4FConsumerError)):
+        boundary.search_write(p_cid, k_dir / "intruder.jsonl")
+    with pytest.raises((AI.AuditIsolationError, CS.B4FConsumerError)):
+        boundary.search_read(p_cid, k_file)
+    assert not (k_dir / "intruder.jsonl").exists()
+    assert not k_dir.exists()
+    allowed = boundary.search_write(k_cid, k_file)
+    assert allowed.is_relative_to(unit_root.resolve())
+    for intruder in (unit_root / "search" / "b4f:K" / "x.jsonl",
+                     unit_root / "search" / k_cid / "x.jsonl"):
+        with pytest.raises((AI.AuditIsolationError, CS.B4FConsumerError)):
+            boundary.search_write(p_cid, intruder)
+    # §4F keeps the charged-only ledger fallback; D.3c refuses it.
+    guard = G.B4FBudgetGuard()
+    rec = guard.reconcile_ledger([{
+        "attempt_id": "digits_mlp__s11300001__a01", "status": "complete",
+        "charged_gpu_h": 1.0}])
+    assert rec["reconciled"] is True
+    assert guard.accounting_spend_gpu_h == 1.0
+
+
+def test_poll_interval_over_bound_rejected(tmp_path):
+    with pytest.raises(ValueError):
+        G.B4FBudgetGuard(deadman_poll_interval_s=G.MAX_POLL_INTERVAL_S + 0.1)
+    with pytest.raises(ValueError):
+        G.B4FBudgetGuard(deadman_poll_interval_s=float("nan"))
+    wrapper_mod = _load_tool("b4f_job_wrapper")
+    config = {
+        "unit_id": "digits_mlp__s11300001",
+        "attempt_id": "digits_mlp__s11300001__a01",
+        "host": "c03-001-175.gridka.de",
+        "card": "GPU-test-0001",
+        "attempt_root": str(tmp_path / "attempt"),
+        "launch_root": str(tmp_path),
+        "heartbeat_path": str(tmp_path / "attempt" / "heartbeat.json"),
+        "host_free_bytes": {"c03-001-175.gridka.de": 20 * G.GIB},
+        "host_free_entries": {"c03-001-175.gridka.de": 2_000_000},
+        "copy_host": "copy-submit-host",
+        "copy_free_bytes": 20 * G.GIB,
+        "copy_free_entries": 2_000_000,
+        "retained_bytes": 0,
+        "retained_entries": 0,
+        "deadman_poll_interval_s": G.MAX_POLL_INTERVAL_S + 0.1,
+    }
+    with pytest.raises(wrapper_mod.B4FLaunchBindingError):
+        wrapper_mod.B4FJobWrapper(
+            config, release_primary=lambda u, r: {"released": True},
+            release_fallback=lambda u, r: {"released": True},
+            arm_executor=lambda **kw: None, audit_executor=lambda **kw: None)

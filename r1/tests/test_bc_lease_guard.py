@@ -163,6 +163,25 @@ class DeadmanTests(unittest.TestCase):
         self.assertLessEqual(
             dm.snapshot()["worst_case_extra_card_seconds"] + dm.poll_interval_s, 60.0)
 
+    def test_deadman_bound_includes_poll_rejects_poll_above_release_bound(self):
+        for poll in (56.0, 100.0):
+            with self.assertRaises(ValueError):
+                BG.DeadmanLeaseRelease(
+                    "u", ["h"], primary_release=lambda *_: {"released": True},
+                    fallback_release=lambda *_: {"released": True},
+                    detection_latency_s=5.0, release_bound_s=55.0,
+                    poll_interval_s=poll, total_bound_s=60.0,
+                    bound_includes_poll=True, include_poll_in_worst_case=False)
+        dm = BG.DeadmanLeaseRelease(
+            "u", ["h"], primary_release=lambda *_: {"released": True},
+            fallback_release=lambda *_: {"released": True},
+            detection_latency_s=5.0, release_bound_s=55.0,
+            poll_interval_s=55.0, total_bound_s=60.0,
+            bound_includes_poll=True, include_poll_in_worst_case=False)
+        self.assertLessEqual(
+            dm.detection_latency_s + dm.poll_interval_s
+            + dm.effective_release_timeout_s, 60.0)
+
 
 class AdmissionLedgerRecoveryTests(unittest.TestCase):
     def _decide(self, **overrides):
@@ -204,6 +223,32 @@ class AdmissionLedgerRecoveryTests(unittest.TestCase):
         self.assertFalse(BG.reconcile_ledger_entries(
             [], allow_empty=False)["reconciled"])
         self.assertTrue(BG.reconcile_ledger_entries([], allow_empty=True)["reconciled"])
+
+    def test_ledger_charged_fallback_is_parameterised(self):
+        gpu_entry = {"attempt_id": "u__a01", "status": "complete", "charged_gpu_h": 1.0}
+        ok = BG.reconcile_ledger_entries([gpu_entry])
+        self.assertTrue(ok["reconciled"])
+        self.assertAlmostEqual(ok["reconciled_actual_gpu_h"], 1.0)
+        refused = BG.reconcile_ledger_entries(
+            [gpu_entry], allow_charged_fallback=False)
+        self.assertFalse(refused["reconciled"])
+        self.assertIn("invalid_actual_spend", refused["reason"])
+        card_entry = {"attempt_id": "v__a01", "status": "complete",
+                      "charged_card_seconds": 3600.0}
+        self.assertTrue(BG.reconcile_ledger_entries([card_entry])["reconciled"])
+        self.assertFalse(BG.reconcile_ledger_entries(
+            [card_entry], allow_charged_fallback=False)["reconciled"])
+        with tempfile.TemporaryDirectory() as td:
+            child = Path(td) / "attempts" / "w__a01"
+            child.mkdir(parents=True)
+            (child / "terminal.json").write_text(json.dumps({
+                "unit_id": "w", "attempt_id": "w__a01", "status": "complete",
+                "charged_gpu_h": 0.5}) + "\n")
+            self.assertTrue(BG.scan_attempt_directories(
+                [Path(td) / "attempts"])["reconciled"])
+            self.assertFalse(BG.scan_attempt_directories(
+                [Path(td) / "attempts"],
+                allow_charged_fallback=False)["reconciled"])
 
     def test_directory_scan_accumulates_and_refuses_unknown_directory_or_state(self):
         with tempfile.TemporaryDirectory() as td:
