@@ -25,12 +25,14 @@ This section and the section "Queue 16 Dec" supersede every order, hold and sign
 |---|---|---|
 | **Local** | `-73` add. 1 → `-74` (§4F implementation) → `-78` (review of Codex's SGD-DL code, then pilot analysis) | accepted: … -66, -70, -71, -72, -73 part 1 |
 | **Compute** | **`-63` first**; `-75` (H200 test, now) → `-76` (D.3c) → `-77` (C SGD-DL qualification); Mac: `-69` add. 5; `-68` parked | accepted: … -63 first start, -67, -69 add. 4, -68 add. 4 |
-| **Writer** | `-26` (B follow-up: B and C now, A after -65/-66) → `-25` (C fragment; not ready until a prospective C evidence stage) | accepted: … -23, -24 (manuscript main 7918fca3a; research pin updated) |
+| **Writer** | `-25` (C fragment; not ready until a prospective C evidence stage) | accepted: … -24, -26 (manuscript main 4287bc499; research pin updated) |
 | **Science** | no open request | §4A pilot result ACCEPT (N = 329); §4A confirmation v3 ACCEPT (1efcefb8…) |
 | **Coordinator** | technical acceptance, merges, B stage packet, canon/COMPUTE.md update after compute -01, daily Chinese digest | |
 
 Priorities: P0 = Paper B evidence, L1, M1, LeadingOnes, §4A, manuscript. P1 = outer-selection follow-up, M2, M3 pilot, Paper C low-cost CPU. P2 = D.3c and other extensions. If one large new experiment fits, it is §4A.
 All cards dated before 16 Dec are historical unless named above.
+
+**19 Dec 01:59 — writer -26 (74ee31a8f) accepted: manuscript main 4287bc499 (D.3 tail filled from -66, C1 bounds verbatim, 0.20σ scale examples); research pin updated, main 710ca9c14 (D8 ok). Science ACCEPT on §4F design v2 (b47c030f…): N = 7·min(52, ⌊260/(30.8c)⌋) from qualified c; descriptive primary; launch blockers listed (accounting, qualification, Local checks, stage/PLAN). local -74 and compute -75 addenda 2.** Handled tips: compute a74b41e45, local ae02b148e, writer 74ee31a8f, infra 5b89be9b2.
 
 **19 Dec 01:56 — Codex implements the -76 timestamp regression fix (on a9d93b127) and the -78 SGD-DL restoration code on separate branches (to be posted on coord/infra): marked in -76/-77/-78 addenda 2; Local reviews -78 and does its pilot analysis, owns -74; Compute uses Codex's branches, stays the only remote submitter. No restart.** Handled tips unchanged.
 
