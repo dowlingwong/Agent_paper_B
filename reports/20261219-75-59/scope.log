@@ -1,0 +1,26 @@
+cpu.py: OK
+STARTED pbc-20261219-75-ada59-scope-d646dfe953b34d8e9acb2a13a79464f4 1939860
+6825258.158554364 ('loginctl', 'show-user', '1008', '-p', 'Linger') Linger=yes
+6825258.159033693 denial ok
+6825258.162469109 ('systemctl', '--user', 'list-units', '--all', '--no-legend', 'pbc-b4f-d646dfe953b34d8e9acb2a13a79464f4.scope') 
+6825258.169694963 watchdog {1939866: ['682525816', '06dbd62e710b9db111c59f99e1173ed57aadbf20b1f694b551975e00834344d7']}
+6825263.17293376 watchdog dispatch and death 0.0020286710932850838 3.0023193173110485 3.0032014409080148 9
+6825263.220505702 blocked {1940079: ['682526317', '06dbd62e710b9db111c59f99e1173ed57aadbf20b1f694b551975e00834344d7'], 1940080: ['682526317', '06dbd62e710b9db111c59f99e1173ed57aadbf20b1f694b551975e00834344d7'], 1940081: ['682526317', '06dbd62e710b9db111c59f99e1173ed57aadbf20b1f694b551975e00834344d7'], 1940082: ['682526317', '06dbd62e710b9db111c59f99e1173ed57aadbf20b1f694b551975e00834344d7'], 1940083: ['682526317', '06dbd62e710b9db111c59f99e1173ed57aadbf20b1f694b551975e00834344d7'], 1940084: ['682526317', '06dbd62e710b9db111c59f99e1173ed57aadbf20b1f694b551975e00834344d7']}
+6825263.226759567 ('busctl', '--user', 'call', 'org.freedesktop.systemd1', '/org/freedesktop/systemd1', 'org.freedesktop.systemd1.Manager', 'StartTransientUnit', 'ssa(sv)a(sa(sv))', 'pbc-b4f-d646dfe953b34d8e9acb2a13a79464f4.scope', 'fail', '5', 'PIDs', 'au', '6', '1940079', '1940080', '1940081', '1940082', '1940083', '1940084', 'RuntimeMaxUSec', 't', '10000000', 'TimeoutStopUSec', 't', '3000000', 'KillMode', 's', 'control-group', 'SendSIGKILL', 'b', 'true', '0') o "/org/freedesktop/systemd1/job/23204649"
+6825263.235662959 ('systemctl', '--user', 'show', 'pbc-b4f-d646dfe953b34d8e9acb2a13a79464f4.scope', '-p', 'ActiveState,InvocationID,ControlGroup,ActiveEnterTimestampMonotonic,RuntimeMaxUSec,TimeoutStopUSec,KillMode,SendSIGKILL,Transient') TimeoutStopUSec=3s
+RuntimeMaxUSec=10s
+ControlGroup=/user.slice/user-1008.slice/user@1008.service/app.slice/pbc-b4f-d646dfe953b34d8e9acb2a13a79464f4.scope
+KillMode=control-group
+SendSIGKILL=yes
+ActiveState=active
+ActiveEnterTimestampMonotonic=6825263233203
+Transient=yes
+InvocationID=9b70a3d0f2be41fba99bd1edd2c55dff
+6825273.27798841 reaped 1940079 15
+6825273.278359407 reaped 1940080 15
+6825273.278390524 reaped 1940081 15
+6825273.2784347 reaped 1940082 15
+6825273.278459848 reaped 1940083 15
+6825273.278484965 reaped 1940084 15
+6825273.298716718 empty True 0.06551232561469078
+6825273.298762837 CPU component PASS only

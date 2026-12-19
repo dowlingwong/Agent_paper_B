@@ -1,0 +1,5 @@
+cmake_minimum_required(VERSION 3.16)
+project(cpu_render C CXX)
+add_subdirectory("${SOURCE}" upstream)
+add_executable(render render.cpp)
+target_link_libraries(render PRIVATE llama-common llama)
