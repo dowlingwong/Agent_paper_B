@@ -41,3 +41,11 @@ Run only the affected tests (Mac fixture interpreter as in addendum 5). Publish 
 ## Addendum 7 · 02:36 CET 19 Dec · note
 
 Codex reproduced both failures on c0f150742. Independently, Codex ran your fix `88a072a6` together with -74 `961b5d8e`: **26/26 passed**, including Codex's own regressions. Report your own results as usual. The block on c0f150742 stands; 88a072a6 is the candidate.
+
+## Addendum 8 · 02:43 CET 19 Dec · matched full suite on the final candidate 88a072a6 (now, while Science reviews the pilot stage)
+
+The 64-root pilot stage has gone to Science (`reports/20261219-c-sgddl-pilot-stage/STAGE_REQUEST.md`, request 2634467e…).
+- **Run one matched full suite now** on `88a072a6` and on its base `710ca9c14`, with the same interpreter, flags and skips for both. Use the pinned venv for the general suite and the `hupdate` interpreter for the torch modules, as before.
+- Report FAILED/ERROR ids for both, and the set of **new** ids: there must be none.
+- Mac CPU only; no CIFAR, no GPU.
+- This is the R1-BC-EXPERIMENT-TIME rule-3 suite. Its PASS is a launch precondition.
