@@ -1,0 +1,475 @@
+"""Frozen §4F analysis of the four-policy new-start comparison (tier 2).
+
+Implements the analysis contract of ``local/20261219-74`` and Science ruling
+20261219-b-4f-design-v2:
+
+* inputs: the frozen §4F roster, audited final-minus-start raw terminal gains
+  over the ten shared audit seeds per start and frozen task sigma_node;
+* primary contrast: equal-task paired Kev-Decision (K) minus Kev-Pred (P),
+  averaged over the ten audit seeds per start and divided once by frozen task
+  sigma_node, with a two-sided 95 % stratified paired t interval using
+  Satterthwaite degrees of freedom;
+* fitted LADDER (L) and History-only (X) are references; all reference
+  contrasts are descriptive; no confirmatory or equivalence claim;
+* report the position relative to zero and separately to +0.20 (the smallest
+  useful gain);
+* include agreements and legitimate cap stops, preserve failures, and mark
+  missing/invalid endpoints so the planned complete-pair interpretation is
+  blocked without replacement, discretionary retry or outcome-dependent
+  resizing;
+* first actionable disagreement is computed only on matched pre-action
+  histories, separating proposal divergence and unavailable prefixes.
+
+No experiment, fit, launch, read or reservation is performed here.
+"""
+from __future__ import annotations
+
+import hashlib
+import math
+from typing import Any, Mapping, Sequence
+
+from scipy import stats
+
+from r1.c3 import b4f_roster as R
+from r1.c3.a4_reduced_x_fit import PRIMARY_TASKS
+
+SCHEMA = "paperb_b4f_analysis/v1"
+AUDITS_SCHEMA = "paperb_b4f_audits/v1"
+TASKS = tuple(PRIMARY_TASKS)
+N_TASKS = len(TASKS)
+ARMS = R.ARMS
+PRIMARY = ("K", "P")
+REFERENCE_CONTRASTS = (("K", "L"), ("K", "X"), ("P", "L"), ("P", "X"), ("L", "X"))
+PRACTICAL_MARGIN = R.PRACTICAL_MARGIN
+ALPHA = R.ALPHA
+
+
+class B4FAnalysisError(ValueError):
+    """A §4F analysis input, guard, endpoint or inference check failed."""
+
+
+def _finite(value: Any) -> bool:
+    return isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(float(value))
+
+
+def _q(value: Any) -> float | None:
+    if value is None:
+        return None
+    if not _finite(value):
+        raise B4FAnalysisError("non-finite value in analysis output")
+    return round(float(value), 12)
+
+
+def _canonical(obj: Any) -> bytes:
+    import json
+    return json.dumps(obj, sort_keys=True, separators=(",", ":"), allow_nan=False).encode()
+
+
+def _task_rows(roster: Mapping[str, Any], values: Mapping[tuple[str, int, str], float],
+               arm_a: str, arm_b: str) -> tuple[list[dict[str, Any]], int]:
+    rows = []
+    missing_starts = 0
+    for task in TASKS:
+        pairs = []
+        for start in roster["starts"]:
+            if start["task"] != task:
+                continue
+            seed = int(start["start_seed"])
+            key_a = (task, seed, arm_a)
+            key_b = (task, seed, arm_b)
+            if key_a in values and key_b in values:
+                pairs.append((start["campaign_id"], seed,
+                              float(values[key_a]) - float(values[key_b])))
+            else:
+                missing_starts += 1
+        vals = [p[2] for p in pairs]
+        n = len(vals)
+        mean = math.fsum(vals) / n if n else None
+        variance = None
+        if n >= 2:
+            variance = math.fsum((v - float(mean)) ** 2 for v in vals) / (n - 1)
+            if not math.isfinite(variance):
+                variance = None
+        rows.append({
+            "task": task, "n": n, "pairs": pairs, "mean": mean,
+            "sample_variance": variance,
+            "standard_error": None if variance is None or n < 2 else math.sqrt(variance / n),
+            "degenerate": n < 2 or variance is None or variance <= 0,
+            "zero_difference_pairs": sum(1 for v in vals if v == 0.0),
+        })
+    return rows, missing_starts
+
+
+def _inference(rows: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
+    means = [row["mean"] for row in rows]
+    degenerate = [row["task"] for row in rows
+                  if row["degenerate"] or row["n"] < 2
+                  or row["sample_variance"] is None or row["sample_variance"] <= 0]
+    estimable = (len(rows) == N_TASKS and not degenerate and all(_finite(m) for m in means))
+    if not estimable:
+        theta = None
+        if len(rows) == N_TASKS and all(_finite(row["mean"]) for row in rows):
+            theta = math.fsum(float(row["mean"]) for row in rows) / N_TASKS
+        return {
+            "estimable": False,
+            "degenerate_tasks": degenerate,
+            "theta": _q(theta),
+            "se": None, "df": None, "t_statistic": None, "p_value": None, "ci95": None,
+        }
+    ns = [int(row["n"]) for row in rows]
+    variances = [float(row["sample_variance"]) for row in rows]
+    v = [variances[i] / ns[i] for i in range(N_TASKS)]
+    theta = math.fsum(float(m) for m in means) / N_TASKS
+    sum_v = math.fsum(v)
+    se = math.sqrt(sum_v) / N_TASKS
+    den = math.fsum(v_i * v_i / (ns[i] - 1) for i, v_i in enumerate(v))
+    if se <= 0 or not math.isfinite(se) or den <= 0 or not math.isfinite(den):
+        return {
+            "estimable": False, "degenerate_tasks": [row["task"] for row in rows],
+            "theta": _q(theta), "se": None, "df": None, "t_statistic": None,
+            "p_value": None, "ci95": None,
+        }
+    df = (sum_v * sum_v) / den
+    t_stat = theta / se
+    p_value = float(2.0 * stats.t.sf(abs(t_stat), df))
+    crit = float(stats.t.ppf(1.0 - ALPHA / 2.0, df))
+    return {
+        "estimable": True,
+        "degenerate_tasks": [],
+        "theta": _q(theta),
+        "se": _q(se),
+        "df": _q(df),
+        "t_statistic": _q(t_stat),
+        "p_value": _q(p_value),
+        "ci95": [_q(theta - crit * se), _q(theta + crit * se)],
+    }
+
+
+def _position(inference: Mapping[str, Any], margin: float = PRACTICAL_MARGIN) -> dict[str, Any]:
+    if not inference.get("estimable") or inference.get("ci95") is None:
+        return {"zero": None, "margin": None, "margin_value": margin}
+    low, high = inference["ci95"]
+    theta = float(inference["theta"])
+    zero = {
+        "theta": _q(theta),
+        "contains_zero": bool(low <= 0.0 <= high),
+        "above_zero": bool(low > 0.0),
+        "below_zero": bool(high < 0.0),
+        "interval": [low, high],
+    }
+    shifted = [_q(low - margin), _q(high - margin)]
+    margin_pos = {
+        "margin": margin,
+        "theta_minus_margin": _q(theta - margin),
+        "interval_minus_margin": shifted,
+        "above_margin": bool(low > margin),
+        "below_margin": bool(high < margin),
+        "spans_margin": bool(not (low > margin) and not (high < margin)),
+    }
+    return {"zero": zero, "margin": margin_pos, "margin_value": margin}
+
+
+def _contrast(roster: Mapping[str, Any], values: Mapping[tuple[str, int, str], float],
+              arm_a: str, arm_b: str, *, role: str) -> dict[str, Any]:
+    rows, missing_starts = _task_rows(roster, values, arm_a, arm_b)
+    inference = _inference(rows)
+    planned_complete = missing_starts == 0
+    status = "OK"
+    if not planned_complete:
+        status = "MISSING_ENDPOINT"
+    elif not inference["estimable"]:
+        status = "DEGENERATE"
+    estimable = bool(planned_complete and inference["estimable"])
+    doc = {
+        "arms": f"{arm_a}_minus_{arm_b}",
+        "role": role,
+        "descriptive_only": True,
+        "equivalence_claim": False,
+        "planned_complete_pair_interpretation": bool(planned_complete),
+        "missing_endpoint_starts": int(missing_starts),
+        "status": status,
+        "estimable": estimable,
+        "degenerate_tasks": inference["degenerate_tasks"],
+        "theta": inference["theta"] if estimable else None,
+        "se": inference["se"] if estimable else None,
+        "df": inference["df"] if estimable else None,
+        "t_statistic": inference["t_statistic"] if estimable else None,
+        "p_value": inference["p_value"] if estimable else None,
+        "ci95": inference["ci95"] if estimable else None,
+        "position": _position(inference) if estimable else
+        {"zero": None, "margin": None, "margin_value": PRACTICAL_MARGIN},
+        "n_complete_pairs_total": int(sum(r["n"] for r in rows)),
+        "tasks": [
+            {
+                "task": row["task"],
+                "n_complete_pairs": row["n"],
+                "mean_difference": _q(row["mean"]),
+                "sample_variance": _q(row["sample_variance"]),
+                "standard_error": _q(row["standard_error"]),
+                "degenerate": bool(row["degenerate"]),
+                "zero_difference_pairs": int(row["zero_difference_pairs"]),
+            }
+            for row in rows
+        ],
+        "complete_pair_descriptive": None,
+    }
+    if not planned_complete and inference["estimable"]:
+        doc["complete_pair_descriptive"] = {
+            "interpretation": "descriptive complete pairs only; planned complete-pair interpretation blocked",
+            "theta": inference["theta"], "se": inference["se"], "df": inference["df"],
+            "ci95": inference["ci95"],
+        }
+    return doc
+
+
+def validate_audits(audits: Mapping[str, Any], roster: Mapping[str, Any],
+                    task_scales: Mapping[str, Any]) -> tuple[dict[str, Any], dict[str, Any], dict[str, Any]]:
+    """Validate audit records against the roster, endpoint rules and frozen sigma."""
+    try:
+        roster_report = R.check_roster(roster)
+    except R.RosterError as exc:
+        raise B4FAnalysisError(str(exc)) from exc
+    if isinstance(task_scales, Mapping) and "sigma_node" in task_scales:
+        sigma_raw = task_scales["sigma_node"]
+    else:
+        sigma_raw = task_scales
+    if not isinstance(sigma_raw, Mapping) or set(sigma_raw) != set(TASKS):
+        raise B4FAnalysisError("task_scales must provide sigma_node for the seven primary tasks")
+    sigma = {}
+    for task in TASKS:
+        value = sigma_raw[task]
+        if not _finite(value) or float(value) <= 0:
+            raise B4FAnalysisError(f"{task}: frozen sigma_node must be positive and finite")
+        sigma[task] = float(value)
+    if not isinstance(audits, Mapping) or audits.get("schema") != AUDITS_SCHEMA:
+        raise B4FAnalysisError(f"audits schema must be {AUDITS_SCHEMA!r}")
+    starts = audits.get("starts")
+    if not isinstance(starts, list) or len(starts) != len(roster["starts"]):
+        raise B4FAnalysisError("audits must contain one record for every roster start")
+    roster_by_id = {row["campaign_id"]: row for row in roster["starts"]}
+    seen: set[str] = set()
+    values: dict[tuple[str, int, str], float] = {}
+    raw_values: dict[tuple[str, int, str], float] = {}
+    missing: list[dict[str, Any]] = []
+    cap_stops_by_arm = {arm: 0 for arm in ARMS}
+    traces_report: dict[str, Any] = {}
+    for rec in starts:
+        if not isinstance(rec, Mapping):
+            raise B4FAnalysisError("audit start record must be an object")
+        cid = rec.get("campaign_id")
+        if cid not in roster_by_id or cid in seen:
+            raise B4FAnalysisError(f"audit start {cid!r} is unknown or duplicated")
+        seen.add(cid)
+        row = roster_by_id[cid]
+        task = rec.get("task")
+        seed = rec.get("start_seed")
+        if task != row["task"] or seed != row["start_seed"]:
+            raise B4FAnalysisError(f"audit start {cid}: task/start_seed differ from roster")
+        if "audit_seeds" in rec and list(rec["audit_seeds"]) != list(row["audit_seeds"]):
+            raise B4FAnalysisError(f"audit start {cid}: audit_seeds differ from roster")
+        arms = rec.get("arms")
+        if not isinstance(arms, Mapping) or set(arms) != set(ARMS):
+            raise B4FAnalysisError(f"audit start {cid}: arms must contain exactly K, P, L, X")
+        for arm in ARMS:
+            arm_doc = arms[arm]
+            if not isinstance(arm_doc, Mapping):
+                raise B4FAnalysisError(f"audit start {cid} arm {arm}: record must be an object")
+            status = arm_doc.get("status")
+            gains = arm_doc.get("audit_raw_gains")
+            valid = (
+                status == "COMPLETE"
+                and isinstance(gains, list)
+                and len(gains) == R.AUDIT_K
+                and all(_finite(g) for g in gains)
+            )
+            if not valid:
+                missing.append({
+                    "campaign_id": cid, "task": task, "start_seed": int(seed),
+                    "arm": arm, "status": status,
+                    "cause": arm_doc.get("failure") or arm_doc.get("missing_reason")
+                    or "invalid_or_missing_endpoint",
+                })
+                continue
+            if arm_doc.get("cap_stop") is True:
+                cap_stops_by_arm[arm] += 1
+            raw_mean = math.fsum(float(g) for g in gains) / R.AUDIT_K
+            raw_values[(task, int(seed), arm)] = raw_mean
+            values[(task, int(seed), arm)] = raw_mean / sigma[task]
+        # Optional first-disagreement traces for K vs P.
+        if "traces" in rec:
+            traces = rec["traces"]
+            if not isinstance(traces, Mapping) or "K" not in traces or "P" not in traces:
+                raise B4FAnalysisError(f"audit start {cid}: traces must include K and P")
+            traces_report[cid] = first_actionable_disagreement(traces["K"], traces["P"])
+    missing_by_arm = {arm: sum(1 for m in missing if m["arm"] == arm) for arm in ARMS}
+    missing_by_task = {task: sum(1 for m in missing if m["task"] == task) for task in TASKS}
+    missingness = {
+        "total_missing_endpoints": len(missing),
+        "by_arm": missing_by_arm,
+        "by_task": missing_by_task,
+        "records": missing,
+        "primary_missing": bool(missing_by_arm["K"] or missing_by_arm["P"]),
+        "cap_stops_by_arm": cap_stops_by_arm,
+        "no_replacement_or_retry": True,
+    }
+    return values, {"raw": raw_values, "sigma_node": sigma, "missingness": missingness,
+                    "traces": traces_report, "roster_report": roster_report}
+
+
+def _arm_summary(roster: Mapping[str, Any], raw_map: Mapping[tuple[str, int, str], float],
+                 values: Mapping[tuple[str, int, str], float],
+                 sigma: Mapping[str, float]) -> dict[str, Any]:
+    out = {}
+    for arm in ARMS:
+        per_task = []
+        complete_tasks = 0
+        task_means = []
+        for task in TASKS:
+            rows = [row for row in roster["starts"] if row["task"] == task]
+            vals = [values[(task, int(row["start_seed"]), arm)] for row in rows
+                    if (task, int(row["start_seed"]), arm) in values]
+            raws = [raw_map[(task, int(row["start_seed"]), arm)] for row in rows
+                    if (task, int(row["start_seed"]), arm) in raw_map]
+            complete = len(vals) == len(rows)
+            if complete and rows:
+                complete_tasks += 1
+                mean_norm = math.fsum(vals) / len(vals)
+                task_means.append(mean_norm)
+            else:
+                mean_norm = None
+            per_task.append({
+                "task": task, "n_valid": len(vals), "n_planned": len(rows),
+                "complete": bool(complete),
+                "mean_raw": _q(math.fsum(raws) / len(raws)) if raws else None,
+                "mean_normalized": _q(mean_norm),
+            })
+        out[arm] = {
+            "name": R.ARM_NAMES[arm],
+            "complete_all_tasks": complete_tasks == N_TASKS,
+            "equal_task_mean_normalized": _q(math.fsum(task_means) / N_TASKS)
+            if complete_tasks == N_TASKS else None,
+            "tasks": per_task,
+        }
+    return out
+
+
+def analyze(audits: Mapping[str, Any], roster: Mapping[str, Any],
+            scoring_config: Mapping[str, Any], task_scales: Mapping[str, Any]) -> dict[str, Any]:
+    """Run the frozen descriptive §4F analysis and return the report document."""
+    try:
+        scoring = R.check_scoring_rules(scoring_config)
+    except R.RosterError as exc:
+        raise B4FAnalysisError(str(exc)) from exc
+    values, meta = validate_audits(audits, roster, task_scales)
+    raw_map = meta["raw"]
+    sigma = meta["sigma_node"]
+    missingness = meta["missingness"]
+    primary = _contrast(roster, values, *PRIMARY, role="primary")
+    primary["predicted_direction"] = "K > P"
+    refusal_flags = {
+        "primary_missing": bool(missingness["primary_missing"]),
+        "primary_degenerate": primary["status"] == "DEGENERATE",
+        "reference_missing": any(
+            _contrast(roster, values, a, b, role="reference")["missing_endpoint_starts"] > 0
+            for a, b in REFERENCE_CONTRASTS),
+    }
+    status = "OK"
+    if missingness["primary_missing"]:
+        status = "MISSING_PRIMARY"
+    elif primary["status"] == "DEGENERATE":
+        status = "DEGENERATE_PRIMARY"
+    references = {}
+    for a, b in REFERENCE_CONTRASTS:
+        doc = _contrast(roster, values, a, b, role="reference")
+        references[f"{a}-{b}"] = doc
+    return {
+        "schema": SCHEMA,
+        "roster_sha256": meta["roster_report"]["roster_sha256"],
+        "n": meta["roster_report"]["n"],
+        "starts_per_task": meta["roster_report"]["starts_per_task"],
+        "audit_k": R.AUDIT_K,
+        "arms": list(ARMS),
+        "descriptive_only": True,
+        "confirmatory_claim": False,
+        "equivalence_claim": False,
+        "status": status,
+        "scoring": scoring,
+        "task_sigma_node": {task: sigma[task] for task in TASKS},
+        "primary_contrast": primary,
+        "reference_contrasts": references,
+        "arm_summaries": _arm_summary(roster, raw_map, values, sigma),
+        "missingness": missingness,
+        "flags": refusal_flags,
+        "first_actionable_disagreements": meta["traces"] if meta["traces"] else {
+            "available": False, "reason": "no_traces_supplied"},
+        "costs": audits.get("costs") if isinstance(audits.get("costs"), Mapping) else None,
+    }
+
+
+def _action_key(action: Any) -> str:
+    if isinstance(action, str):
+        return action
+    if isinstance(action, Mapping):
+        return "|".join(f"{k}={action[k]}" for k in sorted(action))
+    return repr(action)
+
+
+def first_actionable_disagreement(trace_a: Any, trace_b: Any) -> dict[str, Any]:
+    """First actionable disagreement on matched pre-action histories.
+
+    Each trace is a list of step objects with at least
+    ``pre_action_history_sha256``, ``proposal_sha256``, ``remaining`` (budgets),
+    and ``action``.  Steps are compared only while histories, proposals and
+    remaining budgets match; a proposal difference is reported separately and
+    a missing/mismatched prefix or unequal length is an unavailable prefix.
+    """
+    if not isinstance(trace_a, list) or not isinstance(trace_b, list):
+        raise B4FAnalysisError("traces must be lists of step objects")
+    common = min(len(trace_a), len(trace_b))
+    for index in range(common):
+        a = trace_a[index]
+        b = trace_b[index]
+        if not isinstance(a, Mapping) or not isinstance(b, Mapping):
+            raise B4FAnalysisError(f"step {index} must be an object")
+        hist_a = a.get("pre_action_history_sha256")
+        hist_b = b.get("pre_action_history_sha256")
+        if not isinstance(hist_a, str) or not hist_a or not isinstance(hist_b, str) or not hist_b:
+            return {"found": False, "reason": "unavailable_prefix", "step": index,
+                    "compared_steps": index}
+        if hist_a != hist_b:
+            return {"found": False, "reason": "unavailable_prefix", "step": index,
+                    "detail": "pre_action_history_mismatch", "compared_steps": index}
+        if a.get("remaining") != b.get("remaining"):
+            return {"found": False, "reason": "unavailable_prefix", "step": index,
+                    "detail": "remaining_budget_mismatch", "compared_steps": index}
+        prop_a = a.get("proposal_sha256")
+        prop_b = b.get("proposal_sha256")
+        if not isinstance(prop_a, str) or not prop_a or not isinstance(prop_b, str) or not prop_b:
+            return {"found": False, "reason": "unavailable_prefix", "step": index,
+                    "detail": "proposal_unavailable", "compared_steps": index}
+        if prop_a != prop_b:
+            return {"found": False, "reason": "proposal_divergence", "step": index,
+                    "proposal_a": prop_a, "proposal_b": prop_b,
+                    "pre_action_history_sha256": hist_a, "compared_steps": index}
+        action_a = a.get("action")
+        action_b = b.get("action")
+        if action_a is None or action_b is None:
+            return {"found": False, "reason": "unavailable_prefix", "step": index,
+                    "detail": "action_unavailable", "compared_steps": index}
+        if _action_key(action_a) != _action_key(action_b):
+            return {
+                "found": True,
+                "step": index,
+                "pre_action_history_sha256": hist_a,
+                "proposal_sha256": prop_a,
+                "remaining": a.get("remaining"),
+                "action_a": action_a,
+                "action_b": action_b,
+                "compared_steps": index,
+            }
+    if len(trace_a) != len(trace_b):
+        return {"found": False, "reason": "unavailable_prefix", "step": common,
+                "detail": "trace_length_mismatch", "lengths": [len(trace_a), len(trace_b)],
+                "compared_steps": common}
+    return {"found": False, "reason": "no_disagreement", "step": None,
+            "compared_steps": common}
