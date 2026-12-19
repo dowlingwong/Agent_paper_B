@@ -41,7 +41,7 @@
    ]
   },
   "consumer_module": {
-   "commit": "8f80d9e11444d8d41b049d776526d49455eb3175",
+   "commit": "a0c5183f324ef6538641a2a9860a0f3e1b8ebd0b",
    "path": "r1/c3/b4f_consumers.py",
    "sha256": "390d557492a93483f94e3e6b3549d2dffacfd70ad04d75896f2e005462ccdbe8"
   },
@@ -52,7 +52,7 @@
     "AuditIsolationGuard",
     "make_fresh_unit_root"
    ],
-   "commit": "8f80d9e11444d8d41b049d776526d49455eb3175",
+   "commit": "a0c5183f324ef6538641a2a9860a0f3e1b8ebd0b",
    "path": "r1/c3/d3c_audit_isolation.py",
    "sha256": "f7468b4fc8286d123dc3dad75c42be1fc470c82dba244673339fb9e816f50a5d"
   },
@@ -70,7 +70,7 @@
    "audit/refit"
   ],
   "rule": "final \u00a74F code binding must cite file:line for every actual read/write consumer and add one integration test per consumer showing current allowed and prior/foreign/sealed paths refused",
-  "status": "BOUND_IN_LAUNCH_BINDING_8F80D9E1"
+  "status": "BOUND_IN_LAUNCH_BINDING_A0C5183F"
  },
  "id_scheme": {
   "admission_unit_id": "<task>__s<start_seed> (roster start campaign_id)",
@@ -153,16 +153,22 @@
   "utc": "2026-12-19T14:52:04Z"
  },
  "revision8": {
-  "active_binding": "8f80d9e11444d8d41b049d776526d49455eb3175",
+  "active_binding": "a0c5183f324ef6538641a2a9860a0f3e1b8ebd0b",
   "add8_fixes": "B1-B10,M1",
   "executors_bound": true,
   "utc": "2026-12-19T15:31:51Z"
  },
  "revision8a": {
-  "active_binding": "8f80d9e11444d8d41b049d776526d49455eb3175",
+  "active_binding": "a0c5183f324ef6538641a2a9860a0f3e1b8ebd0b",
   "add9_fixes": "M1,B9",
   "executors_bound": true,
   "utc": "2026-12-19T16:20:07Z"
+ },
+ "revision8b": {
+  "active_binding": "a0c5183f324ef6538641a2a9860a0f3e1b8ebd0b",
+  "add10_b9_class_fix": true,
+  "executors_bound": true,
+  "utc": "2026-12-19T16:58:42Z"
  },
  "schema": "paperb_b4f_path_bindings/v1",
  "sealed_markers": [

@@ -532,7 +532,7 @@
    "ok": true
   },
   {
-   "detail": 39210,
+   "detail": 39245,
    "name": "extract_size:pins",
    "ok": true
   },
@@ -542,7 +542,7 @@
    "ok": true
   },
   {
-   "detail": 6782,
+   "detail": 6825,
    "name": "extract_size:deployment",
    "ok": true
   },
@@ -552,7 +552,7 @@
    "ok": true
   },
   {
-   "detail": 8182,
+   "detail": 8356,
    "name": "extract_size:path",
    "ok": true
   },
@@ -617,7 +617,7 @@
    "ok": true
   },
   {
-   "detail": 21811,
+   "detail": 23090,
    "name": "effective_pins_extract_exists",
    "ok": true
   },
@@ -963,6 +963,36 @@
   },
   {
    "detail": null,
+   "name": "r8b_addendum39_fixes",
+   "ok": true
+  },
+  {
+   "detail": null,
+   "name": "r8b_logs",
+   "ok": true
+  },
+  {
+   "detail": null,
+   "name": "r8b_executor_pin",
+   "ok": true
+  },
+  {
+   "detail": null,
+   "name": "r8b_code_binding",
+   "ok": true
+  },
+  {
+   "detail": null,
+   "name": "r8b_execution_and_extracts",
+   "ok": true
+  },
+  {
+   "detail": null,
+   "name": "r8b_record_files",
+   "ok": true
+  },
+  {
+   "detail": null,
    "name": "runbook_excerpt_sha",
    "ok": true
   },
@@ -977,7 +1007,7 @@
    "ok": true
   }
  ],
- "checks_passed": 185,
+ "checks_passed": 191,
  "code_binding": {
   "accounting_binding": {
    "admission_predicate": "B = 260 - S - Q >= U_max + R + H = 2.0166666666; S cumulative uncapped actual spend across all attempt directories from reconciled ledger; Q outstanding reservations",
@@ -1008,7 +1038,7 @@
    ],
    "worst_case_scheduler_occupancy_s": 3659.804
   },
-  "active_launch_binding_commit": "8f80d9e11444d8d41b049d776526d49455eb3175",
+  "active_launch_binding_commit": "a0c5183f324ef6538641a2a9860a0f3e1b8ebd0b",
   "branch": "compute-20261219-75-b4f-launch-binding",
   "coordinator_note": {
    "commit": "138a974e9b9f3e680f6834e38a01e61697b58cb2",
@@ -1022,44 +1052,44 @@
    "r1/c3/b4f_roster.py": "f7e46017f8d90aa0e1f50af4254962813a38e8e72ad39a98979760d5db0d743c",
    "r1/tests/test_b4f.py": "b1e59623c6b3b22c9cac48660d959ae8b9362f972670c8f1563568e3f76a3b46"
   },
-  "final_tip": "8f80d9e11444d8d41b049d776526d49455eb3175",
+  "final_tip": "a0c5183f324ef6538641a2a9860a0f3e1b8ebd0b",
   "guard_reuse_source_commit": "85169a97a9852e04d2aa664090a1f9b15553cd92",
   "main_publication": {
    "branch": "local-20261219-74-paperb-4f-implementation",
    "commit": "a4c3262c6bf3ba7b16a1f53f3361b40d58547d8a",
    "note": "final Local -74 code merged to research main by Coordinator (D8 ok); engineering only"
   },
-  "rebound_utc": "2026-12-19T16:20:07Z",
-  "record_revision": "8a",
+  "rebound_utc": "2026-12-19T16:58:42Z",
+  "record_revision": "8b",
   "stage_inputs": {
    "commit": "c10519a120d20b419c4a42f88cc40f49e8aba28a",
    "path": "reports/20261219-74-addendum-5-baseline-contracts/stage-inputs.json",
    "sha256": "5e424532547c7c5cb1cec71af26bfbe651ec17c3c714d55f0251facdcf1c661d"
   },
-  "status": "ACTIVE_LAUNCH_BINDING_8F80D9E1_EXECUTORS_BOUND_LOCAL_ADD9_M1-B9_FIXED_110_AFFECTED_TESTS_LOCAL_RECHECK_PENDING"
+  "status": "ACTIVE_LAUNCH_BINDING_A0C5183F_EXECUTORS_BOUND_LOCAL_ADD10_B9_CLASS_FIXED_126_AFFECTED_TESTS_LOCAL_RECHECK_PENDING"
  },
  "extracts": {
   "deployment": {
-   "bytes": 6782,
+   "bytes": 6825,
    "path": "reports/20261219-4f-deployment-index.json",
-   "sha256": "5b82faecff9be120513d74664686ddc655a4b6b4d11ae32fb92614bc67467848"
+   "sha256": "70865b2943afb08b396a9b3ec9053ea4d6763ecd8a63a0732f40b5de9df07d4c"
   },
   "path": {
-   "bytes": 8182,
+   "bytes": 8356,
    "path": "reports/20261219-4f-path-bindings.json",
-   "sha256": "5d6e69b2432472a5d189cd0cbdc77ee2044dac828a139eda176a47bd41598aca"
+   "sha256": "419dee13f225a87a7588d9812bc42c7ccd66c0b15a795abef50db13691c10a1f"
   },
   "pins": {
-   "bytes": 39210,
+   "bytes": 39245,
    "path": "reports/20261219-4f-pins-extract.json",
-   "sha256": "040f812012d95dd5bc7d74900a9515dbca25fc1374229b2e97a3b519d6819671"
+   "sha256": "1fc32f804a917f935433ccbbbb0fb7d348d0877961af0b53628cfcb059009729"
   }
  },
  "note": "Revision 7 (compute/20261219-75 addendum 34): active launch binding 6c9fcd392e889aaab4976df0c01ae837f9520aad; \u00a74F arm_executor and audit_executor bound as r1.c3.b4f_executor:arm_executor / audit_executor and required in launch config; search reuses released D3 run_chunk/run_real_campaign with \u00a74A helpers; audit emits paperb_b4f_audits/v1; affected tests 76 passed including E2E CPU fixture with one divergent search run and one non-finite audit gain; cost representativeness note says c=0.0564 GPU-h/campaign is not yet established as real-path upper bound and requires bounded measurement; previous revision 6 evidence retained; no launch, GPU, lease, model or data read.",
  "ok": true,
  "revision4": {
-  "active_launch_binding_commit": "8f80d9e11444d8d41b049d776526d49455eb3175",
-  "effective_pins_extract_sha256": "164405bbb3251f28e2c0254eb31124a1dcfe371414ec0f931a7f84cd55822317",
+  "active_launch_binding_commit": "a0c5183f324ef6538641a2a9860a0f3e1b8ebd0b",
+  "effective_pins_extract_sha256": "af0a380e72d10828bab26de9ccfd32d5f6fc27406d1568fe78d917cd1a6031ec",
   "item3_baseline_outputs_sha256": "be9efd831ab5d1c77185e6f78d4f483ae3a044cff7ee3f0d80f2290ec7b158ed",
   "item3_consumer_outputs_sha256": "8dc2ef184247ae6b1da1015b738d442ce614d3c8dc2d2bbacab9d49bc71629c6",
   "item5_cpu_evidence_sha256": "fcbc3346a701dac3a4e2d0e7d57dca459e89ada50f1fce14cc3588ccea74bc94",
@@ -1070,11 +1100,11 @@
  "revision5": {
   "active_launch_binding_commit": "ae0e559aeecdfe9bfc5b62a8ffc037042ede7c48",
   "extracts": {
-   "analysis": "1d7dbe6bda509ac37d801763b3c204a007d6fca12541bd305f0a47e1a1b2c427",
-   "data": "cb6c10caa7bacc02c777ba22e556e22c11a9f72effee171564c8c1fa25a5413b",
-   "job": "0874e60d954d64baf71e833cee8bf39703b8bc85dbcce0d308a4c2f2be36f64a",
-   "refit": "9c8f57e59444d0ebcdb8633f9c253d8d7aa093d6cf26440b58d0b1fff54ad62d",
-   "roster": "d1f48d1b8595a1aa8aaff79b2afe26065d256af209e58c6a5a9c54ba03deba58"
+   "analysis": "18acd3a1a156ed15c347f78d142d1c0a196b5f9c0d439c1527e0ccd8b2041327",
+   "data": "bf1217dd53b9c3bd07dda37245fa477214cbbbf375ecc676043dee03746fce4e",
+   "job": "e1f7a11d08bc02aea9266bbf6de8e3cc2fa23c668188118ce85f60bb47dadaf6",
+   "refit": "d5c66bd2065ae36b4f31f3473e67c640001c7351531b9c64edec26fcbc7722e6",
+   "roster": "71ab533673e29187f6b3d7b88dfc81161a74c1c151fde65fa8008b23fe531391"
   },
   "item2_verdict": "STOP",
   "item3_status": "IMPLEMENTED_IN_ACTIVE_BINDING_AE0E559AE",
@@ -1086,11 +1116,11 @@
  "revision6": {
   "active_launch_binding_commit": "2e2e192594552940fe8c163a8c39ad9066d5da04",
   "extracts": {
-   "analysis": "1d7dbe6bda509ac37d801763b3c204a007d6fca12541bd305f0a47e1a1b2c427",
-   "data": "cb6c10caa7bacc02c777ba22e556e22c11a9f72effee171564c8c1fa25a5413b",
-   "job": "0874e60d954d64baf71e833cee8bf39703b8bc85dbcce0d308a4c2f2be36f64a",
-   "refit": "9c8f57e59444d0ebcdb8633f9c253d8d7aa093d6cf26440b58d0b1fff54ad62d",
-   "roster": "d1f48d1b8595a1aa8aaff79b2afe26065d256af209e58c6a5a9c54ba03deba58"
+   "analysis": "18acd3a1a156ed15c347f78d142d1c0a196b5f9c0d439c1527e0ccd8b2041327",
+   "data": "bf1217dd53b9c3bd07dda37245fa477214cbbbf375ecc676043dee03746fce4e",
+   "job": "e1f7a11d08bc02aea9266bbf6de8e3cc2fa23c668188118ce85f60bb47dadaf6",
+   "refit": "d5c66bd2065ae36b4f31f3473e67c640001c7351531b9c64edec26fcbc7722e6",
+   "roster": "71ab533673e29187f6b3d7b88dfc81161a74c1c151fde65fa8008b23fe531391"
   },
   "item1_executor_pin_gap_verdict": "GAP",
   "item2_charge_bound_card_seconds": 3660.0,
@@ -1111,13 +1141,13 @@
   "arm_executor": "r1.c3.b4f_executor:arm_executor",
   "audit_executor": "r1.c3.b4f_executor:audit_executor",
   "cost_note_sha256": "d1c0556bf15a55b9cd85024611c4edce2aaee5ab5f4e15185df4d30876822ef7",
-  "executor_pin_sha256": "825720c74e050a49c69175c2b72c50f7716523e480cad54e45474eafd42d90f7",
+  "executor_pin_sha256": "3e934132c5440839d6438638859ca4cd5b99a68f9d2fa95c82806f85fc0a53c3",
   "extracts": {
-   "analysis": "1d7dbe6bda509ac37d801763b3c204a007d6fca12541bd305f0a47e1a1b2c427",
-   "data": "cb6c10caa7bacc02c777ba22e556e22c11a9f72effee171564c8c1fa25a5413b",
-   "job": "0874e60d954d64baf71e833cee8bf39703b8bc85dbcce0d308a4c2f2be36f64a",
-   "refit": "9c8f57e59444d0ebcdb8633f9c253d8d7aa093d6cf26440b58d0b1fff54ad62d",
-   "roster": "d1f48d1b8595a1aa8aaff79b2afe26065d256af209e58c6a5a9c54ba03deba58"
+   "analysis": "18acd3a1a156ed15c347f78d142d1c0a196b5f9c0d439c1527e0ccd8b2041327",
+   "data": "bf1217dd53b9c3bd07dda37245fa477214cbbbf375ecc676043dee03746fce4e",
+   "job": "e1f7a11d08bc02aea9266bbf6de8e3cc2fa23c668188118ce85f60bb47dadaf6",
+   "refit": "d5c66bd2065ae36b4f31f3473e67c640001c7351531b9c64edec26fcbc7722e6",
+   "roster": "71ab533673e29187f6b3d7b88dfc81161a74c1c151fde65fa8008b23fe531391"
   },
   "rules_extract_sha256": "c7af0327bf9ec800bc33774ac27b2db0f6ac8476eaaf38851d5ad17caa467357"
  },
@@ -1126,11 +1156,11 @@
   "addendum_34a_fixes_sha256": "dba7973b182a698f88b103ba2a8596f4aaea38b38b603f16a543dc7c79aa0f3a",
   "affected_tests_passed": 86,
   "extracts": {
-   "analysis": "1d7dbe6bda509ac37d801763b3c204a007d6fca12541bd305f0a47e1a1b2c427",
-   "data": "cb6c10caa7bacc02c777ba22e556e22c11a9f72effee171564c8c1fa25a5413b",
-   "job": "0874e60d954d64baf71e833cee8bf39703b8bc85dbcce0d308a4c2f2be36f64a",
-   "refit": "9c8f57e59444d0ebcdb8633f9c253d8d7aa093d6cf26440b58d0b1fff54ad62d",
-   "roster": "d1f48d1b8595a1aa8aaff79b2afe26065d256af209e58c6a5a9c54ba03deba58"
+   "analysis": "18acd3a1a156ed15c347f78d142d1c0a196b5f9c0d439c1527e0ccd8b2041327",
+   "data": "bf1217dd53b9c3bd07dda37245fa477214cbbbf375ecc676043dee03746fce4e",
+   "job": "e1f7a11d08bc02aea9266bbf6de8e3cc2fa23c668188118ce85f60bb47dadaf6",
+   "refit": "d5c66bd2065ae36b4f31f3473e67c640001c7351531b9c64edec26fcbc7722e6",
+   "roster": "71ab533673e29187f6b3d7b88dfc81161a74c1c151fde65fa8008b23fe531391"
   },
   "local_attack_file_sha256": "850a76f05592cf02fae642162564710489134b4b9c078f75b32b0200ddbfe2f1",
   "local_attack_tests_passed": 9,
@@ -1162,7 +1192,22 @@
   },
   "record_revision": "8a"
  },
- "revision8a_note": "Revision 8a (compute/20261219-75 addendum 38): active launch binding 8f80d9e11444d8d41b049d776526d49455eb3175; closes Local -80 addendum 9 M1/B9 (required launch executor_config or executor_config_path; required production audit environment probe bound in executor_config and execution_plan.json); 110 affected tests passed including unchanged Local add.6 (9), add.8 (9) and add.9 (7) attack tests; hashes regenerated; previous revision 8 retained; no launch, GPU, lease, model or data read.",
+ "revision8a_note": "Revision 8a (compute/20261219-75 addendum 38): historical launch binding 8f80d9e11444d8d41b049d776526d49455eb3175; closes Local -80 addendum 9 M1/B9 (required launch executor_config or executor_config_path; required production audit environment probe bound in executor_config and execution_plan.json); 110 affected tests passed including unchanged Local add.6 (9), add.8 (9) and add.9 (7) attack tests; hashes regenerated; previous revision 8 retained; no launch, GPU, lease, model or data read.",
+ "revision8b": {
+  "active_launch_binding_commit": "a0c5183f324ef6538641a2a9860a0f3e1b8ebd0b",
+  "addendum_39_fixes_sha256": "dcbec387eec0192ebe4b763765b0593b91f30a7780ad40387882dff0de2359db",
+  "affected_six_tests_passed": 88,
+  "affected_tests_passed": 126,
+  "executor_pin_sha256": "3e934132c5440839d6438638859ca4cd5b99a68f9d2fa95c82806f85fc0a53c3",
+  "local_attack_tests_passed": {
+   "addendum10": 13,
+   "addendum6": 9,
+   "addendum8": 9,
+   "addendum9": 7
+  },
+  "record_revision": "8b"
+ },
+ "revision8b_note": "Revision 8b (compute/20261219-75 addendum 39): active launch binding a0c5183f324ef6538641a2a9860a0f3e1b8ebd0b; class-level B9 hook resolution and exact production pinning shared by wrapper and B4FUnitRunner (arm_executor, audit_executor, audit_environment_probe and every other declared hook resolved at binding validation before any arm); 88 compute-owned affected tests and 126 total affected tests passed including unchanged Local add.6 (9), add.8 (9), add.9 (7) and add.10 (13) attack tests; hashes regenerated; previous revision 8a retained; no launch, GPU, lease, model or data read.",
  "roster": {
   "collisions": 0,
   "file_sha256": "2ab820d9bbd846a47535c7bdec3bab3d7804b4cee3056cde211023140209b2d6",
@@ -1183,5 +1228,5 @@
   "total_bytes": 4197716556,
   "total_entries": 847113
  },
- "verified_utc": "2026-12-19T16:20:28Z"
+ "verified_utc": "2026-12-19T16:59:39Z"
 }

@@ -2,18 +2,18 @@
  "files": {
   "B4F_DESIGN_V2_SCIENCE_RULING.md": "f2d04436a02da303e6f665fa557c6fc4045dc91364a731fa9759cb2feb2ffccc",
   "B4F_STAGE_RECORD_20261219.md": "0ef8fc1cb89cf2e70a2ece9cbb89a74d89d177dbc2e8757c9c58d86107525ec8",
-  "PATH_BINDINGS.json": "5d6e69b2432472a5d189cd0cbdc77ee2044dac828a139eda176a47bd41598aca",
+  "PATH_BINDINGS.json": "419dee13f225a87a7588d9812bc42c7ccd66c0b15a795abef50db13691c10a1f",
   "RUNBOOK_4F_EXCERPT.md": "27fe13335ffb2b806d6d7b0a21be824e160c8ccd3ded65ff275761dd0e9585e9",
-  "budget.json": "4093ea8bcc743e3098d60d3dc9841874065cd4a7acded755b8b0f7e873256d7f",
-  "deployment_index.json": "5b82faecff9be120513d74664686ddc655a4b6b4d11ae32fb92614bc67467848",
-  "execution_plan.json": "300ad045d302898a316c64f2e464311ff1fd44fb7851d912c1309d5138f32e41",
-  "pins.json": "0d8c4c52b181c0c0d0b00f97a0ae21352cd5e5054fd08a1153ceea8ef4fb1a73",
+  "budget.json": "6f3d2000c3ee08c188520fed9c4c4b9c5f4adccba27f5e4a717dfe4a5ef61e2c",
+  "deployment_index.json": "70865b2943afb08b396a9b3ec9053ea4d6763ecd8a63a0732f40b5de9df07d4c",
+  "execution_plan.json": "c0e2d23e0ce134ad6677fd8fdd65c0330db7d66c32be98b5a2bda98f0aca869e",
+  "pins.json": "7d16f088dfc766106c9bbe29968c658f29f8eb9f54bbd468eba65300b5d74285",
   "roster.json": "2ab820d9bbd846a47535c7bdec3bab3d7804b4cee3056cde211023140209b2d6",
   "roster_summary.json": "11eeb147f2a12a54dc623122f7e146739a0531f8fa8f77385f3fd4b1ab0a7c54",
   "storage_projection.json": "9b1be9af6e478753e483a4dc41174ec88dd4e60bb3effc835e38be01b4870d26",
-  "verification.json": "295d478ae211a8231862ede1cb2d27c9c2e4f6b1396b091003cd255b14ad37cf",
-  "verify_packet.py": "19f6e9061b2d1685c80fd03d4278c1e5231ec09ee55e3c5d3e7b86ad6f0e1031"
+  "verification.json": "54e6e748a48276bb37813cc735f0d3e7b12e739dae104b64525c8202e9bc35ab",
+  "verify_packet.py": "527dc51876cf1ebc0c9eda9e8efed7127ec618e5ad2057cb0eeaac5fa2569b86"
  },
- "generated_utc": "2026-12-19T16:20:28Z",
+ "generated_utc": "2026-12-19T16:59:39Z",
  "schema": "paperb_b4f_packet_hashes/v1"
 }

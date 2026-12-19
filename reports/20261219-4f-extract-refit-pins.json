@@ -2,7 +2,7 @@
  "active_binding": {
   "base_commit": "6c9fcd392e889aaab4976df0c01ae837f9520aad",
   "branch": "compute-20261219-75-b4f-launch-binding",
-  "commit": "8f80d9e11444d8d41b049d776526d49455eb3175",
+  "commit": "a0c5183f324ef6538641a2a9860a0f3e1b8ebd0b",
   "stage_inputs": {
    "commit": "c10519a120d20b419c4a42f88cc40f49e8aba28a",
    "path": "reports/20261219-74-addendum-5-baseline-contracts/stage-inputs.json",
@@ -43,7 +43,7 @@
   "schema": "paperb_b4f_locked_refits_plan/v1",
   "status": "configurations locked in Local -74 implementation at 961b5d8ef; exact final code tip, run binding and K/P deployed weight pins are launch-time conditions"
  },
- "record_revision": "8a",
+ "record_revision": "8b",
  "refit_binding": {
   "actual_contract_results": {
    "all_family_overlaps_zero": true,
@@ -55,7 +55,7 @@
   "actual_outputs": "reports/20261219-4f-addendum-30/item3-baseline-identity.json",
   "baseline_identity": "Local -74 addendum 5 (stage_inputs 5e424532): separate start identity b4f:baseline_shared:<campaign_id> and attempt identity ...__a00; joined only in scoring via b4f_consumers.B4FBaselineIdentity.scoring_join_baseline",
   "deployed_weight_pins_condition": "K and P deployed weight pins are a launch-time condition: the K and P refits run inside the stage; their digests are published and checked by the pre-campaign loaded-weight gate BEFORE any order-0 campaign, distinct K/P and each matching its loaded refit receipt and the routing table; the gate is separate from the blind technical checkpoint after order 0's four search campaigns",
-  "effective_code_commit": "8f80d9e11444d8d41b049d776526d49455eb3175",
+  "effective_code_commit": "a0c5183f324ef6538641a2a9860a0f3e1b8ebd0b",
   "guard": "r1/c3/b4f_guards.py B4FRefitGuard lines 907+: cap 2 GPU-h total, one attempt each for K and P, one-time consumed, no repeat/recovery",
   "refits": {
    "K": {

@@ -1,0 +1,103 @@
+{
+ "active_binding_commit": "a0c5183f324ef6538641a2a9860a0f3e1b8ebd0b",
+ "addendum_39_fixes": {
+  "local_attack_files": {
+   "r1/tests/test_local_80_addendum_10_b4f_attack.py": "f5ffd323f4bfb543086e415441c333d051824a7f1b2fd5029422584b4c9ac18e",
+   "r1/tests/test_local_80_addendum_6_b4f_attack.py": "850a76f05592cf02fae642162564710489134b4b9c078f75b32b0200ddbfe2f1",
+   "r1/tests/test_local_80_addendum_8_b4f_attack.py": "8ecfd3c9fa0293a78eb31b63554faea81bca6f9defb50169be0de48326bf62a3",
+   "r1/tests/test_local_80_addendum_9_b4f_attack.py": "f0c4271b6d0cc0c4dc6576218b4162db9ca2e8e408a9f3945f65ce70880f52ab"
+  },
+  "local_attack_tests": {
+   "addendum10": {
+    "log": "reports/20261219-4f-addendum-39/local-add10-thirteen-tests.log",
+    "passed": 13,
+    "sha256": "8f6505c8042070ffc82eb77fbd4ac4f597e91e8ab209a28db5c2549e891b2502"
+   },
+   "addendum6": {
+    "log": "reports/20261219-4f-addendum-39/local-add6-nine-tests.log",
+    "passed": 9,
+    "sha256": "39afe83ab2490c3550749c662dc54bc67a2c4ef7a1b819abda039bd344f39849"
+   },
+   "addendum8": {
+    "log": "reports/20261219-4f-addendum-39/local-add8-nine-tests.log",
+    "passed": 9,
+    "sha256": "edcdda1cde6f19537942f62aa6d82d2aaf5dd88b87a8332c1833280caa2fb10a"
+   },
+   "addendum9": {
+    "log": "reports/20261219-4f-addendum-39/local-add9-seven-tests.log",
+    "passed": 7,
+    "sha256": "5fba704ce67a9a77c05e6385d95f0f3ea27cbb3486b5c2b870755a32c83d8c4e"
+   }
+  },
+  "path": "reports/20261219-4f-addendum-39-executor-fixes.json",
+  "sha256": "dcbec387eec0192ebe4b763765b0593b91f30a7780ad40387882dff0de2359db"
+ },
+ "affected_six_tests": {
+  "log": "reports/20261219-4f-addendum-39/affected-six.log",
+  "passed": 88,
+  "sha256": "efd9289fa3d6009c49d4f17b9b8257435a8381677188ab92c538070d6383e183"
+ },
+ "affected_tests_log": "reports/20261219-4f-addendum-39/affected-tests.log",
+ "affected_tests_log_sha256": "c5829e5f7ac8a538e1c67cdecce6164a2df9b5e47036b13252e71481370fc80d",
+ "affected_tests_passed": 126,
+ "branch": "compute-20261219-75-b4f-launch-binding",
+ "executor_pin": "reports/20261219-4f-addendum-39-executor-pin.json",
+ "executor_pin_sha256": "3e934132c5440839d6438638859ca4cd5b99a68f9d2fa95c82806f85fc0a53c3",
+ "files": {
+  "r1/c3/a4_campaign_runner.py": "df455b9937de35a901ab692b54e829a566d70971842c1328931495fcd1ae3ab2",
+  "r1/c3/b4f_executor.py": "55c2262f9faea7830818d8f242699384d0b11683ec9181ca1008c0a68cc495ea",
+  "r1/c3/b4f_guards.py": "51a31979d1a515ba42c634b0fda419dd6d12071d04ecd427cdccfb57dc77c263",
+  "r1/c3/b4f_runner.py": "638b2832b8d32d0f6f97093b2cd4ae3a02a0f18e12a87cdcec979fa3c2a5836c",
+  "r1/c3/bc_lease_guard.py": "a1a95e24690412a807a06d33f98cefe270bfcc8e349f9a4641b176da9ac51b40",
+  "r1/c3/d3c_audit_isolation.py": "f7468b4fc8286d123dc3dad75c42be1fc470c82dba244673339fb9e816f50a5d",
+  "r1/tests/test_b4f_executor.py": "1f52159719c71f599fc4aea87ff31eed16a190393d30da2779d3d48c70156ba7",
+  "r1/tests/test_b4f_launch_binding.py": "3bb9eb3cbc7e72ac6c68659710ddef8db0d9ea71134913ecb2afec5297df066a",
+  "r1/tests/test_b4f_launch_binding_attack.py": "78f8717ed914b380d940deca56972d1aa387eb9f8833bbbc1754d73f947b55da",
+  "tools/b4f_job_wrapper.py": "06cc2ca0faebc149fb54426fcc53277a0348db84bed8e7ea2716dcbdca3bce20"
+ },
+ "generated_utc": "2026-12-19T16:58:42Z",
+ "hook_binding": {
+  "helper": "r1/c3/b4f_runner.py:resolve_launch_hook",
+  "pinned_hooks": {
+   "arm_executor": "r1.c3.b4f_executor:arm_executor",
+   "audit_environment_probe": "r1.c3.b4f_executor:production_audit_environment_probe",
+   "audit_executor": "r1.c3.b4f_executor:audit_executor"
+  },
+  "refusal": "B4FLaunchBindingError / B4FRunnerError on unresolvable, non-callable or non-production module:name hook declarations",
+  "rule": "Every module:name declaration on the launch path (arm_executor, audit_executor, audit_environment_probe and any other declared hook in launch_config/executor_config, including manager_factory, worker_factory, tokenizers, x_supply and audit_runner) is resolved at binding validation by one shared helper (r1/c3/b4f_runner.py:resolve_launch_hook, used by tools/b4f_job_wrapper.py and B4FUnitRunner), must resolve to a callable, and the declared production identities are pinned before any arm; injected callables remain only on the direct unit-test path"
+ },
+ "launch_config_required": [
+  "arm_executor",
+  "audit_executor",
+  "executor_config or executor_config_path",
+  "refit_state_path",
+  "audit_state_path",
+  "weight_gate_state_path"
+ ],
+ "no_launch_statement": "No launch, GPU, lease, campaign, real model call, data read, protected read, retry or release performed.",
+ "previous_binding_commit": "8f80d9e11444d8d41b049d776526d49455eb3175",
+ "production_audit_environment_probe": {
+  "callable": "r1.c3.b4f_executor:production_audit_environment_probe",
+  "env_optional": {
+   "B4F_AUDIT_DATA_CACHE_ROOT": "OpenML audit data cache root; checked when set",
+   "B4F_AUDIT_REQUIRED_MODULES": "comma-separated importable modules; default numpy"
+  },
+  "env_required": [
+   "B4F_AUDIT_PYTHON",
+   "B4F_AUDIT_HARNESS_ROOT"
+  ],
+  "process": "before any audit fit, label read, cache open or search read",
+  "refusal": "B4FEnvironmentRefusal; runner settles zero-fit environment_refusal and allows only the single stage-wide retry",
+  "schema": "paperb_b4f_audit_environment_probe/v1"
+ },
+ "record_revision": "8b",
+ "schema": "paperb_b4f_stage_record_revision8b/v1",
+ "semantic_decisions": [
+  "One shared helper in r1/c3/b4f_runner.py (resolve_launch_hook) is used by both tools/b4f_job_wrapper.py and B4FUnitRunner; it imports module:name declarations and requires a callable at binding validation before any arm.",
+  "Every declared hook key in executor_config is validated recursively (arm_executor, audit_executor, audit_environment_probe, manager_factory, worker_factory, tokenizers, x_supply, audit_runner and other *_executor/_factory/_probe/_runner/_supply/_hook/_callable/_loader/_producer keys); mappings such as tokenizers maps remain accepted.",
+  "The three stage-record production identities (arm_executor, audit_executor, audit_environment_probe) are enforced exactly for string/JSON declarations; injected callables remain valid for direct unit tests only.",
+  "The probe must be r1.c3.b4f_executor:production_audit_environment_probe for string/JSON declarations; non-production resolvable callables (for example os:getcwd) are refused at binding validation.",
+  "Local's addendum 10 attack file and its addendum 6/8/9 attack files are run unchanged; Compute-owned tests in test_b4f_launch_binding.py add class-level hook-validation coverage."
+ ],
+ "task": "compute/20261219-75 addendum 39 (Local -80 addendum 10 B9 class-level hook binding)"
+}
