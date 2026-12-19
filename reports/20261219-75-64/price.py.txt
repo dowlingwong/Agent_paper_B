@@ -1,0 +1,26 @@
+from decimal import Decimal as D, ROUND_CEILING
+from math import ceil
+def h(s):
+    return (D(s)/3600).quantize(D('.000001'),rounding=ROUND_CEILING)
+def price(y,q):
+    x=80*32768-y
+    M=max(D('1060.824'),80*D('.301912')+x*D('.001358400')+y*D('.028934645'))
+    base=M+D('200.127519')
+    side=base+D('112.392880')
+    raw=(2*(base+side)+D('61.144331'))*q
+    W=lambda t:max(t,ceil(raw))+25
+    rows=[364,364,426 if q==1 else 526,W(5342),120]+[W(6677)]*4
+    total=3024+sum(rows)
+    print(y,q,x,M*q,base*q,side*q,raw,rows,sum(rows[:4]),total,total-36414,h(total),total+9800,h(total+9800))
+    arms=4*(max(D('174.37001648545265'),q*D('174.370'))+q*M+q*D('14.671'))+2*q*D('68.218880')
+    # classify sidecar loads with sidecar, manager cold and residual shared
+    arms+=2*q*D('44.174')
+    shared=max(D('390.4028234890284'),q*(4*D('11.086519')+D('61.144331')))
+    job=ceil(arms+shared)+25
+    c=(max(arms+shared,D(job))/14400).quantize(D('.000000000001'),rounding=ROUND_CEILING)
+    m=min(52,int(260/(D('30.8')*c)))
+    print('prod W,c,m,14 W hours,14 buffered,147 W hours,364 W hours',job,c,m,h(14*job),D('61.6')*c,h(147*job),h(364*job))
+    return total
+for q,old in [(D(1),36473),(D('1.25'),37894)]:
+    assert price(327680,q)>price(81920,q)>old
+    assert 3024+728+(426 if q==1 else 526)+(5367 if q==1 else 6688)+120+4*6702==old
