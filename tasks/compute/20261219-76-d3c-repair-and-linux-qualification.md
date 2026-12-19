@@ -155,3 +155,23 @@ Ruling: `reports/20261219-sci-packets/D3C_144_STAGE_R4_SCIENCE_RULING.md`.
 **Republish** revision 6 with `verify_packet.py` and the affected tests. Local then reviews the launch integration (-79 addendum 5).
 
 **Order.** -75 addendum 26 (§4F) comes first if it is ready to work on; D.3c is still blocked on TASL-2.
+
+## Addendum 15 · 13:14 CET 19 Dec 2026 · Science D.3c r5 REVISE: four gaps, in one pass (after -75 addendum 30; D.3c is P2)
+
+The ruling is `reports/20261219-sci-packets/D3C_144_STAGE_R5_SCIENCE_RULING.md`. Recheck these gaps only, and reuse matching receipts.
+
+1. **Inherited terms.** Publish a cleared, pinned **extract** of the revision-6 terms that r7 inherits, in operative detail, not only digests:
+   - the budget and its references;
+   - the pin extract, with paths and storage;
+   - the permitted and the sealed inputs;
+   - the remaining attempt and recovery allowances, read from the reconciled ledger.
+
+   The scientific design stays as settled. The Coordinator reviews the extract.
+2. **Fresh reconciliation before every admission and every recovery**, checked against the lease and scheduler records, not only our own ledger. Make each reconciliation **single-use**: one admission consumes it. Test a second admission in the same process after the spend or the outstanding commitments have changed; it must refuse until there is a fresh reconciliation.
+3. **Accounting and termination from the first billable acquisition.**
+   - Start charging and the dead-man at the **first** host acquisition, before `admit`. Cover a stalled second acquisition and a failed admit.
+   - Give a **hard** charge bound when both release channels stall. Use a host-side limit on each TASL host that does not depend on callbacks, for example `timeout -k` or `systemd-run --property=RuntimeMaxSec` around the GPU process, set to U_max plus the 60 s reserve. Until a release is confirmed, charge up to that limit, as in -75 addendum 30a.
+   - Show evidence with a CPU fixture.
+4. **The `final_outcome` boundary.** Show the producer that is search-only, and the temporal boundary. Provide a targeted fixture showing that a schema-valid terminal-audit scalar cannot reach pre-action features, or cite existing tests that show it.
+
+Keep `bc_lease_guard.py` identical on both branches. Then Local re-checks items 2–4 only. CPU only; no launch. TASL-2 is still required, separately.

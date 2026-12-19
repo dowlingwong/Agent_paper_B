@@ -477,3 +477,12 @@ The ruling is `reports/20261219-sci-packets/B4F_STAGE_R2_SCIENCE_RULING.md`. The
 - **Item 6: job manifest.** Bind the recovery rule from note revision 2 in `execution_plan.json`. Publish the remaining-allowances table from the reconciled ledger.
 
 **Deliver** stage record revision 4: a short .md (at most 15 KB) plus one JSON, with item-by-item pointers. Then Local re-checks only the item-4 code change. CPU only unless stated; no launch.
+
+### Addendum 30a · 13:14 · shared with D.3c r5 item 3: a hard cost bound that does not depend on callbacks
+
+Science D.3c r5 says: "Continued polling after unconfirmed release does not establish a hard cost bound", and "a callback timeout alone cannot establish lease termination". §4F item 5 asks the same. For §4F, add both of the following, and put the evidence for each in stage record revision 4:
+
+1. **A hard scheduler-side limit**, which does not depend on our callbacks. On HTCondor, use `allowed_job_duration` or `periodic_remove` set to U_max, staging included, plus the 60 s reserve. The scheduler then ends the job and frees the card even if every callback stalls.
+2. **Charging while release is unconfirmed.** Until a release is confirmed, the ledger charges the unit up to its hard limit, not only up to the last poll. The charge bound is then min(U_max + 60 s, the scheduler limit), with no dependence on callbacks.
+
+If these change `bc_lease_guard.py`, keep it identical on both branches.
