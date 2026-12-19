@@ -1111,3 +1111,13 @@ Deliver r5 with all companion files. When Ada is reachable again, run the CPU-on
    - Avoid every card in use. GPU 4 is occupied, and §4F stays bound to one UUID among 4–5 until a pool amendment is accepted; with 4 occupied, that means **5 only, when it is completely idle**. D.3c takes a completely idle card among 6–7.
    - Recheck every user's processes immediately before any acquisition, defer when a card is busy, and never touch another user's process.
 5. **Protect** §4A and its relay, other users, and Papers A, B and C. No re-sending, and no crossing of any STOP. Use the project route and poll at most once every 5 minutes.
+
+## Addendum 60 · 22:32 CET 19 Dec 2026 · r5 submitted; produce a concise JSON extract; K/P reference ordering asked
+
+- **r5 is with Science** (`20261219-4f-qualification-protocol-r5`) with r5.md, r5.py, the r4 md, json and py, and your addendum 59 README. **r5.json (482 KB) exceeds the Science input limit** of 120 KB per file and 145 KB in total. Produce `r5-extract.json` (**≤ 60 KB**). It holds every normative field, the digests of every annexed verbatim section with its source commit and path, and the full r5.json sha256, so that Science can verify the extract against the full file. Commit it next to r5.json.
+- **Asked of Science:**
+  - (A) that relay closure does not gate the Ada phases;
+  - (B) the ordering of the K/P references. The options are: production refits first, then sealed references, then phase 1; separate engineering refits; or moving the K/P numeric check to the production loaded-weight gate.
+
+  Do nothing that depends on (B) before the ruling.
+- **D.3c:** the CPU delegation test PASSED (expiry left the tree empty 0.163 s after the deadline; the explicit stop emptied it in 0.0076 s). Local has the evidence for -80 addendum 17. The transfer is advancing (24,826 rows, 7.65 GB); await its readback and final manifest.
