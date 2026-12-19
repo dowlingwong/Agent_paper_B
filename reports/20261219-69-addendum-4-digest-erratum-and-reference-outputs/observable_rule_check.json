@@ -1,0 +1,63 @@
+{
+ "task": "compute/20261219-69 addendum 4",
+ "observable_rule_verdict": "exactly SPEC \u00a73",
+ "design_script": {
+  "path": "reports/20261219-69-addendum-3-signal-reliability-design/design_69_add3.py",
+  "sha256": "e60b7d46dfe2c0bb4da0daeb91d00887cbd4c6cbd274dd1e5781e99c48de1144"
+ },
+ "cue_worlds": {
+  "path": "paperC/src/paperc/esyn/cue_worlds.py",
+  "sha256": "114160be8bbca58c46facb2ae071003ccb34b02ffbe97afb38bd179accc14e05"
+ },
+ "margins_definition": {
+  "line": 14,
+  "text": "MARGINS = tuple(F(j,192) for j in range(-8,9))",
+  "order": "ascending -8/192 .. 8/192"
+ },
+ "boundary_k": {
+  "line": 35,
+  "lines": [
+   "def boundary_k(threshold):",
+   "    k = 0",
+   "    for m in reversed(MARGINS):",
+   "        if m + threshold > 0: k += 1",
+   "        else: break",
+   "    return k",
+   "",
+   "def dist_rho(t, rho):"
+  ]
+ },
+ "posterior_for_rho": {
+  "line": 168,
+  "lines": [
+   "    def posterior_for_rho(rho):",
+   "        weights=[dist_rho(t,rho) for t in test]",
+   "        post=[]",
+   "        for xi in range(125):",
+   "            Z=sum(weights[ti][xi] for ti in range(37))",
+   "            post.append([weights[ti][xi]/Z for ti in range(37)])",
+   "        k_obs=[[0]*125 for _ in range(4)]",
+   "        for bi in range(4):",
+   "            for xi in range(125):",
+   "                ec=sum(post[xi][ti]*C[ti][bi] for ti in range(37))",
+   "                k_obs[bi][xi]=boundary_k(ec)",
+   "        return weights,k_obs",
+   "",
+   "    # fitted boundaries for each seed,budget,cue (independent of level)"
+  ]
+ },
+ "reasoning": [
+  "dist_rho(t,rho) yields cue likelihood P_t(x) for each of 37 profiles at the requested reliability rho.",
+  "posterior_for_rho sums over all ti in range(37), Z=sum_t P_t(x), post_t=P_t(x)/Z (uniform 1/37 prior cancels).",
+  "ec=sum_t post_t*C[t][bi]=E[C_t|x]; q_t=m+C_t, so E[q_t|x]=m+ec.",
+  "boundary_k counts margins m (ascending MARGINS, strict m+ec>0, discard on zero); margin_summary keeps iff m+threshold>0.",
+  "tgroups is used only after actions for group breakdown; no profile/group id enters posterior or action.",
+  "Disclosure branch gives the profile t to the observable rule by setting observable=full_stats per SPEC \u00a73."
+ ],
+ "bounds_checked_by_code_inspection": {
+  "all_37_worlds": true,
+  "cue_likelihood_only": true,
+  "no_hidden_t_or_group_in_action": true,
+  "strict_gt_discard_on_zero": true
+ }
+}

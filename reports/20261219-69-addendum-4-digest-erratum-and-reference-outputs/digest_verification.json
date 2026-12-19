@@ -1,0 +1,460 @@
+{
+ "erratum": {
+  "additional_stale_digests_in_hashes_files": [
+   {
+    "actual_published_file": "0d78c89631cd72f52954790f0f44e8d2272eb130a4892028a7fec54c793053b8",
+    "claimed": "8d003591a5ebfe16cff75c14e8393a3d700eadf0086ed51c70478a42e91aa485",
+    "hashes_file": "reports/20261219-69-addendum-3-signal-reliability-design/hashes_69_add3.txt",
+    "kind": "report_file",
+    "path": "add3_tables.md"
+   }
+  ],
+  "all_report_md_64hex_digests_except_known_prose_erratum_confirmed": true,
+  "correct_digest_matches_file": true,
+  "correct_sha256_of_file_and_SHA256SUMS": "e60b7d46dfe2c0bb4da0daeb91d00887cbd4c6cbd274dd1e5781e99c48de1144",
+  "file": "design_69_add3.py",
+  "wrong_digest_in_69_report_prose": "e60b7d468b1b5a3d04f1b2418f8f0c2dfb6a7a3fe34a4b9c2a0a9d2d4a8a5f0c",
+  "wrong_digest_matches_any_file": false
+ },
+ "hashes_file_verification": {
+  "reports/20261219-67-addendum-1-science-revise/hashes_67_add1.txt": [
+   {
+    "actual": "c51e022558fbb5c04c52c41a531239dd03fd3525f8a30ef246a789cd1d26b7ba",
+    "claimed": "c51e022558fbb5c04c52c41a531239dd03fd3525f8a30ef246a789cd1d26b7ba",
+    "kind": "report_file",
+    "match": true,
+    "path": "check_67_add1.py"
+   },
+   {
+    "actual": "0a71752018c4ac5ea7cde153396aeafa5069835dfcdcea0931381b20496d8b85",
+    "claimed": "0a71752018c4ac5ea7cde153396aeafa5069835dfcdcea0931381b20496d8b85",
+    "kind": "report_file",
+    "match": true,
+    "path": "results_67_add1.json"
+   },
+   {
+    "actual": "afd52d44de6f889282bcad6f67ab86a5613ee7928eb4f36b9b184064d7c257e2",
+    "claimed": "afd52d44de6f889282bcad6f67ab86a5613ee7928eb4f36b9b184064d7c257e2",
+    "kind": "report_file",
+    "match": true,
+    "path": "add1_tables.md"
+   },
+   {
+    "actual": "36399aed58e6a68e8df6f1d6c967be4840ed7ce8b228e7336ea8903e2214889c",
+    "claimed": "36399aed58e6a68e8df6f1d6c967be4840ed7ce8b228e7336ea8903e2214889c",
+    "kind": "report_file",
+    "match": true,
+    "path": "pins_hashes_add1.txt"
+   }
+  ],
+  "reports/20261219-69-addendum-3-signal-reliability-design/hashes_69_add3.txt": [
+   {
+    "actual": "e60b7d46dfe2c0bb4da0daeb91d00887cbd4c6cbd274dd1e5781e99c48de1144",
+    "claimed": "e60b7d46dfe2c0bb4da0daeb91d00887cbd4c6cbd274dd1e5781e99c48de1144",
+    "kind": "report_file",
+    "match": true,
+    "path": "design_69_add3.py"
+   },
+   {
+    "actual": "b5d610944c6022031bb0f8e49f4ce58ad0e50f38f437d0325567af3953367ac3",
+    "claimed": "b5d610944c6022031bb0f8e49f4ce58ad0e50f38f437d0325567af3953367ac3",
+    "kind": "report_file",
+    "match": true,
+    "path": "results_69_add3.json"
+   },
+   {
+    "actual": "1d826c4113d295f23c37a6416b08af8f8c2b9e35fddf0489b82a4addd037361f",
+    "claimed": "1d826c4113d295f23c37a6416b08af8f8c2b9e35fddf0489b82a4addd037361f",
+    "kind": "report_file",
+    "match": true,
+    "path": "results_69_add3.out"
+   },
+   {
+    "actual": "1d2da408e0d9ddcd0925458d3ec2429da205c16c6e550339f02d5922f3a446ef",
+    "claimed": "1d2da408e0d9ddcd0925458d3ec2429da205c16c6e550339f02d5922f3a446ef",
+    "kind": "report_file",
+    "match": true,
+    "path": "timing_69_add3.txt"
+   },
+   {
+    "actual": "0d78c89631cd72f52954790f0f44e8d2272eb130a4892028a7fec54c793053b8",
+    "claimed": "8d003591a5ebfe16cff75c14e8393a3d700eadf0086ed51c70478a42e91aa485",
+    "kind": "report_file",
+    "match": false,
+    "path": "add3_tables.md"
+   },
+   {
+    "actual": "723a4730f994b286e9f0926528fe85896ed322ca361564d801ef899767126db3",
+    "claimed": "723a4730f994b286e9f0926528fe85896ed322ca361564d801ef899767126db3",
+    "kind": "main_source:paperC/docs/reports/oracle_v3/score/test.json",
+    "match": true,
+    "path": "test.json"
+   },
+   {
+    "actual": "c126d6ee8c35cc9d8955e566de8923fb3547d440bbc701262218614f327d2732",
+    "claimed": "c126d6ee8c35cc9d8955e566de8923fb3547d440bbc701262218614f327d2732",
+    "kind": "main_source:paperC/docs/reports/oracle_v3/lock/fits.jsonl",
+    "match": true,
+    "path": "fits.jsonl"
+   },
+   {
+    "actual": "dc88691050d8c18c0e0c7b8abb1dd00e8ebad3674bf0d027506d8f7988608581",
+    "claimed": "dc88691050d8c18c0e0c7b8abb1dd00e8ebad3674bf0d027506d8f7988608581",
+    "kind": "main_source:paperC/docs/reports/oracle_v3/score/verdict.json",
+    "match": true,
+    "path": "verdict.json"
+   },
+   {
+    "actual": "ab219669c9c54a5672ac3e539b21fef40bbbef065545b1cad2efa2a41b3111de",
+    "claimed": "ab219669c9c54a5672ac3e539b21fef40bbbef065545b1cad2efa2a41b3111de",
+    "kind": "main_source:paperC/src/paperc/esyn/cue_rule.py",
+    "match": true,
+    "path": "cue_rule.py"
+   },
+   {
+    "actual": "114160be8bbca58c46facb2ae071003ccb34b02ffbe97afb38bd179accc14e05",
+    "claimed": "114160be8bbca58c46facb2ae071003ccb34b02ffbe97afb38bd179accc14e05",
+    "kind": "main_source:paperC/src/paperc/esyn/cue_worlds.py",
+    "match": true,
+    "path": "cue_worlds.py"
+   },
+   {
+    "actual": "0a44d4d52411febab2e69945a79e43b38c04b66d64356059c336dd094dccbbac",
+    "claimed": "0a44d4d52411febab2e69945a79e43b38c04b66d64356059c336dd094dccbbac",
+    "kind": "main_source:paperC/src/paperc/esyn/cue_summary.py",
+    "match": true,
+    "path": "cue_summary.py"
+   },
+   {
+    "actual": "eab2dd6ec5348724720985fafda776f80c10961fc467016df70d78ba16ae1d23",
+    "claimed": "eab2dd6ec5348724720985fafda776f80c10961fc467016df70d78ba16ae1d23",
+    "kind": "main_source:paperC/src/paperc/esyn/oracle_prices.py",
+    "match": true,
+    "path": "oracle_prices.py"
+   },
+   {
+    "actual": "257844c03744706b2f339f23cff807a1f09165f10043b0d8dcd01df641fb23da",
+    "claimed": "257844c03744706b2f339f23cff807a1f09165f10043b0d8dcd01df641fb23da",
+    "kind": "main_source:paperC/src/paperc/esyn/oracle_exact.py",
+    "match": true,
+    "path": "oracle_exact.py"
+   }
+  ]
+ },
+ "pins_file_verification": {
+  "reports/20261219-67-addendum-1-science-revise/pins_hashes_add1.txt": [
+   {
+    "actual": "c126d6ee8c35cc9d8955e566de8923fb3547d440bbc701262218614f327d2732",
+    "claimed": "c126d6ee8c35cc9d8955e566de8923fb3547d440bbc701262218614f327d2732",
+    "match": true,
+    "path": "paperC/docs/reports/oracle_v3/lock/fits.jsonl"
+   },
+   {
+    "actual": "1536b030000faa0df4363aa9d7765cbb001b7d92d285bb65870d6f13f662d8c2",
+    "claimed": "1536b030000faa0df4363aa9d7765cbb001b7d92d285bb65870d6f13f662d8c2",
+    "match": true,
+    "path": "paperC/docs/reports/oracle_v3/lock/lock.json"
+   },
+   {
+    "actual": "24b73344d68c97b08d9dd9f7bd76b91382318943b4b59f98552f35c474468169",
+    "claimed": "24b73344d68c97b08d9dd9f7bd76b91382318943b4b59f98552f35c474468169",
+    "match": true,
+    "path": "paperC/docs/reports/oracle_v3/lock/predictions.jsonl"
+   },
+   {
+    "actual": "723a4730f994b286e9f0926528fe85896ed322ca361564d801ef899767126db3",
+    "claimed": "723a4730f994b286e9f0926528fe85896ed322ca361564d801ef899767126db3",
+    "match": true,
+    "path": "paperC/docs/reports/oracle_v3/score/test.json"
+   },
+   {
+    "actual": "dc88691050d8c18c0e0c7b8abb1dd00e8ebad3674bf0d027506d8f7988608581",
+    "claimed": "dc88691050d8c18c0e0c7b8abb1dd00e8ebad3674bf0d027506d8f7988608581",
+    "match": true,
+    "path": "paperC/docs/reports/oracle_v3/score/verdict.json"
+   },
+   {
+    "actual": "ab219669c9c54a5672ac3e539b21fef40bbbef065545b1cad2efa2a41b3111de",
+    "claimed": "ab219669c9c54a5672ac3e539b21fef40bbbef065545b1cad2efa2a41b3111de",
+    "match": true,
+    "path": "paperC/src/paperc/esyn/cue_rule.py"
+   },
+   {
+    "actual": "0a44d4d52411febab2e69945a79e43b38c04b66d64356059c336dd094dccbbac",
+    "claimed": "0a44d4d52411febab2e69945a79e43b38c04b66d64356059c336dd094dccbbac",
+    "match": true,
+    "path": "paperC/src/paperc/esyn/cue_summary.py"
+   },
+   {
+    "actual": "114160be8bbca58c46facb2ae071003ccb34b02ffbe97afb38bd179accc14e05",
+    "claimed": "114160be8bbca58c46facb2ae071003ccb34b02ffbe97afb38bd179accc14e05",
+    "match": true,
+    "path": "paperC/src/paperc/esyn/cue_worlds.py"
+   },
+   {
+    "actual": "257844c03744706b2f339f23cff807a1f09165f10043b0d8dcd01df641fb23da",
+    "claimed": "257844c03744706b2f339f23cff807a1f09165f10043b0d8dcd01df641fb23da",
+    "match": true,
+    "path": "paperC/src/paperc/esyn/oracle_exact.py"
+   },
+   {
+    "actual": "eab2dd6ec5348724720985fafda776f80c10961fc467016df70d78ba16ae1d23",
+    "claimed": "eab2dd6ec5348724720985fafda776f80c10961fc467016df70d78ba16ae1d23",
+    "match": true,
+    "path": "paperC/src/paperc/esyn/oracle_prices.py"
+   },
+   {
+    "actual": "75438c8b28f9088a0717b77ca9cad190a9f99498d960d6027c966b84a4ffd7f6",
+    "claimed": "75438c8b28f9088a0717b77ca9cad190a9f99498d960d6027c966b84a4ffd7f6",
+    "match": true,
+    "path": "docs/r1/proposals/paperc_icml_outline_20261213/ORACLE.md"
+   },
+   {
+    "actual": "9a2441feab8bf0f0ea7fc1a875e05f247389961a71d50e7ff102f62046fec6a3",
+    "claimed": "9a2441feab8bf0f0ea7fc1a875e05f247389961a71d50e7ff102f62046fec6a3",
+    "match": true,
+    "path": "docs/r1/proposals/paperc_icml_outline_20261213/PREDICTION.md"
+   },
+   {
+    "actual": "763d70fb5e27a0aa8dc4c1b1c191368ed4a1a25f09c0a7824a5cf8be891ab00b",
+    "claimed": "763d70fb5e27a0aa8dc4c1b1c191368ed4a1a25f09c0a7824a5cf8be891ab00b",
+    "match": true,
+    "path": "paperC/docs/oracle_v3_manifest.json"
+   }
+  ]
+ },
+ "published_report_commit": "4be2b285d8bdebba630ef3f05ad1eabc82ecb00a",
+ "report_dirs": {
+  "reports/20261219-67-addendum-1-science-revise": {
+   "SHA256SUMS": {
+    "add1_tables.md": {
+     "actual": "afd52d44de6f889282bcad6f67ab86a5613ee7928eb4f36b9b184064d7c257e2",
+     "claimed": "afd52d44de6f889282bcad6f67ab86a5613ee7928eb4f36b9b184064d7c257e2",
+     "match": true
+    },
+    "check_67_add1.py": {
+     "actual": "c51e022558fbb5c04c52c41a531239dd03fd3525f8a30ef246a789cd1d26b7ba",
+     "claimed": "c51e022558fbb5c04c52c41a531239dd03fd3525f8a30ef246a789cd1d26b7ba",
+     "match": true
+    },
+    "hashes_67_add1.txt": {
+     "actual": "93d9ad8878460e33909b37e110f8815242304f4256f93edecf08453fe0ae435c",
+     "claimed": "93d9ad8878460e33909b37e110f8815242304f4256f93edecf08453fe0ae435c",
+     "match": true
+    },
+    "pins_hashes_add1.txt": {
+     "actual": "36399aed58e6a68e8df6f1d6c967be4840ed7ce8b228e7336ea8903e2214889c",
+     "claimed": "36399aed58e6a68e8df6f1d6c967be4840ed7ce8b228e7336ea8903e2214889c",
+     "match": true
+    },
+    "results_67_add1.json": {
+     "actual": "0a71752018c4ac5ea7cde153396aeafa5069835dfcdcea0931381b20496d8b85",
+     "claimed": "0a71752018c4ac5ea7cde153396aeafa5069835dfcdcea0931381b20496d8b85",
+     "match": true
+    }
+   },
+   "SHA256SUMS_match_all": true,
+   "files": {
+    "SHA256SUMS": "66b12c73c006a3f88264bd3ea2ee955ad45db8b8083d3fa709c6c629b09b0561",
+    "add1_tables.md": "afd52d44de6f889282bcad6f67ab86a5613ee7928eb4f36b9b184064d7c257e2",
+    "check_67_add1.py": "c51e022558fbb5c04c52c41a531239dd03fd3525f8a30ef246a789cd1d26b7ba",
+    "hashes_67_add1.txt": "93d9ad8878460e33909b37e110f8815242304f4256f93edecf08453fe0ae435c",
+    "pins_hashes_add1.txt": "36399aed58e6a68e8df6f1d6c967be4840ed7ce8b228e7336ea8903e2214889c",
+    "results_67_add1.json": "0a71752018c4ac5ea7cde153396aeafa5069835dfcdcea0931381b20496d8b85"
+   }
+  },
+  "reports/20261219-69-addendum-3-signal-reliability-design": {
+   "SHA256SUMS": {
+    "add3_tables.md": {
+     "actual": "0d78c89631cd72f52954790f0f44e8d2272eb130a4892028a7fec54c793053b8",
+     "claimed": "0d78c89631cd72f52954790f0f44e8d2272eb130a4892028a7fec54c793053b8",
+     "match": true
+    },
+    "design_69_add3.py": {
+     "actual": "e60b7d46dfe2c0bb4da0daeb91d00887cbd4c6cbd274dd1e5781e99c48de1144",
+     "claimed": "e60b7d46dfe2c0bb4da0daeb91d00887cbd4c6cbd274dd1e5781e99c48de1144",
+     "match": true
+    },
+    "hashes_69_add3.txt": {
+     "actual": "d3cff48e73bc01ffd7c6fb7f33a032cde2d439053b9bcac029aec1bac461c1ed",
+     "claimed": "d3cff48e73bc01ffd7c6fb7f33a032cde2d439053b9bcac029aec1bac461c1ed",
+     "match": true
+    },
+    "results_69_add3.json": {
+     "actual": "b5d610944c6022031bb0f8e49f4ce58ad0e50f38f437d0325567af3953367ac3",
+     "claimed": "b5d610944c6022031bb0f8e49f4ce58ad0e50f38f437d0325567af3953367ac3",
+     "match": true
+    },
+    "results_69_add3.out": {
+     "actual": "1d826c4113d295f23c37a6416b08af8f8c2b9e35fddf0489b82a4addd037361f",
+     "claimed": "1d826c4113d295f23c37a6416b08af8f8c2b9e35fddf0489b82a4addd037361f",
+     "match": true
+    },
+    "timing_69_add3.txt": {
+     "actual": "1d2da408e0d9ddcd0925458d3ec2429da205c16c6e550339f02d5922f3a446ef",
+     "claimed": "1d2da408e0d9ddcd0925458d3ec2429da205c16c6e550339f02d5922f3a446ef",
+     "match": true
+    }
+   },
+   "SHA256SUMS_match_all": true,
+   "files": {
+    "SHA256SUMS": "4b35f161caf8dd651121c47c7548e93b4927afe96ecde11c3dbe2eb139ec2940",
+    "add3_tables.md": "0d78c89631cd72f52954790f0f44e8d2272eb130a4892028a7fec54c793053b8",
+    "design_69_add3.py": "e60b7d46dfe2c0bb4da0daeb91d00887cbd4c6cbd274dd1e5781e99c48de1144",
+    "hashes_69_add3.txt": "d3cff48e73bc01ffd7c6fb7f33a032cde2d439053b9bcac029aec1bac461c1ed",
+    "results_69_add3.json": "b5d610944c6022031bb0f8e49f4ce58ad0e50f38f437d0325567af3953367ac3",
+    "results_69_add3.out": "1d826c4113d295f23c37a6416b08af8f8c2b9e35fddf0489b82a4addd037361f",
+    "timing_69_add3.txt": "1d2da408e0d9ddcd0925458d3ec2429da205c16c6e550339f02d5922f3a446ef"
+   }
+  }
+ },
+ "report_text_digests": {
+  "reports/20261219-67-addendum-1-science-revise": {
+   "full_64hex_count": 15,
+   "tokens": {
+    "0a44d4d52411febab2e69945a79e43b38c04b66d64356059c336dd094dccbbac": {
+     "status": "match_main_source_pin",
+     "where": "paperC/src/paperc/esyn/cue_summary.py"
+    },
+    "0a71752018c4ac5ea7cde153396aeafa5069835dfcdcea0931381b20496d8b85": {
+     "status": "match_report_file",
+     "where": "reports/20261219-67-addendum-1-science-revise/results_67_add1.json"
+    },
+    "114160be8bbca58c46facb2ae071003ccb34b02ffbe97afb38bd179accc14e05": {
+     "status": "match_main_source_pin",
+     "where": "paperC/src/paperc/esyn/cue_worlds.py"
+    },
+    "1536b030000faa0df4363aa9d7765cbb001b7d92d285bb65870d6f13f662d8c2": {
+     "status": "match_main_source_pin",
+     "where": "paperC/docs/reports/oracle_v3/lock/lock.json"
+    },
+    "24b73344d68c97b08d9dd9f7bd76b91382318943b4b59f98552f35c474468169": {
+     "status": "match_main_source_pin",
+     "where": "paperC/docs/reports/oracle_v3/lock/predictions.jsonl"
+    },
+    "257844c03744706b2f339f23cff807a1f09165f10043b0d8dcd01df641fb23da": {
+     "status": "match_main_source_pin",
+     "where": "paperC/src/paperc/esyn/oracle_exact.py"
+    },
+    "723a4730f994b286e9f0926528fe85896ed322ca361564d801ef899767126db3": {
+     "status": "match_main_source_pin",
+     "where": "paperC/docs/reports/oracle_v3/score/test.json"
+    },
+    "75438c8b28f9088a0717b77ca9cad190a9f99498d960d6027c966b84a4ffd7f6": {
+     "status": "match_main_source_pin",
+     "where": "docs/r1/proposals/paperc_icml_outline_20261213/ORACLE.md"
+    },
+    "763d70fb5e27a0aa8dc4c1b1c191368ed4a1a25f09c0a7824a5cf8be891ab00b": {
+     "status": "match_main_source_pin",
+     "where": "paperC/docs/oracle_v3_manifest.json"
+    },
+    "9a2441feab8bf0f0ea7fc1a875e05f247389961a71d50e7ff102f62046fec6a3": {
+     "status": "match_main_source_pin",
+     "where": "docs/r1/proposals/paperc_icml_outline_20261213/PREDICTION.md"
+    },
+    "ab219669c9c54a5672ac3e539b21fef40bbbef065545b1cad2efa2a41b3111de": {
+     "status": "match_main_source_pin",
+     "where": "paperC/src/paperc/esyn/cue_rule.py"
+    },
+    "c126d6ee8c35cc9d8955e566de8923fb3547d440bbc701262218614f327d2732": {
+     "status": "match_main_source_pin",
+     "where": "paperC/docs/reports/oracle_v3/lock/fits.jsonl"
+    },
+    "c51e022558fbb5c04c52c41a531239dd03fd3525f8a30ef246a789cd1d26b7ba": {
+     "status": "match_report_file",
+     "where": "reports/20261219-67-addendum-1-science-revise/check_67_add1.py"
+    },
+    "dc88691050d8c18c0e0c7b8abb1dd00e8ebad3674bf0d027506d8f7988608581": {
+     "status": "match_main_source_pin",
+     "where": "paperC/docs/reports/oracle_v3/score/verdict.json"
+    },
+    "eab2dd6ec5348724720985fafda776f80c10961fc467016df70d78ba16ae1d23": {
+     "status": "match_main_source_pin",
+     "where": "paperC/src/paperc/esyn/oracle_prices.py"
+    }
+   },
+   "truncated_tokens": {
+    "24b73344\u2026": {
+     "matches": [
+      "24b73344d68c97b08d9dd9f7bd76b91382318943b4b59f98552f35c474468169"
+     ],
+     "prefix": "24b73344"
+    }
+   },
+   "unknown": []
+  },
+  "reports/20261219-69-addendum-3-signal-reliability-design": {
+   "full_64hex_count": 10,
+   "tokens": {
+    "0a44d4d52411febab2e69945a79e43b38c04b66d64356059c336dd094dccbbac": {
+     "status": "match_main_source_pin",
+     "where": "paperC/src/paperc/esyn/cue_summary.py"
+    },
+    "114160be8bbca58c46facb2ae071003ccb34b02ffbe97afb38bd179accc14e05": {
+     "status": "match_main_source_pin",
+     "where": "paperC/src/paperc/esyn/cue_worlds.py"
+    },
+    "257844c03744706b2f339f23cff807a1f09165f10043b0d8dcd01df641fb23da": {
+     "status": "match_main_source_pin",
+     "where": "paperC/src/paperc/esyn/oracle_exact.py"
+    },
+    "723a4730f994b286e9f0926528fe85896ed322ca361564d801ef899767126db3": {
+     "status": "match_main_source_pin",
+     "where": "paperC/docs/reports/oracle_v3/score/test.json"
+    },
+    "ab219669c9c54a5672ac3e539b21fef40bbbef065545b1cad2efa2a41b3111de": {
+     "status": "match_main_source_pin",
+     "where": "paperC/src/paperc/esyn/cue_rule.py"
+    },
+    "b5d610944c6022031bb0f8e49f4ce58ad0e50f38f437d0325567af3953367ac3": {
+     "status": "match_report_file",
+     "where": "reports/20261219-69-addendum-3-signal-reliability-design/results_69_add3.json"
+    },
+    "c126d6ee8c35cc9d8955e566de8923fb3547d440bbc701262218614f327d2732": {
+     "status": "match_main_source_pin",
+     "where": "paperC/docs/reports/oracle_v3/lock/fits.jsonl"
+    },
+    "dc88691050d8c18c0e0c7b8abb1dd00e8ebad3674bf0d027506d8f7988608581": {
+     "status": "match_main_source_pin",
+     "where": "paperC/docs/reports/oracle_v3/score/verdict.json"
+    },
+    "e60b7d468b1b5a3d04f1b2418f8f0c2dfb6a7a3fe34a4b9c2a0a9d2d4a8a5f0c": {
+     "status": "unknown",
+     "where": null
+    },
+    "eab2dd6ec5348724720985fafda776f80c10961fc467016df70d78ba16ae1d23": {
+     "status": "match_main_source_pin",
+     "where": "paperC/src/paperc/esyn/oracle_prices.py"
+    }
+   },
+   "truncated_tokens": {
+    "66f9a4c13\u2026": {
+     "matches": [
+      "66f9a4c13ce53e0a57d1a4552a00bd1eab09eb91"
+     ],
+     "prefix": "66f9a4c13"
+    }
+   },
+   "unknown": [
+    "e60b7d468b1b5a3d04f1b2418f8f0c2dfb6a7a3fe34a4b9c2a0a9d2d4a8a5f0c"
+   ]
+  }
+ },
+ "source_files_verified_at_main": {
+  "docs/r1/proposals/paperc_icml_outline_20261213/ORACLE.md": "75438c8b28f9088a0717b77ca9cad190a9f99498d960d6027c966b84a4ffd7f6",
+  "docs/r1/proposals/paperc_icml_outline_20261213/PREDICTION.md": "9a2441feab8bf0f0ea7fc1a875e05f247389961a71d50e7ff102f62046fec6a3",
+  "paperC/docs/oracle_v3_manifest.json": "763d70fb5e27a0aa8dc4c1b1c191368ed4a1a25f09c0a7824a5cf8be891ab00b",
+  "paperC/docs/reports/oracle_v3/lock/fits.jsonl": "c126d6ee8c35cc9d8955e566de8923fb3547d440bbc701262218614f327d2732",
+  "paperC/docs/reports/oracle_v3/lock/lock.json": "1536b030000faa0df4363aa9d7765cbb001b7d92d285bb65870d6f13f662d8c2",
+  "paperC/docs/reports/oracle_v3/lock/predictions.jsonl": "24b73344d68c97b08d9dd9f7bd76b91382318943b4b59f98552f35c474468169",
+  "paperC/docs/reports/oracle_v3/score/test.json": "723a4730f994b286e9f0926528fe85896ed322ca361564d801ef899767126db3",
+  "paperC/docs/reports/oracle_v3/score/verdict.json": "dc88691050d8c18c0e0c7b8abb1dd00e8ebad3674bf0d027506d8f7988608581",
+  "paperC/src/paperc/esyn/cue_rule.py": "ab219669c9c54a5672ac3e539b21fef40bbbef065545b1cad2efa2a41b3111de",
+  "paperC/src/paperc/esyn/cue_summary.py": "0a44d4d52411febab2e69945a79e43b38c04b66d64356059c336dd094dccbbac",
+  "paperC/src/paperc/esyn/cue_worlds.py": "114160be8bbca58c46facb2ae071003ccb34b02ffbe97afb38bd179accc14e05",
+  "paperC/src/paperc/esyn/oracle_exact.py": "257844c03744706b2f339f23cff807a1f09165f10043b0d8dcd01df641fb23da",
+  "paperC/src/paperc/esyn/oracle_prices.py": "eab2dd6ec5348724720985fafda776f80c10961fc467016df70d78ba16ae1d23"
+ },
+ "source_main": "66f9a4c13ce53e0a57d1a4552a00bd1eab09eb91",
+ "task": "compute/20261219-69 addendum 4"
+}
