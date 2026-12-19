@@ -1,0 +1,728 @@
+{
+  "schema": "b4f-qualification-r3-ada",
+  "task": "compute/20261219-75 addenda 47–49",
+  "status": "HOLD · Science r2 REVISE · Ada design only",
+  "queue": "a52085e95348125cd9e1790ae25163b6fe0a3d6f",
+  "parent": "b32a8ea7cf5e6741d846a84ecd97d6ae7ba695e9",
+  "scope": {
+    "audit_fits": {
+      "fits_per_start": 50,
+      "placement": "cleared CPU audit lane (deepthought or bound cleared CPU host); no GPU; separate 48 CPU-h ledger",
+      "starts": 4,
+      "total": 200
+    },
+    "campaigns_total": 16,
+    "job_packing": "One serial Ada GPU, one job per four-arm start. One attempt each, no retry or resume.",
+    "jobs_total": 4,
+    "matched_resets": "fresh per-arm state/directories per campaign; standard proposer/state reset contract; same cleared start configuration for all four arms of a start",
+    "option": "A (Science cost-qualification r3 item 1)",
+    "starts": [
+      {
+        "arm_order": [
+          "K",
+          "P",
+          "L",
+          "X"
+        ],
+        "audit_seeds": [
+          6811,
+          6812,
+          6813,
+          6814,
+          6815,
+          6816,
+          6817,
+          6818,
+          6819,
+          6820
+        ],
+        "start_id": "digits_mlp__s6212",
+        "start_seed": 6212,
+        "task": "digits_mlp"
+      },
+      {
+        "arm_order": [
+          "P",
+          "L",
+          "X",
+          "K"
+        ],
+        "audit_seeds": [
+          6801,
+          6802,
+          6803,
+          6804,
+          6805,
+          6806,
+          6807,
+          6808,
+          6809,
+          6810
+        ],
+        "start_id": "tabular_mlp__s6211",
+        "start_seed": 6211,
+        "task": "tabular_mlp"
+      },
+      {
+        "arm_order": [
+          "L",
+          "X",
+          "K",
+          "P"
+        ],
+        "audit_seeds": [
+          6791,
+          6792,
+          6793,
+          6794,
+          6795,
+          6796,
+          6797,
+          6798,
+          6799,
+          6800
+        ],
+        "start_id": "openml_climate__s6210",
+        "start_seed": 6210,
+        "task": "openml_climate"
+      },
+      {
+        "arm_order": [
+          "X",
+          "K",
+          "P",
+          "L"
+        ],
+        "audit_seeds": [
+          6831,
+          6832,
+          6833,
+          6834,
+          6835,
+          6836,
+          6837,
+          6838,
+          6839,
+          6840
+        ],
+        "start_id": "openml_credit_approval__s6214",
+        "start_seed": 6214,
+        "task": "openml_credit_approval"
+      }
+    ],
+    "starts_count": 4,
+    "type": "timing-only real-path cost qualification for §4F; cleared non-study development inputs only; no scientific outcome, contrast or claim is read or reported; raw outputs retained, sealed and not used as evidence"
+  },
+  "workload": {
+    "selected_11_rows_each": true,
+    "selected_maxima_match_addendum_36": true,
+    "source_files": {
+      "d3a_g7_20261201_r1_d3_outcome_v2.json": {
+        "bytes": 1199818,
+        "sha256": "85c282728706fcab9450b517b56dc0faff077001d3a3507080253cef7fe656b0"
+      },
+      "d3b_final_20261210_r1_d3_outcome_v2.json": {
+        "bytes": 345821,
+        "sha256": "81be8b5a03ad9ca7e404531cf24e781e51653c771c34f43d983ca88e09a73ea5"
+      },
+      "hpo_ref_final_20261211_outcome_table.json": {
+        "bytes": 375698,
+        "sha256": "cdd4f29fa3920dc66a1f603e42284b1ca934eb433504031db99f72def0d6e4bc"
+      },
+      "qualification_seed_check.json": {
+        "bytes": 10063,
+        "sha256": "178542b6d5bc5a96532e4419f36ab03617b441a5ab01522cdb24283a8f0aa25f"
+      },
+      "workload_maxima_all_tasks.json": {
+        "bytes": 2069,
+        "sha256": "d5ada2940f78d8d99e7f05db1d05236b1d107659a0a094471de22425486cb080"
+      }
+    },
+    "status": "PASS",
+    "verification_record": {
+      "path": "reports/20261219-75-addendum-42/workload_verification.json",
+      "sha256": "27158d2e42f538b942740e5a93f311fdc4bde04bbcadb5dcca13ea2d80c8f463"
+    }
+  },
+  "sources": {
+    "d3a_g7_20261201_r1_d3_outcome_v2.json": {
+      "sha256": "85c282728706fcab9450b517b56dc0faff077001d3a3507080253cef7fe656b0",
+      "matches": [
+        7,
+        7,
+        7,
+        7
+      ]
+    },
+    "d3b_final_20261210_r1_d3_outcome_v2.json": {
+      "sha256": "81be8b5a03ad9ca7e404531cf24e781e51653c771c34f43d983ca88e09a73ea5",
+      "matches": [
+        2,
+        2,
+        2,
+        2
+      ]
+    }
+  },
+  "scan": {
+    "a4_forbidden_blocks": {
+      "a4_confirmation_audits": [
+        11200561,
+        11204830
+      ],
+      "a4_confirmation_starts": [
+        11100001,
+        11100427
+      ],
+      "a4_pilot_audits": [
+        11200001,
+        11200560
+      ],
+      "a4_pilot_starts": [
+        11000001,
+        11000056
+      ]
+    },
+    "collision_counts": {
+      "audits:D3 declared audit": 40,
+      "audits:Paper C registry/extension: claim:esyn_rng_root:recorded": 40,
+      "starts:D3 declared instance": 4,
+      "starts:Paper C registry/extension: claim:esyn_rng_root:recorded": 4
+    },
+    "full_collision_check": "FAIL",
+    "full_collision_check_error": "seed collision with published registries or §4A blocks: ['D3 declared audit', 'D3 declared instance', 'Paper C registry/extension: claim:esyn_rng_root:recorded']",
+    "option": "A",
+    "production_reserved": {
+      "audit_block": [
+        11400001,
+        11403640
+      ],
+      "audit_overlap": [],
+      "start_block": [
+        11300001,
+        11300364
+      ],
+      "start_overlap": []
+    },
+    "published_registry_collisions": [
+      {
+        "block": "starts",
+        "registry": "D3 declared instance",
+        "seed": 6212
+      },
+      {
+        "block": "starts",
+        "registry": "Paper C registry/extension: claim:esyn_rng_root:recorded",
+        "seed": 6212
+      },
+      {
+        "block": "starts",
+        "registry": "D3 declared instance",
+        "seed": 6211
+      },
+      {
+        "block": "starts",
+        "registry": "Paper C registry/extension: claim:esyn_rng_root:recorded",
+        "seed": 6211
+      },
+      {
+        "block": "starts",
+        "registry": "D3 declared instance",
+        "seed": 6210
+      },
+      {
+        "block": "starts",
+        "registry": "Paper C registry/extension: claim:esyn_rng_root:recorded",
+        "seed": 6210
+      },
+      {
+        "block": "starts",
+        "registry": "D3 declared instance",
+        "seed": 6214
+      },
+      {
+        "block": "starts",
+        "registry": "Paper C registry/extension: claim:esyn_rng_root:recorded",
+        "seed": 6214
+      },
+      {
+        "block": "audits",
+        "registry": "D3 declared audit",
+        "seed": 6811
+      },
+      {
+        "block": "audits",
+        "registry": "Paper C registry/extension: claim:esyn_rng_root:recorded",
+        "seed": 6811
+      },
+      {
+        "block": "audits",
+        "registry": "D3 declared audit",
+        "seed": 6812
+      },
+      {
+        "block": "audits",
+        "registry": "Paper C registry/extension: claim:esyn_rng_root:recorded",
+        "seed": 6812
+      },
+      {
+        "block": "audits",
+        "registry": "D3 declared audit",
+        "seed": 6813
+      },
+      {
+        "block": "audits",
+        "registry": "Paper C registry/extension: claim:esyn_rng_root:recorded",
+        "seed": 6813
+      },
+      {
+        "block": "audits",
+        "registry": "D3 declared audit",
+        "seed": 6814
+      },
+      {
+        "block": "audits",
+        "registry": "Paper C registry/extension: claim:esyn_rng_root:recorded",
+        "seed": 6814
+      },
+      {
+        "block": "audits",
+        "registry": "D3 declared audit",
+        "seed": 6815
+      },
+      {
+        "block": "audits",
+        "registry": "Paper C registry/extension: claim:esyn_rng_root:recorded",
+        "seed": 6815
+      },
+      {
+        "block": "audits",
+        "registry": "D3 declared audit",
+        "seed": 6816
+      },
+      {
+        "block": "audits",
+        "registry": "Paper C registry/extension: claim:esyn_rng_root:recorded",
+        "seed": 6816
+      },
+      {
+        "block": "audits",
+        "registry": "D3 declared audit",
+        "seed": 6817
+      },
+      {
+        "block": "audits",
+        "registry": "Paper C registry/extension: claim:esyn_rng_root:recorded",
+        "seed": 6817
+      },
+      {
+        "block": "audits",
+        "registry": "D3 declared audit",
+        "seed": 6818
+      },
+      {
+        "block": "audits",
+        "registry": "Paper C registry/extension: claim:esyn_rng_root:recorded",
+        "seed": 6818
+      },
+      {
+        "block": "audits",
+        "registry": "D3 declared audit",
+        "seed": 6819
+      },
+      {
+        "block": "audits",
+        "registry": "Paper C registry/extension: claim:esyn_rng_root:recorded",
+        "seed": 6819
+      },
+      {
+        "block": "audits",
+        "registry": "D3 declared audit",
+        "seed": 6820
+      },
+      {
+        "block": "audits",
+        "registry": "Paper C registry/extension: claim:esyn_rng_root:recorded",
+        "seed": 6820
+      },
+      {
+        "block": "audits",
+        "registry": "D3 declared audit",
+        "seed": 6801
+      },
+      {
+        "block": "audits",
+        "registry": "Paper C registry/extension: claim:esyn_rng_root:recorded",
+        "seed": 6801
+      },
+      {
+        "block": "audits",
+        "registry": "D3 declared audit",
+        "seed": 6802
+      },
+      {
+        "block": "audits",
+        "registry": "Paper C registry/extension: claim:esyn_rng_root:recorded",
+        "seed": 6802
+      },
+      {
+        "block": "audits",
+        "registry": "D3 declared audit",
+        "seed": 6803
+      },
+      {
+        "block": "audits",
+        "registry": "Paper C registry/extension: claim:esyn_rng_root:recorded",
+        "seed": 6803
+      },
+      {
+        "block": "audits",
+        "registry": "D3 declared audit",
+        "seed": 6804
+      },
+      {
+        "block": "audits",
+        "registry": "Paper C registry/extension: claim:esyn_rng_root:recorded",
+        "seed": 6804
+      },
+      {
+        "block": "audits",
+        "registry": "D3 declared audit",
+        "seed": 6805
+      },
+      {
+        "block": "audits",
+        "registry": "Paper C registry/extension: claim:esyn_rng_root:recorded",
+        "seed": 6805
+      },
+      {
+        "block": "audits",
+        "registry": "D3 declared audit",
+        "seed": 6806
+      },
+      {
+        "block": "audits",
+        "registry": "Paper C registry/extension: claim:esyn_rng_root:recorded",
+        "seed": 6806
+      },
+      {
+        "block": "audits",
+        "registry": "D3 declared audit",
+        "seed": 6807
+      },
+      {
+        "block": "audits",
+        "registry": "Paper C registry/extension: claim:esyn_rng_root:recorded",
+        "seed": 6807
+      },
+      {
+        "block": "audits",
+        "registry": "D3 declared audit",
+        "seed": 6808
+      },
+      {
+        "block": "audits",
+        "registry": "Paper C registry/extension: claim:esyn_rng_root:recorded",
+        "seed": 6808
+      },
+      {
+        "block": "audits",
+        "registry": "D3 declared audit",
+        "seed": 6809
+      },
+      {
+        "block": "audits",
+        "registry": "Paper C registry/extension: claim:esyn_rng_root:recorded",
+        "seed": 6809
+      },
+      {
+        "block": "audits",
+        "registry": "D3 declared audit",
+        "seed": 6810
+      },
+      {
+        "block": "audits",
+        "registry": "Paper C registry/extension: claim:esyn_rng_root:recorded",
+        "seed": 6810
+      },
+      {
+        "block": "audits",
+        "registry": "D3 declared audit",
+        "seed": 6791
+      },
+      {
+        "block": "audits",
+        "registry": "Paper C registry/extension: claim:esyn_rng_root:recorded",
+        "seed": 6791
+      },
+      {
+        "block": "audits",
+        "registry": "D3 declared audit",
+        "seed": 6792
+      },
+      {
+        "block": "audits",
+        "registry": "Paper C registry/extension: claim:esyn_rng_root:recorded",
+        "seed": 6792
+      },
+      {
+        "block": "audits",
+        "registry": "D3 declared audit",
+        "seed": 6793
+      },
+      {
+        "block": "audits",
+        "registry": "Paper C registry/extension: claim:esyn_rng_root:recorded",
+        "seed": 6793
+      },
+      {
+        "block": "audits",
+        "registry": "D3 declared audit",
+        "seed": 6794
+      },
+      {
+        "block": "audits",
+        "registry": "Paper C registry/extension: claim:esyn_rng_root:recorded",
+        "seed": 6794
+      },
+      {
+        "block": "audits",
+        "registry": "D3 declared audit",
+        "seed": 6795
+      },
+      {
+        "block": "audits",
+        "registry": "Paper C registry/extension: claim:esyn_rng_root:recorded",
+        "seed": 6795
+      },
+      {
+        "block": "audits",
+        "registry": "D3 declared audit",
+        "seed": 6796
+      },
+      {
+        "block": "audits",
+        "registry": "Paper C registry/extension: claim:esyn_rng_root:recorded",
+        "seed": 6796
+      },
+      {
+        "block": "audits",
+        "registry": "D3 declared audit",
+        "seed": 6797
+      },
+      {
+        "block": "audits",
+        "registry": "Paper C registry/extension: claim:esyn_rng_root:recorded",
+        "seed": 6797
+      },
+      {
+        "block": "audits",
+        "registry": "D3 declared audit",
+        "seed": 6798
+      },
+      {
+        "block": "audits",
+        "registry": "Paper C registry/extension: claim:esyn_rng_root:recorded",
+        "seed": 6798
+      },
+      {
+        "block": "audits",
+        "registry": "D3 declared audit",
+        "seed": 6799
+      },
+      {
+        "block": "audits",
+        "registry": "Paper C registry/extension: claim:esyn_rng_root:recorded",
+        "seed": 6799
+      },
+      {
+        "block": "audits",
+        "registry": "D3 declared audit",
+        "seed": 6800
+      },
+      {
+        "block": "audits",
+        "registry": "Paper C registry/extension: claim:esyn_rng_root:recorded",
+        "seed": 6800
+      },
+      {
+        "block": "audits",
+        "registry": "D3 declared audit",
+        "seed": 6831
+      },
+      {
+        "block": "audits",
+        "registry": "Paper C registry/extension: claim:esyn_rng_root:recorded",
+        "seed": 6831
+      },
+      {
+        "block": "audits",
+        "registry": "D3 declared audit",
+        "seed": 6832
+      },
+      {
+        "block": "audits",
+        "registry": "Paper C registry/extension: claim:esyn_rng_root:recorded",
+        "seed": 6832
+      },
+      {
+        "block": "audits",
+        "registry": "D3 declared audit",
+        "seed": 6833
+      },
+      {
+        "block": "audits",
+        "registry": "Paper C registry/extension: claim:esyn_rng_root:recorded",
+        "seed": 6833
+      },
+      {
+        "block": "audits",
+        "registry": "D3 declared audit",
+        "seed": 6834
+      },
+      {
+        "block": "audits",
+        "registry": "Paper C registry/extension: claim:esyn_rng_root:recorded",
+        "seed": 6834
+      },
+      {
+        "block": "audits",
+        "registry": "D3 declared audit",
+        "seed": 6835
+      },
+      {
+        "block": "audits",
+        "registry": "Paper C registry/extension: claim:esyn_rng_root:recorded",
+        "seed": 6835
+      },
+      {
+        "block": "audits",
+        "registry": "D3 declared audit",
+        "seed": 6836
+      },
+      {
+        "block": "audits",
+        "registry": "Paper C registry/extension: claim:esyn_rng_root:recorded",
+        "seed": 6836
+      },
+      {
+        "block": "audits",
+        "registry": "D3 declared audit",
+        "seed": 6837
+      },
+      {
+        "block": "audits",
+        "registry": "Paper C registry/extension: claim:esyn_rng_root:recorded",
+        "seed": 6837
+      },
+      {
+        "block": "audits",
+        "registry": "D3 declared audit",
+        "seed": 6838
+      },
+      {
+        "block": "audits",
+        "registry": "Paper C registry/extension: claim:esyn_rng_root:recorded",
+        "seed": 6838
+      },
+      {
+        "block": "audits",
+        "registry": "D3 declared audit",
+        "seed": 6839
+      },
+      {
+        "block": "audits",
+        "registry": "Paper C registry/extension: claim:esyn_rng_root:recorded",
+        "seed": 6839
+      },
+      {
+        "block": "audits",
+        "registry": "D3 declared audit",
+        "seed": 6840
+      },
+      {
+        "block": "audits",
+        "registry": "Paper C registry/extension: claim:esyn_rng_root:recorded",
+        "seed": 6840
+      }
+    ],
+    "registry_count": 110,
+    "schema": "b4f_qualification_seed_check/v1"
+  },
+  "checker_sha256": "f7e46017f8d90aa0e1f50af4254962813a38e8e72ad39a98979760d5db0d743c",
+  "ledger": [
+    {
+      "start": "rehearsal",
+      "spent_before_s": 3024,
+      "outstanding_before_s": 0,
+      "reserve_s": 120,
+      "headroom_s": "22581.6"
+    },
+    {
+      "start": "digits_mlp__s6212",
+      "spent_before_s": 3144,
+      "outstanding_before_s": 0,
+      "reserve_s": 5640,
+      "headroom_s": "16941.6"
+    },
+    {
+      "start": "tabular_mlp__s6211",
+      "spent_before_s": 8784,
+      "outstanding_before_s": 0,
+      "reserve_s": 5640,
+      "headroom_s": "11301.6"
+    },
+    {
+      "start": "openml_climate__s6210",
+      "spent_before_s": 14424,
+      "outstanding_before_s": 0,
+      "reserve_s": 5640,
+      "headroom_s": "5661.6"
+    },
+    {
+      "start": "openml_credit_approval__s6214",
+      "spent_before_s": 20064,
+      "outstanding_before_s": 0,
+      "reserve_s": 5640,
+      "headroom_s": "21.6"
+    }
+  ],
+  "proposed": {
+    "cap_gpu_h": "7.146",
+    "spent_s": 3024,
+    "ceiling_s": 5675,
+    "W": 5640,
+    "R": 120,
+    "productive_s": 5615,
+    "rehearsal_payload_s": 95,
+    "startup_max_s": 4,
+    "detection_max_s": 1,
+    "release_max_s": 18,
+    "uncertainty_max_s": 2,
+    "retry_reserve_s": 0
+  },
+  "floors": {
+    "controller_ledger_copy_hash_s": 14.6709575,
+    "manager_llm_serving_s": 1060.82430550875,
+    "shared_overhead_once_per_start_s": 390.4028234890284,
+    "sidecar_forecast_and_refit_load_KP_s": 112.39092852630387,
+    "sidecar_forecast_and_refit_load_LX_s": 0.0,
+    "worker_training_verification_s": 174.37001648545265
+  },
+  "rules": {
+    "Ada deployment and exposure": "Only RTX 6000 Ada Generation on ucrtasl. Select one consistently qualified physical card among 4–5, record UUID, driver, runtime, native binary and all library hashes. Serial within §4F. No pooling with D.3c or reliance on availability of 0–3. No HTCondor, A100 timing or termination transfer. Use the same validated deployment and occupancy for production and calibration. Remeasure c here. Deployment evidence is incomplete.\n\nCPU candidate 05c32619037954906b051e211b664985bcca7269, harness 9bb416805175149eb87b71f28d77530572aa4bce. All 14 model files matched the deployment index in place. Rehash at admission and load. Reuse read-only. The old A100 binary and CUDA library differ, the image is unavailable through Docker and build architecture 89 alone does not establish equivalence. Pin actual Ada sources, rebuild or establish native equivalence for all support files, tokenizer and serving parameters, verify distinct loaded K/P hashes, one-time refit receipts and separate consumption gate before any search. No shared service. Reconcile all 8e pins and bind replacement prediction 4 including updated quote on main.\n\nProtect §4A and all other jobs. Only assigned private storage. Admit peak bytes and entries for staged support, concurrent work, output, recovery and copies with cushion. No DeepThought write. Require fresh all-user process, UUID, memory, utilization and lease checks, durable exclusive lease and fresh directories. Export the single UUID before every CUDA import including child processes. Verify exclusion from other cards and monitor contention. Defer on uncertainty.",
+    "Fixed engineering fixtures": "Use only the four ordered rows below. Keep one serial Ada job per start, fresh matched resets per arm, 16 campaigns and 200 CPU audit fits. One attempt each, no retry or resume. Limit each campaign to 20 worker runs, 80 manager calls and 80 sidecar forecasts. Retain the workload ceilings and reviewed scientific identities. Replace infrastructure only as approved. No outcome, metric or contrast access.\n\nThe released D3a and D3b records match each task, instance and ordered audit list in 7 and 2 rows respectively. Import only the 44 integer IDs. Recomputed 110 registries at 2abadb886. The unchanged production checker still fails. Preserve add. 42 qualification_seed_check.json (178542b6d5bc5a96532e4419f36ab03617b441a5ab01522cdb24283a8f0aa25f). The JSON enumerates every match. Four instances and forty audits each hit their own D3 set and the Paper C esyn_rng_root recorded range [0,10000). No §4A pilot or confirmation or §4F production intersection. Registry declarations only were used for Paper C. The fixture manifest draws no Paper C data, generator, checkpoint, RNG state or output. Before use compare the exact collision multiset and all exclusions again, attest an isolated empty namespace and a digest allowlist of B development inputs, reject aliases, mounts or restored state linking Paper C. Any other hit, replay prohibition or missing proof stops reuse. Replacement requires fresh workload verification.",
+    "Exact charge and guard amendment · not applied": "Reserve one rehearsal of 120 s and four jobs of 5640 s. Total including 3024 s already spent is 25704 s = 7.14 GPU-h. Remaining 21.6 s. The 35 s gap to 5675 is never spendable. Keep production 260 GPU-h, refit 2 GPU-h and CPU 48 h unchanged. No second rehearsal.\n\nSet t0 at first chargeable acquisition including reservation of the physical card, never at first inference. Complete uncharged CPU staging before the lease. Count every charged setup operation including scope activation, loading and service readiness in startup A. Require A≤4 s. Preserve T=5615 productive seconds after readiness (95 for the isolated rehearsal). Start forced shutdown no later than t0+4+T, reserving any unused startup as idle time. Require actual detection and dispatch D≤1 s, including jitter, within the Science maximum of 5 s. Require confirmed release L≤18 s from trigger dispatch and uncertainty E≤2 s including acquisition offset, clock skew and upward billing rounding. Thus W=ceil(T+4+1+18+2). These are acceptance limits only. Startup in particular has no demonstrated 4 s guarantee. Any need for more time requires a new allocation proof or explicit productive-allowance supersession. Never debit startup to productive time.\n\nBefore use obtain explicit owner amendment for this profile alone. At 05c326190 rebind b4f_guards.py constants and persisted state, can_admit, acquire, counted and unconfirmed seconds, watchdog, settlement and recovery. Use U=(T+4)/3600, H=21/3600 and retry reserve zero. Replace scheduler fields with the host scope policy. Rebind b4f_runner.py projection and admission, job wrapper, host monitor, launch inputs, allowance, attempts, validation, receipts and PLAN by profile digest. Retire the old 20 and 19 second windows. Both callbacks share at most 3 seconds concurrently with teardown, never on its critical path. Fail on mixed profiles. Retest every changed consumer.\n\nUnder one exclusive ledger lock verify journal and real sessions, live holder, no prior attempt, no stale liability and cap minus settled minus outstanding ≥W. Fsync a unique intent and one outstanding W before any acquisition. Record submitted ID immediately. All consumers reference this same liability through interruption. Count any excess immediately. Release the liability only in one atomic settlement with independent confirmation of release and uncapped billing. Preserve full outstanding on unknown state. Round charges upward at the verified billing quantum before admission. No qualification starts with an open rehearsal.",
+    "Containment proof required before spending": "Apply the run identity design in the attached Ada setup report. Use Linger=yes, verified systemd-run --user --scope with RuntimeMaxSec and a monotonic watchdog. Before payload verify effective expiration aligned to t0+4+T, accounting for elapsed time since acquisition, activation delay, clock domains and rounding. Refuse later deadlines or insufficient remaining productive span. Use the unique unit and InvocationID with boot and cgroup identity. Only the matching scope may be stopped. No PID sweeps or GPU-based signals. On ambiguity hold, preserve liability and leave unrelated work alone.\n\nWithin 18 s allocate 3 s stop grace, 2 s escalation, 10 s for driver cleanup and actual release, 3 s for independent observation. Verify maximum delays under load including contention and timer jitter. Poll at most every 0.25 s without treating nominal cadence as proof. Require enforceable bounds on activation, startup, detection, signal delivery, process death, driver drain, polling and clocks. Linger and scope acceptance do not bound driver cleanup. Neither rehearsal nor qualification is contained today.\n\nAfter Coordinator records teardown design, check both deadlines without GPU spend using saturated CPU, worst boundary phases, maximum output and cleanup, stalled callbacks, lost manager and restarted observer. Bind identical unit policy, hardware, privileges, clocks, launch code, inputs and teardown, differing only by duration. Obtain separate rehearsal approval, exact Science ACCEPT, PLAN and technical checks. Run one short isolated Ada job with both callbacks stalled only after the component proof and independent inclusive containment. Bracket trigger, scope expiry, release and final bill independently. Backup intervention is failure. Verify sealed partials by length and hash before and after interruption, recovery and authorized disposal, with one execution token and no automatic restart. Demonstrate equivalent interrupted branches independently. Any breach, failure, uncertainty or truncation invalidates the run and stops further admission. Preserve evidence and full charges. No outcome access.",
+    "Frozen timing and size": "Partition card time from acquisition to release into disjoint worker training/verification, manager serving, K/P sidecar forecast/refit load, controller/ledger/copy/hash and once-per-start shared staging, cold startup, occupied waits, teardown and transfers. Attribute concurrent spans once by that order. L/X sidecar is zero. Assign residual occupied time to shared. Reconcile interval union to occupancy and reconcile each bill separately including rounding. Unexplained gaps or overlap invalidate calibration.\n\nFor each arm and component use max(floor, maximum over four starts). Floors in seconds in that order are 174.37001648545265, 1060.82430550875, 112.39092852630387 (zero L/X), 14.6709575. Shared S=max(390.4028234890284, maximum shared over starts). Use exact decimals. c=ceil_12(max((sum of 16 arm-component maxima + S)/14400, total billed card seconds/57600)) GPU-h per campaign. m=min(52,floor(260/(30.8 c))), N=7m. Stop for m<2. Floors alone give c≥0.389905958231, m≤21, N≤147. Any failure, truncation or STOP invalidates qualification. Preserve charges and sealed outputs. Freeze roster, cost, prediction, analysis and exposure digests before production. No resizing after exposure.",
+    "CPU accounting": "At the original maximum 364+4+2=370 units of 50 fits, 18,500 fits at 9.213626373626374 s leave 2,347.912 s total overhead or about 6.3457 s/unit. Keep the stricter STOP above 9.213626 s per fit. At frozen N require (N+6)×50×9.213626373626374 plus all overhead, failures and recovery ≤172800 CPU seconds. Reconcile actual consumption and outstanding reserves before every unit. Stop on breach."
+  },
+  "previous_protocol_sha256": "6d69b54a4a286f0d01cc7761415b847b8bc4ffd4a11cb7c7ba3806417996a9d7",
+  "receipts": {
+    "20261219-75-47-49-76-19-20-ada.md": "8f0dd7c92fb9d67209ff0680ab4238c2abce31a29ca2d44648d9b70a52862e07",
+    "20261219-75-47-49-76-19-20-ada.sha256": "dede99dd2eb88a3ae44a2d1e9223ae38e24b36e7f4e7d980374ca47bca95c0c8",
+    "20261219-4f-stage-record-r8e.json": "4660a1fd6aefa32b9a0142e7fc6a1b4dab43c662b1b4a7c005dfab5e38785c3a",
+    "20261219-75-ada-cpu.log": "3073206776c2f2905e2c516cdb5535ea95162c90c0b34136faccda36d4b7d745",
+    "20261219-4f-stage-record/deployment_index.json": "c3a00ba4325c52f34717d97e05eb01d8c28f92cae4e322a5d444e9dce96f243d"
+  }
+}

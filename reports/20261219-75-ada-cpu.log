@@ -1,0 +1,19 @@
+1
+........................................................................ [ 77%]
+............F......F.                                                    [100%]
+=================================== FAILURES ===================================
+_ test_engineering_epoch_divergence_unreachable_from_b4f_and_nonfinite_audit_endpoint _
+r1/tests/test_b4f.py:215: in test_engineering_epoch_divergence_unreachable_from_b4f_and_nonfinite_audit_endpoint
+    assert out["missingness"]["by_arm"]["K"] == 1
+E   assert 14 == 1
+__________ test_analysis_primary_references_position_and_missingness ___________
+r1/tests/test_b4f.py:513: in test_analysis_primary_references_position_and_missingness
+    assert primary["status"] == "OK" and primary["estimable"] is True
+E   AssertionError: assert ('MISSING_ENDPOINT' == 'OK'
+E     
+E     - OK
+E     + MISSING_ENDPOINT)
+=========================== short test summary info ============================
+FAILED r1/tests/test_b4f.py::test_engineering_epoch_divergence_unreachable_from_b4f_and_nonfinite_audit_endpoint
+FAILED r1/tests/test_b4f.py::test_analysis_primary_references_position_and_missingness
+2 failed, 91 passed in 17.28s
