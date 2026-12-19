@@ -60,12 +60,51 @@ Reserve CPUs 0–3 and GPU0 for the desktop. Recheck leases, workload fit and fr
 - The sealed label trees live under `/ceph/srv/dwong/paperb/`. Test and evaluation partitions are read only after
   their release rows.
 
+### Deployment and retention
+
+**ABC-STORAGE-20261219** applies to new staging for Papers B and C. Leave running, queued,
+pinned, recovery and replay paths untouched. No change to
+experimental inputs, releases or budgets.
+
+1. Compute stages a fresh sparse checkout at the pinned revision or a manifest-built source
+   bundle. List required code, relative inputs, configuration, executable bits, digests and
+   the isolated output path. Never ship a working directory wholesale. Preserve the original
+   launch commit and the provenance and isolation checks required by the job.
+2. Exclude `docs/`, `results/` and `archive/` by default, including historical copies inside
+   subprojects. Allow only specific required files named with purpose and digest in the
+   manifest. Check the actual payload, including links, against the list. Exclude credentials,
+   private runtime state and data without read and transfer clearance. Test the entry point
+   with cleared fixtures. A signed requirement takes priority over an optimization.
+3. Reuse an immutable, read-only environment or model only for the same platform, runtime,
+   dependency lock, build or image digest, model revision and verified shard hashes, within
+   the same access boundary. Verify link targets. On mismatch build separately, publish
+   under a new digest and keep the old version. Use per-run scratch, writable caches and
+   outputs. Keep evidence checkouts isolated. Before staging compare peak bytes and entries
+   including concurrent reservations with live headroom. On Ceph use the user's
+   `ceph.dir.rentries` and `ceph.quota.max_files`, including subdirectories.
+4. After final collection and accounting, Compute automatically queues a recoverable bundle
+   for each closed, transfer-cleared run. Include the manifest, exact code or recoverable
+   revision and local changes, environment and weight references, commands, seeds, receipts,
+   failure logs and authorized outputs. Inventory external links and Git worktree dependencies.
+   Verify the source stayed stable, read back the destination SHA-256, check every member
+   against the manifest and test recovery in isolation without executing archived code.
+   Record location, bytes, counts, hashes, dependencies and verification on the original card.
+   Reuse matching verified archives. Keep originals even after verification. No deletion,
+   moving, repointing or pruning without separate owner approval.
+
+Coordinator includes the input list, version references, peak storage, archive owner and
+destination in the existing card. Check active jobs, readers, recovery needs and storage
+before archival. Keep collection and refills first. Defer I/O on contention or uncertain
+permissions, changing sources, missing mounts or failed verification. Record the precise
+hold and continue independent work. Archival is never a new science or launch approval.
+This policy does not grant access to new data or hosts.
+
 ## 3. Limits
 
 | Limit | Value | Source |
 |---|---|---|
 | `/work` | 1.4 TB file system, 950 GB free on 26 Nov; no per-user quota is reported by `quota -s` | `reports/cluster_resource_card_20261126/RESOURCE_CARD.md` |
-| `/ceph` | 1.4 PB, 334 TB free on 26 Nov; no per-user quota reported | same |
+| `/ceph/dwong` | 1,500,000 entries on 19 Dec. Read live user limits before staging. | CephFS quota and recursive directory counters |
 | HTCondor request shapes in use | P.4: 8 CPUs, 131,072 MB, 150,000,000 KB disk, 1 H200; probe jobs: `request_disk` 35,000,000 KB. Larger disk requests left jobs idle (R1-TRACKP-I2-DISK) | P.4 host config; R1-TRACKP-I2-DISK |
 | deepthought CPU | at most 16 audit workers, 10 of 40 cores free | R1-SWEEP2-B2-GO |
 | TASL cards | our own jobs by lease (`gpu0.lock`); CPU jobs take `cpus-<set>.lock`. The reviewed G.1b and G.5 launch code also refuses to start beside another user's compute process, until a reviewed unit changes it (R1-CARD-SHARE (5)) | G.1b and G.5 specs |
