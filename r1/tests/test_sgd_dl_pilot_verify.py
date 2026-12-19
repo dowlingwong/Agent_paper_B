@@ -4,6 +4,8 @@ Synthetic CPU fixtures only; no CIFAR-10, GPU, service or official test split.
 """
 from __future__ import annotations
 
+import datetime
+import hashlib
 import json
 import shutil
 import signal
@@ -22,13 +24,57 @@ from r1.c3 import sgd_dl_pilot as P
 REPO = Path(__file__).resolve().parents[2]
 
 
-def _d3c_state(tmp_path: Path, *, accept=False, plan=False, name="d3c.json") -> Path:
+def _now_utc():
+    return datetime.datetime.now(datetime.timezone.utc)
+
+
+def _iso(dt):
+    return dt.strftime("%Y-%m-%dT%H:%M:%S.%fZ")
+
+
+def _plan_binding(repo=REPO):
+    origin = subprocess.check_output(
+        ["git", "-C", str(repo), "rev-parse", "--verify", "origin/main^{commit}"],
+        text=True).strip()
+    plan_commit = subprocess.check_output(
+        ["git", "-C", str(repo), "log", "-1", "--format=%H", origin, "--", "docs/r1/PLAN.md"],
+        text=True).strip()
+    raw = subprocess.check_output(
+        ["git", "-C", str(repo), "show", f"{plan_commit}:docs/r1/PLAN.md"])
+    return plan_commit, hashlib.sha256(raw).hexdigest()
+
+
+def _d3c_state(tmp_path: Path, *, accept=False, plan=False, name="d3c.json",
+               checked_utc=None, plan_commit=None, plan_sha256=None,
+               science_case_ids=None, evidence=None, decision="REVISE",
+               science_case="20261219-d3c-144-stage-r3",
+               verdict_sha="a" * 64) -> Path:
+    cur_plan_commit, cur_plan_sha = _plan_binding()
+    if checked_utc is None:
+        checked_utc = _iso(_now_utc())
+    if plan_commit is None:
+        plan_commit = cur_plan_commit
+    if plan_sha256 is None:
+        plan_sha256 = cur_plan_sha
+    if science_case_ids is None:
+        science_case_ids = [science_case]
+    if evidence is None:
+        evidence = {
+            "science_case": science_case,
+            "science_decision": decision,
+            "science_verdict_sha256": verdict_sha,
+            "note": "synthetic CPU fixture",
+        }
     path = tmp_path / name
     path.write_text(json.dumps({
         "schema": W.SCHEMA_ADMISSION,
         "d3c_stage_accept": accept,
         "d3c_plan_row": plan,
-        "checked_utc": "2026-12-19T05:00:00Z",
+        "checked_utc": checked_utc,
+        "plan_commit": plan_commit,
+        "plan_sha256": plan_sha256,
+        "science_case_ids": science_case_ids,
+        "evidence": evidence,
         "source": "synthetic CPU fixture",
     }))
     return path
@@ -60,25 +106,101 @@ def _make_complete_run(tmp_path: Path, roots: int = 2):
 
 
 def test_wrapper_d3c_admission_gate(tmp_path):
-    ok, reason, state = W.check_d3c_state(_d3c_state(tmp_path))
+    ok, reason, state = W.check_d3c_state(_d3c_state(tmp_path), repo=REPO)
     assert ok and reason == "ok" and state["d3c_stage_accept"] is False
-    ok, reason, _ = W.check_d3c_state(_d3c_state(tmp_path, accept=True, name="a.json"))
+    ok, reason, _ = W.check_d3c_state(_d3c_state(tmp_path, accept=True, name="a.json"), repo=REPO)
     assert not ok and "accept=True" in reason
-    ok, reason, _ = W.check_d3c_state(_d3c_state(tmp_path, plan=True, name="p.json"))
+    ok, reason, _ = W.check_d3c_state(_d3c_state(tmp_path, plan=True, name="p.json"), repo=REPO)
     assert not ok and "plan_row=True" in reason
     bad = tmp_path / "bad.json"
     bad.write_text("{not json")
-    ok, _, _ = W.check_d3c_state(bad)
+    ok, _, _ = W.check_d3c_state(bad, repo=REPO)
     assert not ok
     missing = tmp_path / "missing.json"
-    ok, _, _ = W.check_d3c_state(missing)
+    ok, _, _ = W.check_d3c_state(missing, repo=REPO)
     assert not ok
     wrong_schema = tmp_path / "wrong.json"
     wrong_schema.write_text(json.dumps({
         "schema": "other", "d3c_stage_accept": False, "d3c_plan_row": False,
         "checked_utc": "2026-12-19T05:00:00Z"}))
-    ok, _, _ = W.check_d3c_state(wrong_schema)
+    ok, _, _ = W.check_d3c_state(wrong_schema, repo=REPO)
     assert not ok
+
+
+def test_wrapper_d3c_admission_freshness_and_binding(tmp_path):
+    now = _now_utc()
+    cur_plan_commit, cur_plan_sha = _plan_binding()
+
+    def state(name, **kw):
+        kw.setdefault("checked_utc", _iso(now))
+        kw.setdefault("science_case_ids", ["20261219-d3c-144-stage-r3"])
+        kw.setdefault("science_case", "20261219-d3c-144-stage-r3")
+        doc = {
+            "schema": W.SCHEMA_ADMISSION,
+            "d3c_stage_accept": False,
+            "d3c_plan_row": False,
+            "checked_utc": kw["checked_utc"],
+            "plan_commit": kw.get("plan_commit", cur_plan_commit),
+            "plan_sha256": kw.get("plan_sha256", cur_plan_sha),
+            "science_case_ids": kw["science_case_ids"],
+            "evidence": kw.get("evidence", {
+                "science_case": kw["science_case"],
+                "science_decision": kw.get("decision", "REVISE"),
+                "science_verdict_sha256": kw.get("verdict_sha", "b" * 64),
+            }),
+        }
+        path = tmp_path / name
+        path.write_text(json.dumps(doc))
+        return path
+
+    # Age window: <= 600 s accepted; > 600 s stale; > 2 s future rejected;
+    # <= 2 s future accepted.
+    for name, delta in (("now", 0.0), ("age599", 599.0), ("future1_5", -1.5)):
+        ok, reason, _ = W.check_d3c_state(
+            state(f"{name}.json", checked_utc=_iso(now - datetime.timedelta(seconds=delta))),
+            repo=REPO, now=now)
+        assert ok and reason == "ok", (name, reason)
+    stale_path = state("stale.json", checked_utc=_iso(now - datetime.timedelta(seconds=601.0)))
+    ok, reason, _ = W.check_d3c_state(stale_path, repo=REPO, now=now)
+    assert not ok and "stale" in reason
+    future_path = state("future.json", checked_utc=_iso(now + datetime.timedelta(seconds=2.5)))
+    ok, reason, _ = W.check_d3c_state(future_path, repo=REPO, now=now)
+    assert not ok and "future" in reason
+    for i, bad_ts in enumerate(("", "not-a-time", "2026-12-19T05:00:00",
+                                "2026-12-19T05:00:00+02:00",
+                                "2026-02-30T05:00:00Z", 123)):
+        bad_state = state(f"badts{i}.json", checked_utc=bad_ts)
+        ok, reason, _ = W.check_d3c_state(bad_state, repo=REPO, now=now)
+        assert not ok and "checked_utc" in reason, (bad_ts, reason)
+
+    # Plan commit and bytes bind to the repo's current origin/main PLAN.md commit.
+    ok, reason, _ = W.check_d3c_state(
+        state("wrongplan.json", plan_commit="0" * 40), repo=REPO, now=now)
+    assert not ok and "plan_commit" in reason
+    ok, reason, _ = W.check_d3c_state(
+        state("wrongplansha.json", plan_sha256="0" * 64), repo=REPO, now=now)
+    assert not ok and "plan_sha256" in reason
+    ok, reason, _ = W.check_d3c_state(
+        state("noplan.json", plan_commit="not-a-sha"), repo=REPO, now=now)
+    assert not ok and "plan_commit" in reason
+    ok, reason, _ = W.check_d3c_state(
+        state("no_origin.json"), repo=tmp_path, now=now)
+    assert not ok and "plan_binding_unavailable" in reason
+
+    # Science case IDs and evidence: non-empty, unique, non-ACCEPT, bound.
+    for bad_ids in ([], ["bad id"], ["a" * 3, "a" * 3], [123]):
+        st = state("badcase.json", science_case_ids=bad_ids)
+        ok, reason, _ = W.check_d3c_state(st, repo=REPO, now=now)
+        assert not ok and "science_case" in reason, (bad_ids, reason)
+    st = state("accept.json", decision="ACCEPT")
+    ok, reason, _ = W.check_d3c_state(st, repo=REPO, now=now)
+    assert not ok and "accept" in reason.lower()
+    st = state("case_mismatch.json", science_case="20261219-other-case")
+    ok, reason, _ = W.check_d3c_state(st, repo=REPO, now=now)
+    assert not ok and "science_case_not_in" in reason
+    st = state("bad_verdict.json", verdict_sha="short")
+    ok, reason, _ = W.check_d3c_state(st, repo=REPO, now=now)
+    assert not ok and "science_verdict_sha256" in reason
 
 
 def test_verifier_classifies_complete_and_empty_and_interrupted(tmp_path, monkeypatch):
@@ -190,6 +312,36 @@ def test_verifier_tamper_checkpoint_and_extra_files_and_stop_wrapper(tmp_path):
     assert any("STOP_WRAPPER_time_missing" in e for e in r5["errors"])
 
 
+def test_summary_paths_exclude_or_require_filtering_interrupted_root(tmp_path):
+    _torch()
+    out, _ = _make_complete_run(tmp_path, roots=2)
+    # Simulate a kill during completion: valid root_record.json, complete.json missing.
+    partial = tmp_path / "partial"
+    shutil.copytree(out, partial)
+    (partial / "root-1" / "complete.json").unlink()
+    res = V.classify(partial, 2)
+    assert res["complete_eligible_roots"] == [0]
+    assert res["interrupted_roots"] == [1]
+    assert res["interrupted_scored"] is False
+    assert res["interrupted_details"][0]["scored"] is False
+    assert any("complete_json" in r for r in res["interrupted_details"][0]["reasons"])
+    # The pilot's own summarize_trace_directory on the raw partial tree would
+    # count the interrupted root as eligible (complete.json is not checked):
+    # Local owns the pilot-code fix. Feeding only verifier-complete roots
+    # excludes the interrupted root from every summary denominator/support.
+    raw_summary = P.summarize_trace_directory(partial, planned_roots=2)
+    assert raw_summary["eligible_roots"] == 2
+    view = tmp_path / "verified_view"
+    view.mkdir()
+    shutil.copytree(partial / "root-0", view / "root-0")
+    filtered = P.summarize_trace_directory(view, planned_roots=2, split="fit", device="cpu")
+    assert filtered["eligible_roots"] == 1
+    assert filtered["returned_roots"] == 1
+    assert 1 not in [int(i) for i in filtered["per_root_timings"]]
+    assert filtered["support_per_action"]["0.01"]["support"] == 1
+    assert 1 in filtered["missing_roots"]
+
+
 def test_wrapper_refuses_on_admission_and_existing_out(tmp_path):
     _torch()
     out = tmp_path / "out"
@@ -202,6 +354,15 @@ def test_wrapper_refuses_on_admission_and_existing_out(tmp_path):
     state_a = _d3c_state(tmp_path, accept=True, name="accept.json")
     rc = subprocess.run(base + ["--d3c-state", str(state_a)], capture_output=True, text=True)
     assert rc.returncode == 3 and "REFUSED" in rc.stdout and not out.exists()
+    state_badplan = _d3c_state(tmp_path, name="badplan.json", plan_commit="0" * 40)
+    rc_bp = subprocess.run(base + ["--d3c-state", str(state_badplan)],
+                           capture_output=True, text=True)
+    assert rc_bp.returncode == 3 and "plan_commit" in rc_bp.stdout and not out.exists()
+    stale_ts = _iso(_now_utc() - datetime.timedelta(seconds=601))
+    state_stale = _d3c_state(tmp_path, name="stale.json", checked_utc=stale_ts)
+    rc_st = subprocess.run(base + ["--d3c-state", str(state_stale)],
+                           capture_output=True, text=True)
+    assert rc_st.returncode == 3 and "stale" in rc_st.stdout and not out.exists()
     state_ok = _d3c_state(tmp_path, name="ok.json")
     out.mkdir()
     rc2 = subprocess.run(base + ["--d3c-state", str(state_ok)], capture_output=True, text=True)
