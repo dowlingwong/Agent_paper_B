@@ -70,8 +70,13 @@
   9.969908096724087` of 243.313125, services alive 2, `return_code: null`); relay last
   `SHARED_VERIFIED files=81` at `02:24:25Z`; handoff file updated separately. TASL-2 still
   unreachable (TCP timeout at 02:23Z); TASL-7 reachable (GPU idle 48 MiB, 297 GiB free;
-  `gpu0.lock`/`cpus-4-7.lock` present and untouched). `-76` addendum 9 revision 2 remains
-  delivered at `c6acc638b` (budget branch `1610e2778`); `-77` pilot bounds delivered; no
+  `gpu0.lock`/`cpus-4-7.lock` present and untouched). TASL-2 clearing check (recorded for
+  `-76` addendum 7): it clears when SSH to `portal_zhixu` (`100.120.160.70`) succeeds and a
+  read-only check shows the host up, the RTX 4090 free of foreign compute, free disk on
+  `/home/dowling`, and a free lease, with no other user's process disturbed; it remains
+  unreachable at 02:23Z and is not waited on. `-76` addendum 9 revision 2 remains
+  delivered at `c6acc638b` (budget branch `1610e2778`); Local `-79` (coordinator
+  `de07cd26d`) is the next review before resubmission; `-77` pilot bounds delivered; no
   new submissions for those.
 - **Inherited name / slots.** Inherited worker-home local name `compute-20261209-round155`
   = `b787b04b9bc52df53fcedafec55c928a1e639bcf` unchanged (pre-existing staged/WIP state
