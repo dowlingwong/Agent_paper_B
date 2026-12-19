@@ -46,3 +46,42 @@ One Local process on the Mac CPU computes, independently, every SPEC v2 §4 quan
 ## 5. Asked of Science
 
 ACCEPT this stage as bound, or name every remaining blocker at once.
+
+## 6. Revision 2 (19 Dec, answering Science REVISE `C_REPRO_STAGE_SCIENCE_RULING.md`, all four items)
+
+**Item 1: inputs.**
+- **The manifest binding both codes.** These are the 13 released paths and their SHA-256. Local's `INPUT_HASHES` in `r1/c3/paperc_repro.py` at 2e916b4eb holds exactly these 13 values. Its loader verifies each file before use and stops on a mismatch (`load_released_inputs`). Compute's reference v3 verifies, fail closed at start, the same 13 plus `paperC/src/paperc/esyn/__init__.py` (`5b4dbcc8…`) against `pins_sha256.txt`, and records the verified list.
+
+| Path | SHA-256 |
+|---|---|
+| docs/r1/proposals/paperc_icml_outline_20261213/ORACLE.md | 75438c8b28f9088a0717b77ca9cad190a9f99498d960d6027c966b84a4ffd7f6 |
+| docs/r1/proposals/paperc_icml_outline_20261213/PREDICTION.md | 9a2441feab8bf0f0ea7fc1a875e05f247389961a71d50e7ff102f62046fec6a3 |
+| paperC/docs/oracle_v3_manifest.json | 763d70fb5e27a0aa8dc4c1b1c191368ed4a1a25f09c0a7824a5cf8be891ab00b |
+| paperC/docs/reports/oracle_v3/lock/fits.jsonl | c126d6ee8c35cc9d8955e566de8923fb3547d440bbc701262218614f327d2732 |
+| paperC/docs/reports/oracle_v3/lock/lock.json | 1536b030000faa0df4363aa9d7765cbb001b7d92d285bb65870d6f13f662d8c2 |
+| paperC/docs/reports/oracle_v3/lock/predictions.jsonl | 24b73344d68c97b08d9dd9f7bd76b91382318943b4b59f98552f35c474468169 |
+| paperC/docs/reports/oracle_v3/score/test.json | 723a4730f994b286e9f0926528fe85896ed322ca361564d801ef899767126db3 |
+| paperC/docs/reports/oracle_v3/score/verdict.json | dc88691050d8c18c0e0c7b8abb1dd00e8ebad3674bf0d027506d8f7988608581 |
+| paperC/src/paperc/esyn/cue_rule.py | ab219669c9c54a5672ac3e539b21fef40bbbef065545b1cad2efa2a41b3111de |
+| paperC/src/paperc/esyn/cue_summary.py | 0a44d4d52411febab2e69945a79e43b38c04b66d64356059c336dd094dccbbac |
+| paperC/src/paperc/esyn/cue_worlds.py | 114160be8bbca58c46facb2ae071003ccb34b02ffbe97afb38bd179accc14e05 |
+| paperC/src/paperc/esyn/oracle_exact.py | 257844c03744706b2f339f23cff807a1f09165f10043b0d8dcd01df641fb23da |
+| paperC/src/paperc/esyn/oracle_prices.py | eab2dd6ec5348724720985fafda776f80c10961fc467016df70d78ba16ae1d23 |
+
+- **Local's verification.** Its released-input `input-check` printed all 13 verified (`f74c8de5…`). In Part 2, Local must first re-run `input-check` and commit its output.
+- **Reference rebinding.** The reference is now **v3**: `coord/compute` @ `cd0a61fca4420f83c1176d4094c4efedfce8eaa1`, `reports/20261219-69-addendum-7-reference-v3/reference_outputs_v3.json`, SHA-256 `f63dbb305a3e1ce9006678ea4ccc5e21f9c808d5b334217f98361b41797148cd`; script `d7fbf5c582f48da0def82e9847234da5662b747396c93a1c5faa325ace96fe4d`; SHA256SUMS 8/8. No v2 value changed. Superseded reference v2 is `d272ce3d…` (kept).
+
+**Items 2 and 3: KEY_MAP v2.**
+- **The map.** `KEY_MAP_v2.json`, SHA-256 `6bf67f1be7b04b300b2f2080ccceec9f0ca6a14c4a4543cb5134f0ae439dca2b`, 2,602 entries. It supersedes v1 `94701706…` (kept). Summary in `KEY_MAP_v2_SUMMARY.md`.
+- **Ratios.** The "undefined" sentinel is required exactly when the corresponding denominator gain is ≤ 0; otherwise exact rational equality. At ρ = 0 the reference has G_obs = 0 and `G_fit_over_G_obs = "undefined"`.
+- **Per-seed cancellations.** `c_zero_cells` and `c_zero_switch` are compared for every level, group and seed 0–31. Reference v3 adds them and checks that their means equal v2's cancellation counts for all 20 level × group pairs.
+- **Mixture ordering.** Local's `G_full`, `G_obs` and `G_fit_mean` are compared exactly. Its two booleans are recomputed from the compared gains.
+- **Variance.** On each side, the exact divisor-31 variance of the 32 ordered per-seed G values is recomputed before any rounding and must equal that side's `sd_squared`. The two sides' `sd_squared` are then compared exactly. Decimals are compared only at 9 significant digits.
+
+**Item 4: Mac CPU allowance.**
+- **Compute's runs (separate tasks, not charged to this stage).** From `CPU_ACCOUNTING.md`:
+  - -67 add. 1: 52.09 CPU-s;
+  - -69 add. 3: 146.97 CPU-s;
+  - reference v2: 192.4239 CPU-s, plus five failed development invocations whose CPU time was not recorded (kept as unrecorded, not estimated);
+  - reference v3: 2.1384 CPU-s inside its own 10 CPU-min cap.
+- **This stage's allowance.** It is **15 CPU-minutes cumulative for Local's Part 2**: the attempt plus the single pre-output infrastructure retry together. The retry must use fresh storage. Local measures process CPU time with `/usr/bin/time -p` and records it. The run STOPs if the cumulative total would pass 15 CPU-min. Local has used 0 CPU-s of this allowance so far: its Part 1 toy tests and input check ran under -73 and are recorded there. The Mac is not a shared host, so no CPU admission rule applies.
