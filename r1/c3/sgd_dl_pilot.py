@@ -14,14 +14,21 @@ The module plans and executes development roots only:
 * five prefix epochs, one checkpoint after epoch 5, three first-rate actions
   (0.001, 0.01, 0.05) at epoch 6, then fixed continuation 0.01 through epoch
   10; every branch is restored from the checkpoint;
-* scientific divergence handling (first nonfinite loss/gradient/weight/
-  optimizer buffer, or epoch mean train/validation loss >= 20): record the
-  trigger, charge the work, assign 20 at that epoch and later endpoints, keep
-  an earlier epoch-6 target when a branch fails after epoch 6, keep empty
-  prefix roots outside the conditional fork estimand, never replace roots;
-* a development summary with planned/eligible/empty/failed counts, support,
-  nine-column design rank, divergence/failure tallies and no held-out
-  evaluation or official test split;
+* scientific divergence handling (every v1.1 trigger: nonfinite batch/per-
+  example loss, gradient, weight or optimizer buffer, nonfinite epoch train or
+  validation mean, or epoch mean train/validation loss >= 20): record the
+  trigger, preserve finite raw losses, charge the work, assign 20 at that
+  epoch and later endpoints, keep an earlier epoch-6 target when a branch
+  fails after epoch 6, count empty prefix roots without replacement, keep
+  them outside the conditional fork estimand and assign no loss to
+  infrastructure failures;
+* explicit pre-fork state-fingerprint, identical-checkpoint and identical
+  suffix epoch-order-stream checks across the three restored actions;
+* a development summary with planned/eligible/empty/failed/infrastructure-
+  failed counts, per-action support, eligible-root standardisation, the
+  nine-column unpenalised design rank, divergences by v1.1 trigger, per-root
+  timings and GPU-hours-from-root-elapsed; runnable from the raw trace
+  directory alone, with no held-out evaluation or official test split;
 * a stage-request input document with pins, plan, caps, estimated cost from
   the measured -77 qualification and required checks.
 
@@ -74,6 +81,17 @@ TRAIN_MD5 = (
 )
 PLAN_SPLIT_LABEL = "fit"
 PREFIX_LABELS = (0.001, 0.01)
+DIVERGENCE_TRIGGERS = (
+    "nonfinite_training_loss",
+    "nonfinite_gradient",
+    "nonfinite_weight",
+    "nonfinite_optimizer_buffer",
+    "nonfinite_epoch_train_loss",
+    "nonfinite_validation",
+    "divergence_ceiling",
+)
+Z_STANDARDIZATION_RULE = "mean_and_population_sd_over_eligible_roots_zero_if_constant"
+DESIGN_RANK_RULE = "numpy.linalg.matrix_rank on the unpenalised nine-column (1,p,z)xrate design rows"
 
 
 def require(ok: bool, message: str) -> None:
@@ -337,12 +355,15 @@ def scientific_epoch(model, opt, data, order, device, number, rate):
     bounds = []
     base = {"epoch": number, "rate": rate, "epoch_number": number}
 
-    def fail(trigger: str, detail: str = "", batch_index=None):
+    def fail(trigger: str, detail: str = "", batch_index=None, *,
+             train=None, val=None, val_sha=None):
+        """Record a v1.1 scientific failure; preserve any finite raw losses."""
         failure = {"trigger": trigger, "epoch": number, "rate": rate,
                    "batch_index": batch_index, "detail": detail}
         trace = dict(base)
-        trace.update({"failed": True, "failure": failure, "train": None,
-                      "val": None, "batches": list(bounds), "losses": list(losses)})
+        trace.update({"failed": True, "failure": failure, "train": train,
+                      "val": val, "val_sha": val_sha, "batches": list(bounds),
+                      "losses": list(losses)})
         return trace, failure
 
     idx = order.to(device=device, dtype=torch.long)
@@ -353,9 +374,15 @@ def scientific_epoch(model, opt, data, order, device, number, rate):
         if i == 0:
             first = S.fingerprint((xx, yy))
         per_example = nn.functional.cross_entropy(model(xx), yy, reduction="none")
+        if not torch.isfinite(per_example).all().item():
+            return fail("nonfinite_training_loss", detail="per_example_loss",
+                        batch_index=i)
         loss = per_example.mean()
-        if not (torch.isfinite(per_example).all().item() and torch.isfinite(loss).item()):
-            return fail("nonfinite_training_loss", batch_index=i)
+        if not torch.isfinite(loss).item():
+            return fail("nonfinite_training_loss", detail="batch_loss",
+                        batch_index=i)
+        losses.append(loss.item())
+        bounds.append(len(ids))
         loss.backward()
         grads = [p.grad for p in model.parameters() if p.grad is not None]
         if any(not torch.isfinite(g).all().item() for g in grads):
@@ -371,8 +398,6 @@ def scientific_epoch(model, opt, data, order, device, number, rate):
         if not opt_ok:
             return fail("nonfinite_optimizer_buffer", batch_index=i)
         opt.zero_grad(set_to_none=True)
-        losses.append(loss.item())
-        bounds.append(len(ids))
     train = math.fsum(n * loss for n, loss in zip(bounds, losses)) / len(order)
     if not math.isfinite(train):
         return fail("nonfinite_epoch_train_loss")
@@ -380,12 +405,13 @@ def scientific_epoch(model, opt, data, order, device, number, rate):
         val, val_sha = S.validation(model, vx, vy, device)
     except ValueError as exc:
         if "nonfinite validation" in str(exc):
-            return fail("nonfinite_validation")
+            return fail("nonfinite_validation", train=train)
         raise
     if not math.isfinite(val):
-        return fail("nonfinite_validation")
+        return fail("nonfinite_validation", train=train)
     if max(train, val) >= DIVERGENCE_CEILING:
-        return fail("divergence_ceiling", detail=f"train={train}, validation={val}")
+        return fail("divergence_ceiling", detail=f"train={train}, validation={val}",
+                    train=train, val=val, val_sha=val_sha)
     trace = {
         "epoch": number, "rate": rate, "train": train, "val": val, "val_sha": val_sha,
         "batches": bounds, "losses": losses, "order": S.fingerprint(order),
@@ -417,6 +443,31 @@ def restore_pilot(state, factory, device, expected, *, split: str = PLAN_SPLIT_L
     return model, opt, meta
 
 
+def epoch_order_fingerprints(meta: Mapping[str, Any]) -> list[str]:
+    """Fingerprints of the five shared suffix epoch-order streams in meta."""
+    S = _restore_module()
+    orders = meta.get("orders")
+    require(isinstance(orders, list) and len(orders) == PREFIX_EPOCHS + BRANCH_EPOCHS,
+            "expected ten pinned epoch orders")
+    return [S.fingerprint(o) for o in orders[PREFIX_EPOCHS:PREFIX_EPOCHS + BRANCH_EPOCHS]]
+
+
+def verify_suffix_orders(branch_meta: Mapping[str, Any],
+                         expected_fingerprints: Sequence[str]) -> list[str]:
+    """Require all three restored actions to share identical suffix order streams."""
+    actual = epoch_order_fingerprints(branch_meta)
+    require(actual == list(expected_fingerprints),
+            "suffix epoch-order stream mismatch across restored actions")
+    return actual
+
+
+def _gpu_peak_bytes(device: str) -> int:
+    if device != "cuda":
+        return 0
+    import torch
+    return int(torch.cuda.max_memory_allocated())
+
+
 def _action_dir(folder: Path, action: int) -> Path:
     d = folder / f"action-{action}"
     d.mkdir(exist_ok=False)
@@ -434,6 +485,8 @@ def execute_root(folder: Path, root: int, data, device: str, config: str,
     folder = Path(folder)
     folder.mkdir(exist_ok=False)
     t0 = time.monotonic()
+    if device == "cuda":
+        torch.cuda.reset_peak_memory_stats()
     keys = seeds(root, split=split)
     prefix_rate = RATES[root % 2]
     p = root % 2
@@ -445,23 +498,37 @@ def execute_root(folder: Path, root: int, data, device: str, config: str,
     init = S.fingerprint(model.state_dict())
     orders = [torch.randperm(len(data[0]), generator=torch.Generator().manual_seed(k),
                              dtype=torch.int32) for k in keys["orders"]]
+    suffix_order_fingerprints = [S.fingerprint(o)
+                                 for o in orders[PREFIX_EPOCHS:PREFIX_EPOCHS + BRANCH_EPOCHS]]
     history = []
     prefix_failure = None
+    prefix_epoch_s: list[float] = []
     for i in range(PREFIX_EPOCHS):
+        start_epoch = time.monotonic()
         trace, failure = scientific_epoch(model, opt, data, orders[i], device, i + 1, prefix_rate)
+        trace = dict(trace)
+        trace["elapsed_s"] = round(time.monotonic() - start_epoch, 6)
+        prefix_epoch_s.append(trace["elapsed_s"])
         history.append(trace)
         S.store(folder / f"prefix-{i + 1}.json", encode({"trace": trace, "failure": failure}))
         if failure is not None:
             prefix_failure = failure
             break
     if prefix_failure is not None:
+        elapsed = round(time.monotonic() - t0, 6)
         record = {
             "schema": SCHEMA_ROOT, "split": split, "root": root, "prefix": prefix_rate,
             "p": p, "status": "EMPTY_PREFIX_FAILURE", "eligible": False,
             "prefix_failure": prefix_failure, "prefix_epoch_units": len(history),
             "planned_epoch_units": PLANNED_EPOCH_UNITS_PER_ROOT,
             "actual_epoch_units": len(history), "actions": {},
-            "checkpoint": None, "elapsed_s": round(time.monotonic() - t0, 6),
+            "checkpoint": None, "elapsed_s": elapsed, "device": device,
+            "gpu_peak_bytes": _gpu_peak_bytes(device),
+            "timings": {
+                "prefix_epoch_s": prefix_epoch_s, "branch_epoch_s": {},
+                "epoch_s_total": round(math.fsum(prefix_epoch_s), 6),
+                "checkpoint_save_s": None, "elapsed_s": elapsed,
+            },
         }
         S.store(folder / "root_record.json", encode(record))
         S.store(folder / "complete.json", encode(record))
@@ -482,25 +549,38 @@ def execute_root(folder: Path, root: int, data, device: str, config: str,
         "features": {"p": p, "z": z},
     }
     live = S.snapshot(model, opt, device, meta)
+    start_checkpoint = time.monotonic()
     receipt = S.save_checkpoint(folder, live)
+    checkpoint_save_s = round(time.monotonic() - start_checkpoint, 6)
     actions: dict[str, Any] = {}
     actual_units = PREFIX_EPOCHS
+    branch_epoch_s: dict[str, list[float]] = {}
     for action_index, action_rate in enumerate(RATES):
         branch_meta_expected = meta
         state = S.read_checkpoint(folder, receipt)
         m, o, branch_meta = restore_pilot(state, factory, device, receipt, split=split)
+        pre_action_fingerprint = S.fingerprint(S.snapshot(m, o, device, branch_meta))
+        require(pre_action_fingerprint == receipt["state"],
+                "pre-action fingerprint mismatch across restored actions")
+        suffix_fps = verify_suffix_orders(branch_meta, suffix_order_fingerprints)
         adir = _action_dir(folder, action_index)
         epoch6_raw = None
         terminal_raw = None
         traces = []
         failure = None
+        action_times: list[float] = []
         lrs = [action_rate] + [CONTINUATION] * (BRANCH_EPOCHS - 1)
         for i, lr in enumerate(lrs):
             number = 6 + i
+            start_epoch = time.monotonic()
             trace, fail = scientific_epoch(m, o, data, branch_meta["orders"][5 + i],
                                            device, number, lr)
+            trace = dict(trace)
+            trace["elapsed_s"] = round(time.monotonic() - start_epoch, 6)
+            action_times.append(trace["elapsed_s"])
             S.store(adir / f"epoch-{number}.json", encode({"trace": trace, "failure": fail}))
-            traces.append({"epoch": number, "failed": fail is not None, "failure": fail})
+            traces.append({"epoch": number, "failed": fail is not None, "failure": fail,
+                           "order": trace.get("order"), "elapsed_s": trace["elapsed_s"]})
             actual_units += 1
             if fail is not None:
                 failure = fail
@@ -513,23 +593,38 @@ def execute_root(folder: Path, root: int, data, device: str, config: str,
         else:
             epoch6_loss = epoch6_raw
         terminal_loss = DIVERGENCE_CEILING if failure is not None else terminal_raw
+        branch_epoch_s[str(action_index)] = action_times
         doc = {
             "action": action_index, "rate": action_rate, "status": "FAILED" if failure else "COMPLETE",
             "failure": failure, "epoch6_loss": epoch6_loss,
             "terminal_loss": terminal_loss, "epoch6_raw": epoch6_raw,
             "terminal_raw": terminal_raw, "epochs_run": len(traces),
             "trace_epochs": [t["epoch"] for t in traces], "traces": traces,
+            "pre_action_state_fingerprint": pre_action_fingerprint,
+            "checkpoint_sha256": receipt["sha256"],
+            "checkpoint_state_fingerprint": receipt["state"],
+            "suffix_order_fingerprints": suffix_fps,
+            "timings": {"epoch_s": action_times,
+                        "total_s": round(math.fsum(action_times), 6)},
         }
         S.store(adir / "action.json", encode(doc))
         actions[str(action_index)] = doc
         S.read_checkpoint(folder, receipt)
+    elapsed = round(time.monotonic() - t0, 6)
+    all_epoch_s = [*prefix_epoch_s, *(t for times in branch_epoch_s.values() for t in times)]
     record = {
         "schema": SCHEMA_ROOT, "split": split, "root": root, "prefix": prefix_rate,
         "p": p, "status": "ELIGIBLE", "eligible": True, "prefix_failure": None,
         "prefix_epoch_units": PREFIX_EPOCHS, "features": {"p": p, "z": z},
         "checkpoint": {"manifest_sha": sha(encode(receipt)), "state_fingerprint": receipt["state"]},
         "actions": actions, "planned_epoch_units": PLANNED_EPOCH_UNITS_PER_ROOT,
-        "actual_epoch_units": actual_units, "elapsed_s": round(time.monotonic() - t0, 6),
+        "actual_epoch_units": actual_units, "elapsed_s": elapsed, "device": device,
+        "gpu_peak_bytes": _gpu_peak_bytes(device),
+        "timings": {
+            "prefix_epoch_s": prefix_epoch_s, "branch_epoch_s": branch_epoch_s,
+            "epoch_s_total": round(math.fsum(all_epoch_s), 6),
+            "checkpoint_save_s": checkpoint_save_s, "elapsed_s": elapsed,
+        },
     }
     S.store(folder / "root_record.json", encode(record))
     S.store(folder / "complete.json", encode(record))
@@ -552,41 +647,76 @@ def _best_rate(values: Mapping[str, float]) -> float:
     return min(RATES, key=lambda r: (values[str(r)] if str(r) in values else values[r], r))
 
 
-def summarize_pilot(records: Sequence[Mapping[str, Any]], planned_roots: int, *,
-                    split: str = PLAN_SPLIT_LABEL) -> dict[str, Any]:
-    """Summarize development pilot feasibility, support, rank, divergences and failures."""
+def standardize_eligible_z(values: Sequence[float]) -> dict[str, Any]:
+    """v1.1 z standardisation: mean and population SD over eligible roots, zero if constant."""
+    vals = [float(v) for v in values]
+    for v in vals:
+        require(math.isfinite(v), "non-finite z among eligible roots")
+    if not vals:
+        return {"mean": 0.0, "population_sd": 0.0, "standardized": []}
+    mean = math.fsum(vals) / len(vals)
+    variance = math.fsum((v - mean) ** 2 for v in vals) / len(vals)
+    sd = math.sqrt(variance)
+    if sd == 0.0:
+        standardized = [0.0] * len(vals)
+    else:
+        standardized = [(v - mean) / sd for v in vals]
+    return {"mean": mean, "population_sd": sd, "standardized": standardized}
+
+
+def _trigger_counts(items: Sequence[Mapping[str, Any]]) -> dict[str, int]:
+    counts = {trigger: 0 for trigger in DIVERGENCE_TRIGGERS}
+    for item in items:
+        trigger = item.get("trigger")
+        if trigger is not None:
+            counts[str(trigger)] = counts.get(str(trigger), 0) + 1
+    return counts
+
+
+def _read_json_file(path: Path) -> Any:
+    import json
+    return json.loads(path.read_text())
+
+
+def _summarize_seen(seen: Mapping[int, Mapping[str, Any]], n: int, split: str, *,
+                    missing_roots: Sequence[int],
+                    infrastructure_root_ids: Sequence[int],
+                    infrastructure_failed_actions: int,
+                    device: str | None) -> dict[str, Any]:
     import numpy as np
-    n = validate_root_count(planned_roots)
-    seen = {}
-    for rec in records:
-        require(isinstance(rec, Mapping) and rec.get("schema") == SCHEMA_ROOT,
-                "invalid root record")
-        root = rec.get("root")
-        require(type(root) is int and 0 <= root < n and root not in seen,
-                "root record key invalid or duplicated")
-        seen[root] = rec
-    planned_ids = list(range(n))
-    missing = sorted(set(planned_ids) - set(seen))
     prefix_planned = {str(PREFIX_RATES[p]): sum(1 for i in range(n) if i % 2 == p)
                       for p in (0, 1)}
     prefix_eligible = {str(PREFIX_RATES[p]): sum(
         1 for i in range(n) if i % 2 == p and i in seen and seen[i].get("eligible") is True)
         for p in (0, 1)}
     prefix_empty = {str(PREFIX_RATES[p]): sum(
-        1 for i in range(n) if i % 2 == p and i in seen and seen[i].get("status") == "EMPTY_PREFIX_FAILURE")
+        1 for i in range(n) if i % 2 == p and i in seen
+        and seen[i].get("status") == "EMPTY_PREFIX_FAILURE")
         for p in (0, 1)}
+    eligible_records = [seen[i] for i in range(n)
+                        if i in seen and seen[i].get("eligible") is True
+                        and seen[i].get("status") == "ELIGIBLE"]
+    z_values = [float((rec.get("features") or {}).get("z", rec.get("z")))
+                for rec in eligible_records]
+    z_stats = standardize_eligible_z(z_values)
+    z_by_root = {int(rec["root"]): z_stats["standardized"][i]
+                 for i, rec in enumerate(eligible_records)}
     divergence = []
     branch_failures = []
-    loss_by_action: dict[str, dict[str, list[float]]] = {str(r): {"epoch6": [], "terminal": []} for r in RATES}
+    loss_by_action: dict[str, dict[str, list[float]]] = {
+        str(r): {"epoch6": [], "terminal": [], "epoch6_raw": [], "terminal_raw": []}
+        for r in RATES}
     failed_by_action = {str(r): 0 for r in RATES}
     complete_by_action = {str(r): 0 for r in RATES}
+    support_by_prefix = {str(r): {str(PREFIX_RATES[p]): 0 for p in (0, 1)}
+                         for r in RATES}
     best_epoch6 = {str(PREFIX_RATES[p]): {str(r): 0 for r in RATES} for p in (0, 1)}
     best_terminal = {str(PREFIX_RATES[p]): {str(r): 0 for r in RATES} for p in (0, 1)}
     switches = 0
     switch_directions: dict[str, int] = {}
     design_rows = []
-    eligible_records = []
-    for root in planned_ids:
+    failed_roots = 0
+    for root in range(n):
         rec = seen.get(root)
         if rec is None:
             continue
@@ -598,15 +728,17 @@ def summarize_pilot(records: Sequence[Mapping[str, Any]], planned_roots: int, *,
             continue
         if rec.get("eligible") is not True:
             continue
-        eligible_records.append(rec)
         feature = rec.get("features") or {}
         p = int(feature.get("p", rec.get("p")))
-        z = float(feature.get("z"))
+        require(p in (0, 1), "invalid prefix indicator")
+        z_std = float(z_by_root[root])
         for rate in RATES:
-            design_rows.append(design_row(p, z, rate))
+            design_rows.append(design_row(p, z_std, rate))
         ep6_losses = {}
         term_losses = {}
         actions = rec.get("actions") or {}
+        root_failed = False
+        prefix_label = str(rec.get("prefix", PREFIX_RATES[p]))
         for idx, rate in enumerate(RATES):
             action = actions.get(str(idx))
             if action is None:
@@ -614,6 +746,7 @@ def summarize_pilot(records: Sequence[Mapping[str, Any]], planned_roots: int, *,
             status = action.get("status")
             if status == "FAILED":
                 failed_by_action[str(rate)] += 1
+                root_failed = True
                 f = action.get("failure") or {}
                 branch_failures.append({
                     "root": root, "prefix": rec.get("prefix"), "rate": rate,
@@ -622,17 +755,26 @@ def summarize_pilot(records: Sequence[Mapping[str, Any]], planned_roots: int, *,
                 })
             else:
                 complete_by_action[str(rate)] += 1
+            support_by_prefix[str(rate)][prefix_label] += 1
             e6 = float(action.get("epoch6_loss"))
             term = float(action.get("terminal_loss"))
             ep6_losses[str(rate)] = e6
             term_losses[str(rate)] = term
             loss_by_action[str(rate)]["epoch6"].append(e6)
             loss_by_action[str(rate)]["terminal"].append(term)
+            for raw_key, field in (("epoch6_raw", "epoch6_raw"),
+                                   ("terminal_raw", "terminal_raw")):
+                raw_val = action.get(field)
+                if isinstance(raw_val, (int, float)) and not isinstance(raw_val, bool) \
+                        and math.isfinite(float(raw_val)):
+                    loss_by_action[str(rate)][raw_key].append(float(raw_val))
+        if root_failed:
+            failed_roots += 1
         if len(ep6_losses) == len(RATES) and len(term_losses) == len(RATES):
             b6 = _best_rate(ep6_losses)
             bt = _best_rate(term_losses)
-            best_epoch6[str(rec["prefix"])][str(b6)] += 1
-            best_terminal[str(rec["prefix"])][str(bt)] += 1
+            best_epoch6[prefix_label][str(b6)] += 1
+            best_terminal[prefix_label][str(bt)] += 1
             if b6 != bt:
                 switches += 1
                 key = f"{b6}->{bt}"
@@ -647,38 +789,102 @@ def summarize_pilot(records: Sequence[Mapping[str, Any]], planned_roots: int, *,
     design_full_rank = bool(rank == DESIGN_COLUMNS)
     prefixes_ge_18 = all(prefix_eligible[str(PREFIX_RATES[p])] >= MIN_ELIGIBLE_PER_PREFIX
                          for p in (0, 1))
+    support_per_action = {}
     per_rate_summary = {}
     for rate in RATES:
         ep6 = loss_by_action[str(rate)]["epoch6"]
         term = loss_by_action[str(rate)]["terminal"]
-        per_rate_summary[str(rate)] = {
-            "complete_branches": complete_by_action[str(rate)],
-            "failed_branches": failed_by_action[str(rate)],
+        raw6 = loss_by_action[str(rate)]["epoch6_raw"]
+        rawt = loss_by_action[str(rate)]["terminal_raw"]
+        complete = complete_by_action[str(rate)]
+        failed = failed_by_action[str(rate)]
+        entry = {
+            "complete_branches": complete,
+            "failed_branches": failed,
+            "support": complete + failed,
+            "support_by_prefix": dict(support_by_prefix[str(rate)]),
+            "epoch6_targets": len(ep6),
+            "terminal_targets": len(term),
+            "raw_finite_epoch6_targets": len(raw6),
+            "raw_finite_terminal_targets": len(rawt),
             "mean_epoch6_loss": round(math.fsum(ep6) / len(ep6), 12) if ep6 else None,
             "mean_terminal_loss": round(math.fsum(term) / len(term), 12) if term else None,
+            "mean_epoch6_raw": round(math.fsum(raw6) / len(raw6), 12) if raw6 else None,
+            "mean_terminal_raw": round(math.fsum(rawt) / len(rawt), 12) if rawt else None,
+        }
+        support_per_action[str(rate)] = entry
+        per_rate_summary[str(rate)] = {
+            "complete_branches": complete,
+            "failed_branches": failed,
+            "mean_epoch6_loss": entry["mean_epoch6_loss"],
+            "mean_terminal_loss": entry["mean_terminal_loss"],
         }
     vary_within_prefix = {}
     for p in (0, 1):
         label = str(PREFIX_RATES[p])
         vary_within_prefix[label] = sum(
             1 for r in RATES if best_terminal[label][str(r)] > 0) > 1
+    all_divergences = [*divergence, *branch_failures]
+    per_root_timings = {}
+    total_elapsed = 0.0
+    timed_roots = 0
+    per_root_gpu_hours = {}
+    for root in range(n):
+        rec = seen.get(root)
+        if rec is None:
+            continue
+        timings = rec.get("timings") or {}
+        elapsed = rec.get("elapsed_s", timings.get("elapsed_s"))
+        epoch_s = timings.get("epoch_s_total")
+        entry = {
+            "elapsed_s": (round(float(elapsed), 6)
+                          if isinstance(elapsed, (int, float))
+                          and not isinstance(elapsed, bool)
+                          and math.isfinite(float(elapsed)) else None),
+            "epoch_s": (round(float(epoch_s), 6)
+                        if isinstance(epoch_s, (int, float))
+                        and not isinstance(epoch_s, bool)
+                        and math.isfinite(float(epoch_s)) else None),
+        }
+        per_root_timings[str(root)] = entry
+        if entry["elapsed_s"] is not None:
+            total_elapsed += entry["elapsed_s"]
+            timed_roots += 1
+            if device == "cuda":
+                per_root_gpu_hours[str(root)] = round(entry["elapsed_s"] / 3600.0, 12)
+    total_elapsed = round(total_elapsed, 6)
+    infra_ids = sorted(int(i) for i in infrastructure_root_ids)
     return {
         "schema": SCHEMA_SUMMARY,
         "split": split,
         "planned_roots": n,
         "returned_roots": len(seen),
-        "missing_roots": missing,
+        "missing_roots": sorted(int(i) for i in missing_roots),
         "eligible_roots": len(eligible_records),
+        "empty_roots": sum(prefix_empty.values()),
+        "failed_roots": failed_roots,
+        "failed_branches": len(branch_failures),
+        "infrastructure_failed_roots": len(infra_ids),
+        "infrastructure_failed_root_ids": infra_ids,
+        "infrastructure_failed_actions": int(infrastructure_failed_actions),
         "prefix_planned": prefix_planned,
         "prefix_eligible": prefix_eligible,
         "prefix_empty": prefix_empty,
+        "z_mean": round(z_stats["mean"], 12),
+        "z_population_sd": round(z_stats["population_sd"], 12),
+        "z_standardization_rule": Z_STANDARDIZATION_RULE,
+        "standardized_z_by_root": {str(root): round(z_by_root[root], 12)
+                                   for root in sorted(z_by_root)},
         "design_rows": design_rows_n,
         "design_columns": DESIGN_COLUMNS,
         "design_rank": rank,
+        "design_rank_unpenalized": rank,
         "design_full_rank": design_full_rank,
+        "design_rank_rule": DESIGN_RANK_RULE,
         "model_fit_eligible": bool(prefixes_ge_18 and design_full_rank),
         "min_eligible_per_prefix": MIN_ELIGIBLE_PER_PREFIX,
         "eligible_ge_18_per_prefix": bool(prefixes_ge_18),
+        "support_per_action": support_per_action,
         "per_rate": per_rate_summary,
         "best_rate_counts_epoch6": best_epoch6,
         "best_rate_counts_terminal": best_terminal,
@@ -687,12 +893,224 @@ def summarize_pilot(records: Sequence[Mapping[str, Any]], planned_roots: int, *,
         "recommendations_vary_within_prefix_empirical": vary_within_prefix,
         "prefix_divergences": divergence,
         "branch_failures": branch_failures,
+        "prefix_divergences_by_trigger": _trigger_counts(divergence),
+        "branch_divergences_by_trigger": _trigger_counts(branch_failures),
+        "divergences_by_trigger": _trigger_counts(all_divergences),
         "divergence_count": len(divergence),
         "branch_failure_count": len(branch_failures),
+        "per_root_timings": per_root_timings,
+        "total_root_elapsed_s": total_elapsed,
+        "mean_root_elapsed_s": (round(total_elapsed / timed_roots, 6)
+                                if timed_roots else None),
+        "timed_roots": timed_roots,
+        "device": device or "unknown",
+        "gpu_hours_root_elapsed_total": (round(total_elapsed / 3600.0, 12)
+                                         if device == "cuda" else None),
+        "gpu_hours_root_elapsed_per_root": per_root_gpu_hours,
         "heldout_evaluation": False,
         "official_test": "never_loaded",
         "note": "Development pilot summary only; no held-out evaluation, policy freeze or claim.",
     }
+
+
+def summarize_pilot(records: Sequence[Mapping[str, Any]], planned_roots: int, *,
+                    split: str = PLAN_SPLIT_LABEL,
+                    device: str | None = None) -> dict[str, Any]:
+    """Summarize development pilot feasibility, support, rank, divergences and failures."""
+    n = validate_root_count(planned_roots)
+    seen = {}
+    infrastructure_roots = []
+    for rec in records:
+        require(isinstance(rec, Mapping) and rec.get("schema") == SCHEMA_ROOT,
+                "invalid root record")
+        root = rec.get("root")
+        require(type(root) is int and 0 <= root < n and root not in seen,
+                "root record key invalid or duplicated")
+        if rec.get("status") == "INFRASTRUCTURE_FAILED":
+            infrastructure_roots.append(root)
+        else:
+            seen[root] = rec
+    missing = sorted(set(range(n)) - set(seen) - set(infrastructure_roots))
+    return _summarize_seen(seen, n, split, missing_roots=missing,
+                           infrastructure_root_ids=infrastructure_roots,
+                           infrastructure_failed_actions=0, device=device)
+
+
+def summarize_trace_directory(out_dir: Path, *, planned_roots: int | None = None,
+                              split: str | None = None,
+                              device: str | None = None) -> dict[str, Any]:
+    """Recompute the cleared summary from the raw trace directory alone."""
+    out_dir = Path(out_dir)
+    config: dict[str, Any] = {}
+    if (out_dir / "config.json").exists():
+        loaded = _read_json_file(out_dir / "config.json")
+        if isinstance(loaded, Mapping):
+            config = dict(loaded)
+    if planned_roots is None:
+        plan = config.get("plan") if isinstance(config.get("plan"), Mapping) else None
+        if plan and "n_roots" in plan:
+            planned_roots = int(plan["n_roots"])
+        elif (out_dir / "COMPLETE.json").exists():
+            complete = _read_json_file(out_dir / "COMPLETE.json")
+            if isinstance(complete, Mapping) and "roots" in complete:
+                planned_roots = int(complete["roots"])
+        else:
+            raise ValueError("planned_roots is required when config/COMPLETE has no root count")
+    n = validate_root_count(planned_roots)
+    if split is None:
+        plan = config.get("plan") if isinstance(config.get("plan"), Mapping) else {}
+        split = plan.get("split") or config.get("split") or PLAN_SPLIT_LABEL
+    seen: dict[int, dict[str, Any]] = {}
+    missing: list[int] = []
+    infrastructure: list[int] = []
+    infrastructure_actions = 0
+    for root in range(n):
+        root_dir = out_dir / f"root-{root}"
+        if not root_dir.exists():
+            missing.append(root)
+            continue
+        root_record_path = root_dir / "root_record.json"
+        if not root_record_path.exists():
+            infrastructure.append(root)
+            for idx in range(len(RATES)):
+                adir = root_dir / f"action-{idx}"
+                if adir.exists() and not (adir / "action.json").exists():
+                    infrastructure_actions += 1
+            continue
+        root_record = _read_json_file(root_record_path)
+        if not isinstance(root_record, Mapping):
+            raise ValueError("invalid root record in raw trace directory")
+        prefix_epoch_s: list[float] = []
+        prefix_failure = None
+        prefix_traces = []
+        for epoch in range(1, PREFIX_EPOCHS + 1):
+            pfile = root_dir / f"prefix-{epoch}.json"
+            if not pfile.exists():
+                break
+            doc = _read_json_file(pfile)
+            trace = doc.get("trace") or {}
+            failure = doc.get("failure")
+            prefix_traces.append((epoch, trace, failure))
+            if isinstance(trace.get("elapsed_s"), (int, float)):
+                prefix_epoch_s.append(round(float(trace["elapsed_s"]), 6))
+            if failure is not None:
+                prefix_failure = failure
+                break
+        root_device = root_record.get("device") or config.get("device") or device
+        el = root_record.get("elapsed_s")
+        elapsed = (round(float(el), 6) if isinstance(el, (int, float))
+                   and not isinstance(el, bool) and math.isfinite(float(el)) else None)
+        gpu_peak = root_record.get("gpu_peak_bytes", 0)
+        if prefix_failure is not None or root_record.get("status") == "EMPTY_PREFIX_FAILURE":
+            f = prefix_failure or root_record.get("prefix_failure") or {}
+            entry = {
+                "schema": SCHEMA_ROOT, "split": split, "root": root,
+                "prefix": root_record.get("prefix", PREFIX_RATES[root % 2]),
+                "p": root % 2, "status": "EMPTY_PREFIX_FAILURE", "eligible": False,
+                "prefix_failure": f, "features": {"p": root % 2},
+                "actions": {}, "elapsed_s": elapsed, "device": root_device,
+                "gpu_peak_bytes": gpu_peak,
+                "timings": {"prefix_epoch_s": prefix_epoch_s, "branch_epoch_s": {},
+                            "epoch_s_total": round(math.fsum(prefix_epoch_s), 6),
+                            "elapsed_s": elapsed},
+            }
+            seen[root] = entry
+            continue
+        if len(prefix_traces) != PREFIX_EPOCHS:
+            infrastructure.append(root)
+            continue
+        z = prefix_traces[-1][1].get("val")
+        if not isinstance(z, (int, float)) or isinstance(z, bool) or not math.isfinite(float(z)):
+            infrastructure.append(root)
+            continue
+        p = root % 2
+        prefix_rate = PREFIX_RATES[p]
+        actions: dict[str, dict[str, Any]] = {}
+        branch_epoch_s: dict[str, list[float]] = {}
+        root_infra = False
+        for idx, rate in enumerate(RATES):
+            adir = root_dir / f"action-{idx}"
+            if not adir.exists():
+                root_infra = True
+                break
+            action_times: list[float] = []
+            traces = []
+            failure = None
+            epoch6_raw = None
+            terminal_raw = None
+            for epoch in range(6, 11):
+                efile = adir / f"epoch-{epoch}.json"
+                if not efile.exists():
+                    break
+                doc = _read_json_file(efile)
+                trace = doc.get("trace") or {}
+                fail = doc.get("failure")
+                if isinstance(trace.get("elapsed_s"), (int, float)):
+                    action_times.append(round(float(trace["elapsed_s"]), 6))
+                traces.append((epoch, trace, fail))
+                if fail is not None:
+                    failure = fail
+                    break
+                if epoch == 6:
+                    epoch6_raw = trace.get("val")
+                terminal_raw = trace.get("val")
+            if failure is None and len(traces) != BRANCH_EPOCHS:
+                root_infra = True
+                break
+            if failure is not None and not (6 <= int(failure.get("epoch", -1)) <= 10):
+                root_infra = True
+                break
+            if failure is not None and failure.get("epoch", 6) <= 6:
+                epoch6_loss = DIVERGENCE_CEILING
+            else:
+                epoch6_loss = epoch6_raw
+            terminal_loss = (DIVERGENCE_CEILING if failure is not None
+                             else terminal_raw)
+            if epoch6_loss is None or terminal_loss is None:
+                root_infra = True
+                break
+            branch_epoch_s[str(idx)] = action_times
+            actions[str(idx)] = {
+                "action": idx, "rate": rate,
+                "status": "FAILED" if failure is not None else "COMPLETE",
+                "failure": failure,
+                "epoch6_loss": float(epoch6_loss),
+                "terminal_loss": float(terminal_loss),
+                "epoch6_raw": epoch6_raw, "terminal_raw": terminal_raw,
+                "epochs_run": len(traces),
+                "trace_epochs": [t[0] for t in traces],
+                "timings": {"epoch_s": action_times,
+                            "total_s": round(math.fsum(action_times), 6)},
+            }
+        if root_infra:
+            infrastructure.append(root)
+            for idx in range(len(RATES)):
+                adir = root_dir / f"action-{idx}"
+                if adir.exists() and not (adir / "action.json").exists():
+                    infrastructure_actions += 1
+            continue
+        all_epoch_s = [*prefix_epoch_s, *(t for times in branch_epoch_s.values()
+                                          for t in times)]
+        entry = {
+            "schema": SCHEMA_ROOT, "split": split, "root": root,
+            "prefix": prefix_rate, "p": p, "status": "ELIGIBLE", "eligible": True,
+            "prefix_failure": None, "features": {"p": p, "z": float(z)},
+            "actions": actions, "elapsed_s": elapsed, "device": root_device,
+            "gpu_peak_bytes": gpu_peak,
+            "timings": {"prefix_epoch_s": prefix_epoch_s,
+                        "branch_epoch_s": branch_epoch_s,
+                        "epoch_s_total": round(math.fsum(all_epoch_s), 6),
+                        "elapsed_s": elapsed},
+        }
+        seen[root] = entry
+    resolved_device = device or config.get("device")
+    if not resolved_device:
+        root_devices = [r.get("device") for r in seen.values() if r.get("device")]
+        resolved_device = root_devices[0] if root_devices else "unknown"
+    return _summarize_seen(seen, n, split, missing_roots=missing,
+                           infrastructure_root_ids=infrastructure,
+                           infrastructure_failed_actions=infrastructure_actions,
+                           device=resolved_device)
 
 
 def execute_pilot(out_dir: Path, n_roots: int, data, device: str, config: str, *,
@@ -705,21 +1123,26 @@ def execute_pilot(out_dir: Path, n_roots: int, data, device: str, config: str, *
     out_dir.mkdir(exist_ok=False)
     if config_doc is not None:
         S.store(out_dir / "config.json", encode(config_doc))
-    records = []
     t0 = time.monotonic()
+    current_root = None
     try:
         for root in range(n):
-            records.append(execute_root(out_dir / f"root-{root}", root, data, device, config,
-                                        factory=factory, split=split, max_roots=n))
-        summary = summarize_pilot(records, n, split=split)
-        summary["elapsed_s"] = round(time.monotonic() - t0, 6)
+            current_root = root
+            execute_root(out_dir / f"root-{root}", root, data, device, config,
+                         factory=factory, split=split, max_roots=n)
+        summary = summarize_trace_directory(out_dir, planned_roots=n, split=split,
+                                            device=device)
         S.store(out_dir / "summary.json", encode(summary))
         S.store(out_dir / "COMPLETE.json", encode({"status": "COMPLETE", "roots": n,
-                                                   "summary_sha256": sha(encode(summary))}))
+                                                   "summary_sha256": sha(encode(summary)),
+                                                   "elapsed_s": round(time.monotonic() - t0, 6)}))
         return summary
     except Exception as exc:
-        S.store(out_dir / "STOP.json", encode({"status": "STOP", "reason": str(exc),
-                                               "elapsed_s": round(time.monotonic() - t0, 6)}))
+        # Infrastructure/STOP failures are recorded as such and assign no loss.
+        S.store(out_dir / "STOP.json", encode({
+            "status": "STOP", "failure_class": "infrastructure",
+            "reason": str(exc), "n_roots": n, "root": current_root,
+            "elapsed_s": round(time.monotonic() - t0, 6)}))
         raise
 
 

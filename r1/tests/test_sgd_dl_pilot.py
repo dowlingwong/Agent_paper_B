@@ -8,6 +8,7 @@ from __future__ import annotations
 import copy
 import hashlib
 import json
+import math
 from pathlib import Path
 
 import pytest
@@ -259,3 +260,319 @@ def test_full_cli_run_synthetic_cpu_and_second_run_refused(tmp_path, monkeypatch
     after = {str(p.relative_to(out)): p.read_bytes()
              for p in sorted(out.rglob("*")) if p.is_file()}
     assert before == after
+    # The cleared summary is reproducible from the raw trace directory alone.
+    stored = json.loads((out / "summary.json").read_text())
+    from_dir = P.summarize_trace_directory(out)
+    assert from_dir == stored
+    assert stored["device"] == "cpu"
+    assert stored["gpu_hours_root_elapsed_total"] is None
+    assert stored["design_columns"] == 9
+    assert stored["support_per_action"]["0.01"]["support"] == 2
+    assert stored["timed_roots"] == 2
+
+
+def _summary_record(root: int, z: float, *, fail_action: int | None = None):
+    p = root % 2
+    actions = {}
+    for idx, rate in enumerate(P.RATES):
+        e6 = 1.0 + 0.05 * idx + 0.04 * root
+        term = 0.9 + 0.03 * idx + 0.03 * root
+        if fail_action == idx:
+            actions[str(idx)] = {
+                "action": idx, "rate": rate, "status": "FAILED",
+                "failure": {"trigger": "divergence_ceiling", "epoch": 7,
+                            "rate": rate, "detail": "planted"},
+                "epoch6_loss": e6, "terminal_loss": P.DIVERGENCE_CEILING,
+                "epoch6_raw": e6, "terminal_raw": None, "epochs_run": 2,
+            }
+        else:
+            actions[str(idx)] = {
+                "action": idx, "rate": rate, "status": "COMPLETE",
+                "failure": None, "epoch6_loss": e6, "terminal_loss": term,
+                "epoch6_raw": e6, "terminal_raw": term, "epochs_run": 5,
+            }
+    return {
+        "schema": P.SCHEMA_ROOT, "split": "fit", "root": root,
+        "prefix": P.RATES[p], "p": p, "status": "ELIGIBLE", "eligible": True,
+        "features": {"p": p, "z": z}, "actions": actions,
+        "planned_epoch_units": 20, "actual_epoch_units": 20,
+        "elapsed_s": 1.5, "device": "cpu",
+        "timings": {"epoch_s_total": 1.25, "elapsed_s": 1.5},
+    }
+
+
+def test_all_v1_1_divergence_triggers_preserve_finite_raw_losses(monkeypatch):
+    torch = _torch()
+    S = _restore()
+    S.configure("cpu")
+    data = _fixture()
+    order = torch.arange(len(data[0]))
+    triggers = set()
+
+    def fresh():
+        return S.initialize(_tiny, "cpu", 0.01)
+
+    # Nonfinite per-example/batch loss.
+    model, opt = fresh()
+    bad_x = data[0].clone()
+    bad_x[0, 0] = float("nan")
+    trace, failure = P.scientific_epoch(model, opt, (bad_x, data[1], data[2], data[3]),
+                                        order, "cpu", 1, 0.01)
+    assert failure["trigger"] == "nonfinite_training_loss" and trace["losses"] == []
+    triggers.add(failure["trigger"])
+
+    # Nonfinite gradient with finite raw batch loss preserved.
+    model, opt = fresh()
+    handle = next(model.parameters()).register_hook(
+        lambda g: torch.full_like(g, float("nan")))
+    trace, failure = P.scientific_epoch(model, opt, data, order, "cpu", 1, 0.01)
+    handle.remove()
+    assert failure["trigger"] == "nonfinite_gradient"
+    assert len(trace["losses"]) == 1 and all(math.isfinite(v) for v in trace["losses"])
+    triggers.add(failure["trigger"])
+
+    # Nonfinite weight after a finite forward/backward.
+    model, opt = fresh()
+    real_step = opt.step
+
+    def bad_step(*args, **kwargs):
+        out = real_step(*args, **kwargs)
+        with torch.no_grad():
+            next(model.parameters()).fill_(float("nan"))
+        return out
+
+    monkeypatch.setattr(opt, "step", bad_step)
+    trace, failure = P.scientific_epoch(model, opt, data, order, "cpu", 1, 0.01)
+    assert failure["trigger"] == "nonfinite_weight"
+    assert trace["losses"] and all(math.isfinite(v) for v in trace["losses"])
+    triggers.add(failure["trigger"])
+
+    # Nonfinite optimizer buffer with finite parameters.
+    model, opt = fresh()
+    real_step = opt.step
+
+    def buffer_step(*args, **kwargs):
+        out = real_step(*args, **kwargs)
+        for state in opt.state.values():
+            for value in state.values():
+                if torch.is_tensor(value):
+                    value.fill_(float("nan"))
+        return out
+
+    monkeypatch.setattr(opt, "step", buffer_step)
+    trace, failure = P.scientific_epoch(model, opt, data, order, "cpu", 1, 0.01)
+    assert failure["trigger"] == "nonfinite_optimizer_buffer"
+    assert trace["losses"] and all(math.isfinite(v) for v in trace["losses"])
+    triggers.add(failure["trigger"])
+
+    # Nonfinite epoch mean training loss.
+    model, opt = fresh()
+    monkeypatch.setattr(P.math, "fsum", lambda _: float("nan"))
+    trace, failure = P.scientific_epoch(model, opt, data, order, "cpu", 1, 0.01)
+    triggers.add(failure["trigger"])
+    assert failure["trigger"] == "nonfinite_epoch_train_loss"
+    assert len(trace["losses"]) == 2 and all(math.isfinite(v) for v in trace["losses"])
+    monkeypatch.undo()
+
+    # Nonfinite validation; finite training mean preserved.
+    model, opt = fresh()
+    monkeypatch.setattr(S, "validation", lambda *a, **k: (float("nan"), None))
+    trace, failure = P.scientific_epoch(model, opt, data, order, "cpu", 1, 0.01)
+    assert failure["trigger"] == "nonfinite_validation"
+    assert trace["val"] is None and math.isfinite(trace["train"])
+    assert trace["losses"] and all(math.isfinite(v) for v in trace["losses"])
+    triggers.add(failure["trigger"])
+    monkeypatch.undo()
+
+    # Ceiling trigger at exactly 20; finite raw validation loss preserved.
+    model, opt = fresh()
+    monkeypatch.setattr(S, "validation", lambda *a, **k: (20.0, "deadbeef"))
+    trace, failure = P.scientific_epoch(model, opt, data, order, "cpu", 1, 0.01)
+    assert failure["trigger"] == "divergence_ceiling"
+    assert trace["val"] == 20.0 and trace["val_sha"] == "deadbeef"
+    assert math.isfinite(trace["train"])
+    triggers.add(failure["trigger"])
+    assert triggers == set(P.DIVERGENCE_TRIGGERS)
+
+
+def test_pre_action_checkpoint_and_suffix_order_streams(tmp_path):
+    torch = _torch()
+    S = _restore()
+    S.configure("cpu")
+    rec = P.execute_root(tmp_path / "root-0", 0, _fixture(), "cpu", "cfg", factory=_tiny)
+    checkpoint_fp = rec["checkpoint"]["state_fingerprint"]
+    action_docs = [rec["actions"][str(i)] for i in range(3)]
+    assert len({doc["pre_action_state_fingerprint"] for doc in action_docs}) == 1
+    assert action_docs[0]["pre_action_state_fingerprint"] == checkpoint_fp
+    assert len({doc["checkpoint_state_fingerprint"] for doc in action_docs}) == 1
+    assert action_docs[0]["checkpoint_state_fingerprint"] == checkpoint_fp
+    assert len({doc["checkpoint_sha256"] for doc in action_docs}) == 1
+    suffix_sets = {tuple(doc["suffix_order_fingerprints"]) for doc in action_docs}
+    assert len(suffix_sets) == 1
+    suffix = action_docs[0]["suffix_order_fingerprints"]
+    assert len(suffix) == 5
+    for idx, doc in enumerate(action_docs):
+        assert [t["order"] for t in doc["traces"]] == suffix
+        for epoch_i, fingerprint in enumerate(suffix, start=6):
+            raw = json.loads(
+                (tmp_path / "root-0" / f"action-{idx}" / f"epoch-{epoch_i}.json").read_text())
+            assert raw["trace"]["order"] == fingerprint
+    # A changed pre-action state is refused by the restore gate.
+    receipt = json.loads((tmp_path / "root-0" / "manifest.json").read_text())
+    state = S.read_checkpoint(tmp_path / "root-0", receipt)
+    with torch.no_grad():
+        next(iter(state["model"].values())).add_(1.0)
+    with pytest.raises(ValueError, match="pre-action mismatch"):
+        P.restore_pilot(state, _tiny, "cpu", receipt)
+    good_state = S.read_checkpoint(tmp_path / "root-0", receipt)
+    good_meta = good_state["meta"]
+    good_fps = P.epoch_order_fingerprints(good_meta)
+    bad_meta = copy.deepcopy(good_meta)
+    bad_meta["orders"][5], bad_meta["orders"][6] = bad_meta["orders"][6], bad_meta["orders"][5]
+    with pytest.raises(ValueError, match="suffix epoch-order stream mismatch"):
+        P.verify_suffix_orders(bad_meta, good_fps)
+
+
+def test_eligible_root_standardization_and_unpenalized_rank():
+    stats = P.standardize_eligible_z([1.0, 2.0, 3.0, 4.0])
+    assert stats["mean"] == 2.5
+    assert abs(stats["population_sd"] - math.sqrt(1.25)) < 1e-15
+    expected = [(v - 2.5) / math.sqrt(1.25) for v in (1.0, 2.0, 3.0, 4.0)]
+    assert all(abs(a - b) < 1e-15 for a, b in zip(stats["standardized"], expected))
+    constant = P.standardize_eligible_z([2.5, 2.5])
+    assert constant["population_sd"] == 0.0 and constant["standardized"] == [0.0, 0.0]
+
+    records = [_summary_record(root, float(root) + 0.5 * (root % 2)) for root in range(36)]
+    summary = P.summarize_pilot(records, 36, device="cpu")
+    expected = P.standardize_eligible_z([float(r) + 0.5 * (r % 2) for r in range(36)])
+    assert abs(summary["z_mean"] - expected["mean"]) < 1e-12
+    assert abs(summary["z_population_sd"] - expected["population_sd"]) < 1e-12
+    for root in range(36):
+        assert abs(summary["standardized_z_by_root"][str(root)]
+                   - expected["standardized"][root]) < 1e-12
+    assert summary["design_rank_unpenalized"] == summary["design_rank"] == 9
+    assert summary["design_full_rank"] is True
+    assert summary["eligible_ge_18_per_prefix"] is True
+    assert summary["model_fit_eligible"] is True
+    assert summary["support_per_action"]["0.01"]["support"] == 36
+
+    flat = [_summary_record(root, 5.0) for root in range(36)]
+    flat_summary = P.summarize_pilot(flat, 36)
+    assert flat_summary["z_population_sd"] == 0.0
+    assert set(flat_summary["standardized_z_by_root"].values()) == {0.0}
+    assert flat_summary["design_rank_unpenalized"] < 9
+    assert flat_summary["design_full_rank"] is False
+    assert flat_summary["model_fit_eligible"] is False
+
+
+def test_failure_at_epoch6_scores_twenty_without_losing_raw_trace(tmp_path, monkeypatch):
+    torch = _torch()
+    S = _restore()
+    S.configure("cpu")
+    real_epoch = P.scientific_epoch
+    calls = {"n": 0}
+
+    def inject_epoch6(*args):
+        trace, failure = real_epoch(*args)
+        idx = calls["n"]
+        calls["n"] += 1
+        if idx == 5:  # action 0, epoch 6
+            fail = {"trigger": "divergence_ceiling", "epoch": 6, "rate": 0.01,
+                    "batch_index": None, "detail": "planted"}
+            tr = dict(trace)
+            tr.update({"failed": True, "failure": fail})
+            return tr, fail
+        return trace, failure
+
+    monkeypatch.setattr(P, "scientific_epoch", inject_epoch6)
+    rec = P.execute_root(tmp_path / "root-0", 0, _fixture(), "cpu", "cfg", factory=_tiny)
+    a0 = rec["actions"]["0"]
+    assert a0["status"] == "FAILED" and a0["failure"]["epoch"] == 6
+    assert a0["epoch6_loss"] == P.DIVERGENCE_CEILING
+    assert a0["terminal_loss"] == P.DIVERGENCE_CEILING
+    assert a0["epoch6_raw"] is None and a0["terminal_raw"] is None
+    raw = json.loads((tmp_path / "root-0" / "action-0" / "epoch-6.json").read_text())
+    assert math.isfinite(raw["trace"]["val"]) and raw["trace"]["train"] is not None
+    summary = P.summarize_pilot([rec], 2)
+    assert summary["failed_roots"] == 1 and summary["failed_branches"] == 1
+    assert summary["divergences_by_trigger"]["divergence_ceiling"] == 1
+
+
+def test_infrastructure_failure_is_recorded_not_scored(tmp_path, monkeypatch):
+    torch = _torch()
+    S = _restore()
+    S.configure("cpu")
+    real_epoch = P.scientific_epoch
+    calls = {"n": 0}
+
+    def boom_on_action1(*args):
+        idx = calls["n"]
+        calls["n"] += 1
+        if idx == 10:  # action 1, epoch 6 (prefix 0-4, action 0 5-9)
+            raise RuntimeError("infrastructure interruption")
+        return real_epoch(*args)
+
+    monkeypatch.setattr(P, "scientific_epoch", boom_on_action1)
+    out = tmp_path / "pilot"
+    with pytest.raises(RuntimeError, match="infrastructure interruption"):
+        P.execute_pilot(out, 2, _fixture(), "cpu", "cfg", factory=_tiny)
+    stop = json.loads((out / "STOP.json").read_text())
+    assert stop["status"] == "STOP" and stop["failure_class"] == "infrastructure"
+    assert stop["root"] == 0 and stop["n_roots"] == 2
+    assert not (out / "root-0" / "root_record.json").exists()
+    assert not (out / "summary.json").exists() and not (out / "COMPLETE.json").exists()
+    assert (out / "root-0" / "action-0" / "action.json").exists()
+    assert (out / "root-0" / "action-1").exists()
+    assert not (out / "root-0" / "action-1" / "action.json").exists()
+    from_dir = P.summarize_trace_directory(out, planned_roots=2)
+    assert from_dir["eligible_roots"] == 0 and from_dir["empty_roots"] == 0
+    assert from_dir["failed_roots"] == 0 and from_dir["failed_branches"] == 0
+    assert from_dir["infrastructure_failed_roots"] == 1
+    assert from_dir["infrastructure_failed_root_ids"] == [0]
+    assert from_dir["infrastructure_failed_actions"] == 1
+    assert from_dir["missing_roots"] == [1]
+    for entry in from_dir["support_per_action"].values():
+        assert entry["support"] == 0 and entry["epoch6_targets"] == 0
+        assert entry["mean_epoch6_loss"] is None and entry["mean_terminal_loss"] is None
+
+
+def test_summary_trace_directory_alone_matches_and_reports_fields(tmp_path):
+    torch = _torch()
+    S = _restore()
+    S.configure("cpu")
+    out = tmp_path / "pilot"
+    summary = P.execute_pilot(out, 2, _fixture(), "cpu", "cfg", factory=_tiny)
+    # The summary function must work from raw traces without summary.json or COMPLETE.json.
+    (out / "summary.json").unlink()
+    (out / "COMPLETE.json").unlink()
+    from_dir = P.summarize_trace_directory(out, planned_roots=2)
+    assert from_dir == summary
+    required = {
+        "schema", "split", "planned_roots", "returned_roots", "missing_roots",
+        "eligible_roots", "empty_roots", "failed_roots", "failed_branches",
+        "infrastructure_failed_roots", "infrastructure_failed_root_ids",
+        "infrastructure_failed_actions", "prefix_planned", "prefix_eligible",
+        "prefix_empty", "z_mean", "z_population_sd", "z_standardization_rule",
+        "standardized_z_by_root", "design_rows", "design_columns", "design_rank",
+        "design_rank_unpenalized", "design_full_rank", "design_rank_rule",
+        "model_fit_eligible", "min_eligible_per_prefix",
+        "eligible_ge_18_per_prefix", "support_per_action", "per_rate",
+        "best_rate_counts_epoch6", "best_rate_counts_terminal",
+        "switch_count_terminal_vs_epoch6", "switch_directions",
+        "recommendations_vary_within_prefix_empirical", "prefix_divergences",
+        "branch_failures", "prefix_divergences_by_trigger",
+        "branch_divergences_by_trigger", "divergences_by_trigger",
+        "divergence_count", "branch_failure_count", "per_root_timings",
+        "total_root_elapsed_s", "mean_root_elapsed_s", "timed_roots", "device",
+        "gpu_hours_root_elapsed_total", "gpu_hours_root_elapsed_per_root",
+        "heldout_evaluation", "official_test", "note",
+    }
+    assert required <= set(summary)
+    assert summary["missing_roots"] == [] and summary["returned_roots"] == 2
+    assert summary["eligible_roots"] == 2 and summary["empty_roots"] == 0
+    assert summary["design_rows"] == 6 and summary["design_columns"] == 9
+    assert set(summary["support_per_action"]) == {"0.001", "0.01", "0.05"}
+    assert set(summary["divergences_by_trigger"]) >= set(P.DIVERGENCE_TRIGGERS)
+    assert summary["per_root_timings"]["0"]["elapsed_s"] is not None
+    assert summary["timed_roots"] == 2 and summary["device"] == "cpu"
+    assert summary["gpu_hours_root_elapsed_total"] is None
