@@ -72,6 +72,53 @@ class Revision4BudgetTests(unittest.TestCase):
         g.settle("u", actual_card_seconds=10.0, status="complete", outcome=None)
         self.assertFalse(g.deadman.armed)
 
+    def test_guard_starts_independent_deadman_timer_on_admit_and_stops_on_settle(self):
+        calls = []
+        now = [1000.0]
+        def primary(uid, reason):
+            calls.append(("primary", uid, reason))
+            raise RuntimeError("watchdog release channel down")
+        def fallback(uid, reason):
+            calls.append(("fallback", uid, reason))
+            return {"released": True}
+        g = B.D3CBudgetGuard(
+            deadman_primary_release=primary, deadman_fallback_release=fallback,
+            clock=lambda: now[0], deadman_poll_interval_s=0.01)
+        g.admit("u-timer", ["TASL-2", "TASL-7"], now[0])
+        self.assertIsInstance(g.deadman, B.DeadmanLeaseRelease)
+        self.assertIsNotNone(g.deadman._thread)
+        self.assertTrue(g.deadman._thread.is_alive())
+        import time
+        time.sleep(0.05)
+        self.assertFalse(g.deadman.released)
+        now[0] = 1000.0 + B.DETECTION_LATENCY_S
+        deadline = time.time() + 2.0
+        while not g.deadman.released and time.time() < deadline:
+            time.sleep(0.01)
+        self.assertTrue(g.deadman.released)
+        self.assertEqual([c[0] for c in calls], ["primary", "fallback"])
+        self.assertAlmostEqual(g.deadman.result["detected_after_s"], B.DETECTION_LATENCY_S)
+        g.settle("u-timer", actual_card_seconds=10.0, status="interrupted", outcome=None)
+        self.assertFalse(g.deadman.armed)
+        self.assertFalse(g.deadman._thread.is_alive())
+
+    def test_undercounting_fresh_telemetry_stops_below_deadline_and_withholds_outcome(self):
+        g = B.D3CBudgetGuard()
+        g.admit("under-early", ["c1", "c2"], 1000.0)
+        calls = []
+        def hook(uid, reason):
+            calls.append((uid, reason))
+            return {"released": True}
+        r = g.watchdog(1100.0, observed_card_seconds=10.0, last_telemetry_at=1100.0,
+                       stop_hook=hook)
+        self.assertEqual(r["action"], "budget_stop")
+        self.assertEqual(calls, [("under-early", "invalid_or_untrusted_telemetry")])
+        self.assertTrue(g.state["active"]["telemetry_undercount"])
+        self.assertTrue(g.state["stopped"])
+        rec = g.settle("under-early", actual_card_seconds=10.0, status="complete", outcome=0.5)
+        self.assertFalse(rec["scientific_outcome_assigned"])
+        self.assertIsNone(rec["outcome"])
+
     def test_uncapped_actual_consumption_kept_beside_clamped_charge(self):
         g = B.D3CBudgetGuard()
         g.admit("u", ["c1", "c2"], 1000.0)

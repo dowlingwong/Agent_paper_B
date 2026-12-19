@@ -299,11 +299,18 @@ class D3CBudgetGuard:
 
     def __init__(self, state_path: str | Path | None = None, *, cap_gpu_h: float = CAP_GPU_H,
                  deadman_primary_release: Callable[[str, str], Any] | None = None,
-                 deadman_fallback_release: Callable[[str, str], Any] | None = None):
+                 deadman_fallback_release: Callable[[str, str], Any] | None = None,
+                 clock: Callable[[], float] | None = None,
+                 deadman_poll_interval_s: float = 1.0):
         self.state_path = Path(state_path) if state_path else None
         self.cap_gpu_h = float(cap_gpu_h)
         self.deadman_primary_release = deadman_primary_release
         self.deadman_fallback_release = deadman_fallback_release
+        # The guard's ``now`` arguments and the independent dead-man timer share this clock
+        # domain.  admit() aligns the timer's origin to the caller's first ``now`` value, so
+        # synthetic clocks and epoch/monotonic conventions cannot silence or pre-fire it.
+        self.clock = clock or time.monotonic
+        self.deadman_poll_interval_s = float(deadman_poll_interval_s)
         self.deadman: DeadmanLeaseRelease | None = None
         self.state: dict[str, Any] = {
             "schema": SCHEMA,
@@ -387,12 +394,21 @@ class D3CBudgetGuard:
         self.state["active"] = active
         self.state["outstanding_reserved_gpu_h"] = U_MAX_GPU_H
         if self.deadman_primary_release is not None:
+            now_float = float(now)
+            clock_offset = self.clock() - now_float
+            def deadman_clock(offset: float = clock_offset) -> float:
+                return self.clock() - offset
             self.deadman = DeadmanLeaseRelease(
                 unit_id, list(held_cards), primary_release=self.deadman_primary_release,
-                fallback_release=self.deadman_fallback_release)
-            self.deadman.arm(now)
+                fallback_release=self.deadman_fallback_release,
+                poll_interval_s=self.deadman_poll_interval_s, clock=deadman_clock)
+            self.deadman.arm(now_float)
+            # Finding 2 (Local -79 add. 3): arm alone does not release a stalled unit; the
+            # independent poller must be running from admission until settle/stop.
+            self.deadman.start()
         self._event("admitted", unit_id=unit_id, balance_before_gpu_h=decision["balance_gpu_h"],
-                    reserved_gpu_h=U_MAX_GPU_H, held_cards=list(held_cards))
+                    reserved_gpu_h=U_MAX_GPU_H, held_cards=list(held_cards),
+                    deadman_started=bool(self.deadman is not None))
         return dict(active)
 
     def observe(self, now: float, *, observed_card_seconds: float | None = None,
@@ -474,12 +490,13 @@ class D3CBudgetGuard:
             counted = UNIT_DEADLINE_CARD_SECONDS + RELEASE_RESERVE_CARD_SECONDS
         else:
             elapsed_wall = max(0.0, now_val - started)
+            held_card_wall = cards * elapsed_wall
             last = active.get("last_telemetry_at")
             if invalid:
                 # Untrusted earlier telemetry: count full elapsed wall time conservatively.
-                conservative = cards * elapsed_wall
+                conservative = held_card_wall
             elif last is None:
-                conservative = cards * elapsed_wall
+                conservative = held_card_wall
                 uncertain = True
             else:
                 last_val = _as_finite_float(last)
@@ -493,14 +510,26 @@ class D3CBudgetGuard:
                     # Future beyond tolerance/backward telemetry must not suppress the hard deadline.
                     invalid = True
                     active["telemetry_invalid"] = True
-                    outstanding = cards * elapsed_wall
-                    conservative = outstanding
+                    conservative = held_card_wall
                     uncertain = True
                 else:
                     gap = max(0.0, now_val - last_val)
                     if gap > TELEMETRY_MAX_GAP_S:
                         uncertain = True
-                    conservative = observed + cards * gap
+                    # The held cards have been charged card-seconds since started_at.  A fresh
+                    # or stale telemetry counter below cards * (telemetry time - started_at)
+                    # undercounts held card-seconds; floor by held wall time and treat it as
+                    # untrusted telemetry so it cannot pass the per-unit cap or yield an outcome.
+                    floor_at_telemetry = cards * max(0.0, last_val - started)
+                    if observed + 1e-9 < floor_at_telemetry:
+                        invalid = True
+                        active["telemetry_invalid"] = True
+                        active["telemetry_undercount"] = True
+                        active["undercount_observed_card_seconds"] = observed
+                        active["undercount_held_card_seconds_floor"] = floor_at_telemetry
+                        active["uncertain"] = True
+                        uncertain = True
+                    conservative = max(observed + cards * gap, held_card_wall)
             counted = max(observed, conservative)
             if not math.isfinite(counted):
                 invalid = True
