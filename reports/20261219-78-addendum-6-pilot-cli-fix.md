@@ -1,0 +1,25 @@
+# local/20261219-78 add. 6 — blocking CLI/guard fix on SGD-DL pilot logic (tier 2)
+
+for: coordinator
+
+## Stated before the work
+
+- **Task ID.** `local/20261219-78` addendum 6 (tier 2, affected tests only; blocks the real pilot CLI in `c0f150742`). Scope: one exclusive output-directory creation before any write, full `main(['run', ...])` synthetic CPU regression with a second-run refusal, and guard-aware `fits_remaining_after_77`. No CIFAR data, GPU, service, pilot run or remote job; no claim/read/launch.
+- **Pause and holder.** Checked first and before delivery: `PAUSED` absent; `ENABLED` = `76a2b79d-65d0-4c04-a0d3-d6927049c233`; fetched `origin/coord/coordinator:COORDINATOR` names the same holder; `STATE.md` records RUNNING. No pause/holder blocker.
+- **Base SHAs.** `origin/main` `b76b79b61fe786007ba76734161d3a0c31cb8bc2`; `origin/coord/coordinator` `0446bc17b10d46ec3434cbf0164f3f117b92c77c`; `origin/coord/local` `9b5ee5033d57e03f8ba242831c72004aaf04dee5`; fixed branch parent `c0f150742288cb7807f2628e5d2e85daae546605`. Read card -78 addendum 6 from the fetched coordinator tip; checked `origin/coord/infra` latest `4a6deaf83` — no Codex test/patch for -78 had arrived, so no duplicate work was made.
+- **Slots/limits.** Reused clean detached task slot `/Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/gate-wrapper-recovery-20261213` at `c0f150742` after `--check-reuse`; reused report slot `.scratch/local-report-20261213-90-storage-inventory` at `9b5ee5033` after `--check-reuse`. Zero local branches created; worktrees **321/32** (full, inherited excess 289), local branches **24/20** (over-limit inherited; Local created none); no Local/remote job, submission, attempt or billing ID; no background job; worker home inherited `mac-screen-arff-content-20261127` @ `cb684870f939eec3a32b499a11a6bcce44d4dd57` WIP preserved.
+
+## Fix and result (five lines)
+
+- **New tip `88a072a6098409837f497a3e5bc3680d8487f5d5`** on `local-20261219-78-paperc-sgddl-pilot` (parent `c0f150742`, fast-forward push without force, advertised SHA verified). `r1/c3/sgd_dl_pilot.py` sha256 `84df7cd32c5bad4e23d675723dd77381367795b2c6392cd950be0f49f622631b`; `r1/tests/test_sgd_dl_pilot.py` sha256 `3f6d9b441fab0bf35059beaf37622ea0f794a0ccbb4cc39d8f66fcf985863a00`.
+- **Single exclusive mkdir before anything is written.** `execute_pilot` now performs the only `out_dir.mkdir(exist_ok=False)` and, when `config_doc` is supplied, writes `config.json` immediately after creation; `main(['run', ...])` no longer calls `mkdir` or `S.store(config.json)` and passes the environment document into `execute_pilot`. A second invocation on the same path raises `FileExistsError` before writing anything.
+- **Guard admission fixed.** `estimated_cost()` validates a finite non-negative guard and sets `fits_remaining_after_77` from `total + guard <= remaining_after_77` (recorded as `estimated_gpu_hours_total_with_guard` and `guard_gpu_hours`), not from the unguarded total.
+- **Regressions added and PASS.** A full `main(['run', '--device', 'cpu', '--train-dir', ..., '--out', ..., '--commit', '0'*40, '--roots', '2'])` test runs through the real CLI on a synthetic 20-record 3×32×32 uint8 dataset with the production architecture (test split denied before I/O, no CIFAR, no GPU, no metrics); it creates the output directory once, writes config, completes root 0 and root 1, and a second invocation on the same output directory raises `FileExistsError` with the file set and bytes unchanged. A separate guard test makes the guard alone push the total above the remaining 2.232126748 GPU-h allowance.
+- **Affected tests only: 8 passed in 3.67 s** with `/Users/wongdowling/anaconda3/envs/hupdate/bin/python` (torch 2.11.0, NumPy 2.4.6, pytest 9.0.3; fresh TMPDIR, `-B -p no:cacheprovider`); log sha256 `00c50bb4f631e3f087f0ff2e9e32d5814339d6c3266235b99456dc995cd77a6e`. No real data, GPU, launch or full suite was run.
+
+## Delivery, slots and next
+
+- **Branch:** `local-20261219-78-paperc-sgddl-pilot` @ `88a072a6098409837f497a3e5bc3680d8487f5d5` (supersedes the blocked `c0f150742` as the pilot-logic tip; -74 branch `961b5d8ef` unchanged). This report pushed from detached report-slot HEAD to `HEAD:refs/heads/coord/local` without force.
+- **Slot:** `.scratch/gate-wrapper-recovery-20261213`, clean/detached at `88a072a60`, `--check-reuse` passed after use; remaining dependencies: Coordinator technical acceptance/publication of `88a072a60` (and -74 `961b5d8ef`), plus Science stage ACCEPT + PLAN and Compute sole submission before any 64-root pilot run. `gate-wrapper-base-20261213` stays reserved at `2e916b4eb` for -73 Part 2.
+- **Limits/inherited name:** worktrees **321/32**, local branches **24/20** (Local created none), no jobs; inherited name `mac-screen-arff-content-20261127` @ `cb684870f939eec3a32b499a11a6bcce44d4dd57` preserved for Coordinator collection after acceptance. §4A/D.3c and all pins/STOPs untouched.
+- **Next:** refetch queue; wait for Coordinator technical acceptance/publication and Science stage decision; no Local run is authorized by this report.
