@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import sys
 import time
 from collections.abc import Mapping
 from pathlib import Path
@@ -279,6 +280,7 @@ def test_b4f_executor_end_to_end_fixture_start(tmp_path, sidecars, task_name):
         "x_supply": lambda _view, _row: {"vector": RAW, "version": "fixture-X/v1",
                                           "digest": R.X_MODEL_SHA256},
         "audit_runner": _audit_runner_factory(events),
+        "audit_environment_probe": lambda: {"ok": True},
         "base_dir": str(REPO),
     }
     # Pre-settle the one-time K/P refit consumption receipts matching the routing table.
@@ -483,6 +485,9 @@ def test_runner_settles_environment_refusal_zero_fit_and_allows_single_retry(tmp
         release_primary=lambda u, r: {"released": True},
         release_fallback=lambda u, r: {"released": True},
         arm_executor=lambda **kw: None, audit_executor=refuse_audit,
+        executor_config={"schema": E.EXECUTOR_SCHEMA,
+                         "proposer_manifest": {"proposer": {}},
+                         "audit_environment_probe": lambda: {"ok": True}},
         deadman_poll_interval_s=0.05)
     runner.admit(host_free_bytes={"c03-001-175.gridka.de": 20 * G.GIB},
                  host_free_entries={"c03-001-175.gridka.de": 2_000_000},
@@ -503,3 +508,119 @@ def test_proposer_manifest_required_for_launch_unit():
         BR.B4FUnitRunner._require_proposer_manifest({"schema": E.EXECUTOR_SCHEMA})
     BR.B4FUnitRunner._require_proposer_manifest(
         {"schema": E.EXECUTOR_SCHEMA, "proposer_manifest": {"proposer": {}}})
+
+
+def test_production_environment_probe_bound_produces_zero_fit_refusal(tmp_path, monkeypatch):
+    from r1.c3 import b4f_consumers as CS
+    from r1.c3 import d3c_audit_isolation as AI
+
+    monkeypatch.setenv("B4F_AUDIT_PYTHON", sys.executable)
+    monkeypatch.setenv("B4F_AUDIT_HARNESS_ROOT", str(REPO))
+    monkeypatch.setenv("B4F_AUDIT_REQUIRED_MODULES", "json")
+    ok = E.production_audit_environment_probe()
+    assert ok["schema"] == E.AUDIT_ENVIRONMENT_PROBE_SCHEMA and ok["ok"] is True
+    monkeypatch.setenv("B4F_AUDIT_PYTHON", str(tmp_path / "missing-python"))
+    row = {"campaign_id": "openml_climate__s11300005",
+           "task": "openml_climate", "start_seed": 11300005, "order": 4,
+           "arm_order": ["L", "K", "P", "X"],
+           "audit_seeds": list(range(11400001, 11400011))}
+    attempt_id = f"{row['campaign_id']}__a01"
+    attempt_root = tmp_path / "attempt"
+    attempt_root.mkdir()
+    policy = AI.PathPolicy(permitted_read_roots=[attempt_root, tmp_path],
+                           permitted_write_roots=[attempt_root, tmp_path])
+    consumers = CS.B4FConsumerBoundary(
+        admission_unit_id=row["campaign_id"], attempt_id=attempt_id,
+        unit_root=attempt_root, policy=policy)
+    consumers.prepare_roots()
+    charged = []
+    cfg = {
+        "schema": E.EXECUTOR_SCHEMA, "roster_row": row,
+        "audit_runner": lambda *_a, **_k: (_ for _ in ()).throw(
+            AssertionError("runner must not be called on environment refusal")),
+        "audit_environment_probe": E.PRODUCTION_AUDIT_ENVIRONMENT_PROBE,
+    }
+    with pytest.raises(G.B4FEnvironmentRefusal, match="python"):
+        E.audit_executor(
+            unit_id=row["campaign_id"], attempt_id=attempt_id,
+            attempt_root=attempt_root, consumers=consumers,
+            audit_fit=lambda **kw: charged.append(dict(kw)), limits=None,
+            executor_config=cfg)
+    assert charged == []
+    refusal = json.loads((attempt_root / "audits" /
+                          f"environment-refusal-{attempt_id}.json").read_text())
+    assert refusal["fits_started"] == 0 and refusal["label_read"] is False
+    assert "python" in refusal["reason"]
+
+
+def test_runner_production_probe_settles_zero_fit_environment_refusal(tmp_path, monkeypatch):
+    monkeypatch.setenv("B4F_AUDIT_PYTHON", str(tmp_path / "missing-python"))
+    monkeypatch.setenv("B4F_AUDIT_HARNESS_ROOT", str(REPO))
+    monkeypatch.setenv("B4F_AUDIT_REQUIRED_MODULES", "json")
+    row = {"campaign_id": "openml_climate__s11300005",
+           "task": "openml_climate", "start_seed": 11300005, "order": 1,
+           "arm_order": ["P", "K", "X", "L"],
+           "audit_seeds": list(range(11400001, 11400011))}
+    unit_id = row["campaign_id"]
+    attempt_id = f"{unit_id}__a01"
+    audit_state = tmp_path / "audit.json"
+    cfg = {
+        "schema": E.EXECUTOR_SCHEMA, "roster_row": row,
+        "proposer_manifest": {"proposer": {}},
+        "audit_runner": lambda *_a, **_k: [],
+        "audit_environment_probe": E.PRODUCTION_AUDIT_ENVIRONMENT_PROBE,
+    }
+    runner = BR.B4FUnitRunner(
+        unit_id=unit_id, attempt_id=attempt_id, host="c03-001-175.gridka.de",
+        card="GPU-test-0001", attempt_root=tmp_path / "attempt",
+        launch_root=tmp_path, roster_row=row,
+        budget_state_path=tmp_path / "budget.json",
+        storage_state_path=tmp_path / "storage.json",
+        audit_state_path=audit_state,
+        release_primary=lambda u, r: {"released": True},
+        release_fallback=lambda u, r: {"released": True},
+        arm_executor=lambda **kw: None, audit_executor=E.audit_executor,
+        executor_config=cfg, deadman_poll_interval_s=0.05)
+    runner.admit(host_free_bytes={"c03-001-175.gridka.de": 20 * G.GIB},
+                 host_free_entries={"c03-001-175.gridka.de": 2_000_000},
+                 now=time.monotonic(), acquired_at=time.monotonic())
+    with pytest.raises(BR.B4FRunnerError):
+        runner.execute()
+    assert runner.audit_guard.state["fits_used"] == 0
+    assert runner.audit_guard.state["units"][attempt_id]["status"] == "environment_refusal"
+    assert runner.audit_guard.terminal_receipt(attempt_id)["fits"] == 0
+    refusal = tmp_path / "attempt" / "audits" / f"environment-refusal-{attempt_id}.json"
+    assert json.loads(refusal.read_text())["fits_started"] == 0
+
+
+def test_runner_requires_executor_config_and_environment_probe(tmp_path):
+    row = {"campaign_id": "digits_mlp__s11300001",
+           "order": 1, "arm_order": ["P", "K", "X", "L"],
+           "audit_seeds": list(range(11400001, 11400011))}
+    common = dict(
+        unit_id="digits_mlp__s11300001", attempt_id="digits_mlp__s11300001__a01",
+        host="c03-001-175.gridka.de", card="GPU-test-0001",
+        attempt_root=tmp_path / "attempt", launch_root=tmp_path,
+        roster_row=row, budget_state_path=tmp_path / "budget.json",
+        storage_state_path=tmp_path / "storage.json",
+        release_primary=lambda u, r: {"released": True},
+        release_fallback=lambda u, r: {"released": True},
+        deadman_poll_interval_s=0.05)
+    with pytest.raises(BR.B4FRunnerError, match="environment"):
+        BR.B4FUnitRunner(
+            **common, arm_executor=lambda **kw: None, audit_executor=lambda **kw: None,
+            executor_config={"schema": E.EXECUTOR_SCHEMA,
+                             "proposer_manifest": {"proposer": {}},
+                             "audit_runner": lambda *_a, **_k: []})
+    arms = []
+    runner = BR.B4FUnitRunner(
+        **common, arm_executor=lambda **kw: arms.append(kw),
+        audit_executor=lambda **kw: None, executor_config=None)
+    runner.admit(host_free_bytes={"c03-001-175.gridka.de": 20 * G.GIB},
+                 host_free_entries={"c03-001-175.gridka.de": 2_000_000},
+                 now=time.monotonic(), acquired_at=time.monotonic())
+    with pytest.raises(BR.B4FRunnerError, match="executor_config"):
+        runner.execute()
+    assert arms == []
+    with pytest.raises(BR.B4FRunnerError, match="executor_config"):
+        runner.admit_audit_unit(now=time.monotonic())

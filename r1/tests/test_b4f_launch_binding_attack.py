@@ -305,6 +305,11 @@ def test_storage_requires_copy_volume_check(tmp_path):
         "attempt_root": str(tmp_path / "attempt"),
         "launch_root": str(tmp_path),
         "heartbeat_path": str(tmp_path / "attempt" / "heartbeat.json"),
+        "executor_config": {
+            "schema": "paperb_b4f_executor_config/v1",
+            "proposer_manifest": {"proposer": {}},
+            "audit_environment_probe": lambda: {"ok": True},
+        },
         "refit_state_path": str(tmp_path / "refit.json"),
         "audit_state_path": str(tmp_path / "audit.json"),
         "weight_gate_state_path": str(tmp_path / "weight_gate.json"),

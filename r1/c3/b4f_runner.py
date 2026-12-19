@@ -19,6 +19,7 @@ without launching a lease, model, GPU or data read.
 """
 from __future__ import annotations
 
+import importlib
 import json
 import threading
 import time
@@ -107,7 +108,9 @@ class B4FUnitRunner:
         self.weight_gate_inputs = (dict(weight_gate_inputs)
                                    if isinstance(weight_gate_inputs, Mapping) else None)
         self.executor_config = executor_config
-        self._require_proposer_manifest(executor_config)
+        if executor_config is not None:
+            self._require_proposer_manifest(executor_config)
+            self._require_environment_probe(executor_config)
         self.weight_gate_result: dict[str, Any] | None = None
         # Call sites: storage and budget guards are constructed before admission.
         self.storage = G.B4FStorageGuard(storage_state_path)
@@ -133,10 +136,7 @@ class B4FUnitRunner:
         self._lock = threading.Lock()
 
     @staticmethod
-    def _require_proposer_manifest(executor_config: Any) -> None:
-        """M1: a launch executor_config must bind proposer_manifest (no silent skip)."""
-        if executor_config is None:
-            return
+    def _load_executor_config(executor_config: Any) -> dict[str, Any]:
         raw = executor_config
         if isinstance(raw, (str, Path)):
             try:
@@ -145,10 +145,59 @@ class B4FUnitRunner:
                 raise B4FRunnerError("executor_config is unreadable") from exc
         if not isinstance(raw, Mapping):
             raise B4FRunnerError("executor_config must be a mapping or JSON path")
+        return dict(raw)
+
+    @classmethod
+    def _require_proposer_manifest(cls, executor_config: Any) -> None:
+        """M1: a launch executor_config must bind proposer_manifest (no silent skip)."""
+        if executor_config is None:
+            raise B4FRunnerError("executor_config is required for a launch unit")
+        raw = cls._load_executor_config(executor_config)
         manifest = raw.get("proposer_manifest")
         if not isinstance(manifest, Mapping):
             raise B4FRunnerError(
                 "executor_config.proposer_manifest is required for a launch unit")
+
+    @classmethod
+    def _require_environment_probe(cls, executor_config: Any) -> None:
+        """B9: a launch executor_config must bind a pre-fit environment-refusal producer."""
+        if executor_config is None:
+            raise B4FRunnerError(
+                "executor_config is required for a launch unit (environment refusal producer)")
+        raw = cls._load_executor_config(executor_config)
+        producer = raw.get("audit_environment_probe")
+        if producer is not None:
+            if callable(producer):
+                return
+            if (isinstance(producer, str) and producer.count(":") == 1
+                    and all(part.strip() for part in producer.split(":", 1))):
+                return
+            raise B4FRunnerError(
+                "executor_config.audit_environment_probe must be a callable or 'module:callable' "
+                "environment refusal producer")
+        runner_spec = raw.get("audit_runner")
+        runner_obj = runner_spec
+        if isinstance(runner_spec, str) and runner_spec.count(":") == 1:
+            module_name, attr = runner_spec.split(":", 1)
+            try:
+                runner_obj = getattr(importlib.import_module(module_name), attr, None)
+            except Exception:  # noqa: BLE001 - unresolved runner has no probe attribute
+                runner_obj = None
+        if runner_obj is not None and (
+                callable(getattr(runner_obj, "environment_probe", None))
+                or callable(getattr(runner_obj, "preflight", None))):
+            return
+        raise B4FRunnerError(
+            "executor_config must bind an audit environment refusal producer in "
+            "audit_environment_probe (or audit_runner.environment_probe/preflight)")
+
+    def _require_launch_executor_config(self) -> None:
+        if self.executor_config is None:
+            raise B4FRunnerError(
+                "executor_config is required for a launch unit "
+                "(proposer_manifest and environment refusal producer)")
+        self._require_proposer_manifest(self.executor_config)
+        self._require_environment_probe(self.executor_config)
 
     def _arm_order(self) -> list[str]:
         if self.roster_row is None:
@@ -427,6 +476,15 @@ class B4FUnitRunner:
         """Run the four arm callbacks then the audit callback, and settle the unit."""
         if not self.admitted:
             raise B4FRunnerError("unit is not admitted")
+        try:
+            self._require_launch_executor_config()
+        except B4FRunnerError:
+            if self.budget.state.get("active") is not None:
+                try:
+                    self.abort_active_unit("missing_or_invalid_executor_config")
+                except Exception:
+                    pass
+            raise
         arm_fn = arm_executor or self.arm_executor
         audit_fn = audit_executor or self.audit_executor
         if arm_fn is None:
@@ -625,6 +683,7 @@ class B4FUnitRunner:
 
     def admit_audit_unit(self, now: float | None = None, *,
                          seeds: list[int] | tuple[int, ...] | None = None) -> dict[str, Any]:
+        self._require_launch_executor_config()
         if seeds is None and self.roster_row is not None:
             raw = self.roster_row.get("audit_seeds")
             if isinstance(raw, (list, tuple)):

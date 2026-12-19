@@ -71,7 +71,7 @@ def _runner(tmp_path: Path, *, clock=None, release_primary=None, release_fallbac
             deadman_poll_interval_s: float = 1.0, stop_hook=None,
             budget_state_path=None, storage_state_path=None, arm_executor=None,
             audit_state_path=None, roster_row=None, weight_gate_state_path=None,
-            weight_gate_inputs=None):
+            weight_gate_inputs=None, executor_config=None):
     return R.B4FUnitRunner(
         unit_id="digits_mlp__s11300001",
         attempt_id="digits_mlp__s11300001__a01",
@@ -94,7 +94,16 @@ def _runner(tmp_path: Path, *, clock=None, release_primary=None, release_fallbac
         clock=clock or FakeClock(),
         deadman_poll_interval_s=deadman_poll_interval_s,
         arm_executor=arm_executor,
+        executor_config=(executor_config if executor_config is not None else _executor_config()),
     )
+
+
+def _executor_config():
+    return {
+        "schema": "paperb_b4f_executor_config/v1",
+        "proposer_manifest": {"proposer": {}},
+        "audit_environment_probe": lambda: {"ok": True},
+    }
 
 
 def test_constants_match_stage_record():
@@ -220,6 +229,7 @@ def test_wrapper_storage_refusal_before_any_arm(tmp_path):
     arms = []
     calls, primary, fallback = _release_recorder()
     config = {
+        "executor_config": _executor_config(),
         "unit_id": "digits_mlp__s11300001",
         "attempt_id": "digits_mlp__s11300001__a01",
         "host": "c03-001-175.gridka.de",
@@ -269,6 +279,7 @@ def test_wrapper_heartbeat_arms_and_complete_settlement(tmp_path):
     calls, primary, fallback = _release_recorder()
     clock = FakeClock()
     config = {
+        "executor_config": _executor_config(),
         "unit_id": "digits_mlp__s11300001",
         "attempt_id": "digits_mlp__s11300001__a01",
         "host": "c03-001-175.gridka.de",
@@ -604,6 +615,7 @@ def test_submit_deadman_reads_log_heartbeat_and_start_deadline(tmp_path):
 def test_wrapper_rejects_release_timeout_beyond_bound(tmp_path):
     wrapper_mod = _load_tool("b4f_job_wrapper")
     config = {
+        "executor_config": _executor_config(),
         "unit_id": "digits_mlp__s11300001",
         "attempt_id": "digits_mlp__s11300001__a01",
         "host": "c03-001-175.gridka.de",
@@ -634,6 +646,7 @@ def test_wrapper_rejects_release_timeout_beyond_bound(tmp_path):
 def test_wrapper_requires_both_executors_bound(tmp_path):
     wrapper_mod = _load_tool("b4f_job_wrapper")
     config = {
+        "executor_config": _executor_config(),
         "unit_id": "digits_mlp__s11300001",
         "attempt_id": "digits_mlp__s11300001__a01",
         "host": "c03-001-175.gridka.de",
@@ -668,6 +681,7 @@ def test_wrapper_requires_durable_state_paths(tmp_path):
         "host": "c03-001-175.gridka.de", "card": "GPU-test-0001",
         "attempt_root": str(tmp_path / "attempt"), "launch_root": str(tmp_path),
         "heartbeat_path": str(tmp_path / "heartbeat.json"),
+        "executor_config": _executor_config(),
         "host_free_bytes": {"c03-001-175.gridka.de": 20 * G.GIB},
         "host_free_entries": {"c03-001-175.gridka.de": 2_000_000},
         "refit_state_path": str(tmp_path / "refit.json"),
@@ -709,6 +723,7 @@ def test_storage_copy_refusal(tmp_path):
     wrapper_mod = _load_tool("b4f_job_wrapper")
     calls, primary, fallback = _release_recorder()
     config = {
+        "executor_config": _executor_config(),
         "unit_id": "digits_mlp__s11300001",
         "attempt_id": "digits_mlp__s11300001__a01",
         "host": "c03-001-175.gridka.de",
@@ -779,6 +794,7 @@ def test_poll_interval_over_bound_rejected(tmp_path):
         G.B4FBudgetGuard(deadman_poll_interval_s=float("nan"))
     wrapper_mod = _load_tool("b4f_job_wrapper")
     config = {
+        "executor_config": _executor_config(),
         "unit_id": "digits_mlp__s11300001",
         "attempt_id": "digits_mlp__s11300001__a01",
         "host": "c03-001-175.gridka.de",
@@ -885,6 +901,7 @@ def test_hard_scheduler_limit_and_unconfirmed_release_charge_bound(tmp_path):
     wrapper_mod = _load_tool("b4f_job_wrapper")
     # The scheduler side action limit is 3,599 s and cannot be widened.
     base_config = {
+        "executor_config": _executor_config(),
         "unit_id": "digits_mlp__s11300001",
         "attempt_id": "digits_mlp__s11300001__a01",
         "host": "c03-001-175.gridka.de", "card": "GPU-test-0001",

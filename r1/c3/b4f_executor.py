@@ -36,6 +36,7 @@ import importlib
 import json
 import math
 import os
+import subprocess
 import time
 from pathlib import Path
 from typing import Any, Callable, Mapping, Sequence
@@ -863,6 +864,58 @@ def _read_audit_doc(path: Path) -> dict[str, Any]:
 def _find_arm_search(attempt_root: Path, arm: str, attempt_id: str) -> Path | None:
     root = attempt_root / "search" / arm / attempt_id
     return root if root.is_dir() else None
+
+
+PRODUCTION_AUDIT_ENVIRONMENT_PROBE = "r1.c3.b4f_executor:production_audit_environment_probe"
+AUDIT_ENVIRONMENT_PROBE_SCHEMA = "paperb_b4f_audit_environment_probe/v1"
+
+
+def production_audit_environment_probe() -> dict[str, Any]:
+    """Pre-fit/pre-label-read production environment probe for the §4F audit path.
+
+    Runs before any audit fit, label read, cache open or search read.  The launch
+    binding supplies the pinned worker interpreter, harness checkout, required
+    modules and (when OpenML tasks are audits) the data-cache root through the
+    declared environment variables.  Missing/unusable prerequisites refuse with
+    ``B4FEnvironmentRefusal`` so the runner can settle a zero-fit
+    ``environment_refusal`` and exercise only the single stage-wide retry.
+    """
+    python = os.environ.get("B4F_AUDIT_PYTHON")
+    harness_root = os.environ.get("B4F_AUDIT_HARNESS_ROOT")
+    if not python or not os.path.isfile(python) or not os.access(python, os.X_OK):
+        raise G.B4FEnvironmentRefusal("audit worker python missing or not executable")
+    if not harness_root or not os.path.isdir(harness_root):
+        raise G.B4FEnvironmentRefusal("audit harness root missing or not a directory")
+    raw_modules = os.environ.get("B4F_AUDIT_REQUIRED_MODULES", "numpy")
+    modules = [m.strip() for m in raw_modules.split(",") if m.strip()]
+    cache_root = os.environ.get("B4F_AUDIT_DATA_CACHE_ROOT")
+    if cache_root and not os.path.isdir(cache_root):
+        raise G.B4FEnvironmentRefusal("audit data cache root missing or not a directory")
+    code = (
+        "import importlib, sys\n"
+        "for module in sys.argv[1:]:\n"
+        "    importlib.import_module(module)\n"
+    )
+    try:
+        proc = subprocess.run(
+            [python, "-c", code, *modules],
+            capture_output=True, text=True, timeout=60,
+        )
+    except Exception as exc:  # noqa: BLE001 - a failed probe is an environment refusal
+        raise G.B4FEnvironmentRefusal(
+            f"audit worker environment probe failed: {type(exc).__name__}: {exc}") from exc
+    if proc.returncode != 0:
+        detail = (proc.stderr or proc.stdout or "").strip()[-300:]
+        raise G.B4FEnvironmentRefusal(
+            "audit worker required modules unavailable: " + (detail or str(proc.returncode)))
+    return {
+        "schema": AUDIT_ENVIRONMENT_PROBE_SCHEMA,
+        "ok": True,
+        "python": python,
+        "harness_root": harness_root,
+        "required_modules": modules,
+        "data_cache_root": cache_root,
+    }
 
 
 def _environment_refusal_reason(cfg: Mapping[str, Any], runner_fn: Any,

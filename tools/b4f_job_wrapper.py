@@ -138,6 +138,11 @@ class B4FJobWrapper:
         missing = [key for key in self.REQUIRED_CONFIG if key not in launch_config]
         if missing:
             raise B4FLaunchBindingError(f"launch_config missing: {', '.join(missing)}")
+        if (launch_config.get("executor_config") is None
+                and not launch_config.get("executor_config_path")):
+            raise B4FLaunchBindingError(
+                "launch_config.executor_config or executor_config_path is required "
+                "for a launch unit")
         if not (0.0 < float(heartbeat_interval_s) < G.DETECTION_LATENCY_S):
             raise B4FLaunchBindingError("heartbeat_interval_s must be positive and below the 5 s detection latency")
         try:
@@ -181,12 +186,17 @@ class B4FJobWrapper:
                 raw_exec_cfg = json.loads(_exec_path.read_text(encoding="utf-8"))
             except (OSError, json.JSONDecodeError) as exc:
                 raise B4FLaunchBindingError("executor_config_path is unreadable") from exc
-        if raw_exec_cfg is not None:
-            if not isinstance(raw_exec_cfg, Mapping):
-                raise B4FLaunchBindingError("executor_config must be a mapping")
-            if not isinstance(raw_exec_cfg.get("proposer_manifest"), Mapping):
-                raise B4FLaunchBindingError(
-                    "executor_config.proposer_manifest is required for a launch unit")
+        if raw_exec_cfg is None:
+            raise B4FLaunchBindingError(
+                "launch_config.executor_config or executor_config_path is required "
+                "for a launch unit")
+        if not isinstance(raw_exec_cfg, Mapping):
+            raise B4FLaunchBindingError("executor_config must be a mapping")
+        try:
+            R.B4FUnitRunner._require_proposer_manifest(raw_exec_cfg)
+            R.B4FUnitRunner._require_environment_probe(raw_exec_cfg)
+        except R.B4FRunnerError as exc:
+            raise B4FLaunchBindingError(str(exc)) from exc
         job_id = self.config.get("job_id")
         release_cfg = self.config.get("release") or {}
         for channel in ("primary", "fallback"):
