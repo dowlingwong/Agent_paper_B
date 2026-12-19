@@ -889,6 +889,7 @@ REFIT_CAP_GPU_H = 2.0
 REFIT_IDS = ("K", "P")
 AUDIT_CAP_CPU_H = 48.0
 AUDIT_FIT_CEILING_S = 9.213626373626374
+AUDIT_K = 10
 AUDIT_FITS_PER_START = 50
 AUDIT_FITS_TOTAL = 18200
 AUDIT_UNIT_CEILING_S = AUDIT_FITS_PER_START * AUDIT_FIT_CEILING_S
@@ -904,13 +905,77 @@ CAMPAIGN_CAPS = {
 REFIT_SCHEMA = "b4f_refit_guard/v1"
 AUDIT_SCHEMA = "b4f_audit_guard/v1"
 CAMPAIGN_SCHEMA = "b4f_campaign_limits/v1"
+REFIT_CONSUMPTION_SCHEMA = "b4f_refit_consumption/v1"
+REFIT_TERMINAL_SCHEMA = "b4f_refit_terminal/v1"
+AUDIT_CONSUMPTION_SCHEMA = "b4f_audit_consumption/v1"
+AUDIT_TERMINAL_SCHEMA = "b4f_audit_terminal/v1"
+WEIGHT_GATE_SCHEMA = "b4f_loaded_weight_gate/v1"
+HEX64_RE = re.compile(r"^[0-9a-f]{64}$")
+
+
+class B4FWeightGateStop(RuntimeError):
+    """The pre-campaign loaded-weight gate failed; stage STOP before exposure."""
+
+
+def _valid_hex64(value: Any) -> bool:
+    return isinstance(value, str) and bool(HEX64_RE.fullmatch(value))
+
+
+def _finite_number(value: Any) -> bool:
+    return (isinstance(value, (int, float)) and not isinstance(value, bool)
+            and math.isfinite(float(value)))
+
+
+def _strict_json(path: Path, what: str) -> Any:
+    path = Path(path)
+    if not path.is_file() or path.is_symlink():
+        raise B4FBudgetStop(f"{what} is not a regular file: {path}")
+
+    def no_dups(pairs):
+        out = {}
+        for key, value in pairs:
+            if key in out:
+                raise ValueError(f"duplicate key {key!r}")
+            out[key] = value
+        return out
+
+    try:
+        return json.loads(path.read_text(), object_pairs_hook=no_dups)
+    except Exception as exc:
+        raise B4FBudgetStop(
+            f"{what} is malformed or ambiguous: {type(exc).__name__}: {exc}") from exc
+
+
+def _atomic_json_durable(path: Path, data: Mapping[str, Any]) -> None:
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    _atomic_json(path, data)
+
+
+def _consumption_root_for(state_path: Path | None, explicit: str | Path | None,
+                          label: str) -> Path | None:
+    # Keep consumption records as flat files beside the guard state so a
+    # launch-root scan never mistakes a consumption directory for an attempt.
+    if explicit is not None:
+        return Path(explicit)
+    if state_path is not None:
+        return state_path.parent
+    return None
 
 
 class B4FRefitGuard:
-    """Enforce the two one-time locked refits (cap 2 GPU-h total, one attempt each)."""
+    """Enforce the two one-time locked refits (cap 2 GPU-h, one attempt each).
 
-    def __init__(self, state_path: str | Path | None = None, *, cap_gpu_h: float = REFIT_CAP_GPU_H):
+    A durable consumption record (refit name, recipe/inputs digests, start
+    time, ``consumed: true``) is written before each refit.  A record without a
+    terminal receipt is refused on restart, and any ambiguous/duplicate record
+    refuses the refit.  Refits have no recovery.
+    """
+
+    def __init__(self, state_path: str | Path | None = None, *, cap_gpu_h: float = REFIT_CAP_GPU_H,
+                 consumption_root: str | Path | None = None):
         self.state_path = Path(state_path) if state_path else None
+        self.consumption_root = _consumption_root_for(self.state_path, consumption_root, "refit")
         self.cap_gpu_h = float(cap_gpu_h)
         self.state: dict[str, Any] = {
             "schema": REFIT_SCHEMA, "cap_gpu_h": self.cap_gpu_h,
@@ -927,14 +992,91 @@ class B4FRefitGuard:
         if self.state_path:
             _atomic_json(self.state_path, self.state)
 
+    def _handled_dir(self) -> Path | None:
+        return self.consumption_root
+
+    def _prefix(self) -> str:
+        return self.state_path.stem if self.state_path is not None else "b4f"
+
+    def _consumption_path(self, refit_id: str) -> Path:
+        return self._handled_dir() / (
+            f"{self._prefix()}_refit_{refit_id}.consumption.json")
+
+    def _terminal_path(self, refit_id: str) -> Path:
+        return self._handled_dir() / (
+            f"{self._prefix()}_refit_{refit_id}.terminal.json")
+
+    def _validate_consumption_record(self, refit_id: str) -> dict[str, Any] | None:
+        d = self._handled_dir()
+        if d is None or not d.exists():
+            return None
+        if not d.is_dir():
+            raise B4FBudgetStop("refit consumption path is not a directory; ambiguous")
+        cp, tp = self._consumption_path(refit_id), self._terminal_path(refit_id)
+        allowed = {cp.name, tp.name}
+        token = f"{self._prefix()}_refit_{refit_id}."
+        unexpected = sorted(p.name for p in d.iterdir()
+                            if p.name.startswith(token) and p.name not in allowed)
+        if unexpected:
+            raise B4FBudgetStop(
+                f"ambiguous refit consumption records for {refit_id}: {unexpected}")
+        if cp.exists():
+            rec = _strict_json(cp, f"refit consumption record {refit_id}")
+            if (not isinstance(rec, Mapping)
+                    or rec.get("schema") != REFIT_CONSUMPTION_SCHEMA
+                    or rec.get("refit_id") != refit_id
+                    or rec.get("consumed") is not True
+                    or not _valid_hex64(rec.get("recipe_sha256"))
+                    or not _valid_hex64(rec.get("inputs_sha256"))
+                    or not _finite_number(rec.get("started_at"))
+                    or float(rec.get("started_at")) < 0.0):
+                raise B4FBudgetStop(
+                    f"refit consumption record {refit_id} is malformed or ambiguous")
+            if tp.exists():
+                term = _strict_json(tp, f"refit terminal receipt {refit_id}")
+                if (not isinstance(term, Mapping)
+                        or term.get("schema") != REFIT_TERMINAL_SCHEMA
+                        or term.get("refit_id") != refit_id
+                        or term.get("terminal") is not True
+                        or not isinstance(term.get("status"), str)
+                        or not _finite_number(term.get("actual_gpu_h"))
+                        or not _finite_number(term.get("charged_gpu_h"))
+                        or (term.get("weights_sha256") is not None
+                            and not _valid_hex64(term.get("weights_sha256")))):
+                    raise B4FBudgetStop(
+                        f"refit terminal receipt {refit_id} is malformed or ambiguous")
+                return {"record": dict(rec), "terminal": dict(term)}
+            return {"record": dict(rec), "terminal": None}
+        if tp.exists():
+            raise B4FBudgetStop(
+                f"refit terminal receipt {refit_id} exists without consumption record; ambiguous")
+        return None
+
     def admit(self, refit_id: str, now: float, *,
-              projected_gpu_h: float = 0.0) -> dict[str, Any]:
+              projected_gpu_h: float = 0.0,
+              recipe_sha256: str | None = None,
+              inputs_sha256: str | None = None) -> dict[str, Any]:
         if refit_id not in REFIT_IDS:
             raise B4FBudgetStop(f"unknown refit id {refit_id!r}")
         if self.state["stopped"]:
             raise B4FBudgetStop(self.state["stop_reason"] or "refit_guard_stopped")
-        if refit_id in self.state["attempts"]:
+        existing = self._validate_consumption_record(refit_id)
+        if existing is not None:
+            if existing["terminal"] is None:
+                raise B4FBudgetStop(
+                    f"refit {refit_id} has a consumption record without a terminal receipt; refuse")
             raise B4FBudgetStop(f"refit {refit_id} is a consumed one-time operation; no repeat")
+        if refit_id in self.state["attempts"]:
+            raise B4FBudgetStop(
+                f"refit {refit_id} has guard state but no consumption record; ambiguous")
+        if self.consumption_root is not None:
+            for rid in sorted(self.state["attempts"]):
+                if self._validate_consumption_record(rid) is None:
+                    raise B4FBudgetStop(
+                        f"refit {rid} has guard state but no consumption record; ambiguous")
+        if not _valid_hex64(recipe_sha256) or not _valid_hex64(inputs_sha256):
+            raise B4FBudgetStop(
+                "refit admission requires valid recipe_sha256 and inputs_sha256 digests")
         remaining = self.cap_gpu_h - float(self.state["charged_gpu_h"])
         projected = max(0.0, float(projected_gpu_h))
         if projected > remaining + 1e-12:
@@ -942,18 +1084,35 @@ class B4FRefitGuard:
             self.state["stop_reason"] = "refit_cap_exceeded"
             self._save()
             raise B4FBudgetStop("refit admission exceeds the 2 GPU-h refit cap")
-        self.state["attempts"][refit_id] = {"started_at": float(now),
-                                           "projected_gpu_h": projected, "status": "active"}
+        d = self._handled_dir()
+        record_path = None
+        if d is not None:
+            d.mkdir(parents=True, exist_ok=True)
+            record_path = self._consumption_path(refit_id)
+            _atomic_json_durable(record_path, {
+                "schema": REFIT_CONSUMPTION_SCHEMA, "refit_id": refit_id,
+                "recipe_sha256": recipe_sha256, "inputs_sha256": inputs_sha256,
+                "started_at": float(now), "started_utc": utc(now),
+                "projected_gpu_h": projected, "consumed": True,
+            })
+        self.state["attempts"][refit_id] = {
+            "started_at": float(now), "projected_gpu_h": projected, "status": "active",
+            "recipe_sha256": recipe_sha256, "inputs_sha256": inputs_sha256,
+            "consumption_record": str(record_path) if record_path is not None else None}
         self.state["units"].append({"refit_id": refit_id, "event": "admitted",
                                     "at": _now_iso()})
         self._save()
         return {"refit_id": refit_id, "remaining_gpu_h_before": remaining,
-                "projected_gpu_h": projected}
+                "projected_gpu_h": projected,
+                "consumption_record": str(record_path) if record_path is not None else None}
 
-    def settle(self, refit_id: str, *, actual_gpu_h: float, status: str = "complete") -> dict[str, Any]:
+    def settle(self, refit_id: str, *, actual_gpu_h: float, status: str = "complete",
+               weights_sha256: str | None = None) -> dict[str, Any]:
         attempt = self.state["attempts"].get(refit_id)
         if not attempt or attempt.get("status") != "active":
             raise B4FBudgetStop(f"refit {refit_id} is not active")
+        if weights_sha256 is not None and not _valid_hex64(weights_sha256):
+            raise B4FBudgetStop("refit weights_sha256 must be a 64-hex digest")
         actual = float(actual_gpu_h)
         if not math.isfinite(actual) or actual < 0.0:
             actual = self.cap_gpu_h
@@ -966,26 +1125,67 @@ class B4FRefitGuard:
         self.state["charged_gpu_h"] = float(self.state["charged_gpu_h"]) + charged
         self.state["actual_gpu_h"] = float(self.state["actual_gpu_h"]) + actual
         attempt.update({"status": status, "actual_gpu_h": actual,
-                        "charged_gpu_h": charged, "settled_at": _now_iso()})
+                        "charged_gpu_h": charged, "settled_at": _now_iso(),
+                        "weights_sha256": weights_sha256})
         record = {"refit_id": refit_id, "status": status, "actual_gpu_h": actual,
                   "charged_gpu_h": charged, "overrun_clamped": bool(overrun),
                   "charged_gpu_h_total": self.state["charged_gpu_h"],
                   "actual_gpu_h_total": self.state["actual_gpu_h"],
-                  "remaining_gpu_h": self.cap_gpu_h - float(self.state["charged_gpu_h"])}
+                  "remaining_gpu_h": self.cap_gpu_h - float(self.state["charged_gpu_h"]),
+                  "weights_sha256": weights_sha256}
         self.state["units"].append({"refit_id": refit_id, "event": "settled",
                                     "at": _now_iso(), **record})
         self._save()
+        d = self._handled_dir()
+        if d is not None:
+            cp = self._consumption_path(refit_id)
+            if not cp.exists():
+                raise B4FBudgetStop(
+                    f"refit consumption record missing for {refit_id}; ambiguous")
+            _atomic_json_durable(self._terminal_path(refit_id), {
+                "schema": REFIT_TERMINAL_SCHEMA, "refit_id": refit_id,
+                "status": status, "actual_gpu_h": actual, "charged_gpu_h": charged,
+                "overrun_clamped": bool(overrun), "weights_sha256": weights_sha256,
+                "settled_at": _now_iso(), "terminal": True,
+            })
         return record
+
+    def terminal_receipt(self, refit_id: str) -> dict[str, Any] | None:
+        if refit_id not in REFIT_IDS:
+            return None
+        d = self._handled_dir()
+        if d is not None and self._terminal_path(refit_id).exists():
+            term = _strict_json(self._terminal_path(refit_id),
+                                f"refit terminal receipt {refit_id}")
+            return dict(term) if isinstance(term, Mapping) else None
+        attempt = self.state["attempts"].get(refit_id)
+        if attempt and attempt.get("status") not in (None, "active"):
+            return {"schema": REFIT_TERMINAL_SCHEMA, "refit_id": refit_id,
+                    "status": attempt.get("status"),
+                    "actual_gpu_h": attempt.get("actual_gpu_h"),
+                    "charged_gpu_h": attempt.get("charged_gpu_h"),
+                    "weights_sha256": attempt.get("weights_sha256"),
+                    "terminal": True}
+        return None
 
     def snapshot(self) -> dict[str, Any]:
         return dict(self.state)
 
 
 class B4FAuditGuard:
-    """Enforce the audit cap (48 CPU-h), 50 fits/start, 18,200 total, single-use units."""
+    """Enforce the audit cap (48 CPU-h), 50 fits/start, 18,200 total, single-use units.
 
-    def __init__(self, state_path: str | Path | None = None, *, cap_cpu_h: float = AUDIT_CAP_CPU_H):
+    A durable consumption record (start, seeds, start time, ``consumed: true``)
+    is written before each audit.  A record without a terminal receipt is
+    refused after restart; malformed/duplicate records refuse admission.  The
+    single stage-wide R1-BC-CPU-ADMISSION-RETRY exception applies only when the
+    prior consumption record shows zero fits and no label read.
+    """
+
+    def __init__(self, state_path: str | Path | None = None, *, cap_cpu_h: float = AUDIT_CAP_CPU_H,
+                 consumption_root: str | Path | None = None):
         self.state_path = Path(state_path) if state_path else None
+        self.consumption_root = _consumption_root_for(self.state_path, consumption_root, "audit")
         self.cap_cpu_h = float(cap_cpu_h)
         self.state: dict[str, Any] = {
             "schema": AUDIT_SCHEMA, "cap_cpu_h": self.cap_cpu_h,
@@ -1011,12 +1211,82 @@ class B4FAuditGuard:
         if self.state_path:
             _atomic_json(self.state_path, self.state)
 
+    def _handled_dir(self) -> Path | None:
+        return self.consumption_root
+
+    def _prefix(self) -> str:
+        return self.state_path.stem if self.state_path is not None else "b4f"
+
+    def _consumption_path(self, unit_id: str) -> Path:
+        return self._handled_dir() / (
+            f"{self._prefix()}_audit_{unit_id}.consumption.json")
+
+    def _terminal_path(self, unit_id: str) -> Path:
+        return self._handled_dir() / (
+            f"{self._prefix()}_audit_{unit_id}.terminal.json")
+
     def _remaining_cpu_h(self) -> float:
         return self.cap_cpu_h - float(self.state["charged_cpu_h"])
 
     @staticmethod
     def _start_id(unit_id: str) -> str:
         return re.sub(r"__a\d+$", "", str(unit_id))
+
+    @staticmethod
+    def _valid_seeds(seeds: Any) -> bool:
+        return (isinstance(seeds, list) and len(seeds) == AUDIT_K
+                and all(type(s) is int and s > 0 for s in seeds)
+                and len(set(seeds)) == len(seeds))
+
+    def _validate_consumption_record(self, unit_id: str) -> dict[str, Any] | None:
+        d = self._handled_dir()
+        if d is None or not d.exists():
+            return None
+        if not d.is_dir():
+            raise B4FBudgetStop("audit consumption path is not a directory; ambiguous")
+        cp, tp = self._consumption_path(unit_id), self._terminal_path(unit_id)
+        allowed = {cp.name, tp.name}
+        token = f"{self._prefix()}_audit_{unit_id}."
+        unexpected = sorted(p.name for p in d.iterdir()
+                            if p.name.startswith(token) and p.name not in allowed)
+        if unexpected:
+            raise B4FBudgetStop(
+                f"ambiguous audit consumption records for {unit_id}: {unexpected}")
+        if cp.exists():
+            rec = _strict_json(cp, f"audit consumption record {unit_id}")
+            if (not isinstance(rec, Mapping)
+                    or rec.get("schema") != AUDIT_CONSUMPTION_SCHEMA
+                    or rec.get("unit_id") != unit_id
+                    or rec.get("start_id") != self._start_id(unit_id)
+                    or rec.get("consumed") is not True
+                    or not _finite_number(rec.get("started_at"))
+                    or float(rec.get("started_at")) < 0.0
+                    or "seeds" not in rec
+                    or not (rec.get("seeds") is None or self._valid_seeds(rec.get("seeds")))
+                    or not isinstance(rec.get("fits_charged", 0), int)
+                    or isinstance(rec.get("fits_charged", 0), bool)
+                    or int(rec.get("fits_charged", 0)) < 0
+                    or not isinstance(rec.get("label_read", False), bool)):
+                raise B4FBudgetStop(
+                    f"audit consumption record {unit_id} is malformed or ambiguous")
+            if tp.exists():
+                term = _strict_json(tp, f"audit terminal receipt {unit_id}")
+                if (not isinstance(term, Mapping)
+                        or term.get("schema") != AUDIT_TERMINAL_SCHEMA
+                        or term.get("unit_id") != unit_id
+                        or term.get("terminal") is not True
+                        or not isinstance(term.get("status"), str)
+                        or not isinstance(term.get("fits"), int)
+                        or isinstance(term.get("fits"), bool)
+                        or int(term.get("fits")) < 0):
+                    raise B4FBudgetStop(
+                        f"audit terminal receipt {unit_id} is malformed or ambiguous")
+                return {"record": dict(rec), "terminal": dict(term)}
+            return {"record": dict(rec), "terminal": None}
+        if tp.exists():
+            raise B4FBudgetStop(
+                f"audit terminal receipt {unit_id} exists without consumption record; ambiguous")
+        return None
 
     def _start_units(self, unit_id: str) -> list[tuple[str, Mapping[str, Any]]]:
         start_id = self._start_id(unit_id)
@@ -1049,7 +1319,7 @@ class B4FAuditGuard:
                 "remaining_cpu_h": self._remaining_cpu_h(), "required_cpu_h": reserve,
                 "start_id": self._start_id(unit_id), "start_fits_used": self._start_fits(unit_id)}
 
-    def admit_unit(self, unit_id: str, now: float) -> dict[str, Any]:
+    def admit_unit(self, unit_id: str, now: float, *, seeds: list[int] | tuple[int, ...] | None = None) -> dict[str, Any]:
         decision = self.can_admit_unit(unit_id)
         if not decision["admit"]:
             if decision["reason"] in ("insufficient_audit_reserve", "audit_fits_per_start_reached",
@@ -1059,14 +1329,73 @@ class B4FAuditGuard:
                 self.state["stop_reason"] = "audit_stop_fit_count_cap" if "fit" in decision["reason"] else "audit_stop_before_admission"
                 self._save()
             raise B4FBudgetStop(f"audit unit {unit_id} refused: {decision['reason']}")
+        existing = self._validate_consumption_record(unit_id)
+        if existing is not None:
+            if existing["terminal"] is None:
+                raise B4FBudgetStop(
+                    f"audit unit {unit_id} has a consumption record without a terminal receipt; refuse")
+            raise B4FBudgetStop(f"audit unit {unit_id} is a consumed single-use unit; no repeat")
+        prior = self._start_units(unit_id)
+        if self.consumption_root is not None:
+            for uid, _unit in self.state["units"].items():
+                if self._validate_consumption_record(uid) is None:
+                    raise B4FBudgetStop(
+                        f"audit state has {uid} without consumption record; ambiguous")
+            for uid, _unit in prior:
+                prior_rec = self._validate_consumption_record(uid)
+                if prior_rec is None:
+                    raise B4FBudgetStop(
+                        f"prior audit attempt {uid} lacks a consumption record; ambiguous")
+                if prior_rec["terminal"] is None:
+                    raise B4FBudgetStop(
+                        f"prior audit attempt {uid} consumption record has no terminal receipt")
+                rec = prior_rec["record"]
+                if int(rec.get("fits_charged", 0)) > 0 or rec.get("label_read") is True:
+                    raise B4FBudgetStop(
+                        f"audit retry refused: prior attempt {uid} already consumed a fit/label read")
+        if seeds is not None:
+            if not self._valid_seeds(list(seeds)):
+                raise B4FBudgetStop(
+                    f"audit consumption record requires {AUDIT_K} distinct positive seeds")
+            seeds_value = list(seeds)
+        else:
+            seeds_value = None
+        d = self._handled_dir()
+        record_path = None
+        if d is not None:
+            d.mkdir(parents=True, exist_ok=True)
+            record_path = self._consumption_path(unit_id)
+            _atomic_json_durable(record_path, {
+                "schema": AUDIT_CONSUMPTION_SCHEMA, "unit_id": unit_id,
+                "start_id": self._start_id(unit_id), "seeds": seeds_value,
+                "started_at": float(now), "started_utc": utc(now),
+                "consumed": True, "fits_charged": 0, "label_read": False,
+            })
         self.state["units"][unit_id] = {"started_at": float(now), "fits": [], "status": "active",
-                                        "start_id": self._start_id(unit_id)}
+                                        "start_id": self._start_id(unit_id),
+                                        "seeds": seeds_value,
+                                        "consumption_record": str(record_path) if record_path is not None else None}
         self.state["events"].append({"at": _now_iso(), "event": "unit_admitted",
                                      "unit_id": unit_id, "start_id": self._start_id(unit_id),
                                      "remaining_cpu_h": decision["remaining_cpu_h"],
                                      "start_fits_used": self._start_fits(unit_id)})
         self._save()
-        return decision
+        return {**decision, "consumption_record": str(record_path) if record_path is not None else None}
+
+    def _update_consumption_record(self, unit_id: str, *, fits_charged: int,
+                                   label_read: bool) -> None:
+        d = self._handled_dir()
+        if d is None:
+            return
+        cp = self._consumption_path(unit_id)
+        existing = self._validate_consumption_record(unit_id)
+        if existing is None:
+            raise B4FBudgetStop(
+                f"audit consumption record missing for {unit_id}; ambiguous")
+        rec = dict(existing["record"])
+        rec["fits_charged"] = int(fits_charged)
+        rec["label_read"] = bool(label_read)
+        _atomic_json_durable(cp, rec)
 
     def charge_fit(self, unit_id: str, *, cpu_seconds: float) -> dict[str, Any]:
         unit = self.state["units"].get(unit_id)
@@ -1101,6 +1430,8 @@ class B4FAuditGuard:
                "charged_cpu_seconds": charged_s, "overrun_clamped": bool(overrun)}
         unit["fits"].append(fit)
         self._save()
+        self._update_consumption_record(
+            unit_id, fits_charged=int(self.state["fits_used"]), label_read=True)
         return {**fit, "charged_cpu_h_total": self.state["charged_cpu_h"],
                 "actual_cpu_h_total": self.state["actual_cpu_h"],
                 "fits_used": self.state["fits_used"],
@@ -1118,7 +1449,32 @@ class B4FAuditGuard:
                   "remaining_cpu_h": self._remaining_cpu_h()}
         self.state["events"].append({"at": _now_iso(), "event": "unit_settled", **record})
         self._save()
+        d = self._handled_dir()
+        if d is not None:
+            cp = self._consumption_path(unit_id)
+            if not cp.exists():
+                raise B4FBudgetStop(
+                    f"audit consumption record missing for {unit_id}; ambiguous")
+            _atomic_json_durable(self._terminal_path(unit_id), {
+                "schema": AUDIT_TERMINAL_SCHEMA, "unit_id": unit_id,
+                "start_id": self._start_id(unit_id), "status": status,
+                "fits": len(unit["fits"]), "terminal": True,
+                "settled_at": _now_iso(),
+            })
         return record
+
+    def terminal_receipt(self, unit_id: str) -> dict[str, Any] | None:
+        d = self._handled_dir()
+        if d is not None and self._terminal_path(unit_id).exists():
+            term = _strict_json(self._terminal_path(unit_id),
+                                f"audit terminal receipt {unit_id}")
+            return dict(term) if isinstance(term, Mapping) else None
+        unit = self.state["units"].get(unit_id)
+        if unit and unit.get("status") not in (None, "active"):
+            return {"schema": AUDIT_TERMINAL_SCHEMA, "unit_id": unit_id,
+                    "start_id": self._start_id(unit_id), "status": unit.get("status"),
+                    "fits": len(unit.get("fits") or []), "terminal": True}
+        return None
 
     def snapshot(self) -> dict[str, Any]:
         return dict(self.state)
@@ -1173,3 +1529,137 @@ class B4FCampaignLimits:
                 "audit_fits": self.audit_fits,
                 "start_audit_counter": dict(self.start_audit_counter) if self.start_audit_counter else None,
                 "audit_fits_cap": AUDIT_FITS_PER_START}
+
+
+class B4FLoadedWeightGate:
+    """Pre-campaign loaded-weight gate for order 0 (separate from blind checkpoint).
+
+    Checks, before any order-0 campaign: both deployed weight digests are
+    published; K and P digests are distinct; each matches its own terminal refit
+    receipt, its arm model pin and the policy routing table.  Any failure
+    persists a STOP before any exposure.  The gate inspects only weight/pin and
+    routing fields; it never reads a campaign outcome and is not the blind
+    post-four-campaign technical checkpoint.
+    """
+
+    def __init__(self, state_path: str | Path | None = None):
+        self.state_path = Path(state_path) if state_path else None
+        self.state: dict[str, Any] = {
+            "schema": WEIGHT_GATE_SCHEMA, "passed": False, "stopped": False,
+            "stop_reason": None, "events": [], "last_result": None,
+        }
+        if self.state_path and self.state_path.exists():
+            loaded = json.loads(self.state_path.read_text())
+            if loaded.get("schema") != WEIGHT_GATE_SCHEMA:
+                raise ValueError("weight gate schema differs")
+            self.state = loaded
+
+    def _save(self) -> None:
+        if self.state_path:
+            _atomic_json_durable(self.state_path, self.state)
+
+    def _fail(self, reason: str) -> None:
+        self.state["stopped"] = True
+        self.state["passed"] = False
+        self.state["stop_reason"] = str(reason)
+        self.state["events"].append(
+            {"at": _now_iso(), "event": "weight_gate_stop", "reason": str(reason)})
+        self._save()
+        raise B4FWeightGateStop(str(reason))
+
+    def check_order_zero(self, *, roster_row: Mapping[str, Any] | None = None,
+                         arm_pins: Mapping[str, Any] | None = None,
+                         refit_receipts: Mapping[str, Any] | None = None,
+                         routing_table: Mapping[str, Any] | None = None,
+                         published_digests: Mapping[str, Any] | None = None,
+                         now: float | None = None) -> dict[str, Any]:
+        if self.state.get("stopped"):
+            raise B4FWeightGateStop(
+                self.state.get("stop_reason") or "weight_gate_stopped")
+        try:
+            if not isinstance(roster_row, Mapping) or roster_row.get("order") != 0:
+                self._fail("loaded-weight gate applies only to the order-0 start")
+            if not isinstance(arm_pins, Mapping) or not {"K", "P"} <= set(arm_pins):
+                self._fail("arm_pins must contain K and P")
+            if not isinstance(refit_receipts, Mapping):
+                self._fail("refit_receipts must be a mapping")
+            if not isinstance(routing_table, Mapping):
+                self._fail("routing_table must be a mapping")
+            if not isinstance(published_digests, Mapping):
+                self._fail("published_digests must be a mapping")
+            routes = (routing_table.get("routing")
+                      if isinstance(routing_table.get("routing"), Mapping)
+                      else routing_table)
+            if not isinstance(routes, Mapping):
+                self._fail("routing_table must contain routing entries")
+            digests: dict[str, str] = {}
+            for arm, source in (("K", "refit_K"), ("P", "refit_P")):
+                arm_pin = arm_pins.get(arm)
+                model = arm_pin.get("model") if isinstance(arm_pin, Mapping) else None
+                pin_sha = model.get("sha256") if isinstance(model, Mapping) else None
+                if not _valid_hex64(pin_sha):
+                    self._fail(f"arm_pins.{arm}.model.sha256 missing or invalid")
+                receipt = refit_receipts.get(arm)
+                if not isinstance(receipt, Mapping):
+                    self._fail(f"refit receipt for {arm} missing")
+                if receipt.get("terminal") is not True:
+                    self._fail(f"refit receipt for {arm} is not a terminal receipt")
+                if receipt.get("status") != "complete":
+                    self._fail(f"refit receipt for {arm} status must be complete")
+                rec_sha = receipt.get("weights_sha256")
+                if not _valid_hex64(rec_sha):
+                    self._fail(f"refit receipt for {arm} lacks a valid weights_sha256")
+                if rec_sha != pin_sha:
+                    self._fail(f"{arm} loaded weight digest differs from its arm pin")
+                route = routes.get(arm)
+                if not isinstance(route, Mapping):
+                    self._fail(f"routing table lacks arm {arm}")
+                route_model = route.get("deployed_model")
+                route_sha = (route_model.get("sha256")
+                             if isinstance(route_model, Mapping) else None)
+                if not _valid_hex64(route_sha) or route_sha != rec_sha:
+                    self._fail(f"{arm} routing table digest differs from its refit receipt")
+                if route.get("model_source") != source:
+                    self._fail(f"{arm} routing table model_source must be {source}")
+                if route.get("channel") != "kev_sidecar":
+                    self._fail(f"{arm} routing table channel must be kev_sidecar")
+                pub = published_digests.get(arm)
+                if not isinstance(pub, Mapping):
+                    self._fail(f"published digest for {arm} must be a mapping")
+                if pub.get("published") is not True:
+                    self._fail(f"{arm} weight digest is not marked published")
+                if not _valid_hex64(pub.get("sha256")) or pub.get("sha256") != rec_sha:
+                    self._fail(f"{arm} published weight digest differs from its refit receipt")
+                digests[arm] = rec_sha
+            if digests["K"] == digests["P"]:
+                self._fail("deployed K and P weight digests are identical")
+            ik = (routes.get("K") or {}).get("identity_sha256")
+            ip = (routes.get("P") or {}).get("identity_sha256")
+            if ik and ip and ik == ip:
+                self._fail("routing table K and P policy identities coincide")
+            result = {
+                "schema": WEIGHT_GATE_SCHEMA,
+                "checked": True, "passed": True, "order_zero": True,
+                "separate_from_blind_checkpoint": True, "blind_checkpoint": False,
+                "start_campaign_id": roster_row.get("campaign_id"),
+                "digests": digests, "published": True, "K_ne_P": True,
+                "refit_receipts_match": True, "routing_table_matches": True,
+                "checked_utc": _now_iso(),
+                "checked_epoch": float(now) if now is not None else time.time(),
+            }
+            self.state["passed"] = True
+            self.state["stopped"] = False
+            self.state["stop_reason"] = None
+            self.state["last_result"] = result
+            self.state["events"].append(
+                {"at": _now_iso(), "event": "weight_gate_passed", "digests": digests})
+            self._save()
+            return result
+        except B4FWeightGateStop:
+            raise
+        except Exception as exc:
+            self._fail(f"weight gate invalid input: {type(exc).__name__}: {exc}")
+            raise
+
+    def snapshot(self) -> dict[str, Any]:
+        return dict(self.state)

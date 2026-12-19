@@ -63,7 +63,9 @@ class B4FUnitRunner:
                  prior_audit_roots: tuple[str | Path, ...] = (),
                  baseline_expected_sha256: str | None = None,
                  refit_state_path: str | Path | None = None,
-                 audit_state_path: str | Path | None = None):
+                 audit_state_path: str | Path | None = None,
+                 weight_gate_state_path: str | Path | None = None,
+                 weight_gate_inputs: Mapping[str, Any] | None = None):
         if not unit_id or not attempt_id or not host or not card:
             raise B4FRunnerError("unit_id, attempt_id, host and card are required")
         if not str(attempt_id).startswith(str(unit_id) + "__a"):
@@ -100,6 +102,10 @@ class B4FUnitRunner:
         self.consumers: CS.B4FConsumerBoundary | None = None
         self.refit_guard = G.B4FRefitGuard(refit_state_path)
         self.audit_guard = G.B4FAuditGuard(audit_state_path)
+        self.weight_gate = G.B4FLoadedWeightGate(weight_gate_state_path)
+        self.weight_gate_inputs = (dict(weight_gate_inputs)
+                                   if isinstance(weight_gate_inputs, Mapping) else None)
+        self.weight_gate_result: dict[str, Any] | None = None
         # Call sites: storage and budget guards are constructed before admission.
         self.storage = G.B4FStorageGuard(storage_state_path)
         self.budget = G.B4FBudgetGuard(
@@ -404,6 +410,20 @@ class B4FUnitRunner:
         audit_fn = audit_executor or self.audit_executor
         if arm_fn is None:
             raise B4FRunnerError("an arm_executor is required (no campaign launch from this draft)")
+        # Call site for addendum 32 item 3: before any order-0 campaign, run the
+        # pre-campaign loaded-weight gate (separate from the blind checkpoint).
+        if self._is_order_zero():
+            try:
+                self.weight_gate_result = self.pre_campaign_weight_gate()
+            except G.B4FWeightGateStop as exc:
+                self.weight_gate_result = {
+                    "schema": G.WEIGHT_GATE_SCHEMA, "checked": True, "passed": False,
+                    "stopped": True, "stop_reason": str(exc),
+                    "separate_from_blind_checkpoint": True,
+                    "blind_checkpoint": False,
+                }
+                self._stop_reason = f"pre_campaign_weight_gate_stop: {exc}"
+                self._stop_event.set()
         error: str | None = None
         complete_arms: list[str] = []
         audit_unit_open = False
@@ -465,6 +485,7 @@ class B4FUnitRunner:
                              evidence={"completed_arms": complete_arms,
                                        "error": error,
                                        "stop_reason": self._stop_reason,
+                                       "weight_gate": self.weight_gate_result,
                                        "telemetry": sample})
         record["error"] = error
         record["completed_arms"] = complete_arms
@@ -520,17 +541,47 @@ class B4FUnitRunner:
             _atomic_json(self.attempt_root / "terminal.json", record)
         return record
 
-    # ---- enforced refit/audit limits call sites ----
+    # ---- enforced refit/audit limits and loaded-weight gate call sites ----
+    def _is_order_zero(self) -> bool:
+        return bool(self.roster_row is not None and self.roster_row.get("order") == 0)
+
+    def pre_campaign_weight_gate(self, now: float | None = None) -> dict[str, Any]:
+        """Order-0 pre-campaign loaded-weight gate (not the blind checkpoint)."""
+        if not self._is_order_zero():
+            raise B4FRunnerError("pre-campaign loaded-weight gate applies only to roster order 0")
+        inputs = dict(self.weight_gate_inputs or {})
+        if "refit_receipts" not in inputs:
+            receipts = {}
+            for arm in ("K", "P"):
+                receipt = self.refit_guard.terminal_receipt(arm)
+                if receipt is not None:
+                    receipts[arm] = receipt
+            inputs["refit_receipts"] = receipts
+        return self.weight_gate.check_order_zero(
+            roster_row=self.roster_row, now=self._now(now), **inputs)
+
     def admit_refit(self, refit_id: str, now: float | None = None, *,
-                    projected_gpu_h: float = 0.0) -> dict[str, Any]:
-        return self.refit_guard.admit(refit_id, self._now(now), projected_gpu_h=projected_gpu_h)
+                    projected_gpu_h: float = 0.0,
+                    recipe_sha256: str | None = None,
+                    inputs_sha256: str | None = None) -> dict[str, Any]:
+        return self.refit_guard.admit(
+            refit_id, self._now(now), projected_gpu_h=projected_gpu_h,
+            recipe_sha256=recipe_sha256, inputs_sha256=inputs_sha256)
 
     def settle_refit(self, refit_id: str, *, actual_gpu_h: float,
-                     status: str = "complete") -> dict[str, Any]:
-        return self.refit_guard.settle(refit_id, actual_gpu_h=actual_gpu_h, status=status)
+                     status: str = "complete",
+                     weights_sha256: str | None = None) -> dict[str, Any]:
+        return self.refit_guard.settle(
+            refit_id, actual_gpu_h=actual_gpu_h, status=status,
+            weights_sha256=weights_sha256)
 
-    def admit_audit_unit(self, now: float | None = None) -> dict[str, Any]:
-        return self.audit_guard.admit_unit(self.attempt_id, self._now(now))
+    def admit_audit_unit(self, now: float | None = None, *,
+                         seeds: list[int] | tuple[int, ...] | None = None) -> dict[str, Any]:
+        if seeds is None and self.roster_row is not None:
+            raw = self.roster_row.get("audit_seeds")
+            if isinstance(raw, (list, tuple)):
+                seeds = list(raw)
+        return self.audit_guard.admit_unit(self.attempt_id, self._now(now), seeds=seeds)
 
     def charge_audit_fit(self, *, cpu_seconds: float) -> dict[str, Any]:
         return self.audit_guard.charge_fit(self.attempt_id, cpu_seconds=cpu_seconds)
@@ -551,6 +602,8 @@ class B4FUnitRunner:
                 } if self.consumers is not None else None),
                 "refit_guard": self.refit_guard.snapshot(),
                 "audit_guard": self.audit_guard.snapshot(),
+                "weight_gate": self.weight_gate.snapshot(),
+                "weight_gate_result": self.weight_gate_result,
                 "budget": self.budget.snapshot(), "storage": self.storage.snapshot(),
                 "deadman": self.budget.deadman.snapshot() if self.budget.deadman is not None else None,
                 "terminal": self.terminal}

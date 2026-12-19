@@ -70,7 +70,8 @@ def _admit_kwargs():
 def _runner(tmp_path: Path, *, clock=None, release_primary=None, release_fallback=None,
             deadman_poll_interval_s: float = 1.0, stop_hook=None,
             budget_state_path=None, storage_state_path=None, arm_executor=None,
-            audit_state_path=None):
+            audit_state_path=None, roster_row=None, weight_gate_state_path=None,
+            weight_gate_inputs=None):
     return R.B4FUnitRunner(
         unit_id="digits_mlp__s11300001",
         attempt_id="digits_mlp__s11300001__a01",
@@ -78,11 +79,13 @@ def _runner(tmp_path: Path, *, clock=None, release_primary=None, release_fallbac
         card="GPU-test-0001",
         attempt_root=tmp_path / "attempt",
         launch_root=tmp_path,
-        roster_row={"campaign_id": "digits_mlp__s11300001",
-                    "arm_order": ["P", "K", "X", "L"]},
+        roster_row=roster_row or {"campaign_id": "digits_mlp__s11300001",
+                                  "arm_order": ["P", "K", "X", "L"]},
         budget_state_path=budget_state_path,
         storage_state_path=storage_state_path,
         audit_state_path=audit_state_path,
+        weight_gate_state_path=weight_gate_state_path,
+        weight_gate_inputs=weight_gate_inputs,
         release_primary=release_primary,
         release_fallback=release_fallback,
         stop_hook=stop_hook,
@@ -491,22 +494,27 @@ def test_consumer_audit_refit_and_baseline_isolation_receipt(tmp_path):
 
 
 def test_guards_enforce_refit_and_audit_and_campaign_limits(tmp_path):
+    recipe, inputs = "a" * 64, "b" * 64
     refit = G.B4FRefitGuard(tmp_path / "refit.json")
-    refit.admit("K", 100.0, projected_gpu_h=0.2)
+    refit.admit("K", 100.0, projected_gpu_h=0.2,
+                recipe_sha256=recipe, inputs_sha256=inputs)
     with pytest.raises(G.B4FBudgetStop):
-        refit.admit("K", 101.0, projected_gpu_h=0.2)
+        refit.admit("K", 101.0, projected_gpu_h=0.2,
+                    recipe_sha256=recipe, inputs_sha256=inputs)
     r1 = refit.settle("K", actual_gpu_h=1.2)
     assert r1["remaining_gpu_h"] == pytest.approx(0.8)
-    refit.admit("P", 102.0, projected_gpu_h=0.5)
+    refit.admit("P", 102.0, projected_gpu_h=0.5,
+                recipe_sha256=recipe, inputs_sha256=inputs)
     r2 = refit.settle("P", actual_gpu_h=1.5)
     assert r2["overrun_clamped"] is True and refit.state["stopped"] is True
     assert refit.state["charged_gpu_h"] == pytest.approx(2.0)
     assert refit.state["actual_gpu_h"] == pytest.approx(2.7)
     with pytest.raises(G.B4FBudgetStop):
-        refit.admit("K", 103.0)
+        refit.admit("K", 103.0, recipe_sha256=recipe, inputs_sha256=inputs)
     fresh_refit = G.B4FRefitGuard()
     with pytest.raises(G.B4FBudgetStop):
-        fresh_refit.admit("K", 1.0, projected_gpu_h=2.1)
+        fresh_refit.admit("K", 1.0, projected_gpu_h=2.1,
+                          recipe_sha256=recipe, inputs_sha256=inputs)
 
     audit = G.B4FAuditGuard(tmp_path / "audit.json")
     audit.admit_unit("digits_mlp__s11300001__a01", 100.0)
@@ -859,3 +867,220 @@ def test_mark_release_unconfirmed_requires_matching_active_unit(tmp_path):
     finally:
         if guard.deadman is not None:
             guard.deadman.stop()
+
+
+def _weight_gate_inputs():
+    k_sha, p_sha = "1" * 64, "2" * 64
+    arm_pins = {
+        "K": {"name": "Kev-Decision", "selector": "Kev-Decision",
+              "learning_rate": 1e-4, "model": {"path": "/tmp/k", "sha256": k_sha}},
+        "P": {"name": "Kev-Pred", "selector": "Kev-Pred",
+              "learning_rate": 3e-5, "model": {"path": "/tmp/p", "sha256": p_sha}},
+    }
+    refit_receipts = {
+        "K": {"refit_id": "K", "status": "complete",
+              "weights_sha256": k_sha, "terminal": True},
+        "P": {"refit_id": "P", "status": "complete",
+              "weights_sha256": p_sha, "terminal": True},
+    }
+    routing_table = {"routing": {
+        "K": {"channel": "kev_sidecar", "model_source": "refit_K",
+              "deployed_model": {"sha256": k_sha}, "identity_sha256": "3" * 64},
+        "P": {"channel": "kev_sidecar", "model_source": "refit_P",
+              "deployed_model": {"sha256": p_sha}, "identity_sha256": "4" * 64},
+    }}
+    published = {
+        "K": {"sha256": k_sha, "published": True},
+        "P": {"sha256": p_sha, "published": True},
+    }
+    return {"arm_pins": arm_pins, "refit_receipts": refit_receipts,
+            "routing_table": routing_table, "published_digests": published}
+
+
+def test_refit_consumption_record_durable_and_ambiguous(tmp_path):
+    recipe, inputs, w_k = "a" * 64, "b" * 64, "c" * 64
+    refit = G.B4FRefitGuard(tmp_path / "refit.json")
+    with pytest.raises(G.B4FBudgetStop):
+        refit.admit("K", 100.0, projected_gpu_h=0.2)
+    res = refit.admit("K", 100.0, projected_gpu_h=0.2,
+                      recipe_sha256=recipe, inputs_sha256=inputs)
+    cp = Path(res["consumption_record"])
+    assert cp.is_file()
+    doc = json.loads(cp.read_text())
+    assert doc["schema"] == G.REFIT_CONSUMPTION_SCHEMA
+    assert doc["refit_id"] == "K" and doc["recipe_sha256"] == recipe
+    assert doc["inputs_sha256"] == inputs and doc["started_at"] == 100.0
+    assert doc["consumed"] is True
+    # Restart with record and no terminal receipt refuses the refit.
+    reloaded = G.B4FRefitGuard(tmp_path / "refit.json")
+    with pytest.raises(G.B4FBudgetStop):
+        reloaded.admit("K", 101.0, recipe_sha256=recipe, inputs_sha256=inputs)
+    # Duplicate/extra record file is ambiguous.
+    extra = cp.with_name(cp.name.replace(".consumption.json", ".extra.json"))
+    extra.write_text("{}\n")
+    with pytest.raises(G.B4FBudgetStop):
+        reloaded.admit("K", 101.0, recipe_sha256=recipe, inputs_sha256=inputs)
+    extra.unlink()
+    # Malformed record is refused.
+    saved = cp.read_text()
+    cp.write_text("{malformed")
+    with pytest.raises(G.B4FBudgetStop):
+        reloaded.admit("K", 101.0, recipe_sha256=recipe, inputs_sha256=inputs)
+    cp.write_text(saved)
+    # Settle writes a terminal receipt; repeat refused; the other refit still admitted.
+    term = reloaded.settle("K", actual_gpu_h=0.2, weights_sha256=w_k)
+    assert term["weights_sha256"] == w_k
+    tp = cp.with_name(cp.name.replace(".consumption.json", ".terminal.json"))
+    assert tp.is_file() and json.loads(tp.read_text())["terminal"] is True
+    again = G.B4FRefitGuard(tmp_path / "refit.json")
+    assert again.terminal_receipt("K")["weights_sha256"] == w_k
+    with pytest.raises(G.B4FBudgetStop):
+        again.admit("K", 102.0, recipe_sha256=recipe, inputs_sha256=inputs)
+    again.admit("P", 103.0, recipe_sha256=recipe, inputs_sha256=inputs)
+
+
+def test_audit_consumption_record_durable_restart_and_retry(tmp_path):
+    seeds = list(range(11400001, 11400011))
+    audit = G.B4FAuditGuard(tmp_path / "audit.json")
+    with pytest.raises(G.B4FBudgetStop):
+        audit.admit_unit("digits_mlp__s11300001__a01", 100.0, seeds=[1, 2])
+    res = audit.admit_unit("digits_mlp__s11300001__a01", 100.0, seeds=seeds)
+    cp = Path(res["consumption_record"])
+    doc = json.loads(cp.read_text())
+    assert doc["schema"] == G.AUDIT_CONSUMPTION_SCHEMA
+    assert doc["unit_id"] == "digits_mlp__s11300001__a01"
+    assert doc["start_id"] == "digits_mlp__s11300001"
+    assert doc["seeds"] == seeds and doc["consumed"] is True
+    assert doc["fits_charged"] == 0 and doc["label_read"] is False
+    # Crash after record write but before state save: restart still refuses the same unit.
+    crash_dir = tmp_path / "crash"
+    crash_dir.mkdir()
+    crash_guard = G.B4FAuditGuard(crash_dir / "audit.json")
+    crash_res = crash_guard.admit_unit("digits_mlp__s11300001__a01", 100.0, seeds=seeds)
+    crash_state = crash_dir / "audit.json"
+    crash_state.unlink()
+    crash_reload = G.B4FAuditGuard(crash_state)
+    with pytest.raises(G.B4FBudgetStop):
+        crash_reload.admit_unit("digits_mlp__s11300001__a01", 101.0, seeds=seeds)
+    # Restart of the live record without terminal receipt refuses the same unit.
+    reloaded = G.B4FAuditGuard(tmp_path / "audit.json")
+    with pytest.raises(G.B4FBudgetStop):
+        reloaded.admit_unit("digits_mlp__s11300001__a01", 101.0, seeds=seeds)
+    # Environment refusal before any fit/label read permits the single stage-wide retry.
+    reloaded.settle_unit("digits_mlp__s11300001__a01", status="environment_refusal")
+    retry = reloaded.admit_unit("digits_mlp__s11300001__a02", 102.0, seeds=seeds)
+    assert retry["admit"] is True
+    reloaded.charge_fit("digits_mlp__s11300001__a02", cpu_seconds=1.0)
+    after = json.loads(Path(retry["consumption_record"]).read_text())
+    assert after["fits_charged"] == 1 and after["label_read"] is True
+    reloaded.settle_unit("digits_mlp__s11300001__a02", status="complete")
+    assert reloaded.terminal_receipt("digits_mlp__s11300001__a02")["fits"] == 1
+    with pytest.raises(G.B4FBudgetStop):
+        reloaded.admit_unit("digits_mlp__s11300001__a03", 103.0, seeds=seeds)
+    # Malformed/duplicate consumption record is ambiguous.
+    a2 = G.B4FAuditGuard(tmp_path / "audit2.json")
+    r2 = a2.admit_unit("digits_mlp__s11300002__a01", 100.0, seeds=seeds)
+    cp2 = Path(r2["consumption_record"])
+    extra = cp2.with_name(cp2.name.replace(".json", ".extra.json"))
+    extra.write_text("{}\n")
+    with pytest.raises(G.B4FBudgetStop):
+        G.B4FAuditGuard(tmp_path / "audit2.json")._validate_consumption_record(
+            "digits_mlp__s11300002__a01")
+    extra.unlink()
+    cp2.write_text(json.dumps({**json.loads(cp2.read_text()), "consumed": False}))
+    with pytest.raises(G.B4FBudgetStop):
+        G.B4FAuditGuard(tmp_path / "audit2.json")._validate_consumption_record(
+            "digits_mlp__s11300002__a01")
+
+
+def test_pre_campaign_loaded_weight_gate_checks_and_stop(tmp_path):
+    gate = G.B4FLoadedWeightGate(tmp_path / "weight_gate.json")
+    roster = {"campaign_id": "digits_mlp__s11300001", "order": 0}
+    inputs = _weight_gate_inputs()
+    result = gate.check_order_zero(roster_row=roster, **inputs)
+    assert result["passed"] is True and result["separate_from_blind_checkpoint"] is True
+    assert result["blind_checkpoint"] is False and result["K_ne_P"] is True
+    assert result["digests"] == {"K": "1" * 64, "P": "2" * 64}
+    # Non-order-0 is not gated.
+    with pytest.raises(G.B4FWeightGateStop):
+        G.B4FLoadedWeightGate().check_order_zero(
+            roster_row={"campaign_id": "x", "order": 1}, **inputs)
+    # Failure cases each stop before any exposure.
+    cases = []
+    bad = {k: (dict(v) if isinstance(v, dict) else v) for k, v in inputs.items()}
+    bad["published_digests"] = {
+        "K": {"sha256": "1" * 64, "published": False},
+        "P": {"sha256": "2" * 64, "published": True}}
+    cases.append(bad)
+    bad2 = {**inputs, "refit_receipts": {
+        "K": {**inputs["refit_receipts"]["K"], "terminal": False},
+        "P": inputs["refit_receipts"]["P"]}}
+    cases.append(bad2)
+    bad3 = {**inputs, "routing_table": {"routing": {
+        **inputs["routing_table"]["routing"],
+        "P": {**inputs["routing_table"]["routing"]["P"],
+              "deployed_model": {"sha256": "9" * 64}}}}}
+    cases.append(bad3)
+    bad4 = {**inputs, "arm_pins": {
+        **inputs["arm_pins"],
+        "P": {**inputs["arm_pins"]["P"], "model": {"path": "/tmp/p", "sha256": "1" * 64}}}}
+    cases.append(bad4)
+    for bad_inputs in cases:
+        g = G.B4FLoadedWeightGate()
+        with pytest.raises(G.B4FWeightGateStop):
+            g.check_order_zero(roster_row=roster, **bad_inputs)
+        assert g.state["stopped"] is True
+        with pytest.raises(G.B4FWeightGateStop):
+            g.check_order_zero(roster_row=roster, **inputs)
+
+
+def test_runner_order_zero_weight_gate_blocks_before_arms_and_is_separate(tmp_path):
+    seeds = list(range(11400001, 11400011))
+    roster = {"campaign_id": "digits_mlp__s11300001", "order": 0,
+              "arm_order": ["P", "K", "X", "L"], "audit_seeds": seeds}
+    bad_inputs = _weight_gate_inputs()
+    bad_inputs["published_digests"] = {
+        "K": {"sha256": "1" * 64, "published": False},
+        "P": {"sha256": "2" * 64, "published": True}}
+    calls, primary, fallback = _release_recorder()
+    arms = []
+    runner = _runner(tmp_path / "bad", clock=FakeClock(),
+                     release_primary=primary, release_fallback=fallback,
+                     roster_row=roster, weight_gate_state_path=tmp_path / "bad" / "gate.json",
+                     weight_gate_inputs=bad_inputs, arm_executor=lambda **kw: arms.append(kw))
+    runner.admit(**_admit_kwargs())
+    terminal = runner.execute()
+    assert terminal["status"] == "stopped" and arms == []
+    assert terminal["scientific_outcome_assigned"] is False
+    assert runner.weight_gate_result["passed"] is False
+    assert runner.weight_gate_result["separate_from_blind_checkpoint"] is True
+    assert runner.weight_gate.state["stopped"] is True
+    assert runner.budget.state["stopped"] is True
+    # Passing gate: arms run only after the gate and gate stays separate from the checkpoint.
+    good = _weight_gate_inputs()
+    calls2, primary2, fallback2 = _release_recorder()
+    good_dir = tmp_path / "good"
+    arms2 = []
+    runner2 = _runner(good_dir, clock=FakeClock(),
+                      release_primary=primary2, release_fallback=fallback2,
+                      roster_row=roster, weight_gate_state_path=good_dir / "gate.json",
+                      weight_gate_inputs=good, arm_executor=lambda **kw: arms2.append(kw))
+    runner2.admit(**_admit_kwargs())
+    terminal2 = runner2.execute()
+    assert terminal2["status"] == "complete"
+    assert [a["arm"] for a in arms2] == ["P", "K", "X", "L"]
+    assert runner2.weight_gate_result["passed"] is True
+    assert runner2.weight_gate_result["blind_checkpoint"] is False
+    assert runner2.weight_gate_result["separate_from_blind_checkpoint"] is True
+    # Order 1 is not the order-0 gate; no gate inputs are required.
+    roster1 = {"campaign_id": "digits_mlp__s11300001", "order": 1,
+               "arm_order": ["P", "K", "X", "L"], "audit_seeds": seeds}
+    calls3, primary3, fallback3 = _release_recorder()
+    arms3 = []
+    runner3 = _runner(tmp_path / "order1", clock=FakeClock(),
+                      release_primary=primary3, release_fallback=fallback3,
+                      roster_row=roster1, arm_executor=lambda **kw: arms3.append(kw))
+    runner3.admit(**_admit_kwargs())
+    terminal3 = runner3.execute()
+    assert terminal3["status"] == "complete" and len(arms3) == 4
+

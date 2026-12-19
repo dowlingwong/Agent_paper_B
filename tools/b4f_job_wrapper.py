@@ -272,7 +272,9 @@ class B4FJobWrapper:
             prior_audit_roots=tuple(cfg.get("prior_audit_roots", [])),
             baseline_expected_sha256=cfg.get("baseline_expected_sha256"),
             refit_state_path=cfg.get("refit_state_path"),
-            audit_state_path=cfg.get("audit_state_path"))
+            audit_state_path=cfg.get("audit_state_path"),
+            weight_gate_state_path=cfg.get("weight_gate_state_path"),
+            weight_gate_inputs=cfg.get("weight_gate_inputs"))
         self.runner = runner
         # Call sites: storage admission, budget admission (dead-man start) and root creation.
         acquired_at = cfg.get("job_started_at", self._started_at)
