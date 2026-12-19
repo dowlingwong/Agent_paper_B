@@ -1,0 +1,102 @@
+{
+ "first_start_checkpoint": {
+  "arm_order": [
+   "P",
+   "K",
+   "X",
+   "L"
+  ],
+  "on_fail_or_stop": "preserve incomplete evidence, stop and report; no automatic retry",
+  "on_pass": "continue the remaining 363 starts in roster order automatically within the approved stage under R1-BC-CONTINUOUS-DISPATCH; no per-unit sign-off",
+  "scope": "first four campaigns only under first-start pins; outcome-blind technical check: four COMPLETE, pair checks pass, fallback count, copies verified, no metric in public files",
+  "start": "digits_mlp__s11300001",
+  "start_order": 0,
+  "start_seed": 11300001
+ },
+ "htcondor_template": {
+  "RemoteJob": true,
+  "RequestWalltime_s": 3600,
+  "allowed_job_duration_s": 3600,
+  "container_image": "ghcr.io/dowlingwong/r1-htc-gpu@sha256:49dd9900e0bbb004fe1f45573583cf0cffeb9fe3d98f0ef6d3aa16fb4fe75949",
+  "environment": "PBC_ASSIGNED=$$(AssignedGPUs:UNASSIGNED)",
+  "job_files_hashes": "exact replay/job wrapper JDL hashes bound at final code tip",
+  "max_retries": 0,
+  "periodic_hold": "(NumJobStarts > 1) || (JobStatus == 1 && (NumJobStarts > 0 || NumJobMatches > 0 && LastVacateTime > 0)) || ((JobStatus == 2 || JobStatus == 6 || JobStatus == 7) && (time() - JobStartDate > 3600)) || (time() - QDate > 4200)",
+  "periodic_hold_reason": "\u00a74F single attempt or per-unit interruption cap reached",
+  "request_cpus": 2,
+  "request_disk_kb": 90000000,
+  "request_gpus": 1,
+  "request_memory_mb": 65536,
+  "requirements": "NumJobStarts == 0; TARGET.Machine =?= \"c03-001-175.gridka.de\"; TARGET.GPUs_DeviceName =?= \"NVIDIA A100-PCIE-40GB\"; TARGET.GPUs >= 1; TARGET.Arch =?= \"X86_64\"; TARGET.OpSys =?= \"LINUX\"",
+  "should_transfer_files": "YES",
+  "transfer_input_files": "pinned campaign bundle/code, support bundle v3, 14 model files, cleared inputs; exact list and hashes bound before launch",
+  "transfer_output_files": "single fresh output directory only",
+  "universe": "container",
+  "when_to_transfer_output": "ON_EXIT_OR_EVICT"
+ },
+ "job_granularity": {
+  "attempts_per_unit": 1,
+  "campaigns_per_job": 4,
+  "campaigns_total": 1456,
+  "jobs_per_unit": 1,
+  "max_jobs": 364,
+  "max_retries": 0,
+  "unit": "admission unit = one start (roster row: one task + start seed + four campaigns K/P/L/X)"
+ },
+ "placement_and_services": {
+  "admission_device_rule": "exactly one visible GPU; assigned UUID matches lease; free >= 31,000 MiB; no foreign compute apps; fail closed",
+  "arm_order": "roster balanced arm order within each start; all four arms of a start stay on the same card/proposer",
+  "co_resident": "proposer and sidecar co-resident on the one A100 card; both services required for K/P arms; L/X run on the same card/proposer",
+  "fallback_rule": "non-200 sidecar reply follows production (A1 fallback logged/counted, never retried); any non-ContextOverflow error or fallback share >1% STOPs the affected unit; proposer non-200 STOPs",
+  "memory_peaks_measured_mib": {
+   "co_ab": 30699,
+   "co_ba": 30709
+  },
+  "no_hardware_mixing": "only this qualified A100 configuration; no H200/A100 or host substitution without a new decision and applicable check",
+  "ports": [
+   18097,
+   18098
+  ],
+  "service_start_order": "fixed co_ab: start proposer then sidecar; wait both healthy before any campaign; stop sidecar then proposer at job end (r4 qualified both co_ab and co_ba; production fixes one order)",
+  "target": "TOpAS c03-001-175.gridka.de, slot1@c03-001-175.gridka.de, NVIDIA A100-PCIE-40GB, 1 GPU per job"
+ },
+ "publication_order": [
+  "raw outputs preserved (search/search ledgers, audits, refits, logs, receipts, charges, manifests)",
+  "Coordinator independent recomputation of cleared summary fields",
+  "one Science result verdict on released evidence",
+  "Writer uses the verdict and evidence only; every specified outcome including negative/inconclusive"
+ ],
+ "recovery": {
+  "automatic_retry": false,
+  "incomplete_units": "preserve all completed work and partial audits; report interrupted vs unstarted units; never shrink/replace roster; no borrowing across allocations",
+  "max_retries": 0,
+  "one_attempt_per_unit": true,
+  "rule": "one attempt per unit; infrastructure recovery only for independently confirmed losses, only with explicit Coordinator authorization within the existing caps; fresh attempt directory, same pins/hardware/card/roster/arm order, all attempts and charges preserved; no replacement, discretionary retry or outcome-dependent resizing; valid scientific failures, divergences and signed STOPs are ineligible"
+ },
+ "remote_name_and_journal": {
+  "intent_before_submit": true,
+  "journal_task": "compute/20261219-75",
+  "kind": "htcondor",
+  "record_submitted_with_job_id": true,
+  "rule": "Use the worker journal recorder (intent then submitted) with the same stable key in ProbeName and the HTCondor user log; reconcile the real scheduler before any submission; a failed or ambiguous query never proves absence.",
+  "stable_key_pattern": "pbc-20261219-4f-s<start_seed>-a<NN>",
+  "submit_host": "deepthought.etp.kit.edu",
+  "target_host": "c03-001-175.gridka.de"
+ },
+ "schema": "paperb_b4f_execution_plan/v1",
+ "status": "draft plan for Science; no launch, lease, campaign, GPU or submission from this record",
+ "stop_rules": [
+  "pause/holder missing or changed; authority/binding mismatch",
+  "pin/model/image/binary/bundle/fixture/argv mismatch or code version mismatch",
+  "GPU identity mismatch, more than one visible device, foreign compute process or insufficient free memory",
+  "sidecar fallback share >1% or any non-ContextOverflow sidecar error; any proposer non-200",
+  "missing/ambiguous job state, duplicate intent/job/charge, unreconciled accounting, conflicting receipts",
+  "per-unit interruption cap reached or telemetry stale/uncertain/non-finite beyond tolerance -> persisted STOP before release, no scientific outcome",
+  "storage pre-attempt free-space refusal or storage shortfall",
+  "any sealed path/test/eval access, unexpected file, pin/seed violation or protected read",
+  "proven identical deployed K/P policies before exposure (stop before exposure)",
+  "any signed STOP, evidence incident or Coordinator hold"
+ ],
+ "task": "compute/20261219-75 addendum 24",
+ "tier": "tier 3 evidence stage; one Science ACCEPT + PLAN row required before any launch; this packet is tier 2 CPU preparation and grants no launch"
+}

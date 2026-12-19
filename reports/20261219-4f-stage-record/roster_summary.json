@@ -1,0 +1,144 @@
+{
+ "arm_balance": "per task: 13 first-arm occurrences for each arm; 24 permutations each appearing 2-3 times; all arm_order are permutations of K,P,L,X",
+ "arms": [
+  "K",
+  "P",
+  "L",
+  "X"
+ ],
+ "audit_block": [
+  11400001,
+  11403640
+ ],
+ "check_roster_verdict": "PASS",
+ "collision_check": {
+  "a4_forbidden_blocks_checked": [
+   "a4_pilot_starts",
+   "a4_pilot_audits",
+   "a4_confirmation_starts",
+   "a4_confirmation_audits"
+  ],
+  "collisions": 0,
+  "registries_checked": 110,
+  "verdict": "PASS"
+ },
+ "first_row": {
+  "arm_order": [
+   "P",
+   "K",
+   "X",
+   "L"
+  ],
+  "audit_seeds": [
+   11400001,
+   11400002,
+   11400003,
+   11400004,
+   11400005,
+   11400006,
+   11400007,
+   11400008,
+   11400009,
+   11400010
+  ],
+  "campaign_id": "digits_mlp__s11300001",
+  "order": 0,
+  "start_seed": 11300001,
+  "task": "digits_mlp"
+ },
+ "last_row": {
+  "arm_order": [
+   "L",
+   "K",
+   "X",
+   "P"
+  ],
+  "audit_seeds": [
+   11403631,
+   11403632,
+   11403633,
+   11403634,
+   11403635,
+   11403636,
+   11403637,
+   11403638,
+   11403639,
+   11403640
+  ],
+  "campaign_id": "tabular_mlp__s11300364",
+  "order": 363,
+  "start_seed": 11300364,
+  "task": "tabular_mlp"
+ },
+ "n": 364,
+ "per_task": {
+  "digits_mlp": {
+   "start_seed_range": [
+    11300001,
+    11300052
+   ],
+   "starts": 52
+  },
+  "openml_breast_w": {
+   "start_seed_range": [
+    11300053,
+    11300104
+   ],
+   "starts": 52
+  },
+  "openml_climate": {
+   "start_seed_range": [
+    11300105,
+    11300156
+   ],
+   "starts": 52
+  },
+  "openml_credit_approval": {
+   "start_seed_range": [
+    11300157,
+    11300208
+   ],
+   "starts": 52
+  },
+  "openml_ionosphere": {
+   "start_seed_range": [
+    11300209,
+    11300260
+   ],
+   "starts": 52
+  },
+  "openml_sonar": {
+   "start_seed_range": [
+    11300261,
+    11300312
+   ],
+   "starts": 52
+  },
+  "tabular_mlp": {
+   "start_seed_range": [
+    11300313,
+    11300364
+   ],
+   "starts": 52
+  }
+ },
+ "roster_file": "reports/20261219-4f-stage-record/roster.json",
+ "roster_file_sha256": "2ab820d9bbd846a47535c7bdec3bab3d7804b4cee3056cde211023140209b2d6",
+ "roster_seed": 20261219,
+ "roster_sha256": "d42d8af1891b8557dfaea86f18699563924c446c20738d59152839f3e883029c",
+ "schema": "paperb_b4f_roster_summary/v1",
+ "start_block": [
+  11300001,
+  11300364
+ ],
+ "starts_per_task": 52,
+ "tasks": [
+  "digits_mlp",
+  "openml_breast_w",
+  "openml_climate",
+  "openml_credit_approval",
+  "openml_ionosphere",
+  "openml_sonar",
+  "tabular_mlp"
+ ]
+}

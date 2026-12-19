@@ -1,0 +1,56 @@
+{
+ "base_projection": {
+  "audit_fits": 18200,
+  "bytes": 1399238692,
+  "campaigns": 1456,
+  "entries": 282185,
+  "required_free_bytes_twice": 2798477384,
+  "required_free_entries_twice": 564370
+ },
+ "full_projection": {
+  "GiB": 3.9094281904399395,
+  "bytes": 4197716556,
+  "entries": 847113,
+  "host_margin_bytes": 5368709120,
+  "required_free_GiB": 12.818856380879879,
+  "required_free_bytes": 13764142232,
+  "required_free_entries": 1694226,
+  "rule": "durable output volume at base admission: free_bytes >= 2*(base + retained max) + 5 GiB and free_entries >= 2*(base entries + retained entries)"
+ },
+ "note": "storage projection includes retained partial audits; no output/data was written by this packet beyond reports/ from the Mac.",
+ "pre_attempt_space_check": {
+  "attempt_worst_case_bytes": 3844063,
+  "attempt_worst_case_entries": 776,
+  "refusal_behavior": "refuse the attempt, preserve evidence, report STOP/blocker; do not delete retained partial audits",
+  "rule": "before every start attempt (and any further attempt), record free_bytes/free_entries and refuse unless free_bytes >= retained_bytes_so_far + attempt_worst_case_bytes + 5 GiB and free_entries >= retained_entries_so_far + attempt_worst_case_entries + 5 GiB entries-margin-analog (entries: retained + attempt entries; 5 GiB is bytes margin)",
+  "state": "recorded in persisted guard state with allow/refuse and free/retained/required fields; reuse D3CStorageGuard state-machine pattern with \u00a74F constants",
+  "status": "grid-validated synthetic tests required at final code tip before launch"
+ },
+ "rates": {
+  "per_audit_fit_source": {
+   "total_bytes": 19221276,
+   "total_entries": 11972,
+   "total_fits": 2240
+  },
+  "per_campaign": {
+   "bytes": 853754,
+   "entries": 127
+  },
+  "source": "released \u00a74A storage rates in r1/c3/a4_pin_builder.py and r1/tests/test_a4_pin_builder.py @ main; formula campaigns*bytes + ceil(audit_fits*total_bytes/total_fits)"
+ },
+ "retained_partial_audits": {
+  "attempt_worst_case": {
+   "audit_fits": 50,
+   "bytes": 3844063,
+   "campaigns": 4,
+   "composition": "4 campaigns (4 x 853,754 bytes + 4 x 127 entries) + 50 audit fits (ceil(50 x 19,221,276 / 2,240) bytes and ceil(50 x 11,972 / 2,240) entries)",
+   "entries": 776
+  },
+  "retained_bytes_max": 2798477864,
+  "retained_entries_max": 564928,
+  "retained_failed_attempts_per_unit_max": 2,
+  "retained_units_max": 364,
+  "retention_rule": "retain up to 2 failed attempt trees per admission unit (initial attempt + at most one independently confirmed infrastructure recovery), including their partial audits; never delete retained evidence; any further attempt needs a fresh projection and authorization"
+ },
+ "schema": "paperb_b4f_storage_projection/v1"
+}

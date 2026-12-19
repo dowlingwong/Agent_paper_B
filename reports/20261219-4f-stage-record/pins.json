@@ -1,0 +1,469 @@
+{
+ "audit_plan": {
+  "admission": "before each audit unit (one start's 50 fits), remaining audit CPU-hours must cover the worst-case unit ceiling plus one recovery unit; charge actual CPU-seconds; stop before exhaustion; preserve incomplete evidence",
+  "audit_fits_total": 18200,
+  "audit_k_per_start": 10,
+  "audit_seeds_block": [
+   11400001,
+   11403640
+  ],
+  "budget_cpu_hours": 48.0,
+  "ceiling_seconds_per_fit": 9.213626373626374,
+  "ceiling_seconds_per_start": 460.6813186813187,
+  "central_cpu_hours": 7.9904319444444445,
+  "central_seconds_per_fit": 1.580525,
+  "placement": "CPU audit lane (deepthought or another cleared CPU host bound at launch); no GPU; CPU-only",
+  "planning_ceiling_cpu_hours": 46.58,
+  "raw_outputs_and_recomputation": "raw outputs preserved; Compute publishes trace/completeness manifest; Coordinator independently recomputes cleared summary fields before any Writer interpretation; one Science result verdict after release",
+  "schema": "paperb_b4f_audit_plan/v1",
+  "seed_rule": "ten paired audit seeds per start (roster row audit_seeds), shared across the four arms; start audits (10 fits) + final audits (10 fits per campaign, 40 per start) = 50 fits per start; 18,200 fits total",
+  "separation_from_search": [
+   "audits run only after the search campaigns of a unit are complete and their outputs sealed; no audit result is available to search or refit processes",
+   "audit processes read search artifacts read-only and write only to separate audit roots",
+   "AuditIsolationGuard/PathPolicy bind each read/write root to admission_unit_id, campaign_id and attempt_id; prior/foreign campaign or attempt roots and sealed paths are refused",
+   "audit results cannot feed back into search, refit selection or policy choice; no cross-arm/cross-attempt audit reuse",
+   "raw audit outputs, failures and missing endpoints are preserved; one audit per root; no outcome-dependent selection"
+  ],
+  "status": "plan only; no audit, data read or launch performed"
+ },
+ "authority": {
+  "design_ruling": {
+   "case": "20261219-b-4f-design-v2",
+   "coordinator_commit": "c26f9ec3d",
+   "decision": "ACCEPT design draft only; launch blockers listed",
+   "packet_copy": "reports/20261219-4f-stage-record/B4F_DESIGN_V2_SCIENCE_RULING.md",
+   "path": "reports/20261219-sci-packets/B4F_DESIGN_V2_SCIENCE_RULING.md",
+   "request_digest": "b47c030fd53df56796a633d2fd273897af8170d3cddafcbc0285bb22471c7956",
+   "sha256": "f2d04436a02da303e6f665fa557c6fc4045dc91364a731fa9759cb2feb2ffccc"
+  },
+  "main_read_commit": "8c6c59df7ed983916496dae59f8211684d9b443f",
+  "owner_rule": "R1-BC-PARALLEL-DEC19 (docs/r1/PLAN.md @ main)",
+  "plan_row": {
+   "commit": "8c6c59df7ed983916496dae59f8211684d9b443f",
+   "line": 2406,
+   "path": "docs/r1/PLAN.md",
+   "rule": "R1-BC-PARALLEL-DEC19"
+  },
+  "runbook": {
+   "commit": "8c6c59df7ed983916496dae59f8211684d9b443f",
+   "excerpt_path": "reports/20261219-4f-stage-record/RUNBOOK_4F_EXCERPT.md",
+   "excerpt_sha256": "27fe13335ffb2b806d6d7b0a21be824e160c8ccd3ded65ff275761dd0e9585e9",
+   "lines": "53-134",
+   "path": "docs/r1/runbooks/AUTOML_AS_DAC_NEXT_PHASE_20261126.md"
+  }
+ },
+ "base": {
+  "card_commit": "e42e72f82fe787eae16ccf67b943dc8acbe2cfa6",
+  "coordinator_read_commit": "c26f9ec3d",
+  "main_read_commit": "8c6c59df7ed983916496dae59f8211684d9b443f",
+  "origin_coord_compute": "1322d350b4e9fc8ecfda9fc0c8a047b285f3af15"
+ },
+ "budget_file": "reports/20261219-4f-stage-record/budget.json",
+ "caps": {
+  "audit_cpu_hours": 48.0,
+  "charged_runs_per_campaign": 20,
+  "gpu_hours_campaigns": 260.0,
+  "gpu_hours_engineering": 2.0,
+  "gpu_hours_refits": 2.0,
+  "manager_calls_per_campaign": 80,
+  "max_attempts_per_unit": 1,
+  "max_retries": 0
+ },
+ "cleared_extracts": {
+  "deployment_index": "reports/20261219-4f-deployment-index.json",
+  "path_bindings": "reports/20261219-4f-path-bindings.json",
+  "pins": "reports/20261219-4f-pins-extract.json"
+ },
+ "code_binding": {
+  "branch": "local-20261219-74-paperb-4f-implementation",
+  "current_commit": "961b5d8ef007477e331ec440dbde076ee9200d71",
+  "current_files": {
+   "r1/c3/b4f_analysis.py": "206a608184d1a07adc157248b6603e36e41f4c4da50070c61860009e21b0488f",
+   "r1/c3/b4f_pins.py": "e402efc68c51e5c1e67b3466bb5a5ba4bf7ffe6a127583a7e60a71e4fb891f6c",
+   "r1/c3/b4f_roster.py": "18afd076bb8051bbfe177dedbf72ff32531997411c63ac6a5b2fa2e1fbbfdbd1",
+   "r1/tests/test_b4f.py": "1d5fcf1c4f296e95a650564dc7764b47ab7d72d8ae4689e8f213ae2e99d3251f"
+  },
+  "final_tip": null,
+  "guard_reuse": {
+   "modules": {
+    "r1/c3/d3c_audit_isolation.py": {
+     "reuse": [
+      "PathPolicy, AuditIsolationGuard, make_fresh_unit_root and recursive forbidden-key checks",
+      "isolation key [admission_unit_id, campaign_id, attempt_id] with \u00a74F IDs in PATH_BINDINGS.json"
+     ],
+     "sha256": "0df87f3edd2705f1b7ff6fec8dc7d31748e6709ea670f062cffa9f033a725336"
+    },
+    "r1/c3/d3c_budget.py": {
+     "reuse": [
+      "DeadmanLeaseRelease timer/fallback release state machine: adapt release hook to HTCondor condor_rm on the exact ClusterId.ProcId; keep detection 5 s and release-after-detection <=55 s; test primary hook failure/stall",
+      "D3CBudgetGuard pattern: clamped charged ledger plus uncapped actual ledger, STOP persisted before release, no outcome after deadline STOP, non-finite telemetry safe STOP, FUTURE_SKEW_TOLERANCE_S=2.0; use \u00a74F constants (260 GPU-h cap, 364 starts, U_max=1.0, R=1.0, H=0.0166667)",
+      "D3CStorageGuard pattern: pre-attempt free-space check with retained partial audits; use \u00a74F storage projection/constants in storage_projection.json"
+     ],
+     "sha256": "7e6d3b8a964b91502ae27b22d3863d7c9e05a58d5b525fc1343a44aba8f22a"
+    }
+   },
+   "note": "D.3c-specific constants (128 GPU-h, 36 starts, U_max=4.6556725833, two-card H) are not reused; \u00a74F binds its own constants.",
+   "reference_tests": {
+    "r1/tests/test_d3c_budget.py": "7e3f5e141aa4e0cfd9ba22069b0a5c9618cb2603d7139a3b9321e272406b9efb",
+    "r1/tests/test_d3c_budget_isolation_attack.py": "e443fc5dfc4dfe35094454b3d28ccacb7d82cf0dd324c59ab84ac0142cd8fadf",
+    "r1/tests/test_d3c_isolation_integration.py": "af7288af97a4319682fbb7dc6067efe2ea9be2d4c4888a07f64da5cc0e4ef809",
+    "r1/tests/test_d3c_revision4.py": "fe6ab8737860f6c8073f7c35774334370c3b1448b6f201bf6f11ebc8eeef8a13"
+   },
+   "source_branch": "compute-20261219-76-d3c-budget",
+   "source_commit": "85169a97a9852e04d2aa664090a1f9b15553cd92",
+   "status": "D.3c revision 4 branch under Local -79 addendum 3 / Science review; must be merged/published or vendored at exact hashes in the final \u00a74F code binding before launch"
+  },
+  "required_at_final_tip": [
+   "bind N = 364 as a constant checked against this stage record (starts 11,300,001-11,300,364; audits 11,400,001-11,403,640; 52/task) with a test",
+   "fix or file:line-prove the engineering divergence minor on the \u00a74F production path",
+   "source-only refit lineage, frozen policy identities, task scales and scoring rules checks, each with a test",
+   "exact code commit and all execution/audit/refit/guard-adapter file digests",
+   "consumer isolation integration (file:line + one test per consumer) for the actual search, cache, history/ledger and audit/refit consumers",
+   "affected tests first, then one matched full suite on the final tip against its base with same interpreter/flags/skips, zero new FAILED/ERROR IDs; torch modules under hupdate",
+   "final stage-inputs digest and final pins rebuilt from this stage record"
+  ],
+  "status": "PENDING_LOCAL_74_ADDENDUM_4",
+  "task_card": "local/20261219-74 addendum 4"
+ },
+ "deployment_index_file": "reports/20261219-4f-stage-record/deployment_index.json",
+ "execution_plan_file": "reports/20261219-4f-stage-record/execution_plan.json",
+ "frozen": {
+  "arm_order": "24-permutation balanced cycle, seeded random.Random(20261219), near-balanced first-arm and permutation counts per task; 52 starts per task",
+  "arms": {
+   "K": {
+    "lr": 0.0001,
+    "name": "Kev-Decision",
+    "selector": "one_step_utility_at_price_0.1"
+   },
+   "L": {
+    "constants_sha256": "4f5f686be8f0210bcb27dfe0968296d68cf54e7266fb72c9038e741163776a93",
+    "name": "fitted LADDER",
+    "rule": "every_valid_proposal_once_no_verify_no_forecast"
+   },
+   "P": {
+    "lr": 3e-05,
+    "name": "Kev-Pred",
+    "selector": "mean_rps"
+   },
+   "X": {
+    "model_sha256": "cbab99128070c67ae46f6d6bb0c44a50b265db1062e59c1e49aadd4db2d0bf1d",
+    "name": "History-only",
+    "rule": "same_rule_layer_verification_caps_no_current_edit"
+   }
+  },
+  "audit_block": [
+   11400001,
+   11403640
+  ],
+  "audit_fits": 18200,
+  "audit_k": 10,
+  "c_gpu_hours_per_campaign": 0.056427638043637596,
+  "campaigns": 1456,
+  "caps": {
+   "audit_cpu_hours": 48.0,
+   "charged_runs_per_campaign": 20,
+   "gpu_hours_campaigns": 260.0,
+   "gpu_hours_engineering": 2.0,
+   "gpu_hours_refits": 2.0,
+   "manager_calls_per_campaign": 80,
+   "max_attempts_per_unit": 1,
+   "max_retries": 0
+  },
+  "collision_check": {
+   "a4_forbidden_blocks_checked": [
+    "a4_pilot_starts",
+    "a4_pilot_audits",
+    "a4_confirmation_starts",
+    "a4_confirmation_audits"
+   ],
+   "collisions": 0,
+   "registries_checked": 110,
+   "verdict": "PASS"
+  },
+  "fit_accounting": "10 shared start-configuration audit fits + 10 final audit fits per campaign (4 campaigns) = 50 fits per start",
+  "n": 364,
+  "n_formula": "N = 7 * min(52, floor(260 / (30.8 * c)))",
+  "per_task_raw": 149,
+  "reserved_audit_block": [
+   11400001,
+   11403640
+  ],
+  "reserved_start_block": [
+   11300001,
+   11300364
+  ],
+  "roster_file_sha256": "2ab820d9bbd846a47535c7bdec3bab3d7804b4cee3056cde211023140209b2d6",
+  "roster_path": "reports/20261219-4f-stage-record/roster.json",
+  "roster_seed": 20261219,
+  "roster_sha256": "d42d8af1891b8557dfaea86f18699563924c446c20738d59152839f3e883029c",
+  "start_block": [
+   11300001,
+   11300364
+  ],
+  "starts_per_task": 52,
+  "tasks": [
+   "digits_mlp",
+   "openml_breast_w",
+   "openml_climate",
+   "openml_credit_approval",
+   "openml_ionosphere",
+   "openml_sonar",
+   "tabular_mlp"
+  ]
+ },
+ "launch_binding_open": [
+  "Science ACCEPT of this stage record and a PLAN entry on research main",
+  "Coordinator technical acceptance/publication of Local -74 final tip and all \u00a74F execution/audit/refit/guard code; bind exact code commit and file digests",
+  "final pins rebuilt from this record with concrete <launch_root>, <staged_*> and <cleared_*> paths; cleared pin/deployment/path extracts",
+  "consumer guard integration file:line citations and one test per consumer",
+  "pre-launch technical checks: affected tests, one matched full suite on final code with zero new FAILED/ERROR ids, torch modules, storage/dry-run/identity checks",
+  "HTCondor live resources/slot re-check before each submission; one attempt per unit; journal intent/submitted; no automatic retries"
+ ],
+ "locked_refits": {
+  "accounting": "separate ledger; actual card-seconds; one attempt per refit unit; max_retries=0; failure preserved; no automatic retry",
+  "budget_gpu_hours": 2.0,
+  "configs": {
+   "K": {
+    "locked": true,
+    "lr": 0.0001,
+    "name": "Kev-Decision",
+    "selection_criterion": "one_step_utility_at_price_0.1"
+   },
+   "P": {
+    "locked": true,
+    "lr": 3e-05,
+    "name": "Kev-Pred",
+    "selection_criterion": "mean_rps"
+   }
+  },
+  "count": 2,
+  "lineage": "source-only; fit on the L1 development folds only; no evaluation/test rows; validated by r1/c3/b4f_roster.validate_source_only_lineage and validate_locked_refits at final code tip",
+  "outputs": "final frozen policy/model pins, digests and lineage record; published before any campaign exposure",
+  "placement": "qualified A100 configuration (c03-001-175 / A100-PCIE-40GB / same image, llama.cpp and model pins) or another qualified single GPU only under an explicit approved binding; one hardware configuration; no mixing",
+  "policy_identities": "validated by r1/c3/b4f_roster.check_policy_identities at final code tip; stop before exposure if K and P are proven identical deployed policies",
+  "schema": "paperb_b4f_locked_refits_plan/v1",
+  "status": "configurations locked in Local -74 implementation at 961b5d8ef; exact final code tip and run binding are a launch condition"
+ },
+ "no_launch_statement": "This packet is CPU-only stage-record preparation. It grants no launch, GPU lease, data read, retry, release or publication.",
+ "path_bindings_file": "reports/20261219-4f-stage-record/PATH_BINDINGS.json",
+ "qualification": {
+  "binaries": {
+   "libggml-cuda.so": "56bdbdc3bcfa109e57406af682c991ea4b1250d946a0ab95e6fc8135ac79859a",
+   "libggml-cuda.so.0": "56bdbdc3bcfa109e57406af682c991ea4b1250d946a0ab95e6fc8135ac79859a",
+   "libggml-cuda.so.0.27.0": "56bdbdc3bcfa109e57406af682c991ea4b1250d946a0ab95e6fc8135ac79859a",
+   "llama-server": "5ceec2eb60dce54a651d49361a076e5d3d051cf8fa87af8b0f4f801afb25185e"
+  },
+  "bundle_v3": {
+   "members": 3871,
+   "path": "/tmp/pbc-75-check-WePzKD/bundle-v3/support.tar",
+   "sha256": "39369bf03a4c28254bb5204f7194bdfbdddb73d2a0a9e20b317647b6ef20f159",
+   "source": "coord/infra 18959959d / reports/20261219-16-a100-repair.md; addendum 13"
+  },
+  "fixture_sha256": "0048b8843eb88589407cbd6b066b289943eac87c0215ab0c7646e280a99e2cc4",
+  "image": "ghcr.io/dowlingwong/r1-htc-gpu@sha256:49dd9900e0bbb004fe1f45573583cf0cffeb9fe3d98f0ef6d3aa16fb4fe75949",
+  "job_files": {
+   "replay75.jdl": "9e0d11388f32650c8d6d8dcc8cf50d7a1dc54fb9bc5e80b5daae80607223aab4",
+   "replay75.py": "d0aa7e6ce067cce1fba8c0cfef7200cdd1f1d7d3dcc73e23e39f7478f5961f79",
+   "replay75.sh": "8a9a77073da481795b12288d8c2355435da758677ec569554949e10d36a6462b",
+   "replay_fixture.json": "0048b8843eb88589407cbd6b066b289943eac87c0215ab0c7646e280a99e2cc4",
+   "sidecar_qual.py": "fb5d73675cc1dabe60bc95335e6b832392558e0d75110f237d2ec0dd20d6aa39"
+  },
+  "ledger_after_r4": {
+   "engineering_cap_gpu_h": 2.0,
+   "engineering_closed_for_stage": true,
+   "engineering_remaining_gpu_h": 1.1600000000000001,
+   "engineering_spent_gpu_h": 0.84,
+   "engineering_spent_s": 3024.0
+  },
+  "llama_cpp_commit": "620d2225cc436ab0b001e3200e590e3b286ef9ab",
+  "llama_cpp_version": "0.7.0-dev (build 11669, commit 620d2225c)",
+  "model_count": 14,
+  "models": {
+   ".gitattributes": "34448b82c17d60fec9b65b1f093c115ddbaadc04beb1b0140b6bfed2e012a930",
+   "LICENSE": "50cbab8a892c5f2993b8c7351a99182507472def3b1374558308605d99b86b32",
+   "README.md": "76ead24ea3de5a52610c755ffa0b6e7cb51e3c413f124a3776bc6f16b694474e",
+   "config.json": "ddc63e1c717afa86c865bb5e01313d89d72bb53b97ad4a8a03ba8510c0621670",
+   "google_gemma-4-31B-it-Q4_K_M.gguf": "2959c1b0a4f792493bb0092846ea06aec54547e47be979c282634d938d501b75",
+   "merges.txt": "a9d356d7bdf1ef4949e3e748e95b8e10ad9d4e2e838eddc38a0a7b6b94d1db8d",
+   "model.safetensors-00001-of-00002.safetensors": "df547074dce70532a0493e5433152bd17a65efb89088cfabc2e7e2371a93d712",
+   "model.safetensors-00002-of-00002.safetensors": "590fbaac095dd31db886c322d9d2f7df47777966391acf306ddddc3e4e3a15ef",
+   "model.safetensors.index.json": "eae340074abb0a5f31a6621f7ae8e8248a7c1790df04a722c4e4b70c2a6d1dbb",
+   "preprocessor_config.json": "27225450ac9c6529872ee1924fcb0962ff5634834f817040f444118116f4e516",
+   "tokenizer.json": "fe000e3ed39ed12b8d2481d527d44f93c65d37e87645d2dcc80d1bf9d50d2927",
+   "tokenizer_config.json": "3891e840d7dc5fca0af33d3a25083a735e36fe06214e3f707024820cb6b9f89c",
+   "video_preprocessor_config.json": "d039cd7d88b3502a99edd455496b75b44ecf7dd3b3669748bafac37e6cecc085",
+   "vocab.json": "ce99b4cb2983d118806ce0a8b777a35b093e2000a503ebde25853284c9dfa003"
+  },
+  "placement": {
+   "gpu_memory_total_mib": 40960,
+   "gpu_memory_used_mib_before_after": [
+    4,
+    4
+   ],
+   "gpu_model": "NVIDIA A100-PCIE-40GB",
+   "gpu_uuid": "GPU-adfd71c5-135a-106c-5c3a-61eb8e713132",
+   "host": "c03-001-175.gridka.de",
+   "request": {
+    "RemoteJob": true,
+    "RequestWalltime": 2400,
+    "allowed_job_duration": 2400,
+    "max_retries": 0,
+    "request_cpus": 2,
+    "request_disk_kb": 90000000,
+    "request_gpus": 1,
+    "request_memory_mib": 65536
+   },
+   "slot": "slot1@c03-001-175.gridka.de",
+   "submitted_from": "deepthought.etp.kit.edu"
+  },
+  "proposer": {
+   "alias": "gemma4_31b",
+   "declared_path": "/ceph/dwong/paperc_a03_20261202/models/google_gemma-4-31B-it-Q4_K_M.gguf",
+   "file": "google_gemma-4-31B-it-Q4_K_M.gguf",
+   "sha256": "2959c1b0a4f792493bb0092846ea06aec54547e47be979c282634d938d501b75",
+   "size_bytes": 19598489952
+  },
+  "qualification_measurements": {
+   "gpu_memory_min_free_mib": {
+    "co_ab": 9766,
+    "co_ba": 9756
+   },
+   "gpu_memory_peak_mib": {
+    "co_ab": 30699,
+    "co_ba": 30709
+   },
+   "placement_parameter_buffer_counts_by_device": {
+    "co_ab": {
+     "cuda:0": 4239535169
+    },
+    "co_ba": {
+     "cuda:0": 4239535169
+    },
+    "isolated": {
+     "cuda:0": 4239535169
+    }
+   },
+   "results": {
+    "decision_checks_total": 16,
+    "decision_checks_true": 16,
+    "fallback_forecasts": 24,
+    "fallback_share": 0.0,
+    "fallback_total": 0,
+    "http_exchanges": 50,
+    "prop_matching_total": 16,
+    "prop_matching_true": 16,
+    "request_failures": [],
+    "requests": 4,
+    "sidecar_matching_rows": 16,
+    "sidecar_matching_total": 16
+   },
+   "timing": {
+    "c_gpu_h_per_campaign": 0.056427638043637596,
+    "c_overhead_gpu_h_per_campaign": 0.022865173120347512,
+    "c_service_gpu_h_per_campaign": 0.03356246492329008,
+    "fallback_rule": "non-200 sidecar reply follows production: A1 fallback answers, logged prior_unavailable and counted; qualification FAILs if fallback share >1% or any non-ContextOverflow error; proposer non-200 FAILs; never retry",
+    "manager_calls_per_campaign": 20,
+    "sidecar_forecasts_per_sidecar_arm_campaign": 6,
+    "staging_s": 274.0,
+    "startup_proposer_isolated_s": 11.08651904600265,
+    "startup_sidecar_isolated_s": 44.17197388700151,
+    "t_m_used_s": 4.384479434426924,
+    "t_s_used_s": 0.2860990362844729,
+    "tolerances": {
+     "forecast_l1": 0.0001,
+     "forecast_max_abs": 1e-05
+    },
+    "worker_runs_per_campaign": 20,
+    "worker_s": 32.27698792645242,
+    "workload_arm_weights": {
+     "K": 0.25,
+     "L": 0.25,
+     "P": 0.25,
+     "X": 0.25
+    }
+   }
+  },
+  "receipt": {
+   "charge_gpu_h": 0.17027777777777778,
+   "charge_s": 613.0,
+   "evidence_sha256sums_sha256": "583b61631cf7e03b8fd4708ec40bbfd32759fb7bee28865aa357e4f36584978d",
+   "exit_code": 0,
+   "job_id": "760398.0",
+   "key": "pbc-20261219-75-a100-qual-r4",
+   "num_job_starts": 1,
+   "remote_wall_clock_s": 613.0,
+   "result_path": "reports/20261219-75-addendum-23-r4-pass/receipt/result.json",
+   "result_sha256": "fa92b2c7ab0ac830319b820bf017e78987ad9c6d9196a3cd02cef7bb488c1105",
+   "time_execute_s": 325.0,
+   "time_slot_busy_s": 602.0
+  },
+  "report": {
+   "commit": "df592addcdd38d0b0840aa3e0dd97f81b5cc69a2",
+   "path": "reports/20261219-75-addendum-23-r4-pass.md",
+   "sha256": "d0408f08b3c3b0049c409791c6f51c047b5ab165a2caa0a3644c21923cd4778c"
+  },
+  "sidecar": {
+   "base_path_in_r4": "/var/lib/condor/execute/dir_1575542/qwen3.5-4b-base",
+   "declared_base_path": "/work/dwong/paperb/work/trackp-p4-cluster-20261125/T4_stage_kev-4b/models/qwen3.5-4b-base",
+   "digest": "a27ed3f1cd136a8aaef6104f84d40c39defa7ecee3138b7b3a75a00c14caea0e",
+   "version": "A5/c3_sidecar/v1/Qwen/Qwen3.5-4B-Base@1001bb4d826a52d1f399e183466143f4da7b741b"
+  },
+  "status": "PASS",
+  "task": "compute/20261219-75 addendum 23 r4"
+ },
+ "roster_file": "reports/20261219-4f-stage-record/roster.json",
+ "schema": "paperb_b4f_stage_pins_v1",
+ "scoring_rules": {
+  "agreements_and_cap_stops": "include zero-difference pairs and legitimate cap stops; preserve failures and divergences",
+  "alpha": 0.05,
+  "confirmatory_claim": false,
+  "descriptive_only": true,
+  "divide_once_by_sigma_node": true,
+  "equivalence_claim": false,
+  "estimand": "equal-task mean paired final-minus-start audited terminal gain, each start averaged over its ten paired audit seeds, divided once by frozen task sigma_node",
+  "first_actionable_disagreement": "first actionable disagreement only on matched pre-action histories, separating proposal divergence and unavailable prefixes; zero actionable disagreements precludes a switching interpretation",
+  "identical_policy_rule": "stop before exposure if the two locked Kev policies are proven identical as deployed policies",
+  "inference": "two-sided 95% stratified paired t interval with Satterthwaite degrees of freedom; report position to zero and separately to +0.20",
+  "missing_or_invalid_endpoints": "block the planned complete-pair interpretation without replacement, discretionary retry or outcome-dependent resizing; descriptive complete-pair summaries may be reported and labelled; no equivalence claim",
+  "oriented": "final_minus_start",
+  "paired_audit_seeds_per_start": 10,
+  "practical_margin": 0.2,
+  "predicted_direction": "K > P (descriptive only; no confirmatory superiority or equivalence claim)",
+  "primary_contrast": [
+   "K",
+   "P"
+  ],
+  "question": "On new starts of the seven primary T0 tasks, compare four frozen policies (Kev-Decision, Kev-Pred, fitted LADDER, History-only) on audited terminal gain at matched caps; descriptive whole-policy comparison, not an edit-attribution or unseen-task claim.",
+  "reference_contrasts": [
+   [
+    "K",
+    "L"
+   ],
+   [
+    "K",
+    "X"
+   ],
+   [
+    "P",
+    "L"
+   ],
+   [
+    "P",
+    "X"
+   ],
+   [
+    "L",
+    "X"
+   ]
+  ],
+  "schema": "paperb_b4f_scoring_rules/v1",
+  "task_scales": {
+   "source": "released docs/r1/reports/d3_g2_20261127/d3_constants.json sha256 4f5f686be8f0210bcb27dfe0968296d68cf54e7266fb72c9038e741163776a93",
+   "validated_by": "r1/c3/b4f_roster.load_task_scales at final Local -74 tip"
+  }
+ },
+ "stage_record": "reports/20261219-4f-stage-record/B4F_STAGE_RECORD_20261219.md",
+ "storage_projection_file": "reports/20261219-4f-stage-record/storage_projection.json",
+ "task": "compute/20261219-75 addendum 24",
+ "written_utc": "2026-12-19T04:49:37Z"
+}

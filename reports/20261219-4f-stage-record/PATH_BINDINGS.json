@@ -1,0 +1,101 @@
+{
+ "authority": "compute/20261219-75 addendum 24; design v2 ruling; R1-BC-PARALLEL-DEC19; launch binding fills concrete placeholders before any job",
+ "consumer_guard_calls": {
+  "guard_module": {
+   "classes": [
+    "PathPolicy",
+    "AuditIsolationGuard",
+    "make_fresh_unit_root"
+   ],
+   "commit": "85169a97a9852e04d2aa664090a1f9b15553cd92",
+   "path": "r1/c3/d3c_audit_isolation.py",
+   "sha256": "0df87f3edd2705f1b7ff6fec8dc7d31748e6709ea670f062cffa9f033a725336"
+  },
+  "required_consumers": [
+   "search",
+   "cache",
+   "history/ledger",
+   "audit/refit"
+  ],
+  "rule": "final \u00a74F code binding must cite file:line for every actual read/write consumer and add one integration test per consumer showing current allowed and prior/foreign/sealed paths refused",
+  "status": "PENDING_FINAL_LOCAL_74_TIP"
+ },
+ "id_scheme": {
+  "admission_unit_id": "<task>__s<start_seed> (roster start campaign_id)",
+  "attempt_id": "<task>__s<start_seed>__a<NN>",
+  "campaign_id": "b4f:<arm>:<task>__s<start_seed>",
+  "unit_root": "<launch_root>/<task>__s<start_seed>/<attempt_id>"
+ },
+ "isolation_key": [
+  "admission_unit_id",
+  "campaign_id",
+  "attempt_id"
+ ],
+ "isolation_key_rule": "Bind each guard to admission_unit_id (roster start), campaign_id (arm within the start) and attempt_id; earlier arms, campaigns and prior attempts are prior roots refused for read and write; history accepts only the current campaign/attempt live pre-action ledger entries without audit/outcome fields.",
+ "isolation_rules": [
+  "each unit/attempt has a fresh exclusive unit_root; prior unit/audit roots are refused for read and write",
+  "prior roots are never in permitted read/write roots; they may only be mounted read-only for Coordinator reconciliation outside a campaign process",
+  "read allowlist = cleared read-only inputs + current unit_root; write allowlist = current unit_root only",
+  "sealed paths/markers and shared caches refused; symlink/hardlink escapes refused",
+  "history may contain only current campaign/attempt live pre-action ledger entries without audit/outcome fields",
+  "only same-unit same-tree start/final audit reuse is allowed; no cross-arm, cross-campaign or cross-retry audit reuse",
+  "audits run after search completes; audit results never enter search or refit processes"
+ ],
+ "launch_binding_fields_open": [
+  "<launch_root>",
+  "<staged_bundle_root>",
+  "<staged_model_root>",
+  "<staged_artefacts_root>",
+  "<cleared_t0_data_root>",
+  "<cleared_audit_data_cache_root>",
+  "<sealed_label_trees_root>",
+  "<shared_cache_root>",
+  "per-attempt concrete roots and host paths",
+  "final Local -74 code tip and file digests",
+  "consumer file:line citations and integration tests"
+ ],
+ "permitted_read_roots": [
+  "/opt/r1/llama/bin/llama-server",
+  "/opt/r1/envs/trackp",
+  "<staged_bundle_root>",
+  "<staged_model_root>/google_gemma-4-31B-it-Q4_K_M.gguf",
+  "<staged_model_root>/qwen3.5-4b-base",
+  "<staged_artefacts_root>",
+  "<cleared_t0_data_root>",
+  "<cleared_audit_data_cache_root>",
+  "<launch_root>/<task>__s<start_seed>/<attempt_id>/inputs"
+ ],
+ "permitted_write_roots": [
+  "<launch_root>/<task>__s<start_seed>/<attempt_id>/search",
+  "<launch_root>/<task>__s<start_seed>/<attempt_id>/audits",
+  "<launch_root>/<task>__s<start_seed>/<attempt_id>/ledger",
+  "<launch_root>/<task>__s<start_seed>/<attempt_id>/logs",
+  "<launch_root>/<task>__s<start_seed>/<attempt_id>/evidence",
+  "<launch_root>/<task>__s<start_seed>/<attempt_id>/refits"
+ ],
+ "schema": "paperb_b4f_path_bindings/v1",
+ "sealed_markers": [
+  "sealed",
+  "test_batch",
+  "test_labels",
+  "test_partition",
+  "eval_set",
+  "evaluation_set",
+  "official_test",
+  "heldout_test",
+  "held_out_test"
+ ],
+ "sealed_paths": [
+  "/ceph/srv/dwong/paperb/sealed",
+  "<sealed_label_trees_root>",
+  "<cleared_t0_data_root>/test",
+  "<cleared_t0_data_root>/test_labels"
+ ],
+ "shared_cache_roots": [
+  "/var/lib/condor/execute/.cache",
+  "<launch_root>/shared_cache",
+  "<shared_cache_root>"
+ ],
+ "status": "draft path bindings; placeholders must be concretely bound, hashed and reviewed before any launch; no job or read performed by this packet",
+ "task": "compute/20261219-75 addendum 24 (draft stage record)"
+}

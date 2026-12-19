@@ -1,0 +1,162 @@
+{
+ "audit_admission": {
+  "admission_rule": "book actual CPU-seconds; before each audit unit require remaining CPU-h >= worst-case unit ceiling + one recovery unit; stop before exhaustion; preserve incomplete evidence; no automatic retry",
+  "cap_cpu_h": 48.0,
+  "ceiling_cpu_h_per_start_unit": 0.127967032967033,
+  "ceiling_seconds_per_fit": 9.213626373626374,
+  "central_cpu_h": 7.9904319444444445,
+  "fits_total": 18200,
+  "planning_ceiling_cpu_h": 46.58,
+  "unit": "one start's 50 audit fits"
+ },
+ "authority": {
+  "design_ruling": {
+   "case": "20261219-b-4f-design-v2",
+   "coordinator_commit": "c26f9ec3d",
+   "decision": "ACCEPT design draft only; launch blockers listed",
+   "packet_copy": "reports/20261219-4f-stage-record/B4F_DESIGN_V2_SCIENCE_RULING.md",
+   "path": "reports/20261219-sci-packets/B4F_DESIGN_V2_SCIENCE_RULING.md",
+   "request_digest": "b47c030fd53df56796a633d2fd273897af8170d3cddafcbc0285bb22471c7956",
+   "sha256": "f2d04436a02da303e6f665fa557c6fc4045dc91364a731fa9759cb2feb2ffccc"
+  },
+  "main_read_commit": "8c6c59df7ed983916496dae59f8211684d9b443f",
+  "owner_rule": "R1-BC-PARALLEL-DEC19 (docs/r1/PLAN.md @ main)",
+  "plan_row": {
+   "commit": "8c6c59df7ed983916496dae59f8211684d9b443f",
+   "line": 2406,
+   "path": "docs/r1/PLAN.md",
+   "rule": "R1-BC-PARALLEL-DEC19"
+  },
+  "runbook": {
+   "commit": "8c6c59df7ed983916496dae59f8211684d9b443f",
+   "excerpt_path": "reports/20261219-4f-stage-record/RUNBOOK_4F_EXCERPT.md",
+   "excerpt_sha256": "27fe13335ffb2b806d6d7b0a21be824e160c8ccd3ded65ff275761dd0e9585e9",
+   "lines": "53-134",
+   "path": "docs/r1/runbooks/AUTOML_AS_DAC_NEXT_PHASE_20261126.md"
+  }
+ },
+ "campaign_admission": {
+  "H_gpu_h": 0.016666666666666666,
+  "R_gpu_h": 1.0,
+  "U_max_gpu_h": 1.0,
+  "admission_rule": "B = 260 - S - Q (S booked actual card-seconds/3600, Q outstanding reservations); admit a start only if B >= U_max + R + H; check before every start; stop admitting and preserve incomplete evidence when refused",
+  "admit_reserve_gpu_h": 2.0166666666666666,
+  "all_starts_worst_case_envelope_gpu_h": 188.5553419336297,
+  "central_unit_gpu_h": 0.22571055217455038,
+  "measured_worst_case_unit_envelope_gpu_h": 0.5180091811363453,
+  "measured_worst_case_unit_envelope_seconds": 1864.833052090843,
+  "note": "Even at the measured 80-call envelope for all 364 starts the total is below 260 GPU-h; the per-start admission check still governs and a STOP preserves incompleteness.",
+  "task_feasibility": {
+   "digits_mlp": {
+    "U_max_gpu_h": 1.0,
+    "central_unit_gpu_h": 0.22571055217455038,
+    "feasible_inside_U_max": true,
+    "measured_worst_case_envelope_gpu_h": 0.5180091811363453
+   },
+   "openml_breast_w": {
+    "U_max_gpu_h": 1.0,
+    "central_unit_gpu_h": 0.22571055217455038,
+    "feasible_inside_U_max": true,
+    "measured_worst_case_envelope_gpu_h": 0.5180091811363453
+   },
+   "openml_climate": {
+    "U_max_gpu_h": 1.0,
+    "central_unit_gpu_h": 0.22571055217455038,
+    "feasible_inside_U_max": true,
+    "measured_worst_case_envelope_gpu_h": 0.5180091811363453
+   },
+   "openml_credit_approval": {
+    "U_max_gpu_h": 1.0,
+    "central_unit_gpu_h": 0.22571055217455038,
+    "feasible_inside_U_max": true,
+    "measured_worst_case_envelope_gpu_h": 0.5180091811363453
+   },
+   "openml_ionosphere": {
+    "U_max_gpu_h": 1.0,
+    "central_unit_gpu_h": 0.22571055217455038,
+    "feasible_inside_U_max": true,
+    "measured_worst_case_envelope_gpu_h": 0.5180091811363453
+   },
+   "openml_sonar": {
+    "U_max_gpu_h": 1.0,
+    "central_unit_gpu_h": 0.22571055217455038,
+    "feasible_inside_U_max": true,
+    "measured_worst_case_envelope_gpu_h": 0.5180091811363453
+   },
+   "tabular_mlp": {
+    "U_max_gpu_h": 1.0,
+    "central_unit_gpu_h": 0.22571055217455038,
+    "feasible_inside_U_max": true,
+    "measured_worst_case_envelope_gpu_h": 0.5180091811363453
+   }
+  },
+  "unit": "one admission unit = one start (4 campaigns K/P/L/X on one A100 card, one HTCondor job)",
+  "worst_case_envelope_derivation": "4 campaigns x 80 manager calls x t_m + 12 sidecar forecasts x t_s + 4 x 20 runs x worker_s/20 + staging + startup_proposer + startup_sidecar, using r4 measured times"
+ },
+ "caps": {
+  "audit_cpu_hours": 48.0,
+  "gpu_hours_campaigns": 260.0,
+  "gpu_hours_engineering": 2.0,
+  "gpu_hours_refits": 2.0
+ },
+ "frozen": {
+  "audit_fits": 18200,
+  "c_gpu_hours_per_campaign": 0.056427638043637596,
+  "campaign_cap_gpu_h": 260.0,
+  "campaign_headroom_central_gpu_h": 177.84135900846366,
+  "campaign_projected_gpu_h": 82.15864099153634,
+  "campaign_projected_gpu_h_with_10pct_cushion": 90.37450509069,
+  "campaigns": 1456,
+  "n": 364
+ },
+ "guards": {
+  "budget_module_sha256": "7e6d3b8a964b91502ae27b22d3863d7c9e05a58d5b525fc1343a44aba8f22a",
+  "gate": "final \u00a74F wrapper must bind these modules/adapters at exact hashes and pass affected tests before any launch",
+  "isolation_module_sha256": "0df87f3edd2705f1b7ff6fec8dc7d31748e6709ea670f062cffa9f033a725336",
+  "reuse_branch": "compute-20261219-76-d3c-budget",
+  "reuse_commit": "85169a97a9852e04d2aa664090a1f9b15553cd92"
+ },
+ "interruption_and_release": {
+  "H_gpu_h": 0.016666666666666666,
+  "detection_latency_s": 5.0,
+  "independent_paths": [
+   "in-job budget/telemetry guard",
+   "independent submit-host deadman monitor outside the job: detects stale heartbeat in <=5 s and releases via condor_rm on the exact job ID within <=55 s after detection",
+   "HTCondor schedd periodic_hold/remove on exact job ID and job-start wall bound (independent of job and monitor)"
+  ],
+  "job_wall_cap_from_job_start_s": 3600.0,
+  "per_unit_interruption_cap_gpu_h": 1.0,
+  "release_after_detection_bound_s": 55.0,
+  "release_bound_s": 60.0,
+  "skew_tolerance_s": 2.0,
+  "stop_behavior": "persist STOP before release; interrupted unit gets no scientific outcome; evidence preserved; no automatic retry",
+  "uncapped_actual_ledger": "keep clamped charged card-seconds and separate uncapped actual card-seconds/GPU-h cumulatively and per unit; report both",
+  "unit_deadline_card_seconds": 3600.0
+ },
+ "ledgers_at_record": {
+  "audits": {
+   "cap_cpu_h": 48.0,
+   "reserved_cpu_h": 0.0,
+   "spent_cpu_h": 0.0
+  },
+  "campaigns": {
+   "cap_gpu_h": 260.0,
+   "reserved_gpu_h": 0.0,
+   "spent_gpu_h": 0.0
+  },
+  "engineering": {
+   "cap_gpu_h": 2.0,
+   "closed_for_stage": true,
+   "remaining_gpu_h": 1.1600000000000001,
+   "source": "r4 PASS 613 s accepted in -75 addendum 24",
+   "spent_gpu_h": 0.84,
+   "spent_s": 3024.0
+  },
+  "refits": {
+   "cap_gpu_h": 2.0,
+   "reserved_gpu_h": 0.0,
+   "spent_gpu_h": 0.0
+  }
+ },
+ "schema": "paperb_b4f_budget/v1"
+}

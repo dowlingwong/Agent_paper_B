@@ -1,0 +1,591 @@
+{
+ "budget": {
+  "H_gpu_h": 0.016666666666666666,
+  "R_gpu_h": 1.0,
+  "U_max_gpu_h": 1.0,
+  "admit_reserve_gpu_h": 2.0166666666666666,
+  "c": 0.056427638043637596,
+  "campaign_projected_gpu_h": 82.15864099153634,
+  "campaigns": 1456,
+  "n": 364,
+  "worst_start_envelope_gpu_h": 0.5180091811363453
+ },
+ "checks": [
+  {
+   "detail": null,
+   "name": "exists:pins.json",
+   "ok": true
+  },
+  {
+   "detail": null,
+   "name": "exists:roster.json",
+   "ok": true
+  },
+  {
+   "detail": null,
+   "name": "exists:roster_summary.json",
+   "ok": true
+  },
+  {
+   "detail": null,
+   "name": "exists:budget.json",
+   "ok": true
+  },
+  {
+   "detail": null,
+   "name": "exists:storage_projection.json",
+   "ok": true
+  },
+  {
+   "detail": null,
+   "name": "exists:execution_plan.json",
+   "ok": true
+  },
+  {
+   "detail": null,
+   "name": "exists:PATH_BINDINGS.json",
+   "ok": true
+  },
+  {
+   "detail": null,
+   "name": "exists:deployment_index.json",
+   "ok": true
+  },
+  {
+   "detail": "2ab820d9bbd846a47535c7bdec3bab3d7804b4cee3056cde211023140209b2d6",
+   "name": "roster_file_sha",
+   "ok": true
+  },
+  {
+   "detail": "d42d8af1891b8557dfaea86f18699563924c446c20738d59152839f3e883029c",
+   "name": "roster_canonical_sha",
+   "ok": true
+  },
+  {
+   "detail": null,
+   "name": "roster_n",
+   "ok": true
+  },
+  {
+   "detail": null,
+   "name": "roster_tasks",
+   "ok": true
+  },
+  {
+   "detail": null,
+   "name": "roster_arms",
+   "ok": true
+  },
+  {
+   "detail": null,
+   "name": "roster_seed",
+   "ok": true
+  },
+  {
+   "detail": null,
+   "name": "roster_blocks",
+   "ok": true
+  },
+  {
+   "detail": null,
+   "name": "roster_starts_len",
+   "ok": true
+  },
+  {
+   "detail": null,
+   "name": "roster_start_contiguous",
+   "ok": true
+  },
+  {
+   "detail": null,
+   "name": "roster_audits_contiguous",
+   "ok": true
+  },
+  {
+   "detail": null,
+   "name": "task_count:digits_mlp",
+   "ok": true
+  },
+  {
+   "detail": {
+    "K": 13,
+    "L": 13,
+    "P": 13,
+    "X": 13
+   },
+   "name": "task_first_arm_balanced:digits_mlp",
+   "ok": true
+  },
+  {
+   "detail": null,
+   "name": "task_perm_balanced:digits_mlp",
+   "ok": true
+  },
+  {
+   "detail": null,
+   "name": "task_count:openml_breast_w",
+   "ok": true
+  },
+  {
+   "detail": {
+    "K": 13,
+    "L": 13,
+    "P": 13,
+    "X": 13
+   },
+   "name": "task_first_arm_balanced:openml_breast_w",
+   "ok": true
+  },
+  {
+   "detail": null,
+   "name": "task_perm_balanced:openml_breast_w",
+   "ok": true
+  },
+  {
+   "detail": null,
+   "name": "task_count:openml_climate",
+   "ok": true
+  },
+  {
+   "detail": {
+    "K": 13,
+    "L": 13,
+    "P": 13,
+    "X": 13
+   },
+   "name": "task_first_arm_balanced:openml_climate",
+   "ok": true
+  },
+  {
+   "detail": null,
+   "name": "task_perm_balanced:openml_climate",
+   "ok": true
+  },
+  {
+   "detail": null,
+   "name": "task_count:openml_credit_approval",
+   "ok": true
+  },
+  {
+   "detail": {
+    "K": 13,
+    "L": 13,
+    "P": 13,
+    "X": 13
+   },
+   "name": "task_first_arm_balanced:openml_credit_approval",
+   "ok": true
+  },
+  {
+   "detail": null,
+   "name": "task_perm_balanced:openml_credit_approval",
+   "ok": true
+  },
+  {
+   "detail": null,
+   "name": "task_count:openml_ionosphere",
+   "ok": true
+  },
+  {
+   "detail": {
+    "K": 13,
+    "L": 13,
+    "P": 13,
+    "X": 13
+   },
+   "name": "task_first_arm_balanced:openml_ionosphere",
+   "ok": true
+  },
+  {
+   "detail": null,
+   "name": "task_perm_balanced:openml_ionosphere",
+   "ok": true
+  },
+  {
+   "detail": null,
+   "name": "task_count:openml_sonar",
+   "ok": true
+  },
+  {
+   "detail": {
+    "K": 13,
+    "L": 13,
+    "P": 13,
+    "X": 13
+   },
+   "name": "task_first_arm_balanced:openml_sonar",
+   "ok": true
+  },
+  {
+   "detail": null,
+   "name": "task_perm_balanced:openml_sonar",
+   "ok": true
+  },
+  {
+   "detail": null,
+   "name": "task_count:tabular_mlp",
+   "ok": true
+  },
+  {
+   "detail": {
+    "K": 13,
+    "L": 13,
+    "P": 13,
+    "X": 13
+   },
+   "name": "task_first_arm_balanced:tabular_mlp",
+   "ok": true
+  },
+  {
+   "detail": null,
+   "name": "task_perm_balanced:tabular_mlp",
+   "ok": true
+  },
+  {
+   "detail": null,
+   "name": "no_a4_block_overlap",
+   "ok": true
+  },
+  {
+   "detail": null,
+   "name": "n_formula",
+   "ok": true
+  },
+  {
+   "detail": null,
+   "name": "roster_qualified_c",
+   "ok": true
+  },
+  {
+   "detail": null,
+   "name": "roster_collision_summary",
+   "ok": true
+  },
+  {
+   "detail": null,
+   "name": "pins_schema",
+   "ok": true
+  },
+  {
+   "detail": null,
+   "name": "pins_frozen",
+   "ok": true
+  },
+  {
+   "detail": null,
+   "name": "qualification_pass",
+   "ok": true
+  },
+  {
+   "detail": null,
+   "name": "model_count",
+   "ok": true
+  },
+  {
+   "detail": null,
+   "name": "model_hash_count_deployment",
+   "ok": true
+  },
+  {
+   "detail": null,
+   "name": "image_pin",
+   "ok": true
+  },
+  {
+   "detail": null,
+   "name": "llama_commit",
+   "ok": true
+  },
+  {
+   "detail": null,
+   "name": "bundle_pin",
+   "ok": true
+  },
+  {
+   "detail": null,
+   "name": "binary_pins",
+   "ok": true
+  },
+  {
+   "detail": null,
+   "name": "placement_pin",
+   "ok": true
+  },
+  {
+   "detail": null,
+   "name": "r4_result_sha",
+   "ok": true
+  },
+  {
+   "detail": null,
+   "name": "r4_sums_sha",
+   "ok": true
+  },
+  {
+   "detail": null,
+   "name": "r4_report_sha",
+   "ok": true
+  },
+  {
+   "detail": null,
+   "name": "r4_models_match_pins",
+   "ok": true
+  },
+  {
+   "detail": null,
+   "name": "r4_fixture_pin",
+   "ok": true
+  },
+  {
+   "detail": null,
+   "name": "r4_sums_verified",
+   "ok": true
+  },
+  {
+   "detail": null,
+   "name": "r4_job_file:replay75.jdl",
+   "ok": true
+  },
+  {
+   "detail": null,
+   "name": "r4_job_file:replay75.py",
+   "ok": true
+  },
+  {
+   "detail": null,
+   "name": "r4_job_file:replay75.sh",
+   "ok": true
+  },
+  {
+   "detail": null,
+   "name": "r4_job_file:replay_fixture.json",
+   "ok": true
+  },
+  {
+   "detail": null,
+   "name": "r4_job_file:sidecar_qual.py",
+   "ok": true
+  },
+  {
+   "detail": null,
+   "name": "code_binding_placeholder",
+   "ok": true
+  },
+  {
+   "detail": null,
+   "name": "guard_reuse_commit",
+   "ok": true
+  },
+  {
+   "detail": null,
+   "name": "guard_hashes",
+   "ok": true
+  },
+  {
+   "detail": null,
+   "name": "c_recompute",
+   "ok": true
+  },
+  {
+   "detail": null,
+   "name": "worst_start",
+   "ok": true
+  },
+  {
+   "detail": null,
+   "name": "admit_constants",
+   "ok": true
+  },
+  {
+   "detail": null,
+   "name": "campaign_projection",
+   "ok": true
+  },
+  {
+   "detail": null,
+   "name": "task_feasibility",
+   "ok": true
+  },
+  {
+   "detail": null,
+   "name": "caps",
+   "ok": true
+  },
+  {
+   "detail": null,
+   "name": "engineering_ledger",
+   "ok": true
+  },
+  {
+   "detail": null,
+   "name": "audit_budget",
+   "ok": true
+  },
+  {
+   "detail": null,
+   "name": "storage_base",
+   "ok": true
+  },
+  {
+   "detail": null,
+   "name": "storage_attempt",
+   "ok": true
+  },
+  {
+   "detail": null,
+   "name": "storage_retained",
+   "ok": true
+  },
+  {
+   "detail": null,
+   "name": "storage_full",
+   "ok": true
+  },
+  {
+   "detail": null,
+   "name": "path_schema",
+   "ok": true
+  },
+  {
+   "detail": null,
+   "name": "path_isolation_key",
+   "ok": true
+  },
+  {
+   "detail": null,
+   "name": "path_consumer_placeholder",
+   "ok": true
+  },
+  {
+   "detail": null,
+   "name": "deployment_schema",
+   "ok": true
+  },
+  {
+   "detail": null,
+   "name": "deployment_models",
+   "ok": true
+  },
+  {
+   "detail": null,
+   "name": "execution_granularity",
+   "ok": true
+  },
+  {
+   "detail": null,
+   "name": "execution_first_start",
+   "ok": true
+  },
+  {
+   "detail": null,
+   "name": "execution_publication_order",
+   "ok": true
+  },
+  {
+   "detail": null,
+   "name": "extract_exists:pins",
+   "ok": true
+  },
+  {
+   "detail": 7693,
+   "name": "extract_size:pins",
+   "ok": true
+  },
+  {
+   "detail": null,
+   "name": "extract_exists:deployment",
+   "ok": true
+  },
+  {
+   "detail": 6586,
+   "name": "extract_size:deployment",
+   "ok": true
+  },
+  {
+   "detail": null,
+   "name": "extract_exists:path",
+   "ok": true
+  },
+  {
+   "detail": 4193,
+   "name": "extract_size:path",
+   "ok": true
+  },
+  {
+   "detail": null,
+   "name": "extract_deployment_byte_match",
+   "ok": true
+  },
+  {
+   "detail": null,
+   "name": "extract_path_byte_match",
+   "ok": true
+  },
+  {
+   "detail": null,
+   "name": "extract_pins_models",
+   "ok": true
+  },
+  {
+   "detail": null,
+   "name": "extract_pins_links",
+   "ok": true
+  },
+  {
+   "detail": null,
+   "name": "runbook_excerpt_sha",
+   "ok": true
+  },
+  {
+   "detail": null,
+   "name": "ruling_sha",
+   "ok": true
+  },
+  {
+   "detail": null,
+   "name": "stage_record_exists",
+   "ok": true
+  }
+ ],
+ "checks_passed": 100,
+ "extracts": {
+  "deployment": {
+   "bytes": 6586,
+   "path": "reports/20261219-4f-deployment-index.json",
+   "sha256": "8b9f9ce45b433bbacdfd47c68dc73dae4536459293c33eadbe1f4833e503e7d3"
+  },
+  "path": {
+   "bytes": 4193,
+   "path": "reports/20261219-4f-path-bindings.json",
+   "sha256": "392b732f1dba5b7502e110ef49aca1fc52f0dacc5cf85eac5ee3d835796dfe45"
+  },
+  "pins": {
+   "bytes": 7693,
+   "path": "reports/20261219-4f-pins-extract.json",
+   "sha256": "ac6c9e4034a728702fc410dbceb4464f5905264f2ef1b5e188e8e2ec12c6f758"
+  }
+ },
+ "note": "Independent of Local's roster builder; the roster collision scan itself was run once with Local -74's b4f_roster at 961b5d8ef and is recorded in roster_summary/pins.",
+ "ok": true,
+ "roster": {
+  "collisions": 0,
+  "file_sha256": "2ab820d9bbd846a47535c7bdec3bab3d7804b4cee3056cde211023140209b2d6",
+  "n": 364,
+  "registries_checked": 110,
+  "roster_sha256": "d42d8af1891b8557dfaea86f18699563924c446c20738d59152839f3e883029c",
+  "starts_per_task": 52
+ },
+ "schema": "paperb_b4f_packet_verification/v1",
+ "storage": {
+  "attempt_worst_case_bytes": 3844063,
+  "attempt_worst_case_entries": 776,
+  "base_bytes": 1399238692,
+  "base_entries": 282185,
+  "required_free_bytes": 13764142232,
+  "retained_bytes_max": 2798477864,
+  "retained_entries_max": 564928,
+  "total_bytes": 4197716556,
+  "total_entries": 847113
+ },
+ "verified_utc": "2026-12-19T04:50:56Z"
+}
