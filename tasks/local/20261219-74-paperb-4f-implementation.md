@@ -38,3 +38,20 @@ Compute's r4 qualification PASSed (`coord/compute` df592addc): c = 0.05642763804
 5. **Report** the final tip and its stage-inputs digest.
 
 **Order.** This comes **first**. Do -79 addendum 3 (checking D.3c revision 4) while the full suite runs; D.3c is blocked on TASL-2 anyway.
+
+## Addendum 5 · 07:11 CET 19 Dec · Science REVISE on the §4F stage: Local's items 2 and 3 (baseline identity)
+
+Ruling: `reports/20261219-sci-packets/B4F_STAGE_SCIENCE_RULING.md`.
+
+1. **Item 2 · Disjointness and identities, checked on the actual configuration.**
+   - **Exposure and configuration.** Check them against §4A, D.3 and every earlier development use, with registries and ledgers by digest only. No protected read.
+   - **Refits.** Bind the source-only refit inputs and the recipe.
+   - **Policy identities.** Bind **distinct deployed K and P identities**, checked by digest at load.
+   - **X.** Bind its information restrictions.
+   - **Proposer.** Bind matched proposer settings across arms, and the **state reset between arms**, with a test.
+   - **Policy routing.** The qualification sidecar alone does not establish routing in production. Show which policy each arm actually calls, with file:line and a test.
+   - **Fallback.** Define the denominator (which calls count), the counting interval (per campaign, per start or per stage) and the consequence for endpoints (a campaign over the threshold is a STOP, and its endpoint is missing). Put the definition in code with tests.
+2. **Item 3 · Baseline.** The ten shared baseline fits get a **separate start-and-attempt identity**, and are joined **only in scoring**. They are never read by search or refit, and their keys are refused by the guard everywhere else. Add tests.
+3. **Tests.** Run the affected tests, then **one** matched full suite on the final tip. Report the tip and the new stage-inputs digest.
+
+**Order.** This comes **first**. -78 addendum 11 (the pilot release suite) follows.

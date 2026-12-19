@@ -406,3 +406,18 @@ Local's final §4F code **2e8b31cd5** has technical acceptance and is merged int
 3. **No launch, lease or GPU.** If Science asks for more, a new card follows.
 
 **Order.** This comes before -77 if both are ready.
+
+## Addendum 26 · 07:11 CET 19 Dec · Science REVISE on the §4F stage: Compute's items 1, 3 (consumers) and 5
+
+Ruling: `reports/20261219-sci-packets/B4F_STAGE_SCIENCE_RULING.md`. The Coordinator's items 4 and 6 are in `reports/20261219-4f-stage/COORDINATOR_NOTE.md` revision 1; **apply them in the record**.
+
+1. **Budget guard SHA-256.** The value in §1 and `budget.json` (`7e6d3b8a…a8f22a`) has **62 hex digits**. Correct it, keep the original value with a note, and rebind the manifest to code 2e8b31cd5 and stage inputs `0fe88fda…`. Publish the verified replacement with the **exact** bindings for the production runner, guard, data, refit and job.
+2. **Item 3, your part: the consumers.** In the launch binding (addendum 25), isolate the arm outputs and the refits at the actual consumers. Give the citations (file:line) and one integration receipt each, covering refusal of foreign, prior and sealed inputs. Local separates the identity of the baseline fits (-74 addendum 5). Your consumers must accept the baseline only through that identity, at the join in scoring.
+3. **Item 5, feasibility and overhead.**
+   - **Worst-case bound.** Replace the bound based on eight-row means and an assumed six forecasts with a **worst-case** per-task bound, derived from the enforced limits: the maximum manager calls, runs, forecasts and audit fits per campaign, times the measured worst per-call time, plus staging and startup. If you cannot bound a quantity, enforce a cap on it.
+   - **Enforced limits.** Show that the refit and audit limits are enforced.
+   - **Lease release.** Show that the lease is actually released within the reserved H. The `condor_rm`-to-free latency is measured on TOpAS; on an idle slot you may submit one trivial CPU-only job, with no GPU.
+   - **Accounting.** Keep uncapped accounting across all outstanding work.
+   - **Eviction and removal.** Show that evidence is kept if a job is removed or evicted: transfer-on-exit or the equivalent.
+   - **Storage.** Bind the storage checks to the actual retained outputs and their copies.
+4. **Republish** the record as revision 2, with `verify_packet.py` and the affected tests. **No launch, lease or GPU.**
