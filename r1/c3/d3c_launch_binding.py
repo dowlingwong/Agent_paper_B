@@ -80,6 +80,9 @@ class D3CLeaseLaunchBinding:
                 "budget guard does not require a reconciled ledger")
         if not self.budget.state.get("ledger_reconciled"):
             raise D3CLaunchBindingError("budget guard ledger is unreconciled")
+        if not getattr(self.budget, "_reconciled_this_process", False):
+            raise D3CLaunchBindingError(
+                "budget guard ledger was not reconciled in this process")
 
     def acquire_and_admit(self, *, projected_gpu_h: float, now: float | None = None,
                           evidence: Mapping[str, Any] | None = None) -> dict[str, Any]:

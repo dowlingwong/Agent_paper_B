@@ -242,6 +242,7 @@ class D3CBudgetGuard:
         if self.deadman_poll_interval_s < 0 or self.deadman_poll_interval_s > MAX_POLL_INTERVAL_S + 1e-9:
             raise ValueError("deadman_poll_interval_s must be <= 1.0 s to keep the 60 s per-host bound")
         self.require_reconciled_ledger = bool(require_reconciled_ledger)
+        self._reconciled_this_process = False
         self.deadman: DeadmanLeaseRelease | None = None
         self.state: dict[str, Any] = {
             "schema": SCHEMA,
@@ -282,6 +283,11 @@ class D3CBudgetGuard:
             loaded.setdefault("ledger_reconciled", not self.require_reconciled_ledger)
             loaded.setdefault("ledger_reconciliation", None)
             loaded.setdefault("require_reconciled_ledger", self.require_reconciled_ledger)
+            loaded["require_reconciled_ledger"] = self.require_reconciled_ledger
+            if self.require_reconciled_ledger:
+                # A persisted flag from an earlier process is stale: require a
+                # fresh successful reconciliation before any admission.
+                loaded["ledger_reconciled"] = False
             self.state = loaded
 
     @property
@@ -323,11 +329,13 @@ class D3CBudgetGuard:
         """Reconcile S from all attempt directories (durable ledger) before admission."""
         entries = list(attempt_entries or [])
         result = BG.reconcile_ledger_entries(
-            entries, allow_empty=False, scheduler_actual_gpu_h=scheduler_actual_gpu_h,
+            entries, allow_empty=False, allow_charged_fallback=False,
+            scheduler_actual_gpu_h=scheduler_actual_gpu_h,
             error=error, tolerance_gpu_h=tolerance_gpu_h)
         total_gpu_h = result["reconciled_actual_gpu_h"]
         if not result["reconciled"]:
             reason = result["reason"]
+            self._reconciled_this_process = False
             self.state["ledger_reconciled"] = False
             self.state["ledger_reconciliation"] = {
                 "at": _now_iso(), "reconciled": False, "reason": reason,
@@ -338,6 +346,7 @@ class D3CBudgetGuard:
             return {"reconciled": False, "reason": reason,
                     "reconciled_actual_gpu_h": total_gpu_h}
         self.state["ledger_reconciled"] = True
+        self._reconciled_this_process = True
         self.state["reconciled_actual_card_seconds"] = result["total_card_seconds"]
         self.state["ledger_reconciliation"] = {
             "at": _now_iso(), "reconciled": True, "attempts": len(entries),
@@ -357,8 +366,11 @@ class D3CBudgetGuard:
             reserve_gpu_h=ADMIT_RESERVE_GPU_H,
             stopped=bool(self.state["stopped"]),
             stop_reason=self.state.get("stop_reason"),
-            ledger_reconciled=bool(self.state.get(
-                "ledger_reconciled", not self.require_reconciled_ledger)),
+            ledger_reconciled=(
+                bool(self.state.get("ledger_reconciled",
+                                    not self.require_reconciled_ledger))
+                and (not self.require_reconciled_ledger
+                     or self._reconciled_this_process)),
             ledger_detail=detail,
             primary_release_present=self.deadman_primary_release is not None,
             fallback_release_present=self.deadman_fallback_release is not None,

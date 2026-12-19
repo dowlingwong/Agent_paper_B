@@ -2,8 +2,10 @@
 from __future__ import annotations
 
 import math
+import tempfile
 import time
 import unittest
+from pathlib import Path
 
 from r1.c3 import d3c_audit_isolation as AI
 from r1.c3 import d3c_budget as B
@@ -79,6 +81,59 @@ class Revision6AdmissionPredicateTests(unittest.TestCase):
                                            error="ambig")["reconciled"])
         with self.assertRaises(B.BudgetStop):
             g.admit("u", ["TASL-2", "TASL-7"], 1000.0)
+
+    def test_reconcile_refuses_charged_only_entries(self):
+        for entry in (
+                {"attempt_id": "u__a01", "status": "complete", "charged_gpu_h": 1.0},
+                {"attempt_id": "u__a01", "status": "complete",
+                 "charged_card_seconds": 3600.0}):
+            with self.subTest(entry=entry):
+                g = _guard(require_reconciled_ledger=True)
+                rec = g.reconcile_ledger([entry])
+                self.assertFalse(rec["reconciled"])
+                self.assertIn("invalid_actual_spend", rec["reason"])
+                self.assertFalse(g.state["ledger_reconciled"])
+                self.assertFalse(g._reconciled_this_process)
+                self.assertFalse(g.can_admit()["admit"])
+
+    def test_reloaded_guard_requires_fresh_reconciliation_before_binding_admission(self):
+        hosts = L.D3CLeaseLaunchBinding.HOSTS
+        with tempfile.TemporaryDirectory() as td:
+            state_path = Path(td) / "budget.json"
+            first = _guard(
+                state_path, clock=FakeClock(), deadman_poll_interval_s=0.01,
+                require_reconciled_ledger=True)
+            self.assertTrue(first.reconcile_ledger([
+                {"attempt_id": "prior", "actual_gpu_h": 0.0}])["reconciled"])
+            self.assertTrue(first.state["ledger_reconciled"])
+            self.assertTrue(first._reconciled_this_process)
+            reloaded = _guard(
+                state_path, clock=FakeClock(), deadman_poll_interval_s=0.01,
+                require_reconciled_ledger=True)
+            self.assertFalse(reloaded.state["ledger_reconciled"])
+            self.assertFalse(reloaded._reconciled_this_process)
+            self.assertFalse(reloaded.can_admit()["admit"])
+            binding = L.D3CLeaseLaunchBinding(
+                unit_id="u", budget=reloaded,
+                acquire={h: (lambda: None) for h in hosts},
+                release_primary={h: (lambda h=h: {"released": True}) for h in hosts},
+                release_fallback={h: (lambda h=h: {"released": True}) for h in hosts},
+                clock=FakeClock(), release_timeout_s=0.05)
+            with self.assertRaises(L.D3CLaunchBindingError):
+                binding.acquire_and_admit(projected_gpu_h=0.5, now=1234.5)
+            self.assertIsNone(reloaded.state["active"])
+            self.assertIsNone(reloaded.deadman)
+            self.assertTrue(reloaded.reconcile_ledger([
+                {"attempt_id": "prior", "actual_gpu_h": 0.0}])["reconciled"])
+            admitted = binding.acquire_and_admit(projected_gpu_h=0.5, now=1234.5)
+            self.assertTrue(admitted["deadman_started"])
+            try:
+                result = binding.release_and_settle(
+                    status="complete", actual_card_seconds=10.0, outcome=0.0)
+                self.assertTrue(result["released"])
+            finally:
+                if reloaded.deadman is not None:
+                    reloaded.deadman.stop()
 
 
 class Revision6FinalOutcomeTests(unittest.TestCase):

@@ -294,6 +294,9 @@ class DeadmanLeaseRelease:
             if self.detection_latency_s + self.release_bound_s > self.total_bound_s + 1e-9:
                 raise ValueError(
                     "detection latency + release bound must fit the per-host bound")
+            if self.poll_interval_s > self.release_bound_s + 1e-9:
+                raise ValueError(
+                    "poll interval must not exceed the release bound")
             self.effective_release_timeout_s = max(
                 0.0, self.release_bound_s - self.poll_interval_s)
         else:
@@ -468,6 +471,7 @@ def admission_decision(
 def reconcile_ledger_entries(
         entries: Sequence[Mapping[str, Any]] | None, *,
         allow_empty: bool = True,
+        allow_charged_fallback: bool = True,
         scheduler_actual_gpu_h: float | None = None,
         error: str | None = None,
         tolerance_gpu_h: float = 1e-6) -> dict[str, Any]:
@@ -475,7 +479,9 @@ def reconcile_ledger_entries(
 
     Any malformed, duplicate, unknown-state, non-finite or negative entry, an
     explicit error, or disagreement with the scheduler/lease total refuses
-    reconciliation rather than being counted as zero.
+    reconciliation rather than being counted as zero.  When
+    ``allow_charged_fallback`` is false, only uncapped actual spend fields are
+    accepted; charged-only entries refuse reconciliation.
     """
     reason = None
     seen: set[str] = set()
@@ -509,9 +515,9 @@ def reconcile_ledger_entries(
         elif raw.get("actual_gpu_h") is not None:
             v = as_finite_float(raw.get("actual_gpu_h"))
             value = None if v is None else v * 3600.0
-        elif raw.get("charged_card_seconds") is not None:
+        elif allow_charged_fallback and raw.get("charged_card_seconds") is not None:
             value = as_finite_float(raw.get("charged_card_seconds"))
-        elif raw.get("charged_gpu_h") is not None:
+        elif allow_charged_fallback and raw.get("charged_gpu_h") is not None:
             v = as_finite_float(raw.get("charged_gpu_h"))
             value = None if v is None else v * 3600.0
         if value is None or value < 0.0:
@@ -571,6 +577,7 @@ def scan_attempt_directories(
         roots: Sequence[str | Path | None], *,
         exclude_paths: Sequence[str | Path] = (),
         allow_empty: bool = True,
+        allow_charged_fallback: bool = True,
         require_terminal_status: bool = True) -> dict[str, Any]:
     """Scan durable attempt directories and reconcile cumulative S.
 
@@ -602,6 +609,7 @@ def scan_attempt_directories(
                 return {
                     **reconcile_ledger_entries(
                         [], allow_empty=allow_empty,
+                        allow_charged_fallback=allow_charged_fallback,
                         error=f"attempt_directory_without_terminal:{child.name}"),
                     "entries": [], "scan_error": "attempt_directory_without_terminal",
                     "path": str(child),
@@ -612,6 +620,7 @@ def scan_attempt_directories(
                 return {
                     **reconcile_ledger_entries(
                         [], allow_empty=allow_empty,
+                        allow_charged_fallback=allow_charged_fallback,
                         error=f"unreadable_terminal:{terminal_path}:{exc}"),
                     "entries": [], "scan_error": "unreadable_terminal",
                     "path": str(terminal_path),
@@ -620,6 +629,7 @@ def scan_attempt_directories(
                 return {
                     **reconcile_ledger_entries(
                         [], allow_empty=allow_empty,
+                        allow_charged_fallback=allow_charged_fallback,
                         error=f"malformed_terminal:{terminal_path}"),
                     "entries": [], "scan_error": "malformed_terminal",
                     "path": str(terminal_path),
@@ -629,6 +639,7 @@ def scan_attempt_directories(
                 return {
                     **reconcile_ledger_entries(
                         [], allow_empty=allow_empty,
+                        allow_charged_fallback=allow_charged_fallback,
                         error=f"terminal_unknown_state:{terminal_path}:{status}"),
                     "entries": [], "scan_error": "terminal_unknown_state",
                     "path": str(terminal_path),
@@ -651,7 +662,9 @@ def scan_attempt_directories(
             if term.get("charged_card_seconds") is not None:
                 entry["charged_card_seconds"] = term.get("charged_card_seconds")
             entries.append(entry)
-    reconciled = reconcile_ledger_entries(entries, allow_empty=allow_empty)
+    reconciled = reconcile_ledger_entries(
+        entries, allow_empty=allow_empty,
+        allow_charged_fallback=allow_charged_fallback)
     reconciled["entries"] = entries
     return reconciled
 
