@@ -1,0 +1,153 @@
+{
+ "all_task_measured_maxima": {
+  "digits_mlp": {
+   "controller_seconds_max": 11.510861628688872,
+   "llm_calls_max": 80,
+   "llm_tokens_completion_max": 11870,
+   "llm_tokens_prompt_max": 195502,
+   "proposer_gpu_seconds_max": 577.956852124,
+   "rows": 198,
+   "worker_runs_max": 20,
+   "worker_seconds_max": 174.37001648545265
+  },
+  "openml_breast_w": {
+   "controller_seconds_max": 9.545957828871906,
+   "llm_calls_max": 47,
+   "llm_tokens_completion_max": 7295,
+   "llm_tokens_prompt_max": 83449,
+   "proposer_gpu_seconds_max": 309.164541004,
+   "rows": 198,
+   "worker_runs_max": 20,
+   "worker_seconds_max": 47.32534470781684
+  },
+  "openml_climate": {
+   "controller_seconds_max": 9.317928892560303,
+   "llm_calls_max": 80,
+   "llm_tokens_completion_max": 11198,
+   "llm_tokens_prompt_max": 194354,
+   "proposer_gpu_seconds_max": 545.839090793,
+   "rows": 198,
+   "worker_runs_max": 20,
+   "worker_seconds_max": 51.62971728295088
+  },
+  "openml_credit_approval": {
+   "controller_seconds_max": 8.264025961048901,
+   "llm_calls_max": 56,
+   "llm_tokens_completion_max": 7150,
+   "llm_tokens_prompt_max": 109986,
+   "proposer_gpu_seconds_max": 562.089945878,
+   "rows": 198,
+   "worker_runs_max": 20,
+   "worker_seconds_max": 64.90678598172963
+  },
+  "openml_ionosphere": {
+   "controller_seconds_max": 11.305981279350817,
+   "llm_calls_max": 67,
+   "llm_tokens_completion_max": 8595,
+   "llm_tokens_prompt_max": 140979,
+   "proposer_gpu_seconds_max": 497.877227189,
+   "rows": 198,
+   "worker_runs_max": 20,
+   "worker_seconds_max": 51.27174326404929
+  },
+  "openml_sonar": {
+   "controller_seconds_max": 11.736765967682004,
+   "llm_calls_max": 42,
+   "llm_tokens_completion_max": 5738,
+   "llm_tokens_prompt_max": 70517,
+   "proposer_gpu_seconds_max": 422.59949794,
+   "rows": 198,
+   "worker_runs_max": 20,
+   "worker_seconds_max": 53.236169623211026
+  },
+  "tabular_mlp": {
+   "controller_seconds_max": 11.224561301060021,
+   "llm_calls_max": 80,
+   "llm_tokens_completion_max": 11401,
+   "llm_tokens_prompt_max": 209463,
+   "proposer_gpu_seconds_max": 848.659444407,
+   "rows": 198,
+   "worker_runs_max": 20,
+   "worker_seconds_max": 71.8959588110447
+  }
+ },
+ "schema": "paperb_b4f_workload_verification/v1",
+ "selected_starts": {
+  "digits_mlp": {
+   "maxima": {
+    "controller_seconds": 5.097590232267976,
+    "llm_calls": 23,
+    "llm_tokens_completion": 2960,
+    "llm_tokens_prompt": 28506,
+    "proposer_gpu_seconds": 274.307260853,
+    "worker_runs": 20,
+    "worker_seconds": 174.37001648545265
+   },
+   "released_rows": 11,
+   "start_seed": 6212
+  },
+  "openml_climate": {
+   "maxima": {
+    "controller_seconds": 2.0269993860274553,
+    "llm_calls": 39,
+    "llm_tokens_completion": 5746,
+    "llm_tokens_prompt": 59227,
+    "proposer_gpu_seconds": 245.423153712,
+    "worker_runs": 20,
+    "worker_seconds": 51.62971728295088
+   },
+   "released_rows": 11,
+   "start_seed": 6210
+  },
+  "openml_credit_approval": {
+   "maxima": {
+    "controller_seconds": 2.1911089066416025,
+    "llm_calls": 22,
+    "llm_tokens_completion": 2938,
+    "llm_tokens_prompt": 26705,
+    "proposer_gpu_seconds": 205.382207003,
+    "worker_runs": 20,
+    "worker_seconds": 64.90678598172963
+   },
+   "released_rows": 11,
+   "start_seed": 6214
+  },
+  "tabular_mlp": {
+   "maxima": {
+    "controller_seconds": 4.95696091093123,
+    "llm_calls": 35,
+    "llm_tokens_completion": 4718,
+    "llm_tokens_prompt": 56919,
+    "proposer_gpu_seconds": 362.30298384,
+    "worker_runs": 20,
+    "worker_seconds": 66.6861094031483
+   },
+   "released_rows": 11,
+   "start_seed": 6211
+  }
+ },
+ "source_files": {
+  "d3a_g7_20261201_r1_d3_outcome_v2.json": {
+   "bytes": 1199818,
+   "sha256": "85c282728706fcab9450b517b56dc0faff077001d3a3507080253cef7fe656b0"
+  },
+  "d3b_final_20261210_r1_d3_outcome_v2.json": {
+   "bytes": 345821,
+   "sha256": "81be8b5a03ad9ca7e404531cf24e781e51653c771c34f43d983ca88e09a73ea5"
+  },
+  "hpo_ref_final_20261211_outcome_table.json": {
+   "bytes": 375698,
+   "sha256": "cdd4f29fa3920dc66a1f603e42284b1ca934eb433504031db99f72def0d6e4bc"
+  },
+  "qualification_seed_check.json": {
+   "bytes": 10063,
+   "sha256": "178542b6d5bc5a96532e4419f36ab03617b441a5ab01522cdb24283a8f0aa25f"
+  },
+  "workload_maxima_all_tasks.json": {
+   "bytes": 2069,
+   "sha256": "d5ada2940f78d8d99e7f05db1d05236b1d107659a0a094471de22425486cb080"
+  }
+ },
+ "task": "compute/20261219-75 addendum 42",
+ "verification_conclusion": "selected maxima independently recomputed from the three cited released records match addendum 36 values exactly; 11 released rows per selected start"
+}

@@ -1,0 +1,490 @@
+FFFFFF                                                                   [100%]
+=================================== FAILURES ===================================
+____________ test_actual_signed_c1_row_and_committed_receipt_shape _____________
+
+    def test_actual_signed_c1_row_and_committed_receipt_shape():
+        plan = (T.REPO / "docs/r1/PLAN.md").read_text()
+        rows = [decision for key, decision in R.author_rows(plan) if key == RP.UNIT_ROWS[5]]
+        assert len(rows) == 1
+        match = RP._c1_row_match(rows[0])
+>       assert T._git(T.REPO, "rev-parse", "refs/remotes/origin/c1-chain-checkout-20261210") == \
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            match.group("chain_commit")
+
+r1/tests/test_c3_release_prerequisites.py:359: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+r1/tests/test_c3_release.py:55: in _git
+    return subprocess.check_output(["git", "-C", str(root), *args], stderr=subprocess.DEVNULL).decode().strip()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/homebrew/Cellar/python@3.14/3.14.5/Frameworks/Python.framework/Versions/3.14/lib/python3.14/subprocess.py:473: in check_output
+    return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+input = None, capture_output = False, timeout = None, check = True
+popenargs = (['git', '-C', '/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/wt-report-round-close-x-20261215T1940Z', 'rev-parse', 'refs/remotes/origin/c1-chain-checkout-20261210'],)
+kwargs = {'stdout': -1, 'stderr': -3}
+
+    def run(*popenargs,
+            input=None, capture_output=False, timeout=None, check=False, **kwargs):
+        """Run command with arguments and return a CompletedProcess instance.
+    
+        The returned instance will have attributes args, returncode, stdout and
+        stderr. By default, stdout and stderr are not captured, and those attributes
+        will be None. Pass stdout=PIPE and/or stderr=PIPE in order to capture them,
+        or pass capture_output=True to capture both.
+    
+        If check is True and the exit code was non-zero, it raises a
+        CalledProcessError. The CalledProcessError object will have the return code
+        in the returncode attribute, and output & stderr attributes if those streams
+        were captured.
+    
+        If timeout (seconds) is given and the process takes too long,
+         a TimeoutExpired exception will be raised.
+    
+        There is an optional argument "input", allowing you to
+        pass bytes or a string to the subprocess's stdin.  If you use this argument
+        you may not also use the Popen constructor's "stdin" argument, as
+        it will be used internally.
+    
+        By default, all communication is in bytes, and therefore any "input" should
+        be bytes, and the stdout and stderr will be bytes. If in text mode, any
+        "input" should be a string, and stdout and stderr will be strings decoded
+        according to locale encoding, or by "encoding" if set. Text mode is
+        triggered by setting any of text, encoding, errors or universal_newlines.
+    
+        The other arguments are the same as for the Popen constructor.
+        """
+        if input is not None:
+            if kwargs.get('stdin') is not None:
+                raise ValueError('stdin and input arguments may not both be used.')
+            kwargs['stdin'] = PIPE
+    
+        if capture_output:
+            if kwargs.get('stdout') is not None or kwargs.get('stderr') is not None:
+                raise ValueError('stdout and stderr arguments may not be used '
+                                 'with capture_output.')
+            kwargs['stdout'] = PIPE
+            kwargs['stderr'] = PIPE
+    
+        with Popen(*popenargs, **kwargs) as process:
+            try:
+                stdout, stderr = process.communicate(input, timeout=timeout)
+            except TimeoutExpired as exc:
+                process.kill()
+                if _mswindows:
+                    # Windows accumulates the output in a single blocking
+                    # read() call run on child threads, with the timeout
+                    # being done in a join() on those threads.  communicate()
+                    # _after_ kill() is required to collect that and add it
+                    # to the exception.
+                    exc.stdout, exc.stderr = process.communicate()
+                else:
+                    # POSIX _communicate already populated the output so
+                    # far into the TimeoutExpired exception.
+                    process.wait()
+                raise
+            except:  # Including KeyboardInterrupt, communicate handled that.
+                process.kill()
+                # We don't call process.wait() as .__exit__ does that for us.
+                raise
+            retcode = process.poll()
+            if check and retcode:
+>               raise CalledProcessError(retcode, process.args,
+                                         output=stdout, stderr=stderr)
+E               subprocess.CalledProcessError: Command '['git', '-C', '/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/wt-report-round-close-x-20261215T1940Z', 'rev-parse', 'refs/remotes/origin/c1-chain-checkout-20261210']' returned non-zero exit status 128.
+
+/opt/homebrew/Cellar/python@3.14/3.14.5/Frameworks/Python.framework/Versions/3.14/lib/python3.14/subprocess.py:578: CalledProcessError
+___________________ test_real_test_receipt_metadata_only[g5] ___________________
+
+chain_commit = '3c5d359779cd903bf1a280ca828fec8743137e49'
+root = PosixPath('/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/wt-report-round-close-x-20261215T1940Z')
+
+    def _published_chain_commit(chain_commit: str, root: Path) -> None:
+        ref = "refs/remotes/origin/c1-chain-checkout-20261210"
+        try:
+>           published = _git("rev-parse", ref, root=root).decode().strip()
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+r1/c3/release_prerequisites.py:234: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+r1/c3/release_prerequisites.py:152: in _git
+    return subprocess.check_output(["git", "-C", str(root), *args], stderr=subprocess.DEVNULL)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/homebrew/Cellar/python@3.14/3.14.5/Frameworks/Python.framework/Versions/3.14/lib/python3.14/subprocess.py:473: in check_output
+    return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+input = None, capture_output = False, timeout = None, check = True
+popenargs = (['git', '-C', '/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/wt-report-round-close-x-20261215T1940Z', 'rev-parse', 'refs/remotes/origin/c1-chain-checkout-20261210'],)
+kwargs = {'stdout': -1, 'stderr': -3}
+
+    def run(*popenargs,
+            input=None, capture_output=False, timeout=None, check=False, **kwargs):
+        """Run command with arguments and return a CompletedProcess instance.
+    
+        The returned instance will have attributes args, returncode, stdout and
+        stderr. By default, stdout and stderr are not captured, and those attributes
+        will be None. Pass stdout=PIPE and/or stderr=PIPE in order to capture them,
+        or pass capture_output=True to capture both.
+    
+        If check is True and the exit code was non-zero, it raises a
+        CalledProcessError. The CalledProcessError object will have the return code
+        in the returncode attribute, and output & stderr attributes if those streams
+        were captured.
+    
+        If timeout (seconds) is given and the process takes too long,
+         a TimeoutExpired exception will be raised.
+    
+        There is an optional argument "input", allowing you to
+        pass bytes or a string to the subprocess's stdin.  If you use this argument
+        you may not also use the Popen constructor's "stdin" argument, as
+        it will be used internally.
+    
+        By default, all communication is in bytes, and therefore any "input" should
+        be bytes, and the stdout and stderr will be bytes. If in text mode, any
+        "input" should be a string, and stdout and stderr will be strings decoded
+        according to locale encoding, or by "encoding" if set. Text mode is
+        triggered by setting any of text, encoding, errors or universal_newlines.
+    
+        The other arguments are the same as for the Popen constructor.
+        """
+        if input is not None:
+            if kwargs.get('stdin') is not None:
+                raise ValueError('stdin and input arguments may not both be used.')
+            kwargs['stdin'] = PIPE
+    
+        if capture_output:
+            if kwargs.get('stdout') is not None or kwargs.get('stderr') is not None:
+                raise ValueError('stdout and stderr arguments may not be used '
+                                 'with capture_output.')
+            kwargs['stdout'] = PIPE
+            kwargs['stderr'] = PIPE
+    
+        with Popen(*popenargs, **kwargs) as process:
+            try:
+                stdout, stderr = process.communicate(input, timeout=timeout)
+            except TimeoutExpired as exc:
+                process.kill()
+                if _mswindows:
+                    # Windows accumulates the output in a single blocking
+                    # read() call run on child threads, with the timeout
+                    # being done in a join() on those threads.  communicate()
+                    # _after_ kill() is required to collect that and add it
+                    # to the exception.
+                    exc.stdout, exc.stderr = process.communicate()
+                else:
+                    # POSIX _communicate already populated the output so
+                    # far into the TimeoutExpired exception.
+                    process.wait()
+                raise
+            except:  # Including KeyboardInterrupt, communicate handled that.
+                process.kill()
+                # We don't call process.wait() as .__exit__ does that for us.
+                raise
+            retcode = process.poll()
+            if check and retcode:
+>               raise CalledProcessError(retcode, process.args,
+                                         output=stdout, stderr=stderr)
+E               subprocess.CalledProcessError: Command '['git', '-C', '/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/wt-report-round-close-x-20261215T1940Z', 'rev-parse', 'refs/remotes/origin/c1-chain-checkout-20261210']' returned non-zero exit status 128.
+
+/opt/homebrew/Cellar/python@3.14/3.14.5/Frameworks/Python.framework/Versions/3.14/lib/python3.14/subprocess.py:578: CalledProcessError
+
+The above exception was the direct cause of the following exception:
+
+tmp_path = PosixPath('/private/var/folders/y6/2zvmjscx2s18w96j7qx32nnr0000gn/T/tmp.BpYaUCUlC3/pytest-of-wongdowling/pytest-0/test_real_test_receipt_metadat0')
+source = 'g5'
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10da4d0f0>
+
+    @pytest.mark.parametrize("source", ["sweep2", "g5"])
+    def test_real_test_receipt_metadata_only(tmp_path, source, monkeypatch):
+        directory = tmp_path / source / "test"
+        directory.mkdir(parents=True)
+        raw = release._committed(output.RECEIPT_PINS[source]["path"])
+        (directory / "RECEIPT.json").write_bytes(raw)
+        # Exercise every proof check. Never create or read a block.
+        with pytest.raises(ValueError, match="missing or redirected block"):
+>           output._partition_metadata(tmp_path, source, "test")
+
+r1/tests/test_d3_gate_output.py:873: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+r1/c3/d3_gate_output.py:273: in _partition_metadata
+    release_prerequisites.check_prerequisite_proof(
+r1/c3/release_prerequisites.py:863: in check_prerequisite_proof
+    _published_chain_commit(match.group("chain_commit"), root)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+chain_commit = '3c5d359779cd903bf1a280ca828fec8743137e49'
+root = PosixPath('/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/wt-report-round-close-x-20261215T1940Z')
+
+    def _published_chain_commit(chain_commit: str, root: Path) -> None:
+        ref = "refs/remotes/origin/c1-chain-checkout-20261210"
+        try:
+            published = _git("rev-parse", ref, root=root).decode().strip()
+            _git("cat-file", "-e", f"{chain_commit}^{{commit}}", root=root)
+        except (OSError, subprocess.CalledProcessError, UnicodeError) as exc:
+>           raise PrerequisiteStop("STOP: the signed C1 chain checkout is not published") from exc
+E           r1.c3.release_prerequisites.PrerequisiteStop: STOP: the signed C1 chain checkout is not published
+
+r1/c3/release_prerequisites.py:237: PrerequisiteStop
+_________________ test_real_test_receipt_metadata_only[sweep2] _________________
+
+chain_commit = '3c5d359779cd903bf1a280ca828fec8743137e49'
+root = PosixPath('/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/wt-report-round-close-x-20261215T1940Z')
+
+    def _published_chain_commit(chain_commit: str, root: Path) -> None:
+        ref = "refs/remotes/origin/c1-chain-checkout-20261210"
+        try:
+>           published = _git("rev-parse", ref, root=root).decode().strip()
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+r1/c3/release_prerequisites.py:234: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+r1/c3/release_prerequisites.py:152: in _git
+    return subprocess.check_output(["git", "-C", str(root), *args], stderr=subprocess.DEVNULL)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/homebrew/Cellar/python@3.14/3.14.5/Frameworks/Python.framework/Versions/3.14/lib/python3.14/subprocess.py:473: in check_output
+    return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+input = None, capture_output = False, timeout = None, check = True
+popenargs = (['git', '-C', '/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/wt-report-round-close-x-20261215T1940Z', 'rev-parse', 'refs/remotes/origin/c1-chain-checkout-20261210'],)
+kwargs = {'stdout': -1, 'stderr': -3}
+
+    def run(*popenargs,
+            input=None, capture_output=False, timeout=None, check=False, **kwargs):
+        """Run command with arguments and return a CompletedProcess instance.
+    
+        The returned instance will have attributes args, returncode, stdout and
+        stderr. By default, stdout and stderr are not captured, and those attributes
+        will be None. Pass stdout=PIPE and/or stderr=PIPE in order to capture them,
+        or pass capture_output=True to capture both.
+    
+        If check is True and the exit code was non-zero, it raises a
+        CalledProcessError. The CalledProcessError object will have the return code
+        in the returncode attribute, and output & stderr attributes if those streams
+        were captured.
+    
+        If timeout (seconds) is given and the process takes too long,
+         a TimeoutExpired exception will be raised.
+    
+        There is an optional argument "input", allowing you to
+        pass bytes or a string to the subprocess's stdin.  If you use this argument
+        you may not also use the Popen constructor's "stdin" argument, as
+        it will be used internally.
+    
+        By default, all communication is in bytes, and therefore any "input" should
+        be bytes, and the stdout and stderr will be bytes. If in text mode, any
+        "input" should be a string, and stdout and stderr will be strings decoded
+        according to locale encoding, or by "encoding" if set. Text mode is
+        triggered by setting any of text, encoding, errors or universal_newlines.
+    
+        The other arguments are the same as for the Popen constructor.
+        """
+        if input is not None:
+            if kwargs.get('stdin') is not None:
+                raise ValueError('stdin and input arguments may not both be used.')
+            kwargs['stdin'] = PIPE
+    
+        if capture_output:
+            if kwargs.get('stdout') is not None or kwargs.get('stderr') is not None:
+                raise ValueError('stdout and stderr arguments may not be used '
+                                 'with capture_output.')
+            kwargs['stdout'] = PIPE
+            kwargs['stderr'] = PIPE
+    
+        with Popen(*popenargs, **kwargs) as process:
+            try:
+                stdout, stderr = process.communicate(input, timeout=timeout)
+            except TimeoutExpired as exc:
+                process.kill()
+                if _mswindows:
+                    # Windows accumulates the output in a single blocking
+                    # read() call run on child threads, with the timeout
+                    # being done in a join() on those threads.  communicate()
+                    # _after_ kill() is required to collect that and add it
+                    # to the exception.
+                    exc.stdout, exc.stderr = process.communicate()
+                else:
+                    # POSIX _communicate already populated the output so
+                    # far into the TimeoutExpired exception.
+                    process.wait()
+                raise
+            except:  # Including KeyboardInterrupt, communicate handled that.
+                process.kill()
+                # We don't call process.wait() as .__exit__ does that for us.
+                raise
+            retcode = process.poll()
+            if check and retcode:
+>               raise CalledProcessError(retcode, process.args,
+                                         output=stdout, stderr=stderr)
+E               subprocess.CalledProcessError: Command '['git', '-C', '/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/wt-report-round-close-x-20261215T1940Z', 'rev-parse', 'refs/remotes/origin/c1-chain-checkout-20261210']' returned non-zero exit status 128.
+
+/opt/homebrew/Cellar/python@3.14/3.14.5/Frameworks/Python.framework/Versions/3.14/lib/python3.14/subprocess.py:578: CalledProcessError
+
+The above exception was the direct cause of the following exception:
+
+tmp_path = PosixPath('/private/var/folders/y6/2zvmjscx2s18w96j7qx32nnr0000gn/T/tmp.BpYaUCUlC3/pytest-of-wongdowling/pytest-0/test_real_test_receipt_metadat1')
+source = 'sweep2'
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10da4d220>
+
+    @pytest.mark.parametrize("source", ["sweep2", "g5"])
+    def test_real_test_receipt_metadata_only(tmp_path, source, monkeypatch):
+        directory = tmp_path / source / "test"
+        directory.mkdir(parents=True)
+        raw = release._committed(output.RECEIPT_PINS[source]["path"])
+        (directory / "RECEIPT.json").write_bytes(raw)
+        # Exercise every proof check. Never create or read a block.
+        with pytest.raises(ValueError, match="missing or redirected block"):
+>           output._partition_metadata(tmp_path, source, "test")
+
+r1/tests/test_d3_gate_output.py:873: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+r1/c3/d3_gate_output.py:273: in _partition_metadata
+    release_prerequisites.check_prerequisite_proof(
+r1/c3/release_prerequisites.py:863: in check_prerequisite_proof
+    _published_chain_commit(match.group("chain_commit"), root)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+chain_commit = '3c5d359779cd903bf1a280ca828fec8743137e49'
+root = PosixPath('/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/wt-report-round-close-x-20261215T1940Z')
+
+    def _published_chain_commit(chain_commit: str, root: Path) -> None:
+        ref = "refs/remotes/origin/c1-chain-checkout-20261210"
+        try:
+            published = _git("rev-parse", ref, root=root).decode().strip()
+            _git("cat-file", "-e", f"{chain_commit}^{{commit}}", root=root)
+        except (OSError, subprocess.CalledProcessError, UnicodeError) as exc:
+>           raise PrerequisiteStop("STOP: the signed C1 chain checkout is not published") from exc
+E           r1.c3.release_prerequisites.PrerequisiteStop: STOP: the signed C1 chain checkout is not published
+
+r1/c3/release_prerequisites.py:237: PrerequisiteStop
+__________________ test_launches_from_the_launch_commit_only ___________________
+
+tmp_path = PosixPath('/private/var/folders/y6/2zvmjscx2s18w96j7qx32nnr0000gn/T/tmp.BpYaUCUlC3/pytest-of-wongdowling/pytest-0/test_launches_from_the_launch_0')
+
+    def test_launches_from_the_launch_commit_only(tmp_path):
+        t = _table()
+        spec = G.load_spec(SPEC_PATH)
+        tip = _git(ROOT, "rev-parse", "HEAD")
+        origin = tmp_path / "origin.git"
+        subprocess.run(["git", "clone", "-q", "--bare", "--shared", str(ROOT), str(origin)], check=True,
+                       capture_output=True)
+        work = tmp_path / "work"
+        subprocess.run(["git", "clone", "-q", "--shared", "--no-checkout", str(origin), str(work)], check=True,
+                       capture_output=True)
+        _git(work, "sparse-checkout", "set", "--no-cone", "/sweep2/t1_tasl/", "/sweep2/g1b/", "/docs/r1/PLAN.md")
+        child = _docs_child(work, t["launch_commit"])
+        merge = subprocess.run(["git", "-C", str(work), "-c", "user.name=t", "-c", "user.email=t@t", "commit-tree",
+                                f"{tip}^{{tree}}", "-p", tip, "-p", child, "-m", "merge"], capture_output=True, text=True,
+                               check=True).stdout.strip()
+>       _git(work, "push", "-q", "origin", f"{merge}:refs/heads/main")
+
+r1/tests/test_t1_tasl_g1bx_launch.py:138: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+repo = PosixPath('/private/var/folders/y6/2zvmjscx2s18w96j7qx32nnr0000gn/T/tmp.BpYaUCUlC3/pytest-of-wongdowling/pytest-0/test_launches_from_the_launch_0/work')
+check = True
+a = ('push', '-q', 'origin', '07d30b2ea48741136a3c046d3fd084aee37ff9f8:refs/heads/main')
+
+    def _git(repo, *a, check=True):
+        r = subprocess.run(["git", "-C", str(repo), *a], capture_output=True, text=True)
+        if check and r.returncode:
+>           raise AssertionError(f"git {a}: {r.stderr}")
+E           AssertionError: git ('push', '-q', 'origin', '07d30b2ea48741136a3c046d3fd084aee37ff9f8:refs/heads/main'): To /private/var/folders/y6/2zvmjscx2s18w96j7qx32nnr0000gn/T/tmp.BpYaUCUlC3/pytest-of-wongdowling/pytest-0/test_launches_from_the_launch_0/origin.git
+E            ! [rejected]            07d30b2ea48741136a3c046d3fd084aee37ff9f8 -> main (non-fast-forward)
+E           error: failed to push some refs to '/private/var/folders/y6/2zvmjscx2s18w96j7qx32nnr0000gn/T/tmp.BpYaUCUlC3/pytest-of-wongdowling/pytest-0/test_launches_from_the_launch_0/origin.git'
+E           hint: Updates were rejected because a pushed branch tip is behind its remote
+E           hint: counterpart. If you want to integrate the remote changes, use 'git pull'
+E           hint: before pushing again.
+E           hint: See the 'Note about fast-forwards' in 'git push --help' for details.
+
+r1/tests/test_t1_tasl_g1bx_launch.py:38: AssertionError
+__________________ test_launches_from_the_launch_commit_only ___________________
+
+tmp_path = PosixPath('/private/var/folders/y6/2zvmjscx2s18w96j7qx32nnr0000gn/T/tmp.BpYaUCUlC3/pytest-of-wongdowling/pytest-0/test_launches_from_the_launch_1')
+
+    def test_launches_from_the_launch_commit_only(tmp_path):
+        t = _table()
+        tip = _git(ROOT, "rev-parse", "HEAD")
+        origin = tmp_path / "origin.git"
+        subprocess.run(["git", "clone", "-q", "--bare", "--shared", str(ROOT), str(origin)], check=True,
+                       capture_output=True)
+        work = tmp_path / "work"
+        subprocess.run(["git", "clone", "-q", "--shared", "--no-checkout", str(origin), str(work)], check=True,
+                       capture_output=True)
+        _git(work, "sparse-checkout", "set", "--no-cone", "/sweep2/t1_tasl/", "/docs/r1/PLAN.md")
+        child = _docs_child(work, t["launch_commit"])
+        merge = subprocess.run(["git", "-C", str(work), "-c", "user.name=t", "-c", "user.email=t@t", "commit-tree",
+                                f"{tip}^{{tree}}", "-p", tip, "-p", child, "-m", "merge"], capture_output=True, text=True,
+                               check=True).stdout.strip()
+>       _git(work, "push", "-q", "origin", f"{merge}:refs/heads/main")
+
+r1/tests/test_t1_tasl_g4b.py:174: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+repo = PosixPath('/private/var/folders/y6/2zvmjscx2s18w96j7qx32nnr0000gn/T/tmp.BpYaUCUlC3/pytest-of-wongdowling/pytest-0/test_launches_from_the_launch_1/work')
+check = True
+a = ('push', '-q', 'origin', '23e75d92cc9c59be91eb96407ca85bf64c273b74:refs/heads/main')
+
+    def _git(repo, *a, check=True):
+        r = subprocess.run(["git", "-C", str(repo), *a], capture_output=True, text=True)
+        if check and r.returncode:
+>           raise AssertionError(f"git {a}: {r.stderr}")
+E           AssertionError: git ('push', '-q', 'origin', '23e75d92cc9c59be91eb96407ca85bf64c273b74:refs/heads/main'): To /private/var/folders/y6/2zvmjscx2s18w96j7qx32nnr0000gn/T/tmp.BpYaUCUlC3/pytest-of-wongdowling/pytest-0/test_launches_from_the_launch_1/origin.git
+E            ! [rejected]            23e75d92cc9c59be91eb96407ca85bf64c273b74 -> main (non-fast-forward)
+E           error: failed to push some refs to '/private/var/folders/y6/2zvmjscx2s18w96j7qx32nnr0000gn/T/tmp.BpYaUCUlC3/pytest-of-wongdowling/pytest-0/test_launches_from_the_launch_1/origin.git'
+E           hint: Updates were rejected because a pushed branch tip is behind its remote
+E           hint: counterpart. If you want to integrate the remote changes, use 'git pull'
+E           hint: before pushing again.
+E           hint: See the 'Note about fast-forwards' in 'git push --help' for details.
+
+r1/tests/test_t1_tasl_g4b.py:44: AssertionError
+__________________ test_launches_from_the_launch_commit_only ___________________
+
+tmp_path = PosixPath('/private/var/folders/y6/2zvmjscx2s18w96j7qx32nnr0000gn/T/tmp.BpYaUCUlC3/pytest-of-wongdowling/pytest-0/test_launches_from_the_launch_2')
+
+    def test_launches_from_the_launch_commit_only(tmp_path):
+        t = _table()
+        spec = _spec()
+        tip = _git(ROOT, "rev-parse", "HEAD")
+        origin = tmp_path / "origin.git"
+        subprocess.run(["git", "clone", "-q", "--bare", "--shared", str(ROOT), str(origin)], check=True,
+                       capture_output=True)
+        work = tmp_path / "work"
+        subprocess.run(["git", "clone", "-q", "--shared", "--no-checkout", str(origin), str(work)], check=True,
+                       capture_output=True)
+        _git(work, "sparse-checkout", "set", "--no-cone", "/sweep2/t1_tasl/", "/docs/r1/PLAN.md")
+        child = _docs_child(work, t["launch_commit"])
+        merge = subprocess.run(["git", "-C", str(work), "-c", "user.name=t", "-c", "user.email=t@t", "commit-tree",
+                                f"{tip}^{{tree}}", "-p", tip, "-p", child, "-m", "merge"], capture_output=True, text=True,
+                               check=True).stdout.strip()
+>       _git(work, "push", "-q", "origin", f"{merge}:refs/heads/main")
+
+r1/tests/test_t1_tasl_xc3.py:241: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+repo = PosixPath('/private/var/folders/y6/2zvmjscx2s18w96j7qx32nnr0000gn/T/tmp.BpYaUCUlC3/pytest-of-wongdowling/pytest-0/test_launches_from_the_launch_2/work')
+check = True
+a = ('push', '-q', 'origin', '758f3f3eb6d97e8df48c9ccce0ab4c8bd7963326:refs/heads/main')
+
+    def _git(repo, *a, check=True):
+        r = subprocess.run(["git", "-C", str(repo), *a], capture_output=True, text=True)
+        if check and r.returncode:
+>           raise AssertionError(f"git {a}: {r.stderr}")
+E           AssertionError: git ('push', '-q', 'origin', '758f3f3eb6d97e8df48c9ccce0ab4c8bd7963326:refs/heads/main'): To /private/var/folders/y6/2zvmjscx2s18w96j7qx32nnr0000gn/T/tmp.BpYaUCUlC3/pytest-of-wongdowling/pytest-0/test_launches_from_the_launch_2/origin.git
+E            ! [rejected]            758f3f3eb6d97e8df48c9ccce0ab4c8bd7963326 -> main (non-fast-forward)
+E           error: failed to push some refs to '/private/var/folders/y6/2zvmjscx2s18w96j7qx32nnr0000gn/T/tmp.BpYaUCUlC3/pytest-of-wongdowling/pytest-0/test_launches_from_the_launch_2/origin.git'
+E           hint: Updates were rejected because a pushed branch tip is behind its remote
+E           hint: counterpart. If you want to integrate the remote changes, use 'git pull'
+E           hint: before pushing again.
+E           hint: See the 'Note about fast-forwards' in 'git push --help' for details.
+
+r1/tests/test_t1_tasl_xc3.py:61: AssertionError
+=========================== short test summary info ============================
+FAILED r1/tests/test_c3_release_prerequisites.py::test_actual_signed_c1_row_and_committed_receipt_shape
+FAILED r1/tests/test_d3_gate_output.py::test_real_test_receipt_metadata_only[g5]
+FAILED r1/tests/test_d3_gate_output.py::test_real_test_receipt_metadata_only[sweep2]
+FAILED r1/tests/test_t1_tasl_g1bx_launch.py::test_launches_from_the_launch_commit_only
+FAILED r1/tests/test_t1_tasl_g4b.py::test_launches_from_the_launch_commit_only
+FAILED r1/tests/test_t1_tasl_xc3.py::test_launches_from_the_launch_commit_only
+6 failed in 11.54s

@@ -1,0 +1,485 @@
+{
+ "a4_forbidden_blocks": {
+  "a4_confirmation_audits": [
+   11200561,
+   11204830
+  ],
+  "a4_confirmation_starts": [
+   11100001,
+   11100427
+  ],
+  "a4_pilot_audits": [
+   11200001,
+   11200560
+  ],
+  "a4_pilot_starts": [
+   11000001,
+   11000056
+  ]
+ },
+ "collision_counts": {
+  "audits:D3 declared audit": 40,
+  "audits:Paper C registry/extension: claim:esyn_rng_root:recorded": 40,
+  "starts:D3 declared instance": 4,
+  "starts:Paper C registry/extension: claim:esyn_rng_root:recorded": 4
+ },
+ "full_collision_check": "FAIL",
+ "full_collision_check_error": "seed collision with published registries or \u00a74A blocks: ['D3 declared audit', 'D3 declared instance', 'Paper C registry/extension: claim:esyn_rng_root:recorded']",
+ "option": "A",
+ "production_reserved": {
+  "audit_block": [
+   11400001,
+   11403640
+  ],
+  "audit_overlap": [],
+  "start_block": [
+   11300001,
+   11300364
+  ],
+  "start_overlap": []
+ },
+ "published_registry_collisions": [
+  {
+   "block": "starts",
+   "registry": "D3 declared instance",
+   "seed": 6212
+  },
+  {
+   "block": "starts",
+   "registry": "Paper C registry/extension: claim:esyn_rng_root:recorded",
+   "seed": 6212
+  },
+  {
+   "block": "starts",
+   "registry": "D3 declared instance",
+   "seed": 6211
+  },
+  {
+   "block": "starts",
+   "registry": "Paper C registry/extension: claim:esyn_rng_root:recorded",
+   "seed": 6211
+  },
+  {
+   "block": "starts",
+   "registry": "D3 declared instance",
+   "seed": 6210
+  },
+  {
+   "block": "starts",
+   "registry": "Paper C registry/extension: claim:esyn_rng_root:recorded",
+   "seed": 6210
+  },
+  {
+   "block": "starts",
+   "registry": "D3 declared instance",
+   "seed": 6214
+  },
+  {
+   "block": "starts",
+   "registry": "Paper C registry/extension: claim:esyn_rng_root:recorded",
+   "seed": 6214
+  },
+  {
+   "block": "audits",
+   "registry": "D3 declared audit",
+   "seed": 6811
+  },
+  {
+   "block": "audits",
+   "registry": "Paper C registry/extension: claim:esyn_rng_root:recorded",
+   "seed": 6811
+  },
+  {
+   "block": "audits",
+   "registry": "D3 declared audit",
+   "seed": 6812
+  },
+  {
+   "block": "audits",
+   "registry": "Paper C registry/extension: claim:esyn_rng_root:recorded",
+   "seed": 6812
+  },
+  {
+   "block": "audits",
+   "registry": "D3 declared audit",
+   "seed": 6813
+  },
+  {
+   "block": "audits",
+   "registry": "Paper C registry/extension: claim:esyn_rng_root:recorded",
+   "seed": 6813
+  },
+  {
+   "block": "audits",
+   "registry": "D3 declared audit",
+   "seed": 6814
+  },
+  {
+   "block": "audits",
+   "registry": "Paper C registry/extension: claim:esyn_rng_root:recorded",
+   "seed": 6814
+  },
+  {
+   "block": "audits",
+   "registry": "D3 declared audit",
+   "seed": 6815
+  },
+  {
+   "block": "audits",
+   "registry": "Paper C registry/extension: claim:esyn_rng_root:recorded",
+   "seed": 6815
+  },
+  {
+   "block": "audits",
+   "registry": "D3 declared audit",
+   "seed": 6816
+  },
+  {
+   "block": "audits",
+   "registry": "Paper C registry/extension: claim:esyn_rng_root:recorded",
+   "seed": 6816
+  },
+  {
+   "block": "audits",
+   "registry": "D3 declared audit",
+   "seed": 6817
+  },
+  {
+   "block": "audits",
+   "registry": "Paper C registry/extension: claim:esyn_rng_root:recorded",
+   "seed": 6817
+  },
+  {
+   "block": "audits",
+   "registry": "D3 declared audit",
+   "seed": 6818
+  },
+  {
+   "block": "audits",
+   "registry": "Paper C registry/extension: claim:esyn_rng_root:recorded",
+   "seed": 6818
+  },
+  {
+   "block": "audits",
+   "registry": "D3 declared audit",
+   "seed": 6819
+  },
+  {
+   "block": "audits",
+   "registry": "Paper C registry/extension: claim:esyn_rng_root:recorded",
+   "seed": 6819
+  },
+  {
+   "block": "audits",
+   "registry": "D3 declared audit",
+   "seed": 6820
+  },
+  {
+   "block": "audits",
+   "registry": "Paper C registry/extension: claim:esyn_rng_root:recorded",
+   "seed": 6820
+  },
+  {
+   "block": "audits",
+   "registry": "D3 declared audit",
+   "seed": 6801
+  },
+  {
+   "block": "audits",
+   "registry": "Paper C registry/extension: claim:esyn_rng_root:recorded",
+   "seed": 6801
+  },
+  {
+   "block": "audits",
+   "registry": "D3 declared audit",
+   "seed": 6802
+  },
+  {
+   "block": "audits",
+   "registry": "Paper C registry/extension: claim:esyn_rng_root:recorded",
+   "seed": 6802
+  },
+  {
+   "block": "audits",
+   "registry": "D3 declared audit",
+   "seed": 6803
+  },
+  {
+   "block": "audits",
+   "registry": "Paper C registry/extension: claim:esyn_rng_root:recorded",
+   "seed": 6803
+  },
+  {
+   "block": "audits",
+   "registry": "D3 declared audit",
+   "seed": 6804
+  },
+  {
+   "block": "audits",
+   "registry": "Paper C registry/extension: claim:esyn_rng_root:recorded",
+   "seed": 6804
+  },
+  {
+   "block": "audits",
+   "registry": "D3 declared audit",
+   "seed": 6805
+  },
+  {
+   "block": "audits",
+   "registry": "Paper C registry/extension: claim:esyn_rng_root:recorded",
+   "seed": 6805
+  },
+  {
+   "block": "audits",
+   "registry": "D3 declared audit",
+   "seed": 6806
+  },
+  {
+   "block": "audits",
+   "registry": "Paper C registry/extension: claim:esyn_rng_root:recorded",
+   "seed": 6806
+  },
+  {
+   "block": "audits",
+   "registry": "D3 declared audit",
+   "seed": 6807
+  },
+  {
+   "block": "audits",
+   "registry": "Paper C registry/extension: claim:esyn_rng_root:recorded",
+   "seed": 6807
+  },
+  {
+   "block": "audits",
+   "registry": "D3 declared audit",
+   "seed": 6808
+  },
+  {
+   "block": "audits",
+   "registry": "Paper C registry/extension: claim:esyn_rng_root:recorded",
+   "seed": 6808
+  },
+  {
+   "block": "audits",
+   "registry": "D3 declared audit",
+   "seed": 6809
+  },
+  {
+   "block": "audits",
+   "registry": "Paper C registry/extension: claim:esyn_rng_root:recorded",
+   "seed": 6809
+  },
+  {
+   "block": "audits",
+   "registry": "D3 declared audit",
+   "seed": 6810
+  },
+  {
+   "block": "audits",
+   "registry": "Paper C registry/extension: claim:esyn_rng_root:recorded",
+   "seed": 6810
+  },
+  {
+   "block": "audits",
+   "registry": "D3 declared audit",
+   "seed": 6791
+  },
+  {
+   "block": "audits",
+   "registry": "Paper C registry/extension: claim:esyn_rng_root:recorded",
+   "seed": 6791
+  },
+  {
+   "block": "audits",
+   "registry": "D3 declared audit",
+   "seed": 6792
+  },
+  {
+   "block": "audits",
+   "registry": "Paper C registry/extension: claim:esyn_rng_root:recorded",
+   "seed": 6792
+  },
+  {
+   "block": "audits",
+   "registry": "D3 declared audit",
+   "seed": 6793
+  },
+  {
+   "block": "audits",
+   "registry": "Paper C registry/extension: claim:esyn_rng_root:recorded",
+   "seed": 6793
+  },
+  {
+   "block": "audits",
+   "registry": "D3 declared audit",
+   "seed": 6794
+  },
+  {
+   "block": "audits",
+   "registry": "Paper C registry/extension: claim:esyn_rng_root:recorded",
+   "seed": 6794
+  },
+  {
+   "block": "audits",
+   "registry": "D3 declared audit",
+   "seed": 6795
+  },
+  {
+   "block": "audits",
+   "registry": "Paper C registry/extension: claim:esyn_rng_root:recorded",
+   "seed": 6795
+  },
+  {
+   "block": "audits",
+   "registry": "D3 declared audit",
+   "seed": 6796
+  },
+  {
+   "block": "audits",
+   "registry": "Paper C registry/extension: claim:esyn_rng_root:recorded",
+   "seed": 6796
+  },
+  {
+   "block": "audits",
+   "registry": "D3 declared audit",
+   "seed": 6797
+  },
+  {
+   "block": "audits",
+   "registry": "Paper C registry/extension: claim:esyn_rng_root:recorded",
+   "seed": 6797
+  },
+  {
+   "block": "audits",
+   "registry": "D3 declared audit",
+   "seed": 6798
+  },
+  {
+   "block": "audits",
+   "registry": "Paper C registry/extension: claim:esyn_rng_root:recorded",
+   "seed": 6798
+  },
+  {
+   "block": "audits",
+   "registry": "D3 declared audit",
+   "seed": 6799
+  },
+  {
+   "block": "audits",
+   "registry": "Paper C registry/extension: claim:esyn_rng_root:recorded",
+   "seed": 6799
+  },
+  {
+   "block": "audits",
+   "registry": "D3 declared audit",
+   "seed": 6800
+  },
+  {
+   "block": "audits",
+   "registry": "Paper C registry/extension: claim:esyn_rng_root:recorded",
+   "seed": 6800
+  },
+  {
+   "block": "audits",
+   "registry": "D3 declared audit",
+   "seed": 6831
+  },
+  {
+   "block": "audits",
+   "registry": "Paper C registry/extension: claim:esyn_rng_root:recorded",
+   "seed": 6831
+  },
+  {
+   "block": "audits",
+   "registry": "D3 declared audit",
+   "seed": 6832
+  },
+  {
+   "block": "audits",
+   "registry": "Paper C registry/extension: claim:esyn_rng_root:recorded",
+   "seed": 6832
+  },
+  {
+   "block": "audits",
+   "registry": "D3 declared audit",
+   "seed": 6833
+  },
+  {
+   "block": "audits",
+   "registry": "Paper C registry/extension: claim:esyn_rng_root:recorded",
+   "seed": 6833
+  },
+  {
+   "block": "audits",
+   "registry": "D3 declared audit",
+   "seed": 6834
+  },
+  {
+   "block": "audits",
+   "registry": "Paper C registry/extension: claim:esyn_rng_root:recorded",
+   "seed": 6834
+  },
+  {
+   "block": "audits",
+   "registry": "D3 declared audit",
+   "seed": 6835
+  },
+  {
+   "block": "audits",
+   "registry": "Paper C registry/extension: claim:esyn_rng_root:recorded",
+   "seed": 6835
+  },
+  {
+   "block": "audits",
+   "registry": "D3 declared audit",
+   "seed": 6836
+  },
+  {
+   "block": "audits",
+   "registry": "Paper C registry/extension: claim:esyn_rng_root:recorded",
+   "seed": 6836
+  },
+  {
+   "block": "audits",
+   "registry": "D3 declared audit",
+   "seed": 6837
+  },
+  {
+   "block": "audits",
+   "registry": "Paper C registry/extension: claim:esyn_rng_root:recorded",
+   "seed": 6837
+  },
+  {
+   "block": "audits",
+   "registry": "D3 declared audit",
+   "seed": 6838
+  },
+  {
+   "block": "audits",
+   "registry": "Paper C registry/extension: claim:esyn_rng_root:recorded",
+   "seed": 6838
+  },
+  {
+   "block": "audits",
+   "registry": "D3 declared audit",
+   "seed": 6839
+  },
+  {
+   "block": "audits",
+   "registry": "Paper C registry/extension: claim:esyn_rng_root:recorded",
+   "seed": 6839
+  },
+  {
+   "block": "audits",
+   "registry": "D3 declared audit",
+   "seed": 6840
+  },
+  {
+   "block": "audits",
+   "registry": "Paper C registry/extension: claim:esyn_rng_root:recorded",
+   "seed": 6840
+  }
+ ],
+ "registry_count": 110,
+ "schema": "b4f_qualification_seed_check/v1"
+}

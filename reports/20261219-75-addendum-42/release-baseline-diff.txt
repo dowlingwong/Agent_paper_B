@@ -1,0 +1,15 @@
+A	r1/c3/b4f_consumers.py
+A	r1/c3/b4f_contracts.py
+A	r1/c3/b4f_executor.py
+A	r1/c3/b4f_guards.py
+A	r1/c3/b4f_runner.py
+A	r1/c3/bc_lease_guard.py
+A	r1/c3/d3c_audit_isolation.py
+A	r1/tests/test_b4f_contracts.py
+A	r1/tests/test_b4f_executor.py
+A	r1/tests/test_b4f_launch_binding.py
+A	r1/tests/test_b4f_launch_binding_attack.py
+A	r1/tests/test_b4f_launch_binding_joint_attack.py
+A	r1/tests/test_bc_lease_guard.py
+A	tools/b4f_job_wrapper.py
+A	tools/b4f_submit_deadman.py

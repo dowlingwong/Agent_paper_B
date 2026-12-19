@@ -1,0 +1,9 @@
+compute/20261219-75 addendum 42 — matched final-release suite record
+
+Final checkout: /Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/wt-report-round-close-x-20261215T1940Z
+Final HEAD: 2abadb8861471cbfa393018556561766e9e32e6c
+Release baseline: a4c3262c6bf3ba7b16a1f53f3361b40d58547d8a (base commit 710ca9c146d170a8530bb5146d13213ce85ac471 receipt reused unchanged; fail-ID set 611332a1...)
+Harness root: /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/frozen18h @ 9bb416805175149eb87b71f28d77530572aa4bce
+Pinned venv: /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/venv-bc-20261216/bin/python (Python 3.14.5, pytest 9.2.0, LightGBM absent)
+Command (identical flags/skips to Local -78 addendum 8 / -74 addendum 4):
+PYTHONDONTWRITEBYTECODE=1 AR_HARNESS_ROOT=/Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/frozen18h TMPDIR=/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/work-rbc-75-add42/final-tmp HOME=/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/work-rbc-75-add42/final-home OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/venv-bc-20261216/bin/python -B -m pytest -q -p no:cacheprovider -rfE --continue-on-collection-errors --ignore-glob='*sgd_dl*' r1/tests

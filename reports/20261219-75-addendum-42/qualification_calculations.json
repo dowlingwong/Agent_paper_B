@@ -1,0 +1,217 @@
+{
+ "audit_cpu": {
+  "cap_cpu_h": 48.0,
+  "central_production_cpu_h": 7.9904319444444445,
+  "central_qualification_cpu_h": 0.08780694444444445,
+  "central_s_per_fit": 1.580525,
+  "fit_ceiling_s": 9.213626373626374,
+  "fits_per_start": 50,
+  "margin_cpu_h": 0.6521978021978043,
+  "margin_s": 2347.9120879120956,
+  "production_ceiling_cpu_h": 46.58,
+  "production_fits": 18200,
+  "qualification_ceiling_cpu_h": 0.511868131868132,
+  "qualification_fits": 200,
+  "qualification_starts": 4,
+  "rule": "qualification must measure every fit_cpu_seconds <= ceiling and stay within 48 CPU-h cumulatively with production at prospective frozen N and two reserve units; otherwise STOP or obtain approved increase",
+  "schema": "paperb_b4f_qualification_audit_cpu/v1",
+  "subtotal_ceiling_cpu_h": 47.347802197802196,
+  "two_reserve_units_ceiling_cpu_h": 0.255934065934066,
+  "unit_ceiling_s": 460.6813186813187
+ },
+ "c_to_m_rule": {
+  "formula": "m = min(52, floor(260 / (30.8 * c))); N = 7 * m; stop/redesign if m < 2",
+  "implementation": "r1/c3/b4f_roster.py:compute_n (frozen exact Decimal floor)",
+  "production_cost_check": "7m starts x 4 campaigns x c <= 260 GPU-h; audit CPU at prospective frozen N within 48 CPU-h; rebind roster, exposure, prediction, cost, analysis digests before production"
+ },
+ "campaigns_total": 16,
+ "component_floors_s": {
+  "controller_ledger_copy_hash_s": 14.6709575,
+  "manager_llm_serving_s": 1060.82430550875,
+  "shared_overhead_once_per_start_s": 390.4028234890284,
+  "sidecar_forecast_and_refit_load_KP_s": 112.39092852630387,
+  "sidecar_forecast_and_refit_load_LX_s": 0.0,
+  "worker_training_verification_s": 174.37001648545265
+ },
+ "option": "A",
+ "schema": "paperb_b4f_qualification_calculations/v1",
+ "serial_ledger": {
+  "admission_rule": "cap - S - Q >= reservation; concurrency=1; one attempt per job; no retry; failed/truncated qualification cannot establish c but charges count; separate campaign/refit caps untouched",
+  "allowed_productive_s_per_job": 5615.0,
+  "cap_gpu_h_requested": 7.146,
+  "jobs_full_bound_reservation_gpu_h": 6.305555555556,
+  "jobs_total": 4,
+  "reservation_gpu_h_per_job": 1.5763888888888888,
+  "reservation_s_per_job": 5675.0,
+  "rows": [
+   {
+    "admission_rule": "cap - S - Q >= reservation",
+    "admit": true,
+    "job_index": 1,
+    "kind": "htcondor",
+    "remaining_after_worst_case_gpu_h": 4.729611111111,
+    "remaining_before_gpu_h": 6.306,
+    "reservation_gpu_h": 1.576388888889,
+    "reserved_before_gpu_h": 0.0,
+    "spent_before_gpu_h": 0.84,
+    "start_id": "digits_mlp__s6212",
+    "task": "compute/20261219-75",
+    "worst_case_settled_after_gpu_h": 2.416388888889
+   },
+   {
+    "admission_rule": "cap - S - Q >= reservation",
+    "admit": true,
+    "job_index": 2,
+    "kind": "htcondor",
+    "remaining_after_worst_case_gpu_h": 3.153222222222,
+    "remaining_before_gpu_h": 4.729611111111,
+    "reservation_gpu_h": 1.576388888889,
+    "reserved_before_gpu_h": 0.0,
+    "spent_before_gpu_h": 2.416388888889,
+    "start_id": "tabular_mlp__s6211",
+    "task": "compute/20261219-75",
+    "worst_case_settled_after_gpu_h": 3.992777777778
+   },
+   {
+    "admission_rule": "cap - S - Q >= reservation",
+    "admit": true,
+    "job_index": 3,
+    "kind": "htcondor",
+    "remaining_after_worst_case_gpu_h": 1.576833333333,
+    "remaining_before_gpu_h": 3.153222222222,
+    "reservation_gpu_h": 1.576388888889,
+    "reserved_before_gpu_h": 0.0,
+    "spent_before_gpu_h": 3.992777777778,
+    "start_id": "openml_climate__s6210",
+    "task": "compute/20261219-75",
+    "worst_case_settled_after_gpu_h": 5.569166666667
+   },
+   {
+    "admission_rule": "cap - S - Q >= reservation",
+    "admit": true,
+    "job_index": 4,
+    "kind": "htcondor",
+    "remaining_after_worst_case_gpu_h": 0.000444444444,
+    "remaining_before_gpu_h": 1.576833333333,
+    "reservation_gpu_h": 1.576388888889,
+    "reserved_before_gpu_h": 0.0,
+    "spent_before_gpu_h": 5.569166666667,
+    "start_id": "openml_credit_approval__s6214",
+    "task": "compute/20261219-75",
+    "worst_case_settled_after_gpu_h": 7.145555555556
+   }
+  ],
+  "schema": "paperb_b4f_qualification_serial_ledger/v1",
+  "spent_before_gpu_h": 0.84,
+  "spent_plus_full_reservations_gpu_h": 7.145555555556
+ },
+ "starts": [
+  {
+   "arm_order": [
+    "K",
+    "P",
+    "L",
+    "X"
+   ],
+   "audit_seeds": [
+    6811,
+    6812,
+    6813,
+    6814,
+    6815,
+    6816,
+    6817,
+    6818,
+    6819,
+    6820
+   ],
+   "start_id": "digits_mlp__s6212",
+   "start_seed": 6212,
+   "task": "digits_mlp"
+  },
+  {
+   "arm_order": [
+    "P",
+    "L",
+    "X",
+    "K"
+   ],
+   "audit_seeds": [
+    6801,
+    6802,
+    6803,
+    6804,
+    6805,
+    6806,
+    6807,
+    6808,
+    6809,
+    6810
+   ],
+   "start_id": "tabular_mlp__s6211",
+   "start_seed": 6211,
+   "task": "tabular_mlp"
+  },
+  {
+   "arm_order": [
+    "L",
+    "X",
+    "K",
+    "P"
+   ],
+   "audit_seeds": [
+    6791,
+    6792,
+    6793,
+    6794,
+    6795,
+    6796,
+    6797,
+    6798,
+    6799,
+    6800
+   ],
+   "start_id": "openml_climate__s6210",
+   "start_seed": 6210,
+   "task": "openml_climate"
+  },
+  {
+   "arm_order": [
+    "X",
+    "K",
+    "P",
+    "L"
+   ],
+   "audit_seeds": [
+    6831,
+    6832,
+    6833,
+    6834,
+    6835,
+    6836,
+    6837,
+    6838,
+    6839,
+    6840
+   ],
+   "start_id": "openml_credit_approval__s6214",
+   "start_seed": 6214,
+   "task": "openml_credit_approval"
+  }
+ ],
+ "storage_admission": {
+  "location_planned": "/tmp/pbc-75-check-WePzKD fresh qualification directory on deepthought (root filesystem; no /home/dwong, no /work/dwong)",
+  "margin_bytes": 511495372,
+  "peak_staging_bytes": 29162928357,
+  "returncode": 1,
+  "section4a_command": "python3 -B .work-edits/storage-20261219/section4a_space.py --admit 29162928357",
+  "state": "protected",
+  "verdict": "HELD_UNMET_RESOURCE_CONDITION: peak 29,162,928,357 B exceeds \u00a74A protected margin 511,495,372 B; no new staging until \u00a74A reconciled or an alternative staging location is admitted"
+ },
+ "timing_to_c_rule": {
+  "floors": "each component measured maximum across qualification starts/arms is replaced by max(measured_max, floor); K/P sidecar floor applies to K/P, L/X sidecar component is 0; shared overhead = max(measured_max, floor)",
+  "formula": "c_component_gpu_h_per_campaign = (sum_a sum_j C[a,j] + S) / (4 * 3600); c_billed = total_billed_card_seconds / (16 * 3600); c = max(c_component, c_billed), rounded up to 12 decimal places",
+  "freeze": "c and m are frozen before any production exposure; any failed/truncated qualification job means qualification does not establish c (STOP/report; no automatic retry); no outcome-dependent resizing",
+  "measurement": "nonoverlapping card-occupancy seconds per arm campaign for components worker_training_verification, manager_llm_serving, sidecar_forecast_and_refit_load, controller_ledger_copy_hash; shared overhead measured once per four-arm start (staging, cold start, proposer/sidecar startup, teardown, output copy/retrieval, occupied waiting); plus total billed card-seconds per job"
+ }
+}

@@ -1,0 +1,6 @@
+r1/tests/test_c3_release_prerequisites.py::test_actual_signed_c1_row_and_committed_receipt_shape
+r1/tests/test_d3_gate_output.py::test_real_test_receipt_metadata_only[g5]
+r1/tests/test_d3_gate_output.py::test_real_test_receipt_metadata_only[sweep2]
+r1/tests/test_t1_tasl_g1bx_launch.py::test_launches_from_the_launch_commit_only
+r1/tests/test_t1_tasl_g4b.py::test_launches_from_the_launch_commit_only
+r1/tests/test_t1_tasl_xc3.py::test_launches_from_the_launch_commit_only

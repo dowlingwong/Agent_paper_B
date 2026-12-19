@@ -1,0 +1,902 @@
+{
+ "addendum_33_receipts": {
+  "affected_tests_log": {
+   "path": "reports/20261219-4f-addendum-33/affected-tests.log",
+   "result": "87 passed",
+   "sha256": "16cd33d3d433ba5860989148a7708d0574333b900b069e2056eb25df9fcbaea8"
+  },
+  "cleared": true,
+  "evidence_sums": {
+   "path": "reports/20261219-4f-addendum-33/evidence/SHA256SUMS",
+   "sha256": "a2e8c834e134bd6766ea231865d559b776e737cdd98a5a248479a588e0e43591"
+  },
+  "item1_executor_gap": {
+   "path": "reports/20261219-4f-addendum-33-item1-executor-gap.json",
+   "sha256": "ad3e7496016aaad2790e12894fbee34e0c17f7049c6698c6d3420837d6ebec41",
+   "status": "historical gap; executors now implemented and bound at 2abadb886 (addenda 34-41)"
+  },
+  "item2_scheduler_bound": {
+   "path": "reports/20261219-4f-addendum-33-item2-scheduler-bound.json",
+   "result": "allowed_job_duration/periodic_hold 3599 s; charge bound 3660 s; worst case 3599+60+0.804=3659.804 <= 3660 s",
+   "sha256": "9f5d154009bfb31fd6f8cbea350b83c8c782b5b5b5693017f66d626faae146e6",
+   "verdict": "PASS_BOUND_UPDATED"
+  },
+  "item3_evidence_preservation": {
+   "jobs": {
+    "760614.0": "held; partial_evidence.json sha256 451b455498491d4bdd547cddf410ada0dd07fa5e40ae44886998f3e2a585c7fe retrieved and matched before removal",
+    "760615.0": "evicted; partial_evidence.json sha256 8eb2b7fedfa47579caf884aa6a2825f5354f139b72a652d85e92c570924abf84 retrieved and matched before removal",
+    "760616.0": "cancelled before start (START=false); 0 starts"
+   },
+   "path": "reports/20261219-4f-addendum-33-item3-evidence-preservation.json",
+   "sha256": "71316998c142775048471ef33edeb8ea67f6a2488e70c90bca418636645f9993",
+   "verdict": "PASS_HASH_MATCH_RETRIEVAL_DEMONSTRATED"
+  },
+  "reused_mechanism_proofs": {
+   "addendum_32_item4": "db8a52c41a3f4780991eeacea20d59af3c5675185e99d46dc9012f291518dbdb",
+   "addendum_32_item5": "ba6c4a21dc2111087c0db5b9f982adf3c09360889324c7fed3968796ed52cc6f",
+   "note": "add32 item4 STOP for strict 3660 (scheduler interval); add33 item2/3 closed with 3599 hold/3660 charge and -spool hash-verified retrieval. Changed qualification bound (5675 s) requires new proofs for the changed bound only; mechanism proofs reused."
+  }
+ },
+ "authority": {
+  "coordinator_note": {
+   "path": "reports/20261219-4f-stage/COORDINATOR_NOTE.md",
+   "sha256": "e17ca3a455800600994dd7ac592bfc299a4392966e4041f0cd4649c09d9ac4c0"
+  },
+  "cost_ruling": {
+   "case": "20261219-4f-cost-qualification-r3",
+   "decision": "REVISE",
+   "sha256": "db3353eb8a3c15f3b99a26bd9d81484d4506b180c689938d84e6a1aa44b034f6",
+   "source": "origin/coord/coordinator"
+  },
+  "design_ruling": {
+   "case": "20261219-b-4f-design-v2",
+   "decision": "ACCEPT design draft only",
+   "sha256": "f2d04436a02da303e6f665fa557c6fc4045dc91364a731fa9759cb2feb2ffccc"
+  },
+  "owner_rule": "R1-BC-PARALLEL-DEC19 (research main; PLAN row)",
+  "plan_row": "R1-BC-PARALLEL-DEC19 at research main 8c6c59df7:2406",
+  "stage_ruling": {
+   "case": "20261219-4f-stage-r4",
+   "decision": "REVISE",
+   "sha256": "da7fb135b123074bb3e7415a53dcc446fa83d2c32ebac6a0d692aaf202ab7b9b",
+   "source": "origin/coord/coordinator"
+  }
+ },
+ "base": {
+  "origin_coord_compute": "61410c37687aa4974fe5213361ba53fc4df05d35",
+  "origin_coord_coordinator": "b2005dc4a94b27e802da29ed238a0799f897ab53",
+  "origin_coord_local": "52d0d95e737dfa0b649de608efab76ff01f22a16",
+  "origin_main": "4dbd604e88009f52ab5ba21ea82e0f5c6645f0a2",
+  "pause_holder": "PAUSED absent; ENABLED and fetched COORDINATOR = 76a2b79d-65d0-4c04-a0d3-d6927049c233; queue RUNNING"
+ },
+ "bound_governing_qualification": {
+  "changed_bound_status": "UNVERIFIED_CHANGED_BOUND: not governed by the 3,599/3,660 proofs; requires separate CPU-only proof at the 5,675 s bound (stalled callbacks; partial retrieval with hash match through removal and eviction) before any qualification job. Arithmetic note: with the measured 60 s periodic interval and 0.804 s removal latency, a 5,675 s charge bound allows at most 5,614.196 s productive limit; both 5,615 s productive and 5,675 s charge bound cannot be guaranteed simultaneously without resolving the 0.804 s gap (add approved margin or verified faster termination).",
+  "current_stage_record_bound": "allowed_job_duration/periodic_hold 3599 s, charge bound 3660 s (0.84 GPU-h spent, engineering cap 2.0 GPU-h; 1.16 remaining) \u2014 governs the existing stage record and records at those settings",
+  "qualification_need": "one serial A100 job per four-arm start; 5,615 productive seconds plus 60 s termination allowance => 5,675 s job bound = 1.5763888889 GPU-h reserved per job; Option A 4 jobs = 6.3055555556 GPU-h full-bound reservation; spent 0.84 + reservation = 7.1455555556 GPU-h => owner requested cap 7.146 GPU-h (not yet approved in fetched tip)"
+ },
+ "effective_binding": {
+  "accepted_base_commit": "d008d6b11eab155afb892293655519734c19b988",
+  "active_commit": "2abadb8861471cbfa393018556561766e9e32e6c",
+  "branch": "compute-20261219-75-b4f-launch-binding",
+  "canonical_modules": {
+   "r1/c3/bc_lease_guard.py": "a1a95e24690412a807a06d33f98cefe270bfcc8e349f9a4641b176da9ac51b40",
+   "r1/c3/d3c_audit_isolation.py": "f7468b4fc8286d123dc3dad75c42be1fc470c82dba244673339fb9e816f50a5d"
+  },
+  "code_files": {
+   "r1/c3/a4_campaign_runner.py": "df455b9937de35a901ab692b54e829a566d70971842c1328931495fcd1ae3ab2",
+   "r1/c3/b4f_analysis.py": "206a608184d1a07adc157248b6603e36e41f4c4da50070c61860009e21b0488f",
+   "r1/c3/b4f_consumers.py": "390d557492a93483f94e3e6b3549d2dffacfd70ad04d75896f2e005462ccdbe8",
+   "r1/c3/b4f_contracts.py": "e9f81704cde98237eeb2828140a8a2fb7e4d9fcb2622f66a68a63ecdec241db5",
+   "r1/c3/b4f_executor.py": "1ccfc6a997b82d6ea88cea05f62dffab36c9c039c74dcdebcc6de0e7b7834e2d",
+   "r1/c3/b4f_guards.py": "51a31979d1a515ba42c634b0fda419dd6d12071d04ecd427cdccfb57dc77c263",
+   "r1/c3/b4f_pins.py": "c4be83785f0a434975067eec3152e0c576b2aecfbcf3e15e58a3e9784b39eaf5",
+   "r1/c3/b4f_roster.py": "f7e46017f8d90aa0e1f50af4254962813a38e8e72ad39a98979760d5db0d743c",
+   "r1/c3/b4f_runner.py": "b5cbe9aecbc167e7bb64c0164a62cc2420b41e3c4f9ddda87aac93badeded5cc",
+   "r1/c3/bc_lease_guard.py": "a1a95e24690412a807a06d33f98cefe270bfcc8e349f9a4641b176da9ac51b40",
+   "r1/c3/d3c_audit_isolation.py": "f7468b4fc8286d123dc3dad75c42be1fc470c82dba244673339fb9e816f50a5d",
+   "r1/tests/test_b4f.py": "b1e59623c6b3b22c9cac48660d959ae8b9362f972670c8f1563568e3f76a3b46",
+   "r1/tests/test_b4f_contracts.py": "9ff84842f9dd5ad9f78896166015e2059f9b37a1382f3c73be049cc5a1622f58",
+   "r1/tests/test_b4f_executor.py": "1f52159719c71f599fc4aea87ff31eed16a190393d30da2779d3d48c70156ba7",
+   "r1/tests/test_b4f_launch_binding.py": "55c2562aff80a3be7370f2eb830e3ae114fa33532a9b58c1396450912e66ba1e",
+   "r1/tests/test_b4f_launch_binding_attack.py": "78f8717ed914b380d940deca56972d1aa387eb9f8833bbbc1754d73f947b55da",
+   "r1/tests/test_b4f_launch_binding_joint_attack.py": "6d970bc3f8dd9f21dc5579ae9513ecfb45c6e496e91def6f82fd028a6418416d",
+   "r1/tests/test_bc_lease_guard.py": "2cc617ac57069a085f2503d9c90c3bb8c98e3ec6724535ad4193599157bca1f7",
+   "tools/b4f_job_wrapper.py": "d0ae4a470d1840f3d2a5fcb5037f0728c0d526c197a240e671480c782a4f7491",
+   "tools/b4f_submit_deadman.py": "944ba5151ebb4ca07a89d232eaf63328be96d1a97d4f2921ab7af50c9d31e419"
+  },
+  "harness": {
+   "commit": "9bb416805175149eb87b71f28d77530572aa4bce",
+   "note": "pinned released harness checkout used by the executor (harness_pin 9bb416805)",
+   "sha256": "c00b884e94573636059cddfc07bac7f64e439e36c81ba8a5bd26fd2cda3ad7cc"
+  },
+  "local_code_base": "2e8b31cd5a1c034c1c50e07ec530dd1d59a3e670",
+  "local_contract_commit": "3083cd6b96f2ee7c235a5989217c4d574f668a42",
+  "stage_inputs": {
+   "commit": "c10519a120d20b419c4a42f88cc40f49e8aba28a",
+   "path": "reports/20261219-74-addendum-5-baseline-contracts/stage-inputs.json",
+   "sha256": "5e424532547c7c5cb1cec71af26bfbe651ec17c3c714d55f0251facdcf1c661d"
+  },
+  "supersession_chain": [
+   {
+    "commit": "04414f9f0b75d3101dfb0f8ca30655340cc48c24",
+    "order": 1,
+    "status": "intermediate",
+    "subject": "compute/20261219-75 add. 25 part 2: \u00a74F launch binding draft (budget/deadman/storage guards wired into runner and job wrapper; 8 integration tests)"
+   },
+   {
+    "commit": "ce20f5a167abf1800d1be3ddd37a221dd77c6414",
+    "order": 2,
+    "status": "intermediate",
+    "subject": "compute/20261219-75 add. 26 prep: \u00a74F consumer isolation, enforced refit/audit/campaign limits, storage copy checks; 14 integration tests"
+   },
+   {
+    "commit": "3083cd6b96f2ee7c235a5989217c4d574f668a42",
+    "order": 3,
+    "status": "intermediate",
+    "subject": "local/20261219-74 add. 5: exposure/refit/identity/routing/fallback/proposer-reset and shared-baseline contracts"
+   },
+   {
+    "commit": "46eb604328dea08f111faba172193af966d1f3bd",
+    "order": 4,
+    "status": "intermediate",
+    "subject": "compute/20261219-75 add. 27: one canonical d3c_audit_isolation.py (f7468b4f; union with final_outcome guard), consumer docstring bound, 15 affected tests"
+   },
+   {
+    "commit": "63ee91317f232dea7c2a6d24f6dfb4bd2c055b65",
+    "order": 5,
+    "status": "intermediate",
+    "subject": "compute/20261219-75 add. 28: merge Local -74 add. 5 contracts (3083cd6b9) into launch binding"
+   },
+   {
+    "commit": "e2055be4b492614126e50793632cc440647ab339",
+    "order": 6,
+    "status": "intermediate",
+    "subject": "compute/20261219-75 add. 28: fix Local -80 findings 1-6 (bounded release/deadman, acquisition-to-release STOP+release, cumulative S/recovery, baseline+cross-arm isolation, required copy/retained storage, per-start audit limits wired); 56 tests incl 19 Local attack tests"
+   },
+   {
+    "commit": "7fed2f89b9504c677c88d470f929b232c4f20d08",
+    "order": 7,
+    "status": "intermediate",
+    "subject": "local/20261219-80 add. 1: joint root-cause \u00a74F cross-port attack tests (5 failing repros + 3 passing checks)"
+   },
+   {
+    "commit": "67332552d2f2adb08205325afd50fef9b5962c59",
+    "order": 8,
+    "status": "intermediate",
+    "subject": "compute/20261219-75 add. 29: canonical bc_lease_guard for \u00a74F release/deadman/admission/ledger/recovery; cross-arm directory containment; 75 tests"
+   },
+   {
+    "commit": "84184b7372c0624f54577882c849bef0f6874ee2",
+    "order": 9,
+    "status": "intermediate",
+    "subject": "compute/20261219-75 add. 30: sync canonical bc_lease_guard with D.3c tip; ledger error reason and unconfirmed-settle guard"
+   },
+   {
+    "commit": "d008d6b11eab155afb892293655519734c19b988",
+    "order": 10,
+    "status": "accepted_base",
+    "subject": "compute/20261219-75 add. 31: Local -80 add. 2 four residual blockers (structural cross-arm claim, charged ledger fallback parameter, poll-bound validation, 79 tests)"
+   },
+   {
+    "commit": "b99e3343ebb7782c3023ee56f245b8c7a767dbea",
+    "order": 11,
+    "status": "intermediate",
+    "subject": "compute/20261219-75 add. 30/30a: \u00a74F requires uncapped actual spend, fresh single-use reconciliation on reload, Q reservations, hard scheduler limit and callback-independent unconfirmed charge bound"
+   },
+   {
+    "commit": "6151221de387b47ef4a20f5dcc3059d651757bda",
+    "order": 12,
+    "status": "superseded",
+    "subject": "compute/20261219-75 add. 31: refuse stray mark_release_unconfirmed unless unit_id matches active unit"
+   },
+   {
+    "commit": "ae0e559aeecdfe9bfc5b62a8ffc037042ede7c48",
+    "order": 13,
+    "status": "intermediate",
+    "subject": "compute/20261219-75 add. 32: durable refit/audit consumption records and order-0 loaded-weight gate"
+   },
+   {
+    "commit": "2e2e192594552940fe8c163a8c39ad9066d5da04",
+    "order": 14,
+    "status": "intermediate",
+    "subject": "compute 75 add. 33: scheduler bound 3,599 s (charge bound 3,660 s); hold-based evidence preservation notes"
+   },
+   {
+    "commit": "6c9fcd392e889aaab4976df0c01ae837f9520aad",
+    "order": 15,
+    "status": "intermediate",
+    "subject": "compute/20261219-75 add. 34: implement \u00a74F arm/audit executors on released D3/\u00a74A machinery; E2E CPU fixture"
+   },
+   {
+    "commit": "8be50642ebe94ae085bb98fb7caf1bd823c5c89d",
+    "order": 16,
+    "status": "intermediate",
+    "subject": "compute/20261219-75 add. 34a: fold Local add.6 B1-B5/M1-M2 (strict order gate, orphan scan, stage-wide audit retry, seeds required, durable roots, identity digests)"
+   },
+   {
+    "commit": "5a68f3cf8f0a9ae2d9e74cc3997feec6fe8b742d",
+    "order": 17,
+    "status": "intermediate",
+    "subject": "compute/20261219-75 add. 37: close Local -80 add. 8 executor blockers B1-B10, M1; E2E covers MLP and OpenML metrics"
+   },
+   {
+    "commit": "8f80d9e11444d8d41b049d776526d49455eb3175",
+    "order": 18,
+    "status": "intermediate",
+    "subject": "compute/20261219-75 add. 38: require launch executor_config and bound production audit environment probe (M1, B9)"
+   },
+   {
+    "commit": "a0c5183f324ef6538641a2a9860a0f3e1b8ebd0b",
+    "order": 19,
+    "status": "intermediate",
+    "subject": "compute/20261219-75 add. 39: resolve and pin every launch-path module:name hook at binding validation"
+   },
+   {
+    "commit": "d5b92e0c4a3daf8a91e77de7a742b82e8c4d64d3",
+    "order": 20,
+    "status": "intermediate",
+    "subject": "compute/20261219-75 add. 40: bind launch hooks once into immutable BoundLaunch; pin or refuse"
+   },
+   {
+    "commit": "2abadb8861471cbfa393018556561766e9e32e6c",
+    "order": 21,
+    "status": "active",
+    "subject": "compute/20261219-75 add. 41: freeze hook identities; pin production audit runner default"
+   }
+  ],
+  "supersession_statement": "The active launch binding is 2abadb8861471cbfa393018556561766e9e32e6c, superseding every earlier launch-binding/revision reference (including accepted base d008d6b11, revision-4a 6151221de, revision-5 ae0e559ae, revision-6 2e2e19259 and revisions 7-8d). The stage inputs digest 5e424532547c7c5cb1cec71af26bfbe651ec17c3c714d55f0251facdcf1c661d at c10519a12 supersedes 0fe88fda (Local -74 addendum 4, historical). Prior stage-record revision files remain retained and unchanged."
+ },
+ "effective_hashes": {
+  "analysis": {
+   "analysis_pins_extract_sha256": "06c6fc745ec8f3834e2a6973706a1e72aecb60b1e109562b1bf9c4dd5f57e95c",
+   "code_path": "r1/c3/b4f_analysis.py",
+   "code_sha256": "206a608184d1a07adc157248b6603e36e41f4c4da50070c61860009e21b0488f",
+   "prediction_analysis_artifact": "reports/20261219-4f-stage/PREDICTION_AND_ANALYSIS.md",
+   "prediction_analysis_current_sha256": "66df1d17f876e3caa2c60716ca5dfcf61b2d7660e066e4ab49801eefba9d5db2",
+   "prediction_analysis_status": "revision 2 at fetched coordinator tip has search-divergence rule pending; the verbatim quote below must be copied into it and its new digest bound before any exposure",
+   "scoring_rules": {
+    "agreements_and_cap_stops": "include zero-difference pairs and legitimate cap stops; preserve failures and divergences",
+    "alpha": 0.05,
+    "confirmatory_claim": false,
+    "descriptive_only": true,
+    "divide_once_by_sigma_node": true,
+    "equivalence_claim": false,
+    "estimand": "equal-task mean paired final-minus-start audited terminal gain, each start averaged over its ten paired audit seeds, divided once by frozen task sigma_node",
+    "first_actionable_disagreement": "first actionable disagreement only on matched pre-action histories, separating proposal divergence and unavailable prefixes; zero actionable disagreements precludes a switching interpretation",
+    "identical_policy_rule": "stop before exposure if the two locked Kev policies are proven identical as deployed policies",
+    "inference": "two-sided 95% stratified paired t interval with Satterthwaite degrees of freedom; report position to zero and separately to +0.20",
+    "missing_or_invalid_endpoints": "block the planned complete-pair interpretation without replacement, discretionary retry or outcome-dependent resizing; descriptive complete-pair summaries may be reported and labelled; no equivalence claim",
+    "oriented": "final_minus_start",
+    "paired_audit_seeds_per_start": 10,
+    "practical_margin": 0.2,
+    "predicted_direction": "K > P (descriptive only; no confirmatory superiority or equivalence claim)",
+    "primary_contrast": [
+     "K",
+     "P"
+    ],
+    "question": "On new starts of the seven primary T0 tasks, compare four frozen policies (Kev-Decision, Kev-Pred, fitted LADDER, History-only) on audited terminal gain at matched caps; descriptive whole-policy comparison, not an edit-attribution or unseen-task claim.",
+    "reference_contrasts": [
+     [
+      "K",
+      "L"
+     ],
+     [
+      "K",
+      "X"
+     ],
+     [
+      "P",
+      "L"
+     ],
+     [
+      "P",
+      "X"
+     ],
+     [
+      "L",
+      "X"
+     ]
+    ],
+    "schema": "paperb_b4f_scoring_rules/v1",
+    "task_scales": {
+     "source": "released docs/r1/reports/d3_g2_20261127/d3_constants.json sha256 4f5f686be8f0210bcb27dfe0968296d68cf54e7266fb72c9038e741163776a93",
+     "validated_by": "r1/c3/b4f_roster.load_task_scales at final Local -74 tip"
+    }
+   }
+  },
+  "data": {
+   "cleared_roots": "launch-bound <cleared_t0_data_root>, <cleared_audit_data_cache_root>, <sealed_label_trees_root>; no data read in this packet",
+   "contracts": {
+    "baseline_first_attempt_identity": "b4f:baseline_shared:digits_mlp__s11300001__a00",
+    "baseline_first_sha256": "17d04e8941da27564b2a96e4e8ef2329ee6a9bd7973e82004fcb9844c2e1c780",
+    "baseline_first_start_identity": "b4f:baseline_shared:digits_mlp__s11300001",
+    "baseline_schema": "b4f_shared_baseline_identity/v1",
+    "exposure_source_manifest_sha256": "48080cdd21f75c98393ed5a074c30e496e79e2ff0c6513dac5fa1cbb205e11af",
+    "fallback_rule": {
+     "counting_interval": "per_campaign",
+     "denominator": "sidecar_forecast_requests_attempted_for_the_campaign_including_non_200_and_fallback_calls",
+     "threshold": 0.01
+    },
+    "policy_routing_sha256": "ba1a9cf2657de5a8794b5cd7c5b4d8002016e8af2adb242eb6e45864c19dee33",
+    "proposer_settings_sha256": "ad175394ce654d11f899a002575becf968647e4476ebc6f692a407c6d53e9d2e",
+    "registry_count": 110,
+    "registry_inventory_sha256": "930c4164699c6b705ad900f810e65fc54543b2ad86afcc7f7b0eaf0d1a414a1b",
+    "required_exposure_families": [
+     "4a_pilot",
+     "4a_confirmation",
+     "d3",
+     "d3c",
+     "prior_development"
+    ],
+    "schema": "paperb_b4f_contracts/v1",
+    "x_information_restrictions_sha256": "2f7cd2647f68a0bed1abb5544b9a6f0260048e8c91dd49d2645e68d26a8f6fe7"
+   },
+   "frozen": {
+    "arm_names": {
+     "K": "Kev-Decision",
+     "L": "fitted LADDER",
+     "P": "Kev-Pred",
+     "X": "History-only"
+    },
+    "arms": [
+     "K",
+     "P",
+     "L",
+     "X"
+    ],
+    "audit_block": [
+     11400001,
+     11403640
+    ],
+    "audit_fits": 18200,
+    "c_gpu_hours_per_campaign": 0.056427638043637596,
+    "campaigns": 1456,
+    "ladder_constants_sha256": "4f5f686be8f0210bcb27dfe0968296d68cf54e7266fb72c9038e741163776a93",
+    "locked_refits": {
+     "K": {
+      "criterion": "one_step_utility_at_price_0.1",
+      "learning_rate": 0.0001,
+      "name": "Kev-Decision"
+     },
+     "P": {
+      "criterion": "mean_rps",
+      "learning_rate": 3e-05,
+      "name": "Kev-Pred"
+     }
+    },
+    "n": 364,
+    "roster_file_bytes": 87741,
+    "roster_file_sha256": "2ab820d9bbd846a47535c7bdec3bab3d7804b4cee3056cde211023140209b2d6",
+    "roster_seed": 20261219,
+    "roster_sha256": "d42d8af1891b8557dfaea86f18699563924c446c20738d59152839f3e883029c",
+    "scoring_config": {
+     "alpha": 0.05,
+     "audit_k": 10,
+     "descriptive_only": true,
+     "divide_once_by_sigma_node": true,
+     "equivalence_claim": false,
+     "oriented": "final_minus_start",
+     "paired_audit_seeds_per_start": 10,
+     "practical_margin": 0.2,
+     "primary_contrast": [
+      "K",
+      "P"
+     ],
+     "reference_arms": [
+      "L",
+      "X"
+     ]
+    },
+    "start_block": [
+     11300001,
+     11300364
+    ],
+    "starts_per_task": 52,
+    "tasks": [
+     "digits_mlp",
+     "openml_breast_w",
+     "openml_climate",
+     "openml_credit_approval",
+     "openml_ionosphere",
+     "openml_sonar",
+     "tabular_mlp"
+    ],
+    "x_model_sha256": "cbab99128070c67ae46f6d6bb0c44a50b265db1062e59c1e49aadd4db2d0bf1d"
+   },
+   "registries_checked": 110,
+   "stage_inputs_file_sha256": "5e424532547c7c5cb1cec71af26bfbe651ec17c3c714d55f0251facdcf1c661d",
+   "stage_inputs_sha256": "5e424532547c7c5cb1cec71af26bfbe651ec17c3c714d55f0251facdcf1c661d",
+   "task_scales_constants_sha256": "4f5f686be8f0210bcb27dfe0968296d68cf54e7266fb72c9038e741163776a93",
+   "x_model_sha256": "cbab99128070c67ae46f6d6bb0c44a50b265db1062e59c1e49aadd4db2d0bf1d"
+  },
+  "environment": {
+   "bundle_v3": {
+    "members": 3871,
+    "path": "/tmp/pbc-75-check-WePzKD/bundle-v3/support.tar",
+    "sha256": "39369bf03a4c28254bb5204f7194bdfbdddb73d2a0a9e20b317647b6ef20f159",
+    "source": "coord/infra 18959959d / reports/20261219-16-a100-repair.md; addendum 13"
+   },
+   "configuration_id": "b4f-a100-c03-001-175-r4",
+   "deployment_index_file": "reports/20261219-4f-stage-record/deployment_index.json",
+   "deployment_index_sha256": "c3a00ba4325c52f34717d97e05eb01d8c28f92cae4e322a5d444e9dce96f243d",
+   "fixture_sha256": "0048b8843eb88589407cbd6b066b289943eac87c0215ab0c7646e280a99e2cc4",
+   "gpu_memory_total_mib": 40960,
+   "gpu_model": "NVIDIA A100-PCIE-40GB",
+   "host": "c03-001-175.gridka.de",
+   "image": "ghcr.io/dowlingwong/r1-htc-gpu@sha256:49dd9900e0bbb004fe1f45573583cf0cffeb9fe3d98f0ef6d3aa16fb4fe75949",
+   "llama_cpp": {
+    "binary_path": "/opt/r1/llama/bin/llama-server",
+    "binary_sha256": "5ceec2eb60dce54a651d49361a076e5d3d051cf8fa87af8b0f4f801afb25185e",
+    "commit": "620d2225cc436ab0b001e3200e590e3b286ef9ab",
+    "libggml_cuda_sha256": "56bdbdc3bcfa109e57406af682c991ea4b1250d946a0ab95e6fc8135ac79859a",
+    "version": "0.7.0-dev (build 11669, commit 620d2225c)"
+   },
+   "models": {
+    "gemma_gguf": {
+     "file": "google_gemma-4-31B-it-Q4_K_M.gguf",
+     "sha256": "2959c1b0a4f792493bb0092846ea06aec54547e47be979c282634d938d501b75",
+     "size_bytes": 19598489952,
+     "source_path": "/ceph/dwong/paperc_a03_20261202/models/google_gemma-4-31B-it-Q4_K_M.gguf"
+    },
+    "qwen_base": {
+     "file_count": 13,
+     "files": {
+      ".gitattributes": "34448b82c17d60fec9b65b1f093c115ddbaadc04beb1b0140b6bfed2e012a930",
+      "LICENSE": "50cbab8a892c5f2993b8c7351a99182507472def3b1374558308605d99b86b32",
+      "README.md": "76ead24ea3de5a52610c755ffa0b6e7cb51e3c413f124a3776bc6f16b694474e",
+      "config.json": "ddc63e1c717afa86c865bb5e01313d89d72bb53b97ad4a8a03ba8510c0621670",
+      "merges.txt": "a9d356d7bdf1ef4949e3e748e95b8e10ad9d4e2e838eddc38a0a7b6b94d1db8d",
+      "model.safetensors-00001-of-00002.safetensors": "df547074dce70532a0493e5433152bd17a65efb89088cfabc2e7e2371a93d712",
+      "model.safetensors-00002-of-00002.safetensors": "590fbaac095dd31db886c322d9d2f7df47777966391acf306ddddc3e4e3a15ef",
+      "model.safetensors.index.json": "eae340074abb0a5f31a6621f7ae8e8248a7c1790df04a722c4e4b70c2a6d1dbb",
+      "preprocessor_config.json": "27225450ac9c6529872ee1924fcb0962ff5634834f817040f444118116f4e516",
+      "tokenizer.json": "fe000e3ed39ed12b8d2481d527d44f93c65d37e87645d2dcc80d1bf9d50d2927",
+      "tokenizer_config.json": "3891e840d7dc5fca0af33d3a25083a735e36fe06214e3f707024820cb6b9f89c",
+      "video_preprocessor_config.json": "d039cd7d88b3502a99edd455496b75b44ecf7dd3b3669748bafac37e6cecc085",
+      "vocab.json": "ce99b4cb2983d118806ce0a8b777a35b093e2000a503ebde25853284c9dfa003"
+     },
+     "source_path": "/work/dwong/paperb/work/trackp-p4-cluster-20261125/T4_stage_kev-4b/models/qwen3.5-4b-base"
+    },
+    "total_files": 14
+   },
+   "qualified_c_old": "0.056427638043637596 GPU-h/campaign (r4 service replay; not sufficient for real-path c; qualification protocol Packet 2 will remeasure real-path c)",
+   "r4_qualification": {
+    "charge_gpu_h": 0.17027777777777778,
+    "charge_s": 613.0,
+    "evidence_sums_sha256": "583b61631cf7e03b8fd4708ec40bbfd32759fb7bee28865aa357e4f36584978d",
+    "job_id": "760398.0",
+    "receipt_path": "reports/20261219-75-addendum-23-r4-pass/receipt/result.json",
+    "receipt_sha256": "fa92b2c7ab0ac830319b820bf017e78987ad9c6d9196a3cd02cef7bb488c1105"
+   },
+   "sidecar_service": {
+    "argv_r4_example": [
+     "/opt/r1/envs/trackp/bin/python3",
+     "-I",
+     "-B",
+     "/var/lib/condor/execute/dir_1575542/sidecar_qual.py",
+     "/var/lib/condor/execute/dir_1575542",
+     "18098",
+     "/var/lib/condor/execute/dir_1575542/receipt/placement_ab.json"
+    ],
+    "argv_template": [
+     "/opt/r1/envs/trackp/bin/python3",
+     "-I",
+     "-B",
+     "<staged_bundle_root>/sidecar_qual.py",
+     "<job_workdir>",
+     "18098",
+     "<placement_json>"
+    ],
+    "base_model": "<staged_model_root>/qwen3.5-4b-base",
+    "digest": "a27ed3f1cd136a8aaef6104f84d40c39defa7ecee3138b7b3a75a00c14caea0e",
+    "fixed_ports": [
+     18098
+    ],
+    "interpreter": "/opt/r1/envs/trackp/bin/python3",
+    "script": "<staged_bundle_root>/sidecar_qual.py",
+    "script_sha256": "fb5d73675cc1dabe60bc95335e6b832392558e0d75110f237d2ec0dd20d6aa39",
+    "version": "A5/c3_sidecar/v1/Qwen/Qwen3.5-4B-Base@1001bb4d826a52d1f399e183466143f4da7b741b"
+   },
+   "slot": "slot1@c03-001-175.gridka.de"
+  },
+  "job": {
+   "allowed_job_duration_s": 3599,
+   "budget_file": "reports/20261219-4f-stage-record/budget.json",
+   "budget_sha256": "f8cec7de314c03e0be2d76a4f6b7b056d8c2b8a54c4c5014860eef8fef156170",
+   "charge_bound_card_seconds": 3660.0,
+   "effective_job_pins_sha256": "1ef5dc625d90273a5deba223d41f86fdf8a2db6c6663c668b55cd79bf93013c7",
+   "execution_plan_file": "reports/20261219-4f-stage-record/execution_plan.json",
+   "execution_plan_sha256": "e135ebef3e02e88116f431116c77c118e189935e0f8ca322c9b224b436747b7d",
+   "max_retries": 0,
+   "path_bindings_file": "reports/20261219-4f-stage-record/PATH_BINDINGS.json",
+   "path_bindings_sha256": "6082a28bbc87c3586e7c152222703a57be2bc92eb54ed5afda8b611f20b22fec",
+   "recovery": "zero-exposure admission failure only, at most one per start, fresh directory, charged; no recovery after exposure",
+   "scheduler_rule": "3599 s job limit + 60 s PERIODIC_EXPR_INTERVAL + 0.804 s measured removal latency = 3659.804 s <= 3660 s charge bound; hold-based termination, submit -spool, ON_EXIT_OR_EVICT, hash-verified retrieval before removal",
+   "storage_projection_file": "reports/20261219-4f-stage-record/storage_projection.json",
+   "storage_projection_sha256": "9b1be9af6e478753e483a4dc41174ec88dd4e60bb3effc835e38be01b4870d26"
+  },
+  "prediction": {
+   "current_revision2_sha256": "66df1d17f876e3caa2c60716ca5dfcf61b2d7660e066e4ab49801eefba9d5db2",
+   "direction": "K > P (descriptive only; no confirmatory superiority or equivalence claim)",
+   "prior_revision1_sha256": "ca2d0470749b46bb7f4581e0a2835f0a80e7e43602d56408a6d3781c4ae86f73",
+   "required_update": "Coordinator copies the search-divergence quote below verbatim into PREDICTION_AND_ANALYSIS.md before exposure and binds the resulting digest; this packet supplies the quote and its source hashes"
+  },
+  "refit": {
+   "actual_contract_results": {
+    "commit": "e55e31b6558f202f172f2cffbe233f1f5df2d381",
+    "path": "reports/20261219-74-addendum-6-actual-contracts/actual_contract_results.json",
+    "sha256": "e5b8a5eb9698fef140abf2844dc207bfde907807d2d3c33a0e0cb4f9a48d27fa"
+   },
+   "attempts_each": 1,
+   "budget_gpu_h": 2.0,
+   "configs": {
+    "K": {
+     "criterion": "one_step_utility_at_price_0.1",
+     "lr": 0.0001,
+     "name": "Kev-Decision"
+    },
+    "P": {
+     "criterion": "mean_rps",
+     "lr": 3e-05,
+     "name": "Kev-Pred"
+    }
+   },
+   "deployed_weight_pins_condition": "launch-time condition: K/P weights published and checked by pre-campaign loaded-weight gate before any order-0 campaign",
+   "lineage": "source-only L1 development folds; validated by r1/c3/b4f_roster.validate_source_only_lineage",
+   "locked_refits_file": "reports/20261219-4f-extract-refit-pins.json",
+   "locked_refits_sha256": "ef838aa9215350d93b68fd2805efa092721651c6f89505ff6a72990331c8d0bb",
+   "recovery": "none; one-time operations never repeated"
+  },
+  "roster": {
+   "audit_block": [
+    11400001,
+    11403640
+   ],
+   "audit_fits": 18200,
+   "audit_seeds_per_start": 10,
+   "bytes": 87741,
+   "campaigns": 1456,
+   "canonical_roster_sha256": "d42d8af1891b8557dfaea86f18699563924c446c20738d59152839f3e883029c",
+   "collision_check": "PASS vs 110 published registries and \u00a74A pilot/confirmation blocks; 0 collisions",
+   "file_sha256": "2ab820d9bbd846a47535c7bdec3bab3d7804b4cee3056cde211023140209b2d6",
+   "n": 364,
+   "path": "reports/20261219-4f-stage-record/roster.json",
+   "roster_seed": 20261219,
+   "start_block": [
+    11300001,
+    11300364
+   ],
+   "starts_per_task": 52,
+   "tasks": [
+    "digits_mlp",
+    "openml_breast_w",
+    "openml_climate",
+    "openml_credit_approval",
+    "openml_ionosphere",
+    "openml_sonar",
+    "tabular_mlp"
+   ]
+  }
+ },
+ "generated_utc": "2026-12-19T18:45:02Z",
+ "loaded_weight_checks_and_consumption": {
+  "audit_consumption": {
+   "code": "r1/c3/b4f_guards.py B4FAuditGuard.admit_unit lines 1391-1468; consumption record written before audit at 1450-1456 with unit_id/start_id/seeds/started_at/consumed true/fits_charged 0/label_read false; charge_fit updates fits_charged/label_read at 1518-1519; terminal receipt at 1525-1550; refusal on missing terminal receipt/restart/malformed/duplicate at 1388-1444; single stage-wide retry only for zero-fit environment_refusal",
+   "runner": "r1/c3/b4f_runner.py:1205-1218 admit_audit_unit/charge_audit_fit/settle_audit_unit",
+   "tests": [
+    "test_audit_consumption_record_durable_restart_and_retry",
+    "test_runner_settles_environment_refusal_zero_fit_and_allows_single_retry"
+   ]
+  },
+  "pre_campaign_loaded_weight_gate": {
+   "code": [
+    "r1/c3/b4f_runner.py:1013-1036",
+    "r1/c3/b4f_runner.py:1175-1188",
+    "r1/c3/b4f_guards.py:1619-1755"
+   ],
+   "position": "before any order-0 campaign, separate from blind four-campaign checkpoint; B4FUnitRunner.execute lines 1013-1036 calls pre_campaign_weight_gate when order_status==zero; pre_campaign_weight_gate lines 1175-1188 reads terminal refit receipts and calls B4FLoadedWeightGate.check_order_zero; B4FLoadedWeightGate lines 1619-1755 checks published digests, K != P, each matches own terminal refit receipt, arm model pin and routing table (refit_K/refit_P, kev_sidecar), persists STOP before exposure; wrapper passthrough exists",
+   "tests": [
+    "test_pre_campaign_loaded_weight_gate_checks_and_stop",
+    "test_runner_order_zero_weight_gate_blocks_before_arms_and_is_separate"
+   ]
+  },
+  "refit_consumption": {
+   "code": "r1/c3/b4f_guards.py B4FRefitGuard.admit lines 1081-1135; consumption record written before refit at 1119-1125 with schema/refit_id/recipe_sha256/inputs_sha256/started_at/consumed true; terminal receipt at 1173-1177; absence/ambiguity/duplicate/restart refusal at 1090-1099 and 1049-1064; no recovery",
+   "runner": "r1/c3/b4f_runner.py:1190-1203 admit_refit/settle_refit",
+   "tests": [
+    "test_refit_consumption_record_durable_and_ambiguous",
+    "test_runner_order_zero_weight_gate_blocks_before_arms_and_is_separate"
+   ]
+  }
+ },
+ "no_launch_statement": "No launch, GPU, lease, campaign, model call, data read, protected read, retry, release, host write or publication performed; all pins, STOPs, attempts, limits and remote jobs preserved.",
+ "open_conditions": [
+  "Science ACCEPT of this manifest (search-divergence quote included) and of the qualification protocol (Packet 2) before any run",
+  "Coordinator copies the search-divergence quote verbatim into PREDICTION_AND_ANALYSIS.md and binds its new digest before exposure",
+  "owner approval of 5,676 s/7.147 GPU-h or a verified termination path closing the 0.804 s gap; current engineering cap remains 2.0 GPU-h with 1.16 remaining",
+  "qualification seed-exclusion verification: \u00a74F/\u00a74A blocks clear, but published-registry scan flags D3 declared instance/audit and Paper C claim:esyn_rng_root:recorded (0-9999) overlap; Science ruling needed for reuse of released development seeds in timing-only qualification",
+  "\u00a74A protected storage admission on deepthought currently refuses 29,162,928,357 B peak staging (margin 511,495,372 B); staging held until \u00a74A reconciled or alternative admitted"
+ ],
+ "permitted_operations_and_seals": {
+  "forbidden_until_all_units_terminal_and_sealed": [
+   "campaign outcomes",
+   "audit values",
+   "contrast means/signs/intervals"
+  ],
+  "order": [
+   "refit K then refit P (one-time, durable consumption before each)",
+   "pre-campaign loaded-weight gate before any order-0 campaign (separate from blind checkpoint)",
+   "order-0 four search campaigns only, then blind technical checkpoint",
+   "for every start: search -> seal -> publish forecast/ledger hashes on coord/compute -> single-use audit -> publish audit seal",
+   "after all units terminal: raw evidence -> Coordinator independent scoring -> one Science result verdict -> Writer"
+  ],
+  "permitted_reads_during_run": [
+   "status",
+   "counts",
+   "pair checks",
+   "fallback counts and denominators",
+   "charges",
+   "digests",
+   "copy verification",
+   "STOP records"
+  ],
+  "recovery_and_retries": {
+   "audit_retry": "single stage-wide R1-BC-CPU-ADMISSION-RETRY only after proven environment refusal before any fit or label read",
+   "max_retries": 0,
+   "refits": "one attempt each; never recovered/repeated",
+   "search_recovery": "zero-exposure admission failure only; at most one per start; fresh directory; charged; no recovery after exposure"
+  },
+  "required_before_any_launch": [
+   "Science ACCEPT of stage and qualification protocol",
+   "PLAN row on research main",
+   "Coordinator technical acceptance/publication",
+   "reviewed launch binding and live authority/host/lease checks",
+   "-63/\u00a74A priority respected"
+  ],
+  "sealed_inputs": [
+   "test/evaluation partitions remain sealed until release row; no test/eval read in this stage",
+   "prior/foreign campaign and audit roots refused by isolation guard"
+  ],
+  "status": "\u00a74F remains stage-level tier 3 evidence; this manifest is CPU-only preparation and grants no launch, GPU lease, model call, data read, retry, release or publication",
+  "stop_rules": "all stage STOPs preserved; pin/model/image/binary/bundle/fixture/argv/code mismatch, GPU/memory/foreign process failure, fallback >1% or non-ContextOverflow error, proposer non-200, missing/ambiguous job state, duplicate charge, unreconciled accounting, cap/stale telemetry, storage refusal, sealed/test access or unexpected file, policy identity stop, signed STOP/hold, any authority/pause/holder change"
+ },
+ "remaining_allowances": {
+  "effective_file": "reports/20261219-4f-remaining-allowances.json",
+  "effective_sha256": "cd9c5f7e5a458eb7a560e7d84e8a04c90b470c01f21b7eb4edf0aed9641977c4",
+  "ledger": {
+   "generated_utc": "2026-12-19T13:55:24Z",
+   "ledger_source": "durable reconciled ledger at stage record revision 5; no \u00a74F launch or attempt exists, no outstanding Q, no attempt directories",
+   "notes": [
+    "search caps per campaign: 20 runs, 80 manager calls, 80 forecasts (enforced by B4FCampaignLimits); 1,456 campaigns = 364 starts x 4 arms",
+    "refits K and P are consumed one-time operations; no recovery or repeat",
+    "audit retry (R1-BC-CPU-ADMISSION-RETRY) is one stage-wide reserved second start for an audit unit only, never after a fit or label access",
+    "recovery (search) only for zero-exposure admission failure: at most one per start, charged in full, reserved by R; none after exposure",
+    "engineering 2.0 GPU-h: 0.84 spent (r4 PASS 613 s), 1.16 remaining, closed for the stage",
+    "single regenerated remaining-allowances file for revision 5; supersedes digests 2c3cfd7d (revision 4) and 4d0cfe59 (revision 4a)"
+   ],
+   "reconciled": {
+    "B_gpu_h": 260.0,
+    "Q_gpu_h": 0.0,
+    "S_gpu_h": 0.0,
+    "allow_charged_fallback": false,
+    "attempt_directories": 0,
+    "attempts_reconciled": 0,
+    "unreconciled_or_ambiguous": 0
+   },
+   "rows": {
+    "audit": {
+     "admission_retry_allowance": {
+      "cap": 1,
+      "remaining": 1,
+      "scope": "stage-wide audit CPU admission only",
+      "spent": 0
+     },
+     "cpu_h": {
+      "cap": 48.0,
+      "remaining": 48.0,
+      "spent": 0.0
+     },
+     "fits_per_start": 50,
+     "fits_total": {
+      "cap": 18200,
+      "remaining": 18200,
+      "spent": 0
+     }
+    },
+    "engineering": {
+     "closed_for_stage": true,
+     "gpu_h": {
+      "cap": 2.0,
+      "remaining": 1.16,
+      "spent": 0.84
+     }
+    },
+    "recovery": {
+     "H_gpu_h": 0.016666666666666666,
+     "admission_reserve_gpu_h": 2.0166666666666666,
+     "audit_fits_spent": 0,
+     "max_recovery_per_start": 1,
+     "recoveries_spent": 0,
+     "reserve_R_gpu_h": 1.0
+    },
+    "refits": {
+     "attempts_each": {
+      "cap": 1,
+      "remaining": 1,
+      "spent": 0
+     },
+     "gpu_h": {
+      "cap": 2.0,
+      "remaining": 2.0,
+      "spent": 0.0
+     },
+     "ids": [
+      "K",
+      "P"
+     ]
+    },
+    "search": {
+     "campaign_gpu_h": {
+      "cap": 260.0,
+      "remaining": 260.0,
+      "reserved": 0.0,
+      "spent": 0.0
+     },
+     "campaigns": {
+      "cap": 1456,
+      "remaining": 1456,
+      "spent": 0
+     },
+     "per_campaign_caps": {
+      "forecasts": 80,
+      "manager_calls": 80,
+      "runs": 20
+     },
+     "starts": {
+      "cap": 364,
+      "remaining": 364,
+      "spent": 0
+     }
+    }
+   },
+   "schema": "paperb_b4f_remaining_allowances/v1"
+  },
+  "resolves_conflict": {
+   "reason": "Both are withdrawn; the single regenerated file cd9c5f7e... from the reconciled ledger is the only effective allowances file, carried unchanged from revision 5 through revision 8d.",
+   "withdrawn_2c3cfd7d0fe0959ed413b73e95bfcf771080b79620a02986b2713e8ddab77a7f": "revision-4 remaining-allowances file (ledger_source revision 4)",
+   "withdrawn_4d0cfe59ec034fc5b6c70c3fd47a151f5e6da6759c925ed7dd183f7a64898e97": "revision-4a regenerated file (ledger_source revision 4a)"
+  }
+ },
+ "schema": "paperb_b4f_effective_stage_manifest/v1",
+ "search_divergence_rule": {
+  "quote_markdown": "### Search-run divergence rule, bound to the deployed code\n\nSources at the active launch-binding commit `2abadb8861471cbfa393018556561766e9e32e6c` (harness `9bb416805175149eb87b71f28d77530572aa4bce`; `src/autoresearch/control_plane/campaign.py` sha256 `c00b884e94573636059cddfc07bac7f64e439e36c81ba8a5bd26fd2cda3ad7cc`).\n\n**1 \u00b7 Failed and divergent search runs.** A campaign ledger row with `decision == \"failed_invalid\"` or a non-finite primary metric is recorded as `final_outcome.kind = \"divergent\"`; every other numeric metric is `ok` with its value. The governed campaign loop appends every trial record, including `failed_invalid`, to the ledger and restores the editable state whenever the decision is not `KEPT`; divergent trials are never adopted. The executor counts divergent entries into `terminal.json:divergent_runs` and the audit record carries `divergent_runs`, but a sealed final snapshot with 50 complete audit fits still yields a COMPLETE arm endpoint; divergent trials are never replaced or retried.\n**executor mapping** (`r1/c3/b4f_executor.py` @ `2abadb886`; sha256 `1ccfc6a997b82d6ea88cea05f62dffab36c9c039c74dcdebcc6de0e7b7834e2d`):\nlines 517-533:\n```text\n517:         decision = str(row.get(\"decision\") or \"\")\n518:         outcome = None\n519:         if decision == \"failed_invalid\":\n520:             outcome = {\"kind\": \"divergent\"}\n521:         elif metric is not None and not _finite_metric(metric):\n522:             outcome = {\"kind\": \"divergent\"}\n523:         elif metric is not None:\n524:             outcome = {\"kind\": \"ok\", \"value\": float(metric)}\n525:         entry = {\n526:             \"campaign_id\": campaign_id,\n527:             \"attempt_id\": attempt_id,\n528:             \"trial_index\": int(row.get(\"budget_index\", index)),\n529:             \"decision\": decision,\n530:         }\n531:         if outcome is not None:\n532:             entry[\"final_outcome\"] = outcome\n533:         entries.append(entry)\n```\n\n**governed ledger append** (`src/autoresearch/control_plane/campaign.py` @ `9bb416805`; sha256 `c00b884e94573636059cddfc07bac7f64e439e36c81ba8a5bd26fd2cda3ad7cc`):\nlines 1953-1954:\n```text\n1953:         else:\n1954:             store.append_many([record])\n```\n\n**state restore after non-KEPT** (`src/autoresearch/control_plane/campaign.py` @ `9bb416805`; sha256 `c00b884e94573636059cddfc07bac7f64e439e36c81ba8a5bd26fd2cda3ad7cc`):\nlines 1971-1972:\n```text\n1971:         if record.decision != TrialDecision.KEPT:\n1972:             _restore_editable_state(editable_snapshot)\n```\n\n**divergent count in executor terminal record** (`r1/c3/b4f_executor.py` @ `2abadb886`; sha256 `1ccfc6a997b82d6ea88cea05f62dffab36c9c039c74dcdebcc6de0e7b7834e2d`):\nlines 815-816:\n```text\n815:     divergent = sum(1 for e in validated_entries\n816:                     if (e.get(\"final_outcome\") or {}).get(\"kind\") == \"divergent\")\n```\nlines 846-846:\n```text\n846:         \"divergent_runs\": divergent,\n```\n\n**audit carries divergent_runs** (`r1/c3/b4f_executor.py` @ `2abadb886`; sha256 `1ccfc6a997b82d6ea88cea05f62dffab36c9c039c74dcdebcc6de0e7b7834e2d`):\nlines 1194-1203:\n```text\n1194:             arm_docs[arm] = {\n1195:                 \"status\": \"COMPLETE\",\n1196:                 \"audit_raw_gains\": gains,\n1197:                 \"cap_stop\": cap_stop,\n1198:                 \"final_snapshot\": str(final_path),\n1199:                 \"final_snapshot_sha256\": _sha256_file(final_path),\n1200:                 \"final_config_sha256\": snap.get(\"config_sha256\"),\n1201:                 \"divergent_runs\": int(term.get(\"divergent_runs\", 0)),\n1202:                 \"search_status\": term.get(\"status\"),\n1203:             }\n```\n\n**2 \u00b7 Cap accounting.** Every sidecar forecast, manager call and worker run is charged before the underlying call; caps are 80 manager calls, 20 runs and 80 sidecar forecasts per campaign, and exceeding a cap raises `B4FBudgetStop`. The released campaign loop consumes one trial-budget unit after every trial (including `failed_invalid`) and charges every executed worker run and every LLM call; its loop stops when the budget is exhausted. Divergent/failed trials are therefore counted in the caps, not excluded.\n**charging wrappers** (`r1/c3/b4f_executor.py` @ `2abadb886`; sha256 `1ccfc6a997b82d6ea88cea05f62dffab36c9c039c74dcdebcc6de0e7b7834e2d`):\nlines 87-89:\n```text\n87:     def forecast(self, *args: Any, **kwargs: Any) -> Any:\n88:         self._limits.sidecar_forecast()\n89:         return self._inner.forecast(*args, **kwargs)\n```\nlines 101-103:\n```text\n101:         def propose_next_trial(*args: Any, **kwargs: Any) -> Any:\n102:             self._limits.manager_call()\n103:             return call(*args, **kwargs)\n```\nlines 127-129:\n```text\n127:     def run_trial(self, *args: Any, **kwargs: Any) -> Any:\n128:         self._limits.worker_run()\n129:         return self._inner.run_trial(*args, **kwargs)\n```\n\n**campaign caps and refusal** (`r1/c3/b4f_guards.py` @ `2abadb886`; sha256 `51a31979d1a515ba42c634b0fda419dd6d12071d04ecd427cdccfb57dc77c263`):\nlines 923-930:\n```text\n923: CAMPAIGN_MANAGER_CALL_CAP = 80\n924: CAMPAIGN_RUN_CAP = 20\n925: CAMPAIGN_FORECAST_CAP = 80\n926: CAMPAIGN_CAPS = {\n927:     \"manager_calls\": CAMPAIGN_MANAGER_CALL_CAP,\n928:     \"runs\": CAMPAIGN_RUN_CAP,\n929:     \"forecasts\": CAMPAIGN_FORECAST_CAP,\n930: }\n```\nlines 1579-1585:\n```text\n1579:     def _charge(self, key: str, amount: int = 1) -> int:\n1580:         cap = CAMPAIGN_CAPS[key]\n1581:         new = self.counts[key] + int(amount)\n1582:         if new > cap:\n1583:             raise B4FBudgetStop(f\"campaign {self.campaign_id} {key} cap {cap} exceeded\")\n1584:         self.counts[key] = new\n1585:         return new\n```\n\n**guard limits used by executor** (`r1/c3/b4f_executor.py` @ `2abadb886`; sha256 `1ccfc6a997b82d6ea88cea05f62dffab36c9c039c74dcdebcc6de0e7b7834e2d`):\nlines 740-745:\n```text\n740:     guard_limits = cfg.get(\"budget_limits\", {\n741:         \"charged_runs\": 20, \"manager_requests\": 80,\n742:         \"charged_runs_first\": 20, \"manager_requests_first\": 80,\n743:         \"manager_request_timeout_s\": R4.MANAGER_REQUEST_TIMEOUT_S,\n744:     })\n745:     guard = R4.BudgetGuard(dict(guard_limits), 1, None)\n```\n\n**campaign loop and charged worker run/trial** (`src/autoresearch/control_plane/campaign.py` @ `9bb416805`; sha256 `c00b884e94573636059cddfc07bac7f64e439e36c81ba8a5bd26fd2cda3ad7cc`):\nlines 1317-1317:\n```text\n1317:     while not budget_state.exhausted and not compute_budget.exhausted:\n```\nlines 1699-1699:\n```text\n1699:                             compute_budget = compute_budget.consume_worker_run(time.perf_counter() - worker_run_t0)\n```\nlines 1988-1988:\n```text\n1988:         budget_state = budget_state.consume_one()\n```\n\n**3 \u00b7 Incumbent adoption.** Only `KEPT` records update `current_best`, the live incumbent configuration and the incumbent stack; non-`KEPT` records restore the previous editable state. The audit reads the sealed `final.json` `incumbent_config` and audits it against the shared `start_config` over the ten shared seeds; the final snapshot carries the live post-decision incumbent (at `w=0` it is the start configuration).\n**incumbent update** (`src/autoresearch/control_plane/campaign.py` @ `9bb416805`; sha256 `c00b884e94573636059cddfc07bac7f64e439e36c81ba8a5bd26fd2cda3ad7cc`):\nlines 1974-1988:\n```text\n1974:         if record.decision == TrialDecision.KEPT and node_spec.metric_name in record.parsed_metrics:\n1975:             current_best = record.parsed_metrics[node_spec.metric_name]\n1976:         if record.decision == TrialDecision.KEPT and candidate_effective is not None:\n1977:             incumbent_effective = candidate_effective\n1978:             incumbent_active = candidate_active\n1979:         if record.decision == TrialDecision.KEPT:\n1980:             incumbent_stack.append(\n1981:                 _IncumbentEntry(\n1982:                     snapshot=editable_snapshot,\n1983:                     current_best_before=record.current_best_before,\n1984:                     metric=record.parsed_metrics.get(node_spec.metric_name),\n1985:                     verified=bool(control_meta.get(\"verify\", {}).get(\"response\") == \"keep\"),\n1986:                 )\n1987:             )\n1988:         budget_state = budget_state.consume_one()\n```\n\n**audit uses final snapshot incumbent_config vs shared start_config** (`r1/c3/b4f_executor.py` @ `2abadb886`; sha256 `1ccfc6a997b82d6ea88cea05f62dffab36c9c039c74dcdebcc6de0e7b7834e2d`):\nlines 1143-1152:\n```text\n1143:         try:\n1144:             snap = G6.load_snapshot(final_path, stage=B4F_STAGE, arm=arm, node=task,\n1145:                                     repetition=0, instance_id=campaign_id)\n1146:         except G6.AuditStop as exc:\n1147:             arm_docs[arm] = {\"status\": \"FAILED\", \"missing_reason\": str(exc),\n1148:                              \"cap_stop\": bool(term.get(\"cap_stop\"))}\n1149:             continue\n1150:         snapshots[arm] = (final_path, snap, term)\n1151:         if start_config is None:\n1152:             start_config = dict(snap[\"start_config\"])\n```\nlines 1181-1193:\n```text\n1181:         config = dict(snap[\"incumbent_config\"])\n1182:         try:\n1183:             final_runs = {}\n1184:             for seed in seeds:\n1185:                 final_runs[seed] = run_fit(task, config, seed)\n1186:             gains: list[float] = []\n1187:             for seed in seeds:\n1188:                 delta = float(final_runs[seed].metric) - float(start_runs[seed].metric)\n1189:                 if not math.isfinite(delta):\n1190:                     raise G6.AuditStop(\"non-finite audit gain\")\n1191:                 gains.append(delta)\n1192:             if len(gains) != R.AUDIT_K:\n1193:                 raise G6.AuditStop(\"audit gain count differs from 10\")\n```\n\n**final snapshot live incumbent and w=0 start config** (`r1/c3/d3/snapshots.py` @ `2abadb886`; sha256 `5a48e1d37777af48cfe33da5502fe125858d4ad5fe5632d39de24d0b1c51d84a`):\nlines 705-709:\n```text\n705:         contents = dict(incumbent_config) if incumbent_config is not None else read_worker_config(worker, node_spec)\n706:         if int(w_final) == 0:\n707:             contents = dict(contents or self.start_config or {})\n708:         elif not contents:\n709:             raise SnapshotStop(\"a kept campaign must provide its live final config contents\")\n```\nlines 729-732:\n```text\n729:         payload = self._final_payload(w=int(w_final), ended_on=ended_on, incumbent_config=contents,\n730:                                       last_kept_trial_index=last_kept_trial_index,\n731:                                       llm_calls=llm_calls, controller_state_sha256_value=state_sha,\n732:                                       trial_id=trial_id, step_index=step_index, pending=pending)\n```\n\n**4 \u00b7 Retries.** Each arm invocation is one attempt: `retry_attempted` is `false` in the terminal record; only `SidecarLost` and proposer transport loss set `retry_allowed` true (`INFRASTRUCTURE_STOP`), while limit hits, budget stops, science/pin/fallback stops and other exceptions are terminal with `retry_allowed` false. Stage recovery is refused unless the prior attempt has an explicit zero-exposure admission-failure receipt; at most one recovery per start and no recovery after exposure. A `failed_invalid` trial inside a campaign does not trigger a retry; it remains in the ledger and the campaign continues within its caps.\n**terminal status/retry mapping** (`r1/c3/b4f_executor.py` @ `2abadb886`; sha256 `1ccfc6a997b82d6ea88cea05f62dffab36c9c039c74dcdebcc6de0e7b7834e2d`):\nlines 762-789:\n```text\n762:     status, retry_allowed, stop_class, error, private_error = \"COMPLETE\", False, None, None, None\n763:     summary = None\n764:     try:\n765:         summary = run_chunk(spec, chunk_dir, factory, manifest=chunk_manifest, observed=observed)\n766:     except R4.WorkerLimitHit as exc:\n767:         status, retry_allowed, stop_class, error = \"STOP\", False, \"limit_hit\", \"WorkerLimitHit\"\n768:         private_error = f\"{type(exc).__name__}: {exc}\"\n769:     except R4.BudgetStop as exc:\n770:         status, retry_allowed, stop_class, error = \"BUDGET_STOP\", False, \"budget_stop\", \"BudgetStop\"\n771:         private_error = f\"BudgetStop: {exc.operation}\"\n772:     except R4.ScienceStop as exc:\n773:         status, retry_allowed, stop_class, error = \"STOP\", False, exc.stop_class, type(exc).__name__\n774:         private_error = f\"{type(exc).__name__}: {exc.message}\"\n775:     except SidecarLost as exc:\n776:         status, retry_allowed, stop_class, error = \"INFRASTRUCTURE_STOP\", True, \"service_lost\", \"SidecarLost\"\n777:         private_error = f\"SidecarLost: {exc}\"\n778:     except SidecarPinMismatch as exc:\n779:         status, retry_allowed, stop_class, error = \"STOP\", False, \"digest_or_pin_drift\", \"SidecarPinMismatch\"\n780:         private_error = f\"SidecarPinMismatch: {exc}\"\n781:     except Exception as exc:  # noqa: BLE001 - preserve every failure as a terminal STOP\n782:         transport = R4.classify_proposer_transport_loss(exc)\n783:         private_text = f\"{type(exc).__name__}: {exc}\"\n784:         if transport is not None:\n785:             status, retry_allowed, stop_class = \"INFRASTRUCTURE_STOP\", True, \"service_lost\"\n786:             error = f\"ProposerTransportLoss({transport})\"\n787:         else:\n788:             stop_class = R4.classify_stop_class(private_text, exc)\n789:             status, retry_allowed, error = \"STOP\", False, type(exc).__name__\n```\nlines 823-824:\n```text\n823:         \"retry_allowed\": bool(retry_allowed),\n824:         \"retry_attempted\": False,\n```\n\n**single zero-exposure recovery only** (`r1/c3/bc_lease_guard.py` @ `2abadb886`; sha256 `a1a95e24690412a807a06d33f98cefe270bfcc8e349f9a4641b176da9ac51b40`):\nlines 731-765:\n```text\n731: def check_recovery_eligibility(\n732:         unit_id: str, attempt_id: str,\n733:         ledger_entries: Sequence[Mapping[str, Any]]) -> dict[str, Any]:\n734:     \"\"\"Allow only the single recovery after an explicit zero-exposure admission failure.\"\"\"\n735:     entries = list(ledger_entries or [])\n736:     attempt_number = _attempt_number(attempt_id)\n737:     start_id = _start_id(unit_id)\n738:     if any(str(e.get(\"attempt_id\")) == str(attempt_id) for e in entries):\n739:         return {\"allow\": False, \"reason\": \"attempt_id_already_consumed\"}\n740:     prior = [\n741:         e for e in entries\n742:         if e.get(\"attempt_id\") != attempt_id\n743:         and _start_id(str(e.get(\"unit_id\") or _start_id(str(e.get(\"attempt_id\"))))) == start_id\n744:     ]\n745:     if attempt_number is None or attempt_number <= 1:\n746:         if prior:\n747:             return {\"allow\": False, \"reason\": \"first_attempt_id_reused\"}\n748:         return {\"allow\": True, \"reason\": \"first_attempt\"}\n749:     if attempt_number > 2:\n750:         return {\"allow\": False, \"reason\": \"single_recovery_allowance_exhausted\"}\n751:     if not prior:\n752:         return {\"allow\": False, \"reason\": \"recovery_without_prior_attempt_record\"}\n753:     if len(prior) > 1 or any(\n754:             (_attempt_number(str(e.get(\"attempt_id\") or \"\")) or 1) >= 2 for e in prior):\n755:         return {\"allow\": False, \"reason\": \"single_recovery_allowance_exhausted\"}\n756:     if any(bool(e.get(\"exposed\")) for e in prior):\n757:         return {\"allow\": False, \"reason\": \"prior_attempt_had_exposure\"}\n758:     for entry in prior:\n759:         receipt = entry.get(\"receipt\") if isinstance(entry.get(\"receipt\"), Mapping) else {}\n760:         merged = dict(entry)\n761:         merged.update(receipt)\n762:         if not _zero_exposure_evidence(merged):\n763:             return {\"allow\": False,\n764:                     \"reason\": \"prior_attempt_not_zero_exposure_admission_failure_receipt\"}\n765:     return {\"allow\": True, \"reason\": \"zero_exposure_admission_failure_recovery\"}\n```\n\n**5 \u00b7 Terminal fallback.** The sidecar fallback rule counts attempted sidecar requests including non-200 and fallback calls; a fallback share above 1 %, any non-context-overflow sidecar error or any proposer error sets `action = \"STOP\"`, `endpoint_status = \"MISSING\"`, `scored = false`, `retry_allowed = false`. When that STOP fires on an otherwise COMPLETE campaign, the executor sets status `STOP` with `fallback_stop` and writes an early final; the audit marks the arm MISSING (`fallback_rule_stop`). If no sealed final snapshot exists, the audit marks the arm MISSING/FAILED. There is no code path that substitutes a start-configuration gain of 0 for a missing/invalid endpoint; when no keep occurred, the final snapshot's live incumbent is the start configuration and the audited final-minus-start difference is naturally 0.\n**fallback rule contract** (`r1/c3/b4f_contracts.py` @ `2abadb886`; sha256 `e9f81704cde98237eeb2828140a8a2fb7e4d9fcb2622f66a68a63ecdec241db5`):\nlines 473-500:\n```text\n473:         _require(fallback_calls <= sidecar_calls_attempted,\n474:                  \"fallback_calls cannot exceed sidecar_calls_attempted\")\n475:         denominator = int(sidecar_calls_attempted)\n476:         share = (float(fallback_calls) / float(denominator)) if denominator else 0.0\n477:         over_threshold = bool(denominator and share > cls.THRESHOLD)\n478:         stop = bool(over_threshold or non_context_overflow_errors > 0 or proposer_errors > 0)\n479:         reasons = []\n480:         if over_threshold:\n481:             reasons.append(\"sidecar_fallback_share_over_1pct\")\n482:         if non_context_overflow_errors > 0:\n483:             reasons.append(\"non_context_overflow_sidecar_error\")\n484:         if proposer_errors > 0:\n485:             reasons.append(\"proposer_non_200_or_error\")\n486:         return {\n487:             \"schema\": cls.SCHEMA,\n488:             \"campaign_id\": campaign_id,\n489:             \"denominator\": denominator,\n490:             \"denominator_definition\": cls.DENOMINATOR,\n491:             \"counting_interval\": cls.COUNTING_INTERVAL,\n492:             \"numerator_fallback_calls\": int(fallback_calls),\n493:             \"fallback_share\": share,\n494:             \"threshold\": cls.THRESHOLD,\n495:             \"over_threshold\": over_threshold,\n496:             \"action\": \"STOP\" if stop else \"continue\",\n497:             \"endpoint_status\": \"MISSING\" if stop else \"PRESENT\",\n498:             \"scored\": not stop,\n499:             \"retry_allowed\": False,\n500:             \"reasons\": reasons,\n```\n\n**executor fallback STOP and early final** (`r1/c3/b4f_executor.py` @ `2abadb886`; sha256 `1ccfc6a997b82d6ea88cea05f62dffab36c9c039c74dcdebcc6de0e7b7834e2d`):\nlines 798-803:\n```text\n798:     fallback_rule = _evaluate_fallback_rule(cdir / \"events.jsonl\", campaign_id)\n799:     if fallback_rule.get(\"action\") == \"STOP\" and status == \"COMPLETE\":\n800:         status, retry_allowed, stop_class, error = \"STOP\", False, \"fallback_stop\", \"B4FFallbackRule\"\n801:     early_final_error = None\n802:     if status != \"COMPLETE\":\n803:         early_final_error = R4._write_early_final(runtime_state, cdir, final_path)\n```\n\n**audit missing fallback/no final snapshot** (`r1/c3/b4f_executor.py` @ `2abadb886`; sha256 `1ccfc6a997b82d6ea88cea05f62dffab36c9c039c74dcdebcc6de0e7b7834e2d`):\nlines 1123-1141:\n```text\n1123:         fallback_rule = term.get(\"fallback_rule\") if isinstance(term, dict) else None\n1124:         if (term.get(\"endpoint_status\") == \"MISSING\"\n1125:                 or (isinstance(fallback_rule, Mapping)\n1126:                     and fallback_rule.get(\"endpoint_status\") == \"MISSING\")):\n1127:             arm_docs[arm] = {\n1128:                 \"status\": \"MISSING\",\n1129:                 \"missing_reason\": \"fallback_rule_stop\",\n1130:                 \"cap_stop\": bool(term.get(\"cap_stop\")),\n1131:                 \"fallback_rule\": dict(fallback_rule) if isinstance(fallback_rule, Mapping) else None,\n1132:                 \"search_status\": term.get(\"status\"),\n1133:             }\n1134:             continue\n1135:         if not final_path.is_file():\n1136:             arm_docs[arm] = {\n1137:                 \"status\": str(term.get(\"status\") or \"MISSING\"),\n1138:                 \"missing_reason\": str(term.get(\"error\") or \"no_final_snapshot\"),\n1139:                 \"cap_stop\": bool(term.get(\"cap_stop\")),\n1140:                 \"endpoint_status\": term.get(\"endpoint_status\"),\n1141:             }\n```\n\n**6 \u00b7 Invalid endpoints.** Non-finite audit deltas or a count other than ten raise `AuditStop`; the audit executor records the arm as FAILED with its cause. The downstream analysis accepts an endpoint only when status is `COMPLETE` with ten finite gains; otherwise it records the arm as missing with cause `invalid_or_missing_endpoint`, sets `primary_missing` when K or P is missing, sets `status = \"MISSING_PRIMARY\"`, and reports `no_replacement_or_retry = true`; the planned complete-pair interpretation is blocked without replacement, retry or resizing.\n**audit non-finite/count failure** (`r1/c3/b4f_executor.py` @ `2abadb886`; sha256 `1ccfc6a997b82d6ea88cea05f62dffab36c9c039c74dcdebcc6de0e7b7834e2d`):\nlines 1186-1193:\n```text\n1186:             gains: list[float] = []\n1187:             for seed in seeds:\n1188:                 delta = float(final_runs[seed].metric) - float(start_runs[seed].metric)\n1189:                 if not math.isfinite(delta):\n1190:                     raise G6.AuditStop(\"non-finite audit gain\")\n1191:                 gains.append(delta)\n1192:             if len(gains) != R.AUDIT_K:\n1193:                 raise G6.AuditStop(\"audit gain count differs from 10\")\n```\nlines 1204-1213:\n```text\n1204:         except BaseException as exc:  # noqa: BLE001 - missing endpoint preserved\n1205:             arm_docs[arm] = {\n1206:                 \"status\": \"FAILED\",\n1207:                 \"missing_reason\": f\"{type(exc).__name__}: {exc}\",\n1208:                 \"failure\": type(exc).__name__,\n1209:                 \"cap_stop\": cap_stop,\n1210:                 \"final_snapshot\": str(final_path),\n1211:                 \"divergent_runs\": int(term.get(\"divergent_runs\", 0)),\n1212:                 \"search_status\": term.get(\"status\"),\n1213:             }\n```\n\n**analysis validation and missingness** (`r1/c3/b4f_analysis.py` @ `2abadb886`; sha256 `206a608184d1a07adc157248b6603e36e41f4c4da50070c61860009e21b0488f`):\nlines 277-292:\n```text\n277:             status = arm_doc.get(\"status\")\n278:             gains = arm_doc.get(\"audit_raw_gains\")\n279:             valid = (\n280:                 status == \"COMPLETE\"\n281:                 and isinstance(gains, list)\n282:                 and len(gains) == R.AUDIT_K\n283:                 and all(_finite(g) for g in gains)\n284:             )\n285:             if not valid:\n286:                 missing.append({\n287:                     \"campaign_id\": cid, \"task\": task, \"start_seed\": int(seed),\n288:                     \"arm\": arm, \"status\": status,\n289:                     \"cause\": arm_doc.get(\"failure\") or arm_doc.get(\"missing_reason\")\n290:                     or \"invalid_or_missing_endpoint\",\n291:                 })\n292:                 continue\n```\nlines 306-314:\n```text\n306:     missingness = {\n307:         \"total_missing_endpoints\": len(missing),\n308:         \"by_arm\": missing_by_arm,\n309:         \"by_task\": missing_by_task,\n310:         \"records\": missing,\n311:         \"primary_missing\": bool(missing_by_arm[\"K\"] or missing_by_arm[\"P\"]),\n312:         \"cap_stops_by_arm\": cap_stops_by_arm,\n313:         \"no_replacement_or_retry\": True,\n314:     }\n```\n\n**analysis status and contrast** (`r1/c3/b4f_analysis.py` @ `2abadb886`; sha256 `206a608184d1a07adc157248b6603e36e41f4c4da50070c61860009e21b0488f`):\nlines 176-190:\n```text\n176:     planned_complete = missing_starts == 0\n177:     status = \"OK\"\n178:     if not planned_complete:\n179:         status = \"MISSING_ENDPOINT\"\n180:     elif not inference[\"estimable\"]:\n181:         status = \"DEGENERATE\"\n182:     estimable = bool(planned_complete and inference[\"estimable\"])\n183:     doc = {\n184:         \"arms\": f\"{arm_a}_minus_{arm_b}\",\n185:         \"role\": role,\n186:         \"descriptive_only\": True,\n187:         \"equivalence_claim\": False,\n188:         \"planned_complete_pair_interpretation\": bool(planned_complete),\n189:         \"missing_endpoint_starts\": int(missing_starts),\n190:         \"status\": status,\n```\nlines 367-380:\n```text\n367:     primary = _contrast(roster, values, *PRIMARY, role=\"primary\")\n368:     primary[\"predicted_direction\"] = \"K > P\"\n369:     refusal_flags = {\n370:         \"primary_missing\": bool(missingness[\"primary_missing\"]),\n371:         \"primary_degenerate\": primary[\"status\"] == \"DEGENERATE\",\n372:         \"reference_missing\": any(\n373:             _contrast(roster, values, a, b, role=\"reference\")[\"missing_endpoint_starts\"] > 0\n374:             for a, b in REFERENCE_CONTRASTS),\n375:     }\n376:     status = \"OK\"\n377:     if missingness[\"primary_missing\"]:\n378:         status = \"MISSING_PRIMARY\"\n379:     elif primary[\"status\"] == \"DEGENERATE\":\n380:         status = \"DEGENERATE_PRIMARY\"\n```\n",
+  "sources": {
+   "r1/c3/b4f_analysis.py": {
+    "commit": "2abadb8861471cbfa393018556561766e9e32e6c",
+    "sha256": "206a608184d1a07adc157248b6603e36e41f4c4da50070c61860009e21b0488f"
+   },
+   "r1/c3/b4f_contracts.py": {
+    "commit": "2abadb8861471cbfa393018556561766e9e32e6c",
+    "sha256": "e9f81704cde98237eeb2828140a8a2fb7e4d9fcb2622f66a68a63ecdec241db5"
+   },
+   "r1/c3/b4f_executor.py": {
+    "commit": "2abadb8861471cbfa393018556561766e9e32e6c",
+    "sha256": "1ccfc6a997b82d6ea88cea05f62dffab36c9c039c74dcdebcc6de0e7b7834e2d"
+   },
+   "r1/c3/b4f_guards.py": {
+    "commit": "2abadb8861471cbfa393018556561766e9e32e6c",
+    "sha256": "51a31979d1a515ba42c634b0fda419dd6d12071d04ecd427cdccfb57dc77c263"
+   },
+   "r1/c3/bc_lease_guard.py": {
+    "commit": "2abadb8861471cbfa393018556561766e9e32e6c",
+    "sha256": "a1a95e24690412a807a06d33f98cefe270bfcc8e349f9a4641b176da9ac51b40"
+   },
+   "r1/c3/d3/campaign_chunk.py": {
+    "commit": "2abadb8861471cbfa393018556561766e9e32e6c",
+    "sha256": "3fa11819b8a162ed00ed5170363c665657fac9b514f3fc03711fa4a7d5cc7979"
+   },
+   "r1/c3/d3/snapshots.py": {
+    "commit": "2abadb8861471cbfa393018556561766e9e32e6c",
+    "sha256": "5a48e1d37777af48cfe33da5502fe125858d4ad5fe5632d39de24d0b1c51d84a"
+   },
+   "src/autoresearch/control_plane/campaign.py": {
+    "commit": "9bb416805175149eb87b71f28d77530572aa4bce",
+    "note": "pinned released harness checkout used by the executor (harness_pin 9bb416805)",
+    "sha256": "c00b884e94573636059cddfc07bac7f64e439e36c81ba8a5bd26fd2cda3ad7cc"
+   }
+  },
+  "status": "code-bound at 2abadb886; quote supplied for verbatim insertion into PREDICTION_AND_ANALYSIS.md before exposure",
+  "structured_files": {
+   "r1/c3/b4f_analysis.py": {
+    "commit": "2abadb8861471cbfa393018556561766e9e32e6c",
+    "sha256": "206a608184d1a07adc157248b6603e36e41f4c4da50070c61860009e21b0488f"
+   },
+   "r1/c3/b4f_contracts.py": {
+    "commit": "2abadb8861471cbfa393018556561766e9e32e6c",
+    "sha256": "e9f81704cde98237eeb2828140a8a2fb7e4d9fcb2622f66a68a63ecdec241db5"
+   },
+   "r1/c3/b4f_executor.py": {
+    "commit": "2abadb8861471cbfa393018556561766e9e32e6c",
+    "sha256": "1ccfc6a997b82d6ea88cea05f62dffab36c9c039c74dcdebcc6de0e7b7834e2d"
+   },
+   "r1/c3/b4f_guards.py": {
+    "commit": "2abadb8861471cbfa393018556561766e9e32e6c",
+    "sha256": "51a31979d1a515ba42c634b0fda419dd6d12071d04ecd427cdccfb57dc77c263"
+   },
+   "r1/c3/bc_lease_guard.py": {
+    "commit": "2abadb8861471cbfa393018556561766e9e32e6c",
+    "sha256": "a1a95e24690412a807a06d33f98cefe270bfcc8e349f9a4641b176da9ac51b40"
+   },
+   "r1/c3/d3/campaign_chunk.py": {
+    "commit": "2abadb8861471cbfa393018556561766e9e32e6c",
+    "sha256": "3fa11819b8a162ed00ed5170363c665657fac9b514f3fc03711fa4a7d5cc7979"
+   },
+   "r1/c3/d3/snapshots.py": {
+    "commit": "2abadb8861471cbfa393018556561766e9e32e6c",
+    "sha256": "5a48e1d37777af48cfe33da5502fe125858d4ad5fe5632d39de24d0b1c51d84a"
+   },
+   "src/autoresearch/control_plane/campaign.py": {
+    "commit": "9bb416805175149eb87b71f28d77530572aa4bce",
+    "note": "pinned released harness checkout used by the executor (harness_pin 9bb416805)",
+    "sha256": "c00b884e94573636059cddfc07bac7f64e439e36c81ba8a5bd26fd2cda3ad7cc"
+   }
+  }
+ },
+ "task": "compute/20261219-75 addendum 42 \u00b7 Packet 1 (tier 2 CPU-only; no GPU, launch, lease, host write, retry, release or protected read)",
+ "verification_receipts": {
+  "addendum_41_affected_tests": {
+   "combined_affected_incl_unchanged_local_attack_files": "138 passed",
+   "compute_owned_6_files": "90 passed",
+   "full_suite": "not run by add41; add42 runs matched final-release suite separately"
+  },
+  "file_receipts": {
+   "reports/20261219-4f-addendum-32-item2-scoring-binding-check.json": "512106cbd6eea0cf04f7304d59d8b3e030f3d2d68ee1863ea8bc6e82fe8ed14f",
+   "reports/20261219-4f-addendum-32-item4-scheduler-evidence.json": "db8a52c41a3f4780991eeacea20d59af3c5675185e99d46dc9012f291518dbdb",
+   "reports/20261219-4f-addendum-32-item5-evidence.json": "ba6c4a21dc2111087c0db5b9f982adf3c09360889324c7fed3968796ed52cc6f",
+   "reports/20261219-4f-addendum-33-item1-executor-gap.json": "ad3e7496016aaad2790e12894fbee34e0c17f7049c6698c6d3420837d6ebec41",
+   "reports/20261219-4f-addendum-33-item2-scheduler-bound.json": "9f5d154009bfb31fd6f8cbea350b83c8c782b5b5b5693017f66d626faae146e6",
+   "reports/20261219-4f-addendum-33-item3-evidence-preservation.json": "71316998c142775048471ef33edeb8ea67f6a2488e70c90bca418636645f9993",
+   "reports/20261219-4f-addendum-33/affected-tests.log": "16cd33d3d433ba5860989148a7708d0574333b900b069e2056eb25df9fcbaea8",
+   "reports/20261219-4f-addendum-33/evidence/SHA256SUMS": "a2e8c834e134bd6766ea231865d559b776e737cdd98a5a248479a588e0e43591",
+   "reports/20261219-4f-addendum-41-executor-fixes.json": "a424e17feadb72de336867ac1735f508e62867fa5ed5df7a11636d89f7cfd205",
+   "reports/20261219-4f-addendum-41-executor-pin.json": "57003a7a82e750aff7d825b0e61e2a5a8263aa5f4114d2b70532842a78a23635",
+   "reports/20261219-4f-deployment-index.json": "c3a00ba4325c52f34717d97e05eb01d8c28f92cae4e322a5d444e9dce96f243d",
+   "reports/20261219-4f-effective-pins-extract.json": "a7d4694831ec8346e1d60f3f05dbbe298ff5609b0eb2cc02e4d64df5712d4298",
+   "reports/20261219-4f-extract-analysis-pins.json": "06c6fc745ec8f3834e2a6973706a1e72aecb60b1e109562b1bf9c4dd5f57e95c",
+   "reports/20261219-4f-extract-data-pins.json": "e7e004bbeb119222ef773480319b7f392aff0aaa7b6a9b792a4a26a35d1f1ca0",
+   "reports/20261219-4f-extract-job-pins.json": "1ef5dc625d90273a5deba223d41f86fdf8a2db6c6663c668b55cd79bf93013c7",
+   "reports/20261219-4f-extract-refit-pins.json": "ef838aa9215350d93b68fd2805efa092721651c6f89505ff6a72990331c8d0bb",
+   "reports/20261219-4f-extract-roster-pins.json": "a7a5ea45133e293bd447fd15b47035c6700615d6390f63badc87ab2de6cd5d8b",
+   "reports/20261219-4f-path-bindings.json": "6082a28bbc87c3586e7c152222703a57be2bc92eb54ed5afda8b611f20b22fec",
+   "reports/20261219-4f-pins-extract.json": "d4f3178f1a62674a058599be902468cc26f194960933a114a011439f15eef4f2",
+   "reports/20261219-4f-remaining-allowances.json": "cd9c5f7e5a458eb7a560e7d84e8a04c90b470c01f21b7eb4edf0aed9641977c4",
+   "reports/20261219-4f-stage-record-r8d.json": "3a2d6453eaa01cfc62d172b219874774fee61a9f5a24b2d83c1a19ec1f4a2383",
+   "reports/20261219-4f-stage-record-r8d.md": "a33ede3962795550710fa16339179bc30825692ca9d6ff4f0dfcf9aad8b15916",
+   "reports/20261219-4f-stage-record/B4F_DESIGN_V2_SCIENCE_RULING.md": "f2d04436a02da303e6f665fa557c6fc4045dc91364a731fa9759cb2feb2ffccc",
+   "reports/20261219-4f-stage-record/B4F_STAGE_RECORD_20261219.md": "0ef8fc1cb89cf2e70a2ece9cbb89a74d89d177dbc2e8757c9c58d86107525ec8",
+   "reports/20261219-4f-stage-record/PATH_BINDINGS.json": "6082a28bbc87c3586e7c152222703a57be2bc92eb54ed5afda8b611f20b22fec",
+   "reports/20261219-4f-stage-record/RUNBOOK_4F_EXCERPT.md": "27fe13335ffb2b806d6d7b0a21be824e160c8ccd3ded65ff275761dd0e9585e9",
+   "reports/20261219-4f-stage-record/SHA256SUMS": "a264ce1a6e0829967a1dac6a333cf927f19a6393aa6f92ec016e25b71859f0b8",
+   "reports/20261219-4f-stage-record/budget.json": "f8cec7de314c03e0be2d76a4f6b7b056d8c2b8a54c4c5014860eef8fef156170",
+   "reports/20261219-4f-stage-record/deployment_index.json": "c3a00ba4325c52f34717d97e05eb01d8c28f92cae4e322a5d444e9dce96f243d",
+   "reports/20261219-4f-stage-record/execution_plan.json": "e135ebef3e02e88116f431116c77c118e189935e0f8ca322c9b224b436747b7d",
+   "reports/20261219-4f-stage-record/packet_hashes.json": "2c4535da09f3ea7b2503e77b826f3da211dd8a897fb706cb577a62f97150ae7d",
+   "reports/20261219-4f-stage-record/pins.json": "1def0f5350e6433444d038603445048d5f5ac30e3de277b398b6ec9a06a37ae8",
+   "reports/20261219-4f-stage-record/roster.json": "2ab820d9bbd846a47535c7bdec3bab3d7804b4cee3056cde211023140209b2d6",
+   "reports/20261219-4f-stage-record/roster_summary.json": "11eeb147f2a12a54dc623122f7e146739a0531f8fa8f77385f3fd4b1ab0a7c54",
+   "reports/20261219-4f-stage-record/storage_projection.json": "9b1be9af6e478753e483a4dc41174ec88dd4e60bb3effc835e38be01b4870d26",
+   "reports/20261219-4f-stage-record/verification.json": "d066742939c7886d503f5262ea31e6d95c5000ad10de3e9ba63ce038e5bac582",
+   "reports/20261219-4f-stage-record/verify_packet.py": "ae186df9bdf8b4ec9ae568b409752b021ea02215e87c9e64881b1f0c49b6399d"
+  },
+  "local_review_verdict": "Local -80 addendum 13 (\u00a74F launch-binding code as a whole at 2abadb886): ACCEPT; report sha256 5c9aae294cfdf5387b1af8f9ac1a37d7893ba9527442e5a59a0069f281719ea6",
+  "packet_hashes_sha256": "2c4535da09f3ea7b2503e77b826f3da211dd8a897fb706cb577a62f97150ae7d",
+  "stage_record_json_sha256": "3a2d6453eaa01cfc62d172b219874774fee61a9f5a24b2d83c1a19ec1f4a2383",
+  "stage_record_md_sha256": "a33ede3962795550710fa16339179bc30825692ca9d6ff4f0dfcf9aad8b15916",
+  "stage_record_revision": "8d",
+  "stage_record_sha256sums_sha256": "a264ce1a6e0829967a1dac6a333cf927f19a6393aa6f92ec016e25b71859f0b8",
+  "verification_checks": "203/203 passed at 2abadb886 (revision 8d)",
+  "verification_json_path": "reports/20261219-4f-stage-record/verification.json",
+  "verification_json_sha256": "d066742939c7886d503f5262ea31e6d95c5000ad10de3e9ba63ce038e5bac582",
+  "verify_packet_py_sha256": "ae186df9bdf8b4ec9ae568b409752b021ea02215e87c9e64881b1f0c49b6399d"
+ }
+}
