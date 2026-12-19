@@ -14,3 +14,7 @@ Keep any result already produced under the earlier wording, labelled as such; us
 ## Addendum 2 · 01:18 CET 19 Dec · keep the fixed phases and price; feasibility checks in the coverage table only
 
 Keep the phase cut points and the price fixed as already stated (§4I: thirds of the original run cap spent before the action). In the step-0 coverage table **additionally check, without scoring**: (a) whether a sensitivity with cut points at **one quarter and three quarters** of the pre-decision budget spent is covered by released records; (b) whether a development comparison of a **fixed mixture** and a **linearly decaying task-prior weight** relative to History-only is feasible from released records. Score none of these unless approved; report feasibility, coverage and what approval would be needed. Keep results already produced; descriptive only; released or permitted records only; no new read; -63 untouched.
+
+## Addendum 3 · 01:22 CET 19 Dec · phase measure
+
+Step 0 stays as delivered (coverage STOP; I take the coverage table, with addendum 2's feasibility rows, to Science). For the phase variable: the **proposal sequence number is not the run budget spent** (skipped proposals spend no run); phases are defined by the fraction of the original run cap spent before the action, as §4I says. In the coverage table say whether released records give runs spent before each decision, not only the proposal index.

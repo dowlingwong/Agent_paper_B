@@ -25,12 +25,14 @@ This section and the section "Queue 16 Dec" supersede every order, hold and sign
 |---|---|---|
 | **Local** | `-65` → `-66` (P0) → `-72` (C P0 proof check) → `-70` (P1, preparation) → `-71` (P2, design) | accepted: … -60, -62, -64 |
 | **Compute** | **`-63` running (first, always)**; beside it, Mac CPU only: `-67` addendum 1 (Science REVISE) → `-68` (B P1) → `-69` (C P1 design + pilot) | accepted: … -61, -63 first start, -67 (dev) |
-| **Writer** | `-24` (P0) → `-25` (C fragment; ready only after the Science verdict on -67) | accepted: … -22, -23 (manuscript main fc3c3dc1a) |
+| **Writer** | `-25` (C fragment; not ready until a prospective C evidence stage) | accepted: … -23, -24 (manuscript main 7918fca3a; research pin updated) |
 | **Science** | no open request | §4A pilot result ACCEPT (N = 329); §4A confirmation v3 ACCEPT (1efcefb8…) |
 | **Coordinator** | technical acceptance, merges, B stage packet, canon/COMPUTE.md update after compute -01, daily Chinese digest | |
 
 Priorities: P0 = Paper B evidence, L1, M1, LeadingOnes, §4A, manuscript. P1 = outer-selection follow-up, M2, M3 pilot, Paper C low-cost CPU. P2 = D.3c and other extensions. If one large new experiment fits, it is §4A.
 All cards dated before 16 Dec are historical unless named above.
+
+**19 Dec 01:22 — writer -24 (581729e35) accepted: manuscript main 7918fca3a (effect units, costs, C1 counts 188/162/170 and 1,078/443/174, no new bounds; 8 body pages; confirmation fields blind). Codex clarity addendum (coord/infra c12219f06, 7eed361bd) merged; papers/manuscript pin 3476f259 → 7918fca3a; research main 66f9a4c13 (D8 ok). local -70 addendum 2 (940/405/535 definitions corrected); compute -68 addendum 3 (proposal index ≠ runs spent).** Handled tips: compute bf65f5a33, local 63386231a, writer 581729e35, infra c12219f06.
 
 **19 Dec 01:18 — compute -68 step 0 (bf65f5a33) accepted: coverage STOP as the card requires (per-decision phase, task prior, Kev and outcome rows exist only as cleared development copies or committed report rows, not covered for a phase-wise read); no computation. One Science coverage request after addendum 2's extra feasibility rows arrive.** Handled tips: compute bf65f5a33, local 63386231a, writer daf07d490, infra 7d0227e5f.
 
