@@ -1,0 +1,22 @@
+Environment for Local -80 addendum 14 §4F endpoint-repair re-check receipts
+Python: /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/venv-bc-20261216/bin/python -B (Python 3.14.5)
+pytest: 9.2.0
+AR_HARNESS_ROOT: /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/frozen18h
+PYTHONDONTWRITEBYTECODE=1; fresh TMPDIR per run; serial one run at a time.
+Reviewed tip: compute-20261219-75-b4f-launch-binding @ 05c32619037954906b051e211b664985bcca7269
+  (parent 2abadb8861471cbfa393018556561766e9e32e6c; compute -75 addendum 48)
+Compute report tip: origin/coord/compute @ 6f277913f; add.48/record-8e commit b32a8ea7c
+Review branch: local-20261219-80-addendum-14-b4f-endpoint-recheck @ eef40f61c2daf4142ba27ef38993463e215c218a
+  adds r1/tests/test_local_80_addendum_14_b4f_attack.py sha256 0c2a3e5155e87633f2b2ba143d5764d9c7429832f822484eaf76e1de38d4ae54
+  plus unchanged Local add.6/8/9/10/11/12/13 attack files.
+Review branch parent: 05c32619037954906b051e211b664985bcca7269
+Endpoint tests (new Compute test_b4f_endpoint.py): 3 passed.
+Local add.14 attack file only: 3 passed, 2 failed (the two blocking findings).
+Combined affected set (7 b4f test files + Local add.6-14): 158 passed, 10 failed.
+  The 10 = 2 Compute test_b4f.py fixture failures + 2 Local add.8 conflict failures +
+  1 Local add.10 conflict failure + 1 Local add.12 stale hash + 2 Local add.13 stale hashes +
+  2 Local add.14 blocker reproducers.
+No full suite: tier-2 re-check of endpoint repairs, not a final code release candidate.
+Record 8e temporary-archive verifier: PASS 21 code pins, both prediction copies, executor identity,
+  verbatim quote, receipts and allowances; status HOLD. Committed candidate code pins independently
+  matched the record (21/21) and record prediction digest matched main 282da3cb4.

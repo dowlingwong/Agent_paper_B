@@ -1,0 +1,256 @@
+.F......F............................................................... [ 42%]
+...............................F.....F..................F............... [ 85%]
+F...........FF......FF..                                                 [100%]
+=================================== FAILURES ===================================
+_ test_engineering_epoch_divergence_unreachable_from_b4f_and_nonfinite_audit_endpoint _
+
+    def test_engineering_epoch_divergence_unreachable_from_b4f_and_nonfinite_audit_endpoint():
+        # The C SGD-DL engineering epoch() raise is not reachable from §4F: no
+        # §4F module imports sgd_dl_restore or defines an epoch/divergence loop.
+        for name in ("b4f_roster.py", "b4f_pins.py", "b4f_analysis.py"):
+            source = (REPO / "r1/c3" / name).read_text()
+            assert "sgd_dl_restore" not in source
+            assert "def epoch(" not in source
+            assert "sgd_dl_pilot" not in source
+        # On the §4F analysis path a non-finite audit gain is an invalid/missing
+        # endpoint (no epoch raise): the planned complete-pair interpretation is blocked.
+        roster = R.build_roster(14)
+        scales = R.load_task_scales(REPO / CONSTANTS_REL)
+        audits = _audits(roster, scales["sigma_node"], include_traces=False)
+        audits["starts"][0]["arms"]["K"]["audit_raw_gains"][0] = float("nan")
+        out = A.analyze(audits, roster, _scoring(), scales)
+        assert out["status"] == "MISSING_PRIMARY"
+>       assert out["missingness"]["by_arm"]["K"] == 1
+E       assert 14 == 1
+
+r1/tests/test_b4f.py:215: AssertionError
+__________ test_analysis_primary_references_position_and_missingness ___________
+
+    def test_analysis_primary_references_position_and_missingness():
+        roster = R.build_roster(14)
+        scales = R.load_task_scales(REPO / CONSTANTS_REL)
+        audits = _audits(roster, scales["sigma_node"])
+        out = A.analyze(audits, roster, _scoring(), scales)
+        assert out["schema"] == A.SCHEMA
+        assert out["descriptive_only"] is True and out["confirmatory_claim"] is False
+        assert out["equivalence_claim"] is False
+        primary = out["primary_contrast"]
+        assert primary["role"] == "primary" and primary["arms"] == "K_minus_P"
+>       assert primary["status"] == "OK" and primary["estimable"] is True
+E       AssertionError: assert ('MISSING_ENDPOINT' == 'OK'
+E         
+E         - OK
+E         + MISSING_ENDPOINT)
+
+r1/tests/test_b4f.py:513: AssertionError
+_______ test_arm_terminal_entries_marks_nonfinite_task_metric_divergent ________
+
+tmp_path = PosixPath('/private/tmp/pbadd14comb.f247l1/pytest-of-wongdowling/pytest-0/test_arm_terminal_entries_mark0')
+
+    def test_arm_terminal_entries_marks_nonfinite_task_metric_divergent(tmp_path):
+        ledger = tmp_path / "ledger.jsonl"
+        ledger.write_text('{"budget_index": 0, "decision": "kept", '
+                          '"parsed_metrics": {"val_auc": NaN}}\n', encoding="utf-8")
+>       entries = E._arm_terminal_entries(ledger, campaign_id="b4f:K:u", attempt_id="u__a01")
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+r1/tests/test_local_80_addendum_8_b4f_attack.py:144: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+ledger_path = PosixPath('/private/tmp/pbadd14comb.f247l1/pytest-of-wongdowling/pytest-0/test_arm_terminal_entries_mark0/ledger.jsonl')
+campaign_id = 'b4f:K:u', attempt_id = 'u__a01', metric_name = None
+
+    def _arm_terminal_entries(ledger_path: Path, *, campaign_id: str, attempt_id: str,
+                              metric_name: str | None = None) -> list[dict[str, Any]]:
+        entries: list[dict[str, Any]] = []
+        if not ledger_path.is_file():
+            return entries
+        for index, line in enumerate(ledger_path.read_text(encoding="utf-8").splitlines()):
+            if not line.strip():
+                continue
+            try:
+                row = json.loads(line)
+            except json.JSONDecodeError as exc:
+                raise B4FExecutorError(f"campaign ledger line {index} is not JSON: {exc}") from exc
+            metric = None
+            metrics = row.get("parsed_metrics")
+            if isinstance(metrics, Mapping):
+                if metric_name is not None:
+                    metric = metrics.get(metric_name)
+                else:
+                    for candidate in _KNOWN_PRIMARY_METRICS:
+                        if candidate in metrics:
+                            metric = metrics.get(candidate)
+                            break
+            decision = str(row.get("decision") or "")
+            if decision.lower() in ("keep", "kept") and not _finite_metric(metric):
+>               raise B4FExecutorError("KEPT without finite executed primary metric")
+E               r1.c3.b4f_executor.B4FExecutorError: KEPT without finite executed primary metric
+
+r1/c3/b4f_executor.py:530: B4FExecutorError
+_______ test_audit_executor_charges_durable_guard_per_fit_via_audit_fit ________
+
+tmp_path = PosixPath('/private/tmp/pbadd14comb.f247l1/pytest-of-wongdowling/pytest-0/test_audit_executor_charges_du0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x107f32270>
+
+    def test_audit_executor_charges_durable_guard_per_fit_via_audit_fit(tmp_path, monkeypatch):
+        consumers, attempt_root, attempt_id, cfg, _ = _audit_setup(tmp_path, monkeypatch)
+        charged = []
+    
+        def audit_fit(**kwargs):
+            charged.append(dict(kwargs))
+            return {}
+    
+        result = E.audit_executor(
+            unit_id=consumers.admission_unit_id, attempt_id=attempt_id,
+            attempt_root=attempt_root, consumers=consumers, audit_fit=audit_fit,
+            limits=None, executor_config=cfg)
+>       assert len(charged) == 50, (
+            f"the runner-supplied audit_fit callback must charge the durable B4FAuditGuard "
+            f"before/at each fit; got {len(charged)} calls for {result.get('fits_started', 'unknown')} fits")
+E       AssertionError: the runner-supplied audit_fit callback must charge the durable B4FAuditGuard before/at each fit; got 0 calls for unknown fits
+E       assert 0 == 50
+E        +  where 0 = len([])
+
+r1/tests/test_local_80_addendum_8_b4f_attack.py:291: AssertionError
+_ test_always_passing_probe_plus_real_failure_after_fit_is_not_environment_refusal _
+
+tmp_path = PosixPath('/private/tmp/pbadd14comb.f247l1/pytest-of-wongdowling/pytest-0/test_always_passing_probe_plus0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x107b71f90>
+
+    def test_always_passing_probe_plus_real_failure_after_fit_is_not_environment_refusal(
+            tmp_path, monkeypatch):
+        """B9: a probe that always passes cannot manufacture an
+        environment_refusal when the actual audit environment fails after a fit
+        has been charged; the fit is retained and no refusal receipt is written."""
+        consumers, unit_root, attempt_id, row = _audit_context(tmp_path, monkeypatch)
+    
+        def failing_runner(node, files, seeds):
+            raise G.B4FEnvironmentRefusal("environment disappeared after fit started")
+    
+        charged = []
+        cfg = {
+            "schema": E.EXECUTOR_SCHEMA,
+            "roster_row": row,
+            "audit_runner": failing_runner,
+            "audit_environment_probe": lambda: {"ok": True},
+        }
+        result = E.audit_executor(
+            unit_id=row["campaign_id"], attempt_id=attempt_id,
+            attempt_root=unit_root, consumers=consumers,
+            audit_fit=lambda **kwargs: charged.append(dict(kwargs)),
+            limits=None, executor_config=cfg)
+>       assert len(charged) == 1, "the real post-probe failure must follow its charged fit"
+E       AssertionError: the real post-probe failure must follow its charged fit
+E       assert 0 == 1
+E        +  where 0 = len([])
+
+r1/tests/test_local_80_addendum_10_b4f_attack.py:281: AssertionError
+_____________ test_pinned_identity_file_hash_matches_stage_record ______________
+
+tmp_path = PosixPath('/private/tmp/pbadd14comb.f247l1/pytest-of-wongdowling/pytest-0/test_pinned_identity_file_hash0')
+
+    def test_pinned_identity_file_hash_matches_stage_record(tmp_path):
+        expected = "23c459f25aa2689e9fb9e9959b67eacbc6cc2005caf50f2f5fa37e293ec7b2cd"
+        actual = hashlib.sha256(Path(E.__file__).read_bytes()).hexdigest()
+>       assert BR.PINNED_EXECUTOR_MODULE_SHA256 == expected == actual
+E       AssertionError: assert 'b79a38118888...9539663958adb' == '23c459f25aa2...37e293ec7b2cd'
+E         
+E         - 23c459f25aa2689e9fb9e9959b67eacbc6cc2005caf50f2f5fa37e293ec7b2cd
+E         + b79a3811888816b7269a16b74de9fbc0302b9de5159507288c09539663958adb
+
+r1/tests/test_local_80_addendum_12_b4f_attack.py:185: AssertionError
+__________ test_tip_pin_and_audit_runner_identity_match_stage_record ___________
+
+    def test_tip_pin_and_audit_runner_identity_match_stage_record():
+        actual = hashlib.sha256(Path(E.__file__).read_bytes()).hexdigest()
+>       assert BR.PINNED_EXECUTOR_MODULE_SHA256 == TIP_SHA == actual
+E       AssertionError: assert 'b79a38118888...9539663958adb' == '1ccfc6a997b8...de0e7b7834e2d'
+E         
+E         - 1ccfc6a997b82d6ea88cea05f62dffab36c9c039c74dcdebcc6de0e7b7834e2d
+E         + b79a3811888816b7269a16b74de9fbc0302b9de5159507288c09539663958adb
+
+r1/tests/test_local_80_addendum_13_b4f_attack.py:167: AssertionError
+______ test_production_json_binds_pinned_audit_runner_default_before_arms ______
+
+tmp_path = PosixPath('/private/tmp/pbadd14comb.f247l1/pytest-of-wongdowling/pytest-0/test_production_json_binds_pin1')
+
+    def test_production_json_binds_pinned_audit_runner_default_before_arms(tmp_path):
+        path = tmp_path / "executor_config.json"
+        path.write_text(json.dumps(_executor_config()), encoding="utf-8")
+        wrapper = W.B4FJobWrapper(
+            _launch_config(tmp_path, executor_config_path=path),
+            release_primary=_release, release_fallback=_release)
+        bound = wrapper.bound_launch
+        assert bound.executor_hook("audit_runner") is E.production_audit_runner
+        identity = dict(bound.hook_identities["executor.audit_runner"])
+        assert identity["declaration"] == "module:name"
+        assert identity["pinned"] is True
+        assert identity["module"] == "r1.c3.b4f_executor"
+        assert identity["qualname"] == "production_audit_runner"
+>       assert identity["file_sha256"] == TIP_SHA
+E       AssertionError: assert 'b79a38118888...9539663958adb' == '1ccfc6a997b8...de0e7b7834e2d'
+E         
+E         - 1ccfc6a997b82d6ea88cea05f62dffab36c9c039c74dcdebcc6de0e7b7834e2d
+E         + b79a3811888816b7269a16b74de9fbc0302b9de5159507288c09539663958adb
+
+r1/tests/test_local_80_addendum_13_b4f_attack.py:196: AssertionError
+_____ test_complete_terminal_with_noncap_ended_on_is_not_a_valid_endpoint ______
+
+    def test_complete_terminal_with_noncap_ended_on_is_not_a_valid_endpoint():
+        """A completed terminal may only end on a legitimate cap; 'error' is not one."""
+        unit_id, attempt_id = "digits_mlp__s11300001", "digits_mlp__s11300001__a01"
+        snapshot_hash = "e" * 64
+        for ended in ("error", "no_fundable_candidate"):
+            term = _terminal(unit_id, "K", attempt_id, snapshot_hash,
+                             status="COMPLETE", ended_on=ended, cap_stop=False)
+>           assert not BA.eligible_terminal(term, unit_id, "K", attempt_id, snapshot_hash), ended
+E           AssertionError: error
+E           assert not True
+E            +  where True = <function eligible_terminal at 0x10c0a4670>({'schema': 'paperb_b4f_arm_terminal/v1', 'status': 'COMPLETE', 'retry_allowed': False, 'retry_attempted': False, ...}, 'digits_mlp__s11300001', 'K', 'digits_mlp__s11300001__a01', 'eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee')
+E            +    where <function eligible_terminal at 0x10c0a4670> = BA.eligible_terminal
+
+r1/tests/test_local_80_addendum_14_b4f_attack.py:198: AssertionError
+________ test_self_consistent_fabricated_terminal_is_not_authenticated _________
+
+    def test_self_consistent_fabricated_terminal_is_not_authenticated():
+        """Analysis must not accept a fabricated terminal from its own digest alone."""
+        roster = R.build_roster(14)
+        audits = _audits_doc(roster)
+        first = audits["starts"][0]
+        cid, attempt_id = first["campaign_id"], first["attempt_id"]
+        fabricated = _terminal(
+            cid, "K", attempt_id, "f" * 64,
+            campaign_dir="/never-produced", chunk_dir="/never-produced",
+            search_root="/never-produced", final_snapshot="/never-produced/final.json",
+            search_semantics="fabricated after the run",
+        )
+        doc = dict(first["arms"]["K"], search_terminal=fabricated,
+                   search_terminal_sha256=BA.terminal_digest(fabricated),
+                   final_snapshot_sha256="f" * 64,
+                   final_snapshot="/never-produced/final.json")
+>       assert not BA.authenticated_endpoint(doc, cid, "K", attempt_id)
+E       AssertionError: assert not True
+E        +  where True = <function authenticated_endpoint at 0x10c0a4720>({'status': 'COMPLETE', 'cap_stop': True, 'search_status': 'COMPLETE', 'search_terminal': {'schema': 'paperb_b4f_arm_terminal/v1', 'status': 'COMPLETE', 'retry_allowed': False, 'retry_attempted': False, ...}, ...}, 'digits_mlp__s11300001', 'K', 'digits_mlp__s11300001__a01')
+E        +    where <function authenticated_endpoint at 0x10c0a4720> = BA.authenticated_endpoint
+
+r1/tests/test_local_80_addendum_14_b4f_attack.py:217: AssertionError
+=============================== warnings summary ===============================
+r1/tests/test_b4f_endpoint.py: 124 warnings
+r1/tests/test_b4f_executor.py: 160 warnings
+  /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/gate-wrapper-recovery-20261213/r1/c3/a4_campaign_runner.py:544: DeprecationWarning: This process (pid=1794) is multi-threaded, use of fork() may lead to deadlocks in the child.
+    pid = os.fork()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED r1/tests/test_b4f.py::test_engineering_epoch_divergence_unreachable_from_b4f_and_nonfinite_audit_endpoint
+FAILED r1/tests/test_b4f.py::test_analysis_primary_references_position_and_missingness
+FAILED r1/tests/test_local_80_addendum_8_b4f_attack.py::test_arm_terminal_entries_marks_nonfinite_task_metric_divergent
+FAILED r1/tests/test_local_80_addendum_8_b4f_attack.py::test_audit_executor_charges_durable_guard_per_fit_via_audit_fit
+FAILED r1/tests/test_local_80_addendum_10_b4f_attack.py::test_always_passing_probe_plus_real_failure_after_fit_is_not_environment_refusal
+FAILED r1/tests/test_local_80_addendum_12_b4f_attack.py::test_pinned_identity_file_hash_matches_stage_record
+FAILED r1/tests/test_local_80_addendum_13_b4f_attack.py::test_tip_pin_and_audit_runner_identity_match_stage_record
+FAILED r1/tests/test_local_80_addendum_13_b4f_attack.py::test_production_json_binds_pinned_audit_runner_default_before_arms
+FAILED r1/tests/test_local_80_addendum_14_b4f_attack.py::test_complete_terminal_with_noncap_ended_on_is_not_a_valid_endpoint
+FAILED r1/tests/test_local_80_addendum_14_b4f_attack.py::test_self_consistent_fabricated_terminal_is_not_authenticated
+10 failed, 158 passed, 284 warnings in 13.77s

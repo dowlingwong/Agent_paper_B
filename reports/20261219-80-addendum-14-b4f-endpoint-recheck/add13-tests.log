@@ -1,0 +1,41 @@
+..FF.....                                                                [100%]
+=================================== FAILURES ===================================
+__________ test_tip_pin_and_audit_runner_identity_match_stage_record ___________
+
+    def test_tip_pin_and_audit_runner_identity_match_stage_record():
+        actual = hashlib.sha256(Path(E.__file__).read_bytes()).hexdigest()
+>       assert BR.PINNED_EXECUTOR_MODULE_SHA256 == TIP_SHA == actual
+E       AssertionError: assert 'b79a38118888...9539663958adb' == '1ccfc6a997b8...de0e7b7834e2d'
+E         
+E         - 1ccfc6a997b82d6ea88cea05f62dffab36c9c039c74dcdebcc6de0e7b7834e2d
+E         + b79a3811888816b7269a16b74de9fbc0302b9de5159507288c09539663958adb
+
+r1/tests/test_local_80_addendum_13_b4f_attack.py:167: AssertionError
+______ test_production_json_binds_pinned_audit_runner_default_before_arms ______
+
+tmp_path = PosixPath('/private/tmp/pbadd14a13.NZQyX3/pytest-of-wongdowling/pytest-0/test_production_json_binds_pin0')
+
+    def test_production_json_binds_pinned_audit_runner_default_before_arms(tmp_path):
+        path = tmp_path / "executor_config.json"
+        path.write_text(json.dumps(_executor_config()), encoding="utf-8")
+        wrapper = W.B4FJobWrapper(
+            _launch_config(tmp_path, executor_config_path=path),
+            release_primary=_release, release_fallback=_release)
+        bound = wrapper.bound_launch
+        assert bound.executor_hook("audit_runner") is E.production_audit_runner
+        identity = dict(bound.hook_identities["executor.audit_runner"])
+        assert identity["declaration"] == "module:name"
+        assert identity["pinned"] is True
+        assert identity["module"] == "r1.c3.b4f_executor"
+        assert identity["qualname"] == "production_audit_runner"
+>       assert identity["file_sha256"] == TIP_SHA
+E       AssertionError: assert 'b79a38118888...9539663958adb' == '1ccfc6a997b8...de0e7b7834e2d'
+E         
+E         - 1ccfc6a997b82d6ea88cea05f62dffab36c9c039c74dcdebcc6de0e7b7834e2d
+E         + b79a3811888816b7269a16b74de9fbc0302b9de5159507288c09539663958adb
+
+r1/tests/test_local_80_addendum_13_b4f_attack.py:196: AssertionError
+=========================== short test summary info ============================
+FAILED r1/tests/test_local_80_addendum_13_b4f_attack.py::test_tip_pin_and_audit_runner_identity_match_stage_record
+FAILED r1/tests/test_local_80_addendum_13_b4f_attack.py::test_production_json_binds_pinned_audit_runner_default_before_arms
+2 failed, 7 passed in 0.89s

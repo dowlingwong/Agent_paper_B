@@ -1,0 +1,46 @@
+.FF..                                                                    [100%]
+=================================== FAILURES ===================================
+_____ test_complete_terminal_with_noncap_ended_on_is_not_a_valid_endpoint ______
+
+    def test_complete_terminal_with_noncap_ended_on_is_not_a_valid_endpoint():
+        """A completed terminal may only end on a legitimate cap; 'error' is not one."""
+        unit_id, attempt_id = "digits_mlp__s11300001", "digits_mlp__s11300001__a01"
+        snapshot_hash = "e" * 64
+        for ended in ("error", "no_fundable_candidate"):
+            term = _terminal(unit_id, "K", attempt_id, snapshot_hash,
+                             status="COMPLETE", ended_on=ended, cap_stop=False)
+>           assert not BA.eligible_terminal(term, unit_id, "K", attempt_id, snapshot_hash), ended
+E           AssertionError: error
+E           assert not True
+E            +  where True = <function eligible_terminal at 0x10d6cdd20>({'schema': 'paperb_b4f_arm_terminal/v1', 'status': 'COMPLETE', 'retry_allowed': False, 'retry_attempted': False, ...}, 'digits_mlp__s11300001', 'K', 'digits_mlp__s11300001__a01', 'eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee')
+E            +    where <function eligible_terminal at 0x10d6cdd20> = BA.eligible_terminal
+
+r1/tests/test_local_80_addendum_14_b4f_attack.py:198: AssertionError
+________ test_self_consistent_fabricated_terminal_is_not_authenticated _________
+
+    def test_self_consistent_fabricated_terminal_is_not_authenticated():
+        """Analysis must not accept a fabricated terminal from its own digest alone."""
+        roster = R.build_roster(14)
+        audits = _audits_doc(roster)
+        first = audits["starts"][0]
+        cid, attempt_id = first["campaign_id"], first["attempt_id"]
+        fabricated = _terminal(
+            cid, "K", attempt_id, "f" * 64,
+            campaign_dir="/never-produced", chunk_dir="/never-produced",
+            search_root="/never-produced", final_snapshot="/never-produced/final.json",
+            search_semantics="fabricated after the run",
+        )
+        doc = dict(first["arms"]["K"], search_terminal=fabricated,
+                   search_terminal_sha256=BA.terminal_digest(fabricated),
+                   final_snapshot_sha256="f" * 64,
+                   final_snapshot="/never-produced/final.json")
+>       assert not BA.authenticated_endpoint(doc, cid, "K", attempt_id)
+E       AssertionError: assert not True
+E        +  where True = <function authenticated_endpoint at 0x10d6cddd0>({'status': 'COMPLETE', 'cap_stop': True, 'search_status': 'COMPLETE', 'search_terminal': {'schema': 'paperb_b4f_arm_terminal/v1', 'status': 'COMPLETE', 'retry_allowed': False, 'retry_attempted': False, ...}, ...}, 'digits_mlp__s11300001', 'K', 'digits_mlp__s11300001__a01')
+E        +    where <function authenticated_endpoint at 0x10d6cddd0> = BA.authenticated_endpoint
+
+r1/tests/test_local_80_addendum_14_b4f_attack.py:217: AssertionError
+=========================== short test summary info ============================
+FAILED r1/tests/test_local_80_addendum_14_b4f_attack.py::test_complete_terminal_with_noncap_ended_on_is_not_a_valid_endpoint
+FAILED r1/tests/test_local_80_addendum_14_b4f_attack.py::test_self_consistent_fabricated_terminal_is_not_authenticated
+2 failed, 3 passed in 0.94s
