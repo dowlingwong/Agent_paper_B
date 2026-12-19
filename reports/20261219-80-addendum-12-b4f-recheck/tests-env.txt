@@ -1,0 +1,14 @@
+Environment for Local -80 addendum 12 §4F final launch-binding check receipts
+Python: /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/venv-bc-20261216/bin/python -B (Python 3.14.5)
+pytest: 9.2.0
+AR_HARNESS_ROOT: /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/frozen18h
+PYTHONDONTWRITEBYTECODE=1; fresh TMPDIR per run; serial one run at a time.
+Reviewed tip: compute-20261219-75-b4f-launch-binding @ d5b92e0c4a3daf8a91e77de7a742b82e8c4d64d3
+  (parent a0c5183f324ef6538641a2a9860a0f3e1b8ebd0b)
+Compute report tip: origin/coord/compute @ 388645b95 (addendum 40, record rev 8c)
+Acceptance criteria draft written before testing: .scratch/card80-add12-work/ACCEPTANCE_CRITERIA_DRAFT.md sha256 0bed2ccc9086e01e304ee1e8c220f2337bdf9e51e18c7a1b4fc8d45b6c8e2901 at 2026-12-19T17:45:05Z
+Affected six existing files: 88 passed.
+Combined affected suite incl. unchanged add.6, add.8, add.9, add.10 and add.11 attack files: 136 passed.
+New addendum 12 attack file: 2 failed, 11 passed (two remaining class-level blockers).
+Fresh verify_packet.py in temp archive root: 197/197 checks passed; fresh outputs differ from committed only in verified_utc/generated_utc.
+No full suite: tier-2 affected-tests review, not a final code release candidate.

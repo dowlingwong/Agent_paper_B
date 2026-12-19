@@ -1,0 +1,62 @@
+.F..........F                                                            [100%]
+=================================== FAILURES ===================================
+__________ test_bound_launch_hook_identities_nested_dict_is_immutable __________
+
+tmp_path = PosixPath('/private/tmp/pbadd12-new2.0dNeDp/pytest-of-wongdowling/pytest-0/test_bound_launch_hook_identit0')
+
+    def test_bound_launch_hook_identities_nested_dict_is_immutable(tmp_path):
+        """C1/C4: every nested dict in BoundLaunch must refuse mutation.
+    
+        hook_identities is a frozen mapping but its values are plain dicts; a
+        caller can currently mutate the recorded declaration/pinned metadata in
+        place, which also alters snapshot() and strict revalidation state.
+        """
+        bound = _pinned_launch(tmp_path)
+        identity = bound.hook_identities["executor.audit_environment_probe"]
+        before = dict(identity)
+>       with pytest.raises(TypeError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE TypeError
+
+r1/tests/test_local_80_addendum_12_b4f_attack.py:136: Failed
+_ test_production_json_launch_binds_required_audit_runner_or_refuses_before_arms _
+
+tmp_path = PosixPath('/private/tmp/pbadd12-new2.0dNeDp/pytest-of-wongdowling/pytest-0/test_production_json_launch_bi0')
+
+    def test_production_json_launch_binds_required_audit_runner_or_refuses_before_arms(tmp_path):
+        """C5: production JSON must be able to execute the audit path (or be refused
+        at binding before any arm runs).
+    
+        audit_executor requires a bound audit_runner callable.  A production JSON
+        config cannot carry a Python callable, and strict binding refuses all
+        non-pinned module:name declarations (including audit_runner).  The wrapper
+        currently accepts the production-shaped JSON config with no bound
+        audit_runner, so the first failure happens in audit_executor after four
+        campaigns have run.
+        """
+        path = tmp_path / "executor_config.json"
+        path.write_text(json.dumps({
+            "schema": E.EXECUTOR_SCHEMA,
+            "proposer_manifest": {"proposer": {"model": "gemma4_31b"}},
+            "audit_environment_probe": PROBE,
+        }), encoding="utf-8")
+        try:
+            wrapper = W.B4FJobWrapper(
+                _launch_config(tmp_path, executor_config_path=path),
+                release_primary=_release, release_fallback=_release)
+        except W.B4FLaunchBindingError:
+            return  # fail closed before arms is acceptable
+>       assert wrapper.bound_launch.executor_hook("audit_runner") is not None, (
+            "production JSON launch bound without a bound audit_runner; "
+            "audit_executor (r1/c3/b4f_executor.py:987-994) will fail after the four arms")
+E       AssertionError: production JSON launch bound without a bound audit_runner; audit_executor (r1/c3/b4f_executor.py:987-994) will fail after the four arms
+E       assert None is not None
+E        +  where None = executor_hook('audit_runner')
+E        +    where executor_hook = BoundLaunch(launch_config={'unit_id': 'openml_climate__s11300005', 'attempt_id': 'openml_climate__s11300005__a01', 'ho...6': '23c459f25aa2689e9fb9e9959b67eacbc6cc2005caf50f2f5fa37e293ec7b2cd', 'declaration': 'module:name', 'pinned': True}}).executor_hook
+E        +      where BoundLaunch(launch_config={'unit_id': 'openml_climate__s11300005', 'attempt_id': 'openml_climate__s11300005__a01', 'ho...6': '23c459f25aa2689e9fb9e9959b67eacbc6cc2005caf50f2f5fa37e293ec7b2cd', 'declaration': 'module:name', 'pinned': True}}) = <tools.b4f_job_wrapper.B4FJobWrapper object at 0x10d504c50>.bound_launch
+
+r1/tests/test_local_80_addendum_12_b4f_attack.py:400: AssertionError
+=========================== short test summary info ============================
+FAILED r1/tests/test_local_80_addendum_12_b4f_attack.py::test_bound_launch_hook_identities_nested_dict_is_immutable
+FAILED r1/tests/test_local_80_addendum_12_b4f_attack.py::test_production_json_launch_binds_required_audit_runner_or_refuses_before_arms
+2 failed, 11 passed in 1.99s
