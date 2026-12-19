@@ -1,6 +1,6 @@
 # compute/20261218-63 §4A confirmation — live handoff
 
-**As of 2026-12-19T02:23:00Z (03:23:00 CET).** Task `compute/20261218-63`, card
+**As of 2026-12-19T02:26:15Z (03:26:15 CET).** Task `compute/20261218-63`, card
 `tasks/compute/20261218-63-a4-confirmation-run.md` addendum 2 from
 `origin/coord/coordinator` `e06d6ced5178e111fb632c6fa91c08431239a86a` (card text for -63 unchanged;
 other cards advanced while `-63` keeps running); authority `R1-B-4A-CONFIRMATION` on
@@ -40,22 +40,23 @@ continuation again.
 
 ## Latest known state (outcome-blind metadata only)
 
-- Latest watcher line `2026-12-19T02:16:03Z`, iteration 59 (read `2026-12-19T02:23Z`):
-  `return_code`: null (running); `complete_attempts`: 168; `attempt_dirs`: 169;
-  `stopped_terminals`: 0; `retried_arms`: 0; `pair_checks_pass`: 56;
-  `pair_checks_nonpass`: 0; `verified_pairs`: 56; `last_verified_campaign`:
-  `openml_breast_w__s11100056`; `pair_hours_used`: `9.969908096724087` of `243.313125`;
+- Latest watcher line `2026-12-19T02:26:04Z`, iteration 60 (read `2026-12-19T02:26:12Z`):
+  `return_code`: null (running); `complete_attempts`: 171; `attempt_dirs`: 172;
+  `stopped_terminals`: 0; `retried_arms`: 0; `pair_checks_pass`: 57;
+  `pair_checks_nonpass`: 0; `verified_pairs`: 57; `last_verified_campaign`:
+  `openml_breast_w__s11100057`; `pair_hours_used`: `10.136815003885163` of `243.313125`;
   `services_alive`: 2 (1 proposer, 1 sidecar); `service_scopes_active`: 1;
   `proposer_free_mib`: `10636`; `sidecar_free_mib`: `21922`; no wake.
-- Live sessions rechecked `02:23Z`: deepthought2 `pbc-20261218-63c-continuation`
-  pane `%2` PID `2646823`, `pbc-20261218-63c-watch-2` pane `%4` PID `2664232`,
-  `pbc-a4c-anchor-2` pane `%0` PID `2633041`; Mac relay `pbc-20261218-63c-relay`
-  pane `%77` PID `77734`; continuation rc file absent.
-- Latest relay line: `2026-12-19T02:12:33Z SHARED_VERIFIED files=80
-  list_sha256=927dfc6af421dbde8e8d2478c38d35d9482a9a79002e126a530a6dd63de5da99 attempt=1`.
-- Independent other work in flight: `-75` qualification job `760391.0` executing on
-  `slot1_6@c03-001-175.gridka.de` (A100); `-76` addendum 9 revision 2 delivered at
-  `c6acc638b`. Neither touches these roots, services, pair-hours or charges.
+- Live sessions rechecked `02:26:12Z`: deepthought2 `pbc-20261218-63c-continuation`
+  pane PID `2646823`, `pbc-20261218-63c-watch-2` pane PID `2664232`,
+  `pbc-a4c-anchor-2` pane PID `2633041`; Mac relay `pbc-20261218-63c-relay`
+  pane PID `77734`; continuation rc file absent.
+- Latest relay line: `2026-12-19T02:24:25Z SHARED_VERIFIED files=81
+  list_sha256=a43980a580aab454071c24048f67405c84aaf5a748fa519a7ef5ce9ffff244f6 attempt=1`.
+- Independent other work in flight: `-75` qualification job `760391.0` **FAILED** at
+  `02:22:28Z` (exit 2, one attempt; `reports/20261219-75-a100-qualification-fail.md`);
+  `-76` addendum 9 revision 2 delivered at `c6acc638b`. Neither touches these roots,
+  services, pair-hours or charges.
 - First watcher (`pbc-20261218-63c-watch`, script sha `585a05a2…`) woke at
   `16:34:49Z` with `lost_service` because its own `services_alive()` returned null; it
   touched nothing. Fixed watcher sha `b5ea8051…`; first watch-2 line `16:35:33Z` has no

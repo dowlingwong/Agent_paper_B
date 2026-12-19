@@ -1,0 +1,48 @@
+000 (760391.000.000) 2026-12-19 03:14:25 Job submitted from host: <129.13.101.137:9618?addrs=129.13.101.137-9618+[2a00-1398-5-fe01-ec4-7aff-feaa-93b3]-9618&alias=deepthought.etp.kit.edu&noUDP&sock=schedd_2258_60f0>
+...
+040 (760391.000.000) 2026-12-19 03:15:01 Started transferring input files
+	Transferring to host: <157.180.231.47:9618?CCBID=157.180.230.228:9618%3faddrs%3d157.180.230.228-9618+[2a00-139c-9-0-333d-832f-ac13-c80e]-9618%26alias%3dc03-001-140.gridka.de%26noUDP%26sock%3dcollector#2120&PrivNet=gridka.de&addrs=[2a00-139c-9-0-8fb0-9e1-2007-c333]-9618+157.180.231.47-9618&alias=c03-001-175.gridka.de&noUDP&sock=slot1_6_5600_74dd_1796>
+...
+040 (760391.000.000) 2026-12-19 03:20:04 Finished transferring input files
+...
+001 (760391.000.000) 2026-12-19 03:20:07 Job executing on host: <157.180.231.47:9618?CCBID=157.180.230.228:9618%3faddrs%3d157.180.230.228-9618+[2a00-139c-9-0-333d-832f-ac13-c80e]-9618%26alias%3dc03-001-140.gridka.de%26noUDP%26sock%3dcollector#2120&PrivNet=gridka.de&addrs=[2a00-139c-9-0-8fb0-9e1-2007-c333]-9618+157.180.231.47-9618&alias=c03-001-175.gridka.de&noUDP&sock=startd_4589_4033>
+	SlotName: slot1_6@c03-001-175.gridka.de
+	AvailableGPUs = { GPUs_GPU_adfd71c5 }
+	CondorScratchDir = "/var/lib/condor/execute/dir_861633"
+	Cpus = 2
+	Disk = 90005280
+	GPUs = 1
+	GPUs_GPU_adfd71c5 = [ Id = "GPU-adfd71c5"; Capability = 8.0; DeviceName = "NVIDIA A100-PCIE-40GB"; DeviceUuid = "adfd71c5-135a-106c-5c3a-61eb8e713132"; ECCEnabled = true; NvidiaDriver = "610.57.04"; DriverVersion = 13.3; DevicePciBusId = "0000:A1:00.0"; GlobalMemoryMb = 40464; MaxSupportedVersion = 13030 ]
+	Memory = 65664
+...
+006 (760391.000.000) 2026-12-19 03:20:15 Image size of job updated: 14
+	14  -  MemoryUsage of job (MB)
+	14836  -  ResidentSetSize of job (KB)
+...
+006 (760391.000.000) 2026-12-19 03:22:18 Image size of job updated: 8136
+	8136  -  MemoryUsage of job (MB)
+	8331820  -  ResidentSetSize of job (KB)
+...
+040 (760391.000.000) 2026-12-19 03:22:18 Started transferring output files
+...
+040 (760391.000.000) 2026-12-19 03:22:18 Finished transferring output files
+...
+005 (760391.000.000) 2026-12-19 03:22:28 Job terminated.
+	(1) Normal termination (return value 2)
+		Usr 0 00:00:01, Sys 0 00:00:01  -  Run Remote Usage
+		Usr 0 00:00:00, Sys 0 00:00:00  -  Run Local Usage
+		Usr 0 00:00:01, Sys 0 00:00:01  -  Total Remote Usage
+		Usr 0 00:00:00, Sys 0 00:00:00  -  Total Local Usage
+	122744  -  Run Bytes Sent By Job
+	29162891612  -  Run Bytes Received By Job
+	122744  -  Total Bytes Sent By Job
+	29162891612  -  Total Bytes Received By Job
+	Partitionable Resources :       Usage  Request Allocated Assigned
+	   Cpus                 :        0.00        2         2 
+	   Disk (KB)            : 28715378    90000000  90005280 
+	   GPUs                 :        0           1         1 "GPU-adfd71c5"
+	   GpusMemory (MB)      :      500                       
+	   Memory (MB)          :     8136       65600     65664 
+	   TimeExecute (s)      :      131                       
+	   TimeSlotBusy (s)     :      437                       
+...

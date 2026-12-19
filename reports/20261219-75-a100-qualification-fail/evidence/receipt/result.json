@@ -1,0 +1,315 @@
+{
+  "after": {
+    "free": 40461,
+    "name": "NVIDIA A100-PCIE-40GB",
+    "total": 40960,
+    "used": 4,
+    "uuid": "GPU-adfd71c5-135a-106c-5c3a-61eb8e713132"
+  },
+  "assignment": {
+    "PBC_ASSIGNED": "GPU-adfd71c5",
+    "_CONDOR_AssignedGPUs": "GPU-adfd71c5",
+    "_CONDOR_MACHINE_AD": "GPU-adfd71c5"
+  },
+  "binaries": {
+    "libggml-cuda.so": "56bdbdc3bcfa109e57406af682c991ea4b1250d946a0ab95e6fc8135ac79859a",
+    "libggml-cuda.so.0": "56bdbdc3bcfa109e57406af682c991ea4b1250d946a0ab95e6fc8135ac79859a",
+    "libggml-cuda.so.0.27.0": "56bdbdc3bcfa109e57406af682c991ea4b1250d946a0ab95e6fc8135ac79859a",
+    "llama-server": "5ceec2eb60dce54a651d49361a076e5d3d051cf8fa87af8b0f4f801afb25185e"
+  },
+  "cleanup_extra": {
+    "sidecar_iso": {
+      "exit": 0,
+      "forced_kill": false
+    }
+  },
+  "commit": "620d2225cc436ab0b001e3200e590e3b286ef9ab",
+  "cuda_visible_devices": "GPU-adfd71c5-135a-106c-5c3a-61eb8e713132",
+  "decision_checks": {},
+  "errors": [
+    "Traceback (most recent call last):\n  File \"/var/lib/condor/execute/dir_861633/replay75.py\", line 448, in main\n    iso_side.append(call_sidecar(st))\n                    ^^^^^^^^^^^^^^^^\n  File \"/var/lib/condor/execute/dir_861633/replay75.py\", line 303, in call_sidecar\n    return valid_sidecar(r)\n           ^^^^^^^^^^^^^^^^\n  File \"/var/lib/condor/execute/dir_861633/replay75.py\", line 282, in valid_sidecar\n    raise ValueError(\"sidecar HTTP request failed\")\nValueError: sidecar HTTP request failed\n"
+  ],
+  "finished": "2026-12-19T02:22:17Z",
+  "fixture": {
+    "sha256": "4c6a0eb4dd24fa5cc23c8e7ae844dd1c69a8a89f548b45688f51e23643bdb3a0",
+    "steps": [
+      {
+        "node": "openml_ionosphere",
+        "prompt_chars": 2301,
+        "seed": 1901510013,
+        "trial_id": "openml_ionosphere__s103-trial-002"
+      },
+      {
+        "node": "digits_mlp",
+        "prompt_chars": 2503,
+        "seed": 1203278704,
+        "trial_id": "digits_mlp__s104-trial-003"
+      },
+      {
+        "node": "tabular_mlp",
+        "prompt_chars": 2632,
+        "seed": 699152544,
+        "trial_id": "tabular_mlp__s102-trial-004"
+      },
+      {
+        "node": "openml_breast_w",
+        "prompt_chars": 2802,
+        "seed": 1602223309,
+        "trial_id": "openml_breast_w__s105-trial-006"
+      },
+      {
+        "node": "openml_ionosphere",
+        "prompt_chars": 3016,
+        "seed": 1833089500,
+        "trial_id": "openml_ionosphere__s103-trial-008"
+      },
+      {
+        "node": "openml_ionosphere",
+        "prompt_chars": 3255,
+        "seed": 2231542582,
+        "trial_id": "openml_ionosphere__s103-trial-010"
+      },
+      {
+        "node": "openml_ionosphere",
+        "prompt_chars": 3483,
+        "seed": 2960460167,
+        "trial_id": "openml_ionosphere__s103-trial-012"
+      },
+      {
+        "node": "openml_breast_w",
+        "prompt_chars": 3765,
+        "seed": 2309438797,
+        "trial_id": "openml_breast_w__s105-trial-014"
+      }
+    ]
+  },
+  "fixture_sha256": "4c6a0eb4dd24fa5cc23c8e7ae844dd1c69a8a89f548b45688f51e23643bdb3a0",
+  "hashes": {
+    ".gitattributes": "34448b82c17d60fec9b65b1f093c115ddbaadc04beb1b0140b6bfed2e012a930",
+    "LICENSE": "50cbab8a892c5f2993b8c7351a99182507472def3b1374558308605d99b86b32",
+    "README.md": "76ead24ea3de5a52610c755ffa0b6e7cb51e3c413f124a3776bc6f16b694474e",
+    "config.json": "ddc63e1c717afa86c865bb5e01313d89d72bb53b97ad4a8a03ba8510c0621670",
+    "google_gemma-4-31B-it-Q4_K_M.gguf": "2959c1b0a4f792493bb0092846ea06aec54547e47be979c282634d938d501b75",
+    "merges.txt": "a9d356d7bdf1ef4949e3e748e95b8e10ad9d4e2e838eddc38a0a7b6b94d1db8d",
+    "model.safetensors-00001-of-00002.safetensors": "df547074dce70532a0493e5433152bd17a65efb89088cfabc2e7e2371a93d712",
+    "model.safetensors-00002-of-00002.safetensors": "590fbaac095dd31db886c322d9d2f7df47777966391acf306ddddc3e4e3a15ef",
+    "model.safetensors.index.json": "eae340074abb0a5f31a6621f7ae8e8248a7c1790df04a722c4e4b70c2a6d1dbb",
+    "preprocessor_config.json": "27225450ac9c6529872ee1924fcb0962ff5634834f817040f444118116f4e516",
+    "tokenizer.json": "fe000e3ed39ed12b8d2481d527d44f93c65d37e87645d2dcc80d1bf9d50d2927",
+    "tokenizer_config.json": "3891e840d7dc5fca0af33d3a25083a735e36fe06214e3f707024820cb6b9f89c",
+    "video_preprocessor_config.json": "d039cd7d88b3502a99edd455496b75b44ecf7dd3b3669748bafac37e6cecc085",
+    "vocab.json": "ce99b4cb2983d118806ce0a8b777a35b093e2000a503ebde25853284c9dfa003"
+  },
+  "image": "ghcr.io/dowlingwong/r1-htc-gpu@sha256:49dd9900e0bbb004fe1f45573583cf0cffeb9fe3d98f0ef6d3aa16fb4fe75949",
+  "initial": {
+    "free": 40461,
+    "name": "NVIDIA A100-PCIE-40GB",
+    "total": 40960,
+    "used": 4,
+    "uuid": "GPU-adfd71c5-135a-106c-5c3a-61eb8e713132"
+  },
+  "job_ad": {
+    "RemoteWallClockTime": null,
+    "containerimage": "docker://ghcr.io/dowlingwong/r1-htc-gpu@sha256:49dd9900e0bbb004fe1f45573583cf0cffeb9fe3d98f0ef6d3aa16fb4fe75949",
+    "globaljobid": "deepthought.etp.kit.edu#760391.0#1797646465",
+    "jobstartdate": "1797646501",
+    "numjobstarts": "0",
+    "qdate": "1797646465",
+    "requestgpus": "1"
+  },
+  "key": "pbc-20261219-75-a100-qual",
+  "modes": {
+    "isolated_proposer": {
+      "min_free_mib": 18881,
+      "peak_gpu_mib": 21583,
+      "samples": 74
+    },
+    "isolated_sidecar": {
+      "min_free_mib": 31001,
+      "peak_gpu_mib": 9463,
+      "samples": 80
+    }
+  },
+  "prop_matching": {},
+  "requests": [
+    {
+      "mode": "isolated_proposer",
+      "responses": [
+        {
+          "completion_tokens": 99,
+          "content": "{\"summary\": \"increase-C-1.0\", \"rationale\": \"Increasing the regularization strength C may allow the model to fit the training data better, potentially improving the AUC on this small dataset.\", \"objective\": \"In config.yaml, change C from 0.15 to 1.0. Edit only config.yaml.\", \"param\": \"C\", \"old_value\": \"0.15\", \"new_value\": \"1.0\"}",
+          "content_sha256": "f99af83feb36069be424806c691099463ad013982600c3e6da8f12fbd657c0c9",
+          "prompt_tokens": 650,
+          "raw_bytes": 981,
+          "seconds": 3.673642462003045
+        },
+        {
+          "completion_tokens": 96,
+          "content": "{\"summary\": \"reduce-alpha-1e-5\", \"rationale\": \"Reducing regularization may allow the model to fit the digits dataset more closely, potentially increasing validation accuracy.\", \"objective\": \"In train.py, change ALPHA from 1e-4 to 1e-5. Edit only train.py.\", \"param\": \"ALPHA\", \"old_value\": \"1e-4\", \"new_value\": \"1e-5\"}",
+          "content_sha256": "defea4c156b0f049bf12e3c15543e51d587f3ddc9fe933db4f9ef9b32a26080b",
+          "prompt_tokens": 753,
+          "raw_bytes": 972,
+          "seconds": 3.7163787050012616
+        },
+        {
+          "completion_tokens": 98,
+          "content": "{\"summary\": \"increase-alpha-1e-3\", \"rationale\": \"Increasing L2 regularization may help the model generalize better and reduce overfitting to the 8% label noise.\", \"objective\": \"In train.py, change ALPHA from 1e-4 to 1e-3. Edit only train.py.\", \"param\": \"ALPHA\", \"old_value\": \"1e-4\", \"new_value\": \"1e-3\"}",
+          "content_sha256": "59d2dc9e3f6e638f39d605fd2573cd4e4c25f7dbb553b61cbac21d4d738e3663",
+          "prompt_tokens": 817,
+          "raw_bytes": 956,
+          "seconds": 3.890370705004898
+        },
+        {
+          "completion_tokens": 93,
+          "content": "{\"summary\": \"reduce-C-0.1\", \"rationale\": \"Since increasing C led to a decrease in val_auc, increasing regularization by decreasing C may improve generalization.\", \"objective\": \"In config.yaml, change C from 0.3 to 0.1. Edit only config.yaml.\", \"param\": \"C\", \"old_value\": \"0.3\", \"new_value\": \"0.1\"}",
+          "content_sha256": "c5453327a0fda91494ccfaaa39acca74e129e447f4a6b50c5fc062c22b65d1e6",
+          "prompt_tokens": 927,
+          "raw_bytes": 951,
+          "seconds": 3.8768078399953083
+        },
+        {
+          "completion_tokens": 96,
+          "content": "{\"summary\": \"reduce-C-0.8\", \"rationale\": \"Since increasing C beyond 1.0 led to a performance drop, slightly increasing regularization by reducing C may improve generalization.\", \"objective\": \"In config.yaml, change C from 1.0 to 0.8. Edit only config.yaml.\", \"param\": \"C\", \"old_value\": \"1.0\", \"new_value\": \"0.8\"}",
+          "content_sha256": "29c41f8947e80e5c6615de2fa54b0a28b0a8e0583f554659ad202ff735cbccfa",
+          "prompt_tokens": 1028,
+          "raw_bytes": 968,
+          "seconds": 4.0814402000032715
+        },
+        {
+          "completion_tokens": 96,
+          "content": "{\"summary\": \"reduce-C-0.8\", \"rationale\": \"Since increasing C beyond 1.0 led to a performance drop, slightly increasing regularization by reducing C may improve generalization.\", \"objective\": \"In config.yaml, change C from 1.0 to 0.8. Edit only config.yaml.\", \"param\": \"C\", \"old_value\": \"1.0\", \"new_value\": \"0.8\"}",
+          "content_sha256": "29c41f8947e80e5c6615de2fa54b0a28b0a8e0583f554659ad202ff735cbccfa",
+          "prompt_tokens": 1147,
+          "raw_bytes": 968,
+          "seconds": 4.243324400995334
+        },
+        {
+          "completion_tokens": 97,
+          "content": "{\"summary\": \"reduce-C-0.8\", \"rationale\": \"Since increasing C beyond 1.0 led to a performance drop, testing a slightly more regularized model may improve generalization.\", \"objective\": \"In config.yaml, change C from 1.0 to 0.8. Edit only config.yaml.\", \"param\": \"C\", \"old_value\": \"1.0\", \"new_value\": \"0.8\"}",
+          "content_sha256": "2795aa5016103a9c4e34c0023b35d4c6776035538dd221cc885d9dfc600cd935",
+          "prompt_tokens": 1251,
+          "raw_bytes": 963,
+          "seconds": 4.405489718999888
+        },
+        {
+          "completion_tokens": 94,
+          "content": "{\"summary\": \"reduce-C-0.1\", \"rationale\": \"Since increasing C consistently led to a decrease in val_auc, testing a smaller regularization strength may improve generalization.\", \"objective\": \"In config.yaml, change C from 0.3 to 0.1. Edit only config.yaml.\", \"param\": \"C\", \"old_value\": \"0.3\", \"new_value\": \"0.1\"}",
+          "content_sha256": "444eb0265fbd576393ab5dbb602ffae75a9a9c8a35209bc69bde211e0f88fa51",
+          "prompt_tokens": 1442,
+          "raw_bytes": 969,
+          "seconds": 4.498463941003138
+        }
+      ]
+    }
+  ],
+  "script_end_epoch": 1797646937.9449632,
+  "script_runtime_s": 126.94075512886047,
+  "script_start_epoch": 1797646811.004208,
+  "services": {
+    "isolated_proposer": {
+      "proposer_iso": {
+        "argv": [
+          "/opt/r1/llama/bin/llama-server",
+          "-m",
+          "/var/lib/condor/execute/dir_861633/google_gemma-4-31B-it-Q4_K_M.gguf",
+          "--alias",
+          "gemma4_31b",
+          "-c",
+          "32768",
+          "-ngl",
+          "999",
+          "-np",
+          "1",
+          "--jinja",
+          "--chat-template-kwargs",
+          "{\"enable_thinking\":false}",
+          "--cache-type-k",
+          "q8_0",
+          "--cache-type-v",
+          "q8_0",
+          "--no-webui",
+          "--host",
+          "127.0.0.1",
+          "--port",
+          "18097",
+          "--threads",
+          "2"
+        ],
+        "cuda": "GPU-adfd71c5-135a-106c-5c3a-61eb8e713132",
+        "health": {
+          "first_http_s": 0.001131311000790447,
+          "json": {
+            "status": "ok"
+          },
+          "ok": true,
+          "seconds": 10.574983731996326
+        },
+        "mode": "isolated_proposer",
+        "pid": 1200,
+        "startup_s": 10.57625149100204
+      },
+      "stop": {
+        "proposer_iso": {
+          "exit": 0,
+          "forced_kill": false
+        }
+      }
+    },
+    "isolated_sidecar": {
+      "sidecar_iso": {
+        "argv": [
+          "/opt/r1/envs/trackp/bin/python3",
+          "-I",
+          "-B",
+          "/var/lib/condor/execute/dir_861633/sidecar_qual.py",
+          "/var/lib/condor/execute/dir_861633",
+          "18098",
+          "/var/lib/condor/execute/dir_861633/receipt/placement_isolated.json"
+        ],
+        "cuda": "GPU-adfd71c5-135a-106c-5c3a-61eb8e713132",
+        "health": {
+          "first_http_s": 0.0020481629981077276,
+          "json": {
+            "digest": "a27ed3f1cd136a8aaef6104f84d40c39defa7ecee3138b7b3a75a00c14caea0e",
+            "status": "ok",
+            "version": "A5/c3_sidecar/v1/Qwen/Qwen3.5-4B-Base@1001bb4d826a52d1f399e183466143f4da7b741b"
+          },
+          "ok": true,
+          "seconds": 37.55075410800055
+        },
+        "mode": "isolated_sidecar",
+        "pid": 1613,
+        "startup_s": 37.552133687000605
+      }
+    }
+  },
+  "sidecar_matching": {},
+  "started": "2026-12-19T02:20:11Z",
+  "status": "FAIL",
+  "task": "compute/20261219-75",
+  "version": {
+    "cmd": [
+      "/opt/r1/llama/bin/llama-server",
+      "--version"
+    ],
+    "rc": 0,
+    "stderr": "version: 0.7.0-dev (build 11669, commit 620d2225c)\nbuilt with GNU 11.5.0 for Linux x86_64\n",
+    "stdout": ""
+  },
+  "workload": {
+    "arm_weights": {
+      "K": 0.25,
+      "L": 0.25,
+      "P": 0.25,
+      "X": 0.25
+    },
+    "manager_calls_per_campaign": 20,
+    "sidecar_forecasts_per_sidecar_arm_campaign": 6,
+    "tolerances": {
+      "forecast_l1": 0.0001,
+      "forecast_max_abs": 1e-05
+    },
+    "worker_runs_per_campaign": 20,
+    "worker_seconds_per_campaign": 32.27698792645242
+  }
+}

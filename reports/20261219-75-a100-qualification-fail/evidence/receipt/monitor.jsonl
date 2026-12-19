@@ -1,0 +1,208 @@
+{"t": 63819.803959104, "mode": null, "used_mib": 4, "free_mib": 40461}
+{"t": 63820.398441537, "mode": null, "used_mib": 4, "free_mib": 40461}
+{"t": 63820.997280844, "mode": null, "used_mib": 4, "free_mib": 40461}
+{"t": 63821.586181112, "mode": null, "used_mib": 4, "free_mib": 40461}
+{"t": 63822.168023078, "mode": null, "used_mib": 4, "free_mib": 40461}
+{"t": 63822.757776749, "mode": null, "used_mib": 4, "free_mib": 40461}
+{"t": 63823.341189172, "mode": null, "used_mib": 4, "free_mib": 40461}
+{"t": 63823.931181222, "mode": null, "used_mib": 4, "free_mib": 40461}
+{"t": 63824.52004848, "mode": null, "used_mib": 4, "free_mib": 40461}
+{"t": 63825.11124063, "mode": null, "used_mib": 4, "free_mib": 40461}
+{"t": 63825.703801088, "mode": null, "used_mib": 4, "free_mib": 40461}
+{"t": 63826.296821143, "mode": null, "used_mib": 4, "free_mib": 40461}
+{"t": 63826.883582999, "mode": null, "used_mib": 4, "free_mib": 40461}
+{"t": 63827.468098793, "mode": null, "used_mib": 4, "free_mib": 40461}
+{"t": 63828.056282687, "mode": null, "used_mib": 4, "free_mib": 40461}
+{"t": 63828.658317458, "mode": null, "used_mib": 4, "free_mib": 40461}
+{"t": 63829.264446085, "mode": null, "used_mib": 4, "free_mib": 40461}
+{"t": 63829.85128751, "mode": null, "used_mib": 4, "free_mib": 40461}
+{"t": 63830.435555247, "mode": null, "used_mib": 4, "free_mib": 40461}
+{"t": 63831.02256195, "mode": null, "used_mib": 4, "free_mib": 40461}
+{"t": 63831.608878529, "mode": null, "used_mib": 4, "free_mib": 40461}
+{"t": 63832.199509623, "mode": null, "used_mib": 4, "free_mib": 40461}
+{"t": 63832.785695324, "mode": null, "used_mib": 4, "free_mib": 40461}
+{"t": 63833.370066599, "mode": null, "used_mib": 4, "free_mib": 40461}
+{"t": 63833.9525506, "mode": null, "used_mib": 4, "free_mib": 40461}
+{"t": 63834.537063373, "mode": null, "used_mib": 4, "free_mib": 40461}
+{"t": 63835.122948576, "mode": null, "used_mib": 4, "free_mib": 40461}
+{"t": 63835.710609575, "mode": null, "used_mib": 4, "free_mib": 40461}
+{"t": 63836.300836162, "mode": null, "used_mib": 4, "free_mib": 40461}
+{"t": 63836.887089532, "mode": null, "used_mib": 4, "free_mib": 40461}
+{"t": 63837.474077126, "mode": null, "used_mib": 4, "free_mib": 40461}
+{"t": 63838.056703165, "mode": null, "used_mib": 4, "free_mib": 40461}
+{"t": 63838.650409294, "mode": null, "used_mib": 4, "free_mib": 40461}
+{"t": 63839.247172018, "mode": null, "used_mib": 4, "free_mib": 40461}
+{"t": 63839.836512753, "mode": null, "used_mib": 4, "free_mib": 40461}
+{"t": 63840.426563932, "mode": null, "used_mib": 4, "free_mib": 40461}
+{"t": 63841.013700304, "mode": null, "used_mib": 4, "free_mib": 40461}
+{"t": 63841.602148056, "mode": null, "used_mib": 4, "free_mib": 40461}
+{"t": 63842.19032249, "mode": null, "used_mib": 4, "free_mib": 40461}
+{"t": 63842.775130062, "mode": null, "used_mib": 4, "free_mib": 40461}
+{"t": 63843.356303113, "mode": null, "used_mib": 4, "free_mib": 40461}
+{"t": 63843.944915064, "mode": null, "used_mib": 4, "free_mib": 40461}
+{"t": 63844.538443914, "mode": null, "used_mib": 4, "free_mib": 40461}
+{"t": 63845.126482439, "mode": null, "used_mib": 4, "free_mib": 40461}
+{"t": 63845.714337626, "mode": null, "used_mib": 4, "free_mib": 40461}
+{"t": 63846.306459188, "mode": null, "used_mib": 4, "free_mib": 40461}
+{"t": 63846.901742424, "mode": null, "used_mib": 4, "free_mib": 40461}
+{"t": 63847.489432582, "mode": null, "used_mib": 4, "free_mib": 40461}
+{"t": 63848.078106503, "mode": null, "used_mib": 4, "free_mib": 40461}
+{"t": 63848.664807099, "mode": null, "used_mib": 4, "free_mib": 40461}
+{"t": 63849.278941731, "mode": null, "used_mib": 4, "free_mib": 40461}
+{"t": 63849.859921174, "mode": null, "used_mib": 4, "free_mib": 40461}
+{"t": 63850.448604384, "mode": null, "used_mib": 4, "free_mib": 40461}
+{"t": 63851.036143813, "mode": null, "used_mib": 4, "free_mib": 40461}
+{"t": 63851.62150877, "mode": "isolated_proposer", "used_mib": 4, "free_mib": 40461, "proposer_iso": {"pids": [1200], "ticks": 34, "rss_kb": 184216, "cpu_pct": 0.0}}
+{"t": 63852.260900877, "mode": "isolated_proposer", "used_mib": 425, "free_mib": 40039, "proposer_iso": {"pids": [1200], "ticks": 97, "rss_kb": 312048, "cpu_pct": 98.53108805974786}}
+{"t": 63852.848460176, "mode": "isolated_proposer", "used_mib": 425, "free_mib": 40039, "proposer_iso": {"pids": [1200], "ticks": 155, "rss_kb": 396840, "cpu_pct": 98.71344066706169}}
+{"t": 63853.43542919, "mode": "isolated_proposer", "used_mib": 425, "free_mib": 40039, "proposer_iso": {"pids": [1200], "ticks": 214, "rss_kb": 388960, "cpu_pct": 100.5163792168172}}
+{"t": 63854.021199224, "mode": "isolated_proposer", "used_mib": 425, "free_mib": 40039, "proposer_iso": {"pids": [1200], "ticks": 271, "rss_kb": 394796, "cpu_pct": 97.30781141350471}}
+{"t": 63854.606542211, "mode": "isolated_proposer", "used_mib": 425, "free_mib": 40039, "proposer_iso": {"pids": [1200], "ticks": 330, "rss_kb": 1601164, "cpu_pct": 100.79560413411654}}
+{"t": 63855.200436548, "mode": "isolated_proposer", "used_mib": 425, "free_mib": 40039, "proposer_iso": {"pids": [1200], "ticks": 389, "rss_kb": 6138876, "cpu_pct": 99.34427106591768}}
+{"t": 63855.788379674, "mode": "isolated_proposer", "used_mib": 425, "free_mib": 40039, "proposer_iso": {"pids": [1200], "ticks": 447, "rss_kb": 10655356, "cpu_pct": 98.64899755687624}}
+{"t": 63856.378089625, "mode": "isolated_proposer", "used_mib": 425, "free_mib": 40039, "proposer_iso": {"pids": [1200], "ticks": 506, "rss_kb": 15157948, "cpu_pct": 100.04918502657267}}
+{"t": 63856.961359439, "mode": "isolated_proposer", "used_mib": 19101, "free_mib": 21363, "proposer_iso": {"pids": [1200], "ticks": 564, "rss_kb": 19546804, "cpu_pct": 99.43939941314521}}
+{"t": 63857.54864794, "mode": "isolated_proposer", "used_mib": 19101, "free_mib": 21363, "proposer_iso": {"pids": [1200], "ticks": 622, "rss_kb": 19546828, "cpu_pct": 98.75895731256026}}
+{"t": 63858.13856196, "mode": "isolated_proposer", "used_mib": 19101, "free_mib": 21363, "proposer_iso": {"pids": [1200], "ticks": 680, "rss_kb": 19546852, "cpu_pct": 98.3194127174437}}
+{"t": 63858.750075514, "mode": "isolated_proposer", "used_mib": 19101, "free_mib": 21363, "proposer_iso": {"pids": [1200], "ticks": 741, "rss_kb": 19546876, "cpu_pct": 99.75249052253174}}
+{"t": 63859.337660243, "mode": "isolated_proposer", "used_mib": 19101, "free_mib": 21363, "proposer_iso": {"pids": [1200], "ticks": 800, "rss_kb": 19546900, "cpu_pct": 100.4110506757549}}
+{"t": 63859.927174236, "mode": "isolated_proposer", "used_mib": 19101, "free_mib": 21363, "proposer_iso": {"pids": [1200], "ticks": 858, "rss_kb": 19546924, "cpu_pct": 98.38612940272355}}
+{"t": 63860.51534673, "mode": "isolated_proposer", "used_mib": 19101, "free_mib": 21363, "proposer_iso": {"pids": [1200], "ticks": 916, "rss_kb": 12754248, "cpu_pct": 98.61052768011609}}
+{"t": 63861.105930524, "mode": "isolated_proposer", "used_mib": 19101, "free_mib": 21363, "proposer_iso": {"pids": [1200], "ticks": 975, "rss_kb": 4687176, "cpu_pct": 99.90114967481672}}
+{"t": 63861.693660952, "mode": "isolated_proposer", "used_mib": 21563, "free_mib": 18901, "proposer_iso": {"pids": [1200], "ticks": 1026, "rss_kb": 1715904, "cpu_pct": 86.77447613786208}}
+{"t": 63862.282393341, "mode": "isolated_proposer", "used_mib": 21583, "free_mib": 18881, "proposer_iso": {"pids": [1200], "ticks": 1069, "rss_kb": 1826108, "cpu_pct": 73.03827817699872}}
+{"t": 63862.864607012, "mode": "isolated_proposer", "used_mib": 21583, "free_mib": 18881, "proposer_iso": {"pids": [1200], "ticks": 1128, "rss_kb": 2116028, "cpu_pct": 101.33736622657267}}
+{"t": 63863.453822588, "mode": "isolated_proposer", "used_mib": 21583, "free_mib": 18881, "proposer_iso": {"pids": [1200], "ticks": 1186, "rss_kb": 2116028, "cpu_pct": 98.4359585223976}}
+{"t": 63864.039612651, "mode": "isolated_proposer", "used_mib": 21583, "free_mib": 18881, "proposer_iso": {"pids": [1200], "ticks": 1245, "rss_kb": 2116028, "cpu_pct": 100.71867675231019}}
+{"t": 63864.628632668, "mode": "isolated_proposer", "used_mib": 21583, "free_mib": 18881, "proposer_iso": {"pids": [1200], "ticks": 1303, "rss_kb": 2116028, "cpu_pct": 98.46863998916803}}
+{"t": 63865.21711994, "mode": "isolated_proposer", "used_mib": 21583, "free_mib": 18881, "proposer_iso": {"pids": [1200], "ticks": 1362, "rss_kb": 2116028, "cpu_pct": 100.25705364698032}}
+{"t": 63865.808377848, "mode": "isolated_proposer", "used_mib": 21583, "free_mib": 18881, "proposer_iso": {"pids": [1200], "ticks": 1420, "rss_kb": 2466160, "cpu_pct": 98.09593954792837}}
+{"t": 63866.393714035, "mode": "isolated_proposer", "used_mib": 21583, "free_mib": 18881, "proposer_iso": {"pids": [1200], "ticks": 1479, "rss_kb": 2885228, "cpu_pct": 100.79677510128943}}
+{"t": 63866.980907227, "mode": "isolated_proposer", "used_mib": 21583, "free_mib": 18881, "proposer_iso": {"pids": [1200], "ticks": 1536, "rss_kb": 2885236, "cpu_pct": 97.07197014003613}}
+{"t": 63867.563286198, "mode": "isolated_proposer", "used_mib": 21583, "free_mib": 18881, "proposer_iso": {"pids": [1200], "ticks": 1595, "rss_kb": 2885260, "cpu_pct": 101.30860305436886}}
+{"t": 63868.153576644, "mode": "isolated_proposer", "used_mib": 21583, "free_mib": 18881, "proposer_iso": {"pids": [1200], "ticks": 1654, "rss_kb": 2885260, "cpu_pct": 99.95079608628048}}
+{"t": 63868.740793146, "mode": "isolated_proposer", "used_mib": 21583, "free_mib": 18881, "proposer_iso": {"pids": [1200], "ticks": 1712, "rss_kb": 2885260, "cpu_pct": 98.77106621275587}}
+{"t": 63869.335683985, "mode": "isolated_proposer", "used_mib": 21583, "free_mib": 18881, "proposer_iso": {"pids": [1200], "ticks": 1771, "rss_kb": 3529096, "cpu_pct": 99.17785941809}}
+{"t": 63869.924527533, "mode": "isolated_proposer", "used_mib": 21583, "free_mib": 18881, "proposer_iso": {"pids": [1200], "ticks": 1830, "rss_kb": 3410376, "cpu_pct": 100.19639376246931}}
+{"t": 63870.509599142, "mode": "isolated_proposer", "used_mib": 21583, "free_mib": 18881, "proposer_iso": {"pids": [1200], "ticks": 1887, "rss_kb": 3758984, "cpu_pct": 97.42397190922087}}
+{"t": 63871.096320815, "mode": "isolated_proposer", "used_mib": 21583, "free_mib": 18881, "proposer_iso": {"pids": [1200], "ticks": 1946, "rss_kb": 3758984, "cpu_pct": 100.55875335005274}}
+{"t": 63871.684666158, "mode": "isolated_proposer", "used_mib": 21583, "free_mib": 18881, "proposer_iso": {"pids": [1200], "ticks": 2004, "rss_kb": 3758984, "cpu_pct": 98.58155705675772}}
+{"t": 63872.266688734, "mode": "isolated_proposer", "used_mib": 21583, "free_mib": 18881, "proposer_iso": {"pids": [1200], "ticks": 2062, "rss_kb": 3758984, "cpu_pct": 99.65249182988774}}
+{"t": 63872.861335694, "mode": "isolated_proposer", "used_mib": 21583, "free_mib": 18881, "proposer_iso": {"pids": [1200], "ticks": 2122, "rss_kb": 3758984, "cpu_pct": 100.90020472066062}}
+{"t": 63873.443720825, "mode": "isolated_proposer", "used_mib": 21583, "free_mib": 18881, "proposer_iso": {"pids": [1200], "ticks": 2179, "rss_kb": 4186560, "cpu_pct": 97.87337788247375}}
+{"t": 63874.026432723, "mode": "isolated_proposer", "used_mib": 21583, "free_mib": 18881, "proposer_iso": {"pids": [1200], "ticks": 2237, "rss_kb": 4361244, "cpu_pct": 99.53460740878367}}
+{"t": 63874.615680919, "mode": "isolated_proposer", "used_mib": 21583, "free_mib": 18881, "proposer_iso": {"pids": [1200], "ticks": 2296, "rss_kb": 4753532, "cpu_pct": 100.12758698435987}}
+{"t": 63875.21037922, "mode": "isolated_proposer", "used_mib": 21583, "free_mib": 18881, "proposer_iso": {"pids": [1200], "ticks": 2355, "rss_kb": 4753532, "cpu_pct": 99.20996898898467}}
+{"t": 63875.796514571, "mode": "isolated_proposer", "used_mib": 21583, "free_mib": 18881, "proposer_iso": {"pids": [1200], "ticks": 2413, "rss_kb": 4753532, "cpu_pct": 98.9532535468519}}
+{"t": 63876.37913144, "mode": "isolated_proposer", "used_mib": 21583, "free_mib": 18881, "proposer_iso": {"pids": [1200], "ticks": 2471, "rss_kb": 4753532, "cpu_pct": 99.5508422184614}}
+{"t": 63876.964979264, "mode": "isolated_proposer", "used_mib": 21583, "free_mib": 18881, "proposer_iso": {"pids": [1200], "ticks": 2529, "rss_kb": 4753532, "cpu_pct": 99.00181860246052}}
+{"t": 63877.549116071, "mode": "isolated_proposer", "used_mib": 21583, "free_mib": 18881, "proposer_iso": {"pids": [1200], "ticks": 2587, "rss_kb": 5251956, "cpu_pct": 99.29180853635025}}
+{"t": 63878.141392491, "mode": "isolated_proposer", "used_mib": 21583, "free_mib": 18881, "proposer_iso": {"pids": [1200], "ticks": 2646, "rss_kb": 5883020, "cpu_pct": 99.61564905784783}}
+{"t": 63878.746544997, "mode": "isolated_proposer", "used_mib": 21583, "free_mib": 18881, "proposer_iso": {"pids": [1200], "ticks": 2706, "rss_kb": 5883020, "cpu_pct": 99.14856074384585}}
+{"t": 63879.344343803, "mode": "isolated_proposer", "used_mib": 21583, "free_mib": 18881, "proposer_iso": {"pids": [1200], "ticks": 2765, "rss_kb": 5883020, "cpu_pct": 98.69541291724472}}
+{"t": 63879.932419318, "mode": "isolated_proposer", "used_mib": 21583, "free_mib": 18881, "proposer_iso": {"pids": [1200], "ticks": 2824, "rss_kb": 5883020, "cpu_pct": 100.32725133961482}}
+{"t": 63880.519221993, "mode": "isolated_proposer", "used_mib": 21583, "free_mib": 18881, "proposer_iso": {"pids": [1200], "ticks": 2883, "rss_kb": 5883020, "cpu_pct": 100.54487225997313}}
+{"t": 63881.111635112, "mode": "isolated_proposer", "used_mib": 21583, "free_mib": 18881, "proposer_iso": {"pids": [1200], "ticks": 2941, "rss_kb": 6017876, "cpu_pct": 97.90465156852115}}
+{"t": 63881.708230868, "mode": "isolated_proposer", "used_mib": 21583, "free_mib": 18881, "proposer_iso": {"pids": [1200], "ticks": 3001, "rss_kb": 6366268, "cpu_pct": 100.57061150188403}}
+{"t": 63882.296975017, "mode": "isolated_proposer", "used_mib": 21583, "free_mib": 18881, "proposer_iso": {"pids": [1200], "ticks": 3060, "rss_kb": 6802160, "cpu_pct": 100.21331014451668}}
+{"t": 63882.880775037, "mode": "isolated_proposer", "used_mib": 21583, "free_mib": 18881, "proposer_iso": {"pids": [1200], "ticks": 3118, "rss_kb": 7069668, "cpu_pct": 99.34908875098489}}
+{"t": 63883.468809102, "mode": "isolated_proposer", "used_mib": 21583, "free_mib": 18881, "proposer_iso": {"pids": [1200], "ticks": 3176, "rss_kb": 7069668, "cpu_pct": 98.63374156792906}}
+{"t": 63884.052572112, "mode": "isolated_proposer", "used_mib": 21583, "free_mib": 18881, "proposer_iso": {"pids": [1200], "ticks": 3235, "rss_kb": 7069668, "cpu_pct": 101.06841130623805}}
+{"t": 63884.643733502, "mode": "isolated_proposer", "used_mib": 21583, "free_mib": 18881, "proposer_iso": {"pids": [1200], "ticks": 3293, "rss_kb": 7069668, "cpu_pct": 98.11195551819137}}
+{"t": 63885.226331752, "mode": "isolated_proposer", "used_mib": 21583, "free_mib": 18881, "proposer_iso": {"pids": [1200], "ticks": 3351, "rss_kb": 7069668, "cpu_pct": 99.55402372123174}}
+{"t": 63885.818492714, "mode": "isolated_proposer", "used_mib": 21583, "free_mib": 18881, "proposer_iso": {"pids": [1200], "ticks": 3410, "rss_kb": 7557976, "cpu_pct": 99.6350718564563}}
+{"t": 63886.408719641, "mode": "isolated_proposer", "used_mib": 21583, "free_mib": 18881, "proposer_iso": {"pids": [1200], "ticks": 3469, "rss_kb": 7870364, "cpu_pct": 99.96155258541104}}
+{"t": 63886.997748178, "mode": "isolated_proposer", "used_mib": 21583, "free_mib": 18881, "proposer_iso": {"pids": [1200], "ticks": 3527, "rss_kb": 8305580, "cpu_pct": 98.4672156887142}}
+{"t": 63887.580512946, "mode": "isolated_proposer", "used_mib": 21583, "free_mib": 18881, "proposer_iso": {"pids": [1200], "ticks": 3586, "rss_kb": 8305580, "cpu_pct": 101.24153559022464}}
+{"t": 63888.168082375, "mode": "isolated_proposer", "used_mib": 21583, "free_mib": 18881, "proposer_iso": {"pids": [1200], "ticks": 3644, "rss_kb": 8305580, "cpu_pct": 98.7117387959417}}
+{"t": 63888.756998564, "mode": "isolated_proposer", "used_mib": 21583, "free_mib": 18881, "proposer_iso": {"pids": [1200], "ticks": 3703, "rss_kb": 8305580, "cpu_pct": 100.18403484559579}}
+{"t": 63889.347525259, "mode": "isolated_proposer", "used_mib": 21583, "free_mib": 18881, "proposer_iso": {"pids": [1200], "ticks": 3761, "rss_kb": 8305580, "cpu_pct": 98.21740573481848}}
+{"t": 63889.929700472, "mode": "isolated_proposer", "used_mib": 21583, "free_mib": 18881, "proposer_iso": {"pids": [1200], "ticks": 3819, "rss_kb": 9545972, "cpu_pct": 99.62636454610194}}
+{"t": 63890.522748636, "mode": "isolated_proposer", "used_mib": 21583, "free_mib": 18881, "proposer_iso": {"pids": [1200], "ticks": 3879, "rss_kb": 8798376, "cpu_pct": 101.1722211482019}}
+{"t": 63891.112272729, "mode": "isolated_proposer", "used_mib": 21583, "free_mib": 18881, "proposer_iso": {"pids": [1200], "ticks": 3938, "rss_kb": 9191940, "cpu_pct": 100.08072732038059}}
+{"t": 63891.699445252, "mode": "isolated_proposer", "used_mib": 21583, "free_mib": 18881, "proposer_iso": {"pids": [1200], "ticks": 3996, "rss_kb": 9627156, "cpu_pct": 98.77846412737682}}
+{"t": 63892.28215072, "mode": "isolated_proposer", "used_mib": 21583, "free_mib": 18881, "proposer_iso": {"pids": [1200], "ticks": 4053, "rss_kb": 9627156, "cpu_pct": 97.81957288967175}}
+{"t": 63892.872239539, "mode": "isolated_proposer", "used_mib": 21583, "free_mib": 18881, "proposer_iso": {"pids": [1200], "ticks": 4112, "rss_kb": 9627156, "cpu_pct": 99.9849481979743}}
+{"t": 63893.478650084, "mode": "isolated_proposer", "used_mib": 21583, "free_mib": 18881, "proposer_iso": {"pids": [1200], "ticks": 4173, "rss_kb": 9627156, "cpu_pct": 100.59191830203994}}
+{"t": 63894.073264236, "mode": "isolated_proposer", "used_mib": 21583, "free_mib": 18881, "proposer_iso": {"pids": [1200], "ticks": 4232, "rss_kb": 9627156, "cpu_pct": 99.22400905058512}}
+{"t": 63894.660532638, "mode": "isolated_proposer", "used_mib": 491, "free_mib": 39973, "proposer_iso": {"pids": [1200], "ticks": 4293, "rss_kb": 0, "cpu_pct": 103.87073404988108}}
+{"t": 63895.251175442, "mode": "isolated_sidecar", "used_mib": 4, "free_mib": 40461, "sidecar_iso": {"pids": [1613], "ticks": 47, "rss_kb": 53868, "cpu_pct": 0.0}}
+{"t": 63895.84008843, "mode": "isolated_sidecar", "used_mib": 4, "free_mib": 40461, "sidecar_iso": {"pids": [1613], "ticks": 118, "rss_kb": 95572, "cpu_pct": 120.56110401119982}}
+{"t": 63896.427234642, "mode": "isolated_sidecar", "used_mib": 4, "free_mib": 40461, "sidecar_iso": {"pids": [1613], "ticks": 176, "rss_kb": 112200, "cpu_pct": 98.78289055577949}}
+{"t": 63897.013248074, "mode": "isolated_sidecar", "used_mib": 4, "free_mib": 40461, "sidecar_iso": {"pids": [1613], "ticks": 234, "rss_kb": 114308, "cpu_pct": 98.9738405854881}}
+{"t": 63897.599255855, "mode": "isolated_sidecar", "used_mib": 4, "free_mib": 40461, "sidecar_iso": {"pids": [1613], "ticks": 293, "rss_kb": 114308, "cpu_pct": 100.6812569952295}}
+{"t": 63898.183355602, "mode": "isolated_sidecar", "used_mib": 4, "free_mib": 40461, "sidecar_iso": {"pids": [1613], "ticks": 350, "rss_kb": 114308, "cpu_pct": 97.58607205826675}}
+{"t": 63898.782327878, "mode": "isolated_sidecar", "used_mib": 4, "free_mib": 40461, "sidecar_iso": {"pids": [1613], "ticks": 410, "rss_kb": 114308, "cpu_pct": 100.17158123046852}}
+{"t": 63899.374674278, "mode": "isolated_sidecar", "used_mib": 4, "free_mib": 40461, "sidecar_iso": {"pids": [1613], "ticks": 469, "rss_kb": 114308, "cpu_pct": 99.60388043201138}}
+{"t": 63899.957523526, "mode": "isolated_sidecar", "used_mib": 4, "free_mib": 40461, "sidecar_iso": {"pids": [1613], "ticks": 527, "rss_kb": 114308, "cpu_pct": 99.51115180995315}}
+{"t": 63900.547611884, "mode": "isolated_sidecar", "used_mib": 4, "free_mib": 40461, "sidecar_iso": {"pids": [1613], "ticks": 585, "rss_kb": 114308, "cpu_pct": 98.29036484679216}}
+{"t": 63901.131103777, "mode": "isolated_sidecar", "used_mib": 4, "free_mib": 40461, "sidecar_iso": {"pids": [1613], "ticks": 644, "rss_kb": 114308, "cpu_pct": 101.11537230943607}}
+{"t": 63901.715325893, "mode": "isolated_sidecar", "used_mib": 4, "free_mib": 40461, "sidecar_iso": {"pids": [1613], "ticks": 702, "rss_kb": 114308, "cpu_pct": 99.27730979662446}}
+{"t": 63902.300537921, "mode": "isolated_sidecar", "used_mib": 4, "free_mib": 40461, "sidecar_iso": {"pids": [1613], "ticks": 760, "rss_kb": 114308, "cpu_pct": 99.1093778401854}}
+{"t": 63902.885367783, "mode": "isolated_sidecar", "used_mib": 4, "free_mib": 40461, "sidecar_iso": {"pids": [1613], "ticks": 818, "rss_kb": 114308, "cpu_pct": 99.17414237703159}}
+{"t": 63903.48042106, "mode": "isolated_sidecar", "used_mib": 4, "free_mib": 40461, "sidecar_iso": {"pids": [1613], "ticks": 877, "rss_kb": 114308, "cpu_pct": 99.15078578749532}}
+{"t": 63904.079163619, "mode": "isolated_sidecar", "used_mib": 4, "free_mib": 40461, "sidecar_iso": {"pids": [1613], "ticks": 936, "rss_kb": 114308, "cpu_pct": 98.53984673916736}}
+{"t": 63904.680016009, "mode": "isolated_sidecar", "used_mib": 4, "free_mib": 40461, "sidecar_iso": {"pids": [1613], "ticks": 995, "rss_kb": 114308, "cpu_pct": 98.19383426239078}}
+{"t": 63905.280415364, "mode": "isolated_sidecar", "used_mib": 4, "free_mib": 40461, "sidecar_iso": {"pids": [1613], "ticks": 1056, "rss_kb": 114308, "cpu_pct": 101.5990431895178}}
+{"t": 63905.869102904, "mode": "isolated_sidecar", "used_mib": 4, "free_mib": 40461, "sidecar_iso": {"pids": [1613], "ticks": 1114, "rss_kb": 114308, "cpu_pct": 98.52425278176351}}
+{"t": 63906.452427667, "mode": "isolated_sidecar", "used_mib": 4, "free_mib": 40461, "sidecar_iso": {"pids": [1613], "ticks": 1171, "rss_kb": 114308, "cpu_pct": 97.71572135369118}}
+{"t": 63907.035320455, "mode": "isolated_sidecar", "used_mib": 4, "free_mib": 40461, "sidecar_iso": {"pids": [1613], "ticks": 1229, "rss_kb": 114308, "cpu_pct": 99.5037186839748}}
+{"t": 63907.628307999, "mode": "isolated_sidecar", "used_mib": 4, "free_mib": 40461, "sidecar_iso": {"pids": [1613], "ticks": 1289, "rss_kb": 114308, "cpu_pct": 101.18256379341156}}
+{"t": 63908.220328902, "mode": "isolated_sidecar", "used_mib": 4, "free_mib": 40461, "sidecar_iso": {"pids": [1613], "ticks": 1348, "rss_kb": 114308, "cpu_pct": 99.65864330284397}}
+{"t": 63908.827115145, "mode": "isolated_sidecar", "used_mib": 4, "free_mib": 40461, "sidecar_iso": {"pids": [1613], "ticks": 1408, "rss_kb": 114308, "cpu_pct": 98.88160895581007}}
+{"t": 63909.422093553, "mode": "isolated_sidecar", "used_mib": 4, "free_mib": 40461, "sidecar_iso": {"pids": [1613], "ticks": 1467, "rss_kb": 114308, "cpu_pct": 99.16326240862291}}
+{"t": 63910.014438663, "mode": "isolated_sidecar", "used_mib": 4, "free_mib": 40461, "sidecar_iso": {"pids": [1613], "ticks": 1525, "rss_kb": 114308, "cpu_pct": 97.91589230890733}}
+{"t": 63910.606845883, "mode": "isolated_sidecar", "used_mib": 4, "free_mib": 40461, "sidecar_iso": {"pids": [1613], "ticks": 1585, "rss_kb": 114308, "cpu_pct": 101.28168255620164}}
+{"t": 63911.197261289, "mode": "isolated_sidecar", "used_mib": 4, "free_mib": 40461, "sidecar_iso": {"pids": [1613], "ticks": 1643, "rss_kb": 114308, "cpu_pct": 98.23591899897194}}
+{"t": 63911.786835692, "mode": "isolated_sidecar", "used_mib": 4, "free_mib": 40461, "sidecar_iso": {"pids": [1613], "ticks": 1702, "rss_kb": 114308, "cpu_pct": 100.07218715725863}}
+{"t": 63912.371725673, "mode": "isolated_sidecar", "used_mib": 4, "free_mib": 40461, "sidecar_iso": {"pids": [1613], "ticks": 1760, "rss_kb": 114308, "cpu_pct": 99.16394857843595}}
+{"t": 63912.956569324, "mode": "isolated_sidecar", "used_mib": 4, "free_mib": 40461, "sidecar_iso": {"pids": [1613], "ticks": 1818, "rss_kb": 114308, "cpu_pct": 99.17180412399225}}
+{"t": 63913.546410915, "mode": "isolated_sidecar", "used_mib": 4, "free_mib": 40461, "sidecar_iso": {"pids": [1613], "ticks": 1876, "rss_kb": 114308, "cpu_pct": 98.33148575006852}}
+{"t": 63914.135590581, "mode": "isolated_sidecar", "used_mib": 4, "free_mib": 40461, "sidecar_iso": {"pids": [1613], "ticks": 1936, "rss_kb": 114308, "cpu_pct": 101.83650839032295}}
+{"t": 63914.733156549, "mode": "isolated_sidecar", "used_mib": 4, "free_mib": 40461, "sidecar_iso": {"pids": [1613], "ticks": 1995, "rss_kb": 114308, "cpu_pct": 98.733868993642}}
+{"t": 63915.323017239, "mode": "isolated_sidecar", "used_mib": 4, "free_mib": 40461, "sidecar_iso": {"pids": [1613], "ticks": 2053, "rss_kb": 114308, "cpu_pct": 98.32830189092326}}
+{"t": 63915.909299258, "mode": "isolated_sidecar", "used_mib": 4, "free_mib": 40461, "sidecar_iso": {"pids": [1613], "ticks": 2111, "rss_kb": 366856, "cpu_pct": 98.92849877864651}}
+{"t": 63916.497915249, "mode": "isolated_sidecar", "used_mib": 4, "free_mib": 40461, "sidecar_iso": {"pids": [1613], "ticks": 2119, "rss_kb": 411044, "cpu_pct": 13.591203980716353}}
+{"t": 63917.088143156, "mode": "isolated_sidecar", "used_mib": 4, "free_mib": 40461, "sidecar_iso": {"pids": [1613], "ticks": 2170, "rss_kb": 452668, "cpu_pct": 86.40730029058211}}
+{"t": 63917.672762419, "mode": "isolated_sidecar", "used_mib": 4, "free_mib": 40461, "sidecar_iso": {"pids": [1613], "ticks": 2228, "rss_kb": 473352, "cpu_pct": 99.20986814881753}}
+{"t": 63918.254845033, "mode": "isolated_sidecar", "used_mib": 4, "free_mib": 40461, "sidecar_iso": {"pids": [1613], "ticks": 2285, "rss_kb": 492164, "cpu_pct": 97.92424413536833}}
+{"t": 63918.85862685, "mode": "isolated_sidecar", "used_mib": 4, "free_mib": 40461, "sidecar_iso": {"pids": [1613], "ticks": 2345, "rss_kb": 498972, "cpu_pct": 99.37364509923556}}
+{"t": 63919.45338113, "mode": "isolated_sidecar", "used_mib": 4, "free_mib": 40461, "sidecar_iso": {"pids": [1613], "ticks": 2404, "rss_kb": 514048, "cpu_pct": 99.2006312256201}}
+{"t": 63920.038666128, "mode": "isolated_sidecar", "used_mib": 4, "free_mib": 40461, "sidecar_iso": {"pids": [1613], "ticks": 2461, "rss_kb": 515568, "cpu_pct": 97.38845211266968}}
+{"t": 63920.627613606, "mode": "isolated_sidecar", "used_mib": 4, "free_mib": 40461, "sidecar_iso": {"pids": [1613], "ticks": 2520, "rss_kb": 523048, "cpu_pct": 100.17871237104458}}
+{"t": 63921.216220377, "mode": "isolated_sidecar", "used_mib": 4, "free_mib": 40461, "sidecar_iso": {"pids": [1613], "ticks": 2578, "rss_kb": 529248, "cpu_pct": 98.5377723421353}}
+{"t": 63921.813731435, "mode": "isolated_sidecar", "used_mib": 4, "free_mib": 40461, "sidecar_iso": {"pids": [1613], "ticks": 2637, "rss_kb": 538600, "cpu_pct": 98.74294242704613}}
+{"t": 63922.404595267, "mode": "isolated_sidecar", "used_mib": 4, "free_mib": 40461, "sidecar_iso": {"pids": [1613], "ticks": 2696, "rss_kb": 550828, "cpu_pct": 99.85380184920363}}
+{"t": 63922.994725535, "mode": "isolated_sidecar", "used_mib": 4, "free_mib": 40461, "sidecar_iso": {"pids": [1613], "ticks": 2754, "rss_kb": 553156, "cpu_pct": 98.28338444089212}}
+{"t": 63923.575781067, "mode": "isolated_sidecar", "used_mib": 4, "free_mib": 40461, "sidecar_iso": {"pids": [1613], "ticks": 2812, "rss_kb": 593344, "cpu_pct": 99.81834232006331}}
+{"t": 63924.162113956, "mode": "isolated_sidecar", "used_mib": 4, "free_mib": 40461, "sidecar_iso": {"pids": [1613], "ticks": 2869, "rss_kb": 620536, "cpu_pct": 97.21439999173823}}
+{"t": 63924.748915432, "mode": "isolated_sidecar", "used_mib": 4, "free_mib": 40461, "sidecar_iso": {"pids": [1613], "ticks": 2928, "rss_kb": 668868, "cpu_pct": 100.5450777022139}}
+{"t": 63925.339845863, "mode": "isolated_sidecar", "used_mib": 4, "free_mib": 40461, "sidecar_iso": {"pids": [1613], "ticks": 2986, "rss_kb": 697060, "cpu_pct": 98.15030155312822}}
+{"t": 63925.926946166, "mode": "isolated_sidecar", "used_mib": 4, "free_mib": 40461, "sidecar_iso": {"pids": [1613], "ticks": 3044, "rss_kb": 818692, "cpu_pct": 98.79061500041102}}
+{"t": 63926.515486767, "mode": "isolated_sidecar", "used_mib": 4, "free_mib": 40461, "sidecar_iso": {"pids": [1613], "ticks": 3102, "rss_kb": 908156, "cpu_pct": 98.54885100808724}}
+{"t": 63927.104187907, "mode": "isolated_sidecar", "used_mib": 4, "free_mib": 40461, "sidecar_iso": {"pids": [1613], "ticks": 3161, "rss_kb": 924348, "cpu_pct": 100.2206314727759}}
+{"t": 63927.694760782, "mode": "isolated_sidecar", "used_mib": 4, "free_mib": 40461, "sidecar_iso": {"pids": [1613], "ticks": 3223, "rss_kb": 971672, "cpu_pct": 104.98281012436588}}
+{"t": 63928.278282044, "mode": "isolated_sidecar", "used_mib": 4, "free_mib": 40461, "sidecar_iso": {"pids": [1613], "ticks": 3304, "rss_kb": 975036, "cpu_pct": 138.81242257105643}}
+{"t": 63929.020117885, "mode": "isolated_sidecar", "used_mib": 21, "free_mib": 40444, "sidecar_iso": {"pids": [1613], "ticks": 3409, "rss_kb": 1150432, "cpu_pct": 141.54074823147135}}
+{"t": 63929.606154847, "mode": "isolated_sidecar", "used_mib": 2703, "free_mib": 37761, "sidecar_iso": {"pids": [1613], "ticks": 3466, "rss_kb": 3501440, "cpu_pct": 97.26348966949108}}
+{"t": 63930.196470733, "mode": "isolated_sidecar", "used_mib": 5377, "free_mib": 35087, "sidecar_iso": {"pids": [1613], "ticks": 3524, "rss_kb": 6168832, "cpu_pct": 98.25248036866566}}
+{"t": 63930.779690178, "mode": "isolated_sidecar", "used_mib": 8105, "free_mib": 32359, "sidecar_iso": {"pids": [1613], "ticks": 3582, "rss_kb": 8870464, "cpu_pct": 99.44798736864551}}
+{"t": 63931.375682239, "mode": "isolated_sidecar", "used_mib": 8669, "free_mib": 31795, "sidecar_iso": {"pids": [1613], "ticks": 3641, "rss_kb": 2655488, "cpu_pct": 98.99460724583646}}
+{"t": 63931.956547782, "mode": "isolated_sidecar", "used_mib": 8689, "free_mib": 31775, "sidecar_iso": {"pids": [1613], "ticks": 3683, "rss_kb": 1201540, "cpu_pct": 72.30588990183738}}
+{"t": 63932.552656512, "mode": "isolated_sidecar", "used_mib": 8701, "free_mib": 31763, "sidecar_iso": {"pids": [1613], "ticks": 3752, "rss_kb": 1211756, "cpu_pct": 115.75069534674776}}
+{"t": 63933.141483321, "mode": "isolated_sidecar", "used_mib": 9065, "free_mib": 31399, "sidecar_iso": {"pids": [1613], "ticks": 3811, "rss_kb": 1955848, "cpu_pct": 100.19924211731734}}
+{"t": 63933.73997282, "mode": "isolated_sidecar", "used_mib": 9155, "free_mib": 31309, "sidecar_iso": {"pids": [1613], "ticks": 3870, "rss_kb": 2071156, "cpu_pct": 98.58151245469253}}
+{"t": 63934.325144269, "mode": "isolated_sidecar", "used_mib": 9155, "free_mib": 31309, "sidecar_iso": {"pids": [1613], "ticks": 3929, "rss_kb": 2112944, "cpu_pct": 100.8251515021988}}
+{"t": 63934.915726443, "mode": "isolated_sidecar", "used_mib": 9155, "free_mib": 31309, "sidecar_iso": {"pids": [1613], "ticks": 3987, "rss_kb": 2137716, "cpu_pct": 98.2081792394936}}
+{"t": 63935.513506039, "mode": "isolated_sidecar", "used_mib": 9155, "free_mib": 31309, "sidecar_iso": {"pids": [1613], "ticks": 4046, "rss_kb": 2177328, "cpu_pct": 98.69858455341335}}
+{"t": 63936.107158259, "mode": "isolated_sidecar", "used_mib": 9155, "free_mib": 31309, "sidecar_iso": {"pids": [1613], "ticks": 4104, "rss_kb": 2213624, "cpu_pct": 97.70030001756258}}
+{"t": 63936.697959952, "mode": "isolated_sidecar", "used_mib": 9155, "free_mib": 31309, "sidecar_iso": {"pids": [1613], "ticks": 4163, "rss_kb": 2239364, "cpu_pct": 99.86430421467136}}
+{"t": 63937.279554979, "mode": "isolated_sidecar", "used_mib": 9155, "free_mib": 31309, "sidecar_iso": {"pids": [1613], "ticks": 4221, "rss_kb": 2287088, "cpu_pct": 99.72574954559289}}
+{"t": 63937.861286456, "mode": "isolated_sidecar", "used_mib": 9155, "free_mib": 31309, "sidecar_iso": {"pids": [1613], "ticks": 4278, "rss_kb": 2286908, "cpu_pct": 97.98335186257826}}
+{"t": 63938.456472213, "mode": "isolated_sidecar", "used_mib": 9155, "free_mib": 31309, "sidecar_iso": {"pids": [1613], "ticks": 4337, "rss_kb": 2287664, "cpu_pct": 99.12871621296857}}
+{"t": 63939.05779827, "mode": "isolated_sidecar", "used_mib": 9155, "free_mib": 31309, "sidecar_iso": {"pids": [1613], "ticks": 4397, "rss_kb": 2287712, "cpu_pct": 99.77947787547909}}
+{"t": 63939.642051926, "mode": "isolated_sidecar", "used_mib": 9155, "free_mib": 31309, "sidecar_iso": {"pids": [1613], "ticks": 4455, "rss_kb": 2287712, "cpu_pct": 99.27195046919336}}
+{"t": 63940.230977044, "mode": "isolated_sidecar", "used_mib": 9155, "free_mib": 31309, "sidecar_iso": {"pids": [1613], "ticks": 4514, "rss_kb": 2287712, "cpu_pct": 100.1825159038545}}
+{"t": 63940.821262701, "mode": "isolated_sidecar", "used_mib": 9223, "free_mib": 31241, "sidecar_iso": {"pids": [1613], "ticks": 4572, "rss_kb": 2287840, "cpu_pct": 98.25751195530502}}
+{"t": 63941.4137318, "mode": "isolated_sidecar", "used_mib": 9295, "free_mib": 31169, "sidecar_iso": {"pids": [1613], "ticks": 4631, "rss_kb": 2287840, "cpu_pct": 99.58325269558502}}
+{"t": 63942.004589332, "mode": "isolated_sidecar", "used_mib": 9463, "free_mib": 31001, "sidecar_iso": {"pids": [1613], "ticks": 4689, "rss_kb": 2287840, "cpu_pct": 98.16241117172042}}

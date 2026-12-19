@@ -1,0 +1,12 @@
+Sat Dec 19 02:20:09 UTC 2026
+replay75.py: OK
+sidecar_qual.py: OK
+replay_fixture.json: OK
+replay75.sh: OK
+artefacts/docs/r1/reports/trackp_p4_arm_pins_20261207/full/kev-4b.json: OK
+artefacts/out/trackp-p4-p2-a5-20261206-a/full/pooled/kev-4b-lr0.0001-s0/attempt-02/calibrated/temperature.json: OK
+artefacts/out/trackp-p4-p2-a5-20261206-a/full/pooled/kev-4b-lr0.0001-s0/attempt-02/stage_s/best/adapter/README.md: OK
+artefacts/out/trackp-p4-p2-a5-20261206-a/full/pooled/kev-4b-lr0.0001-s0/attempt-02/stage_s/best/adapter/adapter_config.json: OK
+artefacts/out/trackp-p4-p2-a5-20261206-a/full/pooled/kev-4b-lr0.0001-s0/attempt-02/stage_s/best/adapter/adapter_model.safetensors: OK
+artefacts/out/trackp-p4-p2-a5-20261206-a/full/pooled/kev-4b-lr0.0001-s0/attempt-02/stage_s/best/heads.safetensors: OK
+artefacts/out/trackp-p4-p2-a5-20261206-a/full/pooled/kev-4b-lr0.0001-s0/attempt-02/stage_s/best/manifest.json: OK
