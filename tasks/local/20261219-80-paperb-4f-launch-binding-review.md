@@ -101,3 +101,7 @@ For R8-1, also attack:
 Compute used a test-only `ps` PATH shim in the wrapper tests. Check that production does not depend on it.
 
 Give one verdict for D.3c and list everything at once. Mac CPU only.
+
+### Addendum 5 note · 14:58 · the §4F re-check waits for compute -75 addendum 33
+
+Do -80 addendum 5 (the three D.3c fixes) now. The §4F re-check of item 3 (consumption records and the loaded-weight gate at ae0e559ae), together with the addendum 33 changes, follows as one review once Compute delivers record revision 6.

@@ -522,3 +522,25 @@ The ruling is `reports/20261219-sci-packets/B4F_STAGE_R3_SCIENCE_RULING.md`. The
 **Limits.** At most **4 CPU-only test jobs**: no GPU request, no model, no data, no exposure. The §4F engineering GPU allowance stays closed. Keep `bc_lease_guard.py` byte-identical across branches.
 
 **Deliver** record revision 5: a short .md, the JSON, and the small extract files. Local then re-checks only the item-3 code.
+
+## Addendum 33 · 14:58 CET 19 Dec 2026 · three STOPs from addendum 32: pin the executor, tighten the scheduler limit, preserve evidence
+
+Your STOPs were correct, and the Coordinator withdraws the search-run rule it drafted (`PREDICTION_AND_ANALYSIS.md` revision 2, `66df1d17f876e3caa2c60716ca5dfcf61b2d7660e066e4ab49801eefba9d5db2`). Do all three of the following in one pass.
+
+1. **Pin the campaign executor (root cause of the item-2 STOP).**
+   - The job pins say "pinned campaign bundle/code … exact list and hashes bound before launch", and `arm_executor` is loaded from config. **Bind it now.** Name the exact callable and the code that actually runs K, P, L and X search campaigns, and pin commit, path and SHA-256. This is presumably the §4A campaign machinery that the r4 qualification replay ran (760398.0).
+   - Quote, with file:line, what that executor does:
+     - with a divergent or failed search run: its `final_outcome`, cap accounting, incumbent adoption and retry;
+     - with the terminal endpoint when no valid incumbent exists;
+     - with `cap_stop`;
+     - with `status` and `audit_raw_gains` in the record that `b4f_analysis` consumes.
+   - **Change nothing.** The Coordinator binds those facts verbatim.
+   - If no executor exists yet that produces the `b4f_analysis` audits schema, report that plainly as a gap.
+2. **Scheduler bound (item 4).** `PERIODIC_EXPR_INTERVAL=60` allows 3,720.8 s. Set `allowed_job_duration` and `periodic_remove` to **3,599 s**, so that the worst case is 3,599 + 60 + 0.804 = 3,659.8 s ≤ 3,660 s; the charge bound stays 3,660 s. Check that the in-job U_max watchdog still fires first. Update `verify_packet` and the tests. No new scheduler test is needed: 760610.0 already measured the latency.
+3. **Evidence preservation (item 5).** `condor_rm` never transfers output, and `condor_transfer_data` failed because the paths were wrong. Make preservation independent of removal:
+   - (a) **termination by hold, not remove:** `periodic_hold` at the bound and `ON_EXIT_OR_EVICT`; then `condor_transfer_data` from the spool, `condor_rm` only after a verified hash match;
+   - (b) **and/or incremental push:** `condor_chirp put` of each sealed partial evidence file to the submit side as it is written.
+
+   Debug the retrieval failure of 760612 and 760613: `initialdir` and transfer path on the submit host. Prove that the retrieved partial files match by hash on a held job and on an evicted job. Use **at most 3 new CPU-only test jobs**; no GPU, model or data.
+
+**Deliver** record revision 6, with the executor pin and the quoted rules as a short extract file of its own. Local then re-checks the item-3 code (ae0e559ae) and these changes once. If the hold-based termination changes the dead-man or the release path, keep `bc_lease_guard.py` identical on both branches.

@@ -1,4 +1,4 @@
-# §4F · frozen prediction and analysis commitment · 19 Dec 2026 (revision 1: complete interpretation table, divergence scoring)
+# §4F · frozen prediction and analysis commitment · 19 Dec 2026 (revision 2: complete interpretation table; audit-fit divergence bound; search-run rule pending the pinned executor)
 
 This file is the prediction and analysis artefact for §4F. Its SHA-256 is bound in the PLAN row and in stage record revision 4 **before any scientific exposure**. Every quoted line is copied verbatim from the controlling Science ruling `20261219-b-4f-design-v2`, ACCEPT, request digest `b47c030fd53df56796a633d2fd273897af8170d3cddafcbc0285bb22471c7956`, filed at `reports/20261219-sci-packets/B4F_DESIGN_V2_SCIENCE_RULING.md`.
 
@@ -34,13 +34,11 @@ The prediction is directional, but the **estimation is descriptive**. It is not 
 
 The pairs "below 0 with above or includes +0.20" and "includes 0 with above +0.20" cannot occur, because 0 < 0.20.
 
-**Divergent search runs: scoring consequences.**
-- A search run that diverges or fails is recorded in the campaign ledger with `final_outcome` set to `divergent` or `infrastructure_failure`.
-- It counts against the campaign's 20-run and 80-call caps.
-- It is never adopted as the incumbent, never retried and never replaced.
-- The campaign continues under its caps.
-- The terminal endpoint is the audited final incumbent. If no valid incumbent exists, the endpoint is the start configuration, which gives a gain of 0, exactly as the analysis defines oriented final-minus-start.
-- Divergence counts are reported per arm and per task.
+**Divergent search runs: scoring consequences.** *Pending: to be bound verbatim from the deployed campaign executor before resubmission.*
+
+- Compute's code check (-75 addendum 32) found that the rule drafted here earlier is **not implemented in the §4F launch modules**. The search loop runs inside the campaign executor, which the launch binding loads through `arm_executor` and has not yet pinned.
+- The draft rule is **withdrawn**. The rule will be stated as the pinned executor actually implements it: divergent and failed runs, caps, incumbent adoption, retries, and the terminal endpoint when no valid incumbent exists. It will be quoted with file:line and its digest in stage record revision 6.
+- Until then, no reading of search-run divergence is committed.
 
 **Divergent audit fits: scoring consequences.**
 - If any of the ten audit gains for an arm at a start is non-finite, or the arm is not COMPLETE, that arm's endpoint at that start is **invalid**.
