@@ -350,3 +350,15 @@ If delegation or nesting fails on systemd 249, say so plainly; **no host change*
    - Avoid every card in use. GPU 4 is occupied, and §4F stays bound to one UUID among 4–5 until a pool amendment is accepted; with 4 occupied, that means **5 only, when it is completely idle**. D.3c takes a completely idle card among 6–7.
    - Recheck every user's processes immediately before any acquisition, defer when a card is busy, and never touch another user's process.
 5. **Protect** §4A and its relay, other users, and Papers A, B and C. No re-sending, and no crossing of any STOP. Use the project route and poll at most once every 5 minutes.
+
+## Addendum 24 · 22:38 CET 19 Dec 2026 · Local ACCEPT on the Ada scope (051257076); prepare the D.3c Ada stage packet (CPU only)
+
+Local -80 addendum 17 (`coord/local` fb69e3b87) gives **ACCEPT** for the nested scope and identity at `051257076`, with your live CPU evidence. R8-1 is closed on the Ada path. **Next, in one pass and CPU only:** a D.3c Ada stage packet for Science. Apply the lessons of the §4F rulings from the start, so that Science can list everything at once:
+1. **Requalification on Ada.** Show conformance of the deployment to the reviewed D.3c production identities: pins, native build provenance, the libraries actually loaded, tokenizer and template, precision, decoding and seeds. Use CPU-sealed references and **predefined acceptance checks**. Make no A100-equivalence claim.
+2. **Containment per span** under the recorded scope: `RuntimeMaxSec` 8,380 + 3 s inside a host liability of 8,440.21 s. Cover acquisition-to-release, driver release and billing. The proofs must come before each spend, and **no reservation may fund its own prerequisite**.
+3. **Budget.** Price everything under D.3c's own cap (128 GPU-h); it does not draw on §4F. State every reservation with upward rounding.
+4. **Card.** A completely idle card among 6–7, bound to one UUID unless interchangeability is shown. Recheck every user immediately before any acquisition, defer when the card is busy, and never touch another user's process.
+5. **Isolation.** A private Ada root, zero DeepThought writes and no impact on §4A or §4F.
+6. **The transfer.** Complete the runtime readback and the final manifest before any use; there is no resend.
+
+Keep every D.3c STOP, attempt limit and single-use restriction. Make **no GPU acquisition** before Science ACCEPT, PLAN and the Coordinator's technical acceptance.
