@@ -95,3 +95,20 @@ Every entry was evaluated. No entry was skipped, excluded or retried. The full p
 | single | `rules/observable/<g>/G` | exact | 4 |
 | single | `rules/observable/<g>/H` | exact | 3 |
 | single | `rules/observable/<g>/M` | exact | 4 |
+
+
+## POST HOC reconciliation (03:26 CET 19 Dec). Labelled post hoc; **the frozen comparison remains FAILED pending reconciliation**
+
+This section follows Science's result verdict `20261219-c-repro-result`, which ACCEPTs the specification-ambiguity reading (`reports/20261219-sci-packets/C_REPRO_RESULT_SCIENCE_RULING.md`). Script: `reconcile_posthoc.py`. Output: `reconciliation_posthoc.json`. It uses only the committed Local outputs, reference v3 and `comparison.json`. Nothing was rerun, replaced or re-passed.
+
+**Method.**
+- **Conversion.** Every failing subgroup gain, ordered per-seed value and 32-seed mean from Local is divided by its group mass (12/37, 24/37 or 1/37), and every variance by the squared mass.
+- **Intervals.** They are reconstructed from the converted exact seed values with the frozen rules: divisor 31, Local's own `t_quantile_15sig` string, 60-digit Decimal and 12-significant-digit ROUND_HALF_EVEN.
+- **Comparison.** Rationals are compared exactly. Decimals are compared by **identical 9-significant-digit string rounding**, with no tolerance; this replaces the 1e−9 tolerance of the first classification, as Science required.
+
+**Result.** **371 of 371** discrepancies reconcile exactly, and **no residual mismatch** remains.
+- **Zeros.** Science asked for zeros to be included. The 94 subgroup gain-type entries that passed the frozen comparison with value 0 stay 0 after the division. The 15 variance self-consistency entries are scale-consistent on each side. No nonzero subgroup gain-type entry passed in the frozen comparison, so the conversion breaks no passing entry.
+- **What is retained.** Both originals (Local's contribution values and the reference's conditional values) and all 371 discrepancies are kept in `comparison.json` and `reconciliation_posthoc.json`.
+- **Frozen outcome.** The frozen outcome stays 2,252 / 2,623. A changed comparison rule would require a new versioned stage.
+
+**Wording Writer may use** (Science, verbatim): "On the released synthetic mixture, the independent calculation agreed with every whole-mixture check at the specified precision. Of 2,623 frozen comparisons, 2,252 passed. All 371 discrepancies concerned subgroup gains and their summaries, reported as mixture contributions by one implementation and conditional quantities by the other." The failed original joint prediction, the marginal intervals, multiplicity and the null-group harm are preserved.
