@@ -37,3 +37,7 @@ Addendum 3 said "After -74". That is superseded by `-74` addendum 3: do **-78 co
 3. **Guard.** `estimated_cost()` sets `fits_remaining_after_77` from `total <= REMAINING_AFTER_77_GPU_H` (line 239) and ignores `guard`. It must use the total **with** the guard. Add a test where the guard alone makes the total exceed the remainder.
 
 Run only the affected tests (Mac fixture interpreter as in addendum 5). Publish the new tip and digests. Codex may also post a test or patch on `coord/infra`; if one arrives before you finish, review it and use it rather than duplicating the work. -74 continues alongside.
+
+## Addendum 7 · 02:36 CET 19 Dec · note
+
+Codex reproduced both failures on c0f150742. Independently, Codex ran your fix `88a072a6` together with -74 `961b5d8e`: **26/26 passed**, including Codex's own regressions. Report your own results as usual. The block on c0f150742 stands; 88a072a6 is the candidate.

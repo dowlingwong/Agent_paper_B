@@ -97,3 +97,22 @@ The required arm is `out/trackp-p4-p2-a5-20261206-a/full/pooled/kev-4b-lr0.0001-
 3. `condor_rm` the held 760388.0 and record it as **withdrawn before start (0 starts, 0 GPU-h)**. It does not count as the attempt.
 4. Submit the corrected probe **once** and report its ID.
 5. Submit nothing else for -75 until then.
+
+## Addendum 12 · 02:36 CET 19 Dec · SUPERSEDES addendum 11's withdrawal path: 760388.0 is live; account for it; one corrected attempt authorized afterwards
+
+**Reconciliation.** At handoff 760388.0 was already `JobStatus = 2` on `slot1_6@c03-001-175`. Log event 040 at 02:35:23 CET shows it transferring inputs (`NumJobStarts` was still 0). Codex did not hold or edit anything; addendum 11's hold did not happen.
+
+**For 760388.0 (Compute):**
+- **Do not remove, hold, edit or resubmit it.**
+- Let it reach its terminal state, as addendum 9 requires for a live allocation.
+- Then verify containment, termination and the slot release, collect its logs and exit records, and **charge its actual hold time** to the 2 GPU-h engineering cap.
+- Record the outcome as FAIL with the reason. The input paths cannot pass (no `src/`; wrong arm), so it fails before either model serves.
+
+**One corrected engineering attempt is authorized (Coordinator; inside the approved engineering budget; not a blind retry).** Conditions:
+1. 760388.0 is terminal and its slot release is confirmed.
+2. Its charge has been booked, and the remaining engineering budget covers the corrected probe's whole bounded hold, staging included.
+3. `probe75.py` carries every fix of addendum 9.
+4. Codex's repaired archive is used. It is a separately named file; Codex never touches live files, and journals the archive's member list and SHA-256 on `coord/infra`. Verify it with `tar -tf` and hash it before submission.
+5. Journal the attempt on `coord/compute` before submitting it.
+
+After that there is no further attempt without a new card. Report both IDs, both charges and the outcome.
