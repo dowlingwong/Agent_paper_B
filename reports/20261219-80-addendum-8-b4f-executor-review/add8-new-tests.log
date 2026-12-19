@@ -1,0 +1,209 @@
+FF.FFFFFF                                                                [100%]
+=================================== FAILURES ===================================
+______ test_arm_terminal_entries_uses_task_metric_not_hardcoded_val_score ______
+
+tmp_path = PosixPath('/private/tmp/pb-add8-new.EoghmX/pytest-of-wongdowling/pytest-0/test_arm_terminal_entries_uses0')
+
+    def test_arm_terminal_entries_uses_task_metric_not_hardcoded_val_score(tmp_path):
+        # Five of the seven §4F primary tasks report val_auc; a valid row must still carry ok.
+        ledger = tmp_path / "ledger.jsonl"
+        ledger.write_text(json.dumps({
+            "budget_index": 0, "decision": "kept", "parsed_metrics": {"val_auc": 0.91},
+        }) + "\n", encoding="utf-8")
+        entries = E._arm_terminal_entries(ledger, campaign_id="b4f:K:u", attempt_id="u__a01")
+>       assert entries and entries[0].get("final_outcome") == {"kind": "ok", "value": 0.91}
+E       AssertionError: assert ([{'campaign_id': 'b4f:K:u', 'attempt_id': 'u__a01', 'trial_index': 0, 'decision': 'kept'}] and None == {'kind': 'ok', 'value': 0.91})
+E        +  where None = <built-in method get of dict object at 0x10f57d580>('final_outcome')
+E        +    where <built-in method get of dict object at 0x10f57d580> = {'campaign_id': 'b4f:K:u', 'attempt_id': 'u__a01', 'trial_index': 0, 'decision': 'kept'}.get
+
+r1/tests/test_local_80_addendum_8_b4f_attack.py:137: AssertionError
+_______ test_arm_terminal_entries_marks_nonfinite_task_metric_divergent ________
+
+tmp_path = PosixPath('/private/tmp/pb-add8-new.EoghmX/pytest-of-wongdowling/pytest-0/test_arm_terminal_entries_mark0')
+
+    def test_arm_terminal_entries_marks_nonfinite_task_metric_divergent(tmp_path):
+        ledger = tmp_path / "ledger.jsonl"
+        ledger.write_text('{"budget_index": 0, "decision": "kept", '
+                          '"parsed_metrics": {"val_auc": NaN}}\n', encoding="utf-8")
+        entries = E._arm_terminal_entries(ledger, campaign_id="b4f:K:u", attempt_id="u__a01")
+>       assert entries and (entries[0].get("final_outcome") or {}).get("kind") == "divergent"
+E       AssertionError: assert ([{'campaign_id': 'b4f:K:u', 'attempt_id': 'u__a01', 'trial_index': 0, 'decision': 'kept'}] and None == 'divergent')
+E        +  where None = <built-in method get of dict object at 0x10f57b4c0>('kind')
+E        +    where <built-in method get of dict object at 0x10f57b4c0> = (None or {}).get
+E        +      where None = <built-in method get of dict object at 0x10f57b3c0>('final_outcome')
+E        +        where <built-in method get of dict object at 0x10f57b3c0> = {'campaign_id': 'b4f:K:u', 'attempt_id': 'u__a01', 'trial_index': 0, 'decision': 'kept'}.get
+
+r1/tests/test_local_80_addendum_8_b4f_attack.py:145: AssertionError
+________ test_arm_cap_stop_true_for_both_legitimate_caps[llm_call_cap] _________
+
+tmp_path = PosixPath('/private/tmp/pb-add8-new.EoghmX/pytest-of-wongdowling/pytest-0/test_arm_cap_stop_true_for_bot1')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10f573230>
+ended_on = 'llm_call_cap'
+
+    @pytest.mark.parametrize("ended_on", ["worker_runs", "llm_call_cap"])
+    def test_arm_cap_stop_true_for_both_legitimate_caps(tmp_path, monkeypatch, ended_on):
+        consumers, cfg, row, attempt_id = _context(tmp_path)
+        monkeypatch.setattr(E, "run_chunk", _fake_run_chunk(tmp_path, ended_on=ended_on))
+        terminal = E.arm_executor(
+            campaign_id=consumers.campaign_id("L"), arm="L", index=0, attempt_id=attempt_id,
+            consumers=consumers, limits=None, refit_guard=None, executor_config=cfg)
+        assert terminal["status"] == "COMPLETE"
+>       assert terminal["cap_stop"] is True, (
+            f"ended_on={ended_on!r} is a legitimate cap stop but terminal cap_stop is false")
+E       AssertionError: ended_on='llm_call_cap' is a legitimate cap stop but terminal cap_stop is false
+E       assert False is True
+
+r1/tests/test_local_80_addendum_8_b4f_attack.py:156: AssertionError
+_____ test_arm_executor_writes_early_final_snapshot_on_infrastructure_stop _____
+
+tmp_path = PosixPath('/private/tmp/pb-add8-new.EoghmX/pytest-of-wongdowling/pytest-0/test_arm_executor_writes_early0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10f536450>
+
+    def test_arm_executor_writes_early_final_snapshot_on_infrastructure_stop(tmp_path, monkeypatch):
+        consumers, cfg, row, attempt_id = _context(tmp_path)
+        state_holder = {}
+        final_written = []
+    
+        class FakeRecorder:
+            count = 0
+            start_config = {"train.py": "start"}
+    
+            def trial_configs(self):
+                return []
+    
+            def write_final_live(self, **kwargs):
+                final_written.append(kwargs)
+                cdir = Path(kwargs["ledger_path"]).parent
+                path = cdir / "snapshots" / "final.json"
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text(json.dumps({"ended_on": kwargs["ended_on"]}), encoding="utf-8")
+                return "sha"
+    
+        def fake_make_factory(**kwargs):
+            state_holder["runtime_state"] = kwargs["runtime_state"]
+    
+            def factory(spec, seed, campaign_dir, recorder):
+                kwargs["runtime_state"]["recorder"] = FakeRecorder()
+                kwargs["runtime_state"]["worker"] = None
+                kwargs["runtime_state"]["node_spec"] = None
+                return {}, lambda rec: "stop"
+            return factory
+    
+        def fake_run_chunk(spec, chunk_dir, factory, *, manifest, observed):
+            cdir = Path(chunk_dir) / "campaigns" / spec.instance_id(spec.instance_seeds[0])
+            (cdir / "snapshots").mkdir(parents=True)
+            factory(spec, spec.instance_seeds[0], cdir, None)
+            raise E.SidecarLost("synthetic sidecar loss")
+    
+        monkeypatch.setattr(E, "_make_factory", fake_make_factory)
+        monkeypatch.setattr(E, "run_chunk", fake_run_chunk)
+        terminal = E.arm_executor(
+            campaign_id=consumers.campaign_id("L"), arm="L", index=0, attempt_id=attempt_id,
+            consumers=consumers, limits=None, refit_guard=None, executor_config=cfg)
+        assert terminal["status"] == "INFRASTRUCTURE_STOP"
+        final_path = Path(terminal["final_snapshot"])
+>       assert final_path.is_file(), (
+            "the §4A terminal rule writes an early final snapshot on a non-COMPLETE status; "
+            "the executor omitted _write_early_final")
+E       AssertionError: the §4A terminal rule writes an early final snapshot on a non-COMPLETE status; the executor omitted _write_early_final
+E       assert False
+E        +  where False = is_file()
+E        +    where is_file = PosixPath('/private/tmp/pb-add8-new.EoghmX/pytest-of-wongdowling/pytest-0/test_arm_executor_writes_early0/unit/search/L/digits_mlp__s11300001__a01/chunk/campaigns/digits_mlp__s11300001/snapshots/final.json').is_file
+
+r1/tests/test_local_80_addendum_8_b4f_attack.py:203: AssertionError
+_______________ test_arm_executor_evaluates_frozen_fallback_rule _______________
+
+tmp_path = PosixPath('/private/tmp/pb-add8-new.EoghmX/pytest-of-wongdowling/pytest-0/test_arm_executor_evaluates_fr0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10f43bce0>
+
+    def test_arm_executor_evaluates_frozen_fallback_rule(tmp_path, monkeypatch):
+        consumers, cfg, row, attempt_id = _context(tmp_path)
+        called = []
+        original = C.B4FFallbackRule.evaluate
+    
+        def spy(cls, campaign_id, **kwargs):
+            called.append(campaign_id)
+            return original(campaign_id, **kwargs)
+    
+        monkeypatch.setattr(C.B4FFallbackRule, "evaluate", classmethod(spy))
+        monkeypatch.setattr(E, "run_chunk", _fake_run_chunk(tmp_path))
+        terminal = E.arm_executor(
+            campaign_id=consumers.campaign_id("L"), arm="L", index=0, attempt_id=attempt_id,
+            consumers=consumers, limits=None, refit_guard=None, executor_config=cfg)
+        assert terminal["status"] == "COMPLETE"
+>       assert called, "executor never evaluated the frozen §4F sidecar fallback STOP rule"
+E       AssertionError: executor never evaluated the frozen §4F sidecar fallback STOP rule
+E       assert []
+
+r1/tests/test_local_80_addendum_8_b4f_attack.py:223: AssertionError
+__________ test_arm_executor_applies_proposer_environment_when_bound ___________
+
+tmp_path = PosixPath('/private/tmp/pb-add8-new.EoghmX/pytest-of-wongdowling/pytest-0/test_arm_executor_applies_prop0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10f5a8160>
+
+    def test_arm_executor_applies_proposer_environment_when_bound(tmp_path, monkeypatch):
+        consumers, cfg, row, attempt_id = _context(tmp_path, apply_env=True)
+        called = []
+        monkeypatch.setattr(E.A, "apply_proposer_environment", lambda manifest: called.append(manifest))
+        monkeypatch.setattr(E, "run_chunk", _fake_run_chunk(tmp_path))
+        terminal = E.arm_executor(
+            campaign_id=consumers.campaign_id("L"), arm="L", index=0, attempt_id=attempt_id,
+            consumers=consumers, limits=None, refit_guard=None, executor_config=cfg)
+        assert terminal["status"] == "COMPLETE"
+>       assert called, "executor_config.apply_env=True was ignored; proposer environment not bound"
+E       AssertionError: executor_config.apply_env=True was ignored; proposer environment not bound
+E       assert []
+
+r1/tests/test_local_80_addendum_8_b4f_attack.py:235: AssertionError
+_______ test_audit_executor_charges_durable_guard_per_fit_via_audit_fit ________
+
+tmp_path = PosixPath('/private/tmp/pb-add8-new.EoghmX/pytest-of-wongdowling/pytest-0/test_audit_executor_charges_du0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10f5b9e50>
+
+    def test_audit_executor_charges_durable_guard_per_fit_via_audit_fit(tmp_path, monkeypatch):
+        consumers, attempt_root, attempt_id, cfg, _ = _audit_setup(tmp_path, monkeypatch)
+        charged = []
+    
+        def audit_fit(**kwargs):
+            charged.append(dict(kwargs))
+            return {}
+    
+        result = E.audit_executor(
+            unit_id=consumers.admission_unit_id, attempt_id=attempt_id,
+            attempt_root=attempt_root, consumers=consumers, audit_fit=audit_fit,
+            limits=None, executor_config=cfg)
+>       assert len(charged) == 50, (
+            f"the runner-supplied audit_fit callback must charge the durable B4FAuditGuard "
+            f"before/at each fit; got {len(charged)} calls for {result.get('fits_started', 'unknown')} fits")
+E       AssertionError: the runner-supplied audit_fit callback must charge the durable B4FAuditGuard before/at each fit; got 0 calls for unknown fits
+E       assert 0 == 50
+E        +  where 0 = len([])
+
+r1/tests/test_local_80_addendum_8_b4f_attack.py:291: AssertionError
+______ test_audit_executor_calls_consumer_read_guard_for_search_snapshots ______
+
+tmp_path = PosixPath('/private/tmp/pb-add8-new.EoghmX/pytest-of-wongdowling/pytest-0/test_audit_executor_calls_cons0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10f5ba750>
+
+    def test_audit_executor_calls_consumer_read_guard_for_search_snapshots(tmp_path, monkeypatch):
+        consumers, attempt_root, attempt_id, cfg, read_calls = _audit_setup(
+            tmp_path, monkeypatch, spy_read=True)
+        E.audit_executor(
+            unit_id=consumers.admission_unit_id, attempt_id=attempt_id,
+            attempt_root=attempt_root, consumers=consumers, audit_fit=lambda **kw: {},
+            limits=None, executor_config=cfg)
+>       assert read_calls, "audit_executor opened search snapshots directly without consumers.audit_read_search"
+E       AssertionError: audit_executor opened search snapshots directly without consumers.audit_read_search
+E       assert []
+
+r1/tests/test_local_80_addendum_8_b4f_attack.py:303: AssertionError
+=========================== short test summary info ============================
+FAILED r1/tests/test_local_80_addendum_8_b4f_attack.py::test_arm_terminal_entries_uses_task_metric_not_hardcoded_val_score
+FAILED r1/tests/test_local_80_addendum_8_b4f_attack.py::test_arm_terminal_entries_marks_nonfinite_task_metric_divergent
+FAILED r1/tests/test_local_80_addendum_8_b4f_attack.py::test_arm_cap_stop_true_for_both_legitimate_caps[llm_call_cap]
+FAILED r1/tests/test_local_80_addendum_8_b4f_attack.py::test_arm_executor_writes_early_final_snapshot_on_infrastructure_stop
+FAILED r1/tests/test_local_80_addendum_8_b4f_attack.py::test_arm_executor_evaluates_frozen_fallback_rule
+FAILED r1/tests/test_local_80_addendum_8_b4f_attack.py::test_arm_executor_applies_proposer_environment_when_bound
+FAILED r1/tests/test_local_80_addendum_8_b4f_attack.py::test_audit_executor_charges_durable_guard_per_fit_via_audit_fit
+FAILED r1/tests/test_local_80_addendum_8_b4f_attack.py::test_audit_executor_calls_consumer_read_guard_for_search_snapshots
+8 failed, 1 passed in 1.33s
