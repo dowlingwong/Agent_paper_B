@@ -1,4 +1,4 @@
-# §4F · frozen prediction and analysis commitment · 19 Dec 2026 (revision 3: search-run divergence rule bound verbatim from the deployed executor at 2abadb886; revision 2 interpretation table and audit-fit rule unchanged)
+# §4F · frozen prediction and analysis commitment · 19 Dec 2026 (revision 4: search-divergence and endpoint-validity rules bound verbatim from the deployed code at 58b8a6fd7; revision 2 interpretation table and audit-fit rule unchanged)
 
 This file is the prediction and analysis artefact for §4F. Its SHA-256 is bound in the PLAN row and in stage record revision 4 **before any scientific exposure**. Every quoted line is copied verbatim from the controlling Science ruling `20261219-b-4f-design-v2`, ACCEPT, request digest `b47c030fd53df56796a633d2fd273897af8170d3cddafcbc0285bb22471c7956`, filed at `reports/20261219-sci-packets/B4F_DESIGN_V2_SCIENCE_RULING.md`.
 
@@ -34,458 +34,712 @@ The prediction is directional, but the **estimation is descriptive**. It is not 
 
 The pairs "below 0 with above or includes +0.20" and "includes 0 with above +0.20" cannot occur, because 0 < 0.20.
 
-**Divergent search runs: scoring consequences.** Bound verbatim from the deployed code at launch-binding commit `2abadb8861471cbfa393018556561766e9e32e6c`. The source is Compute -75 addendum 42, `coord/compute` 84a45ce89, file `reports/20261219-75-addendum-42/search_divergence_quote.md`. The quote below is that file unchanged, except that its headings are demoted to level 4. The rule is what the code does, and nothing is added. An earlier Coordinator draft rule (-75 addendum 32) is withdrawn and has no force.
+**Divergent search runs and invalid endpoints: scoring consequences.** Bound verbatim from the deployed code at launch-binding commit `58b8a6fd757d9865387803da89e78023b11cbe28`, which Local -80 addendum 16 (`coord/local` 0c0fdce16) gives ACCEPT. The source is Compute -75 addendum 50, `coord/compute` 59f03ccfe, file `reports/20261219-75-addendum-50/search_divergence_quote.md`. The quote below is that file unchanged, except that its headings are demoted to level 4. It **replaces** the revision 3 quote taken at 2abadb886, which is superseded because the endpoint-validity repairs of addendum 48 and addendum 50 changed the code:
+- a missing or non-finite executed metric is never KEPT;
+- zero keeps equal the start;
+- only COMPLETE, or a cap stop on `worker_runs` or `llm_call_cap`, is a valid endpoint, and everything else is `MISSING_ENDPOINT`;
+- endpoints are authenticated against the external runner seals.
 
-<!-- BEGIN VERBATIM QUOTE (Compute -75 add. 42) -->
+The rule is what the code does, and nothing is added.
 
-#### Search-run divergence rule, bound to the deployed code
+<!-- BEGIN VERBATIM QUOTE (Compute -75 add. 50) -->
 
-Sources at the active launch-binding commit `2abadb8861471cbfa393018556561766e9e32e6c` (harness `9bb416805175149eb87b71f28d77530572aa4bce`; `src/autoresearch/control_plane/campaign.py` sha256 `c00b884e94573636059cddfc07bac7f64e439e36c81ba8a5bd26fd2cda3ad7cc`).
+#### Search divergence and invalid endpoints · 58b8a6fd757d9865387803da89e78023b11cbe28
 
-**1 · Failed and divergent search runs.** A campaign ledger row with `decision == "failed_invalid"` or a non-finite primary metric is recorded as `final_outcome.kind = "divergent"`; every other numeric metric is `ok` with its value. The governed campaign loop appends every trial record, including `failed_invalid`, to the ledger and restores the editable state whenever the decision is not `KEPT`; divergent trials are never adopted. The executor counts divergent entries into `terminal.json:divergent_runs` and the audit record carries `divergent_runs`, but a sealed final snapshot with 50 complete audit fits still yields a COMPLETE arm endpoint; divergent trials are never replaced or retried.
-**executor mapping** (`r1/c3/b4f_executor.py` @ `2abadb886`; sha256 `1ccfc6a997b82d6ea88cea05f62dffab36c9c039c74dcdebcc6de0e7b7834e2d`):
-lines 517-533:
-```text
-517:         decision = str(row.get("decision") or "")
-518:         outcome = None
-519:         if decision == "failed_invalid":
-520:             outcome = {"kind": "divergent"}
-521:         elif metric is not None and not _finite_metric(metric):
-522:             outcome = {"kind": "divergent"}
-523:         elif metric is not None:
-524:             outcome = {"kind": "ok", "value": float(metric)}
-525:         entry = {
-526:             "campaign_id": campaign_id,
-527:             "attempt_id": attempt_id,
-528:             "trial_index": int(row.get("budget_index", index)),
-529:             "decision": decision,
-530:         }
-531:         if outcome is not None:
-532:             entry["final_outcome"] = outcome
-533:         entries.append(entry)
-```
+r1/c3/b4f_executor.py:111–140 · SHA-256 41d68e8bd864257a1b5939c39cdc87e6537b3fda90598336c53c219aaa15607b
 
-**governed ledger append** (`src/autoresearch/control_plane/campaign.py` @ `9bb416805`; sha256 `c00b884e94573636059cddfc07bac7f64e439e36c81ba8a5bd26fd2cda3ad7cc`):
-lines 1953-1954:
-```text
-1953:         else:
-1954:             store.append_many([record])
-```
+```python
+def _checked_worker_result(result, metric):
+    from dataclasses import replace
+    values = result.parsed_metrics
+    if not result.success or (isinstance(values, Mapping) and _finite_metric(values.get(metric))):
+        return result
+    return replace(result, success=False, parsed_metrics={},
+                   failure_message="missing or non-finite executed primary metric",
+                   extra={**(result.extra or {}), "failure_category": "metric_missing"})
 
-**state restore after non-KEPT** (`src/autoresearch/control_plane/campaign.py` @ `9bb416805`; sha256 `c00b884e94573636059cddfc07bac7f64e439e36c81ba8a5bd26fd2cda3ad7cc`):
-lines 1971-1972:
-```text
-1971:         if record.decision != TrialDecision.KEPT:
-1972:             _restore_editable_state(editable_snapshot)
-```
 
-**divergent count in executor terminal record** (`r1/c3/b4f_executor.py` @ `2abadb886`; sha256 `1ccfc6a997b82d6ea88cea05f62dffab36c9c039c74dcdebcc6de0e7b7834e2d`):
-lines 815-816:
-```text
-815:     divergent = sum(1 for e in validated_entries
-816:                     if (e.get("final_outcome") or {}).get("kind") == "divergent")
-```
-lines 846-846:
-```text
-846:         "divergent_runs": divergent,
+class _B4FLimitedWorker:
+    """Charge every worker run (including verification) to the 20-run cap."""
+
+    def __init__(self, inner: Any, limits: Any, metric: str):
+        self._metric = metric
+        self._inner = inner
+        self._limits = limits
+        self.mode = getattr(inner, "mode", "unknown_worker")
+        if hasattr(inner, "run_trial_at_seed"):
+            def run_trial_at_seed(*args: Any, **kwargs: Any) -> Any:
+                self._limits.worker_run()
+                return _checked_worker_result(self._inner.run_trial_at_seed(*args, **kwargs), self._metric)
+            self.run_trial_at_seed = run_trial_at_seed
+
+    def __getattr__(self, name: str) -> Any:
+        return getattr(self._inner, name)
+
+    def run_trial(self, *args: Any, **kwargs: Any) -> Any:
+        self._limits.worker_run()
+        return _checked_worker_result(self._inner.run_trial(*args, **kwargs), self._metric)
 ```
 
-**audit carries divergent_runs** (`r1/c3/b4f_executor.py` @ `2abadb886`; sha256 `1ccfc6a997b82d6ea88cea05f62dffab36c9c039c74dcdebcc6de0e7b7834e2d`):
-lines 1194-1203:
-```text
-1194:             arm_docs[arm] = {
-1195:                 "status": "COMPLETE",
-1196:                 "audit_raw_gains": gains,
-1197:                 "cap_stop": cap_stop,
-1198:                 "final_snapshot": str(final_path),
-1199:                 "final_snapshot_sha256": _sha256_file(final_path),
-1200:                 "final_config_sha256": snap.get("config_sha256"),
-1201:                 "divergent_runs": int(term.get("divergent_runs", 0)),
-1202:                 "search_status": term.get("status"),
-1203:             }
+r1/c3/b4f_executor.py:220–223 · SHA-256 41d68e8bd864257a1b5939c39cdc87e6537b3fda90598336c53c219aaa15607b
+
+```python
+def _finite_metric(value: Any) -> bool:
+    return (isinstance(value, (int, float)) and not isinstance(value, bool)
+            and math.isfinite(float(value)))
+
 ```
 
-**2 · Cap accounting.** Every sidecar forecast, manager call and worker run is charged before the underlying call; caps are 80 manager calls, 20 runs and 80 sidecar forecasts per campaign, and exceeding a cap raises `B4FBudgetStop`. The released campaign loop consumes one trial-budget unit after every trial (including `failed_invalid`) and charges every executed worker run and every LLM call; its loop stops when the budget is exhausted. Divergent/failed trials are therefore counted in the caps, not excluded.
-**charging wrappers** (`r1/c3/b4f_executor.py` @ `2abadb886`; sha256 `1ccfc6a997b82d6ea88cea05f62dffab36c9c039c74dcdebcc6de0e7b7834e2d`):
-lines 87-89:
-```text
-87:     def forecast(self, *args: Any, **kwargs: Any) -> Any:
-88:         self._limits.sidecar_forecast()
-89:         return self._inner.forecast(*args, **kwargs)
-```
-lines 101-103:
-```text
-101:         def propose_next_trial(*args: Any, **kwargs: Any) -> Any:
-102:             self._limits.manager_call()
-103:             return call(*args, **kwargs)
-```
-lines 127-129:
-```text
-127:     def run_trial(self, *args: Any, **kwargs: Any) -> Any:
-128:         self._limits.worker_run()
-129:         return self._inner.run_trial(*args, **kwargs)
+r1/c3/b4f_executor.py:506–561 · SHA-256 41d68e8bd864257a1b5939c39cdc87e6537b3fda90598336c53c219aaa15607b
+
+```python
+def _arm_terminal_entries(ledger_path: Path, *, campaign_id: str, attempt_id: str,
+                          metric_name: str | None = None) -> list[dict[str, Any]]:
+    entries: list[dict[str, Any]] = []
+    if not ledger_path.is_file():
+        return entries
+    for index, line in enumerate(ledger_path.read_text(encoding="utf-8").splitlines()):
+        if not line.strip():
+            continue
+        try:
+            row = json.loads(line)
+        except json.JSONDecodeError as exc:
+            raise B4FExecutorError(f"campaign ledger line {index} is not JSON: {exc}") from exc
+        metric = None
+        metrics = row.get("parsed_metrics")
+        if isinstance(metrics, Mapping):
+            if metric_name is not None:
+                metric = metrics.get(metric_name)
+            else:
+                for candidate in _KNOWN_PRIMARY_METRICS:
+                    if candidate in metrics:
+                        metric = metrics.get(candidate)
+                        break
+        decision = str(row.get("decision") or "")
+        if decision.lower() in ("keep", "kept") and not _finite_metric(metric):
+            raise B4FExecutorError("KEPT without finite executed primary metric")
+        outcome = None
+        if decision == "failed_invalid":
+            outcome = {"kind": "divergent"}
+        elif metric is not None and not _finite_metric(metric):
+            outcome = {"kind": "divergent"}
+        elif metric is not None:
+            outcome = {"kind": "ok", "value": float(metric)}
+        entry = {
+            "campaign_id": campaign_id,
+            "attempt_id": attempt_id,
+            "trial_index": int(row.get("budget_index", index)),
+            "decision": decision,
+        }
+        if outcome is not None:
+            entry["final_outcome"] = outcome
+        entries.append(entry)
+    return entries
+
+
+def _validate_final(snapshot, entries):
+    kept = [row for row in entries if row["decision"].lower() in ("keep", "kept")]
+    for row in kept:
+        outcome = row.get("final_outcome", {})
+        if outcome.get("kind") != "ok" or not _finite_metric(outcome.get("value")):
+            raise B4FExecutorError("invalid KEPT snapshot metric")
+    start = snapshot.get("start_config")
+    if not kept and (not start or snapshot.get("incumbent_config") != start
+                     or snapshot.get("last_kept_trial_index") is not None):
+        raise B4FExecutorError("zero-keep snapshot differs from shared start")
+
+
 ```
 
-**campaign caps and refusal** (`r1/c3/b4f_guards.py` @ `2abadb886`; sha256 `51a31979d1a515ba42c634b0fda419dd6d12071d04ecd427cdccfb57dc77c263`):
-lines 923-930:
-```text
-923: CAMPAIGN_MANAGER_CALL_CAP = 80
-924: CAMPAIGN_RUN_CAP = 20
-925: CAMPAIGN_FORECAST_CAP = 80
-926: CAMPAIGN_CAPS = {
-927:     "manager_calls": CAMPAIGN_MANAGER_CALL_CAP,
-928:     "runs": CAMPAIGN_RUN_CAP,
-929:     "forecasts": CAMPAIGN_FORECAST_CAP,
-930: }
-```
-lines 1579-1585:
-```text
-1579:     def _charge(self, key: str, amount: int = 1) -> int:
-1580:         cap = CAMPAIGN_CAPS[key]
-1581:         new = self.counts[key] + int(amount)
-1582:         if new > cap:
-1583:             raise B4FBudgetStop(f"campaign {self.campaign_id} {key} cap {cap} exceeded")
-1584:         self.counts[key] = new
-1585:         return new
+r1/c3/b4f_executor.py:787–899 · SHA-256 41d68e8bd864257a1b5939c39cdc87e6537b3fda90598336c53c219aaa15607b
+
+```python
+    status, retry_allowed, stop_class, error, private_error = "COMPLETE", False, None, None, None
+    summary = None
+    try:
+        summary = run_chunk(spec, chunk_dir, factory, manifest=chunk_manifest, observed=observed)
+    except R4.WorkerLimitHit as exc:
+        status, retry_allowed, stop_class, error = "STOP", False, "limit_hit", "WorkerLimitHit"
+        private_error = f"{type(exc).__name__}: {exc}"
+    except R4.BudgetStop as exc:
+        status, retry_allowed, stop_class, error = "BUDGET_STOP", False, "budget_stop", "BudgetStop"
+        private_error = f"BudgetStop: {exc.operation}"
+    except R4.ScienceStop as exc:
+        status, retry_allowed, stop_class, error = "STOP", False, exc.stop_class, type(exc).__name__
+        private_error = f"{type(exc).__name__}: {exc.message}"
+    except SidecarLost as exc:
+        status, retry_allowed, stop_class, error = "INFRASTRUCTURE_STOP", True, "service_lost", "SidecarLost"
+        private_error = f"SidecarLost: {exc}"
+    except SidecarPinMismatch as exc:
+        status, retry_allowed, stop_class, error = "STOP", False, "digest_or_pin_drift", "SidecarPinMismatch"
+        private_error = f"SidecarPinMismatch: {exc}"
+    except Exception as exc:  # noqa: BLE001 - preserve every failure as a terminal STOP
+        transport = R4.classify_proposer_transport_loss(exc)
+        private_text = f"{type(exc).__name__}: {exc}"
+        if transport is not None:
+            status, retry_allowed, stop_class = "INFRASTRUCTURE_STOP", True, "service_lost"
+            error = f"ProposerTransportLoss({transport})"
+        else:
+            stop_class = R4.classify_stop_class(private_text, exc)
+            status, retry_allowed, error = "STOP", False, type(exc).__name__
+        private_error = private_text
+
+    cdir = chunk_dir / "campaigns" / roster_row["campaign_id"]
+    final_path = cdir / "snapshots" / "final.json"
+    if status == "COMPLETE" and (not isinstance(summary, Mapping)
+                                 or int(summary.get("campaigns", 0) or 0) != 1
+                                 or not final_path.is_file()):
+        status, retry_allowed, error = "STOP", False, "released chunk summary/final snapshot missing"
+    fallback_rule = _evaluate_fallback_rule(cdir / "events.jsonl", campaign_id)
+    if fallback_rule.get("action") == "STOP" and status == "COMPLETE":
+        status, retry_allowed, stop_class, error = "STOP", False, "fallback_stop", "B4FFallbackRule"
+    early_final_error = None
+    if status != "COMPLETE":
+        early_final_error = R4._write_early_final(runtime_state, cdir, final_path)
+    ledger_path = cdir / "ledger.jsonl"
+    history_entries = _arm_terminal_entries(
+        ledger_path, campaign_id=campaign_id, attempt_id=attempt_id,
+        metric_name=metric_name)
+    validated_entries = consumers.history_validate(campaign_id, history_entries)
+    history_path = consumers.history_write(campaign_id, search_root / "history.jsonl")
+    with history_path.open("w", encoding="utf-8") as handle:
+        for entry in validated_entries:
+            handle.write(json.dumps(entry, sort_keys=True, allow_nan=False) + "\n")
+        handle.flush()
+        os.fsync(handle.fileno())
+    divergent = sum(1 for e in validated_entries
+                    if (e.get("final_outcome") or {}).get("kind") == "divergent")
+    if private_error is not None:
+        err_path = consumers.search_write(campaign_id, search_root / "private-error.txt")
+        err_path.write_text(private_error + "\n", encoding="utf-8")
+    final = json.loads(final_path.read_text()) if final_path.is_file() else {}
+    if status == "COMPLETE" or final.get("ended_on") in CAP_STOP_ENDED_ON:
+        _validate_final(final, validated_entries)
+    terminal = {
+        "ended_on": final.get("ended_on"),
+        "ledger_sha256": _sha256_file(ledger_path) if ledger_path.is_file() else None,
+        "schema": TERMINAL_SCHEMA,
+        "status": status,
+        "retry_allowed": bool(retry_allowed),
+        "retry_attempted": False,
+        "stop_class": stop_class,
+        "error": error,
+        "private_error_path": str(search_root / "private-error.txt") if private_error else None,
+        "campaign_id": campaign_id,
+        "unit_id": consumers.admission_unit_id,
+        "attempt_id": attempt_id,
+        "arm": arm,
+        "arm_index": int(index),
+        "task": task,
+        "start_seed": start_seed,
+        "audit_seeds": list(roster_row["audit_seeds"]),
+        "roster_arm_order": list(roster_row["arm_order"]),
+        "campaign_dir": str(cdir),
+        "chunk_dir": str(chunk_dir),
+        "search_root": str(search_root),
+        "final_snapshot": str(final_path),
+        "final_snapshot_sha256": _sha256_file(final_path) if final_path.is_file() else None,
+        "early_final_error": early_final_error,
+        "metric_name": metric_name,
+        "routing": dict(routes[arm]),
+        "limits": limits.snapshot() if limits is not None and hasattr(limits, "snapshot") else None,
+        "divergent_runs": divergent,
+        "history_entries": len(validated_entries),
+        "history_sha256": _sha256_file(history_path),
+        "cap_stop": bool(
+            final_path.is_file() and json.loads(final_path.read_text()).get("ended_on")
+            in CAP_STOP_ENDED_ON),
+        "sidecar_calls_attempted": int(fallback_rule["sidecar_calls_attempted"]),
+        "fallback_calls": int(fallback_rule["fallback_calls"]),
+        "non_context_overflow_errors": int(fallback_rule["non_context_overflow_errors"]),
+        "proposer_errors": int(fallback_rule["proposer_errors"]),
+        "fallback_rule": fallback_rule,
+        "endpoint_status": str(fallback_rule["endpoint_status"]),
+        "search_semantics": "released D3 run_chunk/run_real_campaign unchanged; "
+                            "terminal status/retry mapping per a4_campaign_runner.py:1813-1918",
+        "completed_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+        "binding": {
+            "executor_commit_sha256": _sha256_file(Path(__file__)),
+            "routing_table_sha256": _sha256_json(routing_full),
+            "d3_manifest_nodes": list(d3_manifest.nodes),
+            "proposer_sha256": _sha256_json(dict(d3_manifest.raw.get("proposer") or {})),
+        },
+    }
+    terminal_path = _write_arm_record(consumers, campaign_id, search_root / "terminal.json", terminal)
+    return {**terminal, "terminal_path": str(terminal_path)}
 ```
 
-**guard limits used by executor** (`r1/c3/b4f_executor.py` @ `2abadb886`; sha256 `1ccfc6a997b82d6ea88cea05f62dffab36c9c039c74dcdebcc6de0e7b7834e2d`):
-lines 740-745:
-```text
-740:     guard_limits = cfg.get("budget_limits", {
-741:         "charged_runs": 20, "manager_requests": 80,
-742:         "charged_runs_first": 20, "manager_requests_first": 80,
-743:         "manager_request_timeout_s": R4.MANAGER_REQUEST_TIMEOUT_S,
-744:     })
-745:     guard = R4.BudgetGuard(dict(guard_limits), 1, None)
+r1/c3/b4f_executor.py:1131–1299 · SHA-256 41d68e8bd864257a1b5939c39cdc87e6537b3fda90598336c53c219aaa15607b
+
+```python
+    arm_docs: dict[str, dict[str, Any]] = {}
+    start_config: dict[str, str] | None = None
+    start_runs: dict[int, Any] = {}
+    start_error: str | None = None
+    for arm in R.ARMS:
+        arm_docs[arm] = {"status": "MISSING", "missing_reason": "search_not_run"}
+    # Locate search outputs first so all four arms share one start configuration.
+    # Every search-tree read passes through the consumer read guard.
+    snapshots: dict[str, tuple[Path, dict[str, Any], dict[str, Any]]] = {}
+    from r1.c3 import b4f_analysis as analysis
+    search_roots: dict[str, Path] = {}
+    for arm in R.ARMS:
+        root_path = _guard_search_read(
+            consumers, arm, attempt_root / "search" / arm / attempt_id)
+        search_root = root_path if root_path.is_dir() else None
+        if search_root is None:
+            continue
+        search_roots[arm] = search_root
+        term_path = _guard_search_read(consumers, arm, search_root / "terminal.json")
+        term = _read_audit_doc(term_path) if term_path.is_file() else {}
+        final_path = _guard_search_read(
+            consumers, arm,
+            search_root / "chunk" / "campaigns" / campaign_id / "snapshots" / "final.json")
+        seal = getattr(consumers, "terminal_seals", {}).get(arm)
+        if (not seal or seal != analysis.terminal_digest(term)
+                or not final_path.is_file()
+                or not analysis.eligible_terminal(term, unit_id, arm, attempt_id,
+                                                  _sha256_file(final_path))):
+            arm_docs[arm] = {"status": "MISSING_ENDPOINT", "missing_reason": "invalid search terminal",
+                             "search_status": term.get("status")}
+            continue
+        fallback_rule = term.get("fallback_rule") if isinstance(term, dict) else None
+        if (term.get("endpoint_status") == "MISSING"
+                or (isinstance(fallback_rule, Mapping)
+                    and fallback_rule.get("endpoint_status") == "MISSING")):
+            arm_docs[arm] = {
+                "status": "MISSING",
+                "missing_reason": "fallback_rule_stop",
+                "cap_stop": bool(term.get("cap_stop")),
+                "fallback_rule": dict(fallback_rule) if isinstance(fallback_rule, Mapping) else None,
+                "search_status": term.get("status"),
+            }
+            continue
+        if not final_path.is_file():
+            arm_docs[arm] = {
+                "status": str(term.get("status") or "MISSING"),
+                "missing_reason": str(term.get("error") or "no_final_snapshot"),
+                "cap_stop": bool(term.get("cap_stop")),
+                "endpoint_status": term.get("endpoint_status"),
+            }
+            continue
+        try:
+            snap = G6.load_snapshot(final_path, stage=B4F_STAGE, arm=arm, node=task,
+                                    repetition=0, instance_id=campaign_id)
+        except G6.AuditStop as exc:
+            arm_docs[arm] = {"status": "FAILED", "missing_reason": str(exc),
+                             "cap_stop": bool(term.get("cap_stop"))}
+            continue
+        ledger = _guard_search_read(consumers, arm, final_path.parent.parent / "ledger.jsonl")
+        if not ledger.is_file() or _sha256_file(ledger) != term.get("ledger_sha256"):
+            raise B4FExecutorError("sealed search ledger changed")
+        entries = _arm_terminal_entries(ledger, campaign_id=term["campaign_id"],
+                                        attempt_id=attempt_id, metric_name=term["metric_name"])
+        _validate_final(snap, entries)
+        if (snap.get("ended_on") != term["ended_on"] or len(entries) != term["history_entries"]
+                or _sha256_file(final_path) != term["final_snapshot_sha256"]):
+            raise B4FExecutorError("search snapshot binding changed")
+        snapshots[arm] = (final_path, snap, term)
+        if start_config is None:
+            start_config = dict(snap["start_config"])
+        elif dict(snap["start_config"]) != start_config:
+            arm_docs[arm] = {"status": "FAILED",
+                             "missing_reason": "start_configuration_differs_across_arms"}
+            snapshots.pop(arm, None)
+    traces = {
+        arm: _trace_steps(consumers, arm, search_roots[arm], campaign_id)
+        if arm in search_roots else []
+        for arm in ("K", "P")
+    }
+    if start_config is not None:
+        try:
+            for seed in seeds:
+                start_runs[seed] = run_fit(task, start_config, seed)
+        except BaseException as exc:  # noqa: BLE001 - preserve audit failure
+            start_error = f"{type(exc).__name__}: {exc}"
+    else:
+        start_error = "no_sealed_search_snapshot_for_any_arm"
+    for arm in R.ARMS:
+        if arm in arm_docs and arm_docs[arm]["status"] != "MISSING":
+            continue
+        if arm not in snapshots:
+            continue
+        final_path, snap, term = snapshots[arm]
+        cap_stop = bool(term.get("cap_stop"))
+        if start_error is not None:
+            arm_docs[arm] = {"status": "FAILED", "missing_reason": start_error,
+                             "cap_stop": cap_stop}
+            continue
+        config = dict(snap["incumbent_config"])
+        try:
+            final_runs = {}
+            for seed in seeds:
+                final_runs[seed] = run_fit(task, config, seed)
+            gains: list[float] = []
+            for seed in seeds:
+                delta = float(final_runs[seed].metric) - float(start_runs[seed].metric)
+                if not math.isfinite(delta):
+                    raise G6.AuditStop("non-finite audit gain")
+                gains.append(delta)
+            if len(gains) != R.AUDIT_K:
+                raise G6.AuditStop("audit gain count differs from 10")
+            arm_docs[arm] = {
+                "status": "COMPLETE",
+                "search_terminal": term,
+                "search_terminal_sha256": consumers.terminal_seals[arm],
+                "audit_raw_gains": gains,
+                "cap_stop": cap_stop,
+                "final_snapshot": str(final_path),
+                "final_snapshot_sha256": _sha256_file(final_path),
+                "final_config_sha256": snap.get("config_sha256"),
+                "divergent_runs": int(term.get("divergent_runs", 0)),
+                "search_status": term.get("status"),
+            }
+        except BaseException as exc:  # noqa: BLE001 - missing endpoint preserved
+            arm_docs[arm] = {
+                "status": "FAILED",
+                "missing_reason": f"{type(exc).__name__}: {exc}",
+                "failure": type(exc).__name__,
+                "cap_stop": cap_stop,
+                "final_snapshot": str(final_path),
+                "divergent_runs": int(term.get("divergent_runs", 0)),
+                "search_status": term.get("status"),
+            }
+    record = {
+        "schema": AUDITS_SCHEMA,
+        "starts": [{
+            "attempt_id": attempt_id,
+            "campaign_id": campaign_id,
+            "task": task,
+            "start_seed": start_seed,
+            "audit_seeds": seeds,
+            "arms": arm_docs,
+            "traces": traces,
+        }],
+        "executor": {
+            "attempt_id": attempt_id,
+            "fits_started": len(fit_seconds),
+            "fit_cpu_seconds": length_summary(fit_seconds),
+            "fits_precharged_via_audit_fit": True,
+            "audit_code_path": "r1.c3.d3.audit load_snapshot/audit_config/Cache",
+            "schema": "paperb_b4f_audit_executor/v1",
+        },
+        "failures": [
+            {"arm": arm, "reason": arm_docs[arm].get("missing_reason")}
+            for arm in R.ARMS if arm_docs[arm].get("status") != "COMPLETE"
+        ],
+    }
+    out_path = consumers.audit_write(
+        consumers.campaign_id("K"), attempt_root / "audits" / f"audits-{attempt_id}.json")
+    _atomic_json(out_path, record)
+    return {
+        "fits": len(fit_seconds),
+        "fit_cpu_seconds": fit_seconds,
+        "audit_records_path": str(out_path),
+        "audit_records_sha256": _sha256_file(out_path),
+        "audit_start_sha256": analysis.terminal_digest(record["starts"][0]),
+        "arm_statuses": {arm: arm_docs[arm]["status"] for arm in R.ARMS},
+        "failures": record["failures"],
+    }
 ```
 
-**campaign loop and charged worker run/trial** (`src/autoresearch/control_plane/campaign.py` @ `9bb416805`; sha256 `c00b884e94573636059cddfc07bac7f64e439e36c81ba8a5bd26fd2cda3ad7cc`):
-lines 1317-1317:
-```text
-1317:     while not budget_state.exhausted and not compute_budget.exhausted:
-```
-lines 1699-1699:
-```text
-1699:                             compute_budget = compute_budget.consume_worker_run(time.perf_counter() - worker_run_t0)
-```
-lines 1988-1988:
-```text
-1988:         budget_state = budget_state.consume_one()
+r1/c3/b4f_runner.py:1038–1081 · SHA-256 c6cfbd6ceefb91fcdad0de4dc5fd42a27ab8b2823b323ece5fe2390b287a4e56
+
+```python
+        complete_arms: list[str] = []
+        invalid_arms = []
+        if self.consumers is not None:
+            self.consumers.terminal_seals = {}
+        audit_unit_open = False
+        audit_result = None
+        audit_settled = False
+        try:
+            for index, arm in enumerate(self.arm_order):
+                if self._stop_event.is_set() or self.budget.state["stopped"]:
+                    break
+                hb = self.heartbeat_once()
+                if hb.get("action") == "budget_stop":
+                    break
+                campaign_id = f"b4f:{arm}:{self.unit_id}"
+                limits = (self.consumers.campaign_limits(arm)
+                          if self.consumers is not None else None)
+                result = arm_fn(campaign_id=campaign_id, arm=arm, index=index,
+                       attempt_id=self.attempt_id, consumers=self.consumers,
+                       limits=limits, refit_guard=self.refit_guard,
+                       executor_config=self.executor_config)
+                if not isinstance(result, Mapping) and getattr(arm_fn, "__module__", "") == "r1.c3.b4f_executor":
+                    raise B4FRunnerError("production arm returned no terminal")
+                if isinstance(result, Mapping):
+                    from r1.c3 import b4f_analysis as analysis
+                    term = dict(result)
+                    term.pop("terminal_path", None)
+                    if not analysis.eligible_terminal(term, self.unit_id, arm, self.attempt_id,
+                                                      term.get("final_snapshot_sha256")):
+                        invalid_arms.append(campaign_id)
+                        continue
+                    self.consumers.terminal_seals[arm] = analysis.terminal_digest(term)
+                complete_arms.append(campaign_id)
+            if not self._stop_event.is_set() and not self.budget.state["stopped"] and audit_fn is not None:
+                hb = self.heartbeat_once()
+                if hb.get("action") != "budget_stop":
+                    self.admit_audit_unit()
+                    audit_unit_open = True
+                    audit_limits = (self.consumers.campaign_limits("K")
+                                    if self.consumers is not None else None)
+                    audit_result = audit_fn(
+                        unit_id=self.unit_id, attempt_id=self.attempt_id,
+                        attempt_root=self.attempt_root, consumers=self.consumers,
+                        audit_fit=self.charge_audit_fit, limits=audit_limits,
 ```
 
-**3 · Incumbent adoption.** Only `KEPT` records update `current_best`, the live incumbent configuration and the incumbent stack; non-`KEPT` records restore the previous editable state. The audit reads the sealed `final.json` `incumbent_config` and audits it against the shared `start_config` over the ten shared seeds; the final snapshot carries the live post-decision incumbent (at `w=0` it is the start configuration).
-**incumbent update** (`src/autoresearch/control_plane/campaign.py` @ `9bb416805`; sha256 `c00b884e94573636059cddfc07bac7f64e439e36c81ba8a5bd26fd2cda3ad7cc`):
-lines 1974-1988:
-```text
-1974:         if record.decision == TrialDecision.KEPT and node_spec.metric_name in record.parsed_metrics:
-1975:             current_best = record.parsed_metrics[node_spec.metric_name]
-1976:         if record.decision == TrialDecision.KEPT and candidate_effective is not None:
-1977:             incumbent_effective = candidate_effective
-1978:             incumbent_active = candidate_active
-1979:         if record.decision == TrialDecision.KEPT:
-1980:             incumbent_stack.append(
-1981:                 _IncumbentEntry(
-1982:                     snapshot=editable_snapshot,
-1983:                     current_best_before=record.current_best_before,
-1984:                     metric=record.parsed_metrics.get(node_spec.metric_name),
-1985:                     verified=bool(control_meta.get("verify", {}).get("response") == "keep"),
-1986:                 )
-1987:             )
-1988:         budget_state = budget_state.consume_one()
+r1/c3/b4f_runner.py:1106–1136 · SHA-256 c6cfbd6ceefb91fcdad0de4dc5fd42a27ab8b2823b323ece5fe2390b287a4e56
+
+```python
+                except Exception:
+                    pass
+        stopped = bool(self._stop_event.is_set() or self.budget.state["stopped"])
+        status = "stopped" if stopped else ("interrupted" if error is not None else "complete")
+        if invalid_arms and status == "complete":
+            status = "interrupted"
+        sample = self._telemetry()
+        started = (self.budget.state.get("active") or {}).get("started_at")
+        observed = sample.get("observed_card_seconds")
+        if observed is None and started is not None:
+            observed = max(0.0, float(sample["now"]) - float(started))
+        record = self.settle(status=status, actual_card_seconds=observed,
+                             evidence={"attempt_id": self.attempt_id,
+                                       "audit_start_sha256": (audit_result.get("audit_start_sha256")
+                                                              if isinstance(audit_result, Mapping) else None),
+                                       "completed_arms": complete_arms, "invalid_arms": invalid_arms,
+                                       "terminal_seals": getattr(self.consumers, "terminal_seals", {}),
+                                       "error": error,
+                                       "stop_reason": self._stop_reason,
+                                       "weight_gate": self.weight_gate_result,
+                                       "telemetry": sample})
+        record["error"] = error
+        record["completed_arms"] = complete_arms
+        if record.get("settled") is None and "charged_card_seconds" not in record:
+            self.terminal = record
+            raise B4FRunnerError(
+                "lease release unconfirmed; unit remains unsettled and active")
+        if "charged_card_seconds" in record and self.attempt_root.exists():
+            _atomic_json(self.attempt_root / "terminal.json", record)
+        self.terminal = record
+        if error is not None:
 ```
 
-**audit uses final snapshot incumbent_config vs shared start_config** (`r1/c3/b4f_executor.py` @ `2abadb886`; sha256 `1ccfc6a997b82d6ea88cea05f62dffab36c9c039c74dcdebcc6de0e7b7834e2d`):
-lines 1143-1152:
-```text
-1143:         try:
-1144:             snap = G6.load_snapshot(final_path, stage=B4F_STAGE, arm=arm, node=task,
-1145:                                     repetition=0, instance_id=campaign_id)
-1146:         except G6.AuditStop as exc:
-1147:             arm_docs[arm] = {"status": "FAILED", "missing_reason": str(exc),
-1148:                              "cap_stop": bool(term.get("cap_stop"))}
-1149:             continue
-1150:         snapshots[arm] = (final_path, snap, term)
-1151:         if start_config is None:
-1152:             start_config = dict(snap["start_config"])
-```
-lines 1181-1193:
-```text
-1181:         config = dict(snap["incumbent_config"])
-1182:         try:
-1183:             final_runs = {}
-1184:             for seed in seeds:
-1185:                 final_runs[seed] = run_fit(task, config, seed)
-1186:             gains: list[float] = []
-1187:             for seed in seeds:
-1188:                 delta = float(final_runs[seed].metric) - float(start_runs[seed].metric)
-1189:                 if not math.isfinite(delta):
-1190:                     raise G6.AuditStop("non-finite audit gain")
-1191:                 gains.append(delta)
-1192:             if len(gains) != R.AUDIT_K:
-1193:                 raise G6.AuditStop("audit gain count differs from 10")
+r1/c3/b4f_analysis.py:226–380 · SHA-256 526d2aecb933423c4068091446afcbc495f82b54b43de4c92e4e6fb48ea3e4fc
+
+```python
+def terminal_digest(term: Mapping[str, Any]) -> str:
+    payload = json.dumps(term, sort_keys=True, separators=(",", ":"), allow_nan=False)
+    return hashlib.sha256(payload.encode()).hexdigest()
+
+
+def eligible_terminal(term, unit_id, arm, attempt, snapshot_hash):
+    if not isinstance(term, dict) or not isinstance(attempt, str) or not attempt:
+        return False
+    if not isinstance(snapshot_hash, str) or len(snapshot_hash) != 64 or any(
+            c not in "0123456789abcdef" for c in snapshot_hash):
+        return False
+    # b4f_executor -> d3.adapter._ended_on -> accounting.table_ended_on.
+    # No FIXR3/EGATE unfundable exit exists for these four policies.
+    if term.get("ended_on") not in ("worker_runs", "llm_call_cap"):
+        return False
+    return (term.get("schema") == "paperb_b4f_arm_terminal/v1"
+            and term.get("unit_id") == unit_id and term.get("arm") == arm
+            and term.get("campaign_id") == f"b4f:{arm}:{unit_id}"
+            and term.get("attempt_id") == attempt
+            and term.get("final_snapshot_sha256") == snapshot_hash
+            and term.get("endpoint_status") != "MISSING"
+            and term.get("cap_stop") is True
+            and (term.get("status") == "COMPLETE" or (
+                term.get("status") == "STOP"
+                and term.get("stop_class") == term.get("ended_on")))
+            and not term.get("early_final_error"))
+
+
+def _sealed_start(start, unit_id, attempt, settlement):
+    """The caller supplies the independent durable runner settlement, never audit metadata."""
+    if not isinstance(settlement, Mapping) or settlement.get("unit_id") != unit_id:
+        return False
+    evidence = settlement.get("evidence")
+    if not isinstance(evidence, Mapping) or not isinstance(start, Mapping):
+        return False
+    try:
+        return (start.get("campaign_id") == unit_id and start.get("attempt_id") == attempt
+                and evidence.get("attempt_id") == attempt
+                and evidence.get("audit_start_sha256") == terminal_digest(start))
+    except (ValueError, TypeError):
+        return False
+
+
+def authenticated_endpoint(doc, unit_id, arm, attempt, *, start=None, settlement=None):
+    if not _sealed_start(start, unit_id, attempt, settlement):
+        return False
+    arms = start.get("arms")
+    seals = settlement["evidence"].get("terminal_seals")
+    if not isinstance(arms, Mapping) or not isinstance(seals, Mapping):
+        return False
+    if not isinstance(doc, Mapping) or terminal_digest(doc) != terminal_digest(arms.get(arm)):
+        return False
+    term = doc.get("search_terminal")
+    return (eligible_terminal(term, unit_id, arm, attempt, doc.get("final_snapshot_sha256"))
+            and doc.get("search_status") == term["status"]
+            and doc.get("cap_stop") is term["cap_stop"]
+            and doc.get("search_terminal_sha256") == terminal_digest(term) == seals.get(arm))
+
+
+def validate_audits(audits: Mapping[str, Any], roster: Mapping[str, Any],
+                    task_scales: Mapping[str, Any], *, settlements=None) -> tuple[dict, dict]:
+    """Validate audit records against the roster, endpoint rules and frozen sigma."""
+    try:
+        roster_report = R.check_roster(roster)
+    except R.RosterError as exc:
+        raise B4FAnalysisError(str(exc)) from exc
+    if isinstance(task_scales, Mapping) and "sigma_node" in task_scales:
+        sigma_raw = task_scales["sigma_node"]
+    else:
+        sigma_raw = task_scales
+    if not isinstance(sigma_raw, Mapping) or set(sigma_raw) != set(TASKS):
+        raise B4FAnalysisError("task_scales must provide sigma_node for the seven primary tasks")
+    sigma = {}
+    for task in TASKS:
+        value = sigma_raw[task]
+        if not _finite(value) or float(value) <= 0:
+            raise B4FAnalysisError(f"{task}: frozen sigma_node must be positive and finite")
+        sigma[task] = float(value)
+    if not isinstance(audits, Mapping) or audits.get("schema") != AUDITS_SCHEMA:
+        raise B4FAnalysisError(f"audits schema must be {AUDITS_SCHEMA!r}")
+    starts = audits.get("starts")
+    if not isinstance(starts, list) or len(starts) != len(roster["starts"]):
+        raise B4FAnalysisError("audits must contain one record for every roster start")
+    roster_by_id = {row["campaign_id"]: row for row in roster["starts"]}
+    seen: set[str] = set()
+    values: dict[tuple[str, int, str], float] = {}
+    raw_values: dict[tuple[str, int, str], float] = {}
+    missing: list[dict[str, Any]] = []
+    cap_stops_by_arm = {arm: 0 for arm in ARMS}
+    traces_report: dict[str, Any] = {}
+    for rec in starts:
+        if not isinstance(rec, Mapping):
+            raise B4FAnalysisError("audit start record must be an object")
+        cid = rec.get("campaign_id")
+        if cid not in roster_by_id or cid in seen:
+            raise B4FAnalysisError(f"audit start {cid!r} is unknown or duplicated")
+        seen.add(cid)
+        row = roster_by_id[cid]
+        task = rec.get("task")
+        seed = rec.get("start_seed")
+        if task != row["task"] or seed != row["start_seed"]:
+            raise B4FAnalysisError(f"audit start {cid}: task/start_seed differ from roster")
+        if "audit_seeds" in rec and list(rec["audit_seeds"]) != list(row["audit_seeds"]):
+            raise B4FAnalysisError(f"audit start {cid}: audit_seeds differ from roster")
+        arms = rec.get("arms")
+        if not isinstance(arms, Mapping) or set(arms) != set(ARMS):
+            raise B4FAnalysisError(f"audit start {cid}: arms must contain exactly K, P, L, X")
+        settlement = settlements.get(cid) if isinstance(settlements, Mapping) else None
+        for arm in ARMS:
+            arm_doc = arms[arm]
+            if not isinstance(arm_doc, Mapping):
+                raise B4FAnalysisError(f"audit start {cid} arm {arm}: record must be an object")
+            status = arm_doc.get("status")
+            gains = arm_doc.get("audit_raw_gains")
+            valid = (
+                status == "COMPLETE"
+                and authenticated_endpoint(arm_doc, cid, arm, rec.get("attempt_id"),
+                                           start=rec, settlement=settlement)
+                and isinstance(gains, list)
+                and len(gains) == R.AUDIT_K
+                and all(_finite(g) for g in gains)
+            )
+            if not valid:
+                missing.append({
+                    "campaign_id": cid, "task": task, "start_seed": int(seed),
+                    "arm": arm, "status": status,
+                    "cause": arm_doc.get("failure") or arm_doc.get("missing_reason")
+                    or "invalid_or_missing_endpoint",
+                })
+                continue
+            if arm_doc.get("cap_stop") is True:
+                cap_stops_by_arm[arm] += 1
+            raw_mean = math.fsum(float(g) for g in gains) / R.AUDIT_K
+            raw_values[(task, int(seed), arm)] = raw_mean
+            values[(task, int(seed), arm)] = raw_mean / sigma[task]
+        # Optional first-disagreement traces for K vs P.
+        if "traces" in rec and _sealed_start(rec, cid, rec.get("attempt_id"), settlement):
+            traces = rec["traces"]
+            if not isinstance(traces, Mapping) or "K" not in traces or "P" not in traces:
+                raise B4FAnalysisError(f"audit start {cid}: traces must include K and P")
+            traces_report[cid] = first_actionable_disagreement(traces["K"], traces["P"])
+    missing_by_arm = {arm: sum(1 for m in missing if m["arm"] == arm) for arm in ARMS}
+    missing_by_task = {task: sum(1 for m in missing if m["task"] == task) for task in TASKS}
+    missingness = {
+        "total_missing_endpoints": len(missing),
+        "by_arm": missing_by_arm,
+        "by_task": missing_by_task,
+        "records": missing,
+        "primary_missing": bool(missing_by_arm["K"] or missing_by_arm["P"]),
+        "cap_stops_by_arm": cap_stops_by_arm,
+        "no_replacement_or_retry": True,
+    }
+    return values, {"raw": raw_values, "sigma_node": sigma, "missingness": missingness,
+                    "traces": traces_report, "roster_report": roster_report}
+
 ```
 
-**final snapshot live incumbent and w=0 start config** (`r1/c3/d3/snapshots.py` @ `2abadb886`; sha256 `5a48e1d37777af48cfe33da5502fe125858d4ad5fe5632d39de24d0b1c51d84a`):
-lines 705-709:
-```text
-705:         contents = dict(incumbent_config) if incumbent_config is not None else read_worker_config(worker, node_spec)
-706:         if int(w_final) == 0:
-707:             contents = dict(contents or self.start_config or {})
-708:         elif not contents:
-709:             raise SnapshotStop("a kept campaign must provide its live final config contents")
-```
-lines 729-732:
-```text
-729:         payload = self._final_payload(w=int(w_final), ended_on=ended_on, incumbent_config=contents,
-730:                                       last_kept_trial_index=last_kept_trial_index,
-731:                                       llm_calls=llm_calls, controller_state_sha256_value=state_sha,
-732:                                       trial_id=trial_id, step_index=step_index, pending=pending)
+r1/c3/b4f_analysis.py:419–435 · SHA-256 526d2aecb933423c4068091446afcbc495f82b54b43de4c92e4e6fb48ea3e4fc
+
+```python
+def analyze(audits: Mapping[str, Any], roster: Mapping[str, Any],
+            scoring_config: Mapping[str, Any], task_scales: Mapping[str, Any], *, settlements=None) -> dict[str, Any]:
+    """Run the frozen descriptive §4F analysis and return the report document."""
+    try:
+        scoring = R.check_scoring_rules(scoring_config)
+    except R.RosterError as exc:
+        raise B4FAnalysisError(str(exc)) from exc
+    values, meta = validate_audits(audits, roster, task_scales, settlements=settlements)
+    raw_map = meta["raw"]
+    sigma = meta["sigma_node"]
+    missingness = meta["missingness"]
+    primary = _contrast(roster, values, *PRIMARY, role="primary")
+    primary["predicted_direction"] = "K > P"
+    refusal_flags = {
+        "primary_missing": bool(missingness["primary_missing"]),
+        "primary_degenerate": primary["status"] == "DEGENERATE",
+        "reference_missing": any(
 ```
 
-**4 · Retries.** Each arm invocation is one attempt: `retry_attempted` is `false` in the terminal record; only `SidecarLost` and proposer transport loss set `retry_allowed` true (`INFRASTRUCTURE_STOP`), while limit hits, budget stops, science/pin/fallback stops and other exceptions are terminal with `retry_allowed` false. Stage recovery is refused unless the prior attempt has an explicit zero-exposure admission-failure receipt; at most one recovery per start and no recovery after exposure. A `failed_invalid` trial inside a campaign does not trigger a retry; it remains in the ledger and the campaign continues within its caps.
-**terminal status/retry mapping** (`r1/c3/b4f_executor.py` @ `2abadb886`; sha256 `1ccfc6a997b82d6ea88cea05f62dffab36c9c039c74dcdebcc6de0e7b7834e2d`):
-lines 762-789:
-```text
-762:     status, retry_allowed, stop_class, error, private_error = "COMPLETE", False, None, None, None
-763:     summary = None
-764:     try:
-765:         summary = run_chunk(spec, chunk_dir, factory, manifest=chunk_manifest, observed=observed)
-766:     except R4.WorkerLimitHit as exc:
-767:         status, retry_allowed, stop_class, error = "STOP", False, "limit_hit", "WorkerLimitHit"
-768:         private_error = f"{type(exc).__name__}: {exc}"
-769:     except R4.BudgetStop as exc:
-770:         status, retry_allowed, stop_class, error = "BUDGET_STOP", False, "budget_stop", "BudgetStop"
-771:         private_error = f"BudgetStop: {exc.operation}"
-772:     except R4.ScienceStop as exc:
-773:         status, retry_allowed, stop_class, error = "STOP", False, exc.stop_class, type(exc).__name__
-774:         private_error = f"{type(exc).__name__}: {exc.message}"
-775:     except SidecarLost as exc:
-776:         status, retry_allowed, stop_class, error = "INFRASTRUCTURE_STOP", True, "service_lost", "SidecarLost"
-777:         private_error = f"SidecarLost: {exc}"
-778:     except SidecarPinMismatch as exc:
-779:         status, retry_allowed, stop_class, error = "STOP", False, "digest_or_pin_drift", "SidecarPinMismatch"
-780:         private_error = f"SidecarPinMismatch: {exc}"
-781:     except Exception as exc:  # noqa: BLE001 - preserve every failure as a terminal STOP
-782:         transport = R4.classify_proposer_transport_loss(exc)
-783:         private_text = f"{type(exc).__name__}: {exc}"
-784:         if transport is not None:
-785:             status, retry_allowed, stop_class = "INFRASTRUCTURE_STOP", True, "service_lost"
-786:             error = f"ProposerTransportLoss({transport})"
-787:         else:
-788:             stop_class = R4.classify_stop_class(private_text, exc)
-789:             status, retry_allowed, error = "STOP", False, type(exc).__name__
-```
-lines 823-824:
-```text
-823:         "retry_allowed": bool(retry_allowed),
-824:         "retry_attempted": False,
+r1/c3/d3/adapter.py:476–479 · SHA-256 ca3988810dc6a0b3e07cf78d13d1d4917c18563ca7a18595a452d7dde8a62c76
+
+```python
+def _ended_on(recorder: SnapshotRecorder, arm: str) -> str:
+    budget = recorder._last_budget
+    _require(budget is not None, "the recorder saw no compute budget")
+    return table_ended_on(worker_runs=int(recorder.count), llm_calls=int(budget.llm_calls), arm=arm)
 ```
 
-**single zero-exposure recovery only** (`r1/c3/bc_lease_guard.py` @ `2abadb886`; sha256 `a1a95e24690412a807a06d33f98cefe270bfcc8e349f9a4641b176da9ac51b40`):
-lines 731-765:
-```text
-731: def check_recovery_eligibility(
-732:         unit_id: str, attempt_id: str,
-733:         ledger_entries: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
-734:     """Allow only the single recovery after an explicit zero-exposure admission failure."""
-735:     entries = list(ledger_entries or [])
-736:     attempt_number = _attempt_number(attempt_id)
-737:     start_id = _start_id(unit_id)
-738:     if any(str(e.get("attempt_id")) == str(attempt_id) for e in entries):
-739:         return {"allow": False, "reason": "attempt_id_already_consumed"}
-740:     prior = [
-741:         e for e in entries
-742:         if e.get("attempt_id") != attempt_id
-743:         and _start_id(str(e.get("unit_id") or _start_id(str(e.get("attempt_id"))))) == start_id
-744:     ]
-745:     if attempt_number is None or attempt_number <= 1:
-746:         if prior:
-747:             return {"allow": False, "reason": "first_attempt_id_reused"}
-748:         return {"allow": True, "reason": "first_attempt"}
-749:     if attempt_number > 2:
-750:         return {"allow": False, "reason": "single_recovery_allowance_exhausted"}
-751:     if not prior:
-752:         return {"allow": False, "reason": "recovery_without_prior_attempt_record"}
-753:     if len(prior) > 1 or any(
-754:             (_attempt_number(str(e.get("attempt_id") or "")) or 1) >= 2 for e in prior):
-755:         return {"allow": False, "reason": "single_recovery_allowance_exhausted"}
-756:     if any(bool(e.get("exposed")) for e in prior):
-757:         return {"allow": False, "reason": "prior_attempt_had_exposure"}
-758:     for entry in prior:
-759:         receipt = entry.get("receipt") if isinstance(entry.get("receipt"), Mapping) else {}
-760:         merged = dict(entry)
-761:         merged.update(receipt)
-762:         if not _zero_exposure_evidence(merged):
-763:             return {"allow": False,
-764:                     "reason": "prior_attempt_not_zero_exposure_admission_failure_receipt"}
-765:     return {"allow": True, "reason": "zero_exposure_admission_failure_recovery"}
-```
+r1/c3/accounting.py:235–252 · SHA-256 a4c2cbcfe9d1929965060b7a8c5516d5d708738e0025ed4f5be755c13145e7d5
 
-**5 · Terminal fallback.** The sidecar fallback rule counts attempted sidecar requests including non-200 and fallback calls; a fallback share above 1 %, any non-context-overflow sidecar error or any proposer error sets `action = "STOP"`, `endpoint_status = "MISSING"`, `scored = false`, `retry_allowed = false`. When that STOP fires on an otherwise COMPLETE campaign, the executor sets status `STOP` with `fallback_stop` and writes an early final; the audit marks the arm MISSING (`fallback_rule_stop`). If no sealed final snapshot exists, the audit marks the arm MISSING/FAILED. There is no code path that substitutes a start-configuration gain of 0 for a missing/invalid endpoint; when no keep occurred, the final snapshot's live incumbent is the start configuration and the audited final-minus-start difference is naturally 0.
-**fallback rule contract** (`r1/c3/b4f_contracts.py` @ `2abadb886`; sha256 `e9f81704cde98237eeb2828140a8a2fb7e4d9fcb2622f66a68a63ecdec241db5`):
-lines 473-500:
-```text
-473:         _require(fallback_calls <= sidecar_calls_attempted,
-474:                  "fallback_calls cannot exceed sidecar_calls_attempted")
-475:         denominator = int(sidecar_calls_attempted)
-476:         share = (float(fallback_calls) / float(denominator)) if denominator else 0.0
-477:         over_threshold = bool(denominator and share > cls.THRESHOLD)
-478:         stop = bool(over_threshold or non_context_overflow_errors > 0 or proposer_errors > 0)
-479:         reasons = []
-480:         if over_threshold:
-481:             reasons.append("sidecar_fallback_share_over_1pct")
-482:         if non_context_overflow_errors > 0:
-483:             reasons.append("non_context_overflow_sidecar_error")
-484:         if proposer_errors > 0:
-485:             reasons.append("proposer_non_200_or_error")
-486:         return {
-487:             "schema": cls.SCHEMA,
-488:             "campaign_id": campaign_id,
-489:             "denominator": denominator,
-490:             "denominator_definition": cls.DENOMINATOR,
-491:             "counting_interval": cls.COUNTING_INTERVAL,
-492:             "numerator_fallback_calls": int(fallback_calls),
-493:             "fallback_share": share,
-494:             "threshold": cls.THRESHOLD,
-495:             "over_threshold": over_threshold,
-496:             "action": "STOP" if stop else "continue",
-497:             "endpoint_status": "MISSING" if stop else "PRESENT",
-498:             "scored": not stop,
-499:             "retry_allowed": False,
-500:             "reasons": reasons,
-```
+```python
+def table_ended_on(*, worker_runs: int, llm_calls: int, arm: str, unfundable: bool = False) -> str:
+    """``ended_on`` of an outcome-table row (§8), by the pinned analysis's rule (``d3_analysis._check_ended_on``).
 
-**executor fallback STOP and early final** (`r1/c3/b4f_executor.py` @ `2abadb886`; sha256 `1ccfc6a997b82d6ea88cea05f62dffab36c9c039c74dcdebcc6de0e7b7834e2d`):
-lines 798-803:
-```text
-798:     fallback_rule = _evaluate_fallback_rule(cdir / "events.jsonl", campaign_id)
-799:     if fallback_rule.get("action") == "STOP" and status == "COMPLETE":
-800:         status, retry_allowed, stop_class, error = "STOP", False, "fallback_stop", "B4FFallbackRule"
-801:     early_final_error = None
-802:     if status != "COMPLETE":
-803:         early_final_error = R4._write_early_final(runtime_state, cdir, final_path)
-```
+    ``worker_runs`` iff runs = W; else ``llm_call_cap`` iff calls = the cap; else ``no_fundable_candidate`` for
+    FIXR3/EGATE whose next required step could not be funded.  Runs above W or calls above the cap are a STOP
+    (``OverBudget``); a campaign that matches none of these has not ended (refused).
+    """
+    from r1.c3 import d3_analysis as D3
+    if worker_runs > D3.W or llm_calls > D3.LLM_CALL_CAP:
+        raise OverBudget("a campaign over W or over the LLM-call cap is a STOP (§10)")
+    if worker_runs == D3.W:
+        return "worker_runs"
+    if llm_calls == D3.LLM_CALL_CAP:
+        return "llm_call_cap"
+    if unfundable and arm in D3.REPLICATE_ARMS:
+        return "no_fundable_candidate"
+    raise ValueError("the campaign has not ended: below W, below the cap and no unfundable step of FIXR3/EGATE")
 
-**audit missing fallback/no final snapshot** (`r1/c3/b4f_executor.py` @ `2abadb886`; sha256 `1ccfc6a997b82d6ea88cea05f62dffab36c9c039c74dcdebcc6de0e7b7834e2d`):
-lines 1123-1141:
-```text
-1123:         fallback_rule = term.get("fallback_rule") if isinstance(term, dict) else None
-1124:         if (term.get("endpoint_status") == "MISSING"
-1125:                 or (isinstance(fallback_rule, Mapping)
-1126:                     and fallback_rule.get("endpoint_status") == "MISSING")):
-1127:             arm_docs[arm] = {
-1128:                 "status": "MISSING",
-1129:                 "missing_reason": "fallback_rule_stop",
-1130:                 "cap_stop": bool(term.get("cap_stop")),
-1131:                 "fallback_rule": dict(fallback_rule) if isinstance(fallback_rule, Mapping) else None,
-1132:                 "search_status": term.get("status"),
-1133:             }
-1134:             continue
-1135:         if not final_path.is_file():
-1136:             arm_docs[arm] = {
-1137:                 "status": str(term.get("status") or "MISSING"),
-1138:                 "missing_reason": str(term.get("error") or "no_final_snapshot"),
-1139:                 "cap_stop": bool(term.get("cap_stop")),
-1140:                 "endpoint_status": term.get("endpoint_status"),
-1141:             }
-```
-
-**6 · Invalid endpoints.** Non-finite audit deltas or a count other than ten raise `AuditStop`; the audit executor records the arm as FAILED with its cause. The downstream analysis accepts an endpoint only when status is `COMPLETE` with ten finite gains; otherwise it records the arm as missing with cause `invalid_or_missing_endpoint`, sets `primary_missing` when K or P is missing, sets `status = "MISSING_PRIMARY"`, and reports `no_replacement_or_retry = true`; the planned complete-pair interpretation is blocked without replacement, retry or resizing.
-**audit non-finite/count failure** (`r1/c3/b4f_executor.py` @ `2abadb886`; sha256 `1ccfc6a997b82d6ea88cea05f62dffab36c9c039c74dcdebcc6de0e7b7834e2d`):
-lines 1186-1193:
-```text
-1186:             gains: list[float] = []
-1187:             for seed in seeds:
-1188:                 delta = float(final_runs[seed].metric) - float(start_runs[seed].metric)
-1189:                 if not math.isfinite(delta):
-1190:                     raise G6.AuditStop("non-finite audit gain")
-1191:                 gains.append(delta)
-1192:             if len(gains) != R.AUDIT_K:
-1193:                 raise G6.AuditStop("audit gain count differs from 10")
-```
-lines 1204-1213:
-```text
-1204:         except BaseException as exc:  # noqa: BLE001 - missing endpoint preserved
-1205:             arm_docs[arm] = {
-1206:                 "status": "FAILED",
-1207:                 "missing_reason": f"{type(exc).__name__}: {exc}",
-1208:                 "failure": type(exc).__name__,
-1209:                 "cap_stop": cap_stop,
-1210:                 "final_snapshot": str(final_path),
-1211:                 "divergent_runs": int(term.get("divergent_runs", 0)),
-1212:                 "search_status": term.get("status"),
-1213:             }
-```
-
-**analysis validation and missingness** (`r1/c3/b4f_analysis.py` @ `2abadb886`; sha256 `206a608184d1a07adc157248b6603e36e41f4c4da50070c61860009e21b0488f`):
-lines 277-292:
-```text
-277:             status = arm_doc.get("status")
-278:             gains = arm_doc.get("audit_raw_gains")
-279:             valid = (
-280:                 status == "COMPLETE"
-281:                 and isinstance(gains, list)
-282:                 and len(gains) == R.AUDIT_K
-283:                 and all(_finite(g) for g in gains)
-284:             )
-285:             if not valid:
-286:                 missing.append({
-287:                     "campaign_id": cid, "task": task, "start_seed": int(seed),
-288:                     "arm": arm, "status": status,
-289:                     "cause": arm_doc.get("failure") or arm_doc.get("missing_reason")
-290:                     or "invalid_or_missing_endpoint",
-291:                 })
-292:                 continue
-```
-lines 306-314:
-```text
-306:     missingness = {
-307:         "total_missing_endpoints": len(missing),
-308:         "by_arm": missing_by_arm,
-309:         "by_task": missing_by_task,
-310:         "records": missing,
-311:         "primary_missing": bool(missing_by_arm["K"] or missing_by_arm["P"]),
-312:         "cap_stops_by_arm": cap_stops_by_arm,
-313:         "no_replacement_or_retry": True,
-314:     }
-```
-
-**analysis status and contrast** (`r1/c3/b4f_analysis.py` @ `2abadb886`; sha256 `206a608184d1a07adc157248b6603e36e41f4c4da50070c61860009e21b0488f`):
-lines 176-190:
-```text
-176:     planned_complete = missing_starts == 0
-177:     status = "OK"
-178:     if not planned_complete:
-179:         status = "MISSING_ENDPOINT"
-180:     elif not inference["estimable"]:
-181:         status = "DEGENERATE"
-182:     estimable = bool(planned_complete and inference["estimable"])
-183:     doc = {
-184:         "arms": f"{arm_a}_minus_{arm_b}",
-185:         "role": role,
-186:         "descriptive_only": True,
-187:         "equivalence_claim": False,
-188:         "planned_complete_pair_interpretation": bool(planned_complete),
-189:         "missing_endpoint_starts": int(missing_starts),
-190:         "status": status,
-```
-lines 367-380:
-```text
-367:     primary = _contrast(roster, values, *PRIMARY, role="primary")
-368:     primary["predicted_direction"] = "K > P"
-369:     refusal_flags = {
-370:         "primary_missing": bool(missingness["primary_missing"]),
-371:         "primary_degenerate": primary["status"] == "DEGENERATE",
-372:         "reference_missing": any(
-373:             _contrast(roster, values, a, b, role="reference")["missing_endpoint_starts"] > 0
-374:             for a, b in REFERENCE_CONTRASTS),
-375:     }
-376:     status = "OK"
-377:     if missingness["primary_missing"]:
-378:         status = "MISSING_PRIMARY"
-379:     elif primary["status"] == "DEGENERATE":
-380:         status = "DEGENERATE_PRIMARY"
 ```
 
 <!-- END VERBATIM QUOTE -->
