@@ -135,3 +135,28 @@ Ruling: `reports/20261219-sci-packets/C_SGDDL_PILOT_STAGE_R5_SCIENCE_RULING.md`.
 - **Include everything else:** `config.json`, every `root-N/` JSON (prefix and action epoch traces, `root_record.json`, `complete.json`, `manifest.json`), `summary.json` and `COMPLETE.json`.
 - **Verify** every copied file against `trace_manifest.json` by SHA-256, and publish the copy receipt (count, bytes, any mismatch).
 - **No other reads.** Report the copy path, then stop. The Coordinator recomputes the frozen fields with its own script, compares them field by field with `summary.json`, and publishes the comparison before the Science result verdict.
+
+## Addendum 15 · 12:49 CET 19 Dec 2026 · ABC-STORAGE-20261219 takes effect (research main 179fbbbdc)
+
+The author approved the four storage rules (relayed by infra 2178fc281). They are merged at research main **179fbbbdc**, in `canon/COMPUTE.md` §Deployment and retention, the two SOUL files and `coordinator.md`. Read them. They are operational only: no change to scientific design, budgets, inputs or releases, and no new data or hosts.
+
+**A. All new staging for Papers B and C (rules 1–3), from now on.** This covers the §4F launch, the D.3c launch and any C runs.
+- **Source.** A sparse checkout or a manifest-built bundle at the pinned revision.
+- **Exclusions.** `docs/`, `results/` and `archive/` are excluded by default; the manifest names each exception with its purpose and digest.
+- **Reuse.** Environments and models are read-only and reused only where they match exactly.
+- **Headroom.** Before staging, check peak bytes and entries against live headroom. On `/ceph/dwong`, use `ceph.dir.rentries` and `ceph.quota.max_files` (limit 1,500,000 entries).
+- **Running work.** Running, queued, pinned and recovery paths stay as they are: -63, §4A/§4B runtimes and launch pins.
+
+Record the input list, version references and peak storage on each launch card.
+
+**B. Archive the closed C pilot run (rule 4), as the first application.**
+- **Run.** `pbc-20261219-77-pilot-01`. It is closed: result verdict ACCEPT, accounting done, evidence on main 75316a722.
+- **Archive owner:** Compute.
+- **Destination:** `/home/dowling/r1_archive/pbc-20261219-77-pilot-01/` on TASL-7, the same host and the same access boundary.
+- **The bundle.** The manifest; the code revisions (395783f8d and wrapper e204815) and any local changes; environment references; commands; seeds; receipts; failure logs (none); and the authorised outputs, which are the trace tree including the checkpoints.
+- **Checks.** Inventory external links. Verify that the source stayed stable. Read back the destination SHA-256 and check every member against the manifest. Test recovery in isolation without executing archived code.
+- **Record it here.** Location, bytes, counts, hashes and verification.
+- **Originals.** Keep them: no deletion, moving or repointing.
+- **Defer** the I/O if it contends with -63 or §4F work, if permissions are uncertain, or if verification fails. Record the hold and carry on.
+
+**C. Other closed runs.** Queue the remaining closed B/C runs the same way, one at a time, after B: the -75 r1–r4 qualification attempts and the 20261219 C reproduction run. Collection and refills always come first. Archival is never a launch or science approval.

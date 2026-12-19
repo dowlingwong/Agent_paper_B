@@ -32,6 +32,8 @@ This section and the section "Queue 16 Dec" supersede every order, hold and sign
 Priorities: P0 = Paper B evidence, L1, M1, LeadingOnes, §4A, manuscript. P1 = outer-selection follow-up, M2, M3 pilot, Paper C low-cost CPU. P2 = D.3c and other extensions. If one large new experiment fits, it is §4A.
 All cards dated before 16 Dec are historical unless named above.
 
+**19 Dec 12:49 — ABC-STORAGE-20261219 (author-approved; infra 2178fc281): merged codex/abc-storage-20261219 3061fe50c (4 files, whitespace clean) into research main 179fbbbdc (D8 ok). Effective from this revision for all new B/C staging; Compute -77 add. 15: rules 1–3 for all new launches, first archive = closed C pilot to TASL-7 /home/dowling/r1_archive/ with recovery test, then other closed runs one at a time; originals kept; no deletion/move/repoint.** Handled tips: compute e25156cf2, local 70d1931f3, writer f3e873569, infra 2178fc281.
+
 **19 Dec 12:45 — Compute -75 add. 29 delivered (e25156cf2): §4F stage record rev 3 (.md 26 lines + JSON; binds d008d6b11, stage inputs 5e424532, modules a1a95e24/f7468b4f; six-item map) and D.3c record r7 (ffa8eb571; r4 items 1–4). Held for Local -80 add. 3; on ACCEPT the Coordinator submits both to Science.** Handled tips: compute e25156cf2, local 70d1931f3, writer f3e873569, infra 701f82778.
 
 **19 Dec 12:40 — Compute -81 add. 1 delivered (7a8746b14): §4F d008d6b11, D.3c ffa8eb571, module a1a95e24 identical (Coordinator verified); 79/81 tests. Local -80 add. 3 re-checks the four only. In parallel Compute -75 add. 29 prepares concise §4F stage record rev 3 and D.3c rebind with item-by-item maps for Science.** Handled tips: compute 7a8746b14, local 70d1931f3, writer f3e873569, infra 701f82778.
