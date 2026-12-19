@@ -675,3 +675,19 @@ Every `module:name` declaration on the launch path must be:
 This covers the arm and audit executors, the audit environment probe and any other declared hook in `executor_config` and `execution_plan.json`. The probe must be `r1.c3.b4f_executor:production_audit_environment_probe`. One shared helper does this in both the wrapper and `B4FUnitRunner`. Injected callables stay allowed only on the direct unit-test path, as Local specifies.
 
 Local's addendum 10 tests (7 now failing) must pass, and its addendum 6, 8 and 9 tests must pass unchanged. Update the stage record to revision 8b, hashes only. Then Local re-checks once.
+
+## Addendum 40 · 18:30 CET 19 Dec 2026 · close the launch-hook class: bind once, then never re-resolve
+
+Local -80 addendum 11 (`coord/local` 39d6b4b09) found two class-level blockers:
+1. Only three of the hooks are pinned. `manager_factory`, `worker_factory`, `x_supply`, `audit_runner`, `tokenizers` and the `audit_runner` probe fallback accept any callable.
+2. Hooks are resolved again after binding: the executor re-imports the strings, and the wrapper and executor re-read `executor_config_path`. A monkeypatch made after binding is therefore what actually runs.
+
+This is the **third** return on the launch binding. The common root cause is that **strings live past binding**. Use this design, and only this design:
+- **Bind once.** The wrapper reads the launch and executor configuration **once**, records its sha256, and produces one immutable `BoundLaunch` object, holding resolved callables plus the frozen config. `B4FUnitRunner`, `arm_executor` and `audit_executor` accept **only** that object. Remove `_resolve_callable` and every re-read of `executor_config_path` from the run path; a string reaching the executor is a refusal.
+- **Pin everything or refuse.** Every hook key that `_is_hook_key` matches either has a production identity in the stage record, added to `PINNED_LAUNCH_HOOKS`, or is refused as a `module:name` declaration. Hooks that production does not need, such as test fixtures, are refused.
+- **Identity, not text.** The pinned identity is checked against the resolved object: its module file sha256 and its qualname, compared with the stage-record code hashes. An alias or re-export pointing at a different object fails. A monkeypatch made after binding has no effect, because the bound object is used.
+- Injected callables stay only on the direct unit-test path, as before.
+
+Local's addendum 11 tests (7 failing) must pass, and its addendum 6, 8, 9 and 10 tests must pass unchanged. Update the stage record to revision 8c.
+
+Local also writes up front, in its next check, the **complete acceptance criteria for the launch-binding class**, so that any remaining issue is listed at once.
