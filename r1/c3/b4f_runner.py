@@ -65,7 +65,8 @@ class B4FUnitRunner:
                  refit_state_path: str | Path | None = None,
                  audit_state_path: str | Path | None = None,
                  weight_gate_state_path: str | Path | None = None,
-                 weight_gate_inputs: Mapping[str, Any] | None = None):
+                 weight_gate_inputs: Mapping[str, Any] | None = None,
+                 executor_config: Mapping[str, Any] | str | Path | None = None):
         if not unit_id or not attempt_id or not host or not card:
             raise B4FRunnerError("unit_id, attempt_id, host and card are required")
         if not str(attempt_id).startswith(str(unit_id) + "__a"):
@@ -105,6 +106,7 @@ class B4FUnitRunner:
         self.weight_gate = G.B4FLoadedWeightGate(weight_gate_state_path)
         self.weight_gate_inputs = (dict(weight_gate_inputs)
                                    if isinstance(weight_gate_inputs, Mapping) else None)
+        self.executor_config = executor_config
         self.weight_gate_result: dict[str, Any] | None = None
         # Call sites: storage and budget guards are constructed before admission.
         self.storage = G.B4FStorageGuard(storage_state_path)
@@ -440,7 +442,8 @@ class B4FUnitRunner:
                           if self.consumers is not None else None)
                 arm_fn(campaign_id=campaign_id, arm=arm, index=index,
                        attempt_id=self.attempt_id, consumers=self.consumers,
-                       limits=limits, refit_guard=self.refit_guard)
+                       limits=limits, refit_guard=self.refit_guard,
+                       executor_config=self.executor_config)
                 complete_arms.append(campaign_id)
             if not self._stop_event.is_set() and not self.budget.state["stopped"] and audit_fn is not None:
                 hb = self.heartbeat_once()
@@ -452,7 +455,8 @@ class B4FUnitRunner:
                     audit_result = audit_fn(
                         unit_id=self.unit_id, attempt_id=self.attempt_id,
                         attempt_root=self.attempt_root, consumers=self.consumers,
-                        audit_fit=self.charge_audit_fit, limits=audit_limits)
+                        audit_fit=self.charge_audit_fit, limits=audit_limits,
+                        executor_config=self.executor_config)
                     if isinstance(audit_result, Mapping):
                         fits = audit_result.get("fits")
                         if isinstance(fits, int) and not isinstance(fits, bool) and fits > 0:

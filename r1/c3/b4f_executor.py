@@ -1,0 +1,856 @@
+"""§4F campaign and audit executors (compute/20261219-75 addendum 34, tier 2).
+
+The §4F unit runner injects two callables.  This module implements both while
+reusing, not replacing, the released machinery:
+
+* search campaigns use the released D.3 ``run_chunk`` / ``run_real_campaign``
+  path (``r1.c3.d3.campaign_chunk.run_chunk``) and the §4A helpers
+  ``a4_campaign_runner._SearchLimitWorker``, ``_BudgetedWorker``,
+  ``_BudgetedManager`` and ``BudgetGuard`` plus the §4A controller wrappers
+  ``a4_live_binding.make_f_arm`` / ``make_x_arm`` / ``make_ladder_arm``;
+* policy routing is read from ``b4f_contracts.policy_routing_table`` (K/P are
+  the Kev sidecar with the locked utility/RPS refits, L is the fitted LADDER
+  rule, X is the history-only model);
+* the four arms use identical proposer settings, legality, 20-run/80-call caps
+  and fresh per-arm state, enforced through ``B4FCampaignLimits`` and the
+  guarded consumer boundary;
+* K/P require the terminal one-time refit receipt from ``B4FRefitGuard`` and
+  audit execution is single-use behind the runner's ``B4FAuditGuard``
+  consumption record; the audit code path is the released D.3
+  ``audit_config`` / ``load_snapshot`` / ``Cache`` path used by §4A and this
+  executor writes ``paperb_b4f_audits/v1`` for ``b4f_analysis.validate_audits``;
+* no launch, GPU, lease, model call, data read or protected read happens on
+  import or in the synthetic fixture tests.
+
+Search semantics are inherited from §4A: the terminal status/retry mapping
+follows ``a4_campaign_runner.py:1813-1918`` and the released D.3 campaign loop
+handles cap accounting, failed-invalid trials, incumbent adoption and the
+sealed final snapshot unchanged (see the addendum-34 extract for the verbatim
+quotes).
+"""
+from __future__ import annotations
+
+import functools
+import hashlib
+import importlib
+import json
+import math
+import os
+import time
+from pathlib import Path
+from typing import Any, Callable, Mapping, Sequence
+
+from r1.c3 import a4_campaign_runner as R4
+from r1.c3 import a4_live_binding as LB
+from r1.c3 import b4f_contracts as C
+from r1.c3 import b4f_roster as R
+from r1.c3 import d3c_audit_isolation as AI
+from r1.c3.d3 import adapter as A
+from r1.c3.d3 import audit as G6
+from r1.c3.d3.campaign_chunk import ChunkSpec, run_chunk
+from r1.c3.d3.snapshots import SnapshotRecorder
+from r1.c3.d3_sidecar import D3SidecarPrior, SidecarLost, SidecarPinMismatch
+
+B4F_STAGE = "4f"
+AUDITS_SCHEMA = "paperb_b4f_audits/v1"
+EXECUTOR_SCHEMA = "paperb_b4f_executor_config/v1"
+TERMINAL_SCHEMA = "paperb_b4f_arm_terminal/v1"
+SEARCH_TERMINAL_SCHEMA = R4.TERMINAL_SCHEMA
+DEFAULT_TRIAL_CAPS = {"W": 20, "llm_cap": 80}
+
+
+class B4FExecutorError(RuntimeError):
+    """A §4F executor input or launch binding was refused."""
+
+
+class _B4FLimitedPrior:
+    """Charge each sidecar forecast to the campaign's B4FCampaignLimits cap."""
+
+    def __init__(self, inner: Any, limits: Any):
+        self._inner = inner
+        self._limits = limits
+
+    def __getattr__(self, name: str) -> Any:
+        return getattr(self._inner, name)
+
+    def forecast(self, *args: Any, **kwargs: Any) -> Any:
+        self._limits.sidecar_forecast()
+        return self._inner.forecast(*args, **kwargs)
+
+
+class _B4FLimitedManager:
+    """Charge every proposer call to the campaign's 80-call cap."""
+
+    def __init__(self, inner: Any, limits: Any):
+        self._inner = inner
+        self._limits = limits
+        call = inner.propose_next_trial
+
+        @functools.wraps(call)
+        def propose_next_trial(*args: Any, **kwargs: Any) -> Any:
+            self._limits.manager_call()
+            return call(*args, **kwargs)
+
+        self.propose_next_trial = propose_next_trial
+
+    def __getattr__(self, name: str) -> Any:
+        return getattr(self._inner, name)
+
+
+class _B4FLimitedWorker:
+    """Charge every worker run (including verification) to the 20-run cap."""
+
+    def __init__(self, inner: Any, limits: Any):
+        self._inner = inner
+        self._limits = limits
+        self.mode = getattr(inner, "mode", "unknown_worker")
+        if hasattr(inner, "run_trial_at_seed"):
+            def run_trial_at_seed(*args: Any, **kwargs: Any) -> Any:
+                self._limits.worker_run()
+                return self._inner.run_trial_at_seed(*args, **kwargs)
+            self.run_trial_at_seed = run_trial_at_seed
+
+    def __getattr__(self, name: str) -> Any:
+        return getattr(self._inner, name)
+
+    def run_trial(self, *args: Any, **kwargs: Any) -> Any:
+        self._limits.worker_run()
+        return self._inner.run_trial(*args, **kwargs)
+
+
+class _NoShadowPrior:
+    """Placeholder required by LiveA4Arm's constructor; shadow calls are disabled."""
+
+    version = "none"
+    digest = "none"
+    llm_calls_per_forecast = 0
+
+    def forecast(self, *_args: Any, **_kwargs: Any):  # pragma: no cover - never called
+        raise B4FExecutorError("shadow prior is disabled in §4F arms")
+
+
+def _resolve_callable(spec: Any, *, what: str) -> Callable[..., Any] | None:
+    if spec is None:
+        return None
+    if callable(spec):
+        return spec
+    if not isinstance(spec, str) or spec.count(":") != 1:
+        raise B4FExecutorError(f"{what} must be a callable or 'module:callable'")
+    module_name, attr = spec.split(":", 1)
+    try:
+        module = importlib.import_module(module_name)
+    except Exception as exc:  # noqa: BLE001
+        raise B4FExecutorError(f"{what} module unavailable: {exc}") from exc
+    target = getattr(module, attr, None)
+    if not callable(target):
+        raise B4FExecutorError(f"{what} does not resolve to a callable: {spec}")
+    return target
+
+
+def _load_json_mapping(path: str | Path, what: str) -> dict[str, Any]:
+    p = Path(path)
+    if not p.is_file() or p.is_symlink():
+        raise B4FExecutorError(f"{what} is not a regular file: {p}")
+    try:
+        doc = json.loads(p.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        raise B4FExecutorError(f"{what} is unreadable: {type(exc).__name__}") from exc
+    if not isinstance(doc, Mapping):
+        raise B4FExecutorError(f"{what} must be a JSON object")
+    return dict(doc)
+
+
+def _resolve_config(kwargs: Mapping[str, Any]) -> dict[str, Any]:
+    raw = kwargs.get("executor_config")
+    if raw is None:
+        raw = os.environ.get("PBC_B4F_EXECUTOR_CONFIG")
+    if raw is None:
+        attempt_root = kwargs.get("attempt_root")
+        if attempt_root is not None:
+            root = Path(attempt_root)
+            candidates = (
+                root.parent.parent / "b4f_executor_config.json",
+                root.parent / "b4f_executor_config.json",
+                root / "b4f_executor_config.json",
+            )
+            for candidate in candidates:
+                if candidate.is_file():
+                    raw = candidate
+                    break
+    if isinstance(raw, (str, Path)):
+        cfg = _load_json_mapping(raw, "executor_config")
+    elif isinstance(raw, Mapping):
+        cfg = dict(raw)
+    else:
+        raise B4FExecutorError(
+            "b4f executor requires an executor_config mapping/path or PBC_B4F_EXECUTOR_CONFIG")
+    if cfg.get("schema") not in (None, EXECUTOR_SCHEMA):
+        raise B4FExecutorError(f"executor_config schema must be {EXECUTOR_SCHEMA!r}")
+    return cfg
+
+
+def _sha256_file(path: str | Path) -> str:
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+
+def _sha256_json(obj: Any) -> str:
+    return hashlib.sha256(
+        json.dumps(obj, sort_keys=True, separators=(",", ":"), allow_nan=False).encode()
+    ).hexdigest()
+
+
+def _atomic_json(path: Path, data: Mapping[str, Any]) -> None:
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_name(path.name + f".tmp-{os.getpid()}")
+    tmp.write_text(json.dumps(data, indent=2, sort_keys=True, allow_nan=False) + "\n",
+                   encoding="utf-8")
+    tmp.replace(path)
+
+
+def _finite_metric(value: Any) -> bool:
+    return (isinstance(value, (int, float)) and not isinstance(value, bool)
+            and math.isfinite(float(value)))
+
+
+def _require_roster_row(cfg: Mapping[str, Any], unit_id: str) -> dict[str, Any]:
+    row = cfg.get("roster_row")
+    if not isinstance(row, Mapping):
+        raise B4FExecutorError("executor_config.roster_row is required")
+    if str(row.get("campaign_id")) != str(unit_id):
+        raise B4FExecutorError("roster_row.campaign_id differs from the runner unit_id")
+    order = row.get("arm_order")
+    if not isinstance(order, list) or sorted(order) != sorted(R.ARMS):
+        raise B4FExecutorError("roster_row.arm_order must be a permutation of K/P/L/X")
+    seeds = row.get("audit_seeds")
+    if (not isinstance(seeds, list) or len(seeds) != R.AUDIT_K
+            or any(type(s) is not int or s <= 0 for s in seeds)
+            or len(set(seeds)) != R.AUDIT_K):
+        raise B4FExecutorError("roster_row.audit_seeds must be ten distinct positive integers")
+    return dict(row)
+
+
+def _load_d3_manifest(cfg: Mapping[str, Any], harness_root: Path):
+    raw = cfg.get("d3_manifest")
+    if isinstance(raw, (str, Path)):
+        path = Path(raw)
+        raw = _load_json_mapping(path, "d3_manifest")
+    if not isinstance(raw, Mapping):
+        raise B4FExecutorError("executor_config.d3_manifest is required (released d3 manifest)")
+    base_dir = cfg.get("base_dir")
+    d3 = A.load_manifest(dict(raw), repo_root=Path(base_dir) if base_dir else None)
+    if int(d3.raw.get("W", -1)) != DEFAULT_TRIAL_CAPS["W"] or \
+            int(d3.raw.get("llm_cap", -1)) != DEFAULT_TRIAL_CAPS["llm_cap"]:
+        raise B4FExecutorError("§4F campaigns fix W=20 and llm_cap=80")
+    return d3
+
+
+def _validate_proposer_reset(cfg: Mapping[str, Any], roster_row: Mapping[str, Any]) -> None:
+    manifest = cfg.get("proposer_manifest")
+    if manifest is None:
+        return
+    C.validate_proposer_and_state_reset(manifest, roster_row)
+
+
+def _routing(cfg: Mapping[str, Any], refit_guard: Any) -> tuple[dict[str, Any], dict[str, Any]]:
+    arm_pins = cfg.get("arm_pins")
+    if not isinstance(arm_pins, Mapping):
+        raise B4FExecutorError("executor_config.arm_pins is required")
+    refit_models = cfg.get("refit_models")
+    routing = C.policy_routing_table(arm_pins, refit_models=refit_models)
+    routes = routing.get("routing")
+    if not isinstance(routes, Mapping) or set(routes) != set(R.ARMS):
+        raise B4FExecutorError("policy routing table must contain exactly K/P/L/X")
+    if refit_guard is not None:
+        for arm in ("K", "P"):
+            receipt = refit_guard.terminal_receipt(arm)
+            expected = routes[arm].get("deployed_model", {}).get("sha256")
+            if not isinstance(receipt, Mapping) or receipt.get("terminal") is not True:
+                raise B4FExecutorError(
+                    f"refit {arm} has no terminal receipt; campaign launch refused")
+            if receipt.get("status") != "complete":
+                raise B4FExecutorError(f"refit {arm} status is not complete; campaign launch refused")
+            if receipt.get("weights_sha256") != expected:
+                raise B4FExecutorError(
+                    f"refit {arm} deployed weight digest differs from the routing table")
+    return routing, routes
+
+
+def _build_arm_object(arm: str, route: Mapping[str, Any], cfg: Mapping[str, Any], *,
+                      ctx: Any, tokenizers: Mapping[str, Any] | None,
+                      fallback: Any, ledger_path: Path, start_id: str, task: str,
+                      progress: Callable[..., Any], limits: Any) -> Any:
+    channel = route.get("channel")
+    if arm in ("K", "P"):
+        if channel != "kev_sidecar":
+            raise B4FExecutorError(f"arm {arm} routing channel must be kev_sidecar")
+        sidecar = cfg.get("sidecar")
+        if not isinstance(sidecar, Mapping):
+            raise B4FExecutorError("executor_config.sidecar is required for K/P")
+        urls = sidecar.get("urls") if isinstance(sidecar.get("urls"), Mapping) else {}
+        url = urls.get(arm, sidecar.get("url"))
+        if not url:
+            raise B4FExecutorError("executor_config.sidecar.url (or urls.per-arm) is required for K/P")
+        model = route.get("deployed_model")
+        if not isinstance(model, Mapping) or not isinstance(model.get("sha256"), str):
+            raise B4FExecutorError(f"arm {arm} routing lacks a deployed_model digest")
+        prior = D3SidecarPrior(
+            str(url), fallback, name="A5",
+            expected_digest=str(model["sha256"]),
+            poll_s=float(cfg.get("sidecar_poll_s", 0.02)), on_progress=progress)
+        limited_prior = _B4FLimitedPrior(prior, limits)
+        arm_obj = LB.make_f_arm(
+            ctx, tokenizers, limited_prior, shadow_x=lambda *_a, **_k: None,
+            ledger_path=ledger_path, start_id=start_id, fallback=fallback,
+            on_progress=progress,
+            model_pin={"arm": arm, "model_sha256": str(model["sha256"]),
+                       "learning_rate": route.get("learning_rate"),
+                       "selector": route.get("selector")},
+            calibration_pin={"temperature_applied": False, "bin0": "as_served"},
+            verify_runs=A.VERIFY_RUNS, split_policy=A.VERIFY_SPLIT_POLICY)
+        arm_obj.arm = arm
+        arm_obj.shadow_x = None
+        return arm_obj
+    if arm == "X":
+        if channel != "history_only_model":
+            raise B4FExecutorError("arm X routing channel must be history_only_model")
+        model = route.get("deployed_model")
+        if not isinstance(model, Mapping) or not isinstance(model.get("sha256"), str):
+            raise B4FExecutorError("arm X routing lacks a deployed_model digest")
+        supply = _resolve_callable(cfg.get("x_supply"), what="x_supply")
+        kwargs: dict[str, Any] = {
+            "ledger_path": ledger_path, "start_id": start_id,
+            "shadow_prior": _NoShadowPrior(), "fallback": fallback,
+            "model_pin": {"arm": "X", "model_sha256": str(model["sha256"])},
+            "calibration_pin": {"temperature": None, "scaling": "none"},
+            "on_progress": progress, "verify_runs": A.VERIFY_RUNS,
+            "split_policy": A.VERIFY_SPLIT_POLICY,
+        }
+        if supply is not None:
+            arm_obj = LB.make_x_arm(ctx, tokenizers, supply, **kwargs)
+        else:
+            path = str(model.get("path") or "")
+            if not path:
+                raise B4FExecutorError("arm X requires x_supply or a pinned model path")
+            base_dir = cfg.get("base_dir")
+            resolved = Path(path)
+            if not resolved.is_absolute() and base_dir:
+                resolved = Path(base_dir) / resolved
+            arm_obj = LB.make_x_arm(
+                ctx, tokenizers, None, x_model_path=resolved,
+                x_model_sha256=str(model["sha256"]), **kwargs)
+        # §4F X is history-only; no shadow sidecar call is part of the contract.
+        arm_obj.shadow_wrapper = None
+        return arm_obj
+    if arm == "L":
+        if channel != "local_ladder_rule":
+            raise B4FExecutorError("arm L routing channel must be local_ladder_rule")
+        constants = route.get("deployed_constants")
+        if not isinstance(constants, Mapping) or not constants.get("path"):
+            raise B4FExecutorError("arm L routing lacks deployed_constants")
+        c_path = Path(str(constants["path"]))
+        if not c_path.is_absolute() and cfg.get("base_dir"):
+            c_path = Path(cfg["base_dir"]) / c_path
+        scales = R.load_task_scales(c_path, expected_sha256=str(constants.get("sha256")))
+        g2 = {task: {"c": float(scales["ladder_c"][task])}}
+        return LB.make_ladder_arm(
+            ctx, ledger_path=ledger_path, start_id=start_id, task=task,
+            g2_constants=g2,
+            model_pin={"arm": "L", "constants_sha256": scales["constants_sha256"],
+                       "c": float(scales["ladder_c"][task])},
+            calibration_pin={"temperature": None})
+    raise B4FExecutorError(f"unknown §4F arm {arm!r}")
+
+
+def _make_factory(*, cfg: Mapping[str, Any], d3_manifest: Any, constants: Any,
+                  arm: str, task: str, harness: Path, consumers: Any,
+                  limits: Any, guard: Any, routing: Mapping[str, Any],
+                  capture: list, runtime_state: dict, manager_factory: Any,
+                  worker_factory: Any, tokenizers: Mapping[str, Any] | None) -> Callable[..., Any]:
+    base_dir = cfg.get("base_dir")
+    apply_env = bool(cfg.get("apply_env", False))
+
+    def build_manager(manifest: Any, seed: int, repetition: int) -> Any:
+        if manager_factory is not None:
+            return manager_factory(manifest, seed, repetition)
+        return A._manager(manifest, seed, repetition)
+
+    def build_worker(node_dir: Path, seed: int) -> Any:
+        if worker_factory is not None:
+            inner = worker_factory(node_dir, seed)
+        else:
+            from autoresearch.worker.local_worker import LocalWorker
+            try:
+                inner = LocalWorker(node_root=node_dir, artifact_dir=node_dir.parent / "art",
+                                    timeout_seconds=R4.SEARCH_RUN_LIMIT_S,
+                                    train_seed=int(seed), split_seed=int(seed))
+            except TypeError:
+                inner = LocalWorker(node_root=node_dir, artifact_dir=node_dir.parent / "art",
+                                    train_seed=int(seed), split_seed=int(seed))
+        limited = _B4FLimitedWorker(inner, limits)
+        wrapped = R4._SearchLimitWorker(limited, train_seed=int(seed), split_seed=int(seed))
+        return R4._BudgetedWorker(wrapped, guard) if guard.enabled else wrapped
+
+    def get_tokenizers() -> Mapping[str, Any]:
+        if tokenizers is not None:
+            return dict(tokenizers)
+        from r1.c3.train.serialize import pool_tokenizers
+        return pool_tokenizers(local_files_only=True)
+
+    def factory(spec: Any, seed: int, campaign_dir: Path, recorder: SnapshotRecorder):
+        arm_name, node = str(spec.arm), str(spec.node)
+        if arm_name != arm:
+            raise A.AdapterStop(f"chunk arm {arm_name!r} differs from executor arm {arm!r}")
+        if node != task:
+            raise A.AdapterStop(f"node {node!r} differs from roster task {task!r}")
+        if str(spec.stage) != B4F_STAGE:
+            raise A.AdapterStop(f"chunk stage {spec.stage!r} is not the §4F stage {B4F_STAGE!r}")
+        spec_node = A.load_registered_node(node, repo_root=harness)
+        R4._require_openml_cache(node, harness=harness,
+                                 data_cache_root=d3_manifest.data_cache_root,
+                                 spec_node=spec_node)
+        node_dir = Path(campaign_dir) / "node"
+        consumers.search_write(f"b4f:{arm}:{consumers.admission_unit_id}", node_dir)
+        node_dir = A.prepare_node_dir(node, node_dir, spec=spec_node, harness=harness,
+                                      data_cache_root=d3_manifest.data_cache_root)
+        ctx = A.node_context(node, node_dir, spec_node, constants)
+        instance_id = spec.instance_id(seed)
+        event_store = A._event_store(Path(campaign_dir) / "events.jsonl")
+        campaign_id = instance_id
+
+        def progress(record):
+            from autoresearch.control_plane.events import emit
+            emit(event_store, campaign_id=campaign_id,
+                 trial_id=f"{campaign_id}-trial-{record['budget_index']:03d}",
+                 event_type="sidecar_waiting", payload=record)
+
+        if arm in ("K", "P"):
+            from r1.c3.d3_verify_namespaces import check_verify_namespaces
+            check_verify_namespaces(A.VERIFY_SEED_BASE)
+        tokenizers_map = get_tokenizers() if arm in ("K", "P", "X") else None
+        fallback = A.build_prior("A1", node, constants) if arm in ("K", "P", "X") else None
+        ledger_path = Path(campaign_dir) / "a4_ledger.jsonl"
+        shadow_path = Path(campaign_dir) / "shadow.jsonl"
+        consumers.history_write(f"b4f:{arm}:{consumers.admission_unit_id}", ledger_path)
+        consumers.search_write(f"b4f:{arm}:{consumers.admission_unit_id}", shadow_path)
+        shadow_path.parent.mkdir(parents=True, exist_ok=True)
+        shadow_path.touch(exist_ok=True)
+        route = routing[arm]
+        arm_obj = _build_arm_object(
+            arm, route, cfg, ctx=ctx, tokenizers=tokenizers_map, fallback=fallback,
+            ledger_path=ledger_path, start_id=instance_id, task=node,
+            progress=progress, limits=limits)
+        sidecar_label = {"K": "A5", "P": "A5", "X": "A5", "L": "LADDER"}[arm]
+        worker_obj = build_worker(node_dir, seed)
+        kwargs = A.campaign_kwargs(sidecar_label, arm_obj, verify_runs=A.VERIFY_RUNS,
+                                   verify_seed_base=A.VERIFY_SEED_BASE)
+
+        def record_sends(status, payload):
+            from autoresearch.control_plane.events import emit
+            emit(event_store, campaign_id=campaign_id,
+                 trial_id=f"{campaign_id}-trial-{int(status.budget_index):03d}",
+                 event_type="llm_call_failed", payload=payload)
+
+        manager = build_manager(d3_manifest, seed, spec.repetition)
+        if guard.enabled:
+            manager = R4._BudgetedManager(manager, guard, record_sends=record_sends)
+        manager = _B4FLimitedManager(manager, limits)
+        kwargs.update({
+            "node_spec": spec_node,
+            "campaign_id": campaign_id,
+            "manager_mode": "langgraph_manager",
+            "memory_mode": A.MEMORY_MODE,
+            "records_path": Path(campaign_dir) / "ledger.jsonl",
+            "worker": worker_obj,
+            "proposal_backend": manager,
+            "event_store": event_store,
+        })
+        capture.append(arm_obj)
+        runtime_state.update({
+            "recorder": recorder, "worker": worker_obj, "node_spec": spec_node,
+            "campaign_dir": Path(campaign_dir), "arm": arm,
+            "routing": dict(route),
+        })
+
+        def ended_on(rec):
+            if getattr(rec, "controller_stopped", False):
+                return "stop"
+            return A._ended_on(rec, sidecar_label)
+
+        return A.wrap(kwargs, recorder), ended_on
+
+    return factory
+
+
+def _arm_terminal_entries(ledger_path: Path, *, campaign_id: str, attempt_id: str) -> list[dict[str, Any]]:
+    entries: list[dict[str, Any]] = []
+    if not ledger_path.is_file():
+        return entries
+    for index, line in enumerate(ledger_path.read_text(encoding="utf-8").splitlines()):
+        if not line.strip():
+            continue
+        try:
+            row = json.loads(line)
+        except json.JSONDecodeError as exc:
+            raise B4FExecutorError(f"campaign ledger line {index} is not JSON: {exc}") from exc
+        metric = None
+        metrics = row.get("parsed_metrics")
+        if isinstance(metrics, Mapping):
+            metric = metrics.get("val_score")
+        decision = str(row.get("decision") or "")
+        outcome = None
+        if decision == "failed_invalid":
+            outcome = {"kind": "divergent"}
+        elif metric is not None and not _finite_metric(metric):
+            outcome = {"kind": "divergent"}
+        elif metric is not None:
+            outcome = {"kind": "ok", "value": float(metric)}
+        entry = {
+            "campaign_id": campaign_id,
+            "attempt_id": attempt_id,
+            "trial_index": int(row.get("budget_index", index)),
+            "decision": decision,
+        }
+        if outcome is not None:
+            entry["final_outcome"] = outcome
+        entries.append(entry)
+    return entries
+
+
+def _write_arm_record(consumers: Any, campaign_id: str, path: Path,
+                      data: Mapping[str, Any]) -> Path:
+    checked = consumers.search_write(campaign_id, path)
+    _atomic_json(checked, data)
+    return checked
+
+
+def arm_executor(*, campaign_id: str, arm: str, index: int, attempt_id: str,
+                 consumers: Any, limits: Any, refit_guard: Any,
+                 executor_config: Any = None, **kwargs: Any) -> dict[str, Any]:
+    """Run one arm campaign through the released D.3/§4A machinery."""
+    if consumers is None:
+        raise B4FExecutorError("arm_executor requires a B4FConsumerBoundary")
+    if arm not in R.ARMS:
+        raise B4FExecutorError(f"arm_executor arm must be one of {R.ARMS}")
+    expected_cid = consumers.campaign_id(arm)
+    if str(campaign_id) != expected_cid:
+        raise B4FExecutorError("arm_executor campaign_id differs from the consumer boundary")
+    cfg = _resolve_config({"executor_config": executor_config, "attempt_root": consumers.unit_root})
+    roster_row = _require_roster_row(cfg, consumers.admission_unit_id)
+    if arm not in roster_row["arm_order"]:
+        raise B4FExecutorError(f"arm {arm} is outside roster arm_order")
+    harness = Path(cfg.get("harness_root") or A.REPO)
+    d3_manifest = _load_d3_manifest(cfg, harness)
+    _validate_proposer_reset(cfg, roster_row)
+    routing_full, routes = _routing(cfg, refit_guard)
+    task = str(roster_row["task"])
+    start_seed = int(roster_row["start_seed"])
+    if task not in d3_manifest.nodes:
+        raise B4FExecutorError(f"task {task!r} is not a node of the released D3 manifest")
+    observed = cfg.get("observed")
+    if not isinstance(observed, Mapping):
+        raise B4FExecutorError("executor_config.observed is required by the released run_chunk path")
+    constants = A.load_constants(d3_manifest)
+    manager_factory = _resolve_callable(cfg.get("manager_factory"), what="manager_factory")
+    worker_factory = _resolve_callable(cfg.get("worker_factory"), what="worker_factory")
+    tokenizers = cfg.get("tokenizers")
+    if isinstance(tokenizers, str):
+        tokenizers = _resolve_callable(tokenizers, what="tokenizers")()
+
+    search_root = consumers.unit_root / "search" / arm / attempt_id
+    search_root = consumers.search_write(campaign_id, search_root)
+    if search_root.exists():
+        raise B4FExecutorError(f"refusing existing arm attempt directory {search_root}")
+    search_root.mkdir(parents=True, mode=0o700)
+    chunk_dir = search_root / "chunk"
+    consumers.search_write(campaign_id, chunk_dir)
+    guard_limits = cfg.get("budget_limits", {
+        "charged_runs": 20, "manager_requests": 80,
+        "charged_runs_first": 20, "manager_requests_first": 80,
+        "manager_request_timeout_s": R4.MANAGER_REQUEST_TIMEOUT_S,
+    })
+    guard = R4.BudgetGuard(dict(guard_limits), 1, None)
+    capture: list[Any] = []
+    runtime_state: dict[str, Any] = {}
+    factory = _make_factory(
+        cfg=cfg, d3_manifest=d3_manifest, constants=constants, arm=arm, task=task,
+        harness=harness, consumers=consumers, limits=limits, guard=guard,
+        routing=routes, capture=capture, runtime_state=runtime_state,
+        manager_factory=manager_factory, worker_factory=worker_factory,
+        tokenizers=tokenizers)
+    chunk_manifest = d3_manifest.chunk_manifest()
+    spec = ChunkSpec(
+        stage=B4F_STAGE, arm=arm, node=task, repetition=0,
+        instance_seeds=(start_seed,), W=20, llm_cap=80,
+        launcher=str(cfg.get("launcher", "direct")), host=str(cfg.get("host", "local")),
+        campaign_model_source=dict(d3_manifest.raw["campaign_model_source"]),
+        notes={"b4f_executor": True, "unit_id": consumers.admission_unit_id,
+               "attempt_id": attempt_id})
+    status, retry_allowed, stop_class, error, private_error = "COMPLETE", False, None, None, None
+    summary = None
+    try:
+        summary = run_chunk(spec, chunk_dir, factory, manifest=chunk_manifest, observed=observed)
+    except R4.WorkerLimitHit as exc:
+        status, retry_allowed, stop_class, error = "STOP", False, "limit_hit", "WorkerLimitHit"
+        private_error = f"{type(exc).__name__}: {exc}"
+    except R4.BudgetStop as exc:
+        status, retry_allowed, stop_class, error = "BUDGET_STOP", False, "budget_stop", "BudgetStop"
+        private_error = f"BudgetStop: {exc.operation}"
+    except R4.ScienceStop as exc:
+        status, retry_allowed, stop_class, error = "STOP", False, exc.stop_class, type(exc).__name__
+        private_error = f"{type(exc).__name__}: {exc.message}"
+    except SidecarLost as exc:
+        status, retry_allowed, stop_class, error = "INFRASTRUCTURE_STOP", True, "service_lost", "SidecarLost"
+        private_error = f"SidecarLost: {exc}"
+    except SidecarPinMismatch as exc:
+        status, retry_allowed, stop_class, error = "STOP", False, "digest_or_pin_drift", "SidecarPinMismatch"
+        private_error = f"SidecarPinMismatch: {exc}"
+    except Exception as exc:  # noqa: BLE001 - preserve every failure as a terminal STOP
+        transport = R4.classify_proposer_transport_loss(exc)
+        private_text = f"{type(exc).__name__}: {exc}"
+        if transport is not None:
+            status, retry_allowed, stop_class = "INFRASTRUCTURE_STOP", True, "service_lost"
+            error = f"ProposerTransportLoss({transport})"
+        else:
+            stop_class = R4.classify_stop_class(private_text, exc)
+            status, retry_allowed, error = "STOP", False, type(exc).__name__
+        private_error = private_text
+
+    cdir = chunk_dir / "campaigns" / roster_row["campaign_id"]
+    final_path = cdir / "snapshots" / "final.json"
+    if status == "COMPLETE" and (not isinstance(summary, Mapping)
+                                 or int(summary.get("campaigns", 0) or 0) != 1
+                                 or not final_path.is_file()):
+        status, retry_allowed, error = "STOP", False, "released chunk summary/final snapshot missing"
+    ledger_path = cdir / "ledger.jsonl"
+    history_entries = _arm_terminal_entries(
+        ledger_path, campaign_id=campaign_id, attempt_id=attempt_id)
+    validated_entries = consumers.history_validate(campaign_id, history_entries)
+    history_path = consumers.history_write(campaign_id, search_root / "history.jsonl")
+    with history_path.open("w", encoding="utf-8") as handle:
+        for entry in validated_entries:
+            handle.write(json.dumps(entry, sort_keys=True, allow_nan=False) + "\n")
+        handle.flush()
+        os.fsync(handle.fileno())
+    divergent = sum(1 for e in validated_entries
+                    if (e.get("final_outcome") or {}).get("kind") == "divergent")
+    if private_error is not None:
+        err_path = consumers.search_write(campaign_id, search_root / "private-error.txt")
+        err_path.write_text(private_error + "\n", encoding="utf-8")
+    terminal = {
+        "schema": TERMINAL_SCHEMA,
+        "status": status,
+        "retry_allowed": bool(retry_allowed),
+        "retry_attempted": False,
+        "stop_class": stop_class,
+        "error": error,
+        "private_error_path": str(search_root / "private-error.txt") if private_error else None,
+        "campaign_id": campaign_id,
+        "unit_id": consumers.admission_unit_id,
+        "attempt_id": attempt_id,
+        "arm": arm,
+        "arm_index": int(index),
+        "task": task,
+        "start_seed": start_seed,
+        "audit_seeds": list(roster_row["audit_seeds"]),
+        "roster_arm_order": list(roster_row["arm_order"]),
+        "campaign_dir": str(cdir),
+        "chunk_dir": str(chunk_dir),
+        "search_root": str(search_root),
+        "final_snapshot": str(final_path),
+        "final_snapshot_sha256": _sha256_file(final_path) if final_path.is_file() else None,
+        "routing": dict(routes[arm]),
+        "limits": limits.snapshot() if limits is not None and hasattr(limits, "snapshot") else None,
+        "divergent_runs": divergent,
+        "history_entries": len(validated_entries),
+        "history_sha256": _sha256_file(history_path),
+        "cap_stop": bool(
+            final_path.is_file() and json.loads(final_path.read_text()).get("ended_on") in
+            {"worker_runs", "llm_calls", "budget", "cap"}),
+        "search_semantics": "released D3 run_chunk/run_real_campaign unchanged; "
+                            "terminal status/retry mapping per a4_campaign_runner.py:1813-1918",
+        "completed_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+        "binding": {
+            "executor_commit_sha256": _sha256_file(Path(__file__)),
+            "routing_table_sha256": _sha256_json(routing_full),
+            "d3_manifest_nodes": list(d3_manifest.nodes),
+            "proposer_sha256": _sha256_json(dict(d3_manifest.raw.get("proposer") or {})),
+        },
+    }
+    terminal_path = _write_arm_record(consumers, campaign_id, search_root / "terminal.json", terminal)
+    return {**terminal, "terminal_path": str(terminal_path)}
+
+
+def _read_audit_doc(path: Path) -> dict[str, Any]:
+    return _load_json_mapping(path, "search terminal")
+
+
+def _find_arm_search(attempt_root: Path, arm: str, attempt_id: str) -> Path | None:
+    root = attempt_root / "search" / arm / attempt_id
+    return root if root.is_dir() else None
+
+
+def audit_executor(*, unit_id: str, attempt_id: str, attempt_root: str | Path,
+                   consumers: Any, audit_fit: Callable[..., Any], limits: Any,
+                   executor_config: Any = None, **kwargs: Any) -> dict[str, Any]:
+    """Run 50 audit fits (start + four arms) with the roster seeds and record audits."""
+    if consumers is None:
+        raise B4FExecutorError("audit_executor requires a B4FConsumerBoundary")
+    attempt_root = Path(attempt_root)
+    cfg = _resolve_config({"executor_config": executor_config, "attempt_root": attempt_root})
+    roster_row = _require_roster_row(cfg, unit_id)
+    seeds = [int(s) for s in roster_row["audit_seeds"]]
+    task = str(roster_row["task"])
+    start_seed = int(roster_row["start_seed"])
+    campaign_id = str(roster_row["campaign_id"])
+    runner_fn = _resolve_callable(cfg.get("audit_runner"), what="audit_runner")
+    if runner_fn is None:
+        raise B4FExecutorError(
+            "executor_config.audit_runner is required (callable or 'module:callable')")
+    cache_path = attempt_root / "audits" / f"cache-{attempt_id}.jsonl"
+    cache_path = consumers.audit_write(consumers.campaign_id("K"), cache_path)
+    cache = G6.Cache(cache_path)
+    fit_seconds: list[float] = []
+    fit_index = [0]
+
+    def run_fit(node: str, config: Mapping[str, Any], seed: int) -> Any:
+        if limits is not None and hasattr(limits, "audit_fit"):
+            limits.audit_fit(1)
+        started = time.monotonic()
+        try:
+            runs = G6.audit_config(node, dict(config), (int(seed),), runner_fn, cache)
+            run = runs[int(seed)]
+            metric = float(run.metric)
+            if not math.isfinite(metric):
+                raise G6.AuditStop("non-finite audit gain")
+            return run
+        finally:
+            elapsed = max(0.0, time.monotonic() - started)
+            fit_seconds.append(elapsed)
+            fit_index[0] += 1
+
+    arm_docs: dict[str, dict[str, Any]] = {}
+    start_config: dict[str, str] | None = None
+    start_runs: dict[int, Any] = {}
+    start_error: str | None = None
+    for arm in R.ARMS:
+        arm_docs[arm] = {"status": "MISSING", "missing_reason": "search_not_run"}
+    # Locate search outputs first so all four arms share one start configuration.
+    snapshots: dict[str, tuple[Path, dict[str, Any], dict[str, Any]]] = {}
+    for arm in R.ARMS:
+        search_root = _find_arm_search(attempt_root, arm, attempt_id)
+        if search_root is None:
+            continue
+        term_path = search_root / "terminal.json"
+        term = _read_audit_doc(term_path) if term_path.is_file() else {}
+        final_path = search_root / "chunk" / "campaigns" / campaign_id / "snapshots" / "final.json"
+        if not final_path.is_file():
+            arm_docs[arm] = {
+                "status": str(term.get("status") or "MISSING"),
+                "missing_reason": str(term.get("error") or "no_final_snapshot"),
+                "cap_stop": bool(term.get("cap_stop")),
+            }
+            continue
+        try:
+            snap = G6.load_snapshot(final_path, stage=B4F_STAGE, arm=arm, node=task,
+                                    repetition=0, instance_id=campaign_id)
+        except G6.AuditStop as exc:
+            arm_docs[arm] = {"status": "FAILED", "missing_reason": str(exc),
+                             "cap_stop": bool(term.get("cap_stop"))}
+            continue
+        snapshots[arm] = (final_path, snap, term)
+        if start_config is None:
+            start_config = dict(snap["start_config"])
+        elif dict(snap["start_config"]) != start_config:
+            arm_docs[arm] = {"status": "FAILED",
+                             "missing_reason": "start_configuration_differs_across_arms"}
+            snapshots.pop(arm, None)
+    if start_config is not None:
+        try:
+            for seed in seeds:
+                start_runs[seed] = run_fit(task, start_config, seed)
+        except BaseException as exc:  # noqa: BLE001 - preserve audit failure
+            start_error = f"{type(exc).__name__}: {exc}"
+    else:
+        start_error = "no_sealed_search_snapshot_for_any_arm"
+    for arm in R.ARMS:
+        if arm in arm_docs and arm_docs[arm]["status"] != "MISSING":
+            continue
+        if arm not in snapshots:
+            continue
+        final_path, snap, term = snapshots[arm]
+        cap_stop = bool(term.get("cap_stop"))
+        if start_error is not None:
+            arm_docs[arm] = {"status": "FAILED", "missing_reason": start_error,
+                             "cap_stop": cap_stop}
+            continue
+        config = dict(snap["incumbent_config"])
+        try:
+            final_runs = {}
+            for seed in seeds:
+                final_runs[seed] = run_fit(task, config, seed)
+            gains: list[float] = []
+            for seed in seeds:
+                delta = float(final_runs[seed].metric) - float(start_runs[seed].metric)
+                if not math.isfinite(delta):
+                    raise G6.AuditStop("non-finite audit gain")
+                gains.append(delta)
+            if len(gains) != R.AUDIT_K:
+                raise G6.AuditStop("audit gain count differs from 10")
+            arm_docs[arm] = {
+                "status": "COMPLETE",
+                "audit_raw_gains": gains,
+                "cap_stop": cap_stop,
+                "final_snapshot": str(final_path),
+                "final_snapshot_sha256": _sha256_file(final_path),
+                "final_config_sha256": snap.get("config_sha256"),
+                "divergent_runs": int(term.get("divergent_runs", 0)),
+                "search_status": term.get("status"),
+            }
+        except BaseException as exc:  # noqa: BLE001 - missing endpoint preserved
+            arm_docs[arm] = {
+                "status": "FAILED",
+                "missing_reason": f"{type(exc).__name__}: {exc}",
+                "failure": type(exc).__name__,
+                "cap_stop": cap_stop,
+                "final_snapshot": str(final_path),
+                "divergent_runs": int(term.get("divergent_runs", 0)),
+                "search_status": term.get("status"),
+            }
+    record = {
+        "schema": AUDITS_SCHEMA,
+        "starts": [{
+            "campaign_id": campaign_id,
+            "task": task,
+            "start_seed": start_seed,
+            "audit_seeds": seeds,
+            "arms": arm_docs,
+        }],
+        "executor": {
+            "attempt_id": attempt_id,
+            "fits_started": len(fit_seconds),
+            "fit_cpu_seconds": length_summary(fit_seconds),
+            "audit_code_path": "r1.c3.d3.audit load_snapshot/audit_config/Cache",
+            "schema": "paperb_b4f_audit_executor/v1",
+        },
+        "failures": [
+            {"arm": arm, "reason": arm_docs[arm].get("missing_reason")}
+            for arm in R.ARMS if arm_docs[arm].get("status") != "COMPLETE"
+        ],
+    }
+    out_path = consumers.audit_write(
+        consumers.campaign_id("K"), attempt_root / "audits" / f"audits-{attempt_id}.json")
+    _atomic_json(out_path, record)
+    return {
+        "fits": 0,
+        "fit_cpu_seconds": fit_seconds,
+        "audit_records_path": str(out_path),
+        "audit_records_sha256": _sha256_file(out_path),
+        "arm_statuses": {arm: arm_docs[arm]["status"] for arm in R.ARMS},
+        "failures": record["failures"],
+    }
+
+
+def length_summary(values: Sequence[float]) -> dict[str, Any]:
+    return {"count": len(values), "sum": float(math.fsum(values)),
+            "max": max(values) if values else 0.0}

@@ -316,7 +316,8 @@ def test_storage_requires_copy_volume_check(tmp_path):
         config,
         release_primary=lambda unit_id, reason: {"released": True},
         release_fallback=lambda unit_id, reason: {"released": True},
-        arm_executor=lambda **kw: arms.append(kw), heartbeat_interval_s=0.02)
+        arm_executor=lambda **kw: arms.append(kw),
+        audit_executor=lambda **kw: None, heartbeat_interval_s=0.02)
     with pytest.raises((G.B4FStorageStop, wrapper_mod.B4FLaunchBindingError)):
         wrapper.run()
 

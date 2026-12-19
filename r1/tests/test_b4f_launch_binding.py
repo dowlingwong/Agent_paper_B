@@ -241,7 +241,8 @@ def test_wrapper_storage_refusal_before_any_arm(tmp_path):
     }
     wrapper = wrapper_mod.B4FJobWrapper(
         config, release_primary=primary, release_fallback=fallback,
-        arm_executor=lambda **kw: arms.append(kw), heartbeat_interval_s=0.01)
+        arm_executor=lambda **kw: arms.append(kw),
+        audit_executor=lambda **kw: None, heartbeat_interval_s=0.01)
     with pytest.raises(G.B4FStorageStop):
         wrapper.run()
     runner = wrapper.runner
@@ -617,6 +618,32 @@ def test_wrapper_rejects_release_timeout_beyond_bound(tmp_path):
         wrapper_mod.B4FJobWrapper(config, arm_executor=lambda **kw: None)
 
 
+def test_wrapper_requires_both_executors_bound(tmp_path):
+    wrapper_mod = _load_tool("b4f_job_wrapper")
+    config = {
+        "unit_id": "digits_mlp__s11300001",
+        "attempt_id": "digits_mlp__s11300001__a01",
+        "host": "c03-001-175.gridka.de",
+        "card": "GPU-test-0001",
+        "attempt_root": str(tmp_path / "attempt"),
+        "launch_root": str(tmp_path),
+        "heartbeat_path": str(tmp_path / "attempt" / "heartbeat.json"),
+        "host_free_bytes": {"c03-001-175.gridka.de": 20 * G.GIB},
+        "host_free_entries": {"c03-001-175.gridka.de": 2_000_000},
+        "release": {"primary": {"kind": "command", "argv": ["true"], "timeout_s": 5.0},
+                    "fallback": {"kind": "command", "argv": ["true"], "timeout_s": 5.0}},
+    }
+    with pytest.raises(wrapper_mod.B4FLaunchBindingError, match="arm_executor and audit_executor"):
+        wrapper_mod.B4FJobWrapper(config)
+    with pytest.raises(wrapper_mod.B4FLaunchBindingError, match="arm_executor and audit_executor"):
+        wrapper_mod.B4FJobWrapper(config, arm_executor=lambda **kw: None)
+    with pytest.raises(wrapper_mod.B4FLaunchBindingError, match="arm_executor and audit_executor"):
+        wrapper_mod.B4FJobWrapper(config, audit_executor=lambda **kw: None)
+    wrapper = wrapper_mod.B4FJobWrapper(
+        config, arm_executor=lambda **kw: None, audit_executor=lambda **kw: None)
+    assert callable(wrapper.arm_executor) and callable(wrapper.audit_executor)
+
+
 def test_runner_refuses_audit_when_start_guard_consumed(tmp_path):
     audit_path = tmp_path / "audit.json"
     audit = G.B4FAuditGuard(audit_path)
@@ -662,7 +689,8 @@ def test_storage_copy_refusal(tmp_path):
     }
     wrapper = wrapper_mod.B4FJobWrapper(
         config, release_primary=primary, release_fallback=fallback,
-        arm_executor=lambda **kw: None, heartbeat_interval_s=0.02)
+        arm_executor=lambda **kw: None, audit_executor=lambda **kw: None,
+        heartbeat_interval_s=0.02)
     with pytest.raises(G.B4FStorageStop):
         wrapper.run()
     runner = wrapper.runner
@@ -827,13 +855,13 @@ def test_hard_scheduler_limit_and_unconfirmed_release_charge_bound(tmp_path):
         wrapper_mod.B4FJobWrapper(
             base_config, release_primary=lambda u, r: {"released": True},
             release_fallback=lambda u, r: {"released": True},
-            arm_executor=lambda **kw: None)
+            arm_executor=lambda **kw: None, audit_executor=lambda **kw: None)
     # Default allowed_job_duration_s is the 3,599 s scheduler limit.
     ok_config = {k: v for k, v in base_config.items() if k != "allowed_job_duration_s"}
     wrapped = wrapper_mod.B4FJobWrapper(
         ok_config, release_primary=lambda u, r: {"released": True},
         release_fallback=lambda u, r: {"released": True},
-        arm_executor=lambda **kw: None)
+        arm_executor=lambda **kw: None, audit_executor=lambda **kw: None)
     assert wrapped.allowed_job_duration_s == G.SCHEDULER_JOB_LIMIT_S
     # Until a release is confirmed the ledger charges the hard bound, not the
     # last poll: min(U_max + 60 s, scheduler limit), independent of callbacks.

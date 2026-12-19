@@ -200,6 +200,9 @@ class B4FJobWrapper:
             self.config.get("arm_executor"), what="arm_executor")
         self.audit_executor = audit_executor or load_callable(
             self.config.get("audit_executor"), what="audit_executor")
+        if self.arm_executor is None or self.audit_executor is None:
+            raise B4FLaunchBindingError(
+                "launch_config must bind arm_executor and audit_executor (module:callable)")
         self._heartbeat_stop = threading.Event()
         self._heartbeat_thread: threading.Thread | None = None
         self.heartbeats_written = 0
@@ -282,7 +285,11 @@ class B4FJobWrapper:
             refit_state_path=cfg.get("refit_state_path"),
             audit_state_path=cfg.get("audit_state_path"),
             weight_gate_state_path=cfg.get("weight_gate_state_path"),
-            weight_gate_inputs=cfg.get("weight_gate_inputs"))
+            weight_gate_inputs=cfg.get("weight_gate_inputs"),
+            executor_config=(
+                json.loads(Path(cfg["executor_config_path"]).read_text())
+                if cfg.get("executor_config") is None and cfg.get("executor_config_path")
+                else cfg.get("executor_config")))
         self.runner = runner
         # Call sites: storage admission, budget admission (dead-man start) and root creation.
         acquired_at = cfg.get("job_started_at", self._started_at)
