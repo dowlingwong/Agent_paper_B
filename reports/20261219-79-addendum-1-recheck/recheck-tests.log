@@ -1,0 +1,35 @@
+test_constants_and_central_fit (r1.tests.test_d3c_budget.BudgetTests.test_constants_and_central_fit) ... ok
+test_future_or_backward_telemetry_does_not_delay_deadline (r1.tests.test_d3c_budget.BudgetTests.test_future_or_backward_telemetry_does_not_delay_deadline) ... ok
+test_lost_telemetry_counts_conservatively_and_recovery_gate (r1.tests.test_d3c_budget.BudgetTests.test_lost_telemetry_counts_conservatively_and_recovery_gate) ... ok
+test_nonfinite_and_overflow_telemetry_safe_stop_persists (r1.tests.test_d3c_budget.BudgetTests.test_nonfinite_and_overflow_telemetry_safe_stop_persists) ... ok
+test_overrun_attempt_clamps_charge_and_records_request (r1.tests.test_d3c_budget.BudgetTests.test_overrun_attempt_clamps_charge_and_records_request) ... ok
+test_refuse_overrun_and_stress_stop_before_exhaustion (r1.tests.test_d3c_budget.BudgetTests.test_refuse_overrun_and_stress_stop_before_exhaustion) ... ok
+test_settle_after_watchdog_stop_assigns_no_outcome (r1.tests.test_d3c_budget.BudgetTests.test_settle_after_watchdog_stop_assigns_no_outcome) ... ok
+test_stalled_unit_without_telemetry_stops_before_exhaustion (r1.tests.test_d3c_budget.BudgetTests.test_stalled_unit_without_telemetry_stops_before_exhaustion) ... ok
+test_state_round_trip (r1.tests.test_d3c_budget.BudgetTests.test_state_round_trip) ... ok
+test_stop_hook_exception_persists_stop_and_refuses_admission (r1.tests.test_d3c_budget.BudgetTests.test_stop_hook_exception_persists_stop_and_refuses_admission) ... ok
+test_allowed_inputs_and_current_unit_reads_and_writes (r1.tests.test_d3c_audit_isolation.IsolationTests.test_allowed_inputs_and_current_unit_reads_and_writes) ... ok
+test_audit_reuse_same_unit_same_tree_only (r1.tests.test_d3c_audit_isolation.IsolationTests.test_audit_reuse_same_unit_same_tree_only) ... ok
+test_cross_attempt_audit_reuse_refused (r1.tests.test_d3c_audit_isolation.IsolationTests.test_cross_attempt_audit_reuse_refused) ... ok
+test_fresh_roots_and_retry_retry_cannot_consume_prior (r1.tests.test_d3c_audit_isolation.IsolationTests.test_fresh_roots_and_retry_retry_cannot_consume_prior) ... ok
+test_history_only_current_unit_no_audit_fields (r1.tests.test_d3c_audit_isolation.IsolationTests.test_history_only_current_unit_no_audit_fields) ... ok
+test_nested_audit_outcome_keys_refused_recursively (r1.tests.test_d3c_audit_isolation.IsolationTests.test_nested_audit_outcome_keys_refused_recursively) ... ok
+test_policy_round_trip (r1.tests.test_d3c_audit_isolation.IsolationTests.test_policy_round_trip) ... ok
+test_prior_audit_and_campaign_reads_refused (r1.tests.test_d3c_audit_isolation.IsolationTests.test_prior_audit_and_campaign_reads_refused) ... ok
+test_sealed_outside_allowlist_and_cache_refused (r1.tests.test_d3c_audit_isolation.IsolationTests.test_sealed_outside_allowlist_and_cache_refused) ... ok
+test_symlink_and_hardlink_escape_refused (r1.tests.test_d3c_audit_isolation.IsolationTests.test_symlink_and_hardlink_escape_refused) ... ok
+test_future_telemetry_must_not_delay_hard_deadline (r1.tests.test_d3c_budget_isolation_attack.BudgetAdversarialTests.test_future_telemetry_must_not_delay_hard_deadline) ... ok
+test_nan_telemetry_must_safe_stop_and_persist (r1.tests.test_d3c_budget_isolation_attack.BudgetAdversarialTests.test_nan_telemetry_must_safe_stop_and_persist) ... ok
+test_negative_and_duplicate_heartbeat_count_as_spent (r1.tests.test_d3c_budget_isolation_attack.BudgetAdversarialTests.test_negative_and_duplicate_heartbeat_count_as_spent) ... ok
+test_normal_stop_persists_and_refuses_admission (r1.tests.test_d3c_budget_isolation_attack.BudgetAdversarialTests.test_normal_stop_persists_and_refuses_admission) ... ok
+test_overflow_telemetry_must_safe_stop_and_persist (r1.tests.test_d3c_budget_isolation_attack.BudgetAdversarialTests.test_overflow_telemetry_must_safe_stop_and_persist) ... ok
+test_recovery_admission_boundary_counts_r_and_h_once (r1.tests.test_d3c_budget_isolation_attack.BudgetAdversarialTests.test_recovery_admission_boundary_counts_r_and_h_once) ... ok
+test_settle_after_stop_must_not_assign_scientific_outcome (r1.tests.test_d3c_budget_isolation_attack.BudgetAdversarialTests.test_settle_after_stop_must_not_assign_scientific_outcome) ... ok
+test_watchdog_stop_hook_exception_must_persist_stop (r1.tests.test_d3c_budget_isolation_attack.BudgetAdversarialTests.test_watchdog_stop_hook_exception_must_persist_stop) ... ok
+test_cache_symlink_escape_refused (r1.tests.test_d3c_budget_isolation_attack.IsolationAdversarialTests.test_cache_symlink_escape_refused) ... ok
+test_nested_audit_or_outcome_keys_in_history_refused (r1.tests.test_d3c_budget_isolation_attack.IsolationAdversarialTests.test_nested_audit_or_outcome_keys_in_history_refused) ... ok
+
+----------------------------------------------------------------------
+Ran 30 tests in 0.034s
+
+OK

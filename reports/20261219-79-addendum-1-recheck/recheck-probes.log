@@ -1,0 +1,16 @@
+recheck_commit_py
+future_skew 0.0005 budget_stop invalid_or_untrusted_telemetry stopped True
+future_skew 0.002 budget_stop invalid_or_untrusted_telemetry stopped True
+future_skew 0.05 budget_stop invalid_or_untrusted_telemetry stopped True
+future_skew 0.5 budget_stop invalid_or_untrusted_telemetry stopped True
+backward_now budget_stop 0.0 True stopped True
+double_stop budget_stop budget_stop hook_calls 1 reload_stop_events 1 stopped True
+clamp 460800.0 720000.0 True False None 128.0 0.0
+hook_error_reload True False stop_events 1 error RuntimeError: release down
+history_reject AuditIsolationError history entry 0 carries audit/outcome key entry.rows[0].nested.audit_result
+history_reject AuditIsolationError history entry 0 carries audit/outcome key entry.rows[0][0].deep.outcome
+history_accept {'unit_id': 'u', 'meta': {'step': 2, 'decision': 'kept'}}
+attempt_same True
+attempt_reject {'source_attempt_id': 'a2', 'current_attempt_id': 'a1'} AuditIsolationError cross-attempt audit reuse is forbidden
+attempt_reject {'source_attempt_id': 'a2'} AuditIsolationError cross-attempt audit reuse is forbidden
+attempt_reject {'current_attempt_id': 'a2'} AuditIsolationError audit reuse current attempt does not match this guard
