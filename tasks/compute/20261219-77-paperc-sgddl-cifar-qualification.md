@@ -160,3 +160,23 @@ Record the input list, version references and peak storage on each launch card.
 - **Defer** the I/O if it contends with -63 or §4F work, if permissions are uncertain, or if verification fails. Record the hold and carry on.
 
 **C. Other closed runs.** Queue the remaining closed B/C runs the same way, one at a time, after B: the -75 r1–r4 qualification attempts and the 20261219 C reproduction run. Collection and refills always come first. Archival is never a launch or science approval.
+
+## Addendum 16 · 13:01 CET 19 Dec 2026 · bindings for the held archive queue (clears 603643ae2)
+
+**Archive owner:** Compute. **Never use `/ceph/dwong` as a destination.** It has 45,834 entries of headroom, and those are consumed by Paper A jobs, which are not ours.
+
+**1. The -75 r1–r4 qualification attempts (760391.0, 760392.0, 760395.0, 760398.0)**
+- **Inputs.** The four staging and log trees on deepthought, `/tmp/pbc-75-check-WePzKD/eng-qual{,-r2,-r3,-r4}`. Add the exact code revisions and job scripts each attempt ran, as recorded in its receipt, and the job IDs. Reference the published receipts under `reports/20261219-75-*` on `coord/compute` by commit; do not copy them.
+- **Destination.** `/work/dwong/r1_archive/pbc-20261219-75-qual/` on deepthought. This is NFS, separate from Ceph, with about 62 M free inodes and about 30 GB free. It is on the same host and within the same access boundary as the sources.
+- **Peak storage.** Measure it first. Proceed only if the bundle is ≤ 2 GB and ≤ 20,000 entries, and leaves ≥ 20 GB and ≥ 10 M inodes free on `/work/dwong` for -63 Root B. Otherwise hold and report the numbers.
+- **Priority.** The sources sit under `/tmp` and may be cleaned, so do this one **next**. I/O stays low priority (`nice`/`ionice`), and you defer if -63 refills contend.
+
+**2. The 20261219 C reproduction run (after 1)**
+- **Inputs.** Its run tree or trees, wherever its receipts say it ran, plus code revisions efb3e961e and the reference-v3 code.
+- **Destination.**
+  - If it ran on the Mac: `/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/r1_archive/<run-id>/`, your own state directory.
+  - On TASL-7: `/home/dowling/r1_archive/<run-id>/`.
+  - On deepthought: `/work/dwong/r1_archive/<run-id>/`.
+- **Peak limits.** Same as item 1.
+
+**For both:** verify the manifest, read back, check that the source stayed stable, and run an isolated recovery test without executing archived code. Keep the originals, and record the result on this card. Nothing is deleted, moved or repointed.
