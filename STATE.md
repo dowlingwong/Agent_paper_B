@@ -23,14 +23,16 @@ This section and the section "Queue 16 Dec" supersede every order, hold and sign
 
 | Role | Order | Notes |
 |---|---|---|
-| **Local** | `-64` (P1 scoping, records only) | accepted: … -53, -56, -58, -60 (+add. 1, 2), -62 |
-| **Compute** | **`-63` confirmation run (released 18 Dec; first start, then stop for acceptance)** | accepted: … -45, -54, -55, -57, -59, -61 (+add. 1–4) |
-| **Writer** | no card | accepted: … -19, -20, -21, -22 (manuscript main 2e94972ef) |
+| **Local** | `-65` then `-66` (P0, records only) | accepted: … -60, -62, -64 |
+| **Compute** | **`-63` running (first, always)**; beside it `-67` then `-68` (Paper C, Mac CPU only) | accepted: … -61, -63 first start |
+| **Writer** | `-24` (P0, effect-size presentation) | accepted: … -22, -23 (manuscript main fc3c3dc1a) |
 | **Science** | no open request | §4A pilot result ACCEPT (N = 329); §4A confirmation v3 ACCEPT (1efcefb8…) |
 | **Coordinator** | technical acceptance, merges, B stage packet, canon/COMPUTE.md update after compute -01, daily Chinese digest | |
 
 Priorities: P0 = Paper B evidence, L1, M1, LeadingOnes, §4A, manuscript. P1 = outer-selection follow-up, M2, M3 pilot, Paper C low-cost CPU. P2 = D.3c and other extensions. If one large new experiment fits, it is §4A.
 All cards dated before 16 Dec are historical unless named above.
+
+**19 Dec 01:04 — writer -23 (daf07d490) accepted and published: manuscript main fc3c3dc1a (confirmation section before the result, `\TBD` fields, four interpretation paragraphs; body 8 pages). Author decision relayed by Codex (effect sizes and follow-up analyses) dispatched: local -65 (P3 520 acceptances loss profile), local -66 (D.3b A5−A2 concentration and first divergence), writer -24 (effect-size presentation in B LaTeX), compute -67 (Paper C net-gain decomposition exact check, Mac CPU) then -68 (P1 prior reliability by phase, coverage first). -63 unchanged and first. Codex edits canonical, runbook §4I, PLAN and C outline.** Handled tips: compute 2ad99f335, local 63386231a, writer daf07d490, infra daae4aca4.
 
 **19 Dec 00:37 — continuation running normally: 40 starts verified on both roots (relay), one transient ssh copy failure retried. Writer -23 issued: the confirmation section written before the result (frozen method, `\TBD` per export field, the interpretation paragraphs for each frozen outcome).** Handled tips: compute 2ad99f335, local 63386231a, writer 052053ba1, infra daae4aca4.
 

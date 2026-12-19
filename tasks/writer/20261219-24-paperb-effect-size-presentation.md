@@ -1,0 +1,7 @@
+# writer/20261219-24 — P0 · Paper B LaTeX: effect sizes the reader can use (tier 2)
+
+for: writer · written 01:04 CET 19 Dec · after -23 (published as manuscript main fc3c3dc1a).
+
+Rules for every card of this round (author decision relayed 19 Dec): the §4A confirmation and its audit have absolute priority; compute -63, its locks, budget, blinding, analysis, resources and watch stay exactly as they are; no file of the running confirmation is touched and no closed read is reopened; no B GPU or B host CPU is used. Released or permitted development records only; descriptive only; no new data collection. Canonical files, runbook §4I, PLAN and Paper C's outline/LaTeX are being edited by Codex: do not edit them.
+
+Edit the formal LaTeX of Paper B (manuscript main `fc3c3dc1a`) so that every **released** result shows: the raw unit of the task metric next to the σ-normalised value (state σ and where it comes from); the share of the attainable improvement achieved (and whether that headroom is identifiable from the data, with its uncertainty); cost (runs, calls, GPU or pair-hours) next to the interval; tail risk (worst-case and lower-tail quantiles, share of starts that lose); and the negative and null results with the same prominence as the positive ones. Use only released numbers (trace each to commit and path as in `docs/proof-checks.md`); keep every confirmation `\TBD` and the blinding; keep the 8-page body. Both anonymous builds must pass. Report on `coord/writer`.
