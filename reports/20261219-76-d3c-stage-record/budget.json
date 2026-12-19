@@ -1,11 +1,13 @@
 {
   "authority_cap": {
-    "gpu_hours": 80.0,
+    "gpu_hours": 128.0,
     "max_campaigns": 144,
-    "scope": "across TASL-7 proposer and TASL-2 worker incl. checks and failed attempts; one hour on two cards = 2 GPU-h",
-    "source": "R1-BC-PARALLEL-DEC19, owner 19 Dec 2026"
+    "provisional_cap_note": "The initial 80 GPU-h figure was a provisional engineering allocation that omitted distinct audits; it is superseded by the 128 GPU-h cap.",
+    "provisional_cap_superseded_gpu_h": 80.0,
+    "scope": "across TASL-7 proposer and TASL-2 worker incl. engineering, search, distinct audits and failed attempts; one hour on two cards = 2 GPU-h",
+    "source": "R1-BC-PARALLEL-DEC19 as corrected 19 Dec 2026: PLAN row on research main d4f06c705067cbaa4ac9065ef2af6444ad79fc75 (Codex a3eec36b7; coord/infra 4e87d725d) and card addendum 7"
   },
-  "budget_stop_rule": "Under R1-BC-PARALLEL-DEC19 scheduling/charges, fit each complete unit and recovery allowance within remaining balance; stop admitting work on uncertainty or insufficient balance; preserve incomplete units, never select a smaller sample after outcomes; hard cap 80 GPU-h; report gap.",
+  "budget_stop_rule": "Hard cap 128 GPU-h for D.3c. Check elapsed cost at every complete unit and update projected costs from elapsed time only; stop admitting work when the remaining balance cannot cover the next complete unit and recovery; preserve any incompleteness and report the gap; never select a smaller sample after outcomes; no borrowing from \u00a74A, \u00a74F or C. The 167.6042 GPU-h stress case can exceed the cap.",
   "existing_measurements": {
     "audit_both_leases_gpu_h": {
       "distinct_trees_20_runs": 33.864213,
@@ -43,7 +45,7 @@
     "source": "docs/r1/reports/d3c_smoke_20261215/D3C_144_CAMPAIGN_PROJECTION_20261215.md (f5051ff1...) and reports/20261215-10-r3-compute-items/evidence/audit_inclusive_projection.json (f13f1dc8...)"
   },
   "historical_smoke_gpu_h": 13.564692,
-  "historical_smoke_note": "Prior signed smoke authorization, preserved separately; not charged to the new 80 GPU-h line unless coordinator rules otherwise; if counted inside 80, remaining is 66.435308.",
+  "historical_smoke_note": "Prior signed smoke authorization, preserved separately on its historical ledger; not charged to the new 128 GPU-h line unless the coordinator rules otherwise.",
   "ledger_plan": {
     "fields": [
       "job_id",
@@ -57,31 +59,56 @@
     ],
     "separate_lines": [
       "\u00a74A untouched",
-      "\u00a74F 2+2+260+48",
-      "D.3c 80 GPU-h",
+      "\u00a74F 2+2+260+48 audit CPU-h",
+      "D.3c 128 GPU-h",
       "C 2.25 GPU-h"
     ]
   },
-  "new_allocation_spent_detail": "Linux attempt c is CPU-only on TASL-7 CPUs 0-3, 0 GPU-h; no D.3c production or GPU check started in this allocation.",
-  "new_allocation_spent_gpu_h": 0.0,
-  "reporting_line_note": "Old R8 reporting line 150 GPU-h is superseded by the new 80 GPU-h hard allocation for this D.3c line; reaching 80 is the budget STOP ceiling, not a continuation line. Retain historical 150 line only as historical text.",
-  "roster_projection_for_144_campaigns": {
-    "cap_gpu_h": 80.0,
-    "central_audit_inclusive_max_gpu_h": 111.5442,
-    "central_audit_inclusive_min_gpu_h": 86.1461,
-    "explanation": "144 campaigns (36 starts x4 arms) exceed the 80 GPU-h cap even in the central worker-only-audit case (86.1461 > 80). Only the lower-bound one-staging schedule with worker-only audits and all/some same-tree reuse (70.3561-78.8221) lies under 80; that is an outcome-dependent lower bound, not a guaranteed plan. Stress is 142.21-167.60.",
-    "fits_cap": false,
-    "required_decision": "Stage record prepared with the 144-campaign roster and exact pins as requested, but 144 campaigns do not fit the 80 GPU-h cap under the current measured central projection. Before Science ACCEPT the coordinator/author must choose one of: (a) approve a reduced balanced roster that fits 80 GPU-h (e.g. 24 starts/96 campaigns), (b) raise the D.3c cap (author decision), or (c) approve a stage explicitly capped at 80 GPU-h with budget STOP and incomplete evidence (not a complete 144-campaign comparison). No launch occurs before the decision and Science ACCEPT + PLAN row.",
-    "smallest_feasible_reduction_central_both_held": {
-      "balanced_suggestion": "8 starts per node = 24 starts = 96 campaigns (each node 8 instances x 4 arms); projected central both-held ~74.37 GPU-h using per-node central search and audit costs; requires Science/coordinator change of roster/Q3 or explicit reduced-N stage, not made here.",
-      "max_starts_under_80_gpu_h_by_central_per_start_cost": 24,
-      "per_node_central_both_held_gpu_h_per_start": {
-        "mlab_cifar10": 1.6579,
-        "mlgym_breakout_minatar": 5.3351,
-        "mlgym_fmnist": 2.3023
-      }
-    }
+  "linux_attempt_c": {
+    "cpus": "0-3",
+    "done_sha256": "6ea388287005c84c0e30f32e5153035a349c3f866e1c3284dfd47f0d7ced04df",
+    "exit_code": 0,
+    "gpu_hours": 0,
+    "host": "TASL-7",
+    "job": "d3c-prod-r18-linux-receipts-20261219c",
+    "matched_suite_receipt_sha256": "180e474cc919337eb754eb9194c02956f24013742020bb0cc50163bb40b69895",
+    "note": "Coordinator technical acceptance and Science ACCEPT + PLAN row still required before any campaign.",
+    "status": "PASS",
+    "terminal_utc": "2026-12-19T01:41:42Z"
   },
-  "schema": "d3c_stage_budget_v1",
-  "task": "compute/20261219-76 (stage record for Science)"
+  "new_allocation_spent_detail": "Linux attempt c is CPU-only on TASL-7 CPUs 0-3, 0 GPU-h; no D.3c production campaign, GPU lease or GPU check started in this allocation.",
+  "new_allocation_spent_gpu_h": 0.0,
+  "reporting_line_note": "The historical 150 GPU-h reporting line grants no additional budget. The 128 GPU-h hard cap supersedes the provisional 80 GPU-h figure for this D.3c line; report a GPU-hour figure reached at once and STOP admitting work at the cap.",
+  "roster_projection_for_144_campaigns": {
+    "audit_gpu_h": {
+      "both_leases_distinct_trees": 33.864213,
+      "both_leases_same_tree": 16.932107,
+      "worker_only_distinct_trees": 16.932107,
+      "worker_only_same_tree": 8.466053
+    },
+    "cap_gpu_h": 128.0,
+    "central_audit_inclusive_gpu_h": {
+      "both_leases_distinct": 111.5442,
+      "both_leases_same_tree": 94.6121,
+      "worker_only_distinct": 94.6121,
+      "worker_only_same_tree": 86.1461
+    },
+    "central_audit_inclusive_max_gpu_h": 111.5442,
+    "central_headroom_gpu_h": 16.4558,
+    "explanation": "The 128 GPU-h correction includes both D.3c audit leases. Central both-held projection 77.68 + 33.864213 = 111.5442 GPU-h leaves 16.4558 GPU-h headroom; the stress case 167.6042 GPU-h can still exceed the cap. The cap resolves the earlier 80 GPU-h cap-vs-projection conflict without changing the roster. On every complete unit, update projected costs from elapsed time only; stop admitting work when the remaining balance cannot cover the next complete unit and recovery; preserve incomplete evidence.",
+    "fits_cap_under_central_projection": true,
+    "required_decision": "None on cap or roster: 128 GPU-h was set by the owner's 19 Dec order and merged on research main d4f06c705. Science ACCEPT + PLAN row and launch binding still required before any launch.",
+    "roster": "36 starts x 4 arms = 144 campaigns; balanced 12 starts per node; roster unchanged; do not use the 96-campaign suggestion.",
+    "search_gpu_h": {
+      "central": 77.68,
+      "lower_one_staging": 61.89,
+      "stress_all_breakout_full_cap": 133.74
+    },
+    "stress_audit_inclusive_max_gpu_h": 167.6042,
+    "stress_can_exceed_cap": true
+  },
+  "schema": "d3c_stage_budget_v2",
+  "task": "compute/20261219-76 (stage record for Science)",
+  "total_additional_allocation_gpu_h": 394.25,
+  "total_additional_allocation_note": "394.25 new GPU-h across \u00a74F, D.3c and C plus 48 audit CPU-h; \u00a74F (2+2+260+48 CPU-h) and C (2.25 GPU-h) are unchanged; separate from \u00a74A."
 }

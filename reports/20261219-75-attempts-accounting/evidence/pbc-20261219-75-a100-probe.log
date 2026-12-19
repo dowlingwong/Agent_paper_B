@@ -1,0 +1,75 @@
+000 (760388.000.000) 2026-12-19 02:33:58 Job submitted from host: <129.13.101.137:9618?addrs=129.13.101.137-9618+[2a00-1398-5-fe01-ec4-7aff-feaa-93b3]-9618&alias=deepthought.etp.kit.edu&noUDP&sock=schedd_2258_60f0>
+...
+040 (760388.000.000) 2026-12-19 02:35:23 Started transferring input files
+	Transferring to host: <157.180.231.47:9618?CCBID=157.180.230.228:9618%3faddrs%3d157.180.230.228-9618+[2a00-139c-9-0-333d-832f-ac13-c80e]-9618%26alias%3dc03-001-140.gridka.de%26noUDP%26sock%3dcollector#2120&PrivNet=gridka.de&addrs=[2a00-139c-9-0-8fb0-9e1-2007-c333]-9618+157.180.231.47-9618&alias=c03-001-175.gridka.de&noUDP&sock=slot1_6_5600_74dd_1770>
+...
+040 (760388.000.000) 2026-12-19 02:39:53 Finished transferring input files
+...
+001 (760388.000.000) 2026-12-19 02:40:04 Job executing on host: <157.180.231.47:9618?CCBID=157.180.230.228:9618%3faddrs%3d157.180.230.228-9618+[2a00-139c-9-0-333d-832f-ac13-c80e]-9618%26alias%3dc03-001-140.gridka.de%26noUDP%26sock%3dcollector#2120&PrivNet=gridka.de&addrs=[2a00-139c-9-0-8fb0-9e1-2007-c333]-9618+157.180.231.47-9618&alias=c03-001-175.gridka.de&noUDP&sock=startd_4589_4033>
+	SlotName: slot1_6@c03-001-175.gridka.de
+	AvailableGPUs = { GPUs_GPU_adfd71c5 }
+	CondorScratchDir = "/var/lib/condor/execute/dir_559222"
+	Cpus = 2
+	Disk = 90005280
+	GPUs = 1
+	GPUs_GPU_adfd71c5 = [ Id = "GPU-adfd71c5"; Capability = 8.0; DeviceName = "NVIDIA A100-PCIE-40GB"; DeviceUuid = "adfd71c5-135a-106c-5c3a-61eb8e713132"; ECCEnabled = true; NvidiaDriver = "610.57.04"; DriverVersion = 13.3; DevicePciBusId = "0000:A1:00.0"; GlobalMemoryMb = 40464; MaxSupportedVersion = 13030 ]
+	Memory = 65664
+...
+006 (760388.000.000) 2026-12-19 02:43:55 Image size of job updated: 12
+	12  -  MemoryUsage of job (MB)
+	12544  -  ResidentSetSize of job (KB)
+...
+040 (760388.000.000) 2026-12-19 02:43:55 Started transferring output files
+...
+040 (760388.000.000) 2026-12-19 02:43:55 Finished transferring output files
+...
+021 (760388.000.000) 2026-12-19 02:43:55 Error from starter on slot1_6@c03-001-175.gridka.de:
+	STARTER at 157.180.231.47 failed to send file(s) to <129.13.101.137:9618>: |Error: 7 total failures: first failure: reading from file /var/lib/condor/execute/dir_559222/identity.txt: (errno 2) No such file or directory; SHADOW failed to receive file(s) from <157.180.231.47:40527>
+	Code 13 Subcode 2
+...
+004 (760388.000.000) 2026-12-19 02:44:07 Job was evicted. Code 12 Subcode 2
+	(0) CPU times
+		Usr 0 00:00:25, Sys 0 00:00:07  -  Run Remote Usage
+		Usr 0 00:00:00, Sys 0 00:00:00  -  Run Local Usage
+	0  -  Run Bytes Sent By Job
+	29189991787  -  Run Bytes Received By Job
+	Reason: Transfer output files failure at execution point slot1_6@c03-001-175.gridka.de while sending files to access point deepthought. Details: 7 total failures: first failure: reading from file /var/lib/condor/execute/dir_559222/identity.txt: (errno 2) No such file or directory
+	Partitionable Resources :       Usage  Request Allocated Assigned
+	   Cpus                 :        0.00        2         2 
+	   Disk (KB)            : 28505878    90000000  90005280 
+	   GPUs                 :                    1         1 "GPU-adfd71c5"
+	   GpusMemory (MB)      :      500                       
+	   Memory (MB)          :       12       65600     65664 
+	   TimeExecute (s)      :       36                       
+	   TimeSlotBusy (s)     :      512                       
+...
+012 (760388.000.000) 2026-12-19 02:44:07 Job was held.
+	Transfer output files failure at execution point slot1_6@c03-001-175.gridka.de while sending files to access point deepthought. Details: 7 total failures: first failure: reading from file /var/lib/condor/execute/dir_559222/identity.txt: (errno 2) No such file or directory
+	Code 12 Subcode 2
+...
+009 (760388.000.000) 2026-12-19 02:45:20 Job was aborted.
+	via condor_rm (by user dwong)
+...
+000 (760389.000.000) 2026-12-19 02:45:22 Job submitted from host: <129.13.101.137:9618?addrs=129.13.101.137-9618+[2a00-1398-5-fe01-ec4-7aff-feaa-93b3]-9618&alias=deepthought.etp.kit.edu&noUDP&sock=schedd_2258_60f0>
+...
+040 (760389.000.000) 2026-12-19 02:46:02 Started transferring input files
+	Transferring to host: <157.180.231.47:9618?CCBID=157.180.230.228:9618%3faddrs%3d157.180.230.228-9618+[2a00-139c-9-0-333d-832f-ac13-c80e]-9618%26alias%3dc03-001-140.gridka.de%26noUDP%26sock%3dcollector#2120&PrivNet=gridka.de&addrs=[2a00-139c-9-0-8fb0-9e1-2007-c333]-9618+157.180.231.47-9618&alias=c03-001-175.gridka.de&noUDP&sock=slot1_6_5600_74dd_1777>
+...
+040 (760389.000.000) 2026-12-19 02:49:28 Finished transferring input files
+...
+004 (760389.000.000) 2026-12-19 02:49:36 Job was evicted. Code 1009 Subcode 0
+	(0) CPU times
+		Usr 0 00:00:00, Sys 0 00:00:00  -  Run Remote Usage
+		Usr 0 00:00:00, Sys 0 00:00:00  -  Run Local Usage
+	0  -  Run Bytes Sent By Job
+	0  -  Run Bytes Received By Job
+	Reason: Claim deactivated
+	Partitionable Resources :    Usage  Request Allocated Assigned
+	   Cpus                 :        0        2         2 
+	   Disk (KB)            : 23202819 90000000  90005280 
+	   GPUs                 :                 1         1 "GPU-adfd71c5"
+	   Memory (MB)          :             65600     65664 
+...
+009 (760389.000.000) 2026-12-19 02:49:36 Job was aborted.
+	via condor_rm (by user dwong)
+...

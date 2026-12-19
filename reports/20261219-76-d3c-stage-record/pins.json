@@ -13,7 +13,8 @@
     "smoke_receipt_sha256": "1cd1566de0a5935ce6cfa9e03de5a0ed0dd5c178238e65c00233a67ce1d5a71e",
     "smoke_summary_sha256": "c792f2d11d94999161709cd6805e7a89588fe414597cb2f27c2e0b800c76388f"
   },
-  "authority": "R1-BC-PARALLEL-DEC19 (owner 19 Dec 2026); R1-BC-THREE-TIERS; cap 80 GPU-h, <=144 campaigns",
+  "authority": "R1-BC-PARALLEL-DEC19 (owner 19 Dec 2026) as corrected 19 Dec (PLAN row on research main d4f06c705, a3eec36b7; card addendum 7); R1-BC-THREE-TIERS; cap 128 GPU-h including engineering, search and audits, <=144 campaigns",
+  "authority_main_commit": "d4f06c705067cbaa4ac9065ef2af6444ad79fc75",
   "base_main_commit": "710ca9c146d170a8530bb5146d13213ce85ac471",
   "baseline_pinned_files_sha256": {
     "docs/r1/arms_frozen/C3_ARMS_FROZEN_20261208.md": "4818c70bb888fbb57518ba22cef2289417e718981aeb455432d616567545d178",
@@ -102,7 +103,7 @@
     },
     "tree": "932aabe52a243091b8e284d0622c6fb8e632e849"
   },
-  "known_host_blocker": "TASL-2 unreachable from Mac and TASL-7 at 2026-12-19T01:15-01:17Z (SSH port 22 timeout); TASL-2 cannot take a lease until reachable and health-checked.",
+  "known_host_blocker": "TASL-2 unreachable from Mac and TASL-7 at 2026-12-19T01:15-01:17Z (SSH port 22 timeout); TASL-2 cannot take a lease until reachable and health-checked. Next clearing check: re-run SSH/TCP/Tailscale reachability from Mac and TASL-7; if reachable verify host up, GPU, other users' jobs and disk before any lease. Do not wait on TASL-2 for other work.",
   "linux_receipt": {
     "attempts_preserved": [
       "Linux attempt a (roster probe failure)",
@@ -118,6 +119,7 @@
       "r1/tests/test_c3_a4_run.py::test_proc_reader_reads_live_linux_process"
     ],
     "exclusion_basis": "R1-D3C-M9-RACE-EXCLUSION (base/tip fork/exec race; neither test nor r1/c3/a4_run.py differs)",
+    "exit_code": 0,
     "focused_checks": {
       "audit_readiness": 12,
       "final_fixture": 2,
@@ -160,7 +162,8 @@
     "run_log_sha256": "c91013e6fa632ed96af6faeff11dc9ac61d24ac4cee9538b0aab6d49baeacb0d",
     "sha256sums_check": "remote sha256sum -c SHA256SUMS rc=0, 25/25 OK",
     "sha256sums_sha256": "150feec75feb08b43edb343598c440c22510cdd7e63ee1654d8aa6de434b79de",
-    "status": "PASS terminal 2026-12-19T01:41:42Z exit 0 DONE",
+    "status": "PASS",
+    "terminal_utc": "2026-12-19T01:41:42Z",
     "tip": "e5f6413b98ecbc309eee34c4063bc365c4c405a9",
     "tip_summary": "68 failed, 6599 passed, 147 skipped, 29 warnings, 71 subtests passed in 762.84s",
     "tip_tree": "a93399096c90f4fe189aa993507c67c70f280f8d",

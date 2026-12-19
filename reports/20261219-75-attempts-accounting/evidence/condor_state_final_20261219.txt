@@ -1,0 +1,39 @@
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+Sat Dec 19 01:52:05 UTC 2026
+
+
+-- Schedd: deepthought.etp.kit.edu : <129.13.101.137:9618?... @ 12/19/26 02:52:05
+ ID      OWNER            SUBMITTED     RUN_TIME ST PRI SIZE CMD
+
+Total for query: 0 jobs; 0 completed, 0 removed, 0 idle, 0 running, 0 held, 0 suspended 
+Total for all users: 0 jobs; 0 completed, 0 removed, 0 idle, 0 running, 0 held, 0 suspended
+
+---- all dwong ----
+
+
+-- Schedd: deepthought.etp.kit.edu : <129.13.101.137:9618?... @ 12/19/26 02:52:05
+ ID      OWNER            SUBMITTED     RUN_TIME ST PRI SIZE CMD
+
+Total for query: 0 jobs; 0 completed, 0 removed, 0 idle, 0 running, 0 held, 0 suspended 
+Total for dwong: 0 jobs; 0 completed, 0 removed, 0 idle, 0 running, 0 held, 0 suspended 
+Total for all users: 0 jobs; 0 completed, 0 removed, 0 idle, 0 running, 0 held, 0 suspended
+
+---- slot c03-001-175 ----
+slot1_10@c03-001-175.gridka.de Claimed Busy undefined
+slot1_12@c03-001-175.gridka.de Claimed Busy undefined
+slot1_13@c03-001-175.gridka.de Claimed Busy undefined
+slot1_1@c03-001-175.gridka.de Claimed Suspended undefined
+slot1_21@c03-001-175.gridka.de Claimed Busy undefined
+slot1_2@c03-001-175.gridka.de Claimed Suspended undefined
+slot1_3@c03-001-175.gridka.de Claimed Suspended undefined
+slot1_42@c03-001-175.gridka.de Claimed Busy undefined
+slot1_4@c03-001-175.gridka.de Claimed Suspended undefined
+slot1_5@c03-001-175.gridka.de Preempting Vacating undefined
+slot1_74@c03-001-175.gridka.de Claimed Busy undefined
+slot1_76@c03-001-175.gridka.de Claimed Busy undefined
+slot1_7@c03-001-175.gridka.de Claimed Busy undefined
+slot1_8@c03-001-175.gridka.de Claimed Busy undefined
+slot1_9@c03-001-175.gridka.de Claimed Busy undefined
+slot1@c03-001-175.gridka.de Unclaimed Idle undefined

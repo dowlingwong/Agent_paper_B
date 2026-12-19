@@ -2,19 +2,25 @@
 
 **Task:** `compute/20261219-76` (P0, tier 2 preparation now; campaigns only after Science ACCEPT + PLAN).
 Prepared by Compute for the Coordinator to submit to the single Science role under R1-BC-THREE-TIERS.
-**This draft grants no launch, lease, read, retry or publication.** No D.3c production campaign,
-GPU lease, model call or protected read has started in this allocation.
+**This draft grants no launch, lease, read, retry or publication.** Revised 19 Dec per -76
+addendum 7 to the 128 GPU-h audit-inclusive cap (research main d4f06c705) and retaining the
+Linux attempt c PASS; the 144-campaign roster is unchanged. No D.3c production campaign, GPU
+lease, model call or protected read has started in this allocation.
 
 ## 1. Authority and scope
 
 - **Owner authority:** R1-BC-PARALLEL-DEC19 (19 Dec 2026), which supersedes the D.3c deferral and
   waiting for §4A for this line only, and R1-BC-THREE-TIERS (single Science stage decision, one
   result verdict, no duplicate signatures).
-- **Cap:** **80 GPU-h across TASL-7 proposer and TASL-2 worker, including all checks and failed
-  attempts; at most 144 production campaigns**. One hour on two cards consumes two GPU-h. No
-  pooling with §4A, §4F or C; §4A remains untouched and first. Any cap increase is an author
-  decision. The old D.3c STOP is preserved as recorded; prior smoke and failed attempts remain
-  preserved and separate.
+- **Cap:** **128 GPU-h across TASL-7 proposer and TASL-2 worker, including engineering, search,
+  distinct audits and failed attempts; 144 production campaigns** (36 starts × A0/A2/A3/A5).
+  One hour on two cards consumes two GPU-h. This is the 19 Dec correction from the provisional
+  128 GPU-h engineering allocation: PLAN row R1-BC-PARALLEL-DEC19 on research main
+  `d4f06c705067cbaa4ac9065ef2af6444ad79fc75` (Codex `a3eec36b7`; note `coord/infra`
+  4e87d725d; card addendum 7). Total additional allocation is 394.25 GPU-h including §4F and C;
+  §4F and C are unchanged. No pooling with §4A, §4F or C; §4A remains untouched and first. The
+  old D.3c STOP is preserved as recorded; prior smoke and failed attempts remain preserved and
+  separate.
 - **Question and design (unchanged from R8):** on the three T1 pilot nodes
   `mlab_cifar10`, `mlgym_fmnist`, `mlgym_breakout_minatar`, compare complete policies
   **A0, A2, A3, A5** on **36 starts** (12 instances per node × four arms = **144 campaigns**),
@@ -32,7 +38,7 @@ GPU lease, model call or protected read has started in this allocation.
   updates it with the 19 Dec allocation, the Codex timestamp fix candidate, the Linux receipt
   status, the exact roster/pins/budget files, and the cap-vs-projection blocker in §5.
 
-## 2. Exact pins (packet `pins.json` sha256 `96ade109c9cce44ba99b566d165d65436d11b52f1ca2c9479d9c2e14edb18215`)
+## 2. Exact pins (packet `pins.json` sha256 `aeab15f9c9cab0eec34fe726ac206d8d10fb2f061d1896e01a48c99033c078c6`)
 
 - Published main at preparation: `710ca9c146d170a8530bb5146d13213ce85ac471` (base; docs/canon
   only for this line). Published baseline `97417f5e7436b289a743199613d123ae86e6408b`, tree
@@ -112,51 +118,59 @@ GPU lease, model call or protected read has started in this allocation.
   CPUs 4–7 (0.0179 GPU-h charged to C allocation). Before any later GPU work read the live
   locks and use disjoint resources.
 
-## 5. Budget against the 80 GPU-h cap (file `budget.json` sha256 `919d86dda04a270ea8fd71eb2195af4141d65fa3552a012a2decc90fe6eb2e3b`)
+## 5. Budget against the 128 GPU-h cap (file `budget.json` sha256 `104f7e04ceb40a669b142de6f35caaa29409ef2e358e4ad1a7c53c18c0c00d35`)
 
 - **New allocation spent: 0 GPU-h** (Linux attempt c is CPU-only; no GPU work started).
-  Historical smoke engineering 13.564692 GPU-h is preserved separately under its own signed
-  authorization; if the Coordinator rules it inside the new 80 GPU-h line, only 66.435308
-  remains (flagged for ruling).
+  Historical smoke engineering 13.564692 GPU-h is preserved separately on its historical ledger
+  under its own signed authorization and is not charged to the new 128 GPU-h line unless the
+  Coordinator rules otherwise. The provisional 128 GPU-h engineering figure is superseded by
+  the 128 GPU-h audit-inclusive cap on research main `d4f06c705` (`a3eec36b7`).
 - **Measured projection (from sealed smoke preflights, unchanged):** search+staging central
   **77.68 GPU-h** (lower one staging 61.89; stress 133.74). Terminal audits add 8.466–16.932
   GPU-h on the worker card alone, or 16.932–33.864 if the TASL-7 proposer is held during serial
   audits. Audit-inclusive central = **86.15–94.61 GPU-h worker-only** and **94.61–111.54
   both-held**; lower = 70.36–78.82 / 78.82–95.75; stress = 142.21–150.67 / 150.67–167.60.
-- **Binding resource finding for Science/Coordinator:** **144 campaigns do not fit within the
-  new 80 GPU-h cap under the current central projection.** Even the central worker-only-audit
-  lower endpoint 86.15 > 80; only the outcome-dependent lower-bound schedule with one staging
-  and same-tree audit reuse reaches 70.36–78.82, which cannot be guaranteed and is not a valid
-  planning basis. **Smallest corrections for decision before ACCEPT:** (a) approve a reduced
-  balanced roster that fits the cap — 8 starts per node = 24 starts = 96 campaigns projects
-  ≈74.37 GPU-h central both-held using per-node central rates (CIFAR 1.6579/FMNIST 2.3023/
-  Breakout 5.3351 GPU-h per start), or (b) author raises the D.3c cap (resource decision), or
-  (c) explicitly approve an 80 GPU-h capped stage that stops with incomplete evidence at the
-  cap (not a complete 144-campaign comparison). No sample is silently changed here; the
-  requested 144-campaign roster is prepared, and the budget condition is reported unmet.
-- **Hard cap rule if launched:** reserve/fit each complete unit and recovery allowance before
-  submission; stop admitting work on uncertainty or insufficient balance; preserve incomplete
-  units; never select a smaller sample after outcomes; separate ledger per line; no borrowing
-  from §4A/§4F/C. The historical 150 GPU-h reporting line is superseded by the 80 GPU-h hard
-  allocation for this line.
+- **Cap reconciliation (128 GPU-h):** the central both-held projection is 77.68 + 33.864213 =
+  **111.5442 GPU-h**, leaving **16.4558 GPU-h** for engineering and recovery. This resolves the
+  earlier 128 GPU-h cap-versus-projection conflict; the roster stays at 36 starts × A0/A2/A3/A5 =
+  **144 campaigns** and the 96-campaign suggestion is not used. The stress case 167.6042 GPU-h
+  can still exceed the cap. Before each four-arm start update projected costs from elapsed time
+  only; stop admitting work when the remaining balance cannot cover the next complete unit and
+  recovery; preserve incomplete evidence and report the gap. Never select a smaller sample
+  after outcomes. Total additional allocation is 394.25 GPU-h including §4F and C (both
+  unchanged); the historical 150 GPU-h reporting line grants no additional budget.
+- **Hard cap rule if launched:** separate ledger per line; charge actual held card-seconds on
+  both cards, including engineering, search, distinct audits, failed starts and retries; no
+  borrowing from §4A/§4F/C; report a GPU-hour figure reached at once and stop at the cap.
+- **Linux attempt c: PASS terminal 2026-12-19T01:41:42Z (exit 0, DONE)** on TASL-7 CPUs 0–3,
+  0 GPU-h; matched-suite receipt `180e474c…`, zero new failure IDs after the documented race
+  exclusion, focused/probes PASS. Old Linux attempts a/b and the old D.3c STOP remain
+  preserved. Coordinator technical acceptance is still required.
+- **TASL-2 next clearing check:** still unreachable at the last check (SSH/TCP timeout from Mac
+  and TASL-7). Recheck SSH, TCP and Tailscale reachability from the Mac and TASL-7; if it
+  answers, verify host up, GPU, other users' jobs and disk before any lease. Do not wait on
+  TASL-2 for other work.
 
 ## 6. Open blockers and required order
 
-1. **Budget/cap conflict (§5)** — needs Coordinator/Science (and author if cap change) decision
-   before ACCEPT; concrete resource condition.
-2. **TASL-2 unreachable** — needs host recovery and health check before any lease/launch.
-3. **Linux receipt: COMPLETE PASS** — `matched-suite.json` sha256 `180e474c…`, zero new
-   failure IDs, focused/probes PASS; old STOP preserved; Coordinator technical acceptance
-   still required.
+1. **Cap resolved: 128 GPU-h** on research main `d4f06c705` (`a3eec36b7`; addendum 7). Central
+   both-held 111.5442 GPU-h leaves 16.4558 GPU-h headroom; stress 167.6042 GPU-h can exceed the
+   cap, so the elapsed-time stop rule above governs admission at every complete unit. No roster
+   change; the 96-campaign suggestion is not used.
+2. **TASL-2 unreachable** — next clearing check: re-run SSH/TCP/Tailscale reachability from the
+   Mac and TASL-7; if reachable verify host up, GPU, other users' jobs and disk before any
+   lease/launch. Do not wait on TASL-2 for other work.
+3. **Linux receipt: COMPLETE PASS** — `matched-suite.json` sha256 `180e474c…`, zero new failure
+   IDs, focused/probes PASS; old STOP preserved; Coordinator technical acceptance still required.
 4. **Candidate not published on origin/main** — Coordinator merges/publishes `e5f6413b9` (or
    an equivalent reviewed commit) and rebinds the exact launch commit/pins.
 5. **After Science ACCEPT + PLAN row and coordinator launch binding:** run the live Gate A
    two-host rehearsal under engineering authority, fresh proposer/watchdog attestations, final
-   fixture/identity checks, then execute the approved 144 (or decided reduced) campaigns and
-   collect; one result verdict. No launch under this preparation record.
+   fixture/identity checks, then execute the 144 approved campaigns and collect; one result
+   verdict. No launch under this preparation record.
 
 ## 7. Files
 
 `D3C_STAGE_RECORD_20261219.md`, `pins.json`, `roster.json`, `budget.json`,
-`packet_hashes.json`, and `evidence/` (TASL-2/TASL-7 states; Linux attempt c receipt when
-terminal). All hashed in `SHA256SUMS`.
+`packet_hashes.json`, and `evidence/` (TASL-2/TASL-7 states; Linux attempt c receipt).
+All hashed in `SHA256SUMS`.

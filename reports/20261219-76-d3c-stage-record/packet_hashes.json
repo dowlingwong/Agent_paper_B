@@ -1,12 +1,12 @@
 {
-  "budget_bytes": 4702,
-  "budget_sha256": "919d86dda04a270ea8fd71eb2195af4141d65fa3552a012a2decc90fe6eb2e3b",
+  "budget_bytes": 5982,
+  "budget_sha256": "104f7e04ceb40a669b142de6f35caaa29409ef2e358e4ad1a7c53c18c0c00d35",
   "campaigns": 144,
   "missing_paths": [],
-  "pins_bytes": 12044,
+  "pins_bytes": 14879,
   "pins_checked_at_candidate": 37,
-  "pins_sha256": "96ade109c9cce44ba99b566d165d65436d11b52f1ca2c9479d9c2e14edb18215",
+  "pins_sha256": "aeab15f9c9cab0eec34fe726ac206d8d10fb2f061d1896e01a48c99033c078c6",
   "roster_bytes": 51936,
   "roster_sha256": "a0a1b50a19a662b616aa74863f79dccadb8f462e3000f56d119a2c63b4f67fda",
-  "stage_record_sha256": "f119a85049766176d7d38741864e6ddf8217c159e9d2e88fc2bc756eb9fa2f34"
+  "stage_record_sha256": "27eb9fd41e38cbae79ddaeec8859ad6cb3a3bb21edc8febf7656b38d5075cc42"
 }

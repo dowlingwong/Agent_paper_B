@@ -1,0 +1,498 @@
+{
+  "argv": [
+    "probe75.py"
+  ],
+  "cwd": "/var/lib/condor/execute/dir_559222",
+  "device_env": {
+    "devices": [
+      "GPU-adfd71c5-135a-106c-5c3a-61eb8e713132"
+    ],
+    "selected_uuid": "GPU-adfd71c5-135a-106c-5c3a-61eb8e713132"
+  },
+  "env": {
+    "APPTAINER_CONTAINER": null,
+    "CUDA_VISIBLE_DEVICES": "GPU-adfd71c5-135a-106c-5c3a-61eb8e713132",
+    "LD_LIBRARY_PATH": "/opt/r1/llama/bin:/usr/local/nvidia/lib:/usr/local/nvidia/lib64",
+    "MKL_NUM_THREADS": "2",
+    "NVIDIA_VISIBLE_DEVICES": "void",
+    "OMP_NUM_THREADS": "2",
+    "OPENBLAS_NUM_THREADS": "2",
+    "PATH": "/opt/r1/envs/trackp/bin:/opt/uv:/opt/r1/llama/bin:/opt/uv:/opt/r1/llama/bin:/usr/local/nvidia/bin:/usr/local/cuda/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+  },
+  "errors": [
+    "missing src/r1/c3/d3c_sidecar.py",
+    "missing src/r1/c3/d3c_features.py",
+    "missing src/r1/c3/d3_sidecar.py",
+    "missing src/r1/c3/serve.py",
+    "missing src/r1/c3/d3/learned.py",
+    "missing src/docs/r1/arms_frozen/C3_ARMS_FROZEN_20261208.md",
+    "missing src/docs/r1/proposals/d3c_sidecar_20261211/DEPLOYMENT_PINS.json",
+    "missing src/r1/scripts/configs/trackp_ada_v1.json"
+  ],
+  "hashes": {
+    "gemma": {
+      "expected_sha256": "2959c1b0a4f792493bb0092846ea06aec54547e47be979c282634d938d501b75",
+      "match": true,
+      "path": "/var/lib/condor/execute/dir_559222/google_gemma-4-31B-it-Q4_K_M.gguf",
+      "sha256": "2959c1b0a4f792493bb0092846ea06aec54547e47be979c282634d938d501b75",
+      "size": 19598489952
+    },
+    "mismatches": [
+      "missing src/r1/c3/d3c_sidecar.py",
+      "missing src/r1/c3/d3c_features.py",
+      "missing src/r1/c3/d3_sidecar.py",
+      "missing src/r1/c3/serve.py",
+      "missing src/r1/c3/d3/learned.py",
+      "missing src/docs/r1/arms_frozen/C3_ARMS_FROZEN_20261208.md",
+      "missing src/docs/r1/proposals/d3c_sidecar_20261211/DEPLOYMENT_PINS.json",
+      "missing src/r1/scripts/configs/trackp_ada_v1.json"
+    ],
+    "ok": false,
+    "qwen": {
+      ".gitattributes": {
+        "expected_sha256": "34448b82c17d60fec9b65b1f093c115ddbaadc04beb1b0140b6bfed2e012a930",
+        "match": true,
+        "path": "/var/lib/condor/execute/dir_559222/qwen3.5-4b-base/.gitattributes",
+        "sha256": "34448b82c17d60fec9b65b1f093c115ddbaadc04beb1b0140b6bfed2e012a930",
+        "size": 1570
+      },
+      "LICENSE": {
+        "expected_sha256": "50cbab8a892c5f2993b8c7351a99182507472def3b1374558308605d99b86b32",
+        "match": true,
+        "path": "/var/lib/condor/execute/dir_559222/qwen3.5-4b-base/LICENSE",
+        "sha256": "50cbab8a892c5f2993b8c7351a99182507472def3b1374558308605d99b86b32",
+        "size": 11343
+      },
+      "README.md": {
+        "expected_sha256": "76ead24ea3de5a52610c755ffa0b6e7cb51e3c413f124a3776bc6f16b694474e",
+        "match": true,
+        "path": "/var/lib/condor/execute/dir_559222/qwen3.5-4b-base/README.md",
+        "sha256": "76ead24ea3de5a52610c755ffa0b6e7cb51e3c413f124a3776bc6f16b694474e",
+        "size": 3722
+      },
+      "config.json": {
+        "expected_sha256": "ddc63e1c717afa86c865bb5e01313d89d72bb53b97ad4a8a03ba8510c0621670",
+        "match": true,
+        "path": "/var/lib/condor/execute/dir_559222/qwen3.5-4b-base/config.json",
+        "sha256": "ddc63e1c717afa86c865bb5e01313d89d72bb53b97ad4a8a03ba8510c0621670",
+        "size": 3161
+      },
+      "merges.txt": {
+        "expected_sha256": "a9d356d7bdf1ef4949e3e748e95b8e10ad9d4e2e838eddc38a0a7b6b94d1db8d",
+        "match": true,
+        "path": "/var/lib/condor/execute/dir_559222/qwen3.5-4b-base/merges.txt",
+        "sha256": "a9d356d7bdf1ef4949e3e748e95b8e10ad9d4e2e838eddc38a0a7b6b94d1db8d",
+        "size": 3353259
+      },
+      "model.safetensors-00001-of-00002.safetensors": {
+        "expected_sha256": "df547074dce70532a0493e5433152bd17a65efb89088cfabc2e7e2371a93d712",
+        "match": true,
+        "path": "/var/lib/condor/execute/dir_559222/qwen3.5-4b-base/model.safetensors-00001-of-00002.safetensors",
+        "sha256": "df547074dce70532a0493e5433152bd17a65efb89088cfabc2e7e2371a93d712",
+        "size": 5329398712
+      },
+      "model.safetensors-00002-of-00002.safetensors": {
+        "expected_sha256": "590fbaac095dd31db886c322d9d2f7df47777966391acf306ddddc3e4e3a15ef",
+        "match": true,
+        "path": "/var/lib/condor/execute/dir_559222/qwen3.5-4b-base/model.safetensors-00002-of-00002.safetensors",
+        "sha256": "590fbaac095dd31db886c322d9d2f7df47777966391acf306ddddc3e4e3a15ef",
+        "size": 3990429344
+      },
+      "model.safetensors.index.json": {
+        "expected_sha256": "eae340074abb0a5f31a6621f7ae8e8248a7c1790df04a722c4e4b70c2a6d1dbb",
+        "match": true,
+        "path": "/var/lib/condor/execute/dir_559222/qwen3.5-4b-base/model.safetensors.index.json",
+        "sha256": "eae340074abb0a5f31a6621f7ae8e8248a7c1790df04a722c4e4b70c2a6d1dbb",
+        "size": 76196
+      },
+      "preprocessor_config.json": {
+        "expected_sha256": "27225450ac9c6529872ee1924fcb0962ff5634834f817040f444118116f4e516",
+        "match": true,
+        "path": "/var/lib/condor/execute/dir_559222/qwen3.5-4b-base/preprocessor_config.json",
+        "sha256": "27225450ac9c6529872ee1924fcb0962ff5634834f817040f444118116f4e516",
+        "size": 390
+      },
+      "tokenizer.json": {
+        "expected_sha256": "fe000e3ed39ed12b8d2481d527d44f93c65d37e87645d2dcc80d1bf9d50d2927",
+        "match": true,
+        "path": "/var/lib/condor/execute/dir_559222/qwen3.5-4b-base/tokenizer.json",
+        "sha256": "fe000e3ed39ed12b8d2481d527d44f93c65d37e87645d2dcc80d1bf9d50d2927",
+        "size": 12807196
+      },
+      "tokenizer_config.json": {
+        "expected_sha256": "3891e840d7dc5fca0af33d3a25083a735e36fe06214e3f707024820cb6b9f89c",
+        "match": true,
+        "path": "/var/lib/condor/execute/dir_559222/qwen3.5-4b-base/tokenizer_config.json",
+        "sha256": "3891e840d7dc5fca0af33d3a25083a735e36fe06214e3f707024820cb6b9f89c",
+        "size": 16713
+      },
+      "video_preprocessor_config.json": {
+        "expected_sha256": "d039cd7d88b3502a99edd455496b75b44ecf7dd3b3669748bafac37e6cecc085",
+        "match": true,
+        "path": "/var/lib/condor/execute/dir_559222/qwen3.5-4b-base/video_preprocessor_config.json",
+        "sha256": "d039cd7d88b3502a99edd455496b75b44ecf7dd3b3669748bafac37e6cecc085",
+        "size": 386
+      },
+      "vocab.json": {
+        "expected_sha256": "ce99b4cb2983d118806ce0a8b777a35b093e2000a503ebde25853284c9dfa003",
+        "match": true,
+        "path": "/var/lib/condor/execute/dir_559222/qwen3.5-4b-base/vocab.json",
+        "sha256": "ce99b4cb2983d118806ce0a8b777a35b093e2000a503ebde25853284c9dfa003",
+        "size": 6722759
+      }
+    },
+    "qwen_extra_files": [],
+    "support": {
+      "pins-full.json": {
+        "exists": true,
+        "sha256": "199b9e76077426ed766962d5e3007d2cc55efe4d2ce32eb12a552fec2defb4e6"
+      },
+      "src/docs/r1/arms_frozen/C3_ARMS_FROZEN_20261208.md": {
+        "exists": false,
+        "sha256": null
+      },
+      "src/docs/r1/proposals/d3c_sidecar_20261211/DEPLOYMENT_PINS.json": {
+        "exists": false,
+        "sha256": null
+      },
+      "src/r1/c3/d3/learned.py": {
+        "exists": false,
+        "sha256": null
+      },
+      "src/r1/c3/d3_sidecar.py": {
+        "exists": false,
+        "sha256": null
+      },
+      "src/r1/c3/d3c_features.py": {
+        "exists": false,
+        "sha256": null
+      },
+      "src/r1/c3/d3c_sidecar.py": {
+        "exists": false,
+        "sha256": null
+      },
+      "src/r1/c3/serve.py": {
+        "exists": false,
+        "sha256": null
+      },
+      "src/r1/scripts/configs/trackp_ada_v1.json": {
+        "exists": false,
+        "sha256": null
+      }
+    }
+  },
+  "hostname": "dwong-760388.0-c03-001-175.gridka.de",
+  "identity_commands": {
+    "df_h": {
+      "cmd": [
+        "df",
+        "-h",
+        "."
+      ],
+      "rc": 0,
+      "stderr": "",
+      "stdout": "Filesystem      Size  Used Avail Use% Mounted on\n/dev/md1        5.2T  244G  4.7T   5% /var/lib/condor/execute/dir_559222\n"
+    },
+    "free_g": {
+      "cmd": [
+        "free",
+        "-g"
+      ],
+      "rc": 0,
+      "stderr": "",
+      "stdout": "               total        used        free      shared  buff/cache   available\nMem:            1007         138         704           0         169         868\nSwap:              0           0           0\n"
+    },
+    "hostname": {
+      "cmd": [
+        "hostname",
+        "-f"
+      ],
+      "rc": 0,
+      "stderr": "",
+      "stdout": "dwong-760388.0-c03-001-175.gridka.de\n"
+    },
+    "id": {
+      "cmd": [
+        "id"
+      ],
+      "rc": 0,
+      "stderr": "",
+      "stdout": "uid=65534(nobody) gid=65534(nobody) groups=65534(nobody),39(video)\n"
+    },
+    "nproc": {
+      "cmd": [
+        "nproc"
+      ],
+      "rc": 0,
+      "stderr": "",
+      "stdout": "2\n"
+    },
+    "nvidia_smi_before": {
+      "apps": [
+        {
+          "pid": "4102974",
+          "process": "[Not Found]",
+          "used_mib": "23626"
+        }
+      ],
+      "gpus": [
+        {
+          "free_mib": 40461,
+          "index": 0,
+          "name": "NVIDIA A100-PCIE-40GB",
+          "total_mib": 40960,
+          "used_mib": 4,
+          "uuid": "GPU-bca4cd24-48de-a933-339d-d9218cd26a41"
+        },
+        {
+          "free_mib": 40461,
+          "index": 1,
+          "name": "NVIDIA A100-PCIE-40GB",
+          "total_mib": 40960,
+          "used_mib": 4,
+          "uuid": "GPU-ccf4e880-47e5-100f-8bbc-1310c1559cfa"
+        },
+        {
+          "free_mib": 40461,
+          "index": 2,
+          "name": "NVIDIA A100-PCIE-40GB",
+          "total_mib": 40960,
+          "used_mib": 4,
+          "uuid": "GPU-f4eedd34-cb1b-6836-a590-7423cb2c76ba"
+        },
+        {
+          "free_mib": 40461,
+          "index": 3,
+          "name": "NVIDIA A100-PCIE-40GB",
+          "total_mib": 40960,
+          "used_mib": 4,
+          "uuid": "GPU-255a1f0b-4a6c-1534-1335-e51a761b4121"
+        },
+        {
+          "free_mib": 40461,
+          "index": 4,
+          "name": "NVIDIA A100-PCIE-40GB",
+          "total_mib": 40960,
+          "used_mib": 4,
+          "uuid": "GPU-c3d8bc79-71ff-96b8-aa28-7f5f073f39b9"
+        },
+        {
+          "free_mib": 40461,
+          "index": 5,
+          "name": "NVIDIA A100-PCIE-40GB",
+          "total_mib": 40960,
+          "used_mib": 4,
+          "uuid": "GPU-adfd71c5-135a-106c-5c3a-61eb8e713132"
+        },
+        {
+          "free_mib": 40461,
+          "index": 6,
+          "name": "NVIDIA A100-PCIE-40GB",
+          "total_mib": 40960,
+          "used_mib": 4,
+          "uuid": "GPU-7fbdd6ef-d40d-f20e-03a2-d17f2e6b59ab"
+        },
+        {
+          "free_mib": 16829,
+          "index": 7,
+          "name": "NVIDIA A100-PCIE-40GB",
+          "total_mib": 40960,
+          "used_mib": 23635,
+          "uuid": "GPU-a38c9335-48c7-d5ae-f1d2-6d6492da0a27"
+        }
+      ],
+      "selected": {
+        "free_mib": 40461,
+        "index": 5,
+        "name": "NVIDIA A100-PCIE-40GB",
+        "total_mib": 40960,
+        "used_mib": 4,
+        "uuid": "GPU-adfd71c5-135a-106c-5c3a-61eb8e713132"
+      }
+    },
+    "versions_head": "image=r1-htc-gpu\nbuild_utc=2026-11-24T00:30:00Z\nbase=nvidia/cuda:12.4.1-cudnn-runtime-rockylinux9\nuv=uv 0.13.6 (x86_64-unknown-linux-gnu)\npython_313=Python 3.13.4 (main, Jun  9 2025, 18:13:14) [Clang 20.1.4 ]\npython_311=Python 3.11.18 (main, Oct 26 2026, 14:05:07) [Clang 23.1.3 ]\npython_trackp=Python 3.12.15 (main, Oct 21 2026, 17:47:06) [Clang 23.1.3 ]\ntorch_pin=torch==2.6.0+cu124 (Q-TORCH ruling: install from the cu124 index)\ntorch_actual=2.6.0+cu124\ntrackp_gpu_freeze_sha256=50238e5a07ca259c0dede08adfc42cc3473d29c222157994b6f284dabe0b9a08\nenv3_sorted_diff=empty\nenv3_causal_conv1d_arch=8.0;8.9;9.0 (source build, CXX11 ABI 0, TORCH_CUDA_ARCH_LIST)\ntorch_cxx11_abi=False\ncausal_conv1d_sdist_sha256=3202758494eaa7b597ce1c282dfa188889506bfcb92cad3c407d26736bfcd32b\ncausal_conv1d_so_sha256=8d6065c78eb5f80836afe7f61d8dbc14ed2a8a14a843996cfe419c92e7095159\ncausal_conv1d_build_log_sha256=fe872a3edc8f9745148c7e2fe5e02f3f02aebd3c47f5d7a686c610ec816d3312\ncausal_conv1d_wheel_sha256=9ec74ffedf802fbc081fb40bb5912d8db641166dcea2bddfb855c0fd5206772f\nnvidia_smi=/usr/bin/nvidia-smi\nnvidia_utils_package=ubuntu20.04 nvidia-utils-535 (user-space, host libnvidia-ml injected at runtime)\nlibgomp=libgomp-11.5.0-17.el9_9.x86_64\nllama_cpp_commit=620d2225cc436ab0b001e3200e590e3b286ef9ab\nllama_server_sha256=5ceec2eb60dce54a651d49361a076e5d3d051cf8fa87af8b0f4f801afb25185e\nharness_lock_sha256=dd42d0187d16305913de75031a6fb69dcee00a08476f2f41278a8c307883d090\ntracks_freeze_sha256=f1c818e560b32cc554656c23e1273ae80c0fd770bd1e3df0b5a68bafc0d3a687\ntrackp_freeze_sha256=17da9a3a441919829f2bb5cd1cd0a752725274bfa69cc2b0ca6a8c4fd4388524\n"
+  },
+  "image_digest": "ghcr.io/dowlingwong/r1-htc-gpu@sha256:49dd9900e0bbb004fe1f45573583cf0cffeb9fe3d98f0ef6d3aa16fb4fe75949",
+  "job_ad": {
+    "ContainerImage": "\"docker://ghcr.io/dowlingwong/r1-htc-gpu@sha256:49dd9900e0bbb004fe1f45573583cf0cffeb9fe3d98f0ef6d3aa16fb4fe75949\"",
+    "ContainerImageSource": "\"docker\"",
+    "GlobalJobId": "\"deepthought.etp.kit.edu#760388.0#1797644038\"",
+    "JobStartDate": "1797644123",
+    "MachineAttrCloudSite0": "\"topas\"",
+    "MachineAttrCpus0": "2",
+    "MachineAttrSlotWeight0": "2",
+    "NumJobStarts": "0",
+    "ProbeName": "\"pbc-20261219-75-a100-probe\"",
+    "RemoteJob": "true",
+    "RequestCpus": "2",
+    "RequestGPUs": "1",
+    "RequestMemory": "65600",
+    "RequestMemory_RAW": "65536"
+  },
+  "job_key": "pbc-20261219-75-a100-probe",
+  "llama_bin": [
+    {
+      "name": "libggml-base.so",
+      "resolved": "/opt/r1/llama/bin/libggml-base.so.0.27.0",
+      "sha256": "d671a6fa60bc7ca5baa70dcf426440ef1c040c61b2878cea7a7e3663846edc45",
+      "size": 873968
+    },
+    {
+      "name": "libggml-base.so.0",
+      "resolved": "/opt/r1/llama/bin/libggml-base.so.0.27.0",
+      "sha256": "d671a6fa60bc7ca5baa70dcf426440ef1c040c61b2878cea7a7e3663846edc45",
+      "size": 873968
+    },
+    {
+      "name": "libggml-base.so.0.27.0",
+      "resolved": "/opt/r1/llama/bin/libggml-base.so.0.27.0",
+      "sha256": "d671a6fa60bc7ca5baa70dcf426440ef1c040c61b2878cea7a7e3663846edc45",
+      "size": 873968
+    },
+    {
+      "name": "libggml-cpu.so",
+      "resolved": "/opt/r1/llama/bin/libggml-cpu.so.0.27.0",
+      "sha256": "669e19e349290eb63a7c1f6bbe9e09e5128c91706e631fbaf20a141a893b71b7",
+      "size": 1391968
+    },
+    {
+      "name": "libggml-cpu.so.0",
+      "resolved": "/opt/r1/llama/bin/libggml-cpu.so.0.27.0",
+      "sha256": "669e19e349290eb63a7c1f6bbe9e09e5128c91706e631fbaf20a141a893b71b7",
+      "size": 1391968
+    },
+    {
+      "name": "libggml-cpu.so.0.27.0",
+      "resolved": "/opt/r1/llama/bin/libggml-cpu.so.0.27.0",
+      "sha256": "669e19e349290eb63a7c1f6bbe9e09e5128c91706e631fbaf20a141a893b71b7",
+      "size": 1391968
+    },
+    {
+      "name": "libggml-cuda.so",
+      "resolved": "/opt/r1/llama/bin/libggml-cuda.so.0.27.0",
+      "sha256": "56bdbdc3bcfa109e57406af682c991ea4b1250d946a0ab95e6fc8135ac79859a",
+      "size": 765719120
+    },
+    {
+      "name": "libggml-cuda.so.0",
+      "resolved": "/opt/r1/llama/bin/libggml-cuda.so.0.27.0",
+      "sha256": "56bdbdc3bcfa109e57406af682c991ea4b1250d946a0ab95e6fc8135ac79859a",
+      "size": 765719120
+    },
+    {
+      "name": "libggml-cuda.so.0.27.0",
+      "resolved": "/opt/r1/llama/bin/libggml-cuda.so.0.27.0",
+      "sha256": "56bdbdc3bcfa109e57406af682c991ea4b1250d946a0ab95e6fc8135ac79859a",
+      "size": 765719120
+    },
+    {
+      "name": "libggml.so",
+      "resolved": "/opt/r1/llama/bin/libggml.so.0.27.0",
+      "sha256": "918cd1ae801a4f742c0e10057b7af8f92d318337308cce9f7c416220b92b2b1f",
+      "size": 52080
+    },
+    {
+      "name": "libggml.so.0",
+      "resolved": "/opt/r1/llama/bin/libggml.so.0.27.0",
+      "sha256": "918cd1ae801a4f742c0e10057b7af8f92d318337308cce9f7c416220b92b2b1f",
+      "size": 52080
+    },
+    {
+      "name": "libggml.so.0.27.0",
+      "resolved": "/opt/r1/llama/bin/libggml.so.0.27.0",
+      "sha256": "918cd1ae801a4f742c0e10057b7af8f92d318337308cce9f7c416220b92b2b1f",
+      "size": 52080
+    },
+    {
+      "name": "libllama-common.so",
+      "resolved": "/opt/r1/llama/bin/libllama-common.so.0.7.0",
+      "sha256": "bfb61d37de3cfb986ad693b7b0a2576eb8bba701157f4056d3806525071253ce",
+      "size": 6127232
+    },
+    {
+      "name": "libllama-common.so.0",
+      "resolved": "/opt/r1/llama/bin/libllama-common.so.0.7.0",
+      "sha256": "bfb61d37de3cfb986ad693b7b0a2576eb8bba701157f4056d3806525071253ce",
+      "size": 6127232
+    },
+    {
+      "name": "libllama-common.so.0.7.0",
+      "resolved": "/opt/r1/llama/bin/libllama-common.so.0.7.0",
+      "sha256": "bfb61d37de3cfb986ad693b7b0a2576eb8bba701157f4056d3806525071253ce",
+      "size": 6127232
+    },
+    {
+      "name": "libllama-server-impl.so",
+      "resolved": "/opt/r1/llama/bin/libllama-server-impl.so",
+      "sha256": "6664089e0b5747dd67dd76eae584f6314423eeeb843b14eada309bee62ca37ef",
+      "size": 7234968
+    },
+    {
+      "name": "libllama.so",
+      "resolved": "/opt/r1/llama/bin/libllama.so.0.7.0",
+      "sha256": "e1044ad7e512e8d8a857d51974b0cd8a794161b8d69dd00e24b18d86db24fd5d",
+      "size": 4975400
+    },
+    {
+      "name": "libllama.so.0",
+      "resolved": "/opt/r1/llama/bin/libllama.so.0.7.0",
+      "sha256": "e1044ad7e512e8d8a857d51974b0cd8a794161b8d69dd00e24b18d86db24fd5d",
+      "size": 4975400
+    },
+    {
+      "name": "libllama.so.0.7.0",
+      "resolved": "/opt/r1/llama/bin/libllama.so.0.7.0",
+      "sha256": "e1044ad7e512e8d8a857d51974b0cd8a794161b8d69dd00e24b18d86db24fd5d",
+      "size": 4975400
+    },
+    {
+      "name": "libmtmd.so",
+      "resolved": "/opt/r1/llama/bin/libmtmd.so.0.7.0",
+      "sha256": "0cc015833fff5f358c99b084670bba5d48b423a7f2c89e4b6d29157d1e5b7395",
+      "size": 1947752
+    },
+    {
+      "name": "libmtmd.so.0",
+      "resolved": "/opt/r1/llama/bin/libmtmd.so.0.7.0",
+      "sha256": "0cc015833fff5f358c99b084670bba5d48b423a7f2c89e4b6d29157d1e5b7395",
+      "size": 1947752
+    },
+    {
+      "name": "libmtmd.so.0.7.0",
+      "resolved": "/opt/r1/llama/bin/libmtmd.so.0.7.0",
+      "sha256": "0cc015833fff5f358c99b084670bba5d48b423a7f2c89e4b6d29157d1e5b7395",
+      "size": 1947752
+    },
+    {
+      "name": "llama-server",
+      "resolved": "/opt/r1/llama/bin/llama-server",
+      "sha256": "5ceec2eb60dce54a651d49361a076e5d3d051cf8fa87af8b0f4f801afb25185e",
+      "size": 17496
+    }
+  ],
+  "llama_cpp_commit": "620d2225cc436ab0b001e3200e590e3b286ef9ab",
+  "schema": "pbc_75_a100_probe/v1",
+  "server_ldd": {
+    "cmd": [
+      "ldd",
+      "/opt/r1/llama/bin/llama-server"
+    ],
+    "rc": 0,
+    "stderr": "",
+    "stdout": "\tlinux-vdso.so.1 (0x00007ffc2232f000)\n\tlibllama-server-impl.so => /opt/r1/llama/bin/libllama-server-impl.so (0x00007f2d12afd000)\n\tlibllama-common.so.0 => /opt/r1/llama/bin/libllama-common.so.0 (0x00007f2d1263f000)\n\tlibmtmd.so.0 => /opt/r1/llama/bin/libmtmd.so.0 (0x00007f2d1248c000)\n\tlibllama.so.0 => /opt/r1/llama/bin/libllama.so.0 (0x00007f2d1207d000)\n\tlibggml.so.0 => /opt/r1/llama/bin/libggml.so.0 (0x00007f2d1206f000)\n\tlibggml-cpu.so.0 => /opt/r1/llama/bin/libggml-cpu.so.0 (0x00007f2d11ead000)\n\tlibggml-cuda.so.0 => /opt/r1/llama/bin/libggml-cuda.so.0 (0x00007f2ce4680000)\n\tlibggml-base.so.0 => /opt/r1/llama/bin/libggml-base.so.0 (0x00007f2ce45bd000)\n\tlibcuda.so.1 => /lib64/libcuda.so.1 (0x00007f2cdd800000)\n\tlibstdc++.so.6 => /lib64/libstdc++.so.6 (0x00007f2cdd5d9000)\n\tlibm.so.6 => /lib64/libm.so.6 (0x00007f2ce44da000)\n\tlibgcc_s.so.1 => /lib64/libgcc_s.so.1 (0x00007f2ce44bd000)\n\tlibc.so.6 => /lib64/libc.so.6 (0x00007f2cdd3ce000)\n\t/lib64/ld-linux-x86-64.so.2 (0x00007f2d1312d000)\n\tlibgomp.so.1 => /lib64/libgomp.so.1 (0x00007f2ce4477000)\n\tlibcudart.so.12 => /usr/local/cuda/targets/x86_64-linux/lib/libcudart.so.12 (0x00007f2cdd11f000)\n\tlibcublas.so.12 => /usr/local/cuda/targets/x86_64-linux/lib/libcublas.so.12 (0x00007f2cd668d000)\n\tlibnccl.so.2 => /lib64/libnccl.so.2 (0x00007f2cc80a7000)\n\tlibcublasLt.so.12 => /usr/local/cuda/targets/x86_64-linux/lib/libcublasLt.so.12 (0x00007f2caa14b000)\n\tlibpthread.so.0 => /lib64/libpthread.so.0 (0x00007f2ce4470000)\n\tlibdl.so.2 => /lib64/libdl.so.2 (0x00007f2ce446b000)\n\tlibrt.so.1 => /lib64/librt.so.1 (0x00007f2ce4466000)\n"
+  },
+  "server_path": "/opt/r1/llama/bin/llama-server",
+  "server_sha256": "5ceec2eb60dce54a651d49361a076e5d3d051cf8fa87af8b0f4f801afb25185e",
+  "server_version": {
+    "cmd": [
+      "/opt/r1/llama/bin/llama-server",
+      "--version"
+    ],
+    "rc": 0,
+    "stderr": "version: 0.7.0-dev (build 11669, commit 620d2225c)\nbuilt with GNU 11.5.0 for Linux x86_64\n",
+    "stdout": ""
+  },
+  "started_utc": "2026-12-19T01:43:22Z",
+  "task": "compute/20261219-75",
+  "versions_txt": "image=r1-htc-gpu\nbuild_utc=2026-11-24T00:30:00Z\nbase=nvidia/cuda:12.4.1-cudnn-runtime-rockylinux9\nuv=uv 0.13.6 (x86_64-unknown-linux-gnu)\npython_313=Python 3.13.4 (main, Jun  9 2025, 18:13:14) [Clang 20.1.4 ]\npython_311=Python 3.11.18 (main, Oct 26 2026, 14:05:07) [Clang 23.1.3 ]\npython_trackp=Python 3.12.15 (main, Oct 21 2026, 17:47:06) [Clang 23.1.3 ]\ntorch_pin=torch==2.6.0+cu124 (Q-TORCH ruling: install from the cu124 index)\ntorch_actual=2.6.0+cu124\ntrackp_gpu_freeze_sha256=50238e5a07ca259c0dede08adfc42cc3473d29c222157994b6f284dabe0b9a08\nenv3_sorted_diff=empty\nenv3_causal_conv1d_arch=8.0;8.9;9.0 (source build, CXX11 ABI 0, TORCH_CUDA_ARCH_LIST)\ntorch_cxx11_abi=False\ncausal_conv1d_sdist_sha256=3202758494eaa7b597ce1c282dfa188889506bfcb92cad3c407d26736bfcd32b\ncausal_conv1d_so_sha256=8d6065c78eb5f80836afe7f61d8dbc14ed2a8a14a843996cfe419c92e7095159\ncausal_conv1d_build_log_sha256=fe872a3edc8f9745148c7e2fe5e02f3f02aebd3c47f5d7a686c610ec816d3312\ncausal_conv1d_wheel_sha256=9ec74ffedf802fbc081fb40bb5912d8db641166dcea2bddfb855c0fd5206772f\nnvidia_smi=/usr/bin/nvidia-smi\nnvidia_utils_package=ubuntu20.04 nvidia-utils-535 (user-space, host libnvidia-ml injected at runtime)\nlibgomp=libgomp-11.5.0-17.el9_9.x86_64\nllama_cpp_commit=620d2225cc436ab0b001e3200e590e3b286ef9ab\nllama_server_sha256=5ceec2eb60dce54a651d49361a076e5d3d051cf8fa87af8b0f4f801afb25185e\nharness_lock_sha256=dd42d0187d16305913de75031a6fb69dcee00a08476f2f41278a8c307883d090\ntracks_freeze_sha256=f1c818e560b32cc554656c23e1273ae80c0fd770bd1e3df0b5a68bafc0d3a687\ntrackp_freeze_sha256=17da9a3a441919829f2bb5cd1cd0a752725274bfa69cc2b0ca6a8c4fd4388524\n"
+}
