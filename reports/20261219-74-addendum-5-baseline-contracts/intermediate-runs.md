@@ -1,0 +1,9 @@
+# Intermediate local full-suite runs on the same final code `3083cd6b9`
+
+No code changed between these runs. The delivered matched receipt is `final-full.log` (run4, clean, zero new FAILED/ERROR IDs). The earlier local invocations are retained in the Local scratch directory `/Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/card74-work/add5/` for inspection.
+
+- **run1** (`final-full-run1.log`, `final-fail-ids-run1.txt`): 130 failed / 5,687 passed / 197 skipped / 56 errors / 61 subtests in 2,647.97 s; new vs base (2): `r1/tests/test_a4_v7_points.py::test_no_work_before_the_guard_runs` and `r1/tests/test_a4_v9_stop.py::test_process_and_accounting_faults_stop_the_audit_and_charge_the_fit[no_handshake]`. Log SHA-256 `876d362ed12382d0c5a026a6c012a376d26ccc4ca08ed7c5eccb5eb62a696200` (see scratch file).
+- **run2** (`final-full-run2.log`): interrupted at 50 %, no receipt.
+- **run3** (`final-full-run3.log`, `final-fail-ids-run3.txt`): 129 failed / 5,688 passed / 197 skipped / 56 errors / 61 subtests in 2,560.36 s; new vs base: the same `r1/tests/test_a4_v7_points.py::test_no_work_before_the_guard_runs`. Log SHA-256 `3cc6846f6edcf1f3abe235267b1b46aef5873a3d73c2527226942c46f8b10b99`.
+- **Isolation check:** `r1/tests/test_a4_v7_points.py::test_no_work_before_the_guard_runs` passed 10/10 fresh invocations at the same final tip and environment; the full `test_a4_v7_points.py` file passed 12 passed / 4 skipped on three fresh runs. Both timing tests were also run 3/3 (2 passed) in the earlier isolation check. The tests and code are unchanged from base `2e8b31cd5`; the failures are timing/environment flakes in the macOS process-accounting probe, not new-code regressions.
+- **run4 (delivered `final-full.log`):** 128 failed / 5,689 passed / 197 skipped / 56 errors / 61 subtests in 2,761.07 s; 184 FAILED/ERROR IDs identical to base (new 0, missing 0).

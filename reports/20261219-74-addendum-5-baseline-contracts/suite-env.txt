@@ -1,0 +1,15 @@
+local/20261219-74 addendum 5 matched full-suite record
+
+Final checkout: /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/gate-wrapper-base-20261213
+Final HEAD: 3083cd6b96f2ee7c235a5989217c4d574f668a42
+Base HEAD: 2e8b31cd5a1c034c1c50e07ec530dd1d59a3e670 (previous -74 final tip; merged main a4c3262c6)
+Harness root: /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/frozen18h @ 9bb416805175149eb87b71f28d77530572aa4bce
+Pinned venv: /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/venv-bc-20261216/bin/python (Python 3.14.5, pytest 9.2.0, LightGBM absent)
+General-suite command (identical flags/skips to -78 addendum 8 and -74 addendum 4; fresh TMPDIR/HOME):
+PYTHONDONTWRITEBYTECODE=1 AR_HARNESS_ROOT=/Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/frozen18h TMPDIR=<fresh> HOME=<fresh-home> OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/venv-bc-20261216/bin/python -B -m pytest -q -p no:cacheprovider -rfE --continue-on-collection-errors --ignore-glob='*sgd_dl*' r1/tests
+Base receipt reused unchanged from -74 addendum 4 final tip 2e8b31cd5 (published coord/local 3ea8b1fd5; final log sha256 42915a28f4e172ac6b642bf36057a31279bc1c554faea900f68b3be1a2f50ced; fail-ID set sha256 611332a1d54b83b24093df70f9bf59e430ac8d7544b2d3f099b27f380b98169b).
+Delivered final clean run TMPDIR: see final-tmpdir.txt; HOME see final-home.txt (fresh).
+Affected tests at final tip:
+PYTHONDONTWRITEBYTECODE=1 TMPDIR=<fresh> /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/venv-bc-20261216/bin/python -B -m pytest -q -p no:cacheprovider r1/tests/test_b4f.py r1/tests/test_b4f_contracts.py
+Final clean run4 TMPDIR: /tmp/pb-card74-add5full.wGik0M
+Final clean run4 HOME: /tmp/pb-card74-add5home.uuJZve
