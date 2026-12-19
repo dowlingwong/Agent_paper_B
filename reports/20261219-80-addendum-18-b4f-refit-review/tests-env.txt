@@ -1,0 +1,13 @@
+Environment for Local -80 addendum 18 §4F refit-primitive review receipts
+Python: /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/venv-bc-20261216/bin/python -B (3.14.5 (main, May 10 2026, 10:21:34) [Clang 21.0.0 (clang-2100.0.123.102)])
+pytest: 9.2.0
+AR_HARNESS_ROOT: /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/frozen18h
+PYTHONDONTWRITEBYTECODE=1; fresh TMPDIR per run; serial one run at a time.
+Reviewed tip: compute-20261219-75-b4f-launch-binding @ 53839ac386a409d7df3a201233fda4c186c199e5
+  (parent 4d9d452566652d5abdb9d64a531b27509cd55f03; compute -75 add. 65)
+Review branch: local-20261219-80-addendum-18-b4f-refit-review @ 2b6f14be7e2b70450e53ee54d15d8b1d0c40ae77
+  adds independent synthetic tests r1/tests/test_local_80_addendum_18_b4f_refit_independent.py (97 passed)
+Compute's unchanged r1/tests/test_b4f_refit.py: 11 passed
+Combined: 108 passed, exit 0.
+No full suite: tier-2 review of new refit primitives, not a final integrated code release candidate.
+No study data, GPU, fit, refit, model call or protected read.

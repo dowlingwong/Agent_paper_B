@@ -1,0 +1,15 @@
+Reviewed candidate: 53839ac386a409d7df3a201233fda4c186c199e5
+Parent: 4d9d452566652d5abdb9d64a531b27509cd55f03
+
+git diff --name-status 4d9d45256..53839ac38:
+A	r1/c3/b4f_refit.py
+A	r1/tests/test_b4f_refit.py
+
+Review branch: 2b6f14be7e2b70450e53ee54d15d8b1d0c40ae77 (parent 53839ac38)
+git diff --name-status 53839ac38..2b6f14be7:
+A	r1/tests/test_local_80_addendum_18_b4f_refit_independent.py
+
+Production hook diff from reviewed candidate's parent: only the two additions above; no existing file changed.
+Current remote compute branch tip bf8522c1a209a6abab77cc7cad76600e38aa87f7 differs from 53839ac38 only by:
+A	r1/c3/b4f_proposals.py
+A	r1/tests/test_b4f_proposals.py
