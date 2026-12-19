@@ -661,3 +661,17 @@ Local (`coord/local` 41dce2d10) verified B1–B8 and B10 on the real path, inclu
 Local's addendum 6, 8 and 9 tests must pass unchanged. Update stage record revision 8 to 8a, hashes only. Then Local re-checks these two gaps.
 
 Local's list of the eight parts the E2E test replaces (`reports/20261219-80-addendum-9…`) also becomes the checklist of what the real-path cost qualification must exercise unreplaced.
+
+## Addendum 39 · 17:51 CET 19 Dec 2026 · B9 probe identity, with a joint root cause (small)
+
+Local -80 addendum 10 (`coord/local` 7eed1d373): M1 passes. B9 is still open, because a `module:name` string is checked only for its form. Any string passes, `"math:pi"` or `"os:getcwd"` included, and the error surfaces only after the four arms have run.
+
+**Joint root cause.** This is B9's second return of the same kind. The cause is that a declared callable is validated as text, not as the object the code will actually run. **Fix it at the class level.**
+
+Every `module:name` declaration on the launch path must be:
+- **resolved at binding validation** (import it and require a callable);
+- **pinned to its exact production identity** before any arm.
+
+This covers the arm and audit executors, the audit environment probe and any other declared hook in `executor_config` and `execution_plan.json`. The probe must be `r1.c3.b4f_executor:production_audit_environment_probe`. One shared helper does this in both the wrapper and `B4FUnitRunner`. Injected callables stay allowed only on the direct unit-test path, as Local specifies.
+
+Local's addendum 10 tests (7 now failing) must pass, and its addendum 6, 8 and 9 tests must pass unchanged. Update the stage record to revision 8b, hashes only. Then Local re-checks once.
