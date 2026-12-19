@@ -312,3 +312,16 @@ Local's report (`coord/local` 4fd190123) gives two blockers. Fix them in one pas
 2. **Identity environment.** Add a producer and a pre-spawn validator for `PBC_D3C_RUN_DIR`, `PBC_RUN_KEY`, `PBC_ATTEMPT_ID` and `CUDA_VISIBLE_DEVICES` (a single UUID). If any is missing, refuse before the driver starts. `stop_scope` must never raise because of a missing variable: it falls back to the durable record, and on ambiguity it holds.
 
 **Tests.** Local's addendum 15 attack tests must pass unchanged. For the 9 affected wrapper tests: update the fixtures only where they encode the old sibling layout, and list each change. All D.3c STOPs and the teardown record stay; any change to the teardown design is recorded first.
+
+## Addendum 22 · 22:11 CET 19 Dec 2026 · run the one CPU-only live scope test on Ada (teardown record amendment 3)
+
+The authorization and its terms are in `reports/20261219-ada/TEARDOWN_DESIGN_RECORD.md`, amendment 3. Run the CPU-only delegation test exactly as stated there and report the raw evidence:
+- the unit and invocation id;
+- the effective properties;
+- the delegated controllers;
+- nested creation;
+- recursive membership;
+- expiry and explicit-stop timings;
+- emptiness afterwards.
+
+If delegation or nesting fails on systemd 249, say so plainly; **no host change**. Local re-checks `051257076` in parallel (`local/…-80` addendum 17). Keep the D.3c runtime transfer running and do not duplicate it.

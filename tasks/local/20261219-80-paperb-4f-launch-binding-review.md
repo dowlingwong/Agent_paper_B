@@ -225,3 +225,16 @@ Required properties:
 Each copy keeps its attack's intent under the approved addendum 48 semantics. Then re-check Compute's fixes once they land.
 
 **Addendum 15, note at 21:15.** Compute's fixes for your addendum 14 blockers have landed: candidate `58b8a6fd7`, record 8f (`coord/compute` 59f03ccfe), with 94 tests passing on both Mac and Ada. After the D.3c item, re-check the self-referential authentication (it now needs an external runner seal) and the eligible-terminal allowlist. Run your new versioned attack files with the hash pins set to 58b8a6fd7. Give one verdict. The Coordinator publishes prediction revision 4 from Compute's addendum 50 quote only after your ACCEPT.
+
+## Addendum 17 · 22:11 CET 19 Dec 2026 · re-check D.3c at 051257076 (Compute -76 addendum 21, `coord/compute` 5b00a411e)
+
+Check:
+- the nested layout: driver, sidecar, workers and audits all inside the per-run delegated scope;
+- the required launch identity inputs, refused before spawn when missing;
+- stop falling back to the durable record and holding on ambiguity.
+
+**Fixture decision:**
+- Your attack test `test_production_workers_still_join_sibling_cgroup_outside_scope` hard-codes a unit that is absent from its inputs. Write a **new versioned copy** whose intent is unchanged: no worker or audit may run outside the run's scope, and sibling input is refused.
+- For the 9 wrapper tests that use stubs without the mandatory binding, write versioned copies that supply the required identity. Bare-subprocess termination without a verified scope must stay **refused**.
+
+The live CPU-only delegation test is Compute's (teardown amendment 3); use its evidence when it lands. Give one verdict.

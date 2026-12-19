@@ -57,3 +57,19 @@ There is no other signal, no UID or name matching and no GPU reset. Compute must
 **Coordinator check against the owner's non-interference rule: CONSISTENT.** Signals go only through the job's own verified scope, and through pidfds retained from spawn on the watchdog's own direct children. There is no UID, name or occupancy matching and no GPU reset.
 
 **Authorized by this record:** **CPU-only fault tests** of this design on the Mac or the Ada CPU. **Not authorized:** any GPU acquisition, rehearsal or change to the guard.
+
+## Amendment 3 · 22:11 CET 19 Dec 2026 · D.3c nested layout; one CPU-only live scope test authorized
+
+**Source.** Compute -76 addendum 21, `coord/compute` 5b00a411e, `reports/20261219-76-ada21/README.md`, candidate `051257076`.
+
+**The change.** The per-run `pbc-d3c-<32hex>.scope` is created with `Delegate=yes`. Inside it, the leader moves to a nested `driver` group, memory and pids are enabled at the scope root, and workers and audits run in a nested `workers` group (memory, zero swap), with fresh `ar_*` children. The sidecar inherits the driver's placement. The scope is the sole whole-tree limit: `RuntimeMaxSec` 8,380, grace 3 s, scope-only teardown. All of this is unchanged from the record.
+
+**Authorized now:** **one CPU-only live scope test on Ada**, to settle the open question of whether a transient user scope on systemd 249 permits delegation, nested creation, controller writes, fork and join, and complete recursive cleanup. Its terms:
+- the payload is our own `sleep` and `python` stubs only;
+- **no GPU** (`CUDA_VISIBLE_DEVICES` empty and device access denied), and no study data;
+- only our own fresh scope unit is created and stopped. That includes one expiry through `RuntimeMaxSec` with a short value, for example 20 s, and one explicit stop of the matching unit;
+- recursive `cgroup.procs` membership is verified before the stop, and emptiness after it;
+- no other unit or process is touched, and no host setting changes;
+- on any ambiguity, stop and report.
+
+Log every step against this record.
