@@ -1,0 +1,139 @@
+% Paper C. Requires amsmath, amssymb and booktabs.
+% Current-law gains and gaps, results_67.json at 533e68bb2347696894ada154c4902c61eb94c9c1
+% SHA-256 fdf4996baaed3ab0ba4233264dd9f3845c846fbb6bf3555233f587840fb2712a
+% Fitted switch benefits, harm and missed gains from current/rules/fitted/groups/all
+% in reference_v3/reference_outputs_v3.json under the reproduction record below.
+% Original intervals from paperC/docs/reports/oracle_v3/score/verdict.json.
+% Reproduction and interpretation at 4c4c03ac37209b804304a6bdb7faae1c9d03d3bb
+% docs/r1/reports/c_repro_20261219/C_REPRO_RESULT_SCIENCE_RULING.md
+\section{How much of the gain can a controller see?}
+\label{sec:cue-decomposition}
+
+A controller can miss a useful switch for two reasons.
+Its cues may hide which action will pay off, or it may
+use those cues poorly. We separate these losses at one
+keep decision on the released synthetic mixture.
+
+\paragraph{Four rules for the same decision.}
+Let $m$ be the immediate gain from keeping the candidate.
+In world $t$, let $q_t=m+C_t$ be the expected terminal
+gain from keeping it instead of discarding it. Both choices
+use the same continuation rule. We average over future
+draws before comparing actions. No rule sees those draws.
+
+The immediate rule keeps if $m>0$. The full rule knows
+the world and keeps if $q_t>0$. The observable rule sees
+only $x$, the margin, remaining budgets and three cues.
+It knows the mixture and keeps if $\mathbb E[q_t\mid x]>0$.
+At fixed margin and budgets it averages over all 37 worlds
+in proportion to their cue likelihoods, then takes the sign.
+The fitted rule uses the same inputs and keeps if
+$m+\widehat C(x)>0$, using the frozen linear fit for each
+training sample and budget. All four discard on ties.
+
+Let $a$ indicate a keep and $b=\mathbf 1\{m>0\}$ the immediate
+decision. The gain per decision is
+$G_a=\mathbb E[(a-b)q_t]$. We weight worlds, the four
+budgets and the 17 margins uniformly and sum over all
+125 cue triples with their probabilities in each world.
+The full gain equals two gaps plus the fitted gain.
+\[
+ G_{\rm full} =
+ \underbrace{(G_{\rm full}-G_{\rm obs})}_{\text{hidden information}}
+ +\underbrace{(G_{\rm obs}-G_{\rm fit})}_{\text{use of cues}}
+ +G_{\rm fit}.
+\]
+
+\begin{table}[ht]
+\centering
+\caption{Post hoc decomposition on the mixture. Gains and
+gaps are in millionths of a synthetic score unit per decision.
+Ratios use unrounded gains.}
+\label{tab:cue-gaps}
+\small
+\begin{tabular*}{\columnwidth}{@{}l@{\extracolsep{\fill}}rr@{}}
+\toprule
+Gain or gap & Amount & Share of full gain \\
+\midrule
+Full $G_{\rm full}$ & $1473.44$ & --- \\
+Observable $G_{\rm obs}$ & $226.05$ & $15.34\%$ \\
+Fitted $G_{\rm fit}$ & $127.52$ & $8.65\%$ \\
+\midrule
+Information gap & $1247.39$ & --- \\
+Policy gap & $98.53$ & --- \\
+\midrule
+\multicolumn{2}{@{}l}{Observable gain recovered, $G_{\rm fit}/G_{\rm obs}$} & $56.41\%$ \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+In this post hoc analysis, visible cues allowed the controller
+to capture 15.34\% of the full gain over immediate decisions.
+The frozen learner recovered 8.65\% of the full gain and
+56.41\% of the observable gain (Table~\ref{tab:cue-gaps}).
+Its mean gain was negative at
+zero and weak cue reliability and positive at current and
+strong reliability.
+
+\begin{table}[ht]
+\centering
+\caption{Gains at the original cue reliability, in the units
+of Table~\ref{tab:cue-gaps}. We lock the mixture actions before
+scoring each group. Rows give conditional means. Only the
+fitted rule varies across training samples.}
+\label{tab:cue-groups}
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\columnwidth}{@{}l@{\extracolsep{\fill}}rrr@{}}
+\toprule
+Worlds & Full & Observable & Fitted \\
+\midrule
+All (37) & $1473.44$ & $226.05$ & $127.52$ \\
+Single (12) & $2250.99$ & $441.37$ & $442.09$ \\
+Opposing (24) & $1146.06$ & $135.33$ & $-5.14$ \\
+Null (1) & $0.00$ & $-180.49$ & $-463.51$ \\
+\midrule
+& \multicolumn{3}{r@{}}{Original marginal 95\% intervals for fitted gain} \\
+All & \multicolumn{3}{r@{}}{$[120.48,134.56]$} \\
+Single & \multicolumn{3}{r@{}}{$[439.18,445.00]$} \\
+Opposing & \multicolumn{3}{r@{}}{$[-14.78,4.51]$} \\
+Null & \multicolumn{3}{r@{}}{$[-484.53,-442.50]$} \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+A group's score under the mixture action is not that
+group's upper bound. For example, on single-channel
+worlds the fitted rule scored slightly above the observable
+rule (Table~\ref{tab:cue-groups}). Neither rule knew the group.
+
+Across the mixture, beneficial switches by the fitted rule
+added 614.26 and harmful switches cost 486.74 per decision
+in the same units. Agreements with a suboptimal immediate choice
+left 859.18 unrealized per decision. These missed gains enter
+the gap to the full rule only.
+
+\paragraph{The original joint test failed.}
+Improvement required positive lower bounds overall and
+in both the single and opposing groups. With opposing
+channels the interval crossed zero. In the separate null
+control the fitted rule caused harm. There the immediate
+choice was already optimal.
+
+The original marginal 95\% intervals use $\bar G\pm2.04s/\sqrt{32}$,
+with sample standard deviation $s$ across the same 32
+paired training samples. They describe training variation
+alone and have no adjustment for multiple comparisons.
+The finite mixture expectations require no sampling interval.
+
+\paragraph{Independent calculation.}
+On the released synthetic mixture, the independent calculation
+agreed with every whole-mixture check at the specified
+precision. Of 2,623 frozen comparisons, 2,252 passed.
+All 371 discrepancies concerned subgroup gains and their
+summaries, reported as mixture contributions by one
+implementation and conditional quantities by the other.
+The specification left this choice open. The frozen comparison
+remains failed pending reconciliation, even though a post hoc
+conversion by group mass explained all 371 differences.
+This computational check reuses the same synthetic worlds.
