@@ -283,3 +283,16 @@ The owner has asked for both Paper B/C Local and Compute to switch to **Claude O
 ## Addendum 21 · 23:46 CET 19 Dec 2026 · Handoff complete (Claude Opus 5.5 High): holds released, resume the normal queue
 
 The owner confirms that both Local and Compute now run Claude Opus 5.5 High. **The handoff holds are released; resume the normal queue** from your last cards (Compute: -75 add. 68 first; Local: -80 add. 18, then 19). Independent remote evidence for the custody items is published on `coord/coordinator`: `reports/20261219-handoff/COMPUTE_HANDOFF_EVIDENCE_20261219.md` and `owner-readback-2345.txt`. Read them with `git show`. They establish presence at 23:45 CET only, and no launch clearance. Ada: all eight GPUs occupied, so no GPU use. Keep every launch gate and STOP. Promote no unknown, and restart nothing.
+
+## Addendum 22 · 00:59 CET 20 Dec 2026 · Owner evidence for B3: four fixtures fail on the harness binding (`verify_seed_base`); fold into the final add. 19 verdict
+
+The owner's isolated run reproduces the failure at both versions. With harness 51c4a169: 75efeb829 gives 147 pass and 4 fail; bf8522c1a gives 116 pass and 4 fail. All four fixtures end with `TypeError: run_real_campaign() got an unexpected keyword argument 'verify_seed_base'` (`b4f_executor.py:474`). `r1/c3/d3/adapter.py:17` documents harness `9bb41680…` with `verify_seed_base = 20000`. Compute -75 add. 73 is fixing the binding; Compute is the sole implementer.
+
+**In your final add. 19 verdict on Compute's next tip, check independently:**
+1. The harness or overlay composition bound for `run_real_campaign` matches the signed record. Check the digests against the signed pins, not against Compute's statement.
+2. The seed semantics are kept: `verify_seed_base = 20000`, `verify_runs` and the split policy.
+3. No parameter is dropped and the frozen harness is not edited.
+4. The four fixtures now reach the campaign and end as designed, with real worker accounting.
+5. The full regression shows 0 new failing ids.
+
+Treat B3 as a separate harness revision that Science must approve before use.

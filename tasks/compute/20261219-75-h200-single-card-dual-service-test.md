@@ -1316,3 +1316,25 @@ The owner confirms that both Local and Compute now run Claude Opus 5.5 High. **T
    - If any fix truly needs a change to the harness bytes (for example `campaign.py` line 1535), make a new harness revision with a new pin, and say so.
 4. **Continue** with B1 (the live check that llama-server honours `max_tokens`, with `completion_tokens ≤ 1,024` and `finish_reason == length`; CPU only), B2 (sent bytes and raw response bytes) and B4 (the stateful binder). Then the matched suite, the Local final add. 19 verdict, and **8h r3 to Science**.
 5. **Launch.** After stage ACCEPT, PLAN, technical acceptance and the resource checks, **launch directly** on one completely idle eligible card among 4–7. Before each acquisition, recheck all users' processes and the lock. No partial use and no sharing. Protect §4A and D.3c (deferred, intact).
+
+## Addendum 73 · 00:59 CET 20 Dec 2026 · Owner evidence: 4 fixture failures from the harness binding (`verify_seed_base`); first round after the reload: verify loopback, w and Ada
+
+**Owner evidence for B3** (20 Dec).
+- The owner ran `r1/tests/test_b4f*.py` in an isolated Mac `git archive` that allows loopback, with your venv, `work-rbc-75-add68/run_pytest.py` and the same harness-51c4a169 conditions.
+- Results: **75efeb829 gives 147 pass and 4 fail; bf8522c1a gives 116 pass and 4 fail.**
+- In both versions, each of the four fixtures' `terminal.private_error_path` reads **`TypeError: run_real_campaign() got an unexpected keyword argument 'verify_seed_base'`** (`b4f_executor.py:474`, `A.campaign_kwargs(..., verify_seed_base=A.VERIFY_SEED_BASE)`).
+
+**Likely cause, which you must confirm.** `r1/c3/d3/adapter.py:17` documents **harness `9bb41680…` with `verify_seed_base = 20000`, `verify_runs = 2`, `verify_split_policy = vary`** (R1-D3-VERIFY-SEED), and `adapter.py:413–425` passes it through. Your test harness `51c4a169` evidently has no such parameter. These failures existed before your change, so they are not a regression, but they mean **the fixtures never reached the campaign**.
+
+**Required (one implementer: you):**
+1. **Find the signed binding.** Which harness or overlay do 8g and 8h actually bind for `run_real_campaign`, and which for the manager and client? Give the commits and digests, and cite the signed record that names them. If `run_real_campaign` and the client and manager come from different pinned revisions or overlays, state the composition explicitly.
+2. **Keep the seed semantics.** `verify_seed_base = 20000` and the related settings stay exactly as signed. **Do not drop or skip the parameter, and do not edit the frozen harness.**
+3. **Re-run the four fixtures with the correct binding**, then the **full regression** on the same binding: the b4f tests plus the matched full suite against the base, with 0 new failing ids. Report the four fixtures' terminals, ended_on, and the B3 `worker_accounting` and `proposal_calls` evidence.
+4. Fold this into the separate B3 harness revision (add. 72 item 3), for Science approval in 8h r3.
+
+**First round after your reload (owner: you will be reloaded once, at a natural idle point with no pending intent; the Ada-only connection reads back `ucrtasl`).** Before other work, **actually verify and report**:
+- **loopback:** a local bind and connect test;
+- **slot w:** read HEAD `75efeb829`, confirm it is clean, and that the write-tree equals the target;
+- **Ada:** the hostname via the scoped connection, plus one read-only `nvidia-smi` query. Make no acquisition.
+
+Then continue with B1, B2, B3 and B4, then 8h r3. **No extra worker.** Keep §4A, other users' jobs and D.3c untouched. When every existing check passes (Science stage ACCEPT, PLAN, technical acceptance, resources, and a locked idle card among 4–7), **launch directly**.
