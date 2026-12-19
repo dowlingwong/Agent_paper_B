@@ -135,3 +135,16 @@ Compute -75 addenda 34 and 34a (`coord/compute` c7fa0590e, 6a08820ac, d80b0df84)
 4. **The E2E fixture.** Check that it exercises the production executor and not a stub of it. Flag every part it replaces (see `memory`: rehearsals hide replaced parts).
 
 Give one verdict and list everything at once. Mac CPU only.
+
+## Addendum 9 · 16:35 CET 19 Dec 2026 · re-check the executor fixes at 5a68f3cf8 (Compute -75 addendum 37, `coord/compute` 4603078f8)
+
+Re-check only:
+- B1–B10 and M1 on the changed paths;
+- the two E2E tasks, one MLP and one OpenML, with metrics `val_score` and `val_auc`;
+- your addendum 6 and addendum 8 tests, which must still pass unchanged.
+
+**Check B1 against the real task registry.** The metric must be read from each task's actual registered primary metric, not from a second hardcoded mapping. Attack a task whose registry entry is missing or unknown: it must refuse, never default.
+
+**Check B4.** The fallback rule must run on the real event stream, not on a test stub.
+
+List every replaced part in the E2E test. Give one verdict and list everything at once. Mac CPU only.
