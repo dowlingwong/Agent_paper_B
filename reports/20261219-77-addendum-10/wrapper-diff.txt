@@ -1,0 +1,274 @@
+diff --git a/r1/c3/sgd_dl_pilot_wrapper.py b/r1/c3/sgd_dl_pilot_wrapper.py
+index f19e84095..b9d742a34 100644
+--- a/r1/c3/sgd_dl_pilot_wrapper.py
++++ b/r1/c3/sgd_dl_pilot_wrapper.py
+@@ -1,15 +1,19 @@
+-"""Outer launch wrapper for the C SGD-DL development pilot (compute/20261219-77 addenda 8-9).
++"""Outer launch wrapper for the C SGD-DL development pilot (compute/20261219-77 addenda 8-10).
+ 
+ Responsibilities (stdlib only, outside the pilot process):
+ 
+ * admission gate immediately before launch: D.3c has no stage ACCEPT and no PLAN
+   row (both false in the supplied, freshly checked state document); the state
+-  document is at most 10 minutes old (future timestamps beyond 2 s skew are
+-  refused too), is bound to the current ``docs/r1/PLAN.md`` commit of
+-  ``origin/main`` and its SHA-256, and carries the Science case IDs read with a
+-  non-ACCEPT decision and verdict digest; deployed ``git rev-parse HEAD``
+-  equals ``--commit``; fresh output directory; valid roots and the repaired
+-  ``estimated_cost`` guard bound (1,830 s outer, 1,800 s task);
++  document is at most 10 minutes old (0 <= age <= 600 s; any future timestamp is
++  refused, with no skew tolerance), is bound to the current
++  ``docs/r1/PLAN.md`` commit of ``origin/main`` and its SHA-256, and carries
++  every current D.3c Science case with its decision and verdict digest; the
++  wrapper verifies each entry against the staged Science inbox
++  (``--science-queue-dir``, see ``_science_queue_binding``) and refuses any
++  ACCEPT, uncovered D.3c case, missing verdict or digest/decision mismatch;
++  deployed ``git rev-parse HEAD`` equals ``--commit``; fresh output directory;
++  valid roots and the repaired ``estimated_cost`` guard bound (1,830 s outer,
++  1,800 s task);
+ * launch the deployed pilot CLI (or the explicit synthetic CPU test command)
+   in its own process group;
+ * enforce the hard task timeout (SIGTERM, then SIGKILL after grace), the outer
+@@ -37,7 +41,7 @@ import time
+ from pathlib import Path
+ from typing import Any, Mapping, Sequence
+ 
+-SCHEMA_ADMISSION = "sgd_dl_pilot_d3c_admission/v2"
++SCHEMA_ADMISSION = "sgd_dl_pilot_d3c_admission/v3"
+ SCHEMA_WRAPPER = "sgd_dl_pilot_wrapper/v1"
+ SCHEMA_STOP_WRAPPER = "sgd_dl_pilot_stop_wrapper/v1"
+ MAX_ROOTS = 64
+@@ -45,7 +49,7 @@ DEFAULT_TASK_TIMEOUT_S = 1800.0
+ DEFAULT_KILL_GRACE_S = 10.0
+ DEFAULT_WATCHDOG_TIMEOUT_S = 1830.0
+ MAX_ADMISSION_AGE_S = 600.0
+-FUTURE_SKEW_TOLERANCE_S = 2.0
++_D3C_CASE = re.compile(r"d3c", re.IGNORECASE)
+ _HEX40 = re.compile(r"^[0-9a-f]{40}$")
+ _HEX64 = re.compile(r"^[0-9a-f]{64}$")
+ _UTC_TS = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|\+00:00)$")
+@@ -90,19 +94,96 @@ def _current_plan_binding(repo: str | Path) -> tuple[str, str]:
+     return plan_commit, hashlib.sha256(raw).hexdigest()
+ 
+ 
++def _science_queue_binding(queue_dir: str | Path
++                           ) -> tuple[dict[str, dict[str, Any]], str]:
++    """Read the staged Science inbox and return (D.3c cases, manifest sha256).
++
++    ``queue_dir`` is a staged read-only copy of the authoritative Science inbox
++    (``.work-edits/paperbc-flow/science`` on the Mac).  Every immediate
++    subdirectory must hold a readable ``card.json`` whose ``request.id`` equals
++    the directory name.  A case belongs to the D.3c family when its id contains
++    ``d3c`` (case-insensitive); every such case must have a readable
++    ``verdict.json``.  For each D.3c case the authoritative decision is
++    ``verdict.response.decision`` and the authoritative digest is the SHA-256 of
++    the raw ``verdict.json`` bytes.  The queue manifest hashes every case's
++    (id, card.json bytes, verdict.json bytes or ``missing``) in sorted id order,
++    binding the staged inbox into the admission state.
++    """
++    root = Path(queue_dir)
++    if not root.is_dir():
++        raise ValueError(f"science_queue_missing:{root}")
++    entries: list[str] = []
++    d3c: dict[str, dict[str, Any]] = {}
++    for child in sorted(root.iterdir(), key=lambda x: x.name):
++        if child.is_symlink():
++            raise ValueError(f"science_queue_symlink:{child.name}")
++        if not child.is_dir():
++            continue
++        card_path = child / "card.json"
++        if card_path.is_symlink() or not card_path.is_file():
++            raise ValueError(f"science_queue_card_missing:{child.name}")
++        card_raw = card_path.read_bytes()
++        try:
++            card_obj = json.loads(card_raw)
++            request = card_obj["request"]
++            case_id = request["id"]
++            kind = request["kind"]
++        except Exception as exc:  # noqa: BLE001 - fail closed
++            raise ValueError(f"science_queue_card_invalid:{child.name}:{exc}") from exc
++        if not isinstance(case_id, str) or case_id != child.name or not _CASE_ID.match(case_id):
++            raise ValueError(f"science_queue_card_id_mismatch:{child.name}")
++        if not isinstance(kind, str) or not kind:
++            raise ValueError(f"science_queue_card_kind_invalid:{case_id}")
++        verdict_path = child / "verdict.json"
++        verdict_raw: bytes | None = None
++        if verdict_path.is_symlink():
++            raise ValueError(f"science_queue_verdict_symlink:{case_id}")
++        if verdict_path.is_file():
++            verdict_raw = verdict_path.read_bytes()
++        elif verdict_path.exists():
++            raise ValueError(f"science_queue_verdict_not_regular_file:{case_id}")
++        verdict_sha = (hashlib.sha256(verdict_raw).hexdigest()
++                       if verdict_raw is not None else "missing")
++        entries.append(f"{case_id}\0{hashlib.sha256(card_raw).hexdigest()}\0{verdict_sha}\n")
++        if _D3C_CASE.search(case_id):
++            if verdict_raw is None:
++                raise ValueError(f"science_queue_verdict_missing:{case_id}")
++            try:
++                verdict_obj = json.loads(verdict_raw)
++                decision = verdict_obj["response"]["decision"]
++            except Exception as exc:  # noqa: BLE001 - fail closed
++                raise ValueError(f"science_queue_verdict_invalid:{case_id}:{exc}") from exc
++            if not isinstance(decision, str) or not decision.strip():
++                raise ValueError(f"science_queue_verdict_decision_invalid:{case_id}")
++            d3c[case_id] = {
++                "science_case": case_id,
++                "science_decision": decision,
++                "science_verdict_sha256": verdict_sha,
++                "kind": kind,
++            }
++    if not d3c:
++        raise ValueError("science_queue_has_no_d3c_cases")
++    manifest = hashlib.sha256("".join(entries).encode("utf-8")).hexdigest()
++    return d3c, manifest
++
++
+ def check_d3c_state(path: str | Path, *, repo: str | Path,
++                    science_queue_dir: str | Path,
+                     now: datetime.datetime | None = None
+                     ) -> tuple[bool, str, dict[str, Any] | None]:
+-    """Refuse unless the admission state is fresh and bound to current inputs.
++    """Refuse unless the admission state is fresh, bound and covers all D.3c cases.
+ 
+     The state document must be freshly generated by Compute from the fetched
+-    coordinator/main refs immediately before submission.  Refuse on missing,
+-    malformed or ambiguous state; both D.3c flags must be explicitly false;
+-    ``checked_utc`` must be strict UTC ISO-8601 within 10 minutes (at most 2 s
+-    future skew); ``plan_commit``/``plan_sha256`` must equal the current
++    coordinator/main refs and the authoritative Science inbox immediately before
++    submission.  Refuse on missing, malformed or ambiguous state; both D.3c
++    flags must be explicitly false; ``checked_utc`` must be strict UTC ISO-8601
++    with 0 <= age <= 600 s (any future timestamp is refused); the
++    ``plan_commit``/``plan_sha256`` pair must equal the current
+     ``docs/r1/PLAN.md`` commit on the repo's ``origin/main`` ref and its bytes;
+-    and ``science_case_ids``/``evidence`` must name the Science cases read,
+-    with a decision that is not ACCEPT.
++    ``science_queue_manifest_sha256`` must equal the staged Science inbox
++    manifest; and ``d3c_cases`` must list every current D.3c Science case with
++    its authoritative decision (never ACCEPT) and verdict SHA-256, verified
++    against the staged inbox.
+     """
+     p = Path(path)
+     try:
+@@ -128,7 +209,7 @@ def check_d3c_state(path: str | Path, *, repo: str | Path,
+     if now_dt.tzinfo is None or now_dt.utcoffset() != datetime.timedelta(0):
+         return False, "d3c_state_clock_not_utc", None
+     age_s = (now_dt - checked).total_seconds()
+-    if age_s < -FUTURE_SKEW_TOLERANCE_S:
++    if age_s < 0.0:
+         return False, f"d3c_state_checked_utc_in_future:age_s={age_s:.3f}", None
+     if age_s > MAX_ADMISSION_AGE_S:
+         return False, f"d3c_state_stale:age_s={age_s:.3f}", None
+@@ -146,30 +227,59 @@ def check_d3c_state(path: str | Path, *, repo: str | Path,
+         return False, f"d3c_state_plan_commit_mismatch:{plan_commit}!={cur_commit}", None
+     if plan_sha != cur_sha:
+         return False, f"d3c_state_plan_sha256_mismatch:{plan_sha}!={cur_sha}", None
+-    case_ids = obj.get("science_case_ids")
+-    if not isinstance(case_ids, list) or not case_ids:
+-        return False, "d3c_state_science_case_ids_missing", None
+-    seen_ids: set[str] = set()
+-    for cid in case_ids:
++    try:
++        authoritative, queue_manifest = _science_queue_binding(science_queue_dir)
++    except Exception as exc:  # noqa: BLE001 - fail closed
++        return False, f"d3c_science_queue_invalid:{exc}", None
++    state_manifest = obj.get("science_queue_manifest_sha256")
++    if not isinstance(state_manifest, str) or not _HEX64.match(state_manifest):
++        return False, "d3c_state_science_queue_manifest_sha256_invalid", None
++    if state_manifest != queue_manifest:
++        return False, (f"d3c_state_science_queue_manifest_mismatch:"
++                       f"{state_manifest}!={queue_manifest}"), None
++    cases = obj.get("d3c_cases")
++    if not isinstance(cases, list) or not cases:
++        return False, "d3c_state_d3c_cases_missing", None
++    seen: set[str] = set()
++    listed: dict[str, dict[str, str]] = {}
++    for item in cases:
++        if not isinstance(item, Mapping):
++            return False, "d3c_state_d3c_case_not_object", None
++        cid = item.get("science_case")
+         if not isinstance(cid, str) or not _CASE_ID.match(cid):
+-            return False, f"d3c_state_science_case_id_invalid:{cid!r}", None
+-        if cid in seen_ids:
+-            return False, f"d3c_state_science_case_id_duplicate:{cid}", None
+-        seen_ids.add(cid)
+-    evidence = obj.get("evidence")
+-    if not isinstance(evidence, Mapping):
+-        return False, "d3c_state_evidence_missing", None
+-    decision = evidence.get("science_decision")
+-    if not isinstance(decision, str) or not decision.strip():
+-        return False, "d3c_state_science_decision_missing", None
+-    if decision.strip().upper() == "ACCEPT":
+-        return False, "d3c_science_decision_accept", None
+-    case = evidence.get("science_case")
+-    if not isinstance(case, str) or case not in seen_ids:
+-        return False, "d3c_state_science_case_not_in_science_case_ids", None
+-    verdict_sha = evidence.get("science_verdict_sha256")
+-    if not isinstance(verdict_sha, str) or not _HEX64.match(verdict_sha):
+-        return False, "d3c_state_science_verdict_sha256_invalid", None
++            return False, f"d3c_state_science_case_invalid:{cid!r}", None
++        if cid in seen:
++            return False, f"d3c_state_science_case_duplicate:{cid}", None
++        seen.add(cid)
++        decision = item.get("science_decision")
++        if not isinstance(decision, str) or not decision.strip():
++            return False, f"d3c_state_science_decision_missing:{cid}", None
++        verdict_sha = item.get("science_verdict_sha256")
++        if not isinstance(verdict_sha, str) or not _HEX64.match(verdict_sha):
++            return False, f"d3c_state_science_verdict_sha256_invalid:{cid}", None
++        listed[cid] = {"science_decision": decision,
++                       "science_verdict_sha256": verdict_sha}
++    for cid in sorted(authoritative):
++        if cid not in listed:
++            return False, (f"d3c_science_case_uncovered:{cid}:"
++                           f"decision={authoritative[cid]['science_decision']}"), None
++    for cid in sorted(listed):
++        if cid not in authoritative:
++            return False, f"d3c_science_case_not_in_queue:{cid}", None
++    for cid in sorted(authoritative):
++        auth = authoritative[cid]
++        ent = listed[cid]
++        if ent["science_decision"].strip().upper() == "ACCEPT":
++            return False, f"d3c_science_decision_accept:{cid}", None
++        if auth["science_decision"].strip().upper() == "ACCEPT":
++            return False, f"d3c_science_decision_accept:{cid}", None
++        if ent["science_decision"] != auth["science_decision"]:
++            return False, (f"d3c_science_decision_mismatch:{cid}:"
++                           f"{ent['science_decision']}!={auth['science_decision']}"), None
++        if ent["science_verdict_sha256"] != auth["science_verdict_sha256"]:
++            return False, (f"d3c_science_verdict_sha256_mismatch:{cid}:"
++                           f"{ent['science_verdict_sha256']}!="
++                           f"{auth['science_verdict_sha256']}"), None
+     return True, "ok", dict(obj)
+ 
+ 
+@@ -223,6 +333,10 @@ def main(argv: Sequence[str] | None = None) -> int:
+     parser.add_argument("--device", choices=("cpu", "cuda"), default="cuda")
+     parser.add_argument("--commit", required=True)
+     parser.add_argument("--d3c-state", type=Path, required=True)
++    parser.add_argument("--science-queue-dir", type=Path, required=True,
++                        help="staged read-only copy of the authoritative Science inbox "
++                             "(.work-edits/paperbc-flow/science); every current D.3c case is "
++                             "verified against its card.json and verdict.json")
+     parser.add_argument("--python", default=sys.executable)
+     parser.add_argument("--receipt-dir", type=Path, default=None)
+     parser.add_argument("--task-timeout-s", type=float, default=DEFAULT_TASK_TIMEOUT_S)
+@@ -247,6 +361,7 @@ def main(argv: Sequence[str] | None = None) -> int:
+         "roots": args.roots,
+         "commit": args.commit,
+         "device": args.device,
++        "science_queue_dir": str(args.science_queue_dir),
+         "task_timeout_s": args.task_timeout_s,
+         "watchdog_timeout_s": args.watchdog_timeout_s,
+         "kill_grace_s": args.kill_grace_s,
+@@ -261,7 +376,8 @@ def main(argv: Sequence[str] | None = None) -> int:
+         return code
+ 
+     # --- admission checks before anything is created or spawned -------------
+-    ok, reason, state = check_d3c_state(args.d3c_state, repo=args.repo)
++    ok, reason, state = check_d3c_state(
++        args.d3c_state, repo=args.repo, science_queue_dir=args.science_queue_dir)
+     wrapper_doc["d3c_admission"] = {"ok": ok, "reason": reason, "state": state}
+     if not ok:
+         return refuse(reason)

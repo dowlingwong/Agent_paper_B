@@ -1,0 +1,7 @@
+Science inbox (staged read-only copy of /Users/wongdowling/Documents/agent_paper_B/.work-edits/paperbc-flow/science)
+Derived D.3c family: every case whose directory/card request id contains "d3c" (case-insensitive).
+20261219-b-d3c-144-stage      REVISE  3a122ece5bf0bdd316a77de0198373b133aae09bc62a2817fe91835a742500bb
+20261219-b-d3c-144-stage-r2   REVISE  dab8f04c6654490765ea22298b4d520738a40243e9685c3547941e0b022edb1d
+20261219-d3c-144-stage-r3     REVISE  54682dafcdbaaa9a60895c3c208327c448cefcbe37cb48b681c9284c53525158
+manifest_sha256 6c859b0bf8a92100a314e0ab41c2b9d6254549ac0fb4a3e817f7a920f41e1e99
+Live inbox read at 2026-12-19T05:32:51Z; staged copy on TASL-7 matched the same manifest.

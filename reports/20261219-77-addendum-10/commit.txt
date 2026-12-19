@@ -1,0 +1,4 @@
+e20481528 compute/20261219-77 add. 10: admission age 0..600 s (no future tolerance); verify every D.3c Science case against staged verdict.json inbox
+ r1/c3/sgd_dl_pilot_wrapper.py        | 198 +++++++++++++++----
+ r1/tests/test_sgd_dl_pilot_verify.py | 361 +++++++++++++++++++++++++----------
+ 2 files changed, 419 insertions(+), 140 deletions(-)
