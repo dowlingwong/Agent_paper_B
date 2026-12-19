@@ -18,3 +18,19 @@ Adversarial review was the pattern that found real defects on D.3c (-79).
 **Output.** A verdict with file:line, adversarial tests for any gaps, and the affected tests only.
 
 **Order.** After -74 addendum 5, and before -79 addendum 5. Wait until Compute's -75 addendum 27 (one canonical isolation module) is delivered, so you review the final commit.
+
+## Addendum 1 · 11:20 CET 19 Dec 2026 · re-check the fixed binding, plus a joint root-cause cross-port
+
+**Re-check.** Compute -75 addendum 28 (`coord/compute` e36edfb07) moves `compute-20261219-75-b4f-launch-binding` to **`e2055be4b492614126e50793632cc440647ab339`**. That tip merges your -74 addendum 5 tip `3083cd6b9`, which the Coordinator accepts: the matched full suite shows 0 new failure IDs, `611332a1…` = `611332a1…`. Re-check findings 1–6 against the changed paths only. Run your 19 attack tests unchanged, plus Compute's three new tests.
+
+**Joint root-cause check (R1-BC-EXPERIMENT-TIME).** Release-bound and dead-man defects have now come back from both stages: D.3c rev 5 and rev 6, and §4F at review -80. The two stages carry **separate implementations** of the same dead-man and release logic (`b4f_guards.DeadmanLeaseRelease` and `d3c_budget.DeadmanLeaseRelease`). Port the -79 D.3c attack patterns that apply to §4F onto e2055be4b, unchanged in intent:
+- primary and fallback share one per-host deadline;
+- several hosts share one detection instant;
+- the failure-cleanup path is bounded;
+- the poller stays alive until release is confirmed.
+
+Report them as one combined list.
+
+**Also answer.** State whether the remaining duplication should become one canonical module now, like `d3c_audit_isolation.py` (f7468b4f), or whether a shared attack suite run against both implementations is enough. Give one recommendation with reasons; do not survey options.
+
+**List every remaining blocker at once.** This review feeds the §4F Science resubmission. Verdict: ACCEPT / ACCEPT WITH MINORS / NOT ACCEPT, with file:line. Mac CPU only; no launch, lease, campaign, refit, audit, model or protected read; do not edit Compute's production files.

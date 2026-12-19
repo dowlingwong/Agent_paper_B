@@ -78,3 +78,19 @@ Science r4 asks Local to check, in the **reviewed launch integration test**, the
 Also check the single admission predicate (projected ≤ U_max, and B ≥ 9.3446785 with S cumulative across attempt directories), and the test that rejects terminal audit information in `final_outcome`.
 
 Verdict with file:line. **Order:** after -74 addendum 5 and -78 addendum 11.
+
+## Addendum 6 · 11:20 CET 19 Dec 2026 · re-check rev 7 (after local -80 addendum 1)
+
+**Re-check.** Compute -76 addendum 14 (`coord/compute` e36edfb07) moves `compute-20261219-76-d3c-budget` to **`35a1975bca134521002de43019114fa131cae798`**. Re-check your three rev-6 findings on the changed paths only (`d3c_budget.py`, `d3c_launch_binding.py`), plus all 60 affected tests.
+
+**Two points to rule on explicitly:**
+1. The split of each host's deadline into a primary half and the remaining fallback time.
+2. Recording a fallback still stalled at the bound as `confirmed: false`. Confirm that the poller then stays alive, the unit stays unsettled, and the reserve H still covers it.
+
+**Cross-port the §4F attack patterns (joint root-cause check).** Port the -80 patterns that apply to D.3c:
+- the dead-man persists STOP before it releases;
+- admission fails closed without primary and fallback callbacks;
+- a projected cost that is NaN or negative is refused;
+- a recovery attempt cannot charge a second audit allowance.
+
+List every remaining blocker at once. Verdict with file:line. Mac CPU only; D.3c stays P2. Run this after -80 addendum 1.

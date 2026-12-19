@@ -32,6 +32,8 @@ This section and the section "Queue 16 Dec" supersede every order, hold and sign
 Priorities: P0 = Paper B evidence, L1, M1, LeadingOnes, §4A, manuscript. P1 = outer-selection follow-up, M2, M3 pilot, Paper C low-cost CPU. P2 = D.3c and other extensions. If one large new experiment fits, it is §4A.
 All cards dated before 16 Dec are historical unless named above.
 
+**19 Dec 11:20 — Local -74 add. 5 ACCEPTED (3083cd6b9; matched full suite 0 new IDs 611332a1…; stage inputs 5e424532…). Local -80 NOT ACCEPT (13 gaps) and -79 add. 5 NOT ACCEPT (3 release-bound gaps); Compute already fixed both: §4F e2055be4b (56 tests, merges 3083cd6b9), D.3c 35a1975bc (60 tests). Release/dead-man class has returned from both stages with separate implementations → joint root-cause check: local -80 add. 1 and -79 add. 6 re-check and cross-port each stage's attack patterns, recommend canonical module vs shared suite, list all blockers at once.** Handled tips: compute e36edfb07, local 171f4e4eb, writer f3e873569, infra 701f82778.
+
 **19 Dec 08:33 — Writer -27 accepted (6663920d3; Science wording verbatim, limits kept, anonymity clean) → research main b04561362 (D8 ok). Writer idle.** Handled tips: compute 168073251, local 83e496251, writer f3e873569, infra 701f82778.
 
 **19 Dec 08:03 — Science result verdict C SGD-DL pilot ACCEPT (20261219-c-sgddl-pilot-result; ruling filed d2114ba80); evidence published on research main 75316a722 (docs/r1/reports/c_sgddl_pilot_20261219/; D8 ok). Writer -27 (Paper C pilot paragraph, Science wording).** Handled tips unchanged.
