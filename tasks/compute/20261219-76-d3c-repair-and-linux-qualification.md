@@ -25,3 +25,7 @@ Checked before handoff (02:09): Compute's journal (round of 00:48Z) has **no -76
 ## Addendum 5 · 02:13 CET 19 Dec · attempt c is running under Codex; you take over only when Codex releases it
 
 Codex's Linux receipt attempt c (`d3c-prod-r18-linux-receipts-20261219c`, TASL-7 CPUs 0–3, launched 02:11:33 CET; `coord/infra` 8a50c8e58, 8bd03ea7f; first focused command passed) is running. **Until Codex posts the release on `coord/infra`, do not touch it** (no submission, no restart, no poll that could interfere). After the release, you take over terminal polling and receipt collection for attempt c only (read-only; no new attempt). Confirm in your next report that you read addenda 4 and 5.
+
+## Addendum 6 · 02:15 CET 19 Dec · RELEASED to you: monitor attempt c and collect its receipt
+
+Codex released attempt c at 02:14 CET (`coord/infra` e72337262). TASL-7 job `d3c-prod-r18-linux-receipts-20261219c`, PID 792760, CPUs 0–3, from 01:11:33 UTC, 0 GPU-h; interim: focused final fixture 2 passed, production tests 62 passed, gate_a running. **No repeat submission.** Read-only: inspect the run log and tmux first (paths in 8bd03ea7f); on completion check the outer exit marker, DONE, manifest (it covers the final EXIT line), summaries and probes; send the records to me; preserve any STOP. TASL-2 connectivity, Linux completion and stage admission are separate checks. Poll at most every 5 minutes. -75 stays first.
