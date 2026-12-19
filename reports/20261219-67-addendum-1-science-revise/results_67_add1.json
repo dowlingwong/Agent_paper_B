@@ -1,0 +1,1359 @@
+{
+  "comparison_to_67": {
+    "G_full": {
+      "after": "3203/2173824",
+      "before": "3203/2173824",
+      "same": true
+    },
+    "G_obs": {
+      "after": "20011125840115/88523880175501312",
+      "before": "20011125840115/88523880175501312",
+      "same": true
+    },
+    "G_real": {
+      "after": "6502224085285295/50989754981088755712",
+      "before": "6502224085285295/50989754981088755712",
+      "same": true
+    },
+    "gap_info": {
+      "after": "2981435346083423/2390144764738535424",
+      "before": "2981435346083423/2390144764738535424",
+      "same": true
+    },
+    "gap_policy": {
+      "after": "5024184398620945/50989754981088755712",
+      "before": "5024184398620945/50989754981088755712",
+      "same": true
+    }
+  },
+  "exact_arithmetic": "fractions.Fraction",
+  "h3_detail": {
+    "average_of_worldwise_maxima_G_full": "7/60",
+    "instance": "H3 cue independent of environment (two worlds, prior 1/2 each, C0=-1/2, C1=3/10, margins -1/5,0,1/5)",
+    "maximise_after_pooling_G_obs": "0/1",
+    "note": "Averaging worldwise maxima gives 7/60; maximizing after pooling gives 0. This is the explicit gap between G_full and G_obs on uninformative cue H3.",
+    "pooled_mean_C": "-1/10",
+    "pooled_observable_action": "keep iff m - 1/10 > 0; same as immediate on all three margins",
+    "world_e0_average_full_gain": "1/10",
+    "world_e0_full_gain_per_margin": [
+      "0",
+      "0",
+      "3/10"
+    ],
+    "world_e1_average_full_gain": "2/15",
+    "world_e1_full_gain_per_margin": [
+      "1/10",
+      "3/10",
+      "0"
+    ]
+  },
+  "hand_instances": [
+    {
+      "G_full": "7/60",
+      "G_obs": "1/30",
+      "G_real": "-2/15",
+      "gap_info": "1/12",
+      "gap_policy": "1/6",
+      "instance": "H1 two env., noisy cue",
+      "note": "G_real uses fixed threshold policy; posterior uses x only; all rules discard on zero",
+      "residual": "0"
+    },
+    {
+      "G_full": "7/60",
+      "G_obs": "7/60",
+      "G_real": "7/60",
+      "gap_info": "0",
+      "gap_policy": "0",
+      "instance": "H2 cue reveals env.",
+      "note": "fully revealing cue",
+      "residual": "0"
+    },
+    {
+      "G_full": "7/60",
+      "G_obs": "0",
+      "G_real": "0",
+      "gap_info": "7/60",
+      "gap_policy": "0",
+      "instance": "H3 cue independent of env.",
+      "note": "worldwise-max average 7/60 vs pooled max 0, see h3_detail",
+      "residual": "0"
+    },
+    {
+      "G_full": "7/60",
+      "G_obs": "1/30",
+      "G_real": "1/30",
+      "gap_info": "1/12",
+      "gap_policy": "0",
+      "instance": "H4 realised = posterior",
+      "note": "gap_policy=0",
+      "residual": "0"
+    },
+    {
+      "G_full": "7/60",
+      "G_obs": "7/60",
+      "G_real": "-2/15",
+      "gap_info": "0 (true 1/12)",
+      "gap_policy": "1/4",
+      "instance": "F1 env-id leak",
+      "note": "observable constraint violated; gap_info collapses",
+      "residual": "0"
+    },
+    {
+      "G_full": "7/60",
+      "G_obs": "1/60",
+      "G_real": "-2/15",
+      "gap_info": "1/10",
+      "gap_policy": "3/20",
+      "instance": "F2 misspecified prior",
+      "note": "wrong prior, not Bayes mixture policy",
+      "residual": "0"
+    },
+    {
+      "G_full": "7/60",
+      "G_obs": "1/30 (wrong-weight -1/30)",
+      "G_real": "-2/15",
+      "gap_info": "1/12",
+      "gap_policy": "1/10 (wrong)",
+      "instance": "F3 mismatched cue weights",
+      "note": "all values must use same population weights",
+      "residual": "0 (correct), -1/15 (mismatched)"
+    }
+  ],
+  "loss_accounting": {
+    "cancellation_worlds": {
+      "by_group": {
+        "null": 4,
+        "opposing": 32,
+        "single": 4
+      },
+      "cells": [
+        {
+          "budget": [
+            1,
+            1
+          ],
+          "group": "opposing",
+          "profile_index": 2
+        },
+        {
+          "budget": [
+            2,
+            2
+          ],
+          "group": "opposing",
+          "profile_index": 2
+        },
+        {
+          "budget": [
+            2,
+            3
+          ],
+          "group": "opposing",
+          "profile_index": 2
+        },
+        {
+          "budget": [
+            2,
+            4
+          ],
+          "group": "opposing",
+          "profile_index": 2
+        },
+        {
+          "budget": [
+            1,
+            1
+          ],
+          "group": "opposing",
+          "profile_index": 4
+        },
+        {
+          "budget": [
+            2,
+            2
+          ],
+          "group": "opposing",
+          "profile_index": 4
+        },
+        {
+          "budget": [
+            2,
+            4
+          ],
+          "group": "single",
+          "profile_index": 5
+        },
+        {
+          "budget": [
+            1,
+            1
+          ],
+          "group": "opposing",
+          "profile_index": 6
+        },
+        {
+          "budget": [
+            2,
+            2
+          ],
+          "group": "opposing",
+          "profile_index": 6
+        },
+        {
+          "budget": [
+            2,
+            3
+          ],
+          "group": "opposing",
+          "profile_index": 6
+        },
+        {
+          "budget": [
+            2,
+            4
+          ],
+          "group": "opposing",
+          "profile_index": 6
+        },
+        {
+          "budget": [
+            1,
+            1
+          ],
+          "group": "opposing",
+          "profile_index": 8
+        },
+        {
+          "budget": [
+            2,
+            2
+          ],
+          "group": "opposing",
+          "profile_index": 8
+        },
+        {
+          "budget": [
+            1,
+            1
+          ],
+          "group": "opposing",
+          "profile_index": 12
+        },
+        {
+          "budget": [
+            2,
+            2
+          ],
+          "group": "opposing",
+          "profile_index": 12
+        },
+        {
+          "budget": [
+            1,
+            1
+          ],
+          "group": "opposing",
+          "profile_index": 14
+        },
+        {
+          "budget": [
+            2,
+            2
+          ],
+          "group": "opposing",
+          "profile_index": 14
+        },
+        {
+          "budget": [
+            2,
+            4
+          ],
+          "group": "single",
+          "profile_index": 17
+        },
+        {
+          "budget": [
+            1,
+            1
+          ],
+          "group": "null",
+          "profile_index": 18
+        },
+        {
+          "budget": [
+            2,
+            2
+          ],
+          "group": "null",
+          "profile_index": 18
+        },
+        {
+          "budget": [
+            2,
+            3
+          ],
+          "group": "null",
+          "profile_index": 18
+        },
+        {
+          "budget": [
+            2,
+            4
+          ],
+          "group": "null",
+          "profile_index": 18
+        },
+        {
+          "budget": [
+            2,
+            4
+          ],
+          "group": "single",
+          "profile_index": 19
+        },
+        {
+          "budget": [
+            1,
+            1
+          ],
+          "group": "opposing",
+          "profile_index": 22
+        },
+        {
+          "budget": [
+            2,
+            2
+          ],
+          "group": "opposing",
+          "profile_index": 22
+        },
+        {
+          "budget": [
+            1,
+            1
+          ],
+          "group": "opposing",
+          "profile_index": 24
+        },
+        {
+          "budget": [
+            2,
+            2
+          ],
+          "group": "opposing",
+          "profile_index": 24
+        },
+        {
+          "budget": [
+            1,
+            1
+          ],
+          "group": "opposing",
+          "profile_index": 28
+        },
+        {
+          "budget": [
+            2,
+            2
+          ],
+          "group": "opposing",
+          "profile_index": 28
+        },
+        {
+          "budget": [
+            1,
+            1
+          ],
+          "group": "opposing",
+          "profile_index": 30
+        },
+        {
+          "budget": [
+            2,
+            2
+          ],
+          "group": "opposing",
+          "profile_index": 30
+        },
+        {
+          "budget": [
+            2,
+            3
+          ],
+          "group": "opposing",
+          "profile_index": 30
+        },
+        {
+          "budget": [
+            2,
+            4
+          ],
+          "group": "opposing",
+          "profile_index": 30
+        },
+        {
+          "budget": [
+            2,
+            4
+          ],
+          "group": "single",
+          "profile_index": 31
+        },
+        {
+          "budget": [
+            1,
+            1
+          ],
+          "group": "opposing",
+          "profile_index": 32
+        },
+        {
+          "budget": [
+            2,
+            2
+          ],
+          "group": "opposing",
+          "profile_index": 32
+        },
+        {
+          "budget": [
+            1,
+            1
+          ],
+          "group": "opposing",
+          "profile_index": 34
+        },
+        {
+          "budget": [
+            2,
+            2
+          ],
+          "group": "opposing",
+          "profile_index": 34
+        },
+        {
+          "budget": [
+            2,
+            3
+          ],
+          "group": "opposing",
+          "profile_index": 34
+        },
+        {
+          "budget": [
+            2,
+            4
+          ],
+          "group": "opposing",
+          "profile_index": 34
+        }
+      ],
+      "n_profile_budget_cells": 40,
+      "out_of_148": 148
+    },
+    "definitions": {
+      "B": "sum of positive gains on switches away from immediate (weighted per-decision average; counts/mass reported)",
+      "G": "B - H; G_full - G = H + M",
+      "H": "sum of loss magnitudes on switches away from immediate",
+      "M": "sum of |q| on agreements with a suboptimal immediate rule",
+      "cancellation": "world cells with continuation effect C=0 (null profile or exact channel cancellation); separate sub-breakdown",
+      "neutral": "switch away from immediate with expected gain zero (terminal tie q=0)",
+      "other_agree": "agreement when immediate is optimal or q=0"
+    },
+    "fitted": {
+      "all": {
+        "B_count": "172121/16",
+        "B_gain": "751703209065642811/1223754119546130137088",
+        "B_mass": "3665028616984185/88523880175501312",
+        "G_full_gain": "3203/2173824",
+        "G_full_minus_G": "205884415345201907/152969264943266267136",
+        "G_gain": "6502224085285295/50989754981088755712",
+        "H_count": "382317/16",
+        "H_gain": "595649831018795731/1223754119546130137088",
+        "H_mass": "12985488695518433/354095520702005248",
+        "H_plus_M": "205884415345201907/152969264943266267136",
+        "M_gain": "350475163914273175/407918039848710045696",
+        "M_mass": "7805076683975047/88523880175501312",
+        "agree_count": "4427457/16",
+        "agree_mass": "4752657832333917/5207287069147136",
+        "cancellation": {
+          "B_count": "0/1",
+          "B_gain": "0/1",
+          "B_mass": "0/1",
+          "G_gain": "-4154590968854593/33993169987392503808",
+          "H_count": "129479/16",
+          "H_gain": "4154590968854593/33993169987392503808",
+          "H_mass": "2700707224597363/177047760351002624",
+          "M_gain": "0/1",
+          "M_mass": "0/1",
+          "agree_count": "1190841/16",
+          "agree_mass": "43789204515988109/177047760351002624",
+          "identity_G_eq_B_minus_H": "0/1",
+          "immediate_tie_count": "5000/1",
+          "mass_sum_check": "-27/37",
+          "missed_count": "0/1",
+          "missed_mass": "0/1",
+          "neutral_count": "2480/1",
+          "neutral_mass": "2657879492629/345796406935552",
+          "other_agree_count": "1190841/16",
+          "other_agree_mass": "43789204515988109/177047760351002624",
+          "raw_count": "85000/1",
+          "switch_count": "169159/16",
+          "switch_mass": "4061541524823411/177047760351002624",
+          "terminal_tie_count": "5000/1"
+        },
+        "identity_G_eq_B_minus_H": "0/1",
+        "identity_Gfull_minus_G_eq_H_plus_M": "0/1",
+        "immediate_tie_count": "18500/1",
+        "mass_sum_check": "0/1",
+        "missed_count": "479879/16",
+        "missed_mass": "7805076683975047/88523880175501312",
+        "neutral_count": "50105/16",
+        "neutral_mass": "3269184939843719/354095520702005248",
+        "other_agree_count": "1973789/8",
+        "other_agree_mass": "36495053232850771/44261940087750656",
+        "ratio_Gfit_Gfull": "19506672255855885/225391087601057792",
+        "ratio_Gfit_Gobs": "1300444817057059/2305281696781248",
+        "ratio_Gobs_Gfull": "540300397683105/3521735743766528",
+        "raw_count": "314500/1",
+        "switch_count": "604543/16",
+        "switch_mass": "454629236813219/5207287069147136",
+        "terminal_tie_count": "11500/1"
+      },
+      "null": {
+        "B_count": "0/1",
+        "B_gain": "0/1",
+        "B_mass": "0/1",
+        "G_full_gain": "0/1",
+        "G_full_minus_G": "396601/855638016",
+        "G_gain": "-396601/855638016",
+        "H_count": "12371/16",
+        "H_gain": "396601/855638016",
+        "H_mass": "254385/164888576",
+        "H_plus_M": "396601/855638016",
+        "M_gain": "0/1",
+        "M_mass": "0/1",
+        "agree_count": "119661/16",
+        "agree_mass": "4077903/164888576",
+        "cancellation": {
+          "B_count": "0/1",
+          "B_gain": "0/1",
+          "B_mass": "0/1",
+          "G_gain": "-396601/855638016",
+          "H_count": "12371/16",
+          "H_gain": "396601/855638016",
+          "H_mass": "254385/164888576",
+          "M_gain": "0/1",
+          "M_mass": "0/1",
+          "agree_count": "119661/16",
+          "agree_mass": "4077903/164888576",
+          "identity_G_eq_B_minus_H": "0/1",
+          "immediate_tie_count": "500/1",
+          "mass_sum_check": "0/1",
+          "missed_count": "0/1",
+          "missed_mass": "0/1",
+          "neutral_count": "248/1",
+          "neutral_mass": "485/644096",
+          "other_agree_count": "119661/16",
+          "other_agree_mass": "4077903/164888576",
+          "raw_count": "8500/1",
+          "switch_count": "16339/16",
+          "switch_mass": "378545/164888576",
+          "terminal_tie_count": "500/1"
+        },
+        "identity_G_eq_B_minus_H": "0/1",
+        "identity_Gfull_minus_G_eq_H_plus_M": "0/1",
+        "immediate_tie_count": "500/1",
+        "mass_sum_check": "0/1",
+        "missed_count": "0/1",
+        "missed_mass": "0/1",
+        "neutral_count": "248/1",
+        "neutral_mass": "485/644096",
+        "other_agree_count": "119661/16",
+        "other_agree_mass": "4077903/164888576",
+        "ratio_Gfit_Gfull": null,
+        "ratio_Gfit_Gobs": null,
+        "ratio_Gobs_Gfull": null,
+        "raw_count": "8500/1",
+        "switch_count": "16339/16",
+        "switch_mass": "378545/164888576",
+        "terminal_tie_count": "500/1"
+      },
+      "opposing": {
+        "B_count": "51107/8",
+        "B_gain": "378037269319252795/793786455921814142976",
+        "B_mass": "2067135568393849/88523880175501312",
+        "G_full_gain": "101/88128",
+        "G_full_minus_G": "114225621887030003/99223306990226767872",
+        "G_gain": "-56636810658331/11024811887802974208",
+        "H_count": "127073/8",
+        "H_gain": "382115119686652627/793786455921814142976",
+        "H_mass": "8887932112790753/354095520702005248",
+        "H_plus_M": "114225621887030003/99223306990226767872",
+        "M_gain": "177229951803195799/264595485307271380992",
+        "M_mass": "4406788895951239/88523880175501312",
+        "agree_count": "358983/2",
+        "agree_mass": "52547710244124717/88523880175501312",
+        "cancellation": {
+          "B_count": "0/1",
+          "B_gain": "0/1",
+          "B_mass": "0/1",
+          "G_gain": "-3469794812934209/22049623775605948416",
+          "H_count": "26933/4",
+          "H_gain": "3469794812934209/22049623775605948416",
+          "H_mass": "2238082251928435/177047760351002624",
+          "M_gain": "0/1",
+          "M_mass": "0/1",
+          "agree_count": "237131/4",
+          "agree_mass": "34948824515814029/177047760351002624",
+          "identity_G_eq_B_minus_H": "0/1",
+          "immediate_tie_count": "4000/1",
+          "mass_sum_check": "-16/37",
+          "missed_count": "0/1",
+          "missed_mass": "0/1",
+          "neutral_count": "1984/1",
+          "neutral_mass": "2136113408021/345796406935552",
+          "other_agree_count": "237131/4",
+          "other_agree_mass": "34948824515814029/177047760351002624",
+          "raw_count": "68000/1",
+          "switch_count": "34869/4",
+          "switch_mass": "3331772316835187/177047760351002624",
+          "terminal_tie_count": "4000/1"
+        },
+        "identity_G_eq_B_minus_H": "0/1",
+        "identity_Gfull_minus_G_eq_H_plus_M": "0/1",
+        "immediate_tie_count": "12000/1",
+        "mass_sum_check": "0/1",
+        "missed_count": "132893/8",
+        "missed_mass": "4406788895951239/88523880175501312",
+        "neutral_count": "2236/1",
+        "neutral_mass": "2336265633030279/354095520702005248",
+        "other_agree_count": "1303039/8",
+        "other_agree_mass": "1415909451416867/2603643534573568",
+        "ratio_Gfit_Gfull": "-509731295924979/113715890591105024",
+        "ratio_Gfit_Gobs": "-56636810658331/1492019225736768",
+        "ratio_Gobs_Gfull": "209815203619233/1776810790486016",
+        "raw_count": "204000/1",
+        "switch_count": "49017/2",
+        "switch_mass": "4873185004849107/88523880175501312",
+        "terminal_tie_count": "7500/1"
+      },
+      "single": {
+        "B_count": "69907/16",
+        "B_gain": "1900563251477/2018703348596736",
+        "B_mass": "11473841399/635655159808",
+        "G_full_gain": "529/235008",
+        "G_full_minus_G": "912907731049/504675837149184",
+        "G_gain": "223111118743/504675837149184",
+        "H_count": "14475/2",
+        "H_gain": "1008118776505/2018703348596736",
+        "H_mass": "108376127775/10806137716736",
+        "H_plus_M": "912907731049/504675837149184",
+        "M_gain": "881170715897/672901116198912",
+        "M_mass": "414830052249/10806137716736",
+        "agree_count": "358983/4",
+        "agree_mass": "795232098477/2701534429184",
+        "cancellation": {
+          "B_count": "0/1",
+          "B_gain": "0/1",
+          "B_mass": "0/1",
+          "G_gain": "-116213215/4947802324992",
+          "H_count": "586/1",
+          "H_gain": "116213215/4947802324992",
+          "H_mass": "2891253033/2701534429184",
+          "M_gain": "0/1",
+          "M_mass": "0/1",
+          "agree_count": "7666/1",
+          "agree_mass": "68081130903/2701534429184",
+          "identity_G_eq_B_minus_H": "0/1",
+          "immediate_tie_count": "500/1",
+          "mass_sum_check": "-11/37",
+          "missed_count": "0/1",
+          "missed_mass": "0/1",
+          "neutral_count": "248/1",
+          "neutral_mass": "31907189/42211475456",
+          "other_agree_count": "7666/1",
+          "other_agree_mass": "68081130903/2701534429184",
+          "raw_count": "8500/1",
+          "switch_count": "834/1",
+          "switch_mass": "4933313129/2701534429184",
+          "terminal_tie_count": "500/1"
+        },
+        "identity_G_eq_B_minus_H": "0/1",
+        "identity_Gfull_minus_G_eq_H_plus_M": "0/1",
+        "immediate_tie_count": "6000/1",
+        "mass_sum_check": "0/1",
+        "missed_count": "214093/16",
+        "missed_mass": "414830052249/10806137716736",
+        "neutral_count": "10361/16",
+        "neutral_mass": "10166744035/5403068858368",
+        "other_agree_count": "1221839/16",
+        "other_agree_mass": "2766098341659/10806137716736",
+        "ratio_Gfit_Gfull": "223111118743/1136018849792",
+        "ratio_Gfit_Gobs": "223111118743/222750273216",
+        "ratio_Gobs_Gfull": "3480473019/17750294528",
+        "raw_count": "102000/1",
+        "switch_count": "49017/4",
+        "switch_mass": "80941229907/2701534429184",
+        "terminal_tie_count": "3500/1"
+      }
+    },
+    "full": {
+      "all": {
+        "B_count": "40750/1",
+        "B_gain": "3203/2173824",
+        "B_mass": "163/1258",
+        "G_full_gain": "3203/2173824",
+        "G_full_minus_G": "0/1",
+        "G_gain": "3203/2173824",
+        "H_count": "0/1",
+        "H_gain": "0/1",
+        "H_mass": "0/1",
+        "H_plus_M": "0/1",
+        "M_gain": "0/1",
+        "M_mass": "0/1",
+        "agree_count": "270500/1",
+        "agree_mass": "541/629",
+        "cancellation": {
+          "B_count": "0/1",
+          "B_gain": "0/1",
+          "B_mass": "0/1",
+          "G_gain": "0/1",
+          "H_count": "0/1",
+          "H_gain": "0/1",
+          "H_mass": "0/1",
+          "M_gain": "0/1",
+          "M_mass": "0/1",
+          "agree_count": "85000/1",
+          "agree_mass": "10/37",
+          "identity_G_eq_B_minus_H": "0/1",
+          "immediate_tie_count": "5000/1",
+          "mass_sum_check": "-27/37",
+          "missed_count": "0/1",
+          "missed_mass": "0/1",
+          "neutral_count": "0/1",
+          "neutral_mass": "0/1",
+          "other_agree_count": "85000/1",
+          "other_agree_mass": "10/37",
+          "raw_count": "85000/1",
+          "switch_count": "0/1",
+          "switch_mass": "0/1",
+          "terminal_tie_count": "5000/1"
+        },
+        "identity_G_eq_B_minus_H": "0/1",
+        "identity_Gfull_minus_G_eq_H_plus_M": "0/1",
+        "immediate_tie_count": "18500/1",
+        "mass_sum_check": "0/1",
+        "missed_count": "0/1",
+        "missed_mass": "0/1",
+        "neutral_count": "3250/1",
+        "neutral_mass": "13/1258",
+        "other_agree_count": "270500/1",
+        "other_agree_mass": "541/629",
+        "ratio_Gfit_Gfull": "19506672255855885/225391087601057792",
+        "ratio_Gfit_Gobs": "1300444817057059/2305281696781248",
+        "ratio_Gobs_Gfull": "540300397683105/3521735743766528",
+        "raw_count": "314500/1",
+        "switch_count": "44000/1",
+        "switch_mass": "88/629",
+        "terminal_tie_count": "11500/1"
+      },
+      "null": {
+        "B_count": "0/1",
+        "B_gain": "0/1",
+        "B_mass": "0/1",
+        "G_full_gain": "0/1",
+        "G_full_minus_G": "0/1",
+        "G_gain": "0/1",
+        "H_count": "0/1",
+        "H_gain": "0/1",
+        "H_mass": "0/1",
+        "H_plus_M": "0/1",
+        "M_gain": "0/1",
+        "M_mass": "0/1",
+        "agree_count": "8500/1",
+        "agree_mass": "1/37",
+        "cancellation": {
+          "B_count": "0/1",
+          "B_gain": "0/1",
+          "B_mass": "0/1",
+          "G_gain": "0/1",
+          "H_count": "0/1",
+          "H_gain": "0/1",
+          "H_mass": "0/1",
+          "M_gain": "0/1",
+          "M_mass": "0/1",
+          "agree_count": "8500/1",
+          "agree_mass": "1/37",
+          "identity_G_eq_B_minus_H": "0/1",
+          "immediate_tie_count": "500/1",
+          "mass_sum_check": "0/1",
+          "missed_count": "0/1",
+          "missed_mass": "0/1",
+          "neutral_count": "0/1",
+          "neutral_mass": "0/1",
+          "other_agree_count": "8500/1",
+          "other_agree_mass": "1/37",
+          "raw_count": "8500/1",
+          "switch_count": "0/1",
+          "switch_mass": "0/1",
+          "terminal_tie_count": "500/1"
+        },
+        "identity_G_eq_B_minus_H": "0/1",
+        "identity_Gfull_minus_G_eq_H_plus_M": "0/1",
+        "immediate_tie_count": "500/1",
+        "mass_sum_check": "0/1",
+        "missed_count": "0/1",
+        "missed_mass": "0/1",
+        "neutral_count": "0/1",
+        "neutral_mass": "0/1",
+        "other_agree_count": "8500/1",
+        "other_agree_mass": "1/37",
+        "ratio_Gfit_Gfull": null,
+        "ratio_Gfit_Gobs": null,
+        "ratio_Gobs_Gfull": null,
+        "raw_count": "8500/1",
+        "switch_count": "0/1",
+        "switch_mass": "0/1",
+        "terminal_tie_count": "500/1"
+      },
+      "opposing": {
+        "B_count": "23000/1",
+        "B_gain": "101/88128",
+        "B_mass": "46/629",
+        "G_full_gain": "101/88128",
+        "G_full_minus_G": "0/1",
+        "G_gain": "101/88128",
+        "H_count": "0/1",
+        "H_gain": "0/1",
+        "H_mass": "0/1",
+        "H_plus_M": "0/1",
+        "M_gain": "0/1",
+        "M_mass": "0/1",
+        "agree_count": "179250/1",
+        "agree_mass": "717/1258",
+        "cancellation": {
+          "B_count": "0/1",
+          "B_gain": "0/1",
+          "B_mass": "0/1",
+          "G_gain": "0/1",
+          "H_count": "0/1",
+          "H_gain": "0/1",
+          "H_mass": "0/1",
+          "M_gain": "0/1",
+          "M_mass": "0/1",
+          "agree_count": "68000/1",
+          "agree_mass": "8/37",
+          "identity_G_eq_B_minus_H": "0/1",
+          "immediate_tie_count": "4000/1",
+          "mass_sum_check": "-16/37",
+          "missed_count": "0/1",
+          "missed_mass": "0/1",
+          "neutral_count": "0/1",
+          "neutral_mass": "0/1",
+          "other_agree_count": "68000/1",
+          "other_agree_mass": "8/37",
+          "raw_count": "68000/1",
+          "switch_count": "0/1",
+          "switch_mass": "0/1",
+          "terminal_tie_count": "4000/1"
+        },
+        "identity_G_eq_B_minus_H": "0/1",
+        "identity_Gfull_minus_G_eq_H_plus_M": "0/1",
+        "immediate_tie_count": "12000/1",
+        "mass_sum_check": "0/1",
+        "missed_count": "0/1",
+        "missed_mass": "0/1",
+        "neutral_count": "1750/1",
+        "neutral_mass": "7/1258",
+        "other_agree_count": "179250/1",
+        "other_agree_mass": "717/1258",
+        "ratio_Gfit_Gfull": "-509731295924979/113715890591105024",
+        "ratio_Gfit_Gobs": "-56636810658331/1492019225736768",
+        "ratio_Gobs_Gfull": "209815203619233/1776810790486016",
+        "raw_count": "204000/1",
+        "switch_count": "24750/1",
+        "switch_mass": "99/1258",
+        "terminal_tie_count": "7500/1"
+      },
+      "single": {
+        "B_count": "17750/1",
+        "B_gain": "529/235008",
+        "B_mass": "71/1258",
+        "G_full_gain": "529/235008",
+        "G_full_minus_G": "0/1",
+        "G_gain": "529/235008",
+        "H_count": "0/1",
+        "H_gain": "0/1",
+        "H_mass": "0/1",
+        "H_plus_M": "0/1",
+        "M_gain": "0/1",
+        "M_mass": "0/1",
+        "agree_count": "82750/1",
+        "agree_mass": "331/1258",
+        "cancellation": {
+          "B_count": "0/1",
+          "B_gain": "0/1",
+          "B_mass": "0/1",
+          "G_gain": "0/1",
+          "H_count": "0/1",
+          "H_gain": "0/1",
+          "H_mass": "0/1",
+          "M_gain": "0/1",
+          "M_mass": "0/1",
+          "agree_count": "8500/1",
+          "agree_mass": "1/37",
+          "identity_G_eq_B_minus_H": "0/1",
+          "immediate_tie_count": "500/1",
+          "mass_sum_check": "-11/37",
+          "missed_count": "0/1",
+          "missed_mass": "0/1",
+          "neutral_count": "0/1",
+          "neutral_mass": "0/1",
+          "other_agree_count": "8500/1",
+          "other_agree_mass": "1/37",
+          "raw_count": "8500/1",
+          "switch_count": "0/1",
+          "switch_mass": "0/1",
+          "terminal_tie_count": "500/1"
+        },
+        "identity_G_eq_B_minus_H": "0/1",
+        "identity_Gfull_minus_G_eq_H_plus_M": "0/1",
+        "immediate_tie_count": "6000/1",
+        "mass_sum_check": "0/1",
+        "missed_count": "0/1",
+        "missed_mass": "0/1",
+        "neutral_count": "1500/1",
+        "neutral_mass": "3/629",
+        "other_agree_count": "82750/1",
+        "other_agree_mass": "331/1258",
+        "ratio_Gfit_Gfull": "223111118743/1136018849792",
+        "ratio_Gfit_Gobs": "223111118743/222750273216",
+        "ratio_Gobs_Gfull": "3480473019/17750294528",
+        "raw_count": "102000/1",
+        "switch_count": "19250/1",
+        "switch_mass": "77/1258",
+        "terminal_tie_count": "3500/1"
+      }
+    },
+    "observable": {
+      "all": {
+        "B_count": "7470/1",
+        "B_gain": "1002663893345647/2124573124212031488",
+        "B_mass": "20374118098311/691592813871104",
+        "G_full_gain": "3203/2173824",
+        "G_full_minus_G": "2981435346083423/2390144764738535424",
+        "G_gain": "20011125840115/88523880175501312",
+        "H_count": "13044/1",
+        "H_gain": "522396873182887/2124573124212031488",
+        "H_mass": "7007345704435/345796406935552",
+        "H_plus_M": "2981435346083423/2390144764738535424",
+        "M_gain": "19149910910021401/19121158117908283392",
+        "M_mass": "69236079565433/691592813871104",
+        "agree_count": "291486/1",
+        "agree_mass": "1304507423347265/1383185627742208",
+        "cancellation": {
+          "B_count": "0/1",
+          "B_gain": "0/1",
+          "B_mass": "0/1",
+          "G_gain": "-25572026719301/531143281053007872",
+          "H_count": "4118/1",
+          "H_gain": "25572026719301/531143281053007872",
+          "H_mass": "21812850319323/2766371255484416",
+          "M_gain": "0/1",
+          "M_mass": "0/1",
+          "agree_count": "78586/1",
+          "agree_mass": "707408932080219/2766371255484416",
+          "identity_G_eq_B_minus_H": "0/1",
+          "immediate_tie_count": "5000/1",
+          "mass_sum_check": "-27/37",
+          "missed_count": "0/1",
+          "missed_mass": "0/1",
+          "neutral_count": "2296/1",
+          "neutral_mass": "9223062244069/1383185627742208",
+          "other_agree_count": "78586/1",
+          "other_agree_mass": "707408932080219/2766371255484416",
+          "raw_count": "85000/1",
+          "switch_count": "6414/1",
+          "switch_mass": "40258974807461/2766371255484416",
+          "terminal_tie_count": "5000/1"
+        },
+        "identity_G_eq_B_minus_H": "0/1",
+        "identity_Gfull_minus_G_eq_H_plus_M": "0/1",
+        "immediate_tie_count": "18500/1",
+        "mass_sum_check": "0/1",
+        "missed_count": "33280/1",
+        "missed_mass": "69236079565433/691592813871104",
+        "neutral_count": "2500/1",
+        "neutral_mass": "9900585380581/1383185627742208",
+        "other_agree_count": "258206/1",
+        "other_agree_mass": "1166035264216399/1383185627742208",
+        "ratio_Gfit_Gfull": "19506672255855885/225391087601057792",
+        "ratio_Gfit_Gobs": "1300444817057059/2305281696781248",
+        "ratio_Gobs_Gfull": "540300397683105/3521735743766528",
+        "raw_count": "314500/1",
+        "switch_count": "23014/1",
+        "switch_mass": "78678204394943/1383185627742208",
+        "terminal_tie_count": "11500/1"
+      },
+      "null": {
+        "B_count": "0/1",
+        "B_gain": "0/1",
+        "B_mass": "0/1",
+        "G_full_gain": "0/1",
+        "G_full_minus_G": "2413/13369344",
+        "G_gain": "-2413/13369344",
+        "H_count": "390/1",
+        "H_gain": "2413/13369344",
+        "H_mass": "2021/2576384",
+        "H_plus_M": "2413/13369344",
+        "M_gain": "0/1",
+        "M_mass": "0/1",
+        "agree_count": "7878/1",
+        "agree_mass": "3875/151552",
+        "cancellation": {
+          "B_count": "0/1",
+          "B_gain": "0/1",
+          "B_mass": "0/1",
+          "G_gain": "-2413/13369344",
+          "H_count": "390/1",
+          "H_gain": "2413/13369344",
+          "H_mass": "2021/2576384",
+          "M_gain": "0/1",
+          "M_mass": "0/1",
+          "agree_count": "7878/1",
+          "agree_mass": "3875/151552",
+          "identity_G_eq_B_minus_H": "0/1",
+          "immediate_tie_count": "500/1",
+          "mass_sum_check": "0/1",
+          "missed_count": "0/1",
+          "missed_mass": "0/1",
+          "neutral_count": "232/1",
+          "neutral_mass": "217/322048",
+          "other_agree_count": "7878/1",
+          "other_agree_mass": "3875/151552",
+          "raw_count": "8500/1",
+          "switch_count": "622/1",
+          "switch_mass": "221/151552",
+          "terminal_tie_count": "500/1"
+        },
+        "identity_G_eq_B_minus_H": "0/1",
+        "identity_Gfull_minus_G_eq_H_plus_M": "0/1",
+        "immediate_tie_count": "500/1",
+        "mass_sum_check": "0/1",
+        "missed_count": "0/1",
+        "missed_mass": "0/1",
+        "neutral_count": "232/1",
+        "neutral_mass": "217/322048",
+        "other_agree_count": "7878/1",
+        "other_agree_mass": "3875/151552",
+        "ratio_Gfit_Gfull": null,
+        "ratio_Gfit_Gobs": null,
+        "ratio_Gobs_Gfull": null,
+        "raw_count": "8500/1",
+        "switch_count": "622/1",
+        "switch_mass": "221/151552",
+        "terminal_tie_count": "500/1"
+      },
+      "opposing": {
+        "B_count": "4452/1",
+        "B_gain": "4666460893466855/12402913373778345984",
+        "B_mass": "11648213951879/691592813871104",
+        "G_full_gain": "101/88128",
+        "G_full_minus_G": "1566995586866783/1550364171722293248",
+        "G_gain": "2590311155793/19140298416324608",
+        "H_count": "8652/1",
+        "H_gain": "2987939264512991/12402913373778345984",
+        "H_mass": "4833941329395/345796406935552",
+        "H_plus_M": "1566995586866783/1550364171722293248",
+        "M_gain": "9548025430421273/12402913373778345984",
+        "M_mass": "38929320925817/691592813871104",
+        "agree_count": "189072/1",
+        "agree_mass": "847268394881601/1383185627742208",
+        "cancellation": {
+          "B_count": "0/1",
+          "B_gain": "0/1",
+          "B_mass": "0/1",
+          "G_gain": "-21310511193157/344525371493842944",
+          "H_count": "3448/1",
+          "H_gain": "21310511193157/344525371493842944",
+          "H_mass": "18055767384027/2766371255484416",
+          "M_gain": "0/1",
+          "M_mass": "0/1",
+          "agree_count": "62728/1",
+          "agree_mass": "565476757801563/2766371255484416",
+          "identity_G_eq_B_minus_H": "0/1",
+          "immediate_tie_count": "4000/1",
+          "mass_sum_check": "-16/37",
+          "missed_count": "0/1",
+          "missed_mass": "0/1",
+          "neutral_count": "1824/1",
+          "neutral_mass": "7300900162277/1383185627742208",
+          "other_agree_count": "62728/1",
+          "other_agree_mass": "565476757801563/2766371255484416",
+          "raw_count": "68000/1",
+          "switch_count": "5272/1",
+          "switch_mass": "32657567708581/2766371255484416",
+          "terminal_tie_count": "4000/1"
+        },
+        "identity_G_eq_B_minus_H": "0/1",
+        "identity_Gfull_minus_G_eq_H_plus_M": "0/1",
+        "immediate_tie_count": "12000/1",
+        "mass_sum_check": "0/1",
+        "missed_count": "18548/1",
+        "missed_mass": "38929320925817/691592813871104",
+        "neutral_count": "1824/1",
+        "neutral_mass": "7300900162277/1383185627742208",
+        "other_agree_count": "170524/1",
+        "other_agree_mass": "769409753029967/1383185627742208",
+        "ratio_Gfit_Gfull": "-509731295924979/113715890591105024",
+        "ratio_Gfit_Gobs": "-56636810658331/1492019225736768",
+        "ratio_Gobs_Gfull": "209815203619233/1776810790486016",
+        "raw_count": "204000/1",
+        "switch_count": "14928/1",
+        "switch_mass": "49933093383615/1383185627742208",
+        "terminal_tie_count": "7500/1"
+      },
+      "single": {
+        "B_count": "3018/1",
+        "B_gain": "132980778401/189253438930944",
+        "B_mass": "532586923/42211475456",
+        "G_full_gain": "529/235008",
+        "G_full_minus_G": "14269821509/7885559955456",
+        "G_gain": "68244569/154618822656",
+        "H_count": "4002/1",
+        "H_gain": "49449425945/189253438930944",
+        "H_mass": "928784349/168845901824",
+        "H_plus_M": "14269821509/7885559955456",
+        "M_gain": "293026290271/189253438930944",
+        "M_mass": "1849777749/42211475456",
+        "agree_count": "94536/1",
+        "agree_mass": "12874531773/42211475456",
+        "cancellation": {
+          "B_count": "0/1",
+          "B_gain": "0/1",
+          "B_mass": "0/1",
+          "G_gain": "-5664661/584115552256",
+          "H_count": "280/1",
+          "H_gain": "5664661/584115552256",
+          "H_mass": "3027059/5276434432",
+          "M_gain": "0/1",
+          "M_mass": "0/1",
+          "agree_count": "7980/1",
+          "agree_mass": "2172834217/84422950912",
+          "identity_G_eq_B_minus_H": "0/1",
+          "immediate_tie_count": "500/1",
+          "mass_sum_check": "-11/37",
+          "missed_count": "0/1",
+          "missed_mass": "0/1",
+          "neutral_count": "240/1",
+          "neutral_mass": "60434215/84422950912",
+          "other_agree_count": "7980/1",
+          "other_agree_mass": "2172834217/84422950912",
+          "raw_count": "8500/1",
+          "switch_count": "520/1",
+          "switch_mass": "108867159/84422950912",
+          "terminal_tie_count": "500/1"
+        },
+        "identity_G_eq_B_minus_H": "0/1",
+        "identity_Gfull_minus_G_eq_H_plus_M": "0/1",
+        "immediate_tie_count": "6000/1",
+        "mass_sum_check": "0/1",
+        "missed_count": "14732/1",
+        "missed_mass": "1849777749/42211475456",
+        "neutral_count": "444/1",
+        "neutral_mass": "203573891/168845901824",
+        "other_agree_count": "79804/1",
+        "other_agree_mass": "1378094253/5276434432",
+        "ratio_Gfit_Gfull": "223111118743/1136018849792",
+        "ratio_Gfit_Gobs": "223111118743/222750273216",
+        "ratio_Gobs_Gfull": "3480473019/17750294528",
+        "raw_count": "102000/1",
+        "switch_count": "7464/1",
+        "switch_mass": "815676483/42211475456",
+        "terminal_tie_count": "3500/1"
+      }
+    }
+  },
+  "provenance": {
+    "files": {
+      "docs/r1/proposals/paperc_icml_outline_20261213/ORACLE.md": "75438c8b28f9088a0717b77ca9cad190a9f99498d960d6027c966b84a4ffd7f6",
+      "docs/r1/proposals/paperc_icml_outline_20261213/PREDICTION.md": "9a2441feab8bf0f0ea7fc1a875e05f247389961a71d50e7ff102f62046fec6a3",
+      "paperC/docs/oracle_v3_manifest.json": "763d70fb5e27a0aa8dc4c1b1c191368ed4a1a25f09c0a7824a5cf8be891ab00b",
+      "paperC/docs/reports/oracle_v3/lock/fits.jsonl": "c126d6ee8c35cc9d8955e566de8923fb3547d440bbc701262218614f327d2732",
+      "paperC/docs/reports/oracle_v3/lock/lock.json": "1536b030000faa0df4363aa9d7765cbb001b7d92d285bb65870d6f13f662d8c2",
+      "paperC/docs/reports/oracle_v3/lock/predictions.jsonl": "24b73344d68c97b08d9dd9f7bd76b91382318943b4b59f98552f35c474468169",
+      "paperC/docs/reports/oracle_v3/score/test.json": "723a4730f994b286e9f0926528fe85896ed322ca361564d801ef899767126db3",
+      "paperC/docs/reports/oracle_v3/score/verdict.json": "dc88691050d8c18c0e0c7b8abb1dd00e8ebad3674bf0d027506d8f7988608581",
+      "paperC/src/paperc/esyn/cue_rule.py": "ab219669c9c54a5672ac3e539b21fef40bbbef065545b1cad2efa2a41b3111de",
+      "paperC/src/paperc/esyn/cue_summary.py": "0a44d4d52411febab2e69945a79e43b38c04b66d64356059c336dd094dccbbac",
+      "paperC/src/paperc/esyn/cue_worlds.py": "114160be8bbca58c46facb2ae071003ccb34b02ffbe97afb38bd179accc14e05",
+      "paperC/src/paperc/esyn/oracle_exact.py": "257844c03744706b2f339f23cff807a1f09165f10043b0d8dcd01df641fb23da",
+      "paperC/src/paperc/esyn/oracle_prices.py": "eab2dd6ec5348724720985fafda776f80c10961fc467016df70d78ba16ae1d23"
+    },
+    "main_commit": "66f9a4c13ce53e0a57d1a4552a00bd1eab09eb91",
+    "oracle_files_unchanged_since_36bf9ed9e": true,
+    "prediction_verification": {
+      "expected": 272000,
+      "fit_digests_verified": 128,
+      "fits_verified": 128,
+      "lines_verified": 272000,
+      "lock_manifest_matches": true,
+      "lock_sha256": "24b73344d68c97b08d9dd9f7bd76b91382318943b4b59f98552f35c474468169",
+      "mismatches": 0
+    },
+    "weighted_coverage": {
+      "budgets": 4,
+      "cues": 125,
+      "group_mass": {
+        "all": "1/1",
+        "null": "1/37",
+        "opposing": "24/37",
+        "single": "12/37"
+      },
+      "margins": 17,
+      "profile_mass": "1/37 each",
+      "profiles": 37,
+      "raw_decisions": 314500,
+      "sum_weights_per_profile": "1/1 for all 37",
+      "total_probability_mass": "1/1"
+    }
+  },
+  "runtime_cpu_s": 52.0893,
+  "source_files_used": {
+    "docs/r1/proposals/paperc_icml_outline_20261213/ORACLE.md": "75438c8b28f9088a0717b77ca9cad190a9f99498d960d6027c966b84a4ffd7f6",
+    "docs/r1/proposals/paperc_icml_outline_20261213/PREDICTION.md": "9a2441feab8bf0f0ea7fc1a875e05f247389961a71d50e7ff102f62046fec6a3",
+    "paperC/docs/oracle_v3_manifest.json": "763d70fb5e27a0aa8dc4c1b1c191368ed4a1a25f09c0a7824a5cf8be891ab00b",
+    "paperC/docs/reports/oracle_v3/lock/fits.jsonl": "c126d6ee8c35cc9d8955e566de8923fb3547d440bbc701262218614f327d2732",
+    "paperC/docs/reports/oracle_v3/lock/lock.json": "1536b030000faa0df4363aa9d7765cbb001b7d92d285bb65870d6f13f662d8c2",
+    "paperC/docs/reports/oracle_v3/lock/predictions.jsonl": "24b73344d68c97b08d9dd9f7bd76b91382318943b4b59f98552f35c474468169",
+    "paperC/docs/reports/oracle_v3/score/test.json": "723a4730f994b286e9f0926528fe85896ed322ca361564d801ef899767126db3",
+    "paperC/docs/reports/oracle_v3/score/verdict.json": "dc88691050d8c18c0e0c7b8abb1dd00e8ebad3674bf0d027506d8f7988608581",
+    "paperC/src/paperc/esyn/cue_rule.py": "ab219669c9c54a5672ac3e539b21fef40bbbef065545b1cad2efa2a41b3111de",
+    "paperC/src/paperc/esyn/cue_summary.py": "0a44d4d52411febab2e69945a79e43b38c04b66d64356059c336dd094dccbbac",
+    "paperC/src/paperc/esyn/cue_worlds.py": "114160be8bbca58c46facb2ae071003ccb34b02ffbe97afb38bd179accc14e05",
+    "paperC/src/paperc/esyn/oracle_exact.py": "257844c03744706b2f339f23cff807a1f09165f10043b0d8dcd01df641fb23da",
+    "paperC/src/paperc/esyn/oracle_prices.py": "eab2dd6ec5348724720985fafda776f80c10961fc467016df70d78ba16ae1d23"
+  },
+  "source_main": "66f9a4c13ce53e0a57d1a4552a00bd1eab09eb91",
+  "task": "compute/20261219-67 addendum 1",
+  "tie_rule": "discard on zero: keep iff expression > 0 for immediate (m>0), full (m+C>0), observable (m+E[C|x]>0), fitted (m+hat>0); ties m=0 or q=0 discard",
+  "ties": {
+    "fitted": {
+      "all": {
+        "immediate_ties_count": "18500/1",
+        "immediate_ties_mass": "1/17",
+        "rule_switch_mass": "454629236813219/5207287069147136",
+        "terminal_ties_count": "11500/1",
+        "terminal_ties_mass": "23/629",
+        "tie_rule": "discard_on_zero (keep iff strictly > 0) for immediate, full, observable and fitted"
+      },
+      "null": {
+        "immediate_ties_count": "500/1",
+        "immediate_ties_mass": "1/629",
+        "rule_switch_mass": "378545/164888576",
+        "terminal_ties_count": "500/1",
+        "terminal_ties_mass": "1/629",
+        "tie_rule": "discard_on_zero (keep iff strictly > 0) for immediate, full, observable and fitted"
+      },
+      "opposing": {
+        "immediate_ties_count": "12000/1",
+        "immediate_ties_mass": "24/629",
+        "rule_switch_mass": "4873185004849107/88523880175501312",
+        "terminal_ties_count": "7500/1",
+        "terminal_ties_mass": "15/629",
+        "tie_rule": "discard_on_zero (keep iff strictly > 0) for immediate, full, observable and fitted"
+      },
+      "single": {
+        "immediate_ties_count": "6000/1",
+        "immediate_ties_mass": "12/629",
+        "rule_switch_mass": "80941229907/2701534429184",
+        "terminal_ties_count": "3500/1",
+        "terminal_ties_mass": "7/629",
+        "tie_rule": "discard_on_zero (keep iff strictly > 0) for immediate, full, observable and fitted"
+      }
+    },
+    "full": {
+      "all": {
+        "immediate_ties_count": "18500/1",
+        "immediate_ties_mass": "1/17",
+        "rule_switch_mass": "88/629",
+        "terminal_ties_count": "11500/1",
+        "terminal_ties_mass": "23/629",
+        "tie_rule": "discard_on_zero (keep iff strictly > 0) for immediate, full, observable and fitted"
+      },
+      "null": {
+        "immediate_ties_count": "500/1",
+        "immediate_ties_mass": "1/629",
+        "rule_switch_mass": "0/1",
+        "terminal_ties_count": "500/1",
+        "terminal_ties_mass": "1/629",
+        "tie_rule": "discard_on_zero (keep iff strictly > 0) for immediate, full, observable and fitted"
+      },
+      "opposing": {
+        "immediate_ties_count": "12000/1",
+        "immediate_ties_mass": "24/629",
+        "rule_switch_mass": "99/1258",
+        "terminal_ties_count": "7500/1",
+        "terminal_ties_mass": "15/629",
+        "tie_rule": "discard_on_zero (keep iff strictly > 0) for immediate, full, observable and fitted"
+      },
+      "single": {
+        "immediate_ties_count": "6000/1",
+        "immediate_ties_mass": "12/629",
+        "rule_switch_mass": "77/1258",
+        "terminal_ties_count": "3500/1",
+        "terminal_ties_mass": "7/629",
+        "tie_rule": "discard_on_zero (keep iff strictly > 0) for immediate, full, observable and fitted"
+      }
+    },
+    "observable": {
+      "all": {
+        "immediate_ties_count": "18500/1",
+        "immediate_ties_mass": "1/17",
+        "rule_switch_mass": "78678204394943/1383185627742208",
+        "terminal_ties_count": "11500/1",
+        "terminal_ties_mass": "23/629",
+        "tie_rule": "discard_on_zero (keep iff strictly > 0) for immediate, full, observable and fitted"
+      },
+      "null": {
+        "immediate_ties_count": "500/1",
+        "immediate_ties_mass": "1/629",
+        "rule_switch_mass": "221/151552",
+        "terminal_ties_count": "500/1",
+        "terminal_ties_mass": "1/629",
+        "tie_rule": "discard_on_zero (keep iff strictly > 0) for immediate, full, observable and fitted"
+      },
+      "opposing": {
+        "immediate_ties_count": "12000/1",
+        "immediate_ties_mass": "24/629",
+        "rule_switch_mass": "49933093383615/1383185627742208",
+        "terminal_ties_count": "7500/1",
+        "terminal_ties_mass": "15/629",
+        "tie_rule": "discard_on_zero (keep iff strictly > 0) for immediate, full, observable and fitted"
+      },
+      "single": {
+        "immediate_ties_count": "6000/1",
+        "immediate_ties_mass": "12/629",
+        "rule_switch_mass": "815676483/42211475456",
+        "terminal_ties_count": "3500/1",
+        "terminal_ties_mass": "7/629",
+        "tie_rule": "discard_on_zero (keep iff strictly > 0) for immediate, full, observable and fitted"
+      }
+    }
+  },
+  "values": {
+    "G_fit": "6502224085285295/50989754981088755712",
+    "G_full": "3203/2173824",
+    "G_obs": "20011125840115/88523880175501312",
+    "gap_info": "2981435346083423/2390144764738535424",
+    "gap_policy": "5024184398620945/50989754981088755712",
+    "ratios": {
+      "G_fit_over_G_full": "19506672255855885/225391087601057792",
+      "G_fit_over_G_obs": "1300444817057059/2305281696781248",
+      "G_obs_over_G_full": "540300397683105/3521735743766528"
+    },
+    "residual": "0/1"
+  },
+  "values_changed_vs_67": []
+}
