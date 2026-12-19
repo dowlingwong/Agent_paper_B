@@ -50,3 +50,23 @@ This note accompanies Compute's corrected record (`coord/compute` 1911ca870, `re
 - **Local's re-check** (cc5b3ca4d) is **ACCEPT WITH MINORS**. The one minor is that the guard has zero tolerance for future skew, so a millisecond telemetry skew causes an immediate persistent STOP. That is fail-safe, never an overrun, but an operational risk.
   - **Coordinator binding:** before any D.3c launch, Compute sets a bounded future-skew tolerance of ≤ 2 s. A timestamp within that tolerance is clamped to `now`; anything beyond it stays untrusted and STOPs.
   - **Gate:** Local re-checks the change with one test. This is a launch condition, not a new design item.
+
+## Revision 4 · 07:07 CET 19 Dec · answer to Science REVISE r3 (`D3C_144_STAGE_R3_SCIENCE_RULING.md`)
+
+- **Compute revision 4** (`coord/compute` d07dd849f, `reports/20261219-76-addendum-12-revision4.md`):
+  - the ≤ 2 s skew tolerance;
+  - an enforced per-unit interruption cap with feasible admission per task;
+  - independent dead-man release of the lease, with its detection latency;
+  - an uncapped actual-cost ledger;
+  - cleared extracts;
+  - campaign- and attempt-bound isolation integrated at the actual search, cache and history consumers;
+  - storage that includes partial audits, with a space check before each attempt.
+- **Local's check of revision 4** (`coord/local` 0fafe1800) was **NOT ACCEPT**:
+  - fresh telemetry that undercounts could pass the per-unit cap and still receive an outcome;
+  - the dead-man timer was armed but never started.
+- **Compute revision 5** (`coord/compute` c3ef1f94d; branch @ `fb31ff281`) fixes both:
+  - counted card-seconds are floored by the held-card wall time, so an undercount gives a STOP with the outcome withheld;
+  - `admit()` starts the dead-man timer.
+  - 50/50 tests pass.
+- **Local's re-check of revision 5** (`coord/local` de1942665) is **ACCEPT**. An extra undercount variant was also refused.
+- **Launch condition (unchanged).** `D3CBudgetGuard`, `DeadmanLeaseRelease` and `D3CStorageGuard` are not yet called from `d3c_production.py` or `tools/d3c_production_wrapper.py`. Local listed the six call sites; their wiring is a **reviewed launch binding** with an integration test, checked by Local before any admission. The isolation consumers are already integrated.
