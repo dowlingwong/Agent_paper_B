@@ -44,8 +44,11 @@ _REPO_ROOT = Path(__file__).resolve().parents[1]
 if str(_REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(_REPO_ROOT))
 
+from r1.c3 import d3c_budget as _B
 from r1.c3.d3c_budget import HOST_HARD_LIMIT_S, host_hard_limit_argv
 
+REAPER_SCRIPT = _REPO_ROOT / "r1/c3/host_hard_limit_reaper.py"
+HOST_TAG_ENV = "PBC_HOST_HARD_LIMIT_TAG"
 DEFAULT_TOKEN_ENV = "D3C_WATCHDOG_TOKEN"
 MAX_HEARTBEAT_INTERVAL_S = 5.0
 MAX_HEARTBEAT_TIMEOUT_S = 5.0
@@ -55,6 +58,16 @@ RELEASE_TIMEOUT_S = 55.0
 
 def utc_text() -> str:
     return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def runtime_path_from_driver_args(driver_args: list[str]) -> Path | None:
+    """Locate the runtime JSON passed to the production driver, if present."""
+    for index, token in enumerate(driver_args):
+        if token == "--runtime" and index + 1 < len(driver_args):
+            return Path(driver_args[index + 1])
+        if token.startswith("--runtime=") and len(token) > len("--runtime="):
+            return Path(token.split("=", 1)[1])
+    return None
 
 
 def derive_freeze_marker(driver_args: list[str]) -> Path | None:
@@ -159,6 +172,64 @@ class Wrapper:
         self.last_identity_check = 0.0
         self.token_env = args.token_env
         self.events: list[str] = []
+        self.host_reaper_pid: int | None = None
+        self.host_hard_limit: dict[str, object] | None = None
+
+    def _declared_host_hard_limit(self) -> dict[str, object]:
+        path = runtime_path_from_driver_args(list(getattr(self.args, "driver_args", []) or []))
+        if path is None:
+            implementation = _B.default_host_hard_limit_implementation()
+            return {"implementation": implementation, "seconds_per_host": HOST_HARD_LIMIT_S}
+        try:
+            payload = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError) as exc:
+            raise ValueError(f"cannot read runtime file for host_hard_limit: {exc}") from exc
+        if not isinstance(payload, Mapping):
+            raise ValueError("runtime JSON must contain an object with host_hard_limit")
+        return _B.validate_host_hard_limit_config(payload.get("host_hard_limit"))
+
+    def _start_host_sweeper(self, tag: str, seconds: float) -> int:
+        env = dict(os.environ)
+        argv = [
+            sys.executable, str(REAPER_SCRIPT),
+            "--sweep-tag", tag,
+            "--seconds", f"{seconds:.3f}",
+            "--parent-pid", str(os.getpid()),
+            "--grace", "5",
+        ]
+        pid = os.posix_spawn(sys.executable, argv, env)
+        self.host_reaper_pid = int(pid)
+        self.log("HOST_REAPER", pid=pid, tag_env=HOST_TAG_ENV)
+        return int(pid)
+
+    def _stop_host_sweeper(self) -> None:
+        pid = self.host_reaper_pid
+        if not pid:
+            return
+        try:
+            os.kill(pid, signal.SIGTERM)
+        except OSError:
+            pass
+        deadline = time.monotonic() + 4.0
+        while time.monotonic() < deadline:
+            try:
+                reaped, _status = os.waitpid(pid, os.WNOHANG)
+            except ChildProcessError:
+                self.host_reaper_pid = None
+                return
+            if reaped == pid:
+                self.host_reaper_pid = None
+                return
+            time.sleep(0.02)
+        try:
+            os.kill(pid, signal.SIGKILL)
+        except OSError:
+            pass
+        try:
+            os.waitpid(pid, 0)
+        except OSError:
+            pass
+        self.host_reaper_pid = None
 
     def log(self, event: str, **fields: object) -> None:
         now = utc_text()
@@ -399,18 +470,35 @@ class Wrapper:
         except ValueError as exc:
             self.log("ERROR", reason="token", detail=str(exc).replace(" ", "_"))
             return 2
+        try:
+            self.host_hard_limit = self._declared_host_hard_limit()
+        except ValueError as exc:
+            self.log("ERROR", reason="host_hard_limit", detail=str(exc).replace(" ", "_"))
+            return 2
+        implementation = str(self.host_hard_limit["implementation"])
+        limit_seconds = float(self.host_hard_limit["seconds_per_host"])
         env = dict(os.environ)
         env["D3C_WRAPPER_PID"] = str(os.getpid())
         env[self.token_env] = self.token
         driver_argv = host_hard_limit_argv(
-            [self.args.driver_python, self.args.driver_script, *self.args.driver_args])
+            [self.args.driver_python, self.args.driver_script, *self.args.driver_args],
+            implementation=implementation)
+        if implementation == "systemd-run":
+            tag = os.urandom(16).hex()
+            env[HOST_TAG_ENV] = tag
+            try:
+                self._start_host_sweeper(tag, limit_seconds)
+            except OSError as exc:
+                self.log("ERROR", reason="host_sweeper", detail=type(exc).__name__)
+                return 2
         self.log("START", wrapper_pid=os.getpid(), driver_python=self.args.driver_python,
                  driver_script=self.args.driver_script,
                  watchdog_url=self.args.watchdog_url,
                  interval_s=self.args.heartbeat_interval,
                  timeout_s=self.args.heartbeat_timeout,
                  max_failures=self.args.max_failures,
-                 host_hard_limit_s=HOST_HARD_LIMIT_S)
+                 host_hard_limit_implementation=implementation,
+                 host_hard_limit_s=limit_seconds)
 
         def on_signal(signum, _frame):
             self.stop_requested = signum
@@ -422,12 +510,19 @@ class Wrapper:
         self.wrapper_identity = process_identity(os.getpid())
         if self.wrapper_identity is None:
             self.log("ERROR", reason="wrapper_identity_unavailable")
+            self._stop_host_sweeper()
             return 2
-        self.driver = subprocess.Popen(driver_argv, env=env)
+        try:
+            self.driver = subprocess.Popen(driver_argv, env=env)
+        except OSError as exc:
+            self.log("ERROR", reason="driver_spawn", detail=type(exc).__name__)
+            self._stop_host_sweeper()
+            return 2
         self.driver_identity = process_identity(self.driver.pid)
         if self.driver_identity is None:
             self.log("ERROR", reason="driver_identity_unavailable", pid=self.driver.pid)
             self._terminate(self.driver, grace=self.args.freeze_grace_s, label="driver")
+            self._stop_host_sweeper()
             self.released_ok = self._request_release("identity_unavailable")
             return 2
         sender_argv = [
@@ -461,6 +556,7 @@ class Wrapper:
                         self.sender.kill()
                     except OSError:
                         pass
+            self._stop_host_sweeper()
             driver_rc = self.driver.returncode if self.driver is not None else None
             reason = self.freeze_reason or (
                 f"signal_{self.stop_requested}" if self.stop_requested is not None

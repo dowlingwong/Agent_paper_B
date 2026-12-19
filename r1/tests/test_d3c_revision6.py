@@ -382,13 +382,15 @@ class Revision8ReconciliationAndAcquisitionTests(unittest.TestCase):
         self.assertAlmostEqual(B.HARD_CHARGE_BOUND_GPU_H, B.U_MAX_GPU_H + B.H_GPU_H)
         self.assertAlmostEqual(B.HOST_HARD_LIMIT_S,
                                (B.U_MAX_GPU_H * 3600.0) / B.BOTH_HOSTS + 60.0)
-        timeout_argv = B.host_hard_limit_argv(["python", "gpu_job.py"])
-        self.assertEqual(timeout_argv[:2], ["timeout", "-k"])
-        self.assertIn(f"{B.HOST_HARD_LIMIT_S:.3f}s", timeout_argv)
-        self.assertEqual(timeout_argv[-2:], ["python", "gpu_job.py"])
         systemd_argv = B.host_hard_limit_argv(["python", "gpu_job.py"], implementation="systemd-run")
-        self.assertEqual(systemd_argv[0], "systemd-run")
-        self.assertTrue(any(x.startswith("--property=RuntimeMaxSec=") for x in systemd_argv))
+        self.assertEqual(systemd_argv[:5], [
+            "systemd-run", "--user", "--scope", "-p", f"RuntimeMaxSec={B.HOST_HARD_LIMIT_S:.3f}"])
+        self.assertEqual(systemd_argv[-2:], ["python", "gpu_job.py"])
+        reaper_argv = B.host_hard_limit_argv(["python", "gpu_job.py"], implementation="reaper")
+        self.assertIn(B.HOST_HARD_LIMIT_REAPER.name, " ".join(reaper_argv))
+        self.assertIn("--seconds", reaper_argv)
+        self.assertIn(f"{B.HOST_HARD_LIMIT_S:.3f}", reaper_argv)
+        self.assertEqual(reaper_argv[-2:], ["python", "gpu_job.py"])
 
     def test_normal_unconfirmed_release_keeps_poller_and_charges_hard_bound(self):
         guard = _guard(require_reconciled_ledger=True, clock=FakeClock(),

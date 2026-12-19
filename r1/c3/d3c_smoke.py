@@ -1287,7 +1287,7 @@ class ProcessSidecar:
         command = self.runtime["sidecar_command"]
         if not isinstance(command, list) or not command or any(not isinstance(arg, str) for arg in command):
             raise SmokeStop("the sidecar command must be a non-empty string list")
-        if command[0] in {"timeout", "systemd-run"}:
+        if B.is_prewrapped_host_limit_argv(command):
             raise SmokeStop("sidecar_command must be the bare launcher argv; the host hard limit is applied at spawn")
         try:
             host_limit = B.validate_host_hard_limit_config(self.runtime.get("host_hard_limit"))

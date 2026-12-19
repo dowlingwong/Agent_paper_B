@@ -1569,7 +1569,7 @@ def validate_production_runtime_files(spec: R.LaunchSpec, runtime: Mapping[str, 
             not isinstance(runtime["sidecar_command"], list) or not runtime["sidecar_command"] or \
             any(not isinstance(arg, str) or not arg for arg in runtime["sidecar_command"]):
         raise ProductionStop("the sidecar runtime is malformed")
-    if runtime["sidecar_command"][0] in {"timeout", "systemd-run"}:
+    if B.is_prewrapped_host_limit_argv(runtime["sidecar_command"]):
         raise ProductionStop(
             "sidecar_command must be the bare launcher argv; the host hard limit is applied at spawn")
     try:

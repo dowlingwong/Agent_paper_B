@@ -684,9 +684,14 @@ def test_wrapper_spawns_driver_with_host_hard_limit_prefix(tmp_path, monkeypatch
     token_file = tmp_path / "token"
     token_file.write_text(TOKEN + "\n", encoding="utf-8")
     token_file.chmod(0o600)
+    runtime_path = tmp_path / "runtime.json"
+    runtime_path.write_text(json.dumps({
+        "host_hard_limit": {"implementation": "systemd-run", "seconds_per_host": 8440.21065},
+    }) + "\n", encoding="utf-8")
     args = types.SimpleNamespace(
         token_file=str(token_file), log_path=None, token_env="D3C_WATCHDOG_TOKEN",
-        driver_args=[], freeze_marker=None, driver_python=sys.executable,
+        driver_args=["--runtime", str(runtime_path)], freeze_marker=None,
+        driver_python=sys.executable,
         driver_script=str(tmp_path / "driver.py"), watchdog_url="http://127.0.0.1:9",
         heartbeat_sender=str(HEARTBEAT), heartbeat_interval=1.0, heartbeat_timeout=1.0,
         max_failures=1, freeze_grace_s=0.1)
@@ -713,6 +718,52 @@ def test_wrapper_spawns_driver_with_host_hard_limit_prefix(tmp_path, monkeypatch
     wrapper = W.Wrapper(args)
     wrapper._request_release = lambda reason: True
     assert wrapper.run() == 0
-    assert spawned[0][:4] == ["timeout", "-k", "30s", "8440.211s"]
-    assert spawned[0][4:] == [sys.executable, str(tmp_path / "driver.py")]
+    assert spawned[0][:6] == ["systemd-run", "--user", "--scope", "-p",
+                              "RuntimeMaxSec=8440.211", "--"]
+    assert spawned[0][6:] == [sys.executable, str(tmp_path / "driver.py"), "--runtime",
+                              str(runtime_path)]
+
+
+def test_wrapper_uses_declared_reaper_implementation(tmp_path, monkeypatch):
+    import io
+    token_file = tmp_path / "token"
+    token_file.write_text(TOKEN + "\n", encoding="utf-8")
+    token_file.chmod(0o600)
+    runtime_path = tmp_path / "runtime.json"
+    runtime_path.write_text(json.dumps({
+        "host_hard_limit": {"implementation": "reaper", "seconds_per_host": 8440.21065},
+    }) + "\n", encoding="utf-8")
+    args = types.SimpleNamespace(
+        token_file=str(token_file), log_path=None, token_env="D3C_WATCHDOG_TOKEN",
+        driver_args=["--runtime", str(runtime_path)], freeze_marker=None,
+        driver_python=sys.executable,
+        driver_script=str(tmp_path / "driver.py"), watchdog_url="http://127.0.0.1:9",
+        heartbeat_sender=str(HEARTBEAT), heartbeat_interval=1.0, heartbeat_timeout=1.0,
+        max_failures=1, freeze_grace_s=0.1)
+    spawned = []
+    class FakeDriver:
+        pid = 111
+        returncode = 0
+        def poll(self): return 0
+        def wait(self, timeout=None): return 0
+        def terminate(self): pass
+    class FakeSender:
+        pid = 222
+        returncode = 0
+        stderr = io.StringIO("")
+        def poll(self): return 0
+        def wait(self, timeout=None): return 0
+        def terminate(self): pass
+    def fake_popen(argv, **kwargs):
+        spawned.append(list(argv))
+        return FakeDriver() if len(spawned) == 1 else FakeSender()
+    monkeypatch.setattr(W.subprocess, "Popen", fake_popen)
+    monkeypatch.setattr(W, "process_identity", lambda pid: "proc:test")
+    monkeypatch.setattr(W, "close_inherited_fds", lambda: [])
+    wrapper = W.Wrapper(args)
+    wrapper._request_release = lambda reason: True
+    assert wrapper.run() == 0
+    assert "host_hard_limit_reaper.py" in " ".join(spawned[0])
+    assert "--seconds" in spawned[0] and "8440.211" in spawned[0]
+    assert wrapper.host_reaper_pid is None
 
