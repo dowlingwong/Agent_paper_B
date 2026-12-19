@@ -1,0 +1,141 @@
+6824931.859430964 query ('loginctl', 'show-user', '1008', '-p', 'Linger')
+6824931.867895197 Linger=yes
+6824931.868082928 query ('systemctl', '--user', 'list-units', '--all', '--no-legend', 'pbc-d3c-5ece88fd1aa941c2ba39fb4a22e3ec7f.scope')
+6824931.871909802 
+6824931.871939186 start ['systemd-run', '--user', '--scope', '--unit=pbc-d3c-5ece88fd1aa941c2ba39fb4a22e3ec7f.scope', '-p', 'Delegate=yes', '-p', 'RuntimeMaxSec=20', '-p', 'TimeoutStopSec=3s', '-p', 'KillMode=control-group', '-p', 'SendSIGKILL=yes', '/usr/bin/python3', '-ISB', '../probe.py', 'pbc-d3c-5ece88fd1aa941c2ba39fb4a22e3ec7f.scope']
+Running scope as unit: pbc-d3c-5ece88fd1aa941c2ba39fb4a22e3ec7f.scope
+6824931.898850111 device denial verified, CUDA empty
+6824931.898874037 write pid 1900782
+6824931.922707885 query ('systemctl', '--user', 'show', 'pbc-d3c-5ece88fd1aa941c2ba39fb4a22e3ec7f.scope', '-p', 'Id,LoadState,ActiveState,Transient,Delegate,InvocationID,ControlGroup,ActiveEnterTimestampMonotonic,RuntimeMaxUSec,TimeoutStopUSec,KillMode,SendSIGKILL')
+6824931.928732316 TimeoutStopUSec=3s
+RuntimeMaxUSec=20s
+ControlGroup=/user.slice/user-1008.slice/user@1008.service/app.slice/pbc-d3c-5ece88fd1aa941c2ba39fb4a22e3ec7f.scope
+Delegate=yes
+KillMode=control-group
+SendSIGKILL=yes
+Id=pbc-d3c-5ece88fd1aa941c2ba39fb4a22e3ec7f.scope
+LoadState=loaded
+ActiveState=active
+ActiveEnterTimestampMonotonic=6824931880591
+Transient=yes
+InvocationID=66aac7d5ea1b4f3ebc7cb85837694c67
+6824931.930341061 {'unit': 'pbc-d3c-5ece88fd1aa941c2ba39fb4a22e3ec7f.scope', 'boot': '5c90a8fe-5f9b-4914-a2c7-5b864e0a8b8d', 'properties': {'TimeoutStopUSec': '3s', 'RuntimeMaxUSec': '20s', 'ControlGroup': '/user.slice/user-1008.slice/user@1008.service/app.slice/pbc-d3c-5ece88fd1aa941c2ba39fb4a22e3ec7f.scope', 'Delegate': 'yes', 'KillMode': 'control-group', 'SendSIGKILL': 'yes', 'Id': 'pbc-d3c-5ece88fd1aa941c2ba39fb4a22e3ec7f.scope', 'LoadState': 'loaded', 'ActiveState': 'active', 'ActiveEnterTimestampMonotonic': '6824931880591', 'Transient': 'yes', 'InvocationID': '66aac7d5ea1b4f3ebc7cb85837694c67'}, 'leader': 1900782, 'ticks': '682493187', 'key': 'pbc-20261219-76-ada22-5ece88fd1aa941c2ba39fb4a22e3ec7f-4f2525abc33e468b8ba04e100cf68f59', 'attempt': 'expiry', 'gpu': None, 'deadline': 6824951.880591, 'task': 'compute/20261219-76', 'leader_group': '0::/user.slice/user-1008.slice/user@1008.service/app.slice/pbc-d3c-5ece88fd1aa941c2ba39fb4a22e3ec7f.scope'}
+6824931.949203648 write /sys/fs/cgroup/user.slice/user-1008.slice/user@1008.service/app.slice/pbc-d3c-5ece88fd1aa941c2ba39fb4a22e3ec7f.scope/driver/cgroup.procs 1900782
+6824931.949414555 /sys/fs/cgroup/user.slice/user-1008.slice/user@1008.service/app.slice/pbc-d3c-5ece88fd1aa941c2ba39fb4a22e3ec7f.scope memory pids
+6824931.949428826 write /sys/fs/cgroup/user.slice/user-1008.slice/user@1008.service/app.slice/pbc-d3c-5ece88fd1aa941c2ba39fb4a22e3ec7f.scope/cgroup.subtree_control +memory +pids
+6824931.949663078 enabled memory pids
+6824931.949873904 /sys/fs/cgroup/user.slice/user-1008.slice/user@1008.service/app.slice/pbc-d3c-5ece88fd1aa941c2ba39fb4a22e3ec7f.scope/workers memory pids
+6824931.949885872 write /sys/fs/cgroup/user.slice/user-1008.slice/user@1008.service/app.slice/pbc-d3c-5ece88fd1aa941c2ba39fb4a22e3ec7f.scope/workers/cgroup.subtree_control +memory +pids
+6824931.94995131 enabled memory pids
+6824931.949962487 write /sys/fs/cgroup/user.slice/user-1008.slice/user@1008.service/app.slice/pbc-d3c-5ece88fd1aa941c2ba39fb4a22e3ec7f.scope/workers/memory.max 134217728
+6824931.950026503 write /sys/fs/cgroup/user.slice/user-1008.slice/user@1008.service/app.slice/pbc-d3c-5ece88fd1aa941c2ba39fb4a22e3ec7f.scope/workers/memory.swap.max 0
+6824931.950676639 write /sys/fs/cgroup/user.slice/user-1008.slice/user@1008.service/app.slice/pbc-d3c-5ece88fd1aa941c2ba39fb4a22e3ec7f.scope/workers/ar_worker/memory.max 67108864
+6824931.950881496 write /sys/fs/cgroup/user.slice/user-1008.slice/user@1008.service/app.slice/pbc-d3c-5ece88fd1aa941c2ba39fb4a22e3ec7f.scope/workers/ar_worker/pids.max 4
+6824931.951436369 write /sys/fs/cgroup/user.slice/user-1008.slice/user@1008.service/app.slice/pbc-d3c-5ece88fd1aa941c2ba39fb4a22e3ec7f.scope/workers/ar_audit/memory.max 67108864
+6824931.951620455 write /sys/fs/cgroup/user.slice/user-1008.slice/user@1008.service/app.slice/pbc-d3c-5ece88fd1aa941c2ba39fb4a22e3ec7f.scope/workers/ar_audit/pids.max 4
+6824931.951894907 write /sys/fs/cgroup/user.slice/user-1008.slice/user@1008.service/app.slice/pbc-d3c-5ece88fd1aa941c2ba39fb4a22e3ec7f.scope/workers/ar_worker/cgroup.procs 1900800
+6824931.952701618 write /sys/fs/cgroup/user.slice/user-1008.slice/user@1008.service/app.slice/pbc-d3c-5ece88fd1aa941c2ba39fb4a22e3ec7f.scope/workers/ar_audit/cgroup.procs 1900801
+6824932.003546071 joined {'.': [], 'driver': [1900782, 1900798], 'workers': [], 'workers/ar_worker': [1900800], 'workers/ar_audit': [1900801]}
+6824932.003655806 write ready {".": [], "driver": [1900782, 1900798], "workers": [], "workers/ar_worker": [1900800], "workers/ar_audit": [1900801]}
+6824932.030927703 query ('systemctl', '--user', 'show', 'pbc-d3c-5ece88fd1aa941c2ba39fb4a22e3ec7f.scope', '-p', 'Id,LoadState,ActiveState,Transient,Delegate,InvocationID,ControlGroup,ActiveEnterTimestampMonotonic,RuntimeMaxUSec,TimeoutStopUSec,KillMode,SendSIGKILL')
+6824932.035566164 TimeoutStopUSec=3s
+RuntimeMaxUSec=20s
+ControlGroup=/user.slice/user-1008.slice/user@1008.service/app.slice/pbc-d3c-5ece88fd1aa941c2ba39fb4a22e3ec7f.scope
+Delegate=yes
+KillMode=control-group
+SendSIGKILL=yes
+Id=pbc-d3c-5ece88fd1aa941c2ba39fb4a22e3ec7f.scope
+LoadState=loaded
+ActiveState=active
+ActiveEnterTimestampMonotonic=6824931880591
+Transient=yes
+InvocationID=66aac7d5ea1b4f3ebc7cb85837694c67
+6824932.036317161 recursive membership {'.': [], 'driver': [1900782, 1900798], 'workers': [], 'workers/ar_audit': [1900801], 'workers/ar_worker': [1900800]}
+6824932.036577532 children {1900782: ('682493187', '0::/user.slice/user-1008.slice/user@1008.service/app.slice/pbc-d3c-5ece88fd1aa941c2ba39fb4a22e3ec7f.scope/driver'), 1900798: ('682493195', '0::/user.slice/user-1008.slice/user@1008.service/app.slice/pbc-d3c-5ece88fd1aa941c2ba39fb4a22e3ec7f.scope/driver'), 1900800: ('682493195', '0::/user.slice/user-1008.slice/user@1008.service/app.slice/pbc-d3c-5ece88fd1aa941c2ba39fb4a22e3ec7f.scope/workers/ar_worker'), 1900801: ('682493195', '0::/user.slice/user-1008.slice/user@1008.service/app.slice/pbc-d3c-5ece88fd1aa941c2ba39fb4a22e3ec7f.scope/workers/ar_audit')}
+6824949.921481543 query ('systemctl', '--user', 'show', 'pbc-d3c-5ece88fd1aa941c2ba39fb4a22e3ec7f.scope', '-p', 'Id,LoadState,ActiveState,Transient,Delegate,InvocationID,ControlGroup,ActiveEnterTimestampMonotonic,RuntimeMaxUSec,TimeoutStopUSec,KillMode,SendSIGKILL')
+6824949.929356932 TimeoutStopUSec=3s
+RuntimeMaxUSec=20s
+ControlGroup=/user.slice/user-1008.slice/user@1008.service/app.slice/pbc-d3c-5ece88fd1aa941c2ba39fb4a22e3ec7f.scope
+Delegate=yes
+KillMode=control-group
+SendSIGKILL=yes
+Id=pbc-d3c-5ece88fd1aa941c2ba39fb4a22e3ec7f.scope
+LoadState=loaded
+ActiveState=active
+ActiveEnterTimestampMonotonic=6824931880591
+Transient=yes
+InvocationID=66aac7d5ea1b4f3ebc7cb85837694c67
+6824949.930654389 recursive membership {'.': [], 'driver': [1900782, 1900798], 'workers': [], 'workers/ar_audit': [1900801], 'workers/ar_worker': [1900800]}
+6824952.043721388 empty expiry elapsed 20.163012550212443 delta 0.16301255021244287 exists False members {} return -15
+6824952.04397575 query ('loginctl', 'show-user', '1008', '-p', 'Linger')
+6824952.052124679 Linger=yes
+6824952.052335536 query ('systemctl', '--user', 'list-units', '--all', '--no-legend', 'pbc-d3c-4f2525abc33e468b8ba04e100cf68f59.scope')
+6824952.056122248 
+6824952.056148207 start ['systemd-run', '--user', '--scope', '--unit=pbc-d3c-4f2525abc33e468b8ba04e100cf68f59.scope', '-p', 'Delegate=yes', '-p', 'RuntimeMaxSec=20', '-p', 'TimeoutStopSec=3s', '-p', 'KillMode=control-group', '-p', 'SendSIGKILL=yes', '/usr/bin/python3', '-ISB', '../probe.py', 'pbc-d3c-4f2525abc33e468b8ba04e100cf68f59.scope']
+Running scope as unit: pbc-d3c-4f2525abc33e468b8ba04e100cf68f59.scope
+6824952.092911509 device denial verified, CUDA empty
+6824952.092949776 write pid 1901821
+6824952.107016877 query ('systemctl', '--user', 'show', 'pbc-d3c-4f2525abc33e468b8ba04e100cf68f59.scope', '-p', 'Id,LoadState,ActiveState,Transient,Delegate,InvocationID,ControlGroup,ActiveEnterTimestampMonotonic,RuntimeMaxUSec,TimeoutStopUSec,KillMode,SendSIGKILL')
+6824952.113186035 TimeoutStopUSec=3s
+RuntimeMaxUSec=20s
+ControlGroup=/user.slice/user-1008.slice/user@1008.service/app.slice/pbc-d3c-4f2525abc33e468b8ba04e100cf68f59.scope
+Delegate=yes
+KillMode=control-group
+SendSIGKILL=yes
+Id=pbc-d3c-4f2525abc33e468b8ba04e100cf68f59.scope
+LoadState=loaded
+ActiveState=active
+ActiveEnterTimestampMonotonic=6824952062561
+Transient=yes
+InvocationID=b4f781753b70496aa6325889dcc2a483
+6824952.114780468 {'unit': 'pbc-d3c-4f2525abc33e468b8ba04e100cf68f59.scope', 'boot': '5c90a8fe-5f9b-4914-a2c7-5b864e0a8b8d', 'properties': {'TimeoutStopUSec': '3s', 'RuntimeMaxUSec': '20s', 'ControlGroup': '/user.slice/user-1008.slice/user@1008.service/app.slice/pbc-d3c-4f2525abc33e468b8ba04e100cf68f59.scope', 'Delegate': 'yes', 'KillMode': 'control-group', 'SendSIGKILL': 'yes', 'Id': 'pbc-d3c-4f2525abc33e468b8ba04e100cf68f59.scope', 'LoadState': 'loaded', 'ActiveState': 'active', 'ActiveEnterTimestampMonotonic': '6824952062561', 'Transient': 'yes', 'InvocationID': 'b4f781753b70496aa6325889dcc2a483'}, 'leader': 1901821, 'ticks': '682495205', 'key': 'pbc-20261219-76-ada22-5ece88fd1aa941c2ba39fb4a22e3ec7f-4f2525abc33e468b8ba04e100cf68f59', 'attempt': 'explicit', 'gpu': None, 'deadline': 6824972.062561, 'task': 'compute/20261219-76', 'leader_group': '0::/user.slice/user-1008.slice/user@1008.service/app.slice/pbc-d3c-4f2525abc33e468b8ba04e100cf68f59.scope'}
+6824952.143332006 write /sys/fs/cgroup/user.slice/user-1008.slice/user@1008.service/app.slice/pbc-d3c-4f2525abc33e468b8ba04e100cf68f59.scope/driver/cgroup.procs 1901821
+6824952.143564745 /sys/fs/cgroup/user.slice/user-1008.slice/user@1008.service/app.slice/pbc-d3c-4f2525abc33e468b8ba04e100cf68f59.scope memory pids
+6824952.143578716 write /sys/fs/cgroup/user.slice/user-1008.slice/user@1008.service/app.slice/pbc-d3c-4f2525abc33e468b8ba04e100cf68f59.scope/cgroup.subtree_control +memory +pids
+6824952.143805296 enabled memory pids
+6824952.144038076 /sys/fs/cgroup/user.slice/user-1008.slice/user@1008.service/app.slice/pbc-d3c-4f2525abc33e468b8ba04e100cf68f59.scope/workers memory pids
+6824952.144050955 write /sys/fs/cgroup/user.slice/user-1008.slice/user@1008.service/app.slice/pbc-d3c-4f2525abc33e468b8ba04e100cf68f59.scope/workers/cgroup.subtree_control +memory +pids
+6824952.144112507 enabled memory pids
+6824952.144123404 write /sys/fs/cgroup/user.slice/user-1008.slice/user@1008.service/app.slice/pbc-d3c-4f2525abc33e468b8ba04e100cf68f59.scope/workers/memory.max 134217728
+6824952.144186168 write /sys/fs/cgroup/user.slice/user-1008.slice/user@1008.service/app.slice/pbc-d3c-4f2525abc33e468b8ba04e100cf68f59.scope/workers/memory.swap.max 0
+6824952.144896224 write /sys/fs/cgroup/user.slice/user-1008.slice/user@1008.service/app.slice/pbc-d3c-4f2525abc33e468b8ba04e100cf68f59.scope/workers/ar_worker/memory.max 67108864
+6824952.145110044 write /sys/fs/cgroup/user.slice/user-1008.slice/user@1008.service/app.slice/pbc-d3c-4f2525abc33e468b8ba04e100cf68f59.scope/workers/ar_worker/pids.max 4
+6824952.145690916 write /sys/fs/cgroup/user.slice/user-1008.slice/user@1008.service/app.slice/pbc-d3c-4f2525abc33e468b8ba04e100cf68f59.scope/workers/ar_audit/memory.max 67108864
+6824952.145864737 write /sys/fs/cgroup/user.slice/user-1008.slice/user@1008.service/app.slice/pbc-d3c-4f2525abc33e468b8ba04e100cf68f59.scope/workers/ar_audit/pids.max 4
+6824952.146337046 write /sys/fs/cgroup/user.slice/user-1008.slice/user@1008.service/app.slice/pbc-d3c-4f2525abc33e468b8ba04e100cf68f59.scope/workers/ar_worker/cgroup.procs 1901824
+6824952.146877317 write /sys/fs/cgroup/user.slice/user-1008.slice/user@1008.service/app.slice/pbc-d3c-4f2525abc33e468b8ba04e100cf68f59.scope/workers/ar_audit/cgroup.procs 1901825
+6824952.197704083 joined {'.': [], 'driver': [1901821, 1901823], 'workers': [], 'workers/ar_worker': [1901824], 'workers/ar_audit': [1901825]}
+6824952.19783512 write ready {".": [], "driver": [1901821, 1901823], "workers": [], "workers/ar_worker": [1901824], "workers/ar_audit": [1901825]}
+6824952.215667762 query ('systemctl', '--user', 'show', 'pbc-d3c-4f2525abc33e468b8ba04e100cf68f59.scope', '-p', 'Id,LoadState,ActiveState,Transient,Delegate,InvocationID,ControlGroup,ActiveEnterTimestampMonotonic,RuntimeMaxUSec,TimeoutStopUSec,KillMode,SendSIGKILL')
+6824952.22233002 TimeoutStopUSec=3s
+RuntimeMaxUSec=20s
+ControlGroup=/user.slice/user-1008.slice/user@1008.service/app.slice/pbc-d3c-4f2525abc33e468b8ba04e100cf68f59.scope
+Delegate=yes
+KillMode=control-group
+SendSIGKILL=yes
+Id=pbc-d3c-4f2525abc33e468b8ba04e100cf68f59.scope
+LoadState=loaded
+ActiveState=active
+ActiveEnterTimestampMonotonic=6824952062561
+Transient=yes
+InvocationID=b4f781753b70496aa6325889dcc2a483
+6824952.223252635 recursive membership {'.': [], 'driver': [1901821, 1901823], 'workers': [], 'workers/ar_audit': [1901825], 'workers/ar_worker': [1901824]}
+6824952.223651263 children {1901821: ('682495205', '0::/user.slice/user-1008.slice/user@1008.service/app.slice/pbc-d3c-4f2525abc33e468b8ba04e100cf68f59.scope/driver'), 1901823: ('682495214', '0::/user.slice/user-1008.slice/user@1008.service/app.slice/pbc-d3c-4f2525abc33e468b8ba04e100cf68f59.scope/driver'), 1901824: ('682495214', '0::/user.slice/user-1008.slice/user@1008.service/app.slice/pbc-d3c-4f2525abc33e468b8ba04e100cf68f59.scope/workers/ar_worker'), 1901825: ('682495214', '0::/user.slice/user-1008.slice/user@1008.service/app.slice/pbc-d3c-4f2525abc33e468b8ba04e100cf68f59.scope/workers/ar_audit')}
+6824952.224614619 query ('systemctl', '--user', 'show', 'pbc-d3c-4f2525abc33e468b8ba04e100cf68f59.scope', '-p', 'Id,LoadState,ActiveState,Transient,Delegate,InvocationID,ControlGroup,ActiveEnterTimestampMonotonic,RuntimeMaxUSec,TimeoutStopUSec,KillMode,SendSIGKILL')
+6824952.228784897 TimeoutStopUSec=3s
+RuntimeMaxUSec=20s
+ControlGroup=/user.slice/user-1008.slice/user@1008.service/app.slice/pbc-d3c-4f2525abc33e468b8ba04e100cf68f59.scope
+Delegate=yes
+KillMode=control-group
+SendSIGKILL=yes
+Id=pbc-d3c-4f2525abc33e468b8ba04e100cf68f59.scope
+LoadState=loaded
+ActiveState=active
+ActiveEnterTimestampMonotonic=6824952062561
+Transient=yes
+InvocationID=b4f781753b70496aa6325889dcc2a483
+6824952.229856235 recursive membership {'.': [], 'driver': [1901821, 1901823], 'workers': [], 'workers/ar_audit': [1901825], 'workers/ar_worker': [1901824]}
+6824952.229894883 query ('systemctl', '--user', 'stop', 'pbc-d3c-4f2525abc33e468b8ba04e100cf68f59.scope')
+6824952.237345124 
+6824952.237514979 empty explicit elapsed 0.17488818988204002 delta 0.0075570205226540565 exists False members {} return -15
+6824952.237574197 PASS
