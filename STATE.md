@@ -32,6 +32,8 @@ This section and the section "Queue 16 Dec" supersede every order, hold and sign
 Priorities: P0 = Paper B evidence, L1, M1, LeadingOnes, §4A, manuscript. P1 = outer-selection follow-up, M2, M3 pilot, Paper C low-cost CPU. P2 = D.3c and other extensions. If one large new experiment fits, it is §4A.
 All cards dated before 16 Dec are historical unless named above.
 
+**19 Dec 01:36 — Science ACCEPT (supported) on the C1 severe-loss bounds of -65: 0–188 pooled, 0–171 of 520 with task summaries; wording fixed (post hoc descriptive bound, "at or below −δₙ", nonpositive discards include ties). Passed to writer -26 (addendum 3). Rulings filed in `reports/20261219-sci-packets/`.** Handled tips unchanged.
+
 **19 Dec 01:36 — Science BLOCKED on -68 coverage (one amended record needed: L1-only Mac projection with runs spent, all 27 out-of-fold Kev predictions, disjoint-root tuning of w, analysis bound before resubmission); compute -68 addendum 4 prepares it without opening values. local -72 (e53556cba) accepted: all new C statements hold; minor wording notes (p<1/2 sign; monotonicity only for the optimal observable rule; pooled action for subgroup G_obs) for Codex.** Handled tips: compute 4be2b285d, local e53556cba, writer 581729e35, infra 45bd76e5c.
 
 **19 Dec 01:35 — C reproduction stage under way: SPEC v1 (cb5d85fd…) written; local -73 issued (implement from SPEC without Compute's code or answers; toy tests only; run only after stage ACCEPT + PLAN); compute -69 addendum 4 (digest erratum: report text shows a wrong `design_69_add3.py` digest, file is e60b7d46dfe2…; reference outputs in SPEC schema from existing results). Then the stage packet goes to Science.** Handled tips unchanged.
