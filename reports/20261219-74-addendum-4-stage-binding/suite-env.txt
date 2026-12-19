@@ -1,0 +1,16 @@
+local/20261219-74 addendum 4 matched full-suite record
+
+Final checkout: /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/gate-wrapper-base-20261213
+Final HEAD: 2e8b31cd5a1c034c1c50e07ec530dd1d59a3e670
+Base HEAD: 710ca9c146d170a8530bb5146d13213ce85ac471
+Harness root: /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/frozen18h @ 9bb416805175149eb87b71f28d77530572aa4bce
+Pinned venv: /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/venv-bc-20261216/bin/python (Python 3.14.5, pytest 9.2.0, LightGBM absent)
+hupdate venv: /Users/wongdowling/anaconda3/envs/hupdate/bin/python (Python 3.12.8, torch 2.11.0, numpy 2.4.6, pytest 9.0.3)
+General-suite command (identical flags/skips to -78 addendum 8; fresh TMPDIR/HOME):
+PYTHONDONTWRITEBYTECODE=1 AR_HARNESS_ROOT=/Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/frozen18h TMPDIR=<fresh> HOME=<fresh-home> OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/venv-bc-20261216/bin/python -B -m pytest -q -p no:cacheprovider -rfE --continue-on-collection-errors --ignore-glob='*sgd_dl*' r1/tests
+Base receipt reused unchanged from -78 addendum 8 (base 710ca9c14, same command/environment; log sha256 06e5a8fcc0172e2fa6ef188a7ebf57d46fed00fb4b090f57897b5efbc9b8f5be; fail-ID set sha256 611332a1d54b83b24093df70f9bf59e430ac8d7544b2d3f099b27f380b98169b).
+Final run TMPDIR: see final-tmpdir.txt; HOME=/Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/card74-suite/final-home
+Torch modules under hupdate on final tip:
+PYTHONDONTWRITEBYTECODE=1 TMPDIR=<fresh> AR_HARNESS_ROOT=.../frozen18h /Users/wongdowling/anaconda3/envs/hupdate/bin/python -B -m pytest -q -p no:cacheprovider r1/tests/test_trackp_cli.py r1/tests/test_trackp_p4_predict_only.py r1/tests/test_trackp_trainer.py
+Affected tests at final tip:
+PYTHONDONTWRITEBYTECODE=1 TMPDIR=<fresh> /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/venv-bc-20261216/bin/python -B -m pytest -q -p no:cacheprovider r1/tests/test_b4f.py
