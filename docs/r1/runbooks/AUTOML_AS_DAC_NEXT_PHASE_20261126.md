@@ -62,10 +62,10 @@ reads. Start independent engineering now. Each evidence stage proceeds on its ow
 |---|---|---|---|
 | B §4A · running | deepthought2, existing L40S pair and CPUs. Existing deepthought copy and Mac relay | No change to R1-B-4A-CONFIRMATION | Keep -63 running, monitored and blind. Preserve its audit, release, storage and leases. |
 | B §4F · four policies | NEMO2 H200 first. TOpAS A100 fallback. Use an independently qualified configuration | 2 GPU-h engineering, 2 GPU-h for both refits, 260 GPU-h for campaigns, 48 CPU-h for audits | Compute submits a bounded dual-service test. Local implements the deployment and Science fixes the design from -70 in parallel. |
-| B D.3c · harder tasks | TASL-7 proposer and TASL-2 worker plus A5, both RTX 4090 | 80 GPU-h across both cards including engineering, at most 144 production campaigns | Repair and recheck the Linux test failure on TASL-7. Check TASL-2 connectivity and environment independently. |
+| B D.3c · harder tasks | TASL-7 proposer and TASL-2 worker plus A5, both RTX 4090 | 128 GPU-h across both cards including engineering and audits, 144 production campaigns | Repair and recheck the Linux test failure on TASL-7. Check TASL-2 connectivity and environment independently. |
 | C §4E · SGD-DL | One free TASL-7 RTX 4090 lease | 2.25 GPU-h total including restoration and up to 64 development roots | Local implements the v1.1 wrapper. Compute stages training files and measures two restoration roots. |
 
-**Scheduling and charges.** The additional GPU ceiling is **346.25 GPU-h**. Charge actual held
+**Scheduling and charges.** The additional GPU ceiling is **394.25 GPU-h**. Charge actual held
 card-seconds across devices, including staging on leased cards, failed starts and retries. One hour
 on two cards consumes two GPU-h. No pooling between allocations or borrowing from §4A. Keep a
 ledger per line with job ID, attempt, host, resources, committed and spent time, remaining allowance,
@@ -117,7 +117,11 @@ Check both sides of the match with a concrete dry-run job and the raw slot adver
 A standalone HTCondor `Start` can be undefined when the expression depends on `TARGET`.
 The [TOpAS check](https://github.com/dowlingwong/Agent_paper_B/blob/055b868c630a3e618e607b517b9b19c97e5ca8af/reports/20261219-13-a100-match.md)
 matched one A100, 3 CPUs and 65,536 MB of RAM. Recheck live resources at submission.
-Transfer pinned input files explicitly. The pilot's CUDA library contains only `sm_89` kernels.
+Transfer pinned input files explicitly. For the corrected A100 probe use the
+[verified v3 bundle](https://github.com/dowlingwong/Agent_paper_B/blob/18959959df02744ebc3e34d0c1e7d1d2edbf539c/reports/20261219-16-a100-repair.md).
+Immediately before submission re-read the current task and verify the submitter, attempt ledger,
+manifest and card assignment checks against that revision. Record the attempt before submitting.
+Keep the first two attempts and charge all allocated time. The pilot's CUDA library contains only `sm_89` kernels.
 For A100 engineering use the [Track P v2.2 GPU image](../reports/trackp_v22_20261123/V22_BUILD_20261124.md)
 whose [build recipe](../../../r1/scripts/htcondor/docker/Dockerfile) includes `sm_80` at llama.cpp
 `620d2225c`. Keep both model digests fixed. Record executable and CUDA library hashes, image digest
@@ -136,13 +140,23 @@ fixtures, and obtain clean matched Linux receipts on the corrected version. Chec
 interpreter and dataset pins. Reuse the [engineering measurements](../reports/d3c_smoke_20261215/D3C_144_CAMPAIGN_PROJECTION_20261215.md)
 for CIFAR-10, FashionMNIST and Breakout MinAtar. Preserve the CIFAR worker reserve and separate JAX
 environment for Breakout. Verify the two hosts together before the first production unit.
-Keep the descriptive 36 starts × A0/A2/A3/A5. The 77.68 GPU-h estimate leaves little headroom.
+Keep the descriptive 36 starts × A0/A2/A3/A5. The [audit-inclusive projection](https://github.com/dowlingwong/Agent_paper_B/blob/00c39fa2d78d828b703790a453da0d0b57f838e7/reports/20261219-76-d3c-stage-record/budget.json)
+corrects the initial 80 GPU-h scheduling allowance on 19 Dec. The 77.68 GPU-h covers search alone.
+Allow 33.8642 GPU-h for distinct audit trees with both leases held, giving 111.5442 GPU-h
+before engineering and recovery. The **128 GPU-h** limit leaves 16.4558 GPU-h for those
+costs. Keep the prior 13.564692 GPU-h smoke on its historical ledger. Reserve both cards
+whenever both are held. Do not rely on identical outcomes to reduce audit costs.
+The 167.6042 GPU-h stress case exceeds the cap. Before each four-arm start update projected
+costs from elapsed time only. Stop if the remaining full unit and recovery cannot fit.
+Preserve incomplete evidence and report the gap. Do not drop starts or draw from another line.
 The historical 150 GPU-h reporting line grants no additional budget. Keep the prior smoke separate.
 Resolve the STOP on a fresh attempt and obtain the production stage decision and launch note.
 
 The [TASL-7 Linux rerun](https://github.com/dowlingwong/Agent_paper_B/blob/e723372621d7aaadd442c08e7f554f1d92735a62/reports/20261219-12-d3c-release.md)
-is attempt c. Compute collects its terminal receipt. Preserve a and b. Do not duplicate c or
-infer success from partial tests.
+was attempt c. Its [terminal receipt](https://github.com/dowlingwong/Agent_paper_B/blob/00c39fa2d78d828b703790a453da0d0b57f838e7/reports/20261219-75-76-status.md)
+passed with zero new failures after the pre-existing R1-D3C-M9-RACE-EXCLUSION. Retain the raw
+67 and 68 failure counts and both earlier attempts. Recheck TASL-2 connectivity and both leases
+before GPU work. Update stage pins and the budget file to the limits above before dispatch.
 
 #### C SGD-DL pilot
 
