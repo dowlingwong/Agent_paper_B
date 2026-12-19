@@ -919,3 +919,20 @@ For §4F: the qualification's enforcement and the 18 s release bound must be bui
 **Ada protocol r3.** The Coordinator sends it to Science now, to have every remaining blocker listed at once. Continue the deployment evidence in parallel: a native Ada build or proof of equivalence, library hashes, the A ≤ 4 s startup and the 18 s release components.
 
 **On the guard amendment.** The owner's 20:42 decision says: "Adapt per-start guard only within validated existing bounds." The Coordinator reads this as owner authority for the qualification-only profile, U = (T+4)/3600 and H = 21/3600 with no retry, **once it is validated** inside 5,675 s per job and 7.146 total. No further owner signature is needed. Apply it only after Science ACCEPTs r3.
+
+## Addendum 51 · 21:07 CET 19 Dec 2026 · Ada protocol r3: Science REVISE gives the full list of conditions
+
+The ruling is `reports/20261219-sci-packets/B4F_QUALIFICATION_PROTOCOL_R3_SCIENCE_RULING.md`. It is the complete list of conditions for the Ada qualification. Work through it alongside addendum 50:
+- **Item 2.** A pin-by-pin reconciliation against the record 8e scientific identities. Cover source revisions, patches, build flags, toolchain, native executable, resolved libraries, CUDA runtime, driver and actual loaded hashes, with a reproducible native build or demonstrated equivalent provenance and behaviour. Check tokenizer, prompt rendering, precision, serving and decoding settings, seeds, resets and the worker and controller contracts against **cleared reference fixtures with acceptance criteria defined in advance**. Show the distinct K/P refit identities and one-time consumption before search, with no shared service. Report any scientific change separately; do not absorb it.
+- **Item 3** is covered by addendum 50, together with the full matched comparison.
+- **Item 4.** Preselect one UUID among 4–5, and recheck the 44-id collision multiset and the empty allowlisted B namespace.
+- **Item 5.** Enforceable bounds before any GPU expenditure:
+  - A ≤ 4 s, D ≤ 1 s, L ≤ 18 s (3 + 2 + 10 + 3), E ≤ 2 s, expiry at t0 + 4 + T;
+  - protection of the acquisition before scope activation;
+  - both durations tested under worst credible load, stalled callbacks, controller loss, observer restart, timer jitter and driver cleanup;
+  - **independent inclusive containment at 120 s and at 5,640 s**, without relying on a shared scope dependency alone.
+- **Item 6.** The recorded scope policy only. One non-study rehearsal, with its equivalence to the surrogate workload and its duration invariance documented. No second rehearsal.
+- **Item 7.** One profile digest bound through every consumer: U = (T+4)/3600, H = 21/3600, zero retry reserve, a single durable liability and the billing quantum.
+- **Item 8.** Ada c becomes admissible only after all four complete qualifying starts on the same deployment and occupancy as production. The frozen floors and rules stay.
+
+**Item 1, the guard authority, is with the owner.** Science asks for a narrow owner amendment if any ambiguity remains. The Coordinator has asked. Do not apply the guard profile until it is recorded.
