@@ -49,3 +49,12 @@ The 64-root pilot stage has gone to Science (`reports/20261219-c-sgddl-pilot-sta
 - Report FAILED/ERROR ids for both, and the set of **new** ids: there must be none.
 - Mac CPU only; no CIFAR, no GPU.
 - This is the R1-BC-EXPERIMENT-TIME rule-3 suite. Its PASS is a launch precondition.
+
+## Addendum 9 · 02:45 CET 19 Dec · Science REVISE on the pilot stage: your items (ruling `reports/20261219-sci-packets/C_SGDDL_PILOT_STAGE_SCIENCE_RULING.md`)
+
+Keep 88a072a6 unless a correction changes its pins (then publish the new tip and digests). Report, with file:line or test names for each:
+1. **Allocation:** 32/32 between prefixes 0.001 / 0.01 and how roots are assigned (Codex's stage inputs `coord/infra` faf49657d: seed plan `7c46a5bd…`, stage inputs `9b850d1d…`) — confirm they match your `build_stage_request_inputs(64, guard_gpu_hours=0.5, check_leadingones=True)`.
+2. **Checks that already exist (link each), or add them with a test:** pre-fork state fingerprint; identical restored checkpoint for all three actions; identical suffix (epoch-order) streams across actions; eligible-root standardization; the nine-column **unpenalized** design rank; **every** v1.1 divergence trigger.
+3. **Scoring:** raw finite losses preserved; 20 from the trigger onward; earlier targets retained; empty prefixes counted without replacement; **no loss assigned to infrastructure failures** (they are recorded as infrastructure, not scored).
+4. **Summary function:** name the exact cleared summary fields it outputs (counts planned / eligible / empty / failed, support per action, rank, divergences by trigger, timings), and make it runnable on the raw trace directory alone, so that an independent recomputation can be compared field by field.
+Affected tests only. The matched full suite of addendum 8 follows on the final tip.

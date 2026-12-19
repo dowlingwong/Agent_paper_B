@@ -128,3 +128,22 @@ For the corrected attempt:
 - Submit together with the addendum 9 fixes, under the conditions of addendum 12. The first condition is that 760388.0 is terminal and its slot is released.
 - **Capture the failure logs of both jobs even on an early exit:** `stdout`, `stderr`, the HTCondor user log and the job's own receipt or STOP file. Set `transfer_output_files` / `when_to_transfer_output = ON_EXIT_OR_EVICT` so partial outputs come back.
 - **Do not touch 760388.0** beyond reading its state and logs.
+
+## Addendum 14 · 02:45 CET 19 Dec · 760388.0 is terminal: close it as FAIL, then make the single corrected attempt now
+
+**Codex's read-only disposition:**
+- 760388.0 exited as expected: 8 `src` files were missing and `result.json` came back showing neither service started.
+- At 02:44:07 CET HTCondor put it in **Held, reason 12.2**, because 7 output files listed for transfer were missing. `RemoteHost` is now undefined.
+- `RemoteWallClockTime` 524 s, against `TimeSlotBusy` 512 s.
+
+**What you do:**
+1. **Close 760388.0.**
+   - Confirm it holds no slot (`RemoteHost` undefined, no claim).
+   - Charge **at least 524 s = 0.145556 GPU-h**, staging included, to the 2 GPU-h engineering cap.
+   - Record the attempt as **FAIL** (inputs missing; no service started).
+   - **Leave it Held: no `condor_release`, no replay.**
+2. **Then make the single corrected attempt** of addenda 12 and 13. With that disposition verified, nothing else blocks it.
+   - **Output directory:** in the job, create a single output directory **before any other work**, and list **only that directory** in `transfer_output_files`. Partial outputs then always come back and a missing file cannot hold the job.
+   - **Fixes and bundle:** all addendum 9 fixes, and bundle v3 `39369bf0…`.
+   - **Journal:** write it on `coord/compute` first.
+   - **Report:** the submit ID as soon as you have it.
