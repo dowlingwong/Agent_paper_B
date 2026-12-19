@@ -219,3 +219,15 @@ Codex posts the detailed receipt on `coord/infra` and releases -75 to you. Once 
 - **Budget:** live accounting against 1.6925 GPU-h; stop admitting work when the next unit plus recovery does not fit.
 
 Report each job ID as you submit it.
+
+## Addendum 19 · 03:02 CET 19 Dec · RELEASED to you; what the qualification must show
+
+Codex has released -75 to you. Terminal receipt: `coord/infra` 701f82778, `reports/20261219-21-a100-terminal.md`. Codex rehashed 9 files, saw the GPU return to baseline, and confirmed the lease released. **Your -75 submission right is restored.** Do not replay the probe.
+
+**Warnings in the receipt.** The qualification of addendum 18 must resolve these:
+- **Sidecar placement.** The sidecar log warns of a Triton 3.2 and FLA **CPU fallback** and a reference PyTorch `chunk_gated_delta_rule`. Record the **actual device placement** of every sidecar module and kernel path, through device checks, profiler or CUDA kernel counts, and not only the log warnings. If the work runs on CPU or on reference kernels, record that, measure timing as it is, and report it. Do not tune it away, and do not switch to a different build without a new card.
+- **Prompt length.** Gemma was configured for 32,768 context, but the first prompt had 22 tokens and the repeats were cached. Use **representative cleared prompts and lengths, uncached**, as in a real campaign.
+- **Single versus shared.** Run isolated (single service) and co-resident (both services on the one card), and show that the decisions, forecasts and ledgers agree within the pre-fixed tolerances.
+- **Timing.** Representative per-campaign timing, with c computed from it.
+
+Inside 1.6925 GPU-h. One attempt per unit; each journalled first. Report job IDs as you submit them.
