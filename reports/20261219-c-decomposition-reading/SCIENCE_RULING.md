@@ -1,0 +1,19 @@
+# Science ruling · 20261219-c-decomposition-67-reading · REVISE · 19 Dec 2026
+
+Request digest `98d55290afbd1d607e360c8d3b8062b9e8847067f7cb737bc82ebc30bc82cd4e`. Model gpt-6.3-astra, effort xhigh.
+
+## Handoff
+
+Retain −67 as a post hoc development calculation. The reported mixture gains over immediate, in additive terminal units per decision, are G_full = 3203/2173824, G_obs = 20011125840115/88523880175501312 and G_fit = 6502224085285295/50989754981088755712. The information and policy gaps are approximately 0.001247387 and 0.0000985332. The respective ratios G_obs/G_full, G_fit/G_full and G_fit/G_obs are 15.34%, 8.65% and 56.41%. Only the last measures recovery of observable headroom. Mark ratios with nonpositive denominators undefined. The locked mixture action is no subgroup ceiling. On single-channel profiles G_obs − G_fit = −0.000000715005.
+
+Coordinator should establish matching approved evidence scope and released provenance. Otherwise include independent reproduction of this post hoc calculation in a prospective evidence stage, potentially alongside −69. Compute should reconcile the source pins, verify the frozen recommendations, weighted coverage and exact discard-on-zero behavior for all four rules. Report counts, probability mass, beneficial switches B, harmful-switch losses H and missed gains M on agreements with suboptimal immediate, overall and by group. Verify G = B − H and G_full − G = H + M. Include cancellations and neutral switches. Make H3 explicit: averaging worldwise maxima gives 7/60 while maximizing after pooling gives zero.
+
+−69 design can proceed independently. Bind the same mixture, continuation and frozen learner. Reproduce the current law at ρ = 3/4, check G_obs = 0 at zero reliability and nondecreasing mixture observable value across 0, 3/8, 3/4, 1 and disclosure. Full value stays fixed. Disclosure gives the oracle the profile while the learner retains strong noisy cues. Report every level, including losses, misses and paired learner uncertainty. No retraining or learner monotonicity assumption.
+
+## Rationale
+
+The arithmetic and mixture ordering are coherent. With identical weights over 37 profiles, four budgets, 17 margins and probability-weighted cues, maximizing the conditional expected terminal difference dominates both immediate and each frozen visible-input rule. Knowing the world can only improve that optimum. The identity alone cannot detect leakage or a wrong prior. The reported visible-only lookup, exact group reconciliation and agreement with released fitted means are favorable checks. Subgroup scoring changes the population without reoptimizing the action, explaining the negative single-group policy gap. The original prediction was positive overall and single, negative opposing and null, with joint failure. The opposing interval crossed zero and null showed harm. Preserve that failure and the original marginal intervals. The new decomposition followed exposure to those results and cannot acquire prospective status retrospectively. Missing loss accounting, contradictory tie wording and unverified evidence scope prevent acceptance for the requested manuscript use.
+
+## Limits
+
+The supplied −67 report is explicitly tier 1. The packet lacks an approved stage covering the new decomposition and verifiable implementation and release records for that comparison. The report's phrase “strict keep on ties” conflicts with its equations and the protocol. Resolve this before manuscript evidence use. Exact finite-law expectations need no Monte Carlo intervals. Learner uncertainty comes from the same 32 paired training samples only. The reported 9.44 seconds of Mac CPU work covers the recomputation alone. No new execution, release, proof clearance, real-search inference or reopening of stopped studies is authorized.
