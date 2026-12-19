@@ -114,3 +114,24 @@ Re-check R8-1 only: the whole-tree hard limit, via a `systemd-run --user --scope
 - the macOS and `ps` fallbacks versus Linux `/proc`.
 
 **Rule explicitly on `Linger=no` on TASL-7.** With no lingering, the user systemd manager stops when the last login session ends. That would kill a detached run's scope early, or the scope might not exist at all under tmux or nohup. Is the scope path safe for a detached production run? If it is not, the reaper must be the default on TASL hosts, or Linger must be enabled. Enabling Linger is a host change, so the Coordinator would ask the author. One verdict.
+
+## Addendum 8 · 15:54 CET 19 Dec 2026 · review the §4F executors and the addendum 34a fixes in one pass (after addendum 7)
+
+Compute -75 addenda 34 and 34a (`coord/compute` c7fa0590e, 6a08820ac, d80b0df84) take the tip to **8be50642e**. Review in one pass:
+
+1. **`r1/c3/b4f_executor.py` (`arm_executor`, `audit_executor`).**
+   - It reuses the released D3 `run_chunk` / `run_real_campaign` and `a4_campaign_runner` (df455b99), which must be unchanged.
+   - Routing of K, P, L and X follows `policy_routing_table`.
+   - Proposer settings, legality, the W = 20 / 80-call / 80-forecast caps and the resets are **identical** across arms.
+   - The consumers, limits, refit guard and consumption records are actually called on the real path.
+   - The audit uses ten roster seeds, emits `paperb_b4f_audits/v1` exactly, and is single-use.
+2. **The quoted §4A rules** (`reports/20261219-4f-executor-rules-extract.md`, `a4_campaign_runner.py:1813-1918`). The executor must actually follow them; check that "no deviation" is true. Pay particular attention to:
+   - a divergent or failed run;
+   - incumbent adoption;
+   - retry;
+   - the terminal endpoint when there is no valid incumbent;
+   - `cap_stop`.
+3. **The addendum 34a fixes, B1–B5 and M1–M2.** Your nine tests must still pass unchanged; attack around them.
+4. **The E2E fixture.** Check that it exercises the production executor and not a stub of it. Flag every part it replaces (see `memory`: rehearsals hide replaced parts).
+
+Give one verdict and list everything at once. Mac CPU only.
