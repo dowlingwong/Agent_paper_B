@@ -1,9 +1,9 @@
 # compute/20261218-63 §4A confirmation — live handoff
 
-**As of 2026-12-18T16:35:33Z (17:35:33 CET).** Task `compute/20261218-63`, card
+**As of 2026-12-19T00:11:06Z (01:11:06 CET).** Task `compute/20261218-63`, card
 `tasks/compute/20261218-63-a4-confirmation-run.md` addendum 2 from
-`origin/coord/coordinator` `f9b4cbc77`; authority `R1-B-4A-CONFIRMATION` on
-`origin/main` `36bf9ed9e`. The continuation is running; **do not start anything twice**.
+`origin/coord/coordinator` `f9b4cbc77` (rechecked; coordinator tip `06d3e0c769be7d7f2484bbed18c58a8f55ecb910`; compute cards unchanged);
+authority `R1-B-4A-CONFIRMATION` on `origin/main` `36bf9ed9e`. The continuation is running; **do not start anything twice**.
 Read this file and the latest watcher line before acting. A new session takes over the
 watch from the existing remote sessions; it does not need to start services, relay or
 continuation again.
@@ -39,11 +39,21 @@ continuation again.
 
 ## Latest known state (outcome-blind metadata only)
 
-- `return_code`: null (running); `complete_attempts`: 3; `attempt_dirs`: 4;
-  `stopped_terminals`: 0; `retried_arms`: 0; `pair_checks_pass`: 1;
-  `pair_checks_nonpass`: 0; `verified_pairs`: 1; `last_verified_campaign`:
-  `digits_mlp__s11100001`; `pair_hours_used`: `0.29475968413882786`;
-  `services_alive`: 2 (1 proposer, 1 sidecar); `service_scopes_active`: 1.
+- Latest watcher line `2026-12-19T00:05:53Z`, iteration 46 (read `2026-12-19T00:11:06Z`):
+  `return_code`: null (running); `complete_attempts`: 133; `attempt_dirs`: 134;
+  `stopped_terminals`: 0; `retried_arms`: 0; `pair_checks_pass`: 44;
+  `pair_checks_nonpass`: 0; `verified_pairs`: 44; `last_verified_campaign`:
+  `digits_mlp__s11100044`; `pair_hours_used`: `7.80036466340224` of `243.313125`;
+  `services_alive`: 2 (1 proposer, 1 sidecar); `service_scopes_active`: 1;
+  `proposer_free_mib`: `10636`; `sidecar_free_mib`: `21922`; no wake.
+- Live sessions rechecked `00:11Z`: deepthought2 `pbc-20261218-63c-continuation`
+  pane `%2` PID `2646823`, `pbc-20261218-63c-watch-2` pane `%4` PID `2664232`,
+  `pbc-a4c-anchor-2` pane `%0` PID `2633041`; Mac relay `pbc-20261218-63c-relay`
+  pane `%77` PID `77734`; continuation rc file absent.
+- Latest relay lines: `2026-12-19T00:02:09Z VERIFIED campaign=digits_mlp__s11100044
+  files=225 list_sha256=84c9f6f49f59d6368142cf3f462ff878a6fe605ab91ae92a84b6a9cae3dc81d2`;
+  `2026-12-19T00:02:34Z SHARED_VERIFIED files=68
+  list_sha256=bf728e6daddea8d32218d2ce0cd575faf703f0a0f76acf51d26f225136876747 attempt=1`.
 - First watcher (`pbc-20261218-63c-watch`, script sha `585a05a2…`) woke at
   `16:34:49Z` with `lost_service` because its own `services_alive()` returned null; it
   touched nothing. Fixed watcher sha `b5ea8051…`; first watch-2 line `16:35:33Z` has no

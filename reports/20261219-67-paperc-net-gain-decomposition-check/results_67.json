@@ -1,0 +1,240 @@
+{
+  "code_path_checks": {
+    "cue_rule_decide_parameters": [
+      "beta",
+      "m",
+      "w",
+      "n",
+      "x_I",
+      "x_L",
+      "x_X"
+    ],
+    "extra_env_field_rejected": true,
+    "note": "posterior table is built from released likelihoods and uniform 37-profile prior; no profile/group id enters decisions; released cue_rule.decide accepts only beta,m,w,n,x_I,x_L,x_X",
+    "posterior_inputs": [
+      "m",
+      "w",
+      "n",
+      "x_I",
+      "x_L",
+      "x_X"
+    ],
+    "posterior_keyed_by": [
+      "x",
+      "budget",
+      "margin"
+    ],
+    "posterior_table_has_profile_or_group_axis": false
+  },
+  "exact_arithmetic": "fractions.Fraction",
+  "hand_instances": [
+    {
+      "G_full": "7/60",
+      "G_obs": "1/30",
+      "G_real": "-2/15",
+      "gap_info": "1/12",
+      "gap_info_ge_0": true,
+      "gap_policy": "1/6",
+      "gap_policy_ge_0": true,
+      "instance": "H1 two environments, one noisy cue",
+      "note": "G_real uses a fixed threshold policy; posterior uses x only",
+      "residual": "0/1"
+    },
+    {
+      "G_full": "7/60",
+      "G_obs": "7/60",
+      "G_real": "7/60",
+      "gap_info": "0/1",
+      "gap_info_ge_0": true,
+      "gap_policy": "0/1",
+      "gap_policy_ge_0": true,
+      "instance": "H2 cue fully reveals environment",
+      "note": "gap_info=0 and gap_policy=0 expected",
+      "residual": "0/1"
+    },
+    {
+      "G_full": "7/60",
+      "G_obs": "0/1",
+      "G_real": "0/1",
+      "gap_info": "7/60",
+      "gap_info_ge_0": true,
+      "gap_policy": "0/1",
+      "gap_policy_ge_0": true,
+      "instance": "H3 cue independent of environment",
+      "note": "G_obs=G_real; gap_info is the prior-only value of C",
+      "residual": "0/1"
+    },
+    {
+      "G_full": "7/60",
+      "G_obs": "1/30",
+      "G_real": "1/30",
+      "gap_info": "1/12",
+      "gap_info_ge_0": true,
+      "gap_policy": "0/1",
+      "gap_policy_ge_0": true,
+      "instance": "H4 realised equals Bayes posterior",
+      "note": "gap_policy=0",
+      "residual": "0/1"
+    },
+    {
+      "G_full": "7/60",
+      "G_obs": "7/60",
+      "G_real": "-2/15",
+      "gap_info": "0/1",
+      "gap_policy": "1/4",
+      "instance": "F1 environment-id leak into observable policy",
+      "note": "Algebraic residual 0, but gap_info collapses to 0 because the stale env id is visible; observable constraint violated",
+      "residual": "0/1",
+      "true_gap_info": "1/12"
+    },
+    {
+      "G_full": "7/60",
+      "G_obs": "1/60",
+      "G_real": "-2/15",
+      "gap_info": "1/10",
+      "gap_info_ge_0": true,
+      "gap_policy": "3/20",
+      "gap_policy_ge_0": true,
+      "instance": "F2 misspecified prior in posterior",
+      "note": "Posterior uses prior 3/4 instead of 1/2; gap identity still 0 but gap ordering/interpretation can fail",
+      "residual": "0/1"
+    },
+    {
+      "G_full": "7/60",
+      "G_obs_true": "1/30",
+      "G_obs_wrong_weight": "-1/30",
+      "G_real": "-2/15",
+      "gap_info_true": "1/12",
+      "gap_policy_wrong": "1/10",
+      "instance": "F3 mismatched cue weights (uniform x vs P_t(x))",
+      "note": "All three values must use the same population weights; mixing the uniform-x observable value into one gap yields residual G_obs_wrong-G_obs_true",
+      "residual_expected_zero": "0/1",
+      "residual_mismatched": "-1/15"
+    }
+  ],
+  "oracle_v3": {
+    "G_full": "3203/2173824",
+    "G_obs": "20011125840115/88523880175501312",
+    "G_real": "6502224085285295/50989754981088755712",
+    "breakdown": {
+      "all": {
+        "G_full": "3203/2173824",
+        "G_obs": "20011125840115/88523880175501312",
+        "G_real": "6502224085285295/50989754981088755712",
+        "gap_info": "2981435346083423/2390144764738535424",
+        "gap_policy": "5024184398620945/50989754981088755712",
+        "n_profiles": 37,
+        "residual": "0/1"
+      },
+      "null": {
+        "G_full": "0/1",
+        "G_obs": "-2413/13369344",
+        "G_real": "-396601/855638016",
+        "gap_info": "2413/13369344",
+        "gap_policy": "80723/285212672",
+        "n_profiles": 1,
+        "residual": "0/1"
+      },
+      "opposing": {
+        "G_full": "101/88128",
+        "G_obs": "2590311155793/19140298416324608",
+        "G_real": "-56636810658331/11024811887802974208",
+        "gap_info": "1566995586866783/1550364171722293248",
+        "gap_policy": "1548656036395099/11024811887802974208",
+        "n_profiles": 24,
+        "residual": "0/1"
+      },
+      "single": {
+        "G_full": "529/235008",
+        "G_obs": "68244569/154618822656",
+        "G_real": "223111118743/504675837149184",
+        "gap_info": "14269821509/7885559955456",
+        "gap_policy": "-360845527/504675837149184",
+        "n_profiles": 12,
+        "residual": "0/1"
+      }
+    },
+    "budget_breakdown": [
+      {
+        "G_full": "9/5032",
+        "G_obs": "2976119437881/11065485021937664",
+        "G_real": "214195742829431/1416382082808020992",
+        "budget": [
+          1,
+          1
+        ],
+        "gap_info": "16815089862087/11065485021937664",
+        "gap_policy": "166747545219337/1416382082808020992",
+        "residual": "0/1"
+      },
+      {
+        "G_full": "9/5032",
+        "G_obs": "2976119437881/11065485021937664",
+        "G_real": "591597030391535/4249146248424062976",
+        "budget": [
+          2,
+          2
+        ],
+        "gap_info": "16815089862087/11065485021937664",
+        "gap_policy": "551232833754769/4249146248424062976",
+        "residual": "0/1"
+      },
+      {
+        "G_full": "475/362304",
+        "G_obs": "27017769997969/132785820263251968",
+        "G_real": "1537819902312677/12747438745272188928",
+        "budget": [
+          2,
+          3
+        ],
+        "gap_info": "441214713199693/398357460789755904",
+        "gap_policy": "1055886017492347/12747438745272188928",
+        "residual": "0/1"
+      },
+      {
+        "G_full": "1093/1086912",
+        "G_obs": "21622118533577/132785820263251968",
+        "G_real": "210308567722189/2124573124212031488",
+        "budget": [
+          2,
+          4
+        ],
+        "gap_info": "1007167142356975/1195072382369267712",
+        "gap_policy": "135645328815043/2124573124212031488",
+        "residual": "0/1"
+      }
+    ],
+    "budgets": 4,
+    "cues": 125,
+    "gap_info": "2981435346083423/2390144764738535424",
+    "gap_info_ge_0": true,
+    "gap_policy": "5024184398620945/50989754981088755712",
+    "gap_policy_ge_0": true,
+    "margins": 17,
+    "mixture_identity_max_abs_residual": "0/1",
+    "profiles": 37,
+    "published_group_means": {
+      "all": "6502224085285295/50989754981088755712",
+      "null": "-396601/855638016",
+      "opposing": "-56636810658331/11024811887802974208",
+      "single": "223111118743/504675837149184"
+    },
+    "realised_group_computed": {
+      "all": "6502224085285295/50989754981088755712",
+      "null": "-396601/855638016",
+      "opposing": "-56636810658331/11024811887802974208",
+      "single": "223111118743/504675837149184"
+    },
+    "realised_minus_published": {
+      "all": "0/1",
+      "null": "0/1",
+      "opposing": "0/1",
+      "single": "0/1"
+    },
+    "residual": "0/1",
+    "residual_float": 0.0,
+    "seeds": 32
+  },
+  "source_main": "36bf9ed9e7091449a436b42dcdff83ed3a423636",
+  "task": "compute/20261219-67"
+}
