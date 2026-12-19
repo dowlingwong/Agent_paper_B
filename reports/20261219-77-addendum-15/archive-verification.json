@@ -1,0 +1,127 @@
+{
+ "archive_totals": {
+  "bytes_including_manifests": 242332265,
+  "disk_free_bytes_after": 314628993024,
+  "files_including_manifests": 1772,
+  "manifests_bytes": 442087,
+  "payload_bytes": 241890178,
+  "payload_files": 1770
+ },
+ "bundle_manifest": {
+  "bytes": 270461,
+  "file_bytes": 241890178,
+  "file_count": 1770,
+  "path": "BUNDLE_MANIFEST.json",
+  "sha256": "16ca54f1f4cf700f12ace04a8041f76be6e036c69cb5f14a4a6b99d5e0fe0c68"
+ },
+ "bundle_sha256sums": {
+  "bytes": 171626,
+  "lines": 1770,
+  "path": "BUNDLE_SHA256SUMS",
+  "sha256": "aab1785180e68381c54465cfdb29e11acbe5842c55cbaa183411ec37c76c7c99"
+ },
+ "code": {
+  "bundle": "code/code.bundle",
+  "bundle_bytes": 77494190,
+  "bundle_heads": [
+   "395783f8d43a9c5d87d6ddd41cc095f15c4a5abe refs/archive/pilot",
+   "e204815286bebaf680de3b5223ce109ccfc94e72 refs/archive/wrapper",
+   "3c2aeae8bccafa124b7fd19142f0010e8a2bc41a refs/archive/main"
+  ],
+  "bundle_sha256": "7b8562f36781721c59ce84f02dee42c950bf21fc7b4e94172fa1d4a9372414c7",
+  "deployed_tools_sha256": {
+   "tools/sgd_dl_pilot_verify.py": "ab99002b98434d56b73b46acc7d9dcbdf1abb1fd4a4d5b6b503f0c86480d28be",
+   "tools/sgd_dl_pilot_wrapper.py": "e442373d7c5b42c741759a862daa7499ea46c3073192c2db3bfe80f253539337"
+  },
+  "local_changes": [],
+  "pilot_commit": "395783f8d43a9c5d87d6ddd41cc095f15c4a5abe",
+  "pilot_file_sha256": {
+   "r1/c3/sgd_dl_pilot.py": "7cb9b75711c8c64153f5971da2125677b75d8c0f2d6b46c826af5f0ba13c26d2",
+   "r1/c3/sgd_dl_pilot_verify.py": "ab99002b98434d56b73b46acc7d9dcbdf1abb1fd4a4d5b6b503f0c86480d28be",
+   "r1/c3/sgd_dl_pilot_wrapper.py": "e442373d7c5b42c741759a862daa7499ea46c3073192c2db3bfe80f253539337",
+   "r1/c3/sgd_dl_restore.py": "9fa712b57048b175bf5e2fd2cd1d4a394b9ea70b7a20b3af297bcde603def61d"
+  },
+  "repo_clean_at_archive": true,
+  "repo_head_at_archive": "395783f8d43a9c5d87d6ddd41cc095f15c4a5abe",
+  "research_main_at_run": "3c2aeae8bccafa124b7fd19142f0010e8a2bc41a",
+  "schema": "code-references-v1",
+  "wrapper_commit": "e204815286bebaf680de3b5223ce109ccfc94e72"
+ },
+ "copy_check": {
+  "checked": 1767,
+  "expected_files": 1767,
+  "mismatch": []
+ },
+ "destination": "/home/dowling/r1_archive/pbc-20261219-77-pilot-01",
+ "destination_created": true,
+ "environment": {
+  "bytes": 5942,
+  "environment_sha256": "3eb05cefa763079cf54eab73d5d908884382e5ade9410f788c7e1a5c597a5e36",
+  "path": "environment.json",
+  "sha256": "e6977099ed0faf63517636ee34b43cfe6406d136b600deff971a26ef576b3d34"
+ },
+ "excluded": {
+  "repo": {
+   "bytes_du_ish": null,
+   "reason": "full checkout at pinned 395783f8d, clean; replaced by code/code.bundle plus deployed tools/; avoided docs/results/archive and checkout external links",
+   "symlinks_not_shipped": 10
+  },
+  "science-queue": {
+   "bytes_du_ish": null,
+   "reason": "read-only Science admission inbox snapshot; admission state/messages retained in d3c_admission_state.json, pilot.log, wrapper receipts; original kept",
+   "symlinks_not_shipped": 0
+  },
+  "train": {
+   "bytes_du_ish": null,
+   "reason": "CIFAR-10 training-split input copy; input not output, reproduced by staging.json / train.sha256 / train.md5; original kept",
+   "symlinks_not_shipped": 0
+  }
+ },
+ "finished_utc": "2026-12-19T11:53:09Z",
+ "included_source_bytes": 164388672,
+ "included_source_files": 1767,
+ "included_symlinks": [],
+ "originals_untouched": true,
+ "preflight": {
+  "dest": "/home/dowling/r1_archive/pbc-20261219-77-pilot-01",
+  "free_bytes_before": 314878242816,
+  "source": "/home/dowling/r1_tracks/pbc-20261219-77-pilot-01"
+ },
+ "recovery_test": {
+  "code_executed": false,
+  "commits_recovered": [
+   "395783f8d43a9c5d87d6ddd41cc095f15c4a5abe",
+   "e204815286bebaf680de3b5223ce109ccfc94e72",
+   "3c2aeae8bccafa124b7fd19142f0010e8a2bc41a"
+  ],
+  "git_bundle_verify": "The bundle records a complete history.",
+  "member_extra": [],
+  "member_mismatches": [],
+  "member_missing": [],
+  "members_checked": 1770,
+  "scratch": "/tmp/pbc77-archive-recovery-1035396",
+  "scratch_removed": true,
+  "sha256sums_lines": 1770,
+  "sha256sums_ok": true,
+  "status": "PASS",
+  "trace_bad": 0,
+  "trace_entries_verified": 1731
+ },
+ "schema": "abc-storage-archive-20261219-v1",
+ "source_repo_clean": true,
+ "source_repo_head": "395783f8d43a9c5d87d6ddd41cc095f15c4a5abe",
+ "source_stable": true,
+ "started_utc": "2026-12-19T11:53:06Z",
+ "status": "PASS",
+ "task": "compute/20261219-77 addendum 15",
+ "trace_manifest_check": {
+  "checkpoint_bytes": 151475074,
+  "checkpoints": 128,
+  "entries": 1731,
+  "extra_on_disk": [],
+  "mismatch": [],
+  "missing": [],
+  "total_bytes": 163663559,
+  "verified": 1731
+ }
+}
