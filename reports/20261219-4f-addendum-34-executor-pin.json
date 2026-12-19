@@ -1,0 +1,71 @@
+{
+ "audits": {
+  "code_path": "r1.c3.d3.audit load_snapshot/audit_config/Cache",
+  "consumption": "runner B4FAuditGuard admits before audit and settles after; B4FCampaignLimits audit_fit charged per fit",
+  "fits_per_start": 50,
+  "nonfinite_gain": "status=FAILED, audit_raw_gains omitted, missing_reason recorded; b4f_analysis records MISSING_ENDPOINT",
+  "schema": "paperb_b4f_audits/v1",
+  "seeds": "ten per start from roster verbatim"
+ },
+ "branch": "compute-20261219-75-b4f-launch-binding",
+ "code_commit": "6c9fcd392e889aaab4976df0c01ae837f9520aad",
+ "cost_representativeness": {
+  "conclusion": "c=0.0564 GPU-h/campaign is r4 service-timing calibration, not established upper bound for real executor path; needs bounded real-path measurement; no GPU run",
+  "path": "reports/20261219-4f-cost-representativeness.md",
+  "sha256": "d1c0556bf15a55b9cd85024611c4edce2aaee5ab5f4e15185df4d30876822ef7"
+ },
+ "e2e_cpu_fixture": {
+  "affected_tests": {
+   "command": "pytest r1/tests/test_b4f.py test_b4f_contracts.py test_b4f_launch_binding.py test_b4f_launch_binding_attack.py test_b4f_launch_binding_joint_attack.py test_b4f_executor.py",
+   "log": "reports/20261219-4f-addendum-34/affected-tests.log",
+   "passed": 76
+  },
+  "result": "PASS (one cleared synthetic start through runner, arm_executor, audit_executor and b4f_analysis; divergent search run recorded as final_outcome divergent, incumbent not adopted, retry_attempted=false; non-finite audit gain -> X endpoint failed and analysis missingness record)",
+  "test": "r1/tests/test_b4f_executor.py::test_b4f_executor_end_to_end_fixture_start"
+ },
+ "executors": {
+  "arm_executor": "r1.c3.b4f_executor:arm_executor",
+  "audit_executor": "r1.c3.b4f_executor:audit_executor"
+ },
+ "files": {
+  "r1/c3/a4_campaign_runner.py": "df455b9937de35a901ab692b54e829a566d70971842c1328931495fcd1ae3ab2",
+  "r1/c3/b4f_executor.py": "77a155663e8ff4c64b75b25d1ebd7f2b6f1301d16ac8ac28fff9ecc78ad1efd3",
+  "r1/c3/b4f_runner.py": "e5846d16c24edf6acc81f89ab514b68dd40d8fa4e065f35cb2da56a3c415a11c",
+  "r1/c3/bc_lease_guard.py": "a1a95e24690412a807a06d33f98cefe270bfcc8e349f9a4641b176da9ac51b40",
+  "r1/c3/d3c_audit_isolation.py": "f7468b4fc8286d123dc3dad75c42be1fc470c82dba244673339fb9e816f50a5d",
+  "r1/tests/test_b4f_executor.py": "52eb17f908bf59599a2975623d94d1c35baee602af98b24cb5e74ddaebbce57f",
+  "r1/tests/test_b4f_launch_binding.py": "ee037669cdf84e1a5644ae2df748e30733463af09ee0b34bd6d757f10811af87",
+  "r1/tests/test_b4f_launch_binding_attack.py": "c509619dcbd83531b09d3e9f6df69ab886137ed5a0d43b2f4e1af8ee12c3cc88",
+  "tools/b4f_job_wrapper.py": "fa399d15275486ea89831f461e1526c4a2ab8cdfcfafa377449a220187a237ba"
+ },
+ "launch_config_binding": {
+  "executor_config": "launch_config.executor_config (mapping) or executor_config_path (JSON); PBC_B4F_EXECUTOR_CONFIG or launch-root b4f_executor_config.json fallback",
+  "refusal": "tools/b4f_job_wrapper.py raises B4FLaunchBindingError when either callable is absent; verify_packet checks the launch-binding fields and pins",
+  "required": [
+   "arm_executor",
+   "audit_executor"
+  ]
+ },
+ "no_launch_statement": "No launch, GPU, lease, campaign, model call, data read or protected read performed.",
+ "parent_commit": "2e2e192594552940fe8c163a8c39ad9066d5da04",
+ "routing": {
+  "K": "kev_sidecar refit_K lr=1e-4 selector=Kev-Decision",
+  "L": "local_ladder_rule fitted LADDER constants",
+  "P": "kev_sidecar refit_P lr=3e-5 selector=Kev-Pred",
+  "X": "history_only_model frozen X model",
+  "caps": {
+   "forecasts": 80,
+   "manager_calls": 80,
+   "runs": 20
+  },
+  "source": "b4f_contracts.policy_routing_table",
+  "state_reset": "fresh per-arm node copy, ledger, event store, manager/worker and cache identity"
+ },
+ "rules_extract": {
+  "path": "reports/20261219-4f-executor-rules-extract.md",
+  "sha256": "c7af0327bf9ec800bc33774ac27b2db0f6ac8476eaaf38851d5ad17caa467357",
+  "source": "r1/c3/a4_campaign_runner.py lines 1813-1918 verbatim"
+ },
+ "schema": "paperb_b4f_executor_pin/v1",
+ "task": "compute/20261219-75 addendum 34"
+}

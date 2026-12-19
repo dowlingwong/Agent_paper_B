@@ -1,8 +1,8 @@
 {
  "active_binding": {
-  "base_commit": "ae0e559aeecdfe9bfc5b62a8ffc037042ede7c48",
+  "base_commit": "2e2e192594552940fe8c163a8c39ad9066d5da04",
   "branch": "compute-20261219-75-b4f-launch-binding",
-  "commit": "2e2e192594552940fe8c163a8c39ad9066d5da04",
+  "commit": "6c9fcd392e889aaab4976df0c01ae837f9520aad",
   "stage_inputs": {
    "commit": "c10519a120d20b419c4a42f88cc40f49e8aba28a",
    "path": "reports/20261219-74-addendum-5-baseline-contracts/stage-inputs.json",
@@ -63,8 +63,8 @@
   "rule": "partial and terminal evidence is written atomically under the fresh attempt_root, transferred to spool on hold/evict (submit -spool), retrieved with condor_transfer_data, SHA-256 verified, and only then removed; originals preserved"
  },
  "execution_plan_file": "reports/20261219-4f-stage-record/execution_plan.json",
- "execution_plan_sha256": "96efdad83ea3a0a3747a6e35f95df4bf3fae8659816b3ae260a52270215ecbaf",
- "generated_utc": "2026-12-19T14:17:03Z",
+ "execution_plan_sha256": "50a544f45063a714b1cff2e4aa6be6fef923614694d439b94ebd26a441b6a0ab",
+ "generated_utc": "2026-12-19T14:47:27Z",
  "htcondor_template": {
   "RemoteJob": true,
   "RequestWalltime_s": 3660,
@@ -121,7 +121,7 @@
  "job_binding": {
   "allowed_job_duration_s": 3599,
   "charge_bound_card_seconds": 3660.0,
-  "effective_code_commit": "2e2e192594552940fe8c163a8c39ad9066d5da04",
+  "effective_code_commit": "6c9fcd392e889aaab4976df0c01ae837f9520aad",
   "evidence_preservation": "submit -spool; when_to_transfer_output=ON_EXIT_OR_EVICT; hold-based termination at bound; condor_transfer_data from spool while Held/Idle; verify SHA-256 of every retrieved file against expected manifest; condor_rm only after all hashes match; STOP on mismatch (addendum 33 item 3, jobs 760614/760615/760616)",
   "hold_based_termination": true,
   "htcondor_template": "execution_plan.json htcondor_template (allowed_job_duration_s 3599 and periodic_hold at 3,599 s (charge bound 3,660 s); periodic_remove restricted to post-retrieval held-job cleanup; concrete JDL hash bound at launch after live checks)",
@@ -132,15 +132,15 @@
   "scheduler_hard_limit_s": 3660.0,
   "scheduler_job_limit_s": 3599.0,
   "submit_deadman_monitor": {
-   "commit": "2e2e192594552940fe8c163a8c39ad9066d5da04",
+   "commit": "6c9fcd392e889aaab4976df0c01ae837f9520aad",
    "path": "tools/b4f_submit_deadman.py",
    "sha256": "944ba5151ebb4ca07a89d232eaf63328be96d1a97d4f2921ab7af50c9d31e419"
   },
   "submit_spool": true,
   "wrapper": {
-   "commit": "2e2e192594552940fe8c163a8c39ad9066d5da04",
+   "commit": "6c9fcd392e889aaab4976df0c01ae837f9520aad",
    "path": "tools/b4f_job_wrapper.py",
-   "sha256": "407933c23a2ded14f84011928720fb18a6442b5ca1071fd637f676dd1a5f8b06"
+   "sha256": "fa399d15275486ea89831f461e1526c4a2ab8cdfcfafa377449a220187a237ba"
   }
  },
  "job_granularity": {
@@ -174,7 +174,7 @@
   "retrieval_success_demonstrated": false,
   "verdict": "STOP"
  },
- "record_revision": "6",
+ "record_revision": "7",
  "recovery": {
   "allow_charged_fallback": false,
   "audit_retry": "R1-BC-CPU-ADMISSION-RETRY: one reserved second start of an audit unit for the whole stage, only after a proven environment refusal before any fit or label access; never recover a consumed unit or any fit already run",
