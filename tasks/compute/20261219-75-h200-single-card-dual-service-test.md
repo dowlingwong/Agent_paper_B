@@ -973,3 +973,29 @@ Do not acquire any GPU.
 3. **Truncation-safe options.** For productive T at +10 %, +25 % and +50 % over the composite, with staging moved off the lease wherever possible: the W, R and total cap each needs, the serial ledger, and the increase over 7.146, rounded up.
 
 The Coordinator then puts one priced request to the owner. The 7.146 cap remains binding until then. Zero retries. Preserve the D.3c STOPs.
+
+## Addendum 54 · 21:21 CET 19 Dec 2026 · Ada deployment acceptance criteria (Science equivalence r1)
+
+The ruling is `reports/20261219-sci-packets/B4F_ADA_EQUIVALENCE_R1_SCIENCE_RULING.md`. It defines acceptance as **protocol conformance for an all-Ada comparison**. There is no A100 equivalence claim. Qualification and every K/P/L/X production run use the one validated Ada deployment.
+
+**Freeze the following before any Ada behaviour exposure,** and use it to price addendum 53 item 1:
+1. **Pins.** Reconcile 8f against 8e. Pin the 14 assets, the template, tokenizer, source, patches, native build provenance, executable, loaded libraries, driver, precision, serving configuration, effective decoding defaults and seeds. Normalise only an allowlist of incidental fields. Verify the identities actually loaded.
+2. **The eight cleared inputs and the expected checks:**
+   - the server-rendered bytes and the input ids, special tokens included, match an independent CPU rendering and tokenization exactly;
+   - greedy output ids and termination reasons are identical across two fresh starts;
+   - at temperature 0.2: 50 of 50 exchanges valid and untruncated, with no silent repair, and parse and legality counts **at least** the pinned historical counts on identical denominators. Establish those counts first, from the receipt;
+   - all 16 deterministic comparisons hold on an identical fixed-delta replay;
+   - sampled trajectories are kept separate.
+3. **K/P forecasts.** The 1e-3 tolerance is rejected. Compare each forecast against a genuinely matched input, refit, feature and bin reference. Require valid normalised probabilities and exact agreement at the recorded precision, unless a numerical error bound derived from the reference is frozen beforehand. Downstream decisions on matched states, ties included, must be unchanged. Use independent cleared references where a refit is unmatched. Run the actual controller and workers on distinguishable utility and RPS cases. Show one-time receipt consumption before search, rejection of swapped or stale receipts, full reset isolation, and no L/X sidecar or shared service.
+4. **UUIDs.** Until an amendment binds a range and an assignment rule, r3's single preselected UUID among 4–5 stands. GPUs 4 and 5 are **currently occupied by others**, so the lane stays deferred.
+
+   **The proposed amendment:**
+   - freeze the eligible inventory among 4–7, which must share the same deployment and device configuration;
+   - set an assignment order that does not depend on outcomes;
+   - keep each matched comparison (all arms of a start) on **one** UUID;
+   - show that the sizing calibration and the containment bounds apply across the pool.
+
+   Otherwise one UUID is used throughout.
+5. **Per job:** record the UUID. Check that every user is idle, then take the exclusive lease, with isolation in place before CUDA import, and monitor contention. A lane whose card is claimed is deferred. After acquisition, there is no substitution and no retry.
+
+Put item 4's pool amendment into the addendum 53 price note, and add the GPU-seconds for items 2 and 3.
