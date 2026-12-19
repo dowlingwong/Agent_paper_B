@@ -32,6 +32,8 @@ This section and the section "Queue 16 Dec" supersede every order, hold and sign
 Priorities: P0 = Paper B evidence, L1, M1, LeadingOnes, §4A, manuscript. P1 = outer-selection follow-up, M2, M3 pilot, Paper C low-cost CPU. P2 = D.3c and other extensions. If one large new experiment fits, it is §4A.
 All cards dated before 16 Dec are historical unless named above.
 
+**19 Dec 08:01 — C SGD-DL pilot: verified trace copy (Compute 168073251; Coordinator re-verified 1,667/1,667, 0 mismatch); Coordinator independent recomputation 52/52 fields exact (coord 5b2dd02ef, result/RESULT_REPORT.md); lease residual 8.30 s reconciled. Outcomes: 64 eligible, 0 divergences, design rank 9, model_fit_eligible true; Class B: 37/64 switches. Result verdict requested (20261219-c-sgddl-pilot-result, 197ffb34…).** Handled tips: compute 168073251, local 83e496251, writer f9eeda895, infra 701f82778.
+
 **19 Dec 07:56 — C SGD-DL pilot terminal: PASS (Compute d809d1c33; pbc-20261219-77-pilot-01; 64/64 complete eligible, one invocation, 866.97 s; whole-lease 0.241779555 GPU-h; verifier classification_ok). D.3c PLAN FREEZE LIFTED (terminal record exists). Compute -75 add. 27 (c1ae3e86e): one canonical d3c_audit_isolation.py f7468b4f on §4F 46eb60432 and D.3c d791ec17e. Compute -77 addendum 14: verified copy of raw traces to Mac for Coordinator recomputation.** Handled tips: compute d809d1c33, local 83e496251, writer f9eeda895, infra 701f82778.
 
 **19 Dec 07:35 — C SGD-DL pilot: Science ACCEPT r6; PLAN R1-C-SGDDL-PILOT on research main 3c2aeae8b (D8 ok); D.3c PLAN freeze recorded first (a275df6dc). Compute -77 addendum 11 RELEASED: sole submitter, one invocation, admission v3 regenerated immediately before submission.** Handled tips unchanged.
