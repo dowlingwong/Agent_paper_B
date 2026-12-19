@@ -1,0 +1,70 @@
+...FF...                                                                 [100%]
+=================================== FAILURES ===================================
+____________ test_add3_charged_fallback_parameter_and_b4f_retention ____________
+
+tmp_path = PosixPath('/private/tmp/pb-add6-priorlog-vaEwYN/pytest-of-wongdowling/pytest-0/test_add3_charged_fallback_par0')
+
+    def test_add3_charged_fallback_parameter_and_b4f_retention(tmp_path):
+        gpu_entry = {"attempt_id": "u__a01", "status": "complete", "charged_gpu_h": 1.0}
+        card_entry = {"attempt_id": "v__a01", "status": "complete",
+                      "charged_card_seconds": 3600.0}
+        zero_actual = {"attempt_id": "w__a01", "status": "complete", "actual_gpu_h": 0.0}
+        # Module default preserves the §4F historical fallback.
+        ok = BG.reconcile_ledger_entries([gpu_entry])
+        assert ok["reconciled"] is True and ok["reconciled_actual_gpu_h"] == 1.0
+        assert BG.reconcile_ledger_entries([card_entry])["reconciled"] is True
+        # Parameter false refuses charged-only fields, but accepts an explicit actual zero.
+        for entry in (gpu_entry, card_entry):
+            refused = BG.reconcile_ledger_entries(
+                [entry], allow_charged_fallback=False)
+            assert refused["reconciled"] is False
+            assert "invalid_actual_spend" in refused["reason"]
+        zero = BG.reconcile_ledger_entries(
+            [zero_actual], allow_charged_fallback=False)
+        assert zero["reconciled"] is True
+        assert zero["reconciled_actual_gpu_h"] == 0.0
+    
+        # The same parameter is threaded through attempt-directory scanning.
+        attempts = tmp_path / "attempts"
+        child = attempts / "w__a01"
+        child.mkdir(parents=True)
+        (child / "terminal.json").write_text(json.dumps({
+            "unit_id": "w", "attempt_id": "w__a01", "status": "complete",
+            "charged_gpu_h": 0.5}) + "\n")
+        assert BG.scan_attempt_directories([attempts])["reconciled"] is True
+        refused = BG.scan_attempt_directories(
+            [attempts], allow_charged_fallback=False)
+        assert refused["reconciled"] is False
+        assert "invalid_actual_spend" in refused["reason"]
+    
+        # §4F keeps its charged fallback through the stage guard.
+        guard = G.B4FBudgetGuard()
+        rec = guard.reconcile_ledger([{
+            "attempt_id": "digits_mlp__s11300001__a01", "status": "complete",
+            "charged_gpu_h": 1.0}])
+>       assert rec["reconciled"] is True
+E       assert False is True
+
+r1/tests/test_local_80_addendum_3_b4f_attack.py:237: AssertionError
+__ test_wrapper_scheduler_limit_missing_defaults_safe_and_invalid_is_rejected __
+
+tmp_path = PosixPath('/private/tmp/pb-add6-priorlog-vaEwYN/pytest-of-wongdowling/pytest-0/test_wrapper_scheduler_limit_m0')
+
+    def test_wrapper_scheduler_limit_missing_defaults_safe_and_invalid_is_rejected(tmp_path):
+        wrapper_mod = _load_tool("b4f_job_wrapper")
+        # A submit config that omitted the scheduler limit still binds the 3,660 s cap.
+        wrapper = wrapper_mod.B4FJobWrapper(
+            _wrapper_config(tmp_path),
+            release_primary=lambda u, r: {"released": True},
+            release_fallback=lambda u, r: {"released": True},
+            arm_executor=lambda **kw: None)
+>       assert wrapper.allowed_job_duration_s == G.SCHEDULER_HARD_LIMIT_S == 3660.0
+E       assert 3599.0 == 3660.0
+E        +  where 3599.0 = <_local80a4_b4f_job_wrapper.B4FJobWrapper object at 0x10d127770>.allowed_job_duration_s
+E        +  and   3660.0 = G.SCHEDULER_HARD_LIMIT_S
+
+r1/tests/test_local_80_addendum_4_b4f_attack.py:71: AssertionError
+=========================== short test summary info ============================
+FAILED r1/tests/test_local_80_addendum_3_b4f_attack.py::test_add3_charged_fallback_parameter_and_b4f_retention
+FAILED r1/tests/test_local_80_addendum_4_b4f_attack.py::test_wrapper_scheduler_limit_missing_defaults_safe_and_invalid_is_rejected
+2 failed, 6 passed in 1.17s

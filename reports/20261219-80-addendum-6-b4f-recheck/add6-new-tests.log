@@ -1,0 +1,220 @@
+FFFFFFFFF                                                                [100%]
+=================================== FAILURES ===================================
+_ test_add6_order_zero_weight_gate_is_not_skipped_on_missing_or_mistyped_order[roster_row0] _
+
+tmp_path = PosixPath('/private/tmp/pb-add6-newonly-QzFWSN/pytest-of-wongdowling/pytest-0/test_add6_order_zero_weight_ga0')
+roster_row = {'campaign_id': 'digits_mlp__s11300001', 'arm_order': ['P', 'K', 'X', 'L']}
+
+    @pytest.mark.parametrize("roster_row", [
+        {"campaign_id": "digits_mlp__s11300001", "arm_order": ["P", "K", "X", "L"]},
+        {"campaign_id": "digits_mlp__s11300001", "order": "0",
+         "arm_order": ["P", "K", "X", "L"]},
+        None,
+    ])
+    def test_add6_order_zero_weight_gate_is_not_skipped_on_missing_or_mistyped_order(
+            tmp_path, roster_row):
+        """The gate must not be bypassed when order 0 cannot be established."""
+        arms: list[str] = []
+        runner = _runner(tmp_path, roster_row=roster_row,
+                         weight_gate_state_path=tmp_path / "gate.json",
+                         weight_gate_inputs=None,
+                         arm_executor=lambda **kw: arms.append(kw["arm"]))
+        runner.admit(**_admit_kwargs())
+        try:
+            terminal = runner.execute()
+        except (G.B4FWeightGateStop, G.B4FBudgetStop, R.B4FRunnerError):
+            assert arms == []
+            return
+>       assert arms == [], "order-0 campaigns ran without the pre-campaign weight gate"
+E       AssertionError: order-0 campaigns ran without the pre-campaign weight gate
+E       assert ['P', 'K', 'X', 'L'] == []
+E         
+E         Left contains 4 more items, first extra item: 'P'
+E         Use -v to get more diff
+
+r1/tests/test_local_80_addendum_6_b4f_attack.py:85: AssertionError
+_ test_add6_order_zero_weight_gate_is_not_skipped_on_missing_or_mistyped_order[roster_row1] _
+
+tmp_path = PosixPath('/private/tmp/pb-add6-newonly-QzFWSN/pytest-of-wongdowling/pytest-0/test_add6_order_zero_weight_ga1')
+roster_row = {'campaign_id': 'digits_mlp__s11300001', 'order': '0', 'arm_order': ['P', 'K', 'X', 'L']}
+
+    @pytest.mark.parametrize("roster_row", [
+        {"campaign_id": "digits_mlp__s11300001", "arm_order": ["P", "K", "X", "L"]},
+        {"campaign_id": "digits_mlp__s11300001", "order": "0",
+         "arm_order": ["P", "K", "X", "L"]},
+        None,
+    ])
+    def test_add6_order_zero_weight_gate_is_not_skipped_on_missing_or_mistyped_order(
+            tmp_path, roster_row):
+        """The gate must not be bypassed when order 0 cannot be established."""
+        arms: list[str] = []
+        runner = _runner(tmp_path, roster_row=roster_row,
+                         weight_gate_state_path=tmp_path / "gate.json",
+                         weight_gate_inputs=None,
+                         arm_executor=lambda **kw: arms.append(kw["arm"]))
+        runner.admit(**_admit_kwargs())
+        try:
+            terminal = runner.execute()
+        except (G.B4FWeightGateStop, G.B4FBudgetStop, R.B4FRunnerError):
+            assert arms == []
+            return
+>       assert arms == [], "order-0 campaigns ran without the pre-campaign weight gate"
+E       AssertionError: order-0 campaigns ran without the pre-campaign weight gate
+E       assert ['P', 'K', 'X', 'L'] == []
+E         
+E         Left contains 4 more items, first extra item: 'P'
+E         Use -v to get more diff
+
+r1/tests/test_local_80_addendum_6_b4f_attack.py:85: AssertionError
+_ test_add6_order_zero_weight_gate_is_not_skipped_on_missing_or_mistyped_order[None] _
+
+tmp_path = PosixPath('/private/tmp/pb-add6-newonly-QzFWSN/pytest-of-wongdowling/pytest-0/test_add6_order_zero_weight_ga2')
+roster_row = None
+
+    @pytest.mark.parametrize("roster_row", [
+        {"campaign_id": "digits_mlp__s11300001", "arm_order": ["P", "K", "X", "L"]},
+        {"campaign_id": "digits_mlp__s11300001", "order": "0",
+         "arm_order": ["P", "K", "X", "L"]},
+        None,
+    ])
+    def test_add6_order_zero_weight_gate_is_not_skipped_on_missing_or_mistyped_order(
+            tmp_path, roster_row):
+        """The gate must not be bypassed when order 0 cannot be established."""
+        arms: list[str] = []
+        runner = _runner(tmp_path, roster_row=roster_row,
+                         weight_gate_state_path=tmp_path / "gate.json",
+                         weight_gate_inputs=None,
+                         arm_executor=lambda **kw: arms.append(kw["arm"]))
+        runner.admit(**_admit_kwargs())
+        try:
+            terminal = runner.execute()
+        except (G.B4FWeightGateStop, G.B4FBudgetStop, R.B4FRunnerError):
+            assert arms == []
+            return
+>       assert arms == [], "order-0 campaigns ran without the pre-campaign weight gate"
+E       AssertionError: order-0 campaigns ran without the pre-campaign weight gate
+E       assert ['K', 'P', 'L', 'X'] == []
+E         
+E         Left contains 4 more items, first extra item: 'K'
+E         Use -v to get more diff
+
+r1/tests/test_local_80_addendum_6_b4f_attack.py:85: AssertionError
+_ test_add6_audit_orphan_consumption_record_refuses_new_attempt_after_state_loss _
+
+tmp_path = PosixPath('/private/tmp/pb-add6-newonly-QzFWSN/pytest-of-wongdowling/pytest-0/test_add6_audit_orphan_consump0')
+
+    def test_add6_audit_orphan_consumption_record_refuses_new_attempt_after_state_loss(
+            tmp_path):
+        """A consumption record without a terminal receipt must refuse on restart
+        even when a new attempt id is presented and the guard state was not saved."""
+        state = tmp_path / "audit.json"
+        guard = G.B4FAuditGuard(state)
+        res = guard.admit_unit("digits_mlp__s11300001__a01", 100.0, seeds=SEEDS)
+        cp = Path(res["consumption_record"])
+        assert cp.is_file() and not Path(
+            str(cp).replace(".consumption.json", ".terminal.json")).exists()
+        state.unlink()  # crash before the guard state save
+        reloaded = G.B4FAuditGuard(state)
+>       with pytest.raises(G.B4FBudgetStop):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE B4FBudgetStop
+
+r1/tests/test_local_80_addendum_6_b4f_attack.py:103: Failed
+________________ test_add6_audit_retry_allowance_is_stage_wide _________________
+
+tmp_path = PosixPath('/private/tmp/pb-add6-newonly-QzFWSN/pytest-of-wongdowling/pytest-0/test_add6_audit_retry_allowanc0')
+
+    def test_add6_audit_retry_allowance_is_stage_wide(tmp_path):
+        """One reserved audit retry for the whole stage, not one per start."""
+        guard = G.B4FAuditGuard(tmp_path / "audit.json")
+        for uid in ("digits_mlp__s11300001__a01", "digits_mlp__s11300001__a02"):
+            guard.admit_unit(uid, 100.0, seeds=SEEDS)
+            guard.settle_unit(uid, status="environment_refusal")
+        guard.admit_unit("mlgym_fmnist__s11300002__a01", 100.0, seeds=SEEDS)
+        guard.settle_unit("mlgym_fmnist__s11300002__a01", status="environment_refusal")
+>       with pytest.raises(G.B4FBudgetStop):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE B4FBudgetStop
+
+r1/tests/test_local_80_addendum_6_b4f_attack.py:115: Failed
+_____________ test_add6_audit_admission_requires_ten_common_seeds ______________
+
+tmp_path = PosixPath('/private/tmp/pb-add6-newonly-QzFWSN/pytest-of-wongdowling/pytest-0/test_add6_audit_admission_requ0')
+
+    def test_add6_audit_admission_requires_ten_common_seeds(tmp_path):
+        """The audit consumption record must bind the ten common seeds."""
+        guard = G.B4FAuditGuard(tmp_path / "audit.json")
+>       with pytest.raises(G.B4FBudgetStop):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE B4FBudgetStop
+
+r1/tests/test_local_80_addendum_6_b4f_attack.py:122: Failed
+_________________ test_add6_durable_consumption_root_required __________________
+
+tmp_path = PosixPath('/private/tmp/pb-add6-newonly-QzFWSN/pytest-of-wongdowling/pytest-0/test_add6_durable_consumption_0')
+
+    def test_add6_durable_consumption_root_required(tmp_path):
+        """Refit/audit admission without a durable consumption root must refuse."""
+        refit = G.B4FRefitGuard()
+>       with pytest.raises(G.B4FBudgetStop):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE B4FBudgetStop
+
+r1/tests/test_local_80_addendum_6_b4f_attack.py:137: Failed
+__________ test_add6_audit_retry_requires_proven_environment_refusal ___________
+
+tmp_path = PosixPath('/private/tmp/pb-add6-newonly-QzFWSN/pytest-of-wongdowling/pytest-0/test_add6_audit_retry_requires0')
+
+    def test_add6_audit_retry_requires_proven_environment_refusal(tmp_path):
+        """execution_plan audit_retry is limited to a proven environment refusal;
+        an interrupted zero-fit attempt must not consume the retry allowance."""
+        guard = G.B4FAuditGuard(tmp_path / "audit.json")
+        guard.admit_unit("digits_mlp__s11300001__a01", 100.0, seeds=SEEDS)
+        guard.settle_unit("digits_mlp__s11300001__a01", status="interrupted")
+>       with pytest.raises(G.B4FBudgetStop):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE B4FBudgetStop
+
+r1/tests/test_local_80_addendum_6_b4f_attack.py:151: Failed
+_______ test_add6_weight_gate_requires_distinct_policy_identity_digests ________
+
+tmp_path = PosixPath('/private/tmp/pb-add6-newonly-QzFWSN/pytest-of-wongdowling/pytest-0/test_add6_weight_gate_requires0')
+
+    def test_add6_weight_gate_requires_distinct_policy_identity_digests(tmp_path):
+        """Policy identities must be present and distinct, not only the weights."""
+        k_sha, p_sha = "1" * 64, "2" * 64
+        arm_pins = {
+            "K": {"model": {"sha256": k_sha}},
+            "P": {"model": {"sha256": p_sha}},
+        }
+        refit_receipts = {
+            "K": {"terminal": True, "status": "complete", "weights_sha256": k_sha},
+            "P": {"terminal": True, "status": "complete", "weights_sha256": p_sha},
+        }
+        routing_table = {"routing": {
+            "K": {"channel": "kev_sidecar", "model_source": "refit_K",
+                  "deployed_model": {"sha256": k_sha}},
+            "P": {"channel": "kev_sidecar", "model_source": "refit_P",
+                  "deployed_model": {"sha256": p_sha}},
+        }}
+        published = {
+            "K": {"published": True, "sha256": k_sha},
+            "P": {"published": True, "sha256": p_sha},
+        }
+        gate = G.B4FLoadedWeightGate(tmp_path / "gate.json")
+>       with pytest.raises(G.B4FWeightGateStop):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE B4FWeightGateStop
+
+r1/tests/test_local_80_addendum_6_b4f_attack.py:177: Failed
+=========================== short test summary info ============================
+FAILED r1/tests/test_local_80_addendum_6_b4f_attack.py::test_add6_order_zero_weight_gate_is_not_skipped_on_missing_or_mistyped_order[roster_row0]
+FAILED r1/tests/test_local_80_addendum_6_b4f_attack.py::test_add6_order_zero_weight_gate_is_not_skipped_on_missing_or_mistyped_order[roster_row1]
+FAILED r1/tests/test_local_80_addendum_6_b4f_attack.py::test_add6_order_zero_weight_gate_is_not_skipped_on_missing_or_mistyped_order[None]
+FAILED r1/tests/test_local_80_addendum_6_b4f_attack.py::test_add6_audit_orphan_consumption_record_refuses_new_attempt_after_state_loss
+FAILED r1/tests/test_local_80_addendum_6_b4f_attack.py::test_add6_audit_retry_allowance_is_stage_wide
+FAILED r1/tests/test_local_80_addendum_6_b4f_attack.py::test_add6_audit_admission_requires_ten_common_seeds
+FAILED r1/tests/test_local_80_addendum_6_b4f_attack.py::test_add6_durable_consumption_root_required
+FAILED r1/tests/test_local_80_addendum_6_b4f_attack.py::test_add6_audit_retry_requires_proven_environment_refusal
+FAILED r1/tests/test_local_80_addendum_6_b4f_attack.py::test_add6_weight_gate_requires_distinct_policy_identity_digests
+9 failed in 1.89s

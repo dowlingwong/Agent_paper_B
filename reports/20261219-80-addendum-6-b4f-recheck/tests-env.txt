@@ -1,0 +1,17 @@
+Environment for Local -80 addendum 6 §4F re-check receipts
+Python: .scratch/venv-bc-20261216/bin/python -B (Python 3.14.5)
+pytest: 9.2.0
+AR_HARNESS_ROOT: /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/frozen18h
+PYTHONDONTWRITEBYTECODE=1; fresh TMPDIR per run; serial one run at a time.
+Reviewed tip: compute-20261219-75-b4f-launch-binding @ 2e2e192594552940fe8c163a8c39ad9066d5da04
+  (parent ae0e559aeecdfe9bfc5b62a8ffc037042ede7c48 for item-3 code; 6151221de for M1 fix)
+Review branch: local-20261219-80-addendum-6-b4f-recheck @ 0943c5bde011d51bf62336035c0a54242363eccf
+  adds r1/tests/test_local_80_addendum_6_b4f_attack.py sha256 850a76f05592cf02fae642162564710489134b4b9c078f75b32b0200ddbfe2f1
+Combined six existing affected files + new file: 87 passed, 9 failed (96 collected)
+New file only: 9 failed
+Prior Local attack files rerun unchanged (add.3 @ 1b438b9aa, add.4 @ e6d1a355e):
+  r1/tests/test_local_80_addendum_3_b4f_attack.py sha256 060cdf361c478d3961fd9a6843b91cce2fb01abad24c7a91b6951e3a3fe928f6
+  r1/tests/test_local_80_addendum_4_b4f_attack.py sha256 cca7d760d02398b8056b99fe7fecfc641a45f692ad59c7c8de5c21de2f3a972e
+  result: 6 passed, 2 failed; both failures are stale assertions superseded by deliberate changes:
+    add.3 charged-fallback retention (superseded by add.30 ALLOW_CHARGED_FALLBACK=False);
+    add.4 wrapper default 3,660 s (superseded by add.33 default/limit 3,599 s).
