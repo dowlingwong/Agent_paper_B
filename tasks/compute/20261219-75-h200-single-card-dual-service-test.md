@@ -577,3 +577,21 @@ Local (`coord/local` dd79148c5; attack file at review branch 0943c5bde) found fi
 - **M2.** The weight gate requires valid and distinct 64-hex K and P identity digests.
 
 Local's nine new tests must pass unchanged.
+
+## Addendum 35 · 15:56 CET 19 Dec 2026 · cost-qualification plan, CPU-only planning (no GPU)
+
+The Science ruling is `reports/20261219-sci-packets/B4F_COST_QUALIFICATION_SCIENCE_RULING.md` (REVISE, design draft). Prepare the **qualification plan** for Science; run nothing on GPU.
+
+1. **Workload inventory for all seven T0 tasks.** From cleared task metadata and released development timing records only (no protected, sealed or §4A outcome reads), tabulate each task's demand in five categories: training (epochs, steps, data size), verification runs, audit fits, inference, and I/O and staging bytes. Rank the tasks.
+2. **The covering set.**
+   - Prospectively, propose the **smallest set of tasks whose measured workload would bound every other task's in every cost component**, ties broken by fixed task ID and then start ID.
+   - Give the independent argument for each omitted task and component. If no set smaller than seven covers everything, say so.
+   - Choose one high-demand cleared **development** start per selected task. The starts must be disjoint from all 364 reserved starts and their audit seeds, and you must show the disjointness check.
+3. **Qualification cost and fit.**
+   - Give a conservative per-campaign bound for the real path, and from it the projected cost of the qualification: the covering set × 4 arms, plus cold and partial-job overhead and worst-case reservations.
+   - Compare it with the remaining engineering allowance of 1.16 GPU-h and its admission reserve.
+   - State plainly whether it fits. If it does not, give the smallest additional GPU-h needed. The Coordinator would take that to the author as a budget request; do not borrow from the campaign or refit caps.
+4. **Pins and measurement design.** Pin the A100 configuration, production executor (8be50642e), model and refit loading path, concurrency, job packing and arm orders. Define the nonoverlapping cost components and how each is measured: summed billable card-time, maxima, shared overhead counted once per start, divided by 4 to give c. Include the separate audit-CPU check against 9.21 s per fit and 48 CPU-h. Use the frozen rule m = min(52, floor(260/(30.8c))) and 7m starts, and stop if m < 2.
+5. **Reconcile** R3's 207.52 GPU-h projection with the 90.37 buffered GPU-h that r4 implies at N = 364.
+
+**Deliver** one short plan (.md of at most 15 KB plus a JSON). The Coordinator checks the allowances and submits it to Science. CPU only.
