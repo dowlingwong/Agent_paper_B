@@ -1,176 +1,419 @@
-# D.3c descriptive T1 pilot · stage record for Science · 19 December 2026
+# D.3c descriptive T1 pilot · corrected stage record for Science · 19 December 2026
 
-**Task:** `compute/20261219-76` (P0, tier 2 preparation now; campaigns only after Science ACCEPT + PLAN).
-Prepared by Compute for the Coordinator to submit to the single Science role under R1-BC-THREE-TIERS.
-**This draft grants no launch, lease, read, retry or publication.** Revised 19 Dec per -76
-addendum 7 to the 128 GPU-h audit-inclusive cap (research main d4f06c705) and retaining the
-Linux attempt c PASS; the 144-campaign roster is unchanged. No D.3c production campaign, GPU
-lease, model call or protected read has started in this allocation.
+**Task:** `compute/20261219-76` addendum 8 (P0 preparation, tier 2; campaigns only after Science
+ACCEPT + PLAN). Prepared by Compute for the Coordinator to submit to the single Science role under
+R1-BC-THREE-TIERS. **This record grants no launch, lease, model call, read, retry or publication.**
+It returns **one** corrected record resolving together the items of Science ruling
+`reports/20261219-sci-packets/D3C_144_STAGE_SCIENCE_RULING.md` (request digest
+`db6ce76f516c4f8eeb91ae24792e603ac8dc9e247dc5ceaad1d380dbb1985667`) on the authority of
+R1-BC-PARALLEL-DEC19 as corrected on research main `d4f06c705067cbaa4ac9065ef2af6444ad79fc75`
+(128 GPU-h audit-inclusive cap, 144 campaigns unchanged). No D.3c production campaign, GPU lease or
+protected read has started in this allocation; new-allocation spend is 0 GPU-h.
+
+**Sources are cited as `path @ commit:lines`.** The cleared D.3c R8 record is
+`docs/r1/authorizations/D3C_PREDECLARATION_DRAFT_20261215_R8.md` at
+`aec206c3a1dc42f8d15e98a2d4ad2f1ff9e1e808` (sha256
+`ab8aa74498b1fb30817dfb0ec776c037ef1d1f9a36cdc3c34b8b8ba8ec97225b`, referred to as **R8**).
+The full cleared *B D.3c recovery* runbook section is supplied in
+`RUNBOOK_D3C_RECOVERY_EXCERPT_d4f06c705.md` (lines 135–159 of
+`docs/r1/runbooks/AUTOML_AS_DAC_NEXT_PHASE_20261126.md` @ `d4f06c705`, sha256
+`30d85b7a8d35003e341881ef5da5c414a738a953d05b4ea7abaf5697121199ee`). Other cleared sources are
+cited at the same research main commit `d4f06c705` unless a report commit is named.
 
 ## 1. Authority and scope
 
-- **Owner authority:** R1-BC-PARALLEL-DEC19 (19 Dec 2026), which supersedes the D.3c deferral and
-  waiting for §4A for this line only, and R1-BC-THREE-TIERS (single Science stage decision, one
-  result verdict, no duplicate signatures).
-- **Cap:** **128 GPU-h across TASL-7 proposer and TASL-2 worker, including engineering, search,
-  distinct audits and failed attempts; 144 production campaigns** (36 starts × A0/A2/A3/A5).
-  One hour on two cards consumes two GPU-h. This is the 19 Dec correction from the provisional
-  128 GPU-h engineering allocation: PLAN row R1-BC-PARALLEL-DEC19 on research main
-  `d4f06c705067cbaa4ac9065ef2af6444ad79fc75` (Codex `a3eec36b7`; note `coord/infra`
-  4e87d725d; card addendum 7). Total additional allocation is 394.25 GPU-h including §4F and C;
-  §4F and C are unchanged. No pooling with §4A, §4F or C; §4A remains untouched and first. The
-  old D.3c STOP is preserved as recorded; prior smoke and failed attempts remain preserved and
-  separate.
-- **Question and design (unchanged from R8):** on the three T1 pilot nodes
-  `mlab_cifar10`, `mlgym_fmnist`, `mlgym_breakout_minatar`, compare complete policies
-  **A0, A2, A3, A5** on **36 starts** (12 instances per node × four arms = **144 campaigns**),
-  **W = 20** worker runs (baseline `counted_in_w`), **80-call** proposer cap, memory `history`,
-  **K = 10** paired terminal audits per start, `verify_seed_policy = per_call`, A5 sidecar
-  beside the TASL-2 worker under Q6(a), zero foreign processes at admission and campaign end,
-  mid-run foreign sighting recorded with `card_to_itself = false` (R1-D3C-FOREIGN-SHARE).
-  **Descriptive only**; no confirmatory verdict; no test/evaluation read; validation-only
-  search metrics and fresh paired audit seeds. Science owns one stage decision and one result
-  verdict on released results. Analysis bytes: `r1/c3/d3c_outcome.py` sha256
-  `da298be13b8a38a8339dfa1c3de67484da7a4031cd2d58cc36e65faa717466ca`.
-- **Prior versions:** R8 draft (15 Dec 2026) at `origin/writer-20261215-01-r8-production`
-  commit `aec206c3a1dc42f8d15e98a2d4ad2f1ff9e1e808`, sha256
-  `ab8aa74498b1fb30817dfb0ec776c037ef1d1f9a36cdc3c34b8b8ba8ec97225b`; this stage record
-  updates it with the 19 Dec allocation, the Codex timestamp fix candidate, the Linux receipt
-  status, the exact roster/pins/budget files, and the cap-vs-projection blocker in §5.
+- **Owner authority:** R1-BC-PARALLEL-DEC19 (`docs/r1/PLAN.md @ d4f06c705:2406`) parallelizes B §4F,
+  D.3c recovery and C SGD-DL; sets D.3c **128 GPU-h** (144 campaigns, including search, audits and
+  engineering), total additional allocation 394.25 GPU-h + 48 audit CPU-h, separate from §4A; begins
+  engineering now; supersedes waiting for §4A, D.3c deferral and the C CPU-only rule for these
+  operations only; retains the old STOP and requires its cause resolved before production. The
+  corrected 19 Dec budget row is `a3eec36b7` on `d4f06c705`.
+- **Tier and decision:** R1-BC-THREE-TIERS (`canon/SCIENTIFIC_AUTHORITY.md @ d4f06c705:96-114`):
+  one versioned stage record, one Science assessment before exposure, automatic bounded execution
+  and collection, one support verdict on released evidence. Science owns validity, leakage,
+  statistics and conclusions; Coordinator owns execution, technical acceptance and publication
+  (`canon/SCIENTIFIC_AUTHORITY.md @ d4f06c705:17-19`).
+- **Scope statement (runbook):** *B D.3c recovery* (`docs/r1/runbooks/AUTOML_AS_DAC_NEXT_PHASE_20261126.md @ d4f06c705:135-159`)
+  retains the prior Linux STOP; requires the timestamp false positive reproduced, a structured
+  comparison with positive/negative fixtures, clean matched Linux receipts, lease/watchdog/
+  interpreter/dataset checks, reuse of the smoke engineering measurements, CIFAR worker reserve and
+  separate JAX environment, two-host verification before the first production unit, descriptive
+  36 starts × A0/A2/A3/A5, 128 GPU-h cap, prior smoke on its historical ledger, both cards reserved
+  whenever both are held, elapsed-time update before each four-arm start, stop if remaining full
+  unit and recovery cannot fit, preserve incomplete evidence and report the gap, no dropping starts
+  or drawing from another line, no additional budget from the 150 GPU-h reporting line, and the
+  production stage decision and launch note. D.3c is descriptive and optional for submission
+  (R1-D3-ORDER @ `docs/r1/PLAN.md @ d4f06c705:1614`; R1-STEP-ORDER (2)(c)).
+- **Question and design (unchanged from R8):** on the three T1 pilot nodes `mlab_cifar10`,
+  `mlgym_fmnist`, `mlgym_breakout_minatar`, compare complete policies **A0, A2, A3, A5** on **36
+  starts** (12 instances per node × four arms = **144 campaigns**), **W = 20** worker runs
+  (`baseline_policy = counted_in_w`), **80-call** proposer cap, `memory = history`, **K = 10** paired
+  terminal audits per start, `verify_seed_policy = per_call` (`fixed_verify_call_index = null`), A5
+  sidecar beside the TASL-2 worker under Q6(a), validation-only search metrics and no test/evaluation
+  label read (R8:14–24, 167–181, 183–211).
+- **Prior versions and STOPs:** R8 draft @ `aec206c3…`, sha256 `ab8aa744…`; this corrected record
+  supersedes the `19 Dec` packet at `reports/20261219-76-d3c-stage-record/` while preserving its
+  `roster.json` unchanged. Old Linux attempts a/b, the old D.3c STOP and the old smoke history are
+  preserved as recorded (§3). No old STOP is reopened or erased.
 
-## 2. Exact pins (packet `pins.json` sha256 `aeab15f9c9cab0eec34fe726ac206d8d10fb2f061d1896e01a48c99033c078c6`)
+## 2. Scientific terms bound to cleared records (Science item 1)
 
-- Published main at preparation: `710ca9c146d170a8530bb5146d13213ce85ac471` (base; docs/canon
-  only for this line). Published baseline `97417f5e7436b289a743199613d123ae86e6408b`, tree
-  `e5182c1c807bea0e1b3142599ca591a2cc70c4bd`.
-- **Candidate code:** `e5f6413b98ecbc309eee34c4063bc365c4c405a9`, tree
+Every term below is fixed by the cleared R8 record or the cleared runbook/PLAN/canon. Where no
+cleared record fixes a term, it is listed **OPEN** and Compute does not choose it. Exact quoted
+passages are supplied in `R8_CITED_SECTIONS_EXCERPT.md`.
+
+| Term | Binding (`path @ commit:lines`) | Bound content | Status |
+|---|---|---|---|
+| **Descriptive prediction and its digest** | R8:14–24, R8:648–667; R8 record sha256 `ab8aa74498b1fb30817dfb0ec776c037ef1d1f9a36cdc3c34b8b8ba8ec97225b` | The prediction is the **descriptive** question: how much the final program improves over the starting program under each of four fixed policies on three code-editing tasks; comparisons describe complete policies, cannot isolate the value of reading an edit, and terminal gain remains unmeasured. No directional hypothesis or quantitative effect prediction is fixed in R8. The cleared record digest is `ab8aa744…`. | Descriptive question **FIXED**; a separate directional/quantitative prediction artifact and prediction digest are **OPEN** if Science requires one. |
+| **Arm controls** | R8:167–181, 188–211, 559–568, 596–646; `docs/r1/PLAN.md @ d4f06c705:2041,2058`; runbook:135–159 | Q1–Q8 fixed (engine-file hook; A0 executes applicable duplicates; 12 instances/node; W=20 + 80-call cap; `history`; Q6(a) beside-worker sidecar; outcomes (b),(d) only; threshold). Policies `counted_in_w`, `per_call`. A0: applicable duplicates, skips inert/no-op diffs, strict-improvement keep, never verifies. A2: rule layer, table prior, screen, verify, keep. A3/A5: same A2 control with frozen T1 forecasters. A5 uses `d3_sidecar_failures/v2`, frozen A1 prior `build_prior("A1", node, constants)`, >1% fresh fallback is STOP; sidecar loaded only for A5 and absent for A0/A2/A3; controller scales fixed per task; no refit/selection/calibration. | **FIXED** |
+| **Terminal-tree selection** | R8:559–568, 648–653; `canon/SCIENTIFIC_AUTHORITY.md @ d4f06c705:24-25` | One fresh repetition per node/instance/arm; A0 keeps by strict improvement, A2/A3/A5 by the A2 rule layer; the terminal tree is the campaign's final program. When start equals final, the ten start-tree audits are reused once as final audits (10 runs, not 20; D.3 runs none), `Y = 0` enforced; no post-outcome selection of trees, metrics or reports. | **FIXED** |
+| **Scoring and audit reuse** | R8:502–512, 590–594, 648–667, 793–800 | Ten matched audit seeds per start `72001+10i+k` (shared across the four arms); audit placement on the TASL-2 worker card serially with the same node environment and no simultaneous training; TASL-7 proposer does no audits. Per-campaign gain = oriented final-minus-start validation metric averaged over its ten matched audit seeds, divided by task `sigma_joint` (`0.018578266872881336`, `0.0040357128669948296`, `7.7516153743556515`). C6 start==final reuse exactly as above. Analysis is C7 `r1/c3/d3c_outcome.py` sha256 `da298be13b8a38a8339dfa1c3de67484da7a4031cd2d58cc36e65faa717466ca`. | **FIXED** |
+| **Contrasts** | R8:654–660, 676–709 | Per node: arm means for A0/A2/A3/A5; paired **A2−A0, A3−A2, A5−A2** with 95% intervals; **A3−A0 and A5−A0** as descriptive context; complete-pair and campaign coverage, failures and `ended_on` counts; outcomes (b),(d) only. Sensitivity emits 15 rows (5 contrasts × 3 nodes) in §5 task order and contrast order with `node`, `contrast`, `n_total=12`, `n`, `n_excluded`, `estimate`, `ci95_bootstrap`, `status`. | **FIXED** (per node) |
+| **Aggregation** | R8:650–667, 676–709 | Per-node arm means and paired contrast over the 12 starts per node, each start equal weight; paired whole-instance bootstrap within node; sensitivity keeps a start for contrast A−B exactly when both arms are `card_to_itself=true` through their audits, sorted by increasing instance seed, never replace/impute/pair across starts. | Per-node **FIXED**; a cross-node pooled estimator/contrast is **OPEN** (not fixed in R8). |
+| **Paired uncertainty** | R8:662–666, 682–698, 713–717 | 10,000 paired whole-instance bootstrap draws within node, NumPy `Generator(PCG64)`, seed `20261211`, linear 95% percentile intervals. Sensitivity n=6–11 uses a fresh `Generator(PCG64(20261211))` and `rng.integers(0, n, size=(10000, n))` once; n=0 null/`no_pairs`, n=1–5 mean/null/`too_few_pairs`, n=6–11 mean/bootstrap/`reduced`, n=12 copy full C7/`full`; never resample audit seeds or arms independently. | **FIXED** |
+| **Multiplicity** | R8:666–667 | No Holm adjustment, p-value, confirmatory verdict or D.3a/b family inference is assigned. A stage STOP leaves coverage and resource accounting only. | **FIXED** (descriptive; no multiplicity adjustment) |
+| **Exclusions** | R8:669–683, 708–709, 1071–1073, 1300–1308; `docs/r1/PLAN.md @ d4f06c705:2220,2310` | Shared campaigns marked `card_to_itself=false` are included in the full analysis; shared count reported by task and arm; sensitivity excludes a start for a contrast only as in R8:678–680. Missing campaign or unresolved flag blocks analysis and cannot reduce n. Valid scientific failure, invalid proposal, failed or nonfinite audit or signed STOP is ineligible; shared-card audit timeout/OOM is classified under R8 §8.2 first. The M9 fork/exec race is an excluded **test** id in the Linux matched suite only (PLAN R1-D3C-M9-RACE-EXCLUSION), not an evidence exclusion. | **FIXED** |
+| **Divergence** | R8:1071–1073, 1300–1304 | Only failure/nonfinite-audit ineligibility and STOP are fixed; R8 has no D.3c training-divergence classification/rule. | **OPEN** — need a binding rule for D.3c evidence outcomes (do not choose it in this record). |
+| **Missing outcomes** | R8:654–660, 670–674, 708–709, 1063–1070 | Complete-pair/campaign coverage, failures and `ended_on` counts are reported; missing/conflicting sharing flag must be resolved before analysis and never defaults to exclusive; missing campaign/unresolved flag blocks analysis and cannot reduce n; exactly one verified completion for each of 144 campaign keys is required before sealing analysis input. | **FIXED** |
+| **Incomplete-roster reporting** | Runbook:149–159; R8:1063–1070; `canon/SCIENTIFIC_AUTHORITY.md @ d4f06c705:24-25` | Before each four-arm start update projected costs from elapsed time only; stop if remaining full unit + recovery cannot fit; preserve incomplete evidence and report the gap; do not drop starts or draw from another line; continue untouched units in roster order; never select a smaller sample after outcomes; every specified result is published also negative/inconclusive. | **FIXED** |
+| **Permitted reads** | R8:180–181, 436–442, 1306–1308; `docs/r1/authorizations/D3C_SMOKE_AUTHORIZATION_20261213.md @ d4f06c705:24-31`; `canon/README.md @ d4f06c705:55-56` | Stage uses validation-only search metrics; produces no training data; selects or tunes no arm; reads no test label or evaluation value. Smoke outputs stay outside training, tuning, arm selection and evidence analysis; sealed labels, test partitions and evaluation values stay sealed; smoke had no terminal audits and contributes zero starts. Keep smoke and campaign data out of training and arm selection; protected access/supersession requires its own authority. | **FIXED** in scope; exact permitted-data path allowlist is **OPEN** for the launch binding. |
+| **Sealed material** | R8:180–181, 1306–1308; `docs/r1/authorizations/D3C_SMOKE_AUTHORIZATION_20261213.md @ d4f06c705:28-31`; `canon/README.md @ d4f06c705:55-56`; `canon/SCIENTIFIC_AUTHORITY.md @ d4f06c705:29-30` | Sealed labels, test partitions and evaluation values stay sealed; a mistaken read is a STOP; earlier STOPs and closed reads remain closed; no protected read by D.3c. | Scope **FIXED**; exact sealed-tree path list is **OPEN** for the launch binding. |
+| **Publication outputs** | R8:654–660, 667; `canon/SCIENTIFIC_AUTHORITY.md @ d4f06c705:13-25` | Required scientific report content: per-node arm means; paired contrasts and intervals; A3−A0/A5−A0 context; complete-pair/campaign coverage, failures and `ended_on`; outcomes (b),(d); 15 sensitivity rows; stage STOP leaves coverage and resource accounting only; an approved stage covers report and publication of artifacts that may be public and every specified result including negative/inconclusive. | Reporting content **FIXED**; exact public artifact/file manifest beyond these fields is **OPEN** (bind before launch). |
+| **Responsible checks** | R8:1267–1308; `canon/SCIENTIFIC_AUTHORITY.md @ d4f06c705:17-19,108-114`; runbook:180–185 | Before signature: independent acceptance of declaration and exact code; resolve open fields; bind Linux comparison; rehash artifacts; verify launch machinery; Coordinator records stage decision, signature and PLAN row. After signature: healthy TASL-2, free TASL-7, fresh proposer/watchdog attestations, complete live Gate A under separate engineering authority, separately reviewed/signed/published launch note and binding, actual driver/wrapper/runtime/argv/hardware/ownership/input hashes, `r1/batch` dependencies pinned, final/launch fixtures regenerated at final commits, identity on all three nodes, sidecar faults, cost/audit paths, independent launch-commit acceptance, matched full paper and harness suites zero new failures and no required skip. Dispatch under signed manifest and BATCH_EXECUTION; STOP preserve/report. Roles: Science validity/leakage/statistics/conclusions; Coordinator execution/technical acceptance/publication; Compute sends ready records to Science; Local implementation/affected tests; one Science ACCEPT+PLAN binds execution/scoring/reads/reporting/publication. | Role/check structure **FIXED**; owner of an independent recomputation of the final D.3c analysis is **OPEN** if the stage requires one. |
+
+### 2.1 Explicit OPEN terms (not chosen by Compute)
+
+1. A separate directional/quantitative prediction artifact and its digest, if Science requires one;
+   R8 fixes only the descriptive question and its record digest `ab8aa744…`.
+2. A cross-node pooled estimator/contrast (R8 fixes per-node reporting only).
+3. A D.3c training-divergence classification/rule for evidence outcomes (R8 fixes only nonfinite
+   audit ineligibility/STOP).
+4. Exact permitted-data file path allowlist and sealed-material path list for the launch binding.
+5. Exact public publication artifact manifest/file list beyond the R8 reporting fields.
+6. A mechanical, in-driver or launch-spec enforcement mechanism for the 128 GPU-h two-card cutoff
+   (current cleared production driver at `e5f6413b9` enforces W=20/80-call caps and the
+   150 GPU-h reporting threshold but has no GPU-hour cap field; the operational admission rule is
+   fixed in runbook/R8 and is stated in §4, but its mechanical enforcement binding is OPEN).
+7. Owner/checklist for an independent recomputation of the final D.3c analysis if required.
+8. Exact launch-time per-node `start_code_sha256`, `worker_cpu_list` (only TASL-2 CPUs 8–11
+   exclusion is fixed), `xla_python_client_preallocate` for `torch312` (Breakout is fixed `false`),
+   and per-launch proposer/watchdog/runtime paths and PIDs: these are required by the cleared
+   runtime schema and R8 §9.2 to be bound in the reviewed launch binding, not in R8.
+
+## 3. Roster and provenance (Science item 2)
+
+### 3.1 Roster
+
+`roster.json` is **included** in the packet and verified byte-for-byte against its digest
+`a0a1b50a19a662b616aa74863f79dccadb8f462e3000f56d119a2c63b4f67fda`:
+
+- schema `d3c_stage_roster_v1`; 144 unique `campaign_ids`; 36 `roster_units`/instances;
+  arms A0/A2/A3/A5; nodes `mlab_cifar10` (instances 71001–71012, audit 72001–72120, verify
+  73001–74920), `mlgym_fmnist` (71013–71024, 72121–72240, 74921–76840),
+  `mlgym_breakout_minatar` (71025–71036, 72241–72360, 76841–78760); 360 audit seeds total
+  (72001–72360) and 5,760 reserved verify seeds (73001–78760); production root-major order
+  node → instance seed → arm; campaign id exactly `d3c:<arm>:<node>__s<seed>`; engineering smoke
+  seeds 79001–79002 and verify ranges 79201–79520 excluded; all seed laws fixed by R8:502–512, 514–555.
+- Verification `verification.json` records the digest, uniqueness/order/count checks and the seed-law
+  reconstruction; no roster value changed.
+
+### 3.2 Prior exposure and attempt reconciliation
+
+- **New D.3c allocation:** **0 GPU-h spent**; no D.3c production campaign, GPU lease, model call or
+  protected read has started. Linux attempt c is CPU-only on TASL-7 CPUs 0–3 (0 GPU-h). No test or
+  evaluation label was opened by Compute.
+- **Prior engineering smoke (separate historical ledger):** signed note
+  `docs/r1/authorizations/D3C_SMOKE_AUTHORIZATION_20261213.md` @ `d4f06c705` sha256
+  `519ff57ea324680a3dac75a616ebb6a9dddc000df178e8e8347bc03f5ffb0440`; result row
+  `docs/r1/PLAN.md @ d4f06c705:2304`. Attempt 8 (`launch-08`) completed 8/8 Fashion-MNIST
+  campaigns (seeds 79001–79002), 160/160 worker runs ok, driver exit 0; attempts 1–7 and
+  launch-04/04b preparation were preserved STOPs (launch-01 missing lightgbm; launch-02 binding
+  defect; launch-03 fixture mismatch; launch-04c cgroup `EACCES`; launch-05 escaping data symlink;
+  launch-06 co-tenancy monitor SIGKILL; launch-07 transient foreign process; launch-04/04b stopped
+  before an attempt root). Total held time across all smoke attempts including the 13 Dec staging
+  lease = **13.564692 GPU-h** (smoke summary `docs/r1/reports/d3c_smoke_20261215/D3C_SMOKE_ENGINEERING_SUMMARY_20261215.md`
+  sha256 `5cd0148c62f4608b429c6c7895708f9de8b9858cd77aceb6be31d4ee67b61e16`, lines 127–150;
+  smoke receipt root seal `1cd1566de0a5935ce6cfa9e03de5a0ed0dd5c178238e65c00233a67ce1d5a71e`,
+  smoke-summary sha `c792f2d11d94999161709cd6805e7a89588fe414597cb2f27c2e0b800c76388f`). It stays on
+  its historical ledger and is **not** charged to the new 128 GPU-h line unless the Coordinator
+  rules otherwise; its engineering outputs stay outside training, tuning, arm selection and
+  evidence analysis (`D3C_SMOKE_AUTHORIZATION @ d4f06c705:24-31`; R8:26–32, 434–442, 793–823).
+  Its seeds are disjoint from production and it contributed zero starts.
+- **Linux receipt attempts a, b, c (all preserved):**
+  - **a** `d3c-prod-r18-linux-receipts-20261215a` terminal FAILED (engineering prep defect:
+    missing `AR_HARNESS_ROOT` in the ad-hoc roster probe; six focused entries passed 222/0 skips; no
+    matched suite, no receipt; root preserved); report
+    `reports/20261215-10-linux-receipts-b-launch.md` @
+    `fe3d368720fc0e2b5790d82cca0906f58e9430b3` (sha256 `75d60d9e450dea3839ba6cde374b0dc4225b47a18cf9dab4df9a0e25b3ab7a36`).
+  - **b** `d3c-prod-r18-linux-receipts-20261215b` terminal STOP/FAILED: one new FAILED id
+    `r1/tests/test_t1_g5_job.py::test_job_stops_and_refusals` (a wall-clock timestamp substring
+    false positive in a byte-identical test); base 100 failed/6,570 passed/123 skipped/11 errors,
+    tip 100/6,654/123/11; no matched receipt; evidence seal
+    `8786548db47624595d71da5181ad1d7108fd4e93c97fe44b555e10829eb01997`; report
+    `reports/20261215-10-linux-receipts-b-stop.md` @
+    `10d9b4a3f0e2641b83940f73ce5fedf4100b6c08` (sha256
+    `5c2d1030e938702dfc4ec8d64d310bd1df209feef6906e992fb136930fb90508`).
+  - **c** `d3c-prod-r18-linux-receipts-20261219c` **PASS** terminal `2026-12-19T01:41:42Z`, exit 0,
+    DONE, TASL-7 CPUs 0–3 (0 GPU-h), Codex-launched and monitored/receipt-collected by Compute after
+    the 02:14 release (no repeat submission). Base `97417f5e7` tree `e5182c1c…` vs candidate
+    `e5f6413b9` tree `a9339909…`; harness `51c4a169…`; interpreter
+    `/home/dowling/r1_trackp/venvs/trackp-gpu/bin/python3` (Python 3.12.15, NumPy 2.4.4,
+    pytest 9.0.3). Base 67 failed / 6,515 passed / 147 skipped; tip 68 raw failed / **67 effective**
+    after the documented M9 race exclusion (`r1/tests/test_c3_a4_run.py::test_proc_reader_reads_live_linux_process`,
+    R1-D3C-M9-RACE-EXCLUSION @ `docs/r1/PLAN.md @ d4f06c705:2220`), **6,599 passed**, 147 skipped;
+    **zero new failure IDs**, none missing. Six focused entries PASS (2+62+62+62+12+22, 0 skips);
+    roster probe 36 roots/144 campaigns; watchdog probe RELEASED in 30.199 s; remote `sha256sum -c`
+    25/25 OK. Receipt `matched-suite.json` sha256
+    `180e474cc919337eb754eb9194c02956f24013742020bb0cc50163bb40b69895`; run.log
+    `c91013e6fa632ed96af6faeff11dc9ac61d24ac4cee9538b0aab6d49baeacb0d`; SHA256SUMS
+    `150feec75feb08b43edb343598c440c22510cdd7e63ee1654d8aa6de434b79de`; DONE
+    `6ea388287005c84c0e30f32e5153035a349c3f866e1c3284dfd47f0d7ced04df`; report
+    `reports/20261219-75-76-status.md` @
+    `00c39fa2d78d828b703790a453da0d0b57f838e7`; receipt copies in `evidence/linux-c/`; release
+    note `reports/20261219-12-d3c-release.md` on `coord/infra` commit
+    `e723372621d7aaadd442c08e7f554f1d92735a62` (sha256
+    `0a29184bc2db729f316e8082961ba9bf25829044e5ac4db6a51d4236c14c5c88`). Old STOP and attempts
+    a/b remain recorded; Coordinator technical acceptance is still required.
+- **Host check (19 Dec 02:00–02:02Z, read-only):** **TASL-2 remains unreachable** (TCP
+  `100.120.160.70:22` timeout from Mac and from TASL-7; SSH timeout); cannot verify host up, GPU,
+  other users' jobs or disk, and cannot take a lease. **TASL-7 is reachable**: RTX 4090
+  `GPU-ab72fb4a-…`, 48 MiB used / 24,564 MiB total, no compute apps, no tmux server, 297 GiB free on
+  `/`; locks present but not held by any live job. Evidence
+  `evidence/tasl2_tasl7_state_20261219_0200Z.txt`. Next clearing check: re-run SSH/TCP from Mac and
+  TASL-7; if reachable verify host up, GPU, other users' jobs and disk before any lease. Do not wait
+  on TASL-2 for other work.
+
+### 3.3 A5 input provenance
+
+- **A5 deployment manifest:** `docs/r1/proposals/d3c_sidecar_20261211/DEPLOYMENT_PINS.json` @
+  `d4f06c705` sha256 `8f507a54d4b79459236667b65a15db96ba12bbf49705177c508960143f21ffcd`; composite
+  deployment digest `a27ed3f1cd136a8aaef6104f84d40c39defa7ecee3138b7b3a75a00c14caea0e`; base
+  `Qwen/Qwen3.5-4B-Base@1001bb4d826a52d1f399e183466143f4da7b741b`
+  (`checkpoint_tree_sha256 868413fab4b89da4670ec7f8fd34905324cb811997cf983cb94f58cb4564a4ed`,
+  `model manifest_sha256 395c313d0b8198ddd203b93ffb9b20be872b465b13f6de308742ffc98931e779`,
+  adapter file `6783cfd2d77b6d54ff75b12878799ae1d9c7afbffd9452306e3fa0304057b8e8`,
+  heads file `df9271c83c0966e87a28e150c7604a0ab41e7a62e16d12eabdc570661690645f`,
+  calibration `51dc1879d0458af75c8c0e8e9aa58d4c1e31a33342fc9e68c2f2b5bbeb57f551`,
+  temperature `1.0392511862253513`, P4 arm pin `5b2f9da7cafd6d1a2d84185f558d4daef81a72d91d01e28aca05c45aba93a5ee`,
+  host config `bb0c7251a5d47e04e82e33c738160be317bfbf59984b82a0d611b0798c4fa908`, 13 base-file
+  digests in `pins.json`); frozen A5 code digests also in `pins.json`; arms-frozen record
+  `docs/r1/arms_frozen/C3_ARMS_FROZEN_20261208.md` sha256
+  `4818c70bb888fbb57518ba22cef2289417e718981aeb455432d616567545d178`; A2 constants
+  `6cb2199b2aee3ce6491cafcd1785269ca1e4e07b797381b00ee8cb2f6536965c`; A3 checkpoint
+  `0f54e1ae3bba649a1bf8beb07a26b5b64fb0a2e87eb1eef3952b4865152a5bf3`, calibration
+  `dcc60720dcbdb2371a8a13061357c715d3f2c98ac0f4dcede21aa5a4eedb78d8`; frozen A5 version
+  `A5/c3_sidecar/v1/Qwen/Qwen3.5-4B-Base@1001bb4d…` observed in preflight (node-preflight-summary
+  sha256 `8987d6e45806b467400cb95978b1a0a74daef99d754430a4f945ba0979bcbe07`). No refit, selection or
+  calibration is performed by D.3c (R8:411). A5 fallback/prior rule at R8:596–612.
+
+### 3.4 Campaign-history isolation and audit → search separation
+
+- **Fresh per-campaign history:** one fresh repetition for each node/instance/arm; each campaign
+  starts with 80 proposer calls and 20 worker runs from its own start; C4 builds the prompt/features,
+  exact request bytes and cache key from the **live ledger prefix** only (R8:559–583). Only the
+  single verified completion supplies the scientific ledger; never combine credits, calls or results
+  across attempts; keep a separate physical record of every attempt (R8:570–576). All four arms of
+  an instance share initial code, dataset fingerprint, proposer and seed stream; audit seeds are
+  shared across arms intentionally; verify seeds are fresh per call (R8:201–206, 510–512).
+- **Audit results cannot feed back into search:** terminal audits are run **after search** to
+  measure improvement (R8:19–24, 648–653); they are a distinct C6 operation on the TASL-2 worker
+  with reserved audit seeds disjoint from verify seeds, and a loss during an audit interrupts the
+  unit after search has finished rather than reopening search (R8:1050–1051). Search uses only
+  validation-only runner metrics and never test labels/evaluation values (R8:180–181); smoke and
+  engineering outputs stay outside training, tuning, arm selection and evidence analysis
+  (`D3C_SMOKE_AUTHORIZATION @ d4f06c705:28-31`; R8:434–442, 1306–1308). No arm is selected or tuned
+  from outcomes (R8:180–181; `canon/SCIENTIFIC_AUTHORITY.md @ d4f06c705:24-25`). Thus audits cannot
+  influence search within a campaign by order, nor across campaigns because each campaign starts
+  fresh with fixed seeds/policy and no cross-attempt combination. No separate mechanical/dataflow
+  proof of audit→search non-influence is fixed in a cleared record; Compute has not invented one.
+
+### 3.5 Failure preservation and no outcome-dependent selection
+
+All attempts, failures, STOPs, partial roots and audits are preserved and reported (R8:1053–1086,
+1300–1308; runbook:149–159): pause dispatch, seal incomplete attempt, preserve for reconciliation,
+verify allowlisted infrastructure cause and fresh path; never choose by performance; import prior
+completed campaigns/audits immutable; require exactly one verified completion per 144 keys before
+sealing analysis input. No start, metric or report is dropped/replaced after seeing outcomes;
+incomplete evidence is reported as a gap (R8:1063–1070; `canon/SCIENTIFIC_AUTHORITY.md @
+d4f06c705:24-25`). Old STOPs, smoke history and Linux attempts a/b are preserved (§3.2).
+
+## 4. Admission against the 128 GPU-h cap and bounds (Science item 3)
+
+### 4.1 Complete four-arm admission calculation
+
+- **Unit and charging:** one admission unit is **one task start with all four arms and their paired
+  terminal audits scheduled together** (R8:1045–1051; runbook:135–159). Charge actual held
+  card-seconds on **both** cards whenever both are held; one hour held on both cards = **2 GPU-h**;
+  include engineering, search, staging, idle-held, distinct audits, failed attempts and retries;
+  separate ledgers for §4A, §4F, D.3c and C; no borrowing (R8:793–823; `canon/COMPUTE.md @
+  d4f06c705:96-97`; runbook:143–152).
+- **Spend / reservation at preparation:** new D.3c spend **0 GPU-h**; D.3c hardware reservation
+  **none** (no GPU lease or job). Separate existing lines/obligations that must not be touched or
+  charged: §4A confirmation pair/roots/services untouched and out of scope; §4F 2+2+260 GPU-h + 48
+  audit CPU-h; C 2.25 GPU-h (0.017873252 used, 2.232126748 remaining on TASL-7). Historical D.3c
+  smoke 13.564692 GPU-h stays on its historical ledger. No D.3c campaign is launched by this record.
+- **Measured projection (smoke-backed, unchanged):** search central **77.68** (lower 61.89; stress
+  133.74 all-Breakout full-cap); distinct audit trees add **8.466053** (same-tree 10 runs) to
+  **16.932107** worker-only (20 runs) GPU-h; both-held audit add **16.932107–33.864213** GPU-h.
+  Audit-inclusive totals (`pins.json`/`budget.json`; R8:793–823):
+  lower one-staging 70.3561/78.8221/78.8221/95.7542; central 86.1461/94.6121/94.6121/**111.5442**;
+  stress 142.2061/150.6721/150.6721/**167.6042** (order: worker-only same-tree, worker-only
+  distinct, both-held same-tree, both-held distinct).
+- **Headroom and cutoff arithmetic:** hard cap **B_cap = 128.0000 GPU-h**; planned central
+  both-held projection **111.5442 GPU-h** → central headroom **128.0000 − 111.5442 = 16.4558
+  GPU-h** for engineering, recovery and release. The stress case **167.6042 > 128** can exceed the
+  cap, so admission is checked at every complete unit.
+- **Admission test before each four-arm start:** let `S` = booked actual new-allocation GPU-h from
+  card-held seconds on both cards (including failed attempts/engineering), `Q` = outstanding
+  committed/reserved GPU-h for admitted or started-but-unacquitted units (currently 0), `B = 128 −
+  S − Q`; let `U` = projected cost of the **next complete four-arm unit including its audits with
+  both cards held whenever both are held**, updated from elapsed time only (not from outcomes), plus
+  recovery/engineering allowance; let `R` = release allowance. Admit only if `B ≥ U + R`. Otherwise
+  **stop admitting**, preserve incomplete evidence and report the gap; never drop starts or select a
+  smaller sample. At central average the 16.4558 GPU-h headroom is about 5.31 starts
+  (111.5442/36 = 3.09845 GPU-h per start average), an illustrative check only; the actual next-unit
+  projection from elapsed time controls every admission.
+- **Release allowance:** R8 §8.3 release timing (R8:980–1037) nominally releases within 50.25 s
+  after last heartbeat and Gate A requires release within **60 s** of loss (R8:1031–1037); wrapper
+  release timeout 55.0 s (`tools/d3c_production_wrapper.py @ e5f6413b9`). Reserve at least 60 s per
+  TASL-7 release = **0.016667 GPU-h** on that card (worker lease and both cards charged whenever
+  held) inside `R`; measure actual release in Gate A (R8:984; 1031–1037).
+- **Enforceable two-card cutoff:** the cleared operating rule is: charge both cards, check elapsed
+  cost at every complete unit, stop when `B < U + R`, preserve incompleteness, report at once
+  (runbook:143–152; R8:815–823, 1045–1086, 1300–1308). **OPEN:** the cleared production driver
+  `r1/c3/d3c_production.py @ e5f6413b9` has no input field or check for the 128 GPU-h cap and no
+  GPU-hour ledger (it enforces W=20 and the 80-call cap per campaign and validates the metadata);
+  the mechanical pre-start/admission check (and how it is bound in the launch spec/receipt) is
+  therefore **OPEN** for Coordinator/Science before launch — Compute does not choose it here.
+- **Stop on uncertainty:** hold ambiguity for review; stop on unknown job state, conflicting
+  receipt, unreconciled cost, missing/contradictory monitor record, uncertain ownership, malformed
+  marker, refusal/operator error, pin/seed/hardware violation, data-boundary breach or evidence
+  change (R8:841–847, 966–972, 1030, 1057–1058, 1084–1086, 1300–1308).
+- **Timeouts never decide scientific outcomes:** the proposal-run budget (G.1b-based 3 × slowest
+  census record) decides only on an exclusive-card attempt (R8:585–595; R1-NO-TIMEOUT @
+  `docs/r1/PLAN.md @ d4f06c705:1636`; `canon/COMPUTE.md @ d4f06c705:96-97`); a timeout/OOM on a
+  shared card is an infrastructure loss excluded and recovered with all audits (R8:849–857); LLM
+  and sidecar inference read deadlines are removed (R8:611–612, 1156); no wall-clock limit decides
+  a check/outcome. A shared-card audit timeout/OOM follows §8.4 before the audit STOP rule
+  (R8:1071–1073, 1300–1304).
+
+### 4.2 CPU, memory, storage and retry bounds
+
+| Bound | Fixed value and source | Status |
+|---|---|---|
+| **CPU (worker)** | TASL-2 worker CPUs must exclude **8–11**; worker cgroup v2 sibling delegated scope `driver_cgroup_scope`/`worker_cgroup_parent` under `app.slice`, live fork/join probe; `worker_memory_limit` at least 8 GiB and covering reserve; swap 0 (`R8:584–595,1152-1153`; `d3c_production.py @ e5f6413b9` lines 836–860,1578–1590; `canon/COMPUTE.md @ d4f06c705:85-86`). | Exclusion/cgroup **FIXED**; exact `worker_cpu_list` and TASL-7 proposer CPU set **OPEN** (launch binding; R8 requires checked per-card and CPU leases). |
+| **Memory** | Worker reserve **≥1,110 MiB** every task; headroom **2,048 MiB**; A5 sidecar reserve **9,360 MiB**; minimum free A0/A2/A3 = **3,158 MiB**, A5 = **12,518 MiB**; sidecar peak measured 9,748 MiB total (402 idle + 9,346 incremental); enforce zero forecast/training overlap, sidecar absent outside A5, peak ≤ reserve, zero foreign processes at admission/campaign end (`R8:614-631,777-791,825-857`; `d3c_production.py @ e5f6413b9` lines 102–107, 906–966, 1022–1060). | **FIXED** |
+| **Storage** | No numeric storage/disk bound is fixed in R8, the runbook recovery section, or the cleared D.3c preflight/projection; host capacity observations only (TASL-2 NVMe 2.0 TB ~837 GiB free on 26 Oct per `canon/COMPUTE.md @ d4f06c705:26`; TASL-7 1.9 TB with 297 GiB free at 02:02Z 19 Dec). Preflight must re-stage nodes from harness `51c4a169` and verify runtime/manifest/data hashes before admission (`R8:762-764`). | **OPEN** — a numeric per-unit/final storage bound and free-space admission check are not fixed in cleared D.3c records and must be bound before launch (Compute does not choose it). |
+| **Retry / recovery** | One unit = one campaign plus its C6 audits; after confirmed infrastructure loss rerun **only the affected unit** from initial state in a **fresh** attempt directory with same command, assignment, seeds, pins, hardware class and caps, audits afresh, never resume a partial ledger/audit; import prior completions immutable; require one verified completion per campaign key; **automatic retry disabled**; R1-CARD-SHARE has no numerical limit on confirmed infrastructure losses; a second or later loss on one campaign needs exactly one matching coordinator-signed `r1_d3c_recovery_escalation/v1` for a further attempt; allowlisted causes verified; valid scientific failure/invalid proposal/failed or nonfinite audit/signed STOP ineligible; reported/charged once per physical execution (`R8:1043-1137`; `R1-D3C-PRODUCTION-AUTHOR-RULINGS @ docs/r1/PLAN.md @ d4f06c705:2310`). | **FIXED**; all failed attempts count against the 128 GPU-h cap. |
+
+## 5. Pins and missing bindings added (Science item 4 / missing pin map bindings)
+
+`pins.json` (corrected `d3c_stage_pins_v2`) retains the 37 candidate pin hashes, all independently
+re-hashed by Compute at `e5f6413b9` (37/37 match; `candidate_pinned_files_sha256`) and adds the
+missing deployment/interpreter/dataset/environment bindings:
+
+- **Deployment:** candidate commit `e5f6413b98ecbc309eee34c4063bc365c4c405a9` tree
   `a93399096c90f4fe189aa993507c67c70f280f8d` = `a9d93b127f4b3844de34dd7d3290cf9572e5abc8`
-  (tree `fe95d91ae6a09161a4c24fbe9832e8cd0c3a67aa`, R18) plus the Codex test-only fix
-  `r1/tests/test_t1_g5_job.py` (sha256 `bea5edc5b7475bf86e29c33b2512a86fd29bccc380fdd1b5be1a01d116a680ac`).
-  Production driver files are byte-identical to R18:
-  `r1/c3/d3c_production.py` `323bfd721909799bf07cc0d2d796e0e6359817387697840206f82c7d29ed01c9`,
-  `r1/c3/d3c_runner.py` `6ca8b0db2b70256d7dda8c25c0b30e5b333c30313ed8180862ce39622532110d`,
-  `r1/c3/d3c_tree.py` `85581ef16391516b03242b7be5960f2b1c93af197b7eecd43cae52e29f62551d`,
-  `tools/d3c_production_wrapper.py` `9177031e389538d56baeacee47f760132f8cec37bbe309ce9aa3db6a1a646522`,
-  `tools/d3c_proposer_heartbeat.py` `2a525c21009d3cbcef767ed7fdab7ee5ade1e1f0f7f5c38ea6ae5815670ac862`,
-  `tools/d3c_proposer_release_watchdog.py` `9f76088f9613c79dc5d02e80ef4b4049f66239b20e3616c08025f30401b38f05`,
-  tests `6c6c2654…` / `8ab70a1d…` / `80ce7de1…`. Full 37-file candidate pin map in `pins.json`;
-  all paths exist at the candidate. **The candidate is not yet on `origin/main`**
-  (`a9d93b127`/`e5f6413b9` are not ancestors); the Coordinator must publish/merge it and
-  rebind the launch commit before any launch.
-- **Harness:** `51c4a1695ad04b2a0bf87f3bc017d9ffffc59b09`, tree
-  `932aabe52a243091b8e284d0622c6fb8e632e849`; four harness file pins in `pins.json`.
-- **Artifact pins:** A2/A3 constants `6cb2199b…`, arms-frozen `4818c70b…`, A5 deployment
-  `8f507a54…` (composite digest `a27ed3f1cd136a8aaef6104f84d40c39defa7ecee3138b7b3a75a00c14caea0e`),
-  smoke spec `7db7efe3…`, seed namespace record `ca8bdb13…`, sigma source `945abc0a…`,
-  smoke seal `1cd1566d…`, smoke summary `c792f2d1…`, projection `f5051ff1…`, audit-inclusive
-  projection `f13f1dc8…`; all values in `pins.json`.
-- **Linux qualification receipt: PASS, terminal 2026-12-19T01:41:42Z, exit 0, DONE.** Job
-  `d3c-prod-r18-linux-receipts-20261219c` on TASL-7 CPUs 0–3 (0 GPU-h), launched/operated by
-  Codex and monitored/receipt-collected by Compute after the 02:14 release (no repeat
-  submission). Base `97417f5e7` tree `e5182c1c…` vs candidate `e5f6413b9` tree `a9339909…`,
-  harness `51c4a169…`, interpreter `/home/dowling/r1_trackp/venvs/trackp-gpu/bin/python3`
-  (Python 3.12.15, NumPy 2.4.4, pytest 9.0.3). Base suite: 67 failed, 6,515 passed, 147
-  skipped; tip suite: 68 failed raw / 67 effective after the one documented race exclusion, 6,599
-  passed, 147 skipped; **zero new failure IDs**,
-  missing/none; one documented base/tip fork/exec race excluded (`test_c3_a4_run.py::
-  test_proc_reader_reads_live_linux_process`, R1-D3C-M9-RACE-EXCLUSION). Six focused entries
-  PASS (2+62+62+62+12+22, 0 skips), roster probe 36 roots/144 campaigns, watchdog probe
-  RELEASED in 30.199 s. Receipt `matched-suite.json` sha256
-  **`180e474cc919337eb754eb9194c02956f24013742020bb0cc50163bb40b69895`**; run.log sha
-  `c91013e6…`; SHA256SUMS sha `150feec7…` (remote `sha256sum -c` 25/25 OK); DONE sha
-  `6ea38828…`. Old Linux attempts a/b and the old D.3c STOP are preserved as recorded; this
-  receipt resolves the Linux comparison for the candidate, subject to Coordinator technical
-  acceptance. Evidence copies of the small receipt files in `evidence/linux-c/`.
+  (tree `fe95d91ae6a09161a4c24fbe9832e8cd0c3a67aa`) + Codex test-only fix
+  `r1/tests/test_t1_g5_job.py` sha `bea5edc5…`; production driver/runner/tree/wrapper/watchdog/
+  heartbeat/tests hashes retained; harness `51c4a169…` tree `932aabe5…` with 4 file pins; proposer
+  model `gemma4_31b` GGUF `2959c1b0…` (19,598,489,952 bytes), llama-server `b70f4882…` (0.7.0-dev
+  build 1 commit 620d222), smoke runtime/identity/attestation hashes, fixed flags/decoding/schema
+  from `proposer_pins.json` sha256 `4a558b7bf7d7c1cc44da77b91f8af00f2bee1b7e951929df3212a917d91b3b90`
+  (per-launch PID/observed_utc/GPU/lease/URL/argv paths regenerated at launch per R8 §8.3/§9.2);
+  sidecar deployment manifest `8f507a54…`, composite `a27ed3f1…`, all 13 base-file digests, 5 code
+  digests, launcher `feb9e250…`, health adapter `02e74522…`, host config `bb0c7251…`, temperature
+  `1.0392511862253513`; watchdog wrapper `9177031e…`, watchdog `9f76088f…`, heartbeat sender
+  `2a525c21…`; production runtime schema `d3c_t1_descriptive_runtime/v1`. Candidate is **not on
+  `origin/main`**; Coordinator must publish/merge and rebind exact launch commit/pins (Codex merge
+  check in §6 gives clean merge tree `1f4593be2d9ae132cbe3fd498727fc7ef3d4b153`).
+- **Interpreters:** TASL-7 driver `/home/dowling/r1_trackp/venvs/trackp-gpu/bin/python3`
+  (Python 3.12.15, NumPy 2.4.4, LightGBM 4.7.0 — R8:1152; `d3c_production.py @ e5f6413b9` lines
+  115–119); TASL-2 `torch312`
+  `/home/dowling/r1_tracks/t1_tasl/envs/torch312/bin/python` (Python 3.12.16, NumPy 2.5.4,
+  torch 2.6.0+cu124) for `mlab_cifar10` and `mlgym_fmnist`; TASL-2 `jax312`
+  `/home/dowling/r1_tracks/t1_tasl/envs/jax312/bin/python` (Python 3.12.16, NumPy 2.5.4,
+  JAX 0.4.35, `XLA_PYTHON_CLIENT_PREALLOCATE=false`) for `mlgym_breakout_minatar` (R8:757–775;
+  `node-preflight-summary.json`; driver lines 115–119).
+- **Datasets / node manifests:** `mlab_cifar10` data path
+  `/home/dowling/r1_tracks/t1_tasl/data/mlab_cifar10`; manifest-list
+  `1693274e5c77288a4c62c0a3d1338ca2bf3db32a50aba8ab2aaae81d01754e46`; data-manifest
+  `43fdf860d14167926815428e09cb507f491cc7504fec8fd228bc2d8974f408a3`;
+  `mlgym_fmnist` data path `/home/dowling/r1_tracks/t1_tasl/data/mlgym_fmnist`; manifest-list
+  `a53c0d8e4a1ec4e814a0b3d71dccc5d04ebcfab32262887d2de1718cd72a02bd`; data-manifest
+  `24cb34483c5a23b4e7a198ac2840044171f2668d4f8cb3fe8b5e53ac69cadc32`; `mlgym_breakout_minatar`
+  no data dir (gymnax simulator), manifest-list
+  `36cd924f98e66b3c82664ee1b540551d766fea36044b184fce122102d667094e`, data-manifest `null`;
+  source harness `51c4a169…` re-staged per node before admission (R8:757–770;
+  `node-preflight-summary.json`; `runtime-08.json` dataset_manifest_path). Node-kit
+  `start_code_sha256` and per-node `node_spec_sha256` are per-launch runtime fields to bind at
+  launch (OPEN item 8 in §2.1).
+- **Environments:** `torch312` = Python 3.12.16/NumPy 2.5.4/torch 2.6.0+cu124/jax null;
+  `jax312` = Python 3.12.16/NumPy 2.5.4/torch null/JAX 0.4.35/`XLA_PYTHON_CLIENT_PREALLOCATE=false`;
+  `xla_python_client_preallocate` for `torch312` is not fixed in R8 (OPEN item 8; runtime schema
+  requires a boolean). Exact launch-time envs/argv/paths go into the reviewed runtime/launch
+  binding (R8:1283–1294).
+- **Linux receipt:** bound at `e5f6413b9` on Linux attempt c, matched-suite receipt `180e474c…`,
+  zero new failure IDs after R1-D3C-M9-RACE-EXCLUSION, raw 67/68 failure counts retained; old STOP
+  and attempts a/b preserved. Coordinator technical acceptance still required.
+- **Batch dependencies:** R8:1289 requires pinning every `r1/batch` dependency used by this driver
+  in the launch binding; not fixed in the current pin map — **OPEN** for launch binding.
 
-## 3. Roster and seed namespaces (file `roster.json` sha256 `a0a1b50a19a662b616aa74863f79dccadb8f462e3000f56d119a2c63b4f67fda`)
+## 6. Codex merge check and integration checks (Science item 4 / carried check)
 
-- **36 starts / 144 campaigns** in production root-major order: node → instance seed → arm
-  (A0, A2, A3, A5). Campaign IDs are exactly `d3c:<arm>:<node>__s<seed>`. Instance blocks:
-  `mlab_cifar10` 71001–71012, `mlgym_fmnist` 71013–71024, `mlgym_breakout_minatar`
-  71025–71036. Audit seeds `72001 + 10*i + k` (360 seeds, 72001–72360). Reserved verify seeds
-  `73001 + 160*i + 2*(j-1) + p` (5,760 seeds, 73001–78760; j=1..80, p=0,1). Engineering smoke
-  seeds (79001–79002, verify 79201–79520) are excluded. Exact per-start audit lists,
-  verify ranges and all 144 campaign IDs are in `roster.json`; it contains 144 unique campaign
-  IDs, 36 roots, and passes the seed-law/roster checks.
+- **Codex merge check (carried from `compute/20261219-76` addendum 8):** isolated `git merge-tree`
+  of `d4f06c705` + `e5f6413b9` gives clean tree
+  **`1f4593be2d9ae132cbe3fd498727fc7ef3d4b153`**; all 37/37 pin hashes in `544ac529f` agree; roster
+  hash unchanged; `diff --check` flags only the existing blank EOF line `d3c_production.py:5463`
+  (preserve the pinned bytes); one differing transitive import among 96 static local files:
+  `d3/snapshots.py` via `d3/adapter.py`; D.3c uses its own recorder and calls only `Constants` and
+  `build_prior` from `adapter`. **Compute independently reproduced** the merge tree
+  `1f4593be2d9ae132cbe3fd498727fc7ef3d4b153`, verified 37/37 candidate pin hashes and the roster
+  digest; candidate bytes are unchanged.
+- **Final integration checks (required before any launch):** Coordinator item 4 of the ruling
+  (timestamp reproduction and positive/negative structured-comparison fixtures; whether the shared
+  `test_t1_g5_job` failure affects recovery) still outstanding; Coordinator technical acceptance of
+  Linux receipt and candidate; publish/merge candidate and rebind exact launch commit/pins;
+  live Gate A two-host rehearsal, fresh proposer/watchdog attestations, final/launch fixtures,
+  identity on all three nodes, sidecar faults, cost/audit paths, matched full paper and harness
+  suites zero new failures and no required skip (R8:1211–1263,1283–1294). TASL-2 must be healthy
+  and both hosts' disjoint leases verified before GPU work. No automatic transition from smoke or
+  into analysis. These gates may not be bypassed and no phase work is authorized by this record.
 
-## 4. Environment / placement / admission (from sealed preflights; unchanged)
+## 7. Open blockers and required order
 
-- TASL-7 RTX 4090 proposer (Gemma 4 31B-it GGUF and pinned llama-server; same proposer process
-  for every instance, attestation renewal; no audits) and TASL-2 RTX 4090 worker + A5 sidecar
-  beside it. Both RTX 4090 hardware class. Keep TASL-2 CPUs 8–11 excluded.
-- Worker environments: `torch312` for CIFAR-10/FashionMNIST, `jax312` for Breakout; worker
-  reserve **≥ 1,110 MiB** (CIFAR peak 1,110 MiB), headroom 2,048 MiB; A5 needs sidecar reserve
-  9,360 MiB → minimum free 12,518 MiB for A5 and 3,158 MiB for non-A5; sidecar measured peak
-  9,748 MiB total (402 idle + 9,346 incremental). Zero forecast/training overlap; zero foreign
-  processes at admission/campaign end; admission checks fail closed.
-- Node manifest-list hashes: CIFAR `1693274e…`, FMNIST `a53c0d8e…`, Breakout `36cd924f…`;
-  dataset manifest hashes CIFAR `43fdf860…`, FMNIST `24cb3448…`; none for Breakout (gymnax).
-  Full values and preflight records are in `pins.json`/R8 §8.1.
-- **TASL-2 host blocker (checked 01:15–01:19Z):** TASL-2 is **unreachable** by SSH from the Mac
-  and from TASL-7 (`100.120.160.70:22` timeout; `nc` timeout; Tailscale control shows active
-  but no host response). Cannot verify host up, GPU, other users' jobs or disk, and cannot take
-  a lease. Clearing condition: host reachable, health/GPU/CPU/disk checked; no lease or launch
-  until then. Evidence `evidence/tasl2_availability_20261219.txt`.
-- **TASL-7 host state (01:19:58Z):** reachable, RTX 4090 24,564 MiB with 48 MiB used / 24,025
-  MiB free, no compute apps at sample; tmux has only Codex-launched CPU receipt job
-  `d3c-prod-r18-linux-receipts-20261219c` (CPUs 0–3) for -76; -77 PASS released its GPU 0 and
-  CPUs 4–7 (0.0179 GPU-h charged to C allocation). Before any later GPU work read the live
-  locks and use disjoint resources.
+1. **Science ACCEPT on this corrected record + PLAN row** required (no execution).
+2. **Open scientific terms from §2.1** (divergence; cross-node pooling; separate prediction digest
+   if required; exact permitted/sealed/public manifests; any independent recomputation owner)
+   require Science decision; Compute has not chosen them.
+3. **Coordinator item 4** (timestamp reproduction/fixtures and shared `test_t1_g5_job` recovery
+   effect) and **publish/merge of candidate `e5f6413b9`** with exact launch commit/pins rebound.
+4. **Missing bindings from §2.1/§5** (storage bound; mechanical 128 GPU-h cutoff; exact CPU lists,
+   `torch312` XLA flag, per-node `start_code`/`node_spec`, `r1/batch` dependencies, launch-time
+   proposer/sidecar/runtime argv and paths) must be bound in reviewed launch/runtime materials.
+5. **TASL-2 reachability** is still unreachable (02:00–02:02Z check); recheck SSH/TCP and verify
+   host, GPU, other users' jobs and disk before any lease; do not wait on it for other work.
+6. **Linux receipt:** PASS at attempt c, old STOP/attempts a/b preserved; Coordinator technical
+   acceptance outstanding.
+7. **After ACCEPT + PLAN + launch binding:** live Gate A two-host rehearsal, fresh attestations,
+   final and launch fixture receipts, identity/fixture checks, then execute the approved 144
+   campaigns with the admission/cutoff rule in §4 and collect; one Science result verdict. No
+   campaign, GPU lease or protected read is authorized now.
 
-## 5. Budget against the 128 GPU-h cap (file `budget.json` sha256 `104f7e04ceb40a669b142de6f35caaa29409ef2e358e4ad1a7c53c18c0c00d35`)
+## 8. Files and hashes (all under `reports/20261219-76-d3c-stage-record/`)
 
-- **New allocation spent: 0 GPU-h** (Linux attempt c is CPU-only; no GPU work started).
-  Historical smoke engineering 13.564692 GPU-h is preserved separately on its historical ledger
-  under its own signed authorization and is not charged to the new 128 GPU-h line unless the
-  Coordinator rules otherwise. The provisional 128 GPU-h engineering figure is superseded by
-  the 128 GPU-h audit-inclusive cap on research main `d4f06c705` (`a3eec36b7`).
-- **Measured projection (from sealed smoke preflights, unchanged):** search+staging central
-  **77.68 GPU-h** (lower one staging 61.89; stress 133.74). Terminal audits add 8.466–16.932
-  GPU-h on the worker card alone, or 16.932–33.864 if the TASL-7 proposer is held during serial
-  audits. Audit-inclusive central = **86.15–94.61 GPU-h worker-only** and **94.61–111.54
-  both-held**; lower = 70.36–78.82 / 78.82–95.75; stress = 142.21–150.67 / 150.67–167.60.
-- **Cap reconciliation (128 GPU-h):** the central both-held projection is 77.68 + 33.864213 =
-  **111.5442 GPU-h**, leaving **16.4558 GPU-h** for engineering and recovery. This resolves the
-  earlier 128 GPU-h cap-versus-projection conflict; the roster stays at 36 starts × A0/A2/A3/A5 =
-  **144 campaigns** and the 96-campaign suggestion is not used. The stress case 167.6042 GPU-h
-  can still exceed the cap. Before each four-arm start update projected costs from elapsed time
-  only; stop admitting work when the remaining balance cannot cover the next complete unit and
-  recovery; preserve incomplete evidence and report the gap. Never select a smaller sample
-  after outcomes. Total additional allocation is 394.25 GPU-h including §4F and C (both
-  unchanged); the historical 150 GPU-h reporting line grants no additional budget.
-- **Hard cap rule if launched:** separate ledger per line; charge actual held card-seconds on
-  both cards, including engineering, search, distinct audits, failed starts and retries; no
-  borrowing from §4A/§4F/C; report a GPU-hour figure reached at once and stop at the cap.
-- **Linux attempt c: PASS terminal 2026-12-19T01:41:42Z (exit 0, DONE)** on TASL-7 CPUs 0–3,
-  0 GPU-h; matched-suite receipt `180e474c…`, zero new failure IDs after the documented race
-  exclusion, focused/probes PASS. Old Linux attempts a/b and the old D.3c STOP remain
-  preserved. Coordinator technical acceptance is still required.
-- **TASL-2 next clearing check:** still unreachable at the last check (SSH/TCP timeout from Mac
-  and TASL-7). Recheck SSH, TCP and Tailscale reachability from the Mac and TASL-7; if it
-  answers, verify host up, GPU, other users' jobs and disk before any lease. Do not wait on
-  TASL-2 for other work.
+- `D3C_STAGE_RECORD_20261219.md` (this corrected record)
+- `pins.json` (`d3c_stage_pins_v2`; 37 candidate pins + added deployment/interpreter/dataset/
+  environment/bounds/open bindings; sha256 in `packet_hashes.json`/`SHA256SUMS`)
+- `roster.json` (unchanged; sha256 `a0a1b50a19a662b616aa74863f79dccadb8f462e3000f56d119a2c63b4f67fda`)
+- `budget.json` (updated admission/cutoff/release/reservation/recovery fields)
+- `RUNBOOK_D3C_RECOVERY_EXCERPT_d4f06c705.md` (complete cleared B D.3c recovery section, lines
+  135–159)
+- `R8_CITED_SECTIONS_EXCERPT.md` (exact cited R8 passages with line numbers)
+- `verification.json` (independent Compute checks: merges, pins, roster, citations, line counts)
+- `packet_hashes.json`, `SHA256SUMS` (all regular files in this packet; `sha256sum -c` verified)
+- `evidence/linux-c/` (Linux attempt c receipt copies, unchanged), `evidence/tasl2_availability_20261219.txt`,
+  `evidence/tasl7_state_20261219_0115Z.txt`, `evidence/tasl2_tasl7_state_20261219_0200Z.txt`
 
-## 6. Open blockers and required order
-
-1. **Cap resolved: 128 GPU-h** on research main `d4f06c705` (`a3eec36b7`; addendum 7). Central
-   both-held 111.5442 GPU-h leaves 16.4558 GPU-h headroom; stress 167.6042 GPU-h can exceed the
-   cap, so the elapsed-time stop rule above governs admission at every complete unit. No roster
-   change; the 96-campaign suggestion is not used.
-2. **TASL-2 unreachable** — next clearing check: re-run SSH/TCP/Tailscale reachability from the
-   Mac and TASL-7; if reachable verify host up, GPU, other users' jobs and disk before any
-   lease/launch. Do not wait on TASL-2 for other work.
-3. **Linux receipt: COMPLETE PASS** — `matched-suite.json` sha256 `180e474c…`, zero new failure
-   IDs, focused/probes PASS; old STOP preserved; Coordinator technical acceptance still required.
-4. **Candidate not published on origin/main** — Coordinator merges/publishes `e5f6413b9` (or
-   an equivalent reviewed commit) and rebinds the exact launch commit/pins.
-5. **After Science ACCEPT + PLAN row and coordinator launch binding:** run the live Gate A
-   two-host rehearsal under engineering authority, fresh proposer/watchdog attestations, final
-   fixture/identity checks, then execute the 144 approved campaigns and collect; one result
-   verdict. No launch under this preparation record.
-
-## 7. Files
-
-`D3C_STAGE_RECORD_20261219.md`, `pins.json`, `roster.json`, `budget.json`,
-`packet_hashes.json`, and `evidence/` (TASL-2/TASL-7 states; Linux attempt c receipt).
-All hashed in `SHA256SUMS`.
+**Status:** corrected preparation record only; no launch authority, no GPU work, no protected
+read, no retry, no release. Publication to `main` belongs to the Coordinator.

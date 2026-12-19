@@ -48,6 +48,33 @@
     "sweep2/t1_tasl/g1b_tasl_spec.json": "7ff3c95b963a2f1690461ca58dc98bec7ad79e31ccbbe159c57004716a8cc5f7",
     "sweep2/t1_tasl/g5_features.py": "b857da4026b7f354b56114f898fd356d4d4cd3960b1f9187e214e4c4f5f8d047"
   },
+  "bounds": {
+    "cap_gpu_hours": 128.0,
+    "central_both_held_max_gpu_hours": 111.5442,
+    "central_headroom_gpu_hours": 16.4558,
+    "cutoff_enforcement": "OPEN: operational rule fixed in runbook/R8, but cleared production driver e5f6413b9 has no GPU-hour cap field/ledger; mechanical enforcement binding required before launch.",
+    "cutoff_rule": "Before each four-arm start: B=128-S-Q; admit only if B>=U+R where U is projected next complete four-arm unit including both-held audits from elapsed time only and R is release allowance >=60s=0.016667 GPU-h on TASL-7; stop admitting otherwise, preserve incomplete evidence and report gap; no drop/sample change.",
+    "exact_worker_cpu_list": "OPEN for launch binding (driver enforces distinct non-negative list excluding 8-11)",
+    "headroom_mib_min": 2048,
+    "min_free_mib_a5": 12518,
+    "min_free_mib_non_a5": 3158,
+    "nominal_release_budget_seconds": 50.25,
+    "release_allowance_seconds": 60,
+    "retry": "Automatic retry disabled; affected unit only in fresh attempt dir, same command/seeds/pins/hardware/caps, audits afresh; second/later loss on one campaign requires exactly one coordinator-signed r1_d3c_recovery_escalation/v1; confirmed infra losses have no numerical cap but all attempts count against 128 GPU-h; valid scientific failure/invalid proposal/failed or nonfinite audit/signed STOP ineligible (R8:1043-1137).",
+    "sidecar_reserve_mib_min": 9360,
+    "storage_bound": "OPEN: no numeric storage/disk bound fixed in cleared D.3c records; preflight must verify runtime/manifest/data hashes and host free space",
+    "stress_both_held_max_gpu_hours": 167.6042,
+    "tasl2_worker_cpu_exclusion": [
+      8,
+      9,
+      10,
+      11
+    ],
+    "tasl7_proposer_cpu_set": "OPEN for launch binding (R8 requires checked per-card and CPU leases)",
+    "worker_memory_limit_min_gib": 8,
+    "worker_memory_swap_max": 0,
+    "worker_reserve_mib_min": 1110
+  },
   "budget_file": "budget.json",
   "candidate_commit": "e5f6413b98ecbc309eee34c4063bc365c4c405a9",
   "candidate_commit_note": "Codex timestamp test fix on a9d93b127; production files byte-identical to R18; not yet on origin/main; coordinator must publish/merge and rebind launch commit before any launch.",
@@ -93,6 +120,279 @@
     "tools/d3c_proposer_release_watchdog.py": "9f76088f9613c79dc5d02e80ef4b4049f66239b20e3616c08025f30401b38f05"
   },
   "candidate_tree": "a93399096c90f4fe189aa993507c67c70f280f8d",
+  "corrected_stage_record": "reports/20261219-76-d3c-stage-record/D3C_STAGE_RECORD_20261219.md",
+  "datasets": {
+    "nodes": {
+      "mlab_cifar10": {
+        "data_link": "top-level external symlink accepted only with bound data manifest and verified file sizes/hashes (Route 1)",
+        "data_manifest_sha256": "43fdf860d14167926815428e09cb507f491cc7504fec8fd228bc2d8974f408a3",
+        "data_path": "/home/dowling/r1_tracks/t1_tasl/data/mlab_cifar10",
+        "environment": "torch312",
+        "manifest_list_sha256": "1693274e5c77288a4c62c0a3d1338ca2bf3db32a50aba8ab2aaae81d01754e46"
+      },
+      "mlgym_breakout_minatar": {
+        "data_link": "no data directory; gymnax simulated environment",
+        "data_manifest_sha256": null,
+        "data_path": "none",
+        "environment": "jax312",
+        "manifest_list_sha256": "36cd924f98e66b3c82664ee1b540551d766fea36044b184fce122102d667094e"
+      },
+      "mlgym_fmnist": {
+        "data_link": "top-level external symlink accepted only with bound data manifest and verified file sizes/hashes (Route 1)",
+        "data_manifest_sha256": "24cb34483c5a23b4e7a198ac2840044171f2668d4f8cb3fe8b5e53ac69cadc32",
+        "data_path": "/home/dowling/r1_tracks/t1_tasl/data/mlgym_fmnist",
+        "environment": "torch312",
+        "manifest_list_sha256": "a53c0d8e4a1ec4e814a0b3d71dccc5d04ebcfab32262887d2de1718cd72a02bd"
+      }
+    },
+    "per_launch_open": [
+      "per-node start_code_sha256",
+      "per-node node_spec_sha256",
+      "node_dir staged from harness 51c4a169",
+      "measured_run_seconds"
+    ],
+    "source": "R8:757-770; node-preflight-summary.json sha256 8987d6e45806b467400cb95978b1a0a74daef99d754430a4f945ba0979bcbe07; runtime-08.json sha256 7d41d8b7e4fa49981f5cdc45b4144f87c3de470f4abe84755c9b486c3f6abecd",
+    "source_harness_commit": "51c4a1695ad04b2a0bf87f3bc017d9ffffc59b09"
+  },
+  "deployment": {
+    "driver": {
+      "candidate_commit": "e5f6413b98ecbc309eee34c4063bc365c4c405a9",
+      "candidate_parent": "a9d93b127f4b3844de34dd7d3290cf9572e5abc8",
+      "candidate_parent_tree": "fe95d91ae6a09161a4c24fbe9832e8cd0c3a67aa",
+      "candidate_tree": "a93399096c90f4fe189aa993507c67c70f280f8d",
+      "driver_and_worker_cgroup_scopes": "sibling delegated scopes under app.slice (R8:1152-1153; d3c_production.py @ e5f6413b9 lines 836-860)",
+      "driver_environment": {
+        "lightgbm": "4.7.0",
+        "numpy": "2.4.4",
+        "python_version": "3.12.15"
+      },
+      "driver_interpreter": "/home/dowling/r1_trackp/venvs/trackp-gpu/bin/python3",
+      "min_worker_memory_bytes": 8589934592,
+      "paper_file_pin_count": 37,
+      "r1_batch_dependencies": "OPEN: R8:1289 requires pinning every r1/batch dependency used by this driver in the launch binding; not fixed in this pin map",
+      "runtime_schema": "d3c_t1_descriptive_runtime/v1",
+      "worker_memory_swap_max": 0
+    },
+    "harness": {
+      "commit": "51c4a1695ad04b2a0bf87f3bc017d9ffffc59b09",
+      "file_pins_sha256": {
+        "src/autoresearch/trackg/campaign_v2_diff.py": "2abe6e06905c74a81372ceab8fddfcb60df5e6e7b8e867af90dfa0a433e57b74",
+        "src/autoresearch/trackg/controller_v2_diff.py": "3be5418ab4edc8d5ea0757ed06ca315b8f9925f0126aa669bfac1815cb747f6d",
+        "tests/trackg/test_trackg_d3c_c123_integration.py": "35549596fd32daddac08d3aad9eac03d6dff6240063b466c68bf68a30ee5c3b8",
+        "tests/trackg/test_trackg_d3c_verify_seed_provider.py": "afd41ee146a0e52fda91613ae2d86b745939ed6b8675e95872553a679c847251"
+      },
+      "tree": "932aabe52a243091b8e284d0622c6fb8e632e849"
+    },
+    "proposer": {
+      "adapter": {
+        "bind": "100.106.74.51:8096",
+        "path": "/home/dowling/r1_tracks/d3c_proposer_20261215a/runtime/d3c_health_adapter.py",
+        "routable_base_url": "http://100.106.74.50:8096/v1",
+        "sha256": "02e745223e5cc35eb64a10c9d1e103740ceb32637a55a7d8a6a61be4cce51c8d",
+        "upstream": "127.0.0.1:8095"
+      },
+      "decoding": {
+        "cache_prompt": false,
+        "context_tokens": 32768,
+        "include_history": true,
+        "max_tokens": 4096,
+        "memory_mode": "history",
+        "request_payload_fields": [
+          "model",
+          "messages",
+          "temperature",
+          "seed",
+          "max_tokens",
+          "response_format",
+          "cache_prompt"
+        ],
+        "seed_law": "seed = int(hashlib.sha256(f\"{instance_seed}:{step}\".encode()).hexdigest()[:8], 16); step = charged proposer step 1..budget(80), instance_seed = 71001..71036",
+        "temperature": 0.2,
+        "thinking": false,
+        "transport": "openai_compatible_chat POST <base_url>/chat/completions, timeout=600.0 in the smoke driver (production delta item)"
+      },
+      "gpu_model": "NVIDIA GeForce RTX 4090",
+      "host": "TASL-7",
+      "llama_cpp_version": "0.7.0-dev (build 1, commit 620d222)",
+      "model_bytes": 19598489952,
+      "model_id": "gemma4_31b",
+      "model_path": "/home/dowling/exam-x/models/gemma4_31b/google_gemma-4-31B-it-Q4_K_M.gguf",
+      "model_sha256": "2959c1b0a4f792493bb0092846ea06aec54547e47be979c282634d938d501b75",
+      "note": "Fresh live proposer/watchdog attestations required after signature and before dispatch (R8 \u00a78.3, \u00a79.2); production removes LLM read deadlines (R8 \u00a78.5).",
+      "per_launch_fields_not_fixed": [
+        "pid",
+        "observed_utc",
+        "gpu_uuid",
+        "lease_path",
+        "base_url",
+        "adapter_pid",
+        "proposer_dir",
+        "release_watchdog_pid",
+        "release_token_path",
+        "attempt_roots"
+      ],
+      "proposer_pins_path_on_coord_compute": "reports/20261215-10-r3-compute-items/evidence/proposer_pins.json",
+      "proposer_pins_sha256": "4a558b7bf7d7c1cc44da77b91f8af00f2bee1b7e951929df3212a917d91b3b90",
+      "release_watchdog": {
+        "heartbeat_sender_sha256": "2a525c21009d3cbcef767ed7fdab7ee5ade1e1f0f7f5c38ea6ae5815670ac862",
+        "nominal_release_budget_seconds": 50.25,
+        "release_bound_seconds": 60,
+        "watchdog_sha256": "9f76088f9613c79dc5d02e80ef4b4049f66239b20e3616c08025f30401b38f05",
+        "wrapper_sha256": "9177031e389538d56baeacee47f760132f8cec37bbe309ce9aa3db6a1a646522"
+      },
+      "schema": {
+        "code_pins": {
+          "harness/src/autoresearch/trackg/campaign_v2_diff.py": "2abe6e06905c74a81372ceab8fddfcb60df5e6e7b8e867af90dfa0a433e57b74",
+          "harness/src/autoresearch/trackg/manager_v2_diff.py": "d8ca6a41addb227f0393ee4b7aabcdccd16861c6f2560df268b1438ac3abc236",
+          "harness/src/autoresearch/trackg/proposal_v2_diff.py": "05894ba95adda3aab6ccdc97a872a6e17e04078aea3845441c78050217980fae",
+          "paper/r1/c3/d3/adapter.py": "ca3988810dc6a0b3e07cf78d13d1d4917c18563ca7a18595a452d7dde8a62c76",
+          "paper/r1/c3/d3c_smoke.py": "5fdb57445fe7dd15359174c0fe89b590a1e432aa27b6c9be334a5ace14082df5"
+        },
+        "fields": [
+          "rationale",
+          "summary",
+          "objective",
+          "diff"
+        ],
+        "name": "manager_proposal/v2-diff",
+        "parse": "strict JSON object; leading <think> block removed only; malformed reply is an invalid proposal (charged, not repaired)",
+        "prompt_version": "trackg_v2_diff_prompt/v1",
+        "response_format": {
+          "json_schema": {
+            "name": "manager_proposal_v2_diff",
+            "schema": {
+              "additionalProperties": false,
+              "properties": {
+                "diff": {
+                  "type": "string"
+                },
+                "objective": {
+                  "type": "string"
+                },
+                "rationale": {
+                  "type": "string"
+                },
+                "summary": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "rationale",
+                "summary",
+                "objective",
+                "diff"
+              ],
+              "type": "object"
+            },
+            "strict": true
+          },
+          "type": "json_schema"
+        },
+        "types": "all four fields strings"
+      },
+      "server_flags": [
+        "-m",
+        "/home/dowling/exam-x/models/gemma4_31b/google_gemma-4-31B-it-Q4_K_M.gguf",
+        "--alias",
+        "gemma4_31b",
+        "-c",
+        "32768",
+        "-ngl",
+        "999",
+        "-np",
+        "1",
+        "--jinja",
+        "--chat-template-kwargs",
+        "{\"enable_thinking\":false}",
+        "--cache-type-k",
+        "q8_0",
+        "--cache-type-v",
+        "q8_0",
+        "--no-webui",
+        "--host",
+        "0.0.0.0",
+        "--port",
+        "8095"
+      ],
+      "server_path": "/home/dowling/exam-x/work/llama.cpp/build-exam/bin/llama-server",
+      "server_sha256": "b70f488248ba6c77c1a0750ba666e08d827fc42cfdac918726b6704aaca47d8b",
+      "smoke_attestation_sha256": "4c36d3f55db6f9a43b23866fa8f96b126fff10350b8dfb32d268c46193be4719",
+      "smoke_identity_sha256": "3ef1bbfd2319f12dcd829f08fdead5b964b428aa7545d604ca6997d35d25922d",
+      "smoke_runtime_sha256": "7d41d8b7e4fa49981f5cdc45b4144f87c3de470f4abe84755c9b486c3f6abecd"
+    },
+    "sidecar": {
+      "composite_digest": "a27ed3f1cd136a8aaef6104f84d40c39defa7ecee3138b7b3a75a00c14caea0e",
+      "deployment_pins": {
+        "a5": {
+          "adapter_file_sha256": "6783cfd2d77b6d54ff75b12878799ae1d9c7afbffd9452306e3fa0304057b8e8",
+          "base": "Qwen/Qwen3.5-4B-Base@1001bb4d826a52d1f399e183466143f4da7b741b",
+          "base_files": {
+            ".gitattributes": "34448b82c17d60fec9b65b1f093c115ddbaadc04beb1b0140b6bfed2e012a930",
+            "LICENSE": "50cbab8a892c5f2993b8c7351a99182507472def3b1374558308605d99b86b32",
+            "README.md": "76ead24ea3de5a52610c755ffa0b6e7cb51e3c413f124a3776bc6f16b694474e",
+            "config.json": "ddc63e1c717afa86c865bb5e01313d89d72bb53b97ad4a8a03ba8510c0621670",
+            "merges.txt": "a9d356d7bdf1ef4949e3e748e95b8e10ad9d4e2e838eddc38a0a7b6b94d1db8d",
+            "model.safetensors-00001-of-00002.safetensors": "df547074dce70532a0493e5433152bd17a65efb89088cfabc2e7e2371a93d712",
+            "model.safetensors-00002-of-00002.safetensors": "590fbaac095dd31db886c322d9d2f7df47777966391acf306ddddc3e4e3a15ef",
+            "model.safetensors.index.json": "eae340074abb0a5f31a6621f7ae8e8248a7c1790df04a722c4e4b70c2a6d1dbb",
+            "preprocessor_config.json": "27225450ac9c6529872ee1924fcb0962ff5634834f817040f444118116f4e516",
+            "tokenizer.json": "fe000e3ed39ed12b8d2481d527d44f93c65d37e87645d2dcc80d1bf9d50d2927",
+            "tokenizer_config.json": "3891e840d7dc5fca0af33d3a25083a735e36fe06214e3f707024820cb6b9f89c",
+            "video_preprocessor_config.json": "d039cd7d88b3502a99edd455496b75b44ecf7dd3b3669748bafac37e6cecc085",
+            "vocab.json": "ce99b4cb2983d118806ce0a8b777a35b093e2000a503ebde25853284c9dfa003"
+          },
+          "calibration_sha256": "51dc1879d0458af75c8c0e8e9aa58d4c1e31a33342fc9e68c2f2b5bbeb57f551",
+          "checkpoint_tree_sha256": "868413fab4b89da4670ec7f8fd34905324cb811997cf983cb94f58cb4564a4ed",
+          "composite_digest": "a27ed3f1cd136a8aaef6104f84d40c39defa7ecee3138b7b3a75a00c14caea0e",
+          "heads_file_sha256": "df9271c83c0966e87a28e150c7604a0ab41e7a62e16d12eabdc570661690645f",
+          "host_config_sha256": "bb0c7251a5d47e04e82e33c738160be317bfbf59984b82a0d611b0798c4fa908",
+          "manifest_sha256": "395c313d0b8198ddd203b93ffb9b20be872b465b13f6de308742ffc98931e779",
+          "p4_arm_pin_sha256": "5b2f9da7cafd6d1a2d84185f558d4daef81a72d91d01e28aca05c45aba93a5ee",
+          "temperature": 1.0392511862253513
+        },
+        "arms_frozen_record": {
+          "path": "docs/r1/arms_frozen/C3_ARMS_FROZEN_20261208.md",
+          "sha256": "4818c70bb888fbb57518ba22cef2289417e718981aeb455432d616567545d178"
+        },
+        "code": {
+          "r1/c3/d3/learned.py": "edc3a2aada2e9d7c1d8ff5692da83349743c7be8733033b915003e34f4bc3f71",
+          "r1/c3/d3_sidecar.py": "dd35e2e687927d36253635bdfb17f0fc028c96ab7caacb78d48d2eb256ce813e",
+          "r1/c3/d3c_features.py": "4a296bf35c1985021e1c9ca9a5043c75ad54cfc918b6be6cf5c2811862be729e",
+          "r1/c3/d3c_sidecar.py": "d1007edcf9839784985be1749f8b7dc6dbd17e786093b61e5cd837c38d30e851",
+          "r1/c3/serve.py": "70062c60e2d987d7b2368e12965d48ff9f08819e64e20840150d1ce30ba73a5e"
+        },
+        "schema": "d3c_a5_deployment/v1"
+      },
+      "health_adapter_sha256": "02e745223e5cc35eb64a10c9d1e103740ceb32637a55a7d8a6a61be4cce51c8d",
+      "launcher_sha256": "feb9e25097e7434d0c682d267d89ac37992700d6cf85c60cb89009182696622c",
+      "manifest_path": "docs/r1/proposals/d3c_sidecar_20261211/DEPLOYMENT_PINS.json",
+      "manifest_sha256": "8f507a54d4b79459236667b65a15db96ba12bbf49705177c508960143f21ffcd",
+      "note": "Exact production sidecar interpreter/argv/pydeps paths are per-launch runtime fields required by R8 \u00a79.2; the cleared smoke runtime-08 used /home/dowling/r1_trackp/venvs/trackp-gpu/bin/python3 and launcher path under launch-binding/launch08. Bind exact production values in the reviewed launch note.",
+      "smoke_runtime_manifest_sha256": "7d41d8b7e4fa49981f5cdc45b4144f87c3de470f4abe84755c9b486c3f6abecd"
+    }
+  },
+  "environments": {
+    "driver_environment": {
+      "lightgbm": "4.7.0",
+      "numpy": "2.4.4",
+      "python_version": "3.12.15"
+    },
+    "jax312": {
+      "jax": "0.4.35",
+      "numpy": "2.5.4",
+      "python_version": "3.12.16",
+      "torch": null,
+      "xla_python_client_preallocate": false
+    },
+    "production_requires": "R8:1152-1154 and d3c_production.py @ e5f6413b9 validate exact environment keys python, python_version, numpy, torch, jax, xla_python_client_preallocate; launch binding records exact environment paths/values.",
+    "torch312": {
+      "jax": null,
+      "numpy": "2.5.4",
+      "python_version": "3.12.16",
+      "torch": "2.6.0+cu124",
+      "xla_python_client_preallocate": "OPEN (must be boolean in runtime schema; R8 fixes false only for Breakout)"
+    }
+  },
   "harness": {
     "commit": "51c4a1695ad04b2a0bf87f3bc017d9ffffc59b09",
     "file_pins_sha256": {
@@ -102,6 +402,71 @@
       "tests/trackg/test_trackg_d3c_verify_seed_provider.py": "afd41ee146a0e52fda91613ae2d86b745939ed6b8675e95872553a679c847251"
     },
     "tree": "932aabe52a243091b8e284d0622c6fb8e632e849"
+  },
+  "integration_checks": {
+    "codex_merge_check_carried_from_addendum_8": {
+      "diff_check": "flags only existing blank EOF line r1/c3/d3c_production.py:5463; preserve pinned bytes",
+      "merge_tree_d4f06c705_plus_e5f6413b9": "1f4593be2d9ae132cbe3fd498727fc7ef3d4b153",
+      "pins_agree": "37/37 pin hashes in 544ac529f agree",
+      "roster_hash_unchanged": true,
+      "transitive_import_difference": "one differing transitive import among 96 static local files: r1/c3/d3/snapshots.py via r1/c3/d3/adapter.py; D.3c uses its own recorder and calls only Constants and build_prior from adapter"
+    },
+    "compute_independent_checks": {
+      "candidate_pins_rehashed": "37/37 match at e5f6413b98ecbc309eee34c4063bc365c4c405a9",
+      "linux_matched_suite_receipt_sha256": "180e474cc919337eb754eb9194c02956f24013742020bb0cc50163bb40b69895",
+      "merge_tree_reproduced": "1f4593be2d9ae132cbe3fd498727fc7ef3d4b153",
+      "roster_sha256": "a0a1b50a19a662b616aa74863f79dccadb8f462e3000f56d119a2c63b4f67fda"
+    },
+    "outstanding_required_before_launch": [
+      "Coordinator item 4: timestamp reproduction and positive/negative structured-comparison fixtures; whether shared test_t1_g5_job failure affects recovery",
+      "Coordinator technical acceptance of Linux receipt and candidate; publish/merge e5f6413b9 and rebind exact launch commit/pins",
+      "Live Gate A two-host rehearsal, fresh proposer/watchdog attestations, final/launch fixtures, identity on all three nodes, sidecar faults, cost/audit paths, matched full paper and harness suites zero new failures/no required skip (R8:1211-1263,1283-1294)",
+      "TASL-2 reachable and healthy, both hosts disjoint leases verified before GPU work"
+    ]
+  },
+  "interpreters": {
+    "driver_tasl7": {
+      "host": "TASL-7",
+      "lightgbm": "4.7.0",
+      "numpy": "2.4.4",
+      "path": "/home/dowling/r1_trackp/venvs/trackp-gpu/bin/python3",
+      "python_version": "3.12.15",
+      "source": "R8:1152; d3c_production.py @ e5f6413b9 lines 115-116"
+    },
+    "linux_receipt_interpreter": {
+      "attempt": "d3c-prod-r18-linux-receipts-20261219c",
+      "numpy": "2.4.4",
+      "path": "/home/dowling/r1_trackp/venvs/trackp-gpu/bin/python3",
+      "pytest": "9.0.3",
+      "python_version": "3.12.15"
+    },
+    "worker_jax312_tasl2": {
+      "host": "TASL-2",
+      "jax": "0.4.35",
+      "numpy": "2.5.4",
+      "path": "/home/dowling/r1_tracks/t1_tasl/envs/jax312/bin/python",
+      "python_version": "3.12.16",
+      "source": "R8:759-770; node-preflight-summary.json; d3c_production.py @ e5f6413b9 lines 117-119",
+      "torch": null,
+      "used_for": [
+        "mlgym_breakout_minatar"
+      ],
+      "xla_python_client_preallocate": false
+    },
+    "worker_torch312_tasl2": {
+      "host": "TASL-2",
+      "jax": null,
+      "numpy": "2.5.4",
+      "path": "/home/dowling/r1_tracks/t1_tasl/envs/torch312/bin/python",
+      "python_version": "3.12.16",
+      "source": "R8:759-764; node-preflight-summary.json; d3c_production.py @ e5f6413b9 lines 117-119",
+      "torch": "2.6.0+cu124",
+      "used_for": [
+        "mlab_cifar10",
+        "mlgym_fmnist"
+      ],
+      "xla_python_client_preallocate": "OPEN: runtime schema requires boolean; R8 fixes false for Breakout only"
+    }
   },
   "known_host_blocker": "TASL-2 unreachable from Mac and TASL-7 at 2026-12-19T01:15-01:17Z (SSH port 22 timeout); TASL-2 cannot take a lease until reachable and health-checked. Next clearing check: re-run SSH/TCP/Tailscale reachability from Mac and TASL-7; if reachable verify host up, GPU, other users' jobs and disk before any lease. Do not wait on TASL-2 for other work.",
   "linux_receipt": {
@@ -176,6 +541,18 @@
     "zero_new_failures": true
   },
   "missing_paths_at_candidate": [],
+  "open_items": [
+    "Separate directional/quantitative prediction artifact and prediction digest, if Science requires one; R8 fixes descriptive question and record digest ab8aa744... only.",
+    "Cross-node pooled estimator/contrast (R8 fixes per-node reporting only).",
+    "D.3c training-divergence classification/rule for evidence outcomes (R8 fixes only nonfinite-audit ineligibility/STOP).",
+    "Exact permitted-data file path allowlist and sealed-material path list for the launch binding.",
+    "Exact public publication artifact manifest/file list beyond R8 reporting fields.",
+    "Mechanical in-driver or launch-spec enforcement mechanism for the 128 GPU-h two-card cutoff; operational admission rule fixed in runbook/R8.",
+    "Owner/checklist for independent recomputation of final D.3c analysis if required.",
+    "Exact launch-time per-node start_code_sha256, worker_cpu_list (only TASL-2 CPUs 8-11 exclusion fixed), torch312 xla_python_client_preallocate boolean, TASL-7 proposer CPU set, sidecar interpreter/argv/paths, and r1/batch dependency pins.",
+    "Numeric per-unit/final storage bound and free-space admission check (no cleared D.3c numeric storage bound)."
+  ],
+  "packet_revision": "19 Dec 2026 corrected record for compute/20261219-76 addendum 8 (Science REVISE 20261219-b-d3c-144-stage); 128 GPU-h audit-inclusive cap; 144 campaigns unchanged",
   "production_code_sha256": {
     "driver_sha256": "323bfd721909799bf07cc0d2d796e0e6359817387697840206f82c7d29ed01c9",
     "driver_tests_sha256": "6c6c26546ad9831cd710c909140aa5a00e5ac7aa8ed4a07be1180988da62d4a3",
@@ -190,8 +567,9 @@
   },
   "published_baseline_commit": "97417f5e7436b289a743199613d123ae86e6408b",
   "published_baseline_tree": "e5182c1c807bea0e1b3142599ca591a2cc70c4bd",
+  "published_main_at_correction": "d4f06c705067cbaa4ac9065ef2af6444ad79fc75",
   "roster_sha256": "a0a1b50a19a662b616aa74863f79dccadb8f462e3000f56d119a2c63b4f67fda",
-  "schema": "d3c_stage_pins_v1",
+  "schema": "d3c_stage_pins_v2",
   "stage": "d3c_t1_descriptive",
   "task": "compute/20261219-76 (stage record for Science)"
 }

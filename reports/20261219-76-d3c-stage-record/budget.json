@@ -1,4 +1,34 @@
 {
+  "admission_calculation": {
+    "cutoff_enforcement_status": "OPEN: operational rule fixed in runbook:143-152 and R8:815-823,1045-1086,1300-1308; cleared production driver e5f6413b9 has no GPU-hour cap field or ledger. Mechanical pre-start/admission check and binding required before launch.",
+    "formula": "Before each four-arm start: S = booked actual GPU-h on both cards (incl. engineering, search, staging, idle-held, distinct audits, failed attempts, retries); Q = outstanding committed/reserved GPU-h (0 at preparation); B = 128.0 - S - Q; U = projected cost of next complete four-arm unit incl. all audits with both cards held whenever both held, updated from elapsed time only; R = release/recovery allowance; admit iff B >= U + R; otherwise stop admitting and preserve/report incomplete evidence.",
+    "outstanding_reservations": {
+      "d3c_gpu_reservation": "none (no GPU lease/job; 0 GPU-h spent)",
+      "separate_lines_not_chargeable": {
+        "4A": "untouched pair/roots/services; out of scope",
+        "4F": "2 GPU-h engineering + 2 GPU-h refits + 260 GPU-h campaigns + 48 audit CPU-h",
+        "C": "2.25 GPU-h (0.017873252 spent, 2.232126748 remaining)",
+        "historical_D3c_smoke": "13.564692 GPU-h preserved on historical ledger, not charged unless Coordinator rules otherwise"
+      }
+    },
+    "per_start_illustration_only": "111.5442 / 36 = 3.09845 GPU-h average central both-held per start; 16.4558 / 3.09845 = 5.31 starts average, illustrative only; actual next-unit projection from elapsed time controls each admission; never use outcomes to update cost projection.",
+    "preparation_state": {
+      "B_gpu_h": 128.0,
+      "Q_gpu_h": 0.0,
+      "S_gpu_h": 0.0,
+      "central_both_held_projection_gpu_h": 111.5442,
+      "central_headroom_gpu_h": 16.4558,
+      "stress_both_held_projection_gpu_h": 167.6042,
+      "stress_exceeds_cap": true
+    },
+    "release_allowance": {
+      "gate_a_release_bound_seconds": 60,
+      "nominal_release_budget_seconds": 50.25,
+      "note": "Release within 60 s of loss required in Gate A (R8:1024-1037); worker lease and both cards charged whenever held.",
+      "reserved_gpu_h_tasl7": 0.016667
+    },
+    "unit": "one task start with all four arms and their paired terminal audits scheduled together (R8:1045-1051); charge actual held card-seconds on both cards whenever both held (1 hour on both cards = 2 GPU-h)"
+  },
   "authority_cap": {
     "gpu_hours": 128.0,
     "max_campaigns": 144,
@@ -7,7 +37,26 @@
     "scope": "across TASL-7 proposer and TASL-2 worker incl. engineering, search, distinct audits and failed attempts; one hour on two cards = 2 GPU-h",
     "source": "R1-BC-PARALLEL-DEC19 as corrected 19 Dec 2026: PLAN row on research main d4f06c705067cbaa4ac9065ef2af6444ad79fc75 (Codex a3eec36b7; coord/infra 4e87d725d) and card addendum 7"
   },
+  "bounds": {
+    "cpu": "TASL-2 worker CPUs exclude 8-11; sibling delegated cgroup v2 scopes under app.slice; worker_memory_limit >= 8 GiB covering reserve; swap 0; exact worker_cpu_list and TASL-7 proposer CPU set OPEN for launch binding (R8:584-595,1152-1153; driver lines 836-860,1578-1590)",
+    "memory": {
+      "headroom_mib_min": 2048,
+      "min_free_mib_a5": 12518,
+      "min_free_mib_non_a5": 3158,
+      "note": "R8:614-631,777-791,825-857; zero forecast/training overlap; sidecar absent outside A5; peak <= reserve; zero foreign processes at admission and campaign end.",
+      "sidecar_idle_mib": 402,
+      "sidecar_incremental_mib": 9346,
+      "sidecar_measured_peak_total_mib": 9748,
+      "sidecar_reserve_mib_min": 9360,
+      "worker_reserve_mib_min": 1110
+    },
+    "retry": "Automatic retry disabled; affected unit only in fresh attempt dir, same command/assignment/seeds/pins/hardware class/caps, audits afresh; import prior completions immutable; require exactly one verified completion per 144 keys; confirmed infra losses no numerical limit but all attempts count against 128 GPU-h; second/later loss on one campaign requires exactly one coordinator-signed r1_d3c_recovery_escalation/v1; valid scientific failure/invalid proposal/failed or nonfinite audit/signed STOP ineligible; shared-card audit timeout/OOM classified under \u00a78.2 first (R8:1043-1137)",
+    "stop_on_uncertainty": "hold ambiguity for review; stop on unknown job state, conflicting receipt, unreconciled cost, missing/contradictory monitor record, uncertain ownership, malformed marker, refusal/operator error, pin/seed/hardware violation, data-boundary breach or evidence change (R8:841-847,966-972,1030,1057-1058,1084-1086,1300-1308)",
+    "storage": "OPEN: no numeric storage/disk bound fixed in cleared D3c records; preflight re-stages each node from harness 51c4a169 and verifies runtime/manifest/data hashes; host free space check required at launch (TASL-7 297 GiB free at 02:02Z 19 Dec; TASL-2 unreachable)",
+    "timeouts_never_decide": "R1-NO-TIMEOUT: no wall-clock limit decides check/outcome; proposal-run budget (G.1b-based 3 x slowest census) decides only on exclusive-card attempt; shared-card timeout/OOM is infrastructure loss; no LLM/sidecar inference read deadlines; shared-card audit timeout/OOM follows \u00a78.4 before audit STOP (PLAN @ d4f06c705:1636; COMPUTE.md @ d4f06c705:96-97; R8:585-595,611-612,849-857,1071-1073,1156,1300-1304)"
+  },
   "budget_stop_rule": "Hard cap 128 GPU-h for D.3c. Check elapsed cost at every complete unit and update projected costs from elapsed time only; stop admitting work when the remaining balance cannot cover the next complete unit and recovery; preserve any incompleteness and report the gap; never select a smaller sample after outcomes; no borrowing from \u00a74A, \u00a74F or C. The 167.6042 GPU-h stress case can exceed the cap.",
+  "corrected_record_note": "19 Dec 2026 corrected record for compute/20261219-76 addendum 8 (Science REVISE 20261219-b-d3c-144-stage). 128 GPU-h cap unchanged; 144 campaigns unchanged; no launch authority.",
   "existing_measurements": {
     "audit_both_leases_gpu_h": {
       "distinct_trees_20_runs": 33.864213,
@@ -107,7 +156,7 @@
     "stress_audit_inclusive_max_gpu_h": 167.6042,
     "stress_can_exceed_cap": true
   },
-  "schema": "d3c_stage_budget_v2",
+  "schema": "d3c_stage_budget_v3",
   "task": "compute/20261219-76 (stage record for Science)",
   "total_additional_allocation_gpu_h": 394.25,
   "total_additional_allocation_note": "394.25 new GPU-h across \u00a74F, D.3c and C plus 48 audit CPU-h; \u00a74F (2+2+260+48 CPU-h) and C (2.25 GPU-h) are unchanged; separate from \u00a74A."

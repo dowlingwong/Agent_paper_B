@@ -1,0 +1,26 @@
+TASL-2 clearing check from Mac and TASL-7 (read-only)
+Sat Dec 19 02:01:56 UTC 2026
+--- Mac TCP nc 100.120.160.70:22 ---
+nc: connectx to 100.120.160.70 port 22 (tcp) failed: Operation timed out
+rc=0
+--- Mac ssh dowling@100.120.160.70 ---
+ssh: connect to host 100.120.160.70 port 22: Operation timed out
+--- TASL-7 TCP/test to 100.120.160.70:22 ---
+Sat Dec 19 02:02:09 AM UTC 2026
+TCP_TIMEOUT_OR_REFUSED
+--- TASL-7 nvidia-smi ---
+GPU-ab72fb4a-f3de-6e37-f03b-4b92654babb1, 48, 24564
+--- TASL-7 df ---
+/dev/nvme0n1p2  1.9T  1.5T  297G  84% /
+--- TASL-7 tmux ---
+no server running on /tmp/tmux-1011/default
+--- TASL-7 locks ---
+total 12
+drwxrwxr-x 2 dowling dowling 4096 Nov  4 08:55 bin
+-rw-rw-r-- 1 dowling dowling    0 Dec  3 20:12 cpus-0-3.lock
+-rw-rw-r-- 1 dowling dowling    0 Dec  3 20:12 cpus-12-15.lock
+-rw-rw-r-- 1 dowling dowling    0 Dec  3 20:12 cpus-16-31.lock
+-rw-rw-r-- 1 dowling dowling    0 Dec  3 20:12 cpus-4-7.lock
+-rw-rw-r-- 1 dowling dowling    0 Dec 15 22:35 gpu0.lock
+drwx------ 2 dowling dowling 4096 Nov 15 13:24 _to_delete
+-rw-rw-r-- 1 dowling dowling   76 Nov 18 17:18 trackp_evidence.log
