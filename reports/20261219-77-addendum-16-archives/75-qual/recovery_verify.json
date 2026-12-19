@@ -1,0 +1,26 @@
+{
+  "actual_summary": {
+    "dirs": 8,
+    "entries": 118,
+    "files": 110,
+    "other": 0,
+    "symlinks": 0,
+    "total_bytes": 979833907
+  },
+  "expected_summary": {
+    "dirs": 8,
+    "entries": 118,
+    "files": 110,
+    "other": 0,
+    "symlinks": 0,
+    "total_bytes": 979833907
+  },
+  "extra": [],
+  "mismatches": [],
+  "missing": [],
+  "mtime_checked": false,
+  "mtime_match": 0,
+  "mtime_mismatch_count": 0,
+  "mtime_mismatch_sample": [],
+  "ok": true
+}

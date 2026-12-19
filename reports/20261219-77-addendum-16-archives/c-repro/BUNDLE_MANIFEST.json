@@ -1,0 +1,287 @@
+{
+  "archive_id": "part2-run-2e916b4eb",
+  "created_utc": "2026-12-19T12:07:42Z",
+  "directories": [
+    "code",
+    "context",
+    "reference_v3_code",
+    "run",
+    "run/attempt-1",
+    "run/logs"
+  ],
+  "external_link_inventory": [],
+  "files": [
+    {
+      "mode": "0644",
+      "mtime_ns": 1797682063702648403,
+      "path": "code/CODE_REFERENCES.json",
+      "sha256": "18308bc7e7c079c186c0b084ed448349afb042b0ea3a71ebc5598b4483ab4a9c",
+      "size": 5369
+    },
+    {
+      "mode": "0644",
+      "mtime_ns": 1797682028922840314,
+      "path": "code/code.bundle",
+      "sha256": "bec8738311056e8b7756922d3a4386e53e57b6b406490b137bfe83e599f37912",
+      "size": 95791788
+    },
+    {
+      "mode": "0644",
+      "mtime_ns": 1797646466825312090,
+      "path": "context/affected-tmpdir.txt",
+      "sha256": "89bac224162c36676ea8b0ebad2bef5741caae90bf8eda10cb709fa0e3155b5c",
+      "size": 31
+    },
+    {
+      "mode": "0644",
+      "mtime_ns": 1797646473520249919,
+      "path": "context/affected.log",
+      "sha256": "6a480012aa43f75d08e9693d558b6dfdb1ec10cff1ed7b79c55eaeb1ca48f9ad",
+      "size": 99
+    },
+    {
+      "mode": "0644",
+      "mtime_ns": 1797646521909450287,
+      "path": "context/part2-env.txt",
+      "sha256": "9d16a8bc60c725e8db97c205cbf365554da51f272ae47747f710a3f1c8484d38",
+      "size": 483
+    },
+    {
+      "mode": "0644",
+      "mtime_ns": 1797646537170337594,
+      "path": "context/part2-launcher.rc",
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "size": 2
+    },
+    {
+      "mode": "0644",
+      "mtime_ns": 1797646525424170067,
+      "path": "context/part2-launcher.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size": 0
+    },
+    {
+      "mode": "0644",
+      "mtime_ns": 1797646537162186769,
+      "path": "context/part2-launcher.stdout",
+      "sha256": "a3967fcc3e11cbdfc7ae6c86be019aa58f3afd1996b234a339083faadaabf56c",
+      "size": 452
+    },
+    {
+      "mode": "0644",
+      "mtime_ns": 1797646525411818368,
+      "path": "context/part2-python-path.txt",
+      "sha256": "23518b6024726dd364aeb5f677f2c5b77bf704c5216ce17e5bb2d01223d151a9",
+      "size": 94
+    },
+    {
+      "mode": "0644",
+      "mtime_ns": 1797646525422828375,
+      "path": "context/part2-python-version.txt",
+      "sha256": "1ef9a497d30d7ff8c9796dbb5a06c75ab4301a345348f07e154077fccdd9ea28",
+      "size": 14
+    },
+    {
+      "mode": "0644",
+      "mtime_ns": 1797646525408356967,
+      "path": "context/part2-tmpdir.txt",
+      "sha256": "fba6ee4e5657fc9208c94ab6af84b33b064833675612e4fc47f3483843e98f6f",
+      "size": 28
+    },
+    {
+      "mode": "0644",
+      "mtime_ns": 1797646474608171840,
+      "path": "context/ulimit-demo.log",
+      "sha256": "d7caee763318f84646890eab531c47a7ad272da187d5984da88d085258fa5cb7",
+      "size": 253
+    },
+    {
+      "mode": "0644",
+      "mtime_ns": 1797682063091744546,
+      "path": "reference_v3_code/CPU_ACCOUNTING.md",
+      "sha256": "66d15e22385bd5f0549769235d788f109087315457deb3b1b908dbab115dce37",
+      "size": 2340
+    },
+    {
+      "mode": "0644",
+      "mtime_ns": 1797682063111414439,
+      "path": "reference_v3_code/SHA256SUMS",
+      "sha256": "2f65d2acd045df5c22b133e8a4986a76f78f52b1d616681bc84c2020620d1ca5",
+      "size": 674
+    },
+    {
+      "mode": "0644",
+      "mtime_ns": 1797682063130148565,
+      "path": "reference_v3_code/make_reference_v3.py",
+      "sha256": "d7fbf5c582f48da0def82e9847234da5662b747396c93a1c5faa325ace96fe4d",
+      "size": 19358
+    },
+    {
+      "mode": "0644",
+      "mtime_ns": 1797682063148767397,
+      "path": "reference_v3_code/pins_sha256.txt",
+      "sha256": "6c2a7de2c591e0db57cfc5a6df38baaa0729547446618a1fc649d3a1e6e477db",
+      "size": 1569
+    },
+    {
+      "mode": "0644",
+      "mtime_ns": 1797682063169457933,
+      "path": "reference_v3_code/reference_outputs_v3.json",
+      "sha256": "f63dbb305a3e1ce9006678ea4ccc5e21f9c808d5b334217f98361b41797148cd",
+      "size": 787140
+    },
+    {
+      "mode": "0644",
+      "mtime_ns": 1797682063187916929,
+      "path": "reference_v3_code/run.err",
+      "sha256": "2cecf4c004a5eda39962b08d5b4bc9cc841d4a4b5f10d48bc9f6956c4af1a26f",
+      "size": 29
+    },
+    {
+      "mode": "0644",
+      "mtime_ns": 1797682063209906404,
+      "path": "reference_v3_code/run.out",
+      "sha256": "05b538a1c29507d5f9c22b591394b2cef9352200f9fdd709fe1e1ea39979e533",
+      "size": 2092
+    },
+    {
+      "mode": "0644",
+      "mtime_ns": 1797682063229146039,
+      "path": "reference_v3_code/run_log.txt",
+      "sha256": "0c4592f384b49f188506bd23a54ec0fcd3b6b0303b1f9b0235fef2c209d6820e",
+      "size": 1938
+    },
+    {
+      "mode": "0644",
+      "mtime_ns": 1797682063248406633,
+      "path": "reference_v3_code/v3_verification.json",
+      "sha256": "80ff4b8cdfaed19191af07460255302719749e710ca8d008de3f0b09382904fb",
+      "size": 35142
+    },
+    {
+      "mode": "0644",
+      "mtime_ns": 1797646537148853634,
+      "path": "run/attempt-1/paperc_repro_outputs.json",
+      "sha256": "897416f240379bbba7c295ec54cd83dad7dbac975d690f9cdaec912a1ab62fcd",
+      "size": 773615
+    },
+    {
+      "mode": "0644",
+      "mtime_ns": 1797646537161910638,
+      "path": "run/launcher_receipt.json",
+      "sha256": "49a4968235985b1f71f3887db592dc1ca054de340e393895288bc1f2e6d6badf",
+      "size": 3369
+    },
+    {
+      "mode": "0644",
+      "mtime_ns": 1797646528500467382,
+      "path": "run/logs/input-check-0.stderr.log",
+      "sha256": "a411eda393298364be137018a166083bf73a460852d482202400b8ad408f78c4",
+      "size": 29
+    },
+    {
+      "mode": "0644",
+      "mtime_ns": 1797646528500224377,
+      "path": "run/logs/input-check-0.stdout.log",
+      "sha256": "f74c8de5182480705352879f7af1f182c5e13655e4cc26482030f08297af3811",
+      "size": 2267
+    },
+    {
+      "mode": "0644",
+      "mtime_ns": 1797646537161035079,
+      "path": "run/logs/run-1.stderr.log",
+      "sha256": "32f138c0f65f05655450c2b7b121163c48bcd8777f980e953289ff41014c37d9",
+      "size": 170
+    },
+    {
+      "mode": "0644",
+      "mtime_ns": 1797646537160830951,
+      "path": "run/logs/run-1.stdout.log",
+      "sha256": "3551bae1eedf0265d015107cec1595a7c3f4ffc8d639f935458765bf490eef64",
+      "size": 65
+    }
+  ],
+  "git_worktree_dependencies": [],
+  "meta": {
+    "archive_id": "part2-run-2e916b4eb",
+    "archive_owner": "Compute",
+    "authority": "ABC-STORAGE-20261219 rule 4; canon/COMPUTE.md Deployment and retention; card addendum 16 item 2; Mac destination under own state directory; originals kept",
+    "base_shas": {
+      "origin/coord/compute": "603643ae237f3cb42864d8eb3c84478d953a190a",
+      "origin/coord/coordinator": "c3be61b30ad2bf718e1f584a1e49dc99a4a9d889",
+      "origin/main": "179fbbbdc74118f7d790c5df146dc472debce4d9"
+    },
+    "card": "compute/20261219-77 addendum 16 item 2 (ABC-STORAGE-20261219 rule 4: archive 20261219 C reproduction run)",
+    "code_revisions": {
+      "code_bundle": "code/code.bundle",
+      "code_references": "code/CODE_REFERENCES.json",
+      "local_reproduction_launcher": "efb3e961ecaebe71bb18f8dcbffccdff034935a4",
+      "reference_v3": "cd0a61fca4420f83c1176d4094c4efedfce8eaa1"
+    },
+    "context_files_included": [
+      "part2-env.txt",
+      "part2-launcher.rc",
+      "part2-launcher.stderr",
+      "part2-launcher.stdout",
+      "part2-python-path.txt",
+      "part2-python-version.txt",
+      "part2-tmpdir.txt",
+      "ulimit-demo.log",
+      "affected.log",
+      "affected-tmpdir.txt"
+    ],
+    "dependencies": {
+      "external_symlinks": "inventoried in BUNDLE_MANIFEST.json external_link_inventory",
+      "git_worktrees": "none: source run tree is a plain directory; code revisions are recovered from code/code.bundle",
+      "originals": "kept at source paths; no deletion, move or repoint"
+    },
+    "destination": "/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/r1_archive/part2-run-2e916b4eb",
+    "host": "Mac (author's Mac, /Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor)",
+    "included_reference_v3_code_files": [
+      "CPU_ACCOUNTING.md",
+      "SHA256SUMS",
+      "make_reference_v3.py",
+      "pins_sha256.txt",
+      "reference_outputs_v3.json",
+      "run.err",
+      "run.out",
+      "run_log.txt",
+      "v3_verification.json"
+    ],
+    "launcher_receipt_summary": {
+      "attempt_count": 1,
+      "cumulative_cpu_s": 11.47,
+      "finished_utc": "2026-12-19T02:15:37Z",
+      "output_path": "/Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/card73-work/part2-run-2e916b4eb/attempt-1/paperc_repro_outputs.json",
+      "output_sha256": "897416f240379bbba7c295ec54cd83dad7dbac975d690f9cdaec912a1ab62fcd",
+      "retry_used": false,
+      "started_utc": "2026-12-19T02:15:25Z",
+      "status": "OK",
+      "work_dir": "/Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/card73-work/part2-run-2e916b4eb"
+    },
+    "pause_holder_check": {
+      "COORDINATOR_holder": "Claude Code session 76a2b79d-65d0-4c04-a0d3-d6927049c233 (matches)",
+      "ENABLED": "76a2b79d-65d0-4c04-a0d3-d6927049c233",
+      "PAUSED": "absent",
+      "queue": "RUNNING"
+    },
+    "published_receipts_reference": "Referenced by commit in code/CODE_REFERENCES.json; run tree and context files are included.",
+    "run_id": "part2-run-2e916b4eb",
+    "source_context_dir": "/Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/card73-work",
+    "source_run_tree": "/Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/card73-work/part2-run-2e916b4eb",
+    "storage_before": {
+      "avail_bytes": 301360500736,
+      "free_inodes": 2942973640
+    },
+    "task": "compute/20261219-77"
+  },
+  "payload_summary": {
+    "dirs": 6,
+    "entries": 33,
+    "files": 27,
+    "other": 0,
+    "symlinks": 0,
+    "total_bytes": 97428410
+  },
+  "schema": "pbc_closed_run_archive_manifest/v1"
+}

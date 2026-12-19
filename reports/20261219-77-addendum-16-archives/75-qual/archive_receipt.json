@@ -1,0 +1,306 @@
+{
+  "archive_id": "pbc-20261219-75-qual",
+  "dest_scan_summary": {
+    "dirs": 8,
+    "entries": 118,
+    "files": 110,
+    "other": 0,
+    "symlinks": 0,
+    "total_bytes": 979833907
+  },
+  "destination_stats": {
+    "dirs": 9,
+    "du_b": 979884983,
+    "du_h": "686M",
+    "payload_and_metadata_files": 112,
+    "sum_file_bytes": 979884845,
+    "symlinks": 0
+  },
+  "end_utc": "2026-12-19T12:06:12Z",
+  "manifest_build": {
+    "checksums_bytes": 10408,
+    "checksums_lines": 111,
+    "checksums_sha256": "f08696c67acb75428e97b8ac3267e22d2d422203597732b3f4b0a6c265f327cf",
+    "directories": 8,
+    "external_links": [],
+    "files_listed_in_manifest": 110,
+    "manifest_bytes": 40530,
+    "manifest_sha256": "d15a55145de805857cc26d28cd0aa3b3c9ad104a6a3a36556fab46fd1dc90bf9",
+    "payload_bytes": 979833907,
+    "payload_files": 110
+  },
+  "meta": {
+    "archive_id": "pbc-20261219-75-qual",
+    "archive_owner": "Compute",
+    "attempts": [
+      {
+        "attempt": "eng-qual",
+        "host": "c03-001-175.gridka.de",
+        "job_id": "760391.0",
+        "key": "pbc-20261219-75-a100-qual",
+        "published_reports_on_coord_compute": [
+          {
+            "commit": "01d8680c8445b2625fb81ddf13818e5f0bf7c28a",
+            "path": "reports/20261219-75-a100-qualification/prespec.md",
+            "role": "pre-specification"
+          },
+          {
+            "commit": "1e2ab1de57c033765701dcdc3a0b707018fc3cf1",
+            "path": "reports/20261219-75-a100-qualification-submitted.md",
+            "role": "submission record"
+          },
+          {
+            "commit": "36c7f7f0185849494227ae007af4ee6a1ae8b154",
+            "path": "reports/20261219-75-a100-qualification-fail.md",
+            "role": "FAIL record and evidence"
+          }
+        ]
+      },
+      {
+        "attempt": "eng-qual-r2",
+        "host": "c03-001-175.gridka.de",
+        "job_id": "760392.0",
+        "key": "pbc-20261219-75-a100-qual-r2",
+        "published_reports_on_coord_compute": [
+          {
+            "commit": "ef6f8d2807cfdfd8031fce181de41f46adea6f30",
+            "path": "reports/20261219-75-correction-submitted.md",
+            "role": "submission record"
+          },
+          {
+            "commit": "cfbed1e7a1dadc39729884caa4d734ac85c8e12e",
+            "path": "reports/20261219-75-qualification-r2-stop.md",
+            "role": "FAIL/STOP record and evidence"
+          },
+          {
+            "commit": "2eced59d749eb46e69f2e1a2a6e55d3531ce9c18",
+            "path": "reports/20261219-75-qualification-r2-stop.md",
+            "role": "earlier FAIL record commit"
+          }
+        ]
+      },
+      {
+        "attempt": "eng-qual-r3",
+        "host": "c03-001-175.gridka.de",
+        "job_id": "760395.0",
+        "key": "pbc-20261219-75-a100-qual-r3",
+        "published_reports_on_coord_compute": [
+          {
+            "commit": "0d68c4891023cd8bf73df812c99e429b90108e52",
+            "path": "reports/20261219-75-a100-qualification-r3/prespec.md",
+            "role": "pre-specification"
+          },
+          {
+            "commit": "ccbed4aa0693fd60dabc8be73c257cd649e5c778",
+            "path": "reports/20261219-75-a100-qualification-r3-submitted.md",
+            "role": "submission record"
+          },
+          {
+            "commit": "81261f7ad6cac4a4fd25d8d0e740651f4e49689d",
+            "path": "reports/20261219-75-a100-qualification-r3-stop.md",
+            "role": "FAIL/STOP record and evidence"
+          }
+        ]
+      },
+      {
+        "attempt": "eng-qual-r4",
+        "host": "c03-001-175.gridka.de",
+        "job_id": "760398.0",
+        "key": "pbc-20261219-75-a100-qual-r4",
+        "published_reports_on_coord_compute": [
+          {
+            "commit": "0df6a99e87a1f27d70ec7b9124cb01616ca93fa8",
+            "path": "reports/20261219-75-addendum-23-rehearsal.md",
+            "role": "probe-fix/CPU-rehearsal record"
+          },
+          {
+            "commit": "e89156fe88288f90c1f15e13f55cfbd56a781c7b",
+            "path": "reports/20261219-75-addendum-23-r4-submitted.md",
+            "role": "submission record"
+          },
+          {
+            "commit": "df592addcdd38d0b0840aa3e0dd97f81b5cc69a2",
+            "path": "reports/20261219-75-addendum-23-r4-pass.md",
+            "role": "PASS record and evidence"
+          }
+        ]
+      }
+    ],
+    "authority": "ABC-STORAGE-20261219 rule 4 (canon/COMPUTE.md Deployment and retention); card addendum 16 item 1; destination /work/dwong/r1_archive/pbc-20261219-75-qual on deepthought; never /ceph/dwong",
+    "base_shas": {
+      "origin/coord/compute": "603643ae237f3cb42864d8eb3c84478d953a190a",
+      "origin/coord/coordinator": "c3be61b30ad2bf718e1f584a1e49dc99a4a9d889",
+      "origin/main": "179fbbbdc74118f7d790c5df146dc472debce4d9"
+    },
+    "card": "compute/20261219-77 addendum 16 item 1 (ABC-STORAGE-20261219 rule 4: archive -75 r1-r4 qualification attempts)",
+    "created_utc": "2026-12-19T12:05:57Z",
+    "dependencies": {
+      "external_symlinks": "inventoried in BUNDLE_MANIFEST.json external_link_inventory",
+      "git_worktrees": "none: standalone staging directories on deepthought; no .git worktree dependency",
+      "originals": "kept at /tmp/pbc-75-check-WePzKD/eng-qual*; no deletion, move or repoint"
+    },
+    "destination": "/work/dwong/r1_archive/pbc-20261219-75-qual",
+    "host": "deepthought",
+    "included_code_and_scripts": "Each staging tree includes the exact job scripts and client files it ran (replay75.sh, replay75.jdl, replay75.py, sidecar_qual.py, replay_fixture.json, checks.sha256, files.sha256, support.tar bundle v3) plus logs and in-tree receipt/; the in-tree receipt/result.json records the server build commit 620d2225cc436ab0b001e3200e590e3b286ef9ab, container image digest, fixture and file digests.",
+    "pause_holder_check": {
+      "COORDINATOR_holder": "Claude Code session 76a2b79d-65d0-4c04-a0d3-d6927049c233 (matches ENABLED and fetched COORDINATOR)",
+      "ENABLED": "76a2b79d-65d0-4c04-a0d3-d6927049c233",
+      "PAUSED": "absent",
+      "queue": "RUNNING"
+    },
+    "published_receipts_policy": "The published receipts under reports/20261219-75-* on coord/compute are referenced by commit only and are not copied into this archive.",
+    "source_root": "/tmp/pbc-75-check-WePzKD",
+    "task": "compute/20261219-77"
+  },
+  "recovery_sha256_tail": [
+    "eng-qual/submit.intent: OK",
+    "eng-qual/submitted.log: OK",
+    "eng-qual/support.tar: OK"
+  ],
+  "recovery_verify": {
+    "actual_summary": {
+      "dirs": 8,
+      "entries": 118,
+      "files": 110,
+      "other": 0,
+      "symlinks": 0,
+      "total_bytes": 979833907
+    },
+    "expected_summary": {
+      "dirs": 8,
+      "entries": 118,
+      "files": 110,
+      "other": 0,
+      "symlinks": 0,
+      "total_bytes": 979833907
+    },
+    "extra": [],
+    "mismatches": [],
+    "missing": [],
+    "mtime_checked": false,
+    "mtime_match": 0,
+    "mtime_mismatch_count": 0,
+    "mtime_mismatch_sample": [],
+    "ok": true
+  },
+  "schema": "pbc_closed_run_archive_receipt/v1",
+  "sha256sum_check_tail": [
+    "eng-qual/submit.intent: OK",
+    "eng-qual/submitted.log: OK",
+    "eng-qual/support.tar: OK"
+  ],
+  "source_post_summary": {
+    "dirs": 8,
+    "entries": 118,
+    "files": 110,
+    "other": 0,
+    "symlinks": 0,
+    "total_bytes": 979833907
+  },
+  "source_pre_summary": {
+    "dirs": 8,
+    "entries": 118,
+    "files": 110,
+    "other": 0,
+    "symlinks": 0,
+    "total_bytes": 979833907
+  },
+  "source_stability": {
+    "actual_summary": {
+      "dirs": 8,
+      "entries": 118,
+      "files": 110,
+      "other": 0,
+      "symlinks": 0,
+      "total_bytes": 979833907
+    },
+    "expected_summary": {
+      "dirs": 8,
+      "entries": 118,
+      "files": 110,
+      "other": 0,
+      "symlinks": 0,
+      "total_bytes": 979833907
+    },
+    "extra": [],
+    "mismatches": [],
+    "missing": [],
+    "mtime_checked": true,
+    "mtime_match": 110,
+    "mtime_mismatch_count": 0,
+    "mtime_mismatch_sample": [],
+    "ok": true
+  },
+  "start_utc": "2026-12-19T12:05:36Z",
+  "storage_after": {
+    "avail_bytes": 31220301824,
+    "checks": {
+      "bundle_bytes": 979884983,
+      "limit_bytes": 2000000000,
+      "ok": true,
+      "required_avail_after": 21474836480,
+      "required_free_inodes": 10000000
+    },
+    "f_bavail": 29774,
+    "f_bfree": 29774,
+    "f_blocks": 204800,
+    "f_ffree": 60976626,
+    "f_files": 63330197,
+    "f_frsize": 1048576,
+    "fs": "work:/work_storage/work/dwong"
+  },
+  "storage_before": {
+    "avail_bytes": 31939624960,
+    "f_bavail": 30460,
+    "f_bfree": 30460,
+    "f_blocks": 204800,
+    "f_ffree": 62381298,
+    "f_files": 64734747,
+    "f_frsize": 1048576,
+    "fs": "work:/work_storage/work/dwong"
+  },
+  "support_tar_members": {
+    "eng-qual": {
+      "members": 3871,
+      "rc": 0
+    },
+    "eng-qual-r2": {
+      "members": 3871,
+      "rc": 0
+    },
+    "eng-qual-r3": {
+      "members": 3871,
+      "rc": 0
+    },
+    "eng-qual-r4": {
+      "members": 3871,
+      "rc": 0
+    }
+  },
+  "verify_copy": {
+    "actual_summary": {
+      "dirs": 8,
+      "entries": 118,
+      "files": 110,
+      "other": 0,
+      "symlinks": 0,
+      "total_bytes": 979833907
+    },
+    "expected_summary": {
+      "dirs": 8,
+      "entries": 118,
+      "files": 110,
+      "other": 0,
+      "symlinks": 0,
+      "total_bytes": 979833907
+    },
+    "extra": [],
+    "mismatches": [],
+    "missing": [],
+    "mtime_checked": false,
+    "mtime_match": 0,
+    "mtime_mismatch_count": 0,
+    "mtime_mismatch_sample": [],
+    "ok": true
+  }
+}

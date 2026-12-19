@@ -1,0 +1,198 @@
+{
+  "archive_id": "part2-run-2e916b4eb",
+  "destination": "/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/r1_archive/part2-run-2e916b4eb",
+  "destination_stats": {
+    "bundle_total_bytes": 97440993,
+    "checksums_sha256": "c88c9b419c2d91ce5658723158e58d568329142c5f8a0b2f7f2b24455d01340b",
+    "dirs": 6,
+    "du_kbytes": 95236,
+    "limits": {
+      "bundle_bytes": 2000000000,
+      "entries": 20000,
+      "ok": true,
+      "required_free_avail_after_bytes": 21474836480
+    },
+    "manifest_sha256": "0b755aa258c2a7fad8a6cbb6a7998dd372adfc8ea3a0927d9984f939d03aaf1f",
+    "payload_bytes": 97428410,
+    "payload_files": 27
+  },
+  "end_utc": "2026-12-19T12:07:47Z",
+  "final_checksum_recheck_ok": true,
+  "manifest": {
+    "checksums_bytes": 2670,
+    "checksums_lines": 28,
+    "checksums_sha256": "c88c9b419c2d91ce5658723158e58d568329142c5f8a0b2f7f2b24455d01340b",
+    "manifest_bytes": 9913,
+    "manifest_sha256": "0b755aa258c2a7fad8a6cbb6a7998dd372adfc8ea3a0927d9984f939d03aaf1f",
+    "payload_summary": {
+      "dirs": 6,
+      "entries": 33,
+      "files": 27,
+      "other": 0,
+      "symlinks": 0,
+      "total_bytes": 97428410
+    },
+    "shasum_check_ok": true
+  },
+  "meta": {
+    "archive_id": "part2-run-2e916b4eb",
+    "archive_owner": "Compute",
+    "authority": "ABC-STORAGE-20261219 rule 4; canon/COMPUTE.md Deployment and retention; card addendum 16 item 2; Mac destination under own state directory; originals kept",
+    "base_shas": {
+      "origin/coord/compute": "603643ae237f3cb42864d8eb3c84478d953a190a",
+      "origin/coord/coordinator": "c3be61b30ad2bf718e1f584a1e49dc99a4a9d889",
+      "origin/main": "179fbbbdc74118f7d790c5df146dc472debce4d9"
+    },
+    "card": "compute/20261219-77 addendum 16 item 2 (ABC-STORAGE-20261219 rule 4: archive 20261219 C reproduction run)",
+    "code_revisions": {
+      "code_bundle": "code/code.bundle",
+      "code_references": "code/CODE_REFERENCES.json",
+      "local_reproduction_launcher": "efb3e961ecaebe71bb18f8dcbffccdff034935a4",
+      "reference_v3": "cd0a61fca4420f83c1176d4094c4efedfce8eaa1"
+    },
+    "context_files_included": [
+      "part2-env.txt",
+      "part2-launcher.rc",
+      "part2-launcher.stderr",
+      "part2-launcher.stdout",
+      "part2-python-path.txt",
+      "part2-python-version.txt",
+      "part2-tmpdir.txt",
+      "ulimit-demo.log",
+      "affected.log",
+      "affected-tmpdir.txt"
+    ],
+    "dependencies": {
+      "external_symlinks": "inventoried in BUNDLE_MANIFEST.json external_link_inventory",
+      "git_worktrees": "none: source run tree is a plain directory; code revisions are recovered from code/code.bundle",
+      "originals": "kept at source paths; no deletion, move or repoint"
+    },
+    "destination": "/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/r1_archive/part2-run-2e916b4eb",
+    "host": "Mac (author's Mac, /Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor)",
+    "included_reference_v3_code_files": [
+      "CPU_ACCOUNTING.md",
+      "SHA256SUMS",
+      "make_reference_v3.py",
+      "pins_sha256.txt",
+      "reference_outputs_v3.json",
+      "run.err",
+      "run.out",
+      "run_log.txt",
+      "v3_verification.json"
+    ],
+    "launcher_receipt_summary": {
+      "attempt_count": 1,
+      "cumulative_cpu_s": 11.47,
+      "finished_utc": "2026-12-19T02:15:37Z",
+      "output_path": "/Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/card73-work/part2-run-2e916b4eb/attempt-1/paperc_repro_outputs.json",
+      "output_sha256": "897416f240379bbba7c295ec54cd83dad7dbac975d690f9cdaec912a1ab62fcd",
+      "retry_used": false,
+      "started_utc": "2026-12-19T02:15:25Z",
+      "status": "OK",
+      "work_dir": "/Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/card73-work/part2-run-2e916b4eb"
+    },
+    "pause_holder_check": {
+      "COORDINATOR_holder": "Claude Code session 76a2b79d-65d0-4c04-a0d3-d6927049c233 (matches)",
+      "ENABLED": "76a2b79d-65d0-4c04-a0d3-d6927049c233",
+      "PAUSED": "absent",
+      "queue": "RUNNING"
+    },
+    "published_receipts_reference": "Referenced by commit in code/CODE_REFERENCES.json; run tree and context files are included.",
+    "run_id": "part2-run-2e916b4eb",
+    "source_context_dir": "/Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/card73-work",
+    "source_run_tree": "/Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/card73-work/part2-run-2e916b4eb",
+    "storage_before": {
+      "avail_bytes": 301360500736,
+      "free_inodes": 2942973640
+    },
+    "task": "compute/20261219-77"
+  },
+  "recovery": {
+    "bundle_unbundle_ok": true,
+    "bundle_verify_ok": true,
+    "recovered_key_file_sha256": {
+      "r1/c3/paperc_repro.py": "3cd9653103af6356746ed9640ce8187835123f88fd1a4a293c12d0a27a429132",
+      "r1/c3/paperc_repro_launcher.py": "f1e4b0aafc970b5ccce76dfeddc6dd4849f2ee4494b3d154c909857438a8ba52",
+      "r1/tests/test_paperc_repro.py": "294195468756f2f83969d5182fbfe906b4ad8e85d4dfd0ec9d293b73b8461660",
+      "r1/tests/test_paperc_repro_launcher.py": "1d08db0363849f24a9747134af831c67ee131d306c1e73331e36904b073b61be",
+      "reports/20261219-69-addendum-7-reference-v3/CPU_ACCOUNTING.md": "66d15e22385bd5f0549769235d788f109087315457deb3b1b908dbab115dce37",
+      "reports/20261219-69-addendum-7-reference-v3/SHA256SUMS": "2f65d2acd045df5c22b133e8a4986a76f78f52b1d616681bc84c2020620d1ca5",
+      "reports/20261219-69-addendum-7-reference-v3/make_reference_v3.py": "d7fbf5c582f48da0def82e9847234da5662b747396c93a1c5faa325ace96fe4d",
+      "reports/20261219-69-addendum-7-reference-v3/pins_sha256.txt": "6c2a7de2c591e0db57cfc5a6df38baaa0729547446618a1fc649d3a1e6e477db",
+      "reports/20261219-69-addendum-7-reference-v3/reference_outputs_v3.json": "f63dbb305a3e1ce9006678ea4ccc5e21f9c808d5b334217f98361b41797148cd",
+      "reports/20261219-69-addendum-7-reference-v3/run.err": "2cecf4c004a5eda39962b08d5b4bc9cc841d4a4b5f10d48bc9f6956c4af1a26f",
+      "reports/20261219-69-addendum-7-reference-v3/run.out": "05b538a1c29507d5f9c22b591394b2cef9352200f9fdd709fe1e1ea39979e533",
+      "reports/20261219-69-addendum-7-reference-v3/run_log.txt": "0c4592f384b49f188506bd23a54ec0fcd3b6b0303b1f9b0235fef2c209d6820e",
+      "reports/20261219-69-addendum-7-reference-v3/v3_verification.json": "80ff4b8cdfaed19191af07460255302719749e710ca8d008de3f0b09382904fb"
+    },
+    "recovered_refs": {
+      "refs/heads/launcher": "efb3e961ecaebe71bb18f8dcbffccdff034935a4",
+      "refs/heads/refv3": "cd0a61fca4420f83c1176d4094c4efedfce8eaa1"
+    },
+    "scan_verify": {
+      "extra": [],
+      "mismatches": [],
+      "missing": [],
+      "mtime_checked": false,
+      "mtime_match": 0,
+      "mtime_mismatch_count": 0,
+      "mtime_mismatch_sample": [],
+      "ok": true
+    },
+    "shasum_check_ok": true
+  },
+  "schema": "pbc_closed_run_archive_receipt/v1",
+  "source_stability": {
+    "context_pre_vs_post": {
+      "extra": [],
+      "mismatches": [],
+      "missing": [],
+      "mtime_checked": true,
+      "mtime_match": 10,
+      "mtime_mismatch_count": 0,
+      "mtime_mismatch_sample": [],
+      "ok": true
+    },
+    "run_pre_vs_post": {
+      "extra": [],
+      "mismatches": [],
+      "missing": [],
+      "mtime_checked": true,
+      "mtime_match": 6,
+      "mtime_mismatch_count": 0,
+      "mtime_mismatch_sample": [],
+      "ok": true
+    }
+  },
+  "start_utc": "2026-12-19T12:07:42Z",
+  "storage_after": {
+    "avail_bytes": 301261639680,
+    "free_inodes": 2942008200
+  },
+  "storage_before": {
+    "avail_bytes": 301360500736,
+    "free_inodes": 2942973640
+  },
+  "verify_copy": {
+    "context_source_vs_dest": {
+      "extra": [],
+      "mismatches": [],
+      "missing": [],
+      "mtime_checked": true,
+      "mtime_match": 10,
+      "mtime_mismatch_count": 0,
+      "mtime_mismatch_sample": [],
+      "ok": true
+    },
+    "run_source_vs_dest": {
+      "extra": [],
+      "mismatches": [],
+      "missing": [],
+      "mtime_checked": true,
+      "mtime_match": 6,
+      "mtime_mismatch_count": 0,
+      "mtime_mismatch_sample": [],
+      "ok": true
+    }
+  }
+}

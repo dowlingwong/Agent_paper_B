@@ -1,0 +1,117 @@
+{
+  "archive_id": "part2-run-2e916b4eb",
+  "bundle": {
+    "bytes": 95791788,
+    "note": "The two refs live only inside this bundle; the shared research repository created no local branch. A temporary bare bundle-staging repository was used outside the shared repository.",
+    "path": "code/code.bundle",
+    "refs": [
+      "efb3e961ecaebe71bb18f8dcbffccdff034935a4 refs/heads/launcher",
+      "cd0a61fca4420f83c1176d4094c4efedfce8eaa1 refs/heads/refv3"
+    ],
+    "sha256": "bec8738311056e8b7756922d3a4386e53e57b6b406490b137bfe83e599f37912",
+    "verify_output": "The bundle contains these 2 refs:\nefb3e961ecaebe71bb18f8dcbffccdff034935a4 refs/heads/launcher\ncd0a61fca4420f83c1176d4094c4efedfce8eaa1 refs/heads/refv3\nThe bundle records a complete history.\nThe bundle uses this hash algorithm: sha1"
+  },
+  "published_references": [
+    {
+      "commit": "7e46376c750e6d4507441a9724f953df913f643d",
+      "path": "reports/20261219-73-launcher-and-part2.md",
+      "repo_ref": "origin/coord/local",
+      "role": "Local Part 2 run report and published receipt tree reports/20261219-73-part2/"
+    },
+    {
+      "commit": "4c4c03ac37209b804304a6bdb7faae1c9d03d3bb",
+      "path": "docs/r1/reports/c_repro_20261219/",
+      "repo_ref": "origin/main",
+      "role": "published C reproduction evidence, comparison and Science result verdict"
+    },
+    {
+      "commit": "cd0a61fca4420f83c1176d4094c4efedfce8eaa1",
+      "path": "reports/20261219-69-addendum-7-reference-v3.md",
+      "repo_ref": "origin/coord/compute",
+      "role": "reference v3 report; code tree reports/20261219-69-addendum-7-reference-v3/"
+    }
+  ],
+  "revisions": {
+    "local_reproduction_launcher": {
+      "commit": "efb3e961ecaebe71bb18f8dcbffccdff034935a4",
+      "commit_time": "2026-12-19 03:14:37 +0100",
+      "key_files": {
+        "r1/c3/paperc_repro.py": {
+          "bytes": 38950,
+          "sha256": "3cd9653103af6356746ed9640ce8187835123f88fd1a4a293c12d0a27a429132"
+        },
+        "r1/c3/paperc_repro_launcher.py": {
+          "bytes": 14926,
+          "sha256": "f1e4b0aafc970b5ccce76dfeddc6dd4849f2ee4494b3d154c909857438a8ba52"
+        },
+        "r1/tests/test_paperc_repro.py": {
+          "bytes": 9025,
+          "sha256": "294195468756f2f83969d5182fbfe906b4ad8e85d4dfd0ec9d293b73b8461660"
+        },
+        "r1/tests/test_paperc_repro_launcher.py": {
+          "bytes": 9008,
+          "sha256": "1d08db0363849f24a9747134af831c67ee131d306c1e73331e36904b073b61be"
+        }
+      },
+      "pinned_part2_checkout_parent": "2e916b4eb65b140f416ee8fc8f373808ed7e918f",
+      "short": "efb3e961e",
+      "subject": "local/20261219-73 add. 2: CPU-limited reproduction launcher, toy tests and ulimit demo",
+      "tree": "034fa44bb672ad4257fa9a531628f40de322af28"
+    },
+    "reference_v3": {
+      "commit": "cd0a61fca4420f83c1176d4094c4efedfce8eaa1",
+      "commit_time": "2026-12-19 02:55:13 +0100",
+      "files": {
+        "CPU_ACCOUNTING.md": {
+          "bytes": 2340,
+          "sha256": "66d15e22385bd5f0549769235d788f109087315457deb3b1b908dbab115dce37",
+          "source_path": "reports/20261219-69-addendum-7-reference-v3/CPU_ACCOUNTING.md"
+        },
+        "SHA256SUMS": {
+          "bytes": 674,
+          "sha256": "2f65d2acd045df5c22b133e8a4986a76f78f52b1d616681bc84c2020620d1ca5",
+          "source_path": "reports/20261219-69-addendum-7-reference-v3/SHA256SUMS"
+        },
+        "make_reference_v3.py": {
+          "bytes": 19358,
+          "sha256": "d7fbf5c582f48da0def82e9847234da5662b747396c93a1c5faa325ace96fe4d",
+          "source_path": "reports/20261219-69-addendum-7-reference-v3/make_reference_v3.py"
+        },
+        "pins_sha256.txt": {
+          "bytes": 1569,
+          "sha256": "6c2a7de2c591e0db57cfc5a6df38baaa0729547446618a1fc649d3a1e6e477db",
+          "source_path": "reports/20261219-69-addendum-7-reference-v3/pins_sha256.txt"
+        },
+        "reference_outputs_v3.json": {
+          "bytes": 787140,
+          "sha256": "f63dbb305a3e1ce9006678ea4ccc5e21f9c808d5b334217f98361b41797148cd",
+          "source_path": "reports/20261219-69-addendum-7-reference-v3/reference_outputs_v3.json"
+        },
+        "run.err": {
+          "bytes": 29,
+          "sha256": "2cecf4c004a5eda39962b08d5b4bc9cc841d4a4b5f10d48bc9f6956c4af1a26f",
+          "source_path": "reports/20261219-69-addendum-7-reference-v3/run.err"
+        },
+        "run.out": {
+          "bytes": 2092,
+          "sha256": "05b538a1c29507d5f9c22b591394b2cef9352200f9fdd709fe1e1ea39979e533",
+          "source_path": "reports/20261219-69-addendum-7-reference-v3/run.out"
+        },
+        "run_log.txt": {
+          "bytes": 1938,
+          "sha256": "0c4592f384b49f188506bd23a54ec0fcd3b6b0303b1f9b0235fef2c209d6820e",
+          "source_path": "reports/20261219-69-addendum-7-reference-v3/run_log.txt"
+        },
+        "v3_verification.json": {
+          "bytes": 35142,
+          "sha256": "80ff4b8cdfaed19191af07460255302719749e710ca8d008de3f0b09382904fb",
+          "source_path": "reports/20261219-69-addendum-7-reference-v3/v3_verification.json"
+        }
+      },
+      "short": "cd0a61fca",
+      "subject": "compute: -69 addendum 7 reference v3 (per-seed cancellations, fail-closed inputs, exact variance, CPU accounting)",
+      "tree": "f10ec15fc186c35fde3a125b874b17d3437d0563"
+    }
+  },
+  "schema": "pbc_closed_run_archive_code_references/v1"
+}

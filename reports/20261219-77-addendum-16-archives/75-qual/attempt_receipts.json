@@ -1,0 +1,139 @@
+[
+  {
+    "attempt": "eng-qual",
+    "checks_sha256": "22bd1eb2b188db062b85900478ba074209e4791960555cf17fe2021984a8cc92  replay75.py\nedd8216019b00b5f5623c4904fe4133da800f42e1e0a9ecd2875ee6219eb2623  sidecar_qual.py\n4c6a0eb4dd24fa5cc23c8e7ae844dd1c69a8a89f548b45688f51e23643bdb3a0  replay_fixture.json\n8a9a77073da481795b12288d8c2355435da758677ec569554949e10d36a6462b  replay75.sh",
+    "files_sha256": "22bd1eb2b188db062b85900478ba074209e4791960555cf17fe2021984a8cc92  replay75.py\nedd8216019b00b5f5623c4904fe4133da800f42e1e0a9ecd2875ee6219eb2623  sidecar_qual.py\n4c6a0eb4dd24fa5cc23c8e7ae844dd1c69a8a89f548b45688f51e23643bdb3a0  replay_fixture.json\n8a9a77073da481795b12288d8c2355435da758677ec569554949e10d36a6462b  replay75.sh\nb55eed7a420cef314f7d6b359439558d146cdfbab4cde9f609251d29425cbdfd  replay75.jdl",
+    "receipt_result": {
+      "binaries": {
+        "libggml-cuda.so": "56bdbdc3bcfa109e57406af682c991ea4b1250d946a0ab95e6fc8135ac79859a",
+        "libggml-cuda.so.0": "56bdbdc3bcfa109e57406af682c991ea4b1250d946a0ab95e6fc8135ac79859a",
+        "libggml-cuda.so.0.27.0": "56bdbdc3bcfa109e57406af682c991ea4b1250d946a0ab95e6fc8135ac79859a",
+        "llama-server": "5ceec2eb60dce54a651d49361a076e5d3d051cf8fa87af8b0f4f801afb25185e"
+      },
+      "commit": "620d2225cc436ab0b001e3200e590e3b286ef9ab",
+      "finished": "2026-12-19T02:22:17Z",
+      "fixture_sha256": "4c6a0eb4dd24fa5cc23c8e7ae844dd1c69a8a89f548b45688f51e23643bdb3a0",
+      "image": "ghcr.io/dowlingwong/r1-htc-gpu@sha256:49dd9900e0bbb004fe1f45573583cf0cffeb9fe3d98f0ef6d3aa16fb4fe75949",
+      "job_ad_selected": {
+        "containerimage": "docker://ghcr.io/dowlingwong/r1-htc-gpu@sha256:49dd9900e0bbb004fe1f45573583cf0cffeb9fe3d98f0ef6d3aa16fb4fe75949",
+        "globaljobid": "deepthought.etp.kit.edu#760391.0#1797646465",
+        "jobstartdate": "1797646501",
+        "numjobstarts": "0",
+        "qdate": "1797646465",
+        "requestgpus": "1"
+      },
+      "key": "pbc-20261219-75-a100-qual",
+      "receipt_result_json_sha256": "eb6bfb9a48578f021ada1849f7d9fb7d08ae6c27a7ff5c3e200ee4f5855a3ac3",
+      "script_runtime_s": 126.94075512886047,
+      "started": "2026-12-19T02:20:11Z",
+      "status": "FAIL",
+      "task": "compute/20261219-75"
+    },
+    "submit_intent": "pbc-20261219-75-a100-qual 2026-12-19T02:14:25Z",
+    "submitted_log": "Submitting job(s).\n1 job(s) submitted to cluster 760391."
+  },
+  {
+    "attempt": "eng-qual-r2",
+    "checks_sha256": "15abc1c988662959b7a019e5fa18c83d7089a6b3a6897cff857b6a0e2596a479  replay75.py\n14bda6b47ab2e75ddcc500c667828a10211dd3b51e7d9cadca0e323b38934557  sidecar_qual.py\n4c6a0eb4dd24fa5cc23c8e7ae844dd1c69a8a89f548b45688f51e23643bdb3a0  replay_fixture.json\n8a9a77073da481795b12288d8c2355435da758677ec569554949e10d36a6462b  replay75.sh",
+    "files_sha256": "15abc1c988662959b7a019e5fa18c83d7089a6b3a6897cff857b6a0e2596a479  replay75.py\n14bda6b47ab2e75ddcc500c667828a10211dd3b51e7d9cadca0e323b38934557  sidecar_qual.py\n4c6a0eb4dd24fa5cc23c8e7ae844dd1c69a8a89f548b45688f51e23643bdb3a0  replay_fixture.json\n8a9a77073da481795b12288d8c2355435da758677ec569554949e10d36a6462b  replay75.sh\nd07e4c642628c6550702782a0891a92a71d97474e69a1cd6984f0bf928fde723  replay75.jdl",
+    "receipt_result": {
+      "binaries": {
+        "libggml-cuda.so": "56bdbdc3bcfa109e57406af682c991ea4b1250d946a0ab95e6fc8135ac79859a",
+        "libggml-cuda.so.0": "56bdbdc3bcfa109e57406af682c991ea4b1250d946a0ab95e6fc8135ac79859a",
+        "libggml-cuda.so.0.27.0": "56bdbdc3bcfa109e57406af682c991ea4b1250d946a0ab95e6fc8135ac79859a",
+        "llama-server": "5ceec2eb60dce54a651d49361a076e5d3d051cf8fa87af8b0f4f801afb25185e"
+      },
+      "commit": "620d2225cc436ab0b001e3200e590e3b286ef9ab",
+      "finished": "2026-12-19T03:03:35Z",
+      "fixture_sha256": "4c6a0eb4dd24fa5cc23c8e7ae844dd1c69a8a89f548b45688f51e23643bdb3a0",
+      "image": "ghcr.io/dowlingwong/r1-htc-gpu@sha256:49dd9900e0bbb004fe1f45573583cf0cffeb9fe3d98f0ef6d3aa16fb4fe75949",
+      "job_ad_selected": {
+        "containerimage": "docker://ghcr.io/dowlingwong/r1-htc-gpu@sha256:49dd9900e0bbb004fe1f45573583cf0cffeb9fe3d98f0ef6d3aa16fb4fe75949",
+        "globaljobid": "deepthought.etp.kit.edu#760392.0#1797648928",
+        "jobstartdate": "1797648992",
+        "numjobstarts": "0",
+        "qdate": "1797648928",
+        "requestgpus": "1"
+      },
+      "key": "pbc-20261219-75-a100-qual-r2",
+      "receipt_result_json_sha256": "4ea6fb64bafe741206c0732609de6a7e02551318e7e6cf8368e12d3157d9d14d",
+      "script_runtime_s": 128.08917212486267,
+      "started": "2026-12-19T03:01:27Z",
+      "status": "FAIL",
+      "task": "compute/20261219-75"
+    },
+    "submit_intent": "Sat Dec 19 02:55:28 UTC 2026",
+    "submit_out": "Submitting job(s).\n1 job(s) submitted to cluster 760392.",
+    "submitted_log": "Sat Dec 19 02:55:28 UTC 2026"
+  },
+  {
+    "attempt": "eng-qual-r3",
+    "checks_sha256": "41682f96c1e4d90a6d205237889f796568c8d5901208bea3a56d87df9c79a84c  replay75.py\nfb5d73675cc1dabe60bc95335e6b832392558e0d75110f237d2ec0dd20d6aa39  sidecar_qual.py\n0048b8843eb88589407cbd6b066b289943eac87c0215ab0c7646e280a99e2cc4  replay_fixture.json\n8a9a77073da481795b12288d8c2355435da758677ec569554949e10d36a6462b  replay75.sh",
+    "files_sha256": "41682f96c1e4d90a6d205237889f796568c8d5901208bea3a56d87df9c79a84c  replay75.py\nfb5d73675cc1dabe60bc95335e6b832392558e0d75110f237d2ec0dd20d6aa39  sidecar_qual.py\n0048b8843eb88589407cbd6b066b289943eac87c0215ab0c7646e280a99e2cc4  replay_fixture.json\n8a9a77073da481795b12288d8c2355435da758677ec569554949e10d36a6462b  replay75.sh\nb3a315e9fbd2af297a754d814efce898ad2fc4d8ea8feec2ed16ed158ca2353e  replay75.jdl",
+    "receipt_result": {
+      "binaries": {
+        "libggml-cuda.so": "56bdbdc3bcfa109e57406af682c991ea4b1250d946a0ab95e6fc8135ac79859a",
+        "libggml-cuda.so.0": "56bdbdc3bcfa109e57406af682c991ea4b1250d946a0ab95e6fc8135ac79859a",
+        "libggml-cuda.so.0.27.0": "56bdbdc3bcfa109e57406af682c991ea4b1250d946a0ab95e6fc8135ac79859a",
+        "llama-server": "5ceec2eb60dce54a651d49361a076e5d3d051cf8fa87af8b0f4f801afb25185e"
+      },
+      "commit": "620d2225cc436ab0b001e3200e590e3b286ef9ab",
+      "finished": "2026-12-19T03:42:53Z",
+      "fixture_sha256": "0048b8843eb88589407cbd6b066b289943eac87c0215ab0c7646e280a99e2cc4",
+      "image": "ghcr.io/dowlingwong/r1-htc-gpu@sha256:49dd9900e0bbb004fe1f45573583cf0cffeb9fe3d98f0ef6d3aa16fb4fe75949",
+      "job_ad_selected": {
+        "containerimage": "docker://ghcr.io/dowlingwong/r1-htc-gpu@sha256:49dd9900e0bbb004fe1f45573583cf0cffeb9fe3d98f0ef6d3aa16fb4fe75949",
+        "globaljobid": "deepthought.etp.kit.edu#760395.0#1797651313",
+        "jobstartdate": "1797651362",
+        "numjobstarts": "0",
+        "qdate": "1797651313",
+        "requestgpus": "1"
+      },
+      "key": "pbc-20261219-75-a100-qual-r3",
+      "receipt_result_json_sha256": "dab1ef8a7ce6d94868f39aa3408035c40927fd6f4048542e0aad7fa2a2133ff6",
+      "schema": "pbc_4f_a100_qualification_result/v3",
+      "script_runtime_s": 130.31183671951294,
+      "started": "2026-12-19T03:40:43Z",
+      "status": "FAIL",
+      "task": "compute/20261219-75 addendum 22"
+    },
+    "submit_intent": "Sat Dec 19 03:35:13 UTC 2026",
+    "submit_out": "Submitting job(s).\n1 job(s) submitted to cluster 760395.",
+    "submitted_log": "Sat Dec 19 03:35:13 UTC 2026"
+  },
+  {
+    "attempt": "eng-qual-r4",
+    "checks_sha256": "d0aa7e6ce067cce1fba8c0cfef7200cdd1f1d7d3dcc73e23e39f7478f5961f79  replay75.py\nfb5d73675cc1dabe60bc95335e6b832392558e0d75110f237d2ec0dd20d6aa39  sidecar_qual.py\n0048b8843eb88589407cbd6b066b289943eac87c0215ab0c7646e280a99e2cc4  replay_fixture.json\n8a9a77073da481795b12288d8c2355435da758677ec569554949e10d36a6462b  replay75.sh",
+    "files_sha256": "d0aa7e6ce067cce1fba8c0cfef7200cdd1f1d7d3dcc73e23e39f7478f5961f79  replay75.py\nfb5d73675cc1dabe60bc95335e6b832392558e0d75110f237d2ec0dd20d6aa39  sidecar_qual.py\n0048b8843eb88589407cbd6b066b289943eac87c0215ab0c7646e280a99e2cc4  replay_fixture.json\n8a9a77073da481795b12288d8c2355435da758677ec569554949e10d36a6462b  replay75.sh\n9e0d11388f32650c8d6d8dcc8cf50d7a1dc54fb9bc5e80b5daae80607223aab4  replay75.jdl",
+    "receipt_result": {
+      "binaries": {
+        "libggml-cuda.so": "56bdbdc3bcfa109e57406af682c991ea4b1250d946a0ab95e6fc8135ac79859a",
+        "libggml-cuda.so.0": "56bdbdc3bcfa109e57406af682c991ea4b1250d946a0ab95e6fc8135ac79859a",
+        "libggml-cuda.so.0.27.0": "56bdbdc3bcfa109e57406af682c991ea4b1250d946a0ab95e6fc8135ac79859a",
+        "llama-server": "5ceec2eb60dce54a651d49361a076e5d3d051cf8fa87af8b0f4f801afb25185e"
+      },
+      "commit": "620d2225cc436ab0b001e3200e590e3b286ef9ab",
+      "finished": "2026-12-19T04:17:04Z",
+      "fixture_sha256": "0048b8843eb88589407cbd6b066b289943eac87c0215ab0c7646e280a99e2cc4",
+      "image": "ghcr.io/dowlingwong/r1-htc-gpu@sha256:49dd9900e0bbb004fe1f45573583cf0cffeb9fe3d98f0ef6d3aa16fb4fe75949",
+      "job_ad_selected": {
+        "containerimage": "docker://ghcr.io/dowlingwong/r1-htc-gpu@sha256:49dd9900e0bbb004fe1f45573583cf0cffeb9fe3d98f0ef6d3aa16fb4fe75949",
+        "globaljobid": "deepthought.etp.kit.edu#760398.0#1797653205",
+        "jobstartdate": "1797653222",
+        "numjobstarts": "0",
+        "qdate": "1797653205",
+        "requestgpus": "1"
+      },
+      "key": "pbc-20261219-75-a100-qual-r4",
+      "receipt_result_json_sha256": "fa92b2c7ab0ac830319b820bf017e78987ad9c6d9196a3cd02cef7bb488c1105",
+      "schema": "pbc_4f_a100_qualification_result/v3",
+      "script_runtime_s": 321.2129044532776,
+      "started": "2026-12-19T04:11:42Z",
+      "status": "PASS",
+      "task": "compute/20261219-75 addendum 23"
+    },
+    "submit_intent": "Sat Dec 19 04:06:45 UTC 2026",
+    "submit_out": "Submitting job(s).\n1 job(s) submitted to cluster 760398.",
+    "submitted_log": "Sat Dec 19 04:06:45 UTC 2026"
+  }
+]

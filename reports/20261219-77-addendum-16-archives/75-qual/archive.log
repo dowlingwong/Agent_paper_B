@@ -1,0 +1,35 @@
+2026-12-19T12:05:36Z start host=deepthought user=dwong python=/usr/bin/python3
+2026-12-19T12:05:37Z no active process references source
+2026-12-19T12:05:37Z storage before: avail_bytes=31939624960 free_inodes=62381298
+2026-12-19T12:05:37Z scanning source pre-copy
+{"dirs": 8, "entries": 118, "files": 110, "other": 0, "symlinks": 0, "total_bytes": 979833907}
+{"avail_after_estimate": 30959791053, "bundle_bytes_source": 979833907, "free_inodes": 62381298, "limit_bytes": 2000000000, "limit_entries": 20000, "ok": true, "required_avail_after": 21474836480, "required_free_inodes": 10000000, "source_entries": 118}
+2026-12-19T12:05:39Z creating destination and copying with low-priority I/O
+2026-12-19T12:05:49Z scanning destination
+{"dirs": 8, "entries": 118, "files": 110, "other": 0, "symlinks": 0, "total_bytes": 979833907}
+{"extra": 0, "mismatches": 0, "missing": 0, "ok": true}
+2026-12-19T12:05:57Z copy verification OK
+2026-12-19T12:05:57Z collecting in-tree receipt references
+eng-qual FAIL 620d2225cc436ab0b001e3200e590e3b286ef9ab
+eng-qual-r2 FAIL 620d2225cc436ab0b001e3200e590e3b286ef9ab
+eng-qual-r3 FAIL 620d2225cc436ab0b001e3200e590e3b286ef9ab
+eng-qual-r4 PASS 620d2225cc436ab0b001e3200e590e3b286ef9ab
+2026-12-19T12:05:57Z building manifest and checksums
+{"checksums_bytes": 10408, "checksums_lines": 111, "checksums_sha256": "f08696c67acb75428e97b8ac3267e22d2d422203597732b3f4b0a6c265f327cf", "directories": 8, "external_links": [], "files_listed_in_manifest": 110, "manifest_bytes": 40530, "manifest_sha256": "d15a55145de805857cc26d28cd0aa3b3c9ad104a6a3a36556fab46fd1dc90bf9", "payload_bytes": 979833907, "payload_files": 110}
+2026-12-19T12:06:01Z destination checksum verification OK
+2026-12-19T12:06:01Z verifying source stability (post-copy vs pre-copy)
+{"dirs": 8, "entries": 118, "files": 110, "other": 0, "symlinks": 0, "total_bytes": 979833907}
+{"mtime_match": 110, "mtime_mismatch_count": 0, "ok": true}
+2026-12-19T12:06:04Z source stability OK
+2026-12-19T12:06:04Z isolated recovery test copy to /tmp/pbc-20261219-77-arch75-recovery
+{"dirs": 8, "entries": 118, "files": 110, "other": 0, "symlinks": 0, "total_bytes": 979833907}
+{"extra": 0, "mismatches": 0, "missing": 0, "ok": true}
+2026-12-19T12:06:12Z recovery verification OK; checking frozen support.tar archive listing without executing code
+{"eng-qual": {"members": 3871, "rc": 0}, "eng-qual-r2": {"members": 3871, "rc": 0}, "eng-qual-r3": {"members": 3871, "rc": 0}, "eng-qual-r4": {"members": 3871, "rc": 0}}
+2026-12-19T12:06:12Z removing isolated recovery scratch only
+2026-12-19T12:06:12Z recording destination stats and storage after
+{"dirs": 9, "du_b": 979884983, "du_h": "686M", "payload_and_metadata_files": 112, "sum_file_bytes": 979884845, "symlinks": 0}
+{"avail_bytes": 31220301824, "checks": {"bundle_bytes": 979884983, "limit_bytes": 2000000000, "ok": true, "required_avail_after": 21474836480, "required_free_inodes": 10000000}, "f_bavail": 29774, "f_bfree": 29774, "f_blocks": 204800, "f_ffree": 60976626, "f_files": 63330197, "f_frsize": 1048576, "fs": "work:/work_storage/work/dwong"}
+2026-12-19T12:06:12Z storage after: avail_bytes=31220301824 free_inodes=60976626
+receipt written /tmp/pbc-20261219-77-arch75/archive_receipt.json
+2026-12-19T12:06:12Z DONE archive=/work/dwong/r1_archive/pbc-20261219-75-qual

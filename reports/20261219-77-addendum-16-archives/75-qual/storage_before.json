@@ -1,0 +1,10 @@
+{
+  "avail_bytes": 31939624960,
+  "f_bavail": 30460,
+  "f_bfree": 30460,
+  "f_blocks": 204800,
+  "f_ffree": 62381298,
+  "f_files": 64734747,
+  "f_frsize": 1048576,
+  "fs": "work:/work_storage/work/dwong"
+}

@@ -1,0 +1,11 @@
+{
+  "avail_after_estimate": 30959791053,
+  "bundle_bytes_source": 979833907,
+  "free_inodes": 62381298,
+  "limit_bytes": 2000000000,
+  "limit_entries": 20000,
+  "ok": true,
+  "required_avail_after": 21474836480,
+  "required_free_inodes": 10000000,
+  "source_entries": 118
+}
