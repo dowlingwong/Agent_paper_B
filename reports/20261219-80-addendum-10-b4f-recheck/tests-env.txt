@@ -1,0 +1,22 @@
+Environment for Local -80 addendum 10 §4F M1/B9 re-check receipts
+Python: .scratch/venv-bc-20261216/bin/python -B (Python 3.14.5)
+pytest: 9.2.0
+AR_HARNESS_ROOT: /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/frozen18h
+PYTHONDONTWRITEBYTECODE=1; fresh TMPDIR per run; serial one run at a time.
+Reviewed tip: compute-20261219-75-b4f-launch-binding @ 8f80d9e11444d8d41b049d776526d49455eb3175
+  (parent 5a68f3cf8f0a9ae2d9e74cc3997feec6fe8b742d)
+Review branch: local-20261219-80-addendum-10-b4f-recheck @ fef4971642e1a01f6d7aba097cb6cb8f2d3e6ff1
+  adds r1/tests/test_local_80_addendum_10_b4f_attack.py sha256 f5ffd323f4bfb543086e415441c333d051824a7f1b2fd5029422584b4c9ac18e
+  plus the prior Local add.6 attack file unchanged (sha256 850a76f05592cf02fae642162564710489134b4b9c078f75b32b0200ddbfe2f1),
+  add.8 attack file unchanged (sha256 8ecfd3c9fa0293a78eb31b63554faea81bca6f9defb50169be0de48326bf62a3)
+  and add.9 attack file unchanged (sha256 f0c4271b6d0cc0c4dc6576218b4162db9ca2e8e408a9f3945f65ce70880f52ab)
+Affected six existing files (test_b4f.py, test_b4f_contracts.py, test_b4f_launch_binding.py,
+  test_b4f_launch_binding_attack.py, test_b4f_launch_binding_joint_attack.py,
+  test_b4f_executor.py): 85 passed.
+Combined affected suite incl. add.6, add.8 and add.9 attack files unchanged: 110 passed.
+Local add.6 nine tests only: 9 passed unchanged.
+Local add.8 nine tests only: 9 passed unchanged.
+Local add.9 seven tests only: 7 passed unchanged.
+New add.10 attack file only: 7 failed, 6 passed (all 7 failures reproduce one B9 binding-validation gap).
+No full suite: tier-2 affected-tests review, not a final code release candidate.
+Packet verify_packet.py regenerated in temp root: 185/185 checks passed.

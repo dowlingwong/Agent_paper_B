@@ -1,0 +1,135 @@
+FFFFFFF......                                                            [100%]
+=================================== FAILURES ===================================
+____ test_wrapper_refuses_declared_probe_not_resolving_to_callable[math:pi] ____
+
+tmp_path = PosixPath('/Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/card80-add10-work/tmpadd10c.y4yFpy/pytest-of-wongdowling/pytest-0/test_wrapper_refuses_declared_0')
+probe = 'math:pi'
+
+    @pytest.mark.parametrize("probe", [
+        "math:pi",
+        "definitely_missing_module_for_add10:probe",
+    ])
+    def test_wrapper_refuses_declared_probe_not_resolving_to_callable(tmp_path, probe):
+        """B9: a declared module:name probe that does not resolve to a callable
+        is not a valid environment-refusal producer; the wrapper must refuse the
+        launch binding instead of accepting it and discovering the error only in
+        the audit phase after the four arm campaigns already ran."""
+        cfg = _launch_config(
+            tmp_path, executor_config=_executor_config(audit_environment_probe=probe))
+>       with pytest.raises(W.B4FLaunchBindingError, match="probe|callable|unavailable|resolve"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE B4FLaunchBindingError
+
+r1/tests/test_local_80_addendum_10_b4f_attack.py:112: Failed
+_ test_wrapper_refuses_declared_probe_not_resolving_to_callable[definitely_missing_module_for_add10:probe] _
+
+tmp_path = PosixPath('/Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/card80-add10-work/tmpadd10c.y4yFpy/pytest-of-wongdowling/pytest-0/test_wrapper_refuses_declared_1')
+probe = 'definitely_missing_module_for_add10:probe'
+
+    @pytest.mark.parametrize("probe", [
+        "math:pi",
+        "definitely_missing_module_for_add10:probe",
+    ])
+    def test_wrapper_refuses_declared_probe_not_resolving_to_callable(tmp_path, probe):
+        """B9: a declared module:name probe that does not resolve to a callable
+        is not a valid environment-refusal producer; the wrapper must refuse the
+        launch binding instead of accepting it and discovering the error only in
+        the audit phase after the four arm campaigns already ran."""
+        cfg = _launch_config(
+            tmp_path, executor_config=_executor_config(audit_environment_probe=probe))
+>       with pytest.raises(W.B4FLaunchBindingError, match="probe|callable|unavailable|resolve"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE B4FLaunchBindingError
+
+r1/tests/test_local_80_addendum_10_b4f_attack.py:112: Failed
+______ test_wrapper_refuses_declared_probe_not_resolving_from_config_path ______
+
+tmp_path = PosixPath('/Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/card80-add10-work/tmpadd10c.y4yFpy/pytest-of-wongdowling/pytest-0/test_wrapper_refuses_declared_2')
+
+    def test_wrapper_refuses_declared_probe_not_resolving_from_config_path(tmp_path):
+        """B9: the same refusal is needed when executor_config_path is a JSON file
+        (a JSON file cannot carry a Python callable, so only a resolvable
+        module:callable string is valid)."""
+        path = tmp_path / "executor_config.json"
+        path.write_text(json.dumps(_executor_config(audit_environment_probe="math:pi")),
+                        encoding="utf-8")
+        cfg = _launch_config(tmp_path, executor_config_path=path)
+>       with pytest.raises(W.B4FLaunchBindingError, match="probe|callable|unavailable|resolve"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE B4FLaunchBindingError
+
+r1/tests/test_local_80_addendum_10_b4f_attack.py:124: Failed
+____ test_runner_refuses_declared_probe_not_resolving_to_callable[math:pi] _____
+
+tmp_path = PosixPath('/Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/card80-add10-work/tmpadd10c.y4yFpy/pytest-of-wongdowling/pytest-0/test_runner_refuses_declared_p0')
+probe = 'math:pi'
+
+    @pytest.mark.parametrize("probe", [
+        "math:pi",
+        "definitely_missing_module_for_add10:probe",
+    ])
+    def test_runner_refuses_declared_probe_not_resolving_to_callable(tmp_path, probe):
+        """B9: B4FUnitRunner must refuse an executor_config whose declared
+        'module:callable' probe does not resolve to a callable producer."""
+>       with pytest.raises(BR.B4FRunnerError, match="probe|callable|unavailable|resolve"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE B4FRunnerError
+
+r1/tests/test_local_80_addendum_10_b4f_attack.py:135: Failed
+_ test_runner_refuses_declared_probe_not_resolving_to_callable[definitely_missing_module_for_add10:probe] _
+
+tmp_path = PosixPath('/Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/card80-add10-work/tmpadd10c.y4yFpy/pytest-of-wongdowling/pytest-0/test_runner_refuses_declared_p1')
+probe = 'definitely_missing_module_for_add10:probe'
+
+    @pytest.mark.parametrize("probe", [
+        "math:pi",
+        "definitely_missing_module_for_add10:probe",
+    ])
+    def test_runner_refuses_declared_probe_not_resolving_to_callable(tmp_path, probe):
+        """B9: B4FUnitRunner must refuse an executor_config whose declared
+        'module:callable' probe does not resolve to a callable producer."""
+>       with pytest.raises(BR.B4FRunnerError, match="probe|callable|unavailable|resolve"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE B4FRunnerError
+
+r1/tests/test_local_80_addendum_10_b4f_attack.py:135: Failed
+__ test_wrapper_refuses_always_passing_nonproduction_module_probe[os:getcwd] ___
+
+tmp_path = PosixPath('/Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/card80-add10-work/tmpadd10c.y4yFpy/pytest-of-wongdowling/pytest-0/test_wrapper_refuses_always_pa0')
+probe = 'os:getcwd'
+
+    @pytest.mark.parametrize("probe", [
+        "os:getcwd",
+    ])
+    def test_wrapper_refuses_always_passing_nonproduction_module_probe(tmp_path, probe):
+        """B9: a string probe that resolves to an unrelated always-pass callable
+        is not the bound production environment-refusal producer; a launch JSON
+        must not silently substitute it."""
+        cfg = _launch_config(
+            tmp_path, executor_config=_executor_config(audit_environment_probe=probe))
+>       with pytest.raises(W.B4FLaunchBindingError,
+                           match="probe|production|callable|environment|resolve"):
+E                          Failed: DID NOT RAISE B4FLaunchBindingError
+
+r1/tests/test_local_80_addendum_10_b4f_attack.py:151: Failed
+________ test_runner_refuses_always_passing_nonproduction_module_probe _________
+
+tmp_path = PosixPath('/Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/card80-add10-work/tmpadd10c.y4yFpy/pytest-of-wongdowling/pytest-0/test_runner_refuses_always_pas0')
+
+    def test_runner_refuses_always_passing_nonproduction_module_probe(tmp_path):
+        """B9: the same non-production always-pass string probe must be refused by
+        the runner's launch-binding validation."""
+>       with pytest.raises(BR.B4FRunnerError,
+                           match="probe|production|callable|environment|resolve"):
+E                          Failed: DID NOT RAISE B4FRunnerError
+
+r1/tests/test_local_80_addendum_10_b4f_attack.py:159: Failed
+=========================== short test summary info ============================
+FAILED r1/tests/test_local_80_addendum_10_b4f_attack.py::test_wrapper_refuses_declared_probe_not_resolving_to_callable[math:pi]
+FAILED r1/tests/test_local_80_addendum_10_b4f_attack.py::test_wrapper_refuses_declared_probe_not_resolving_to_callable[definitely_missing_module_for_add10:probe]
+FAILED r1/tests/test_local_80_addendum_10_b4f_attack.py::test_wrapper_refuses_declared_probe_not_resolving_from_config_path
+FAILED r1/tests/test_local_80_addendum_10_b4f_attack.py::test_runner_refuses_declared_probe_not_resolving_to_callable[math:pi]
+FAILED r1/tests/test_local_80_addendum_10_b4f_attack.py::test_runner_refuses_declared_probe_not_resolving_to_callable[definitely_missing_module_for_add10:probe]
+FAILED r1/tests/test_local_80_addendum_10_b4f_attack.py::test_wrapper_refuses_always_passing_nonproduction_module_probe[os:getcwd]
+FAILED r1/tests/test_local_80_addendum_10_b4f_attack.py::test_runner_refuses_always_passing_nonproduction_module_probe
+7 failed, 6 passed in 1.07s
