@@ -1,0 +1,40 @@
+{
+  "task": "compute/20261219-68 addenda 2 and 3",
+  "status": "coverage STOP retained; feasibility checks only, no scoring",
+  "source_main": "66f9a4c13ce53e0a57d1a4552a00bd1eab09eb91",
+  "coordinator_fetched": "d0861db58258c538de21434dcaf65018ff2e0897",
+  "phase_definition": "§4I: early/middle/late by pre-action fraction u of the original run cap spent before the action, thirds with boundary to later bin; sensitivity cuts at 1/4 and 3/4 of pre-decision budget spent.",
+  "runs_spent_before_decision": {
+    "released": "NO. Committed M1 rows and fold baseline files contain proposal_id, instance/node/fold and forecast vectors only; no runs-spent, budget_frac_left, budget_index or original-cap field.",
+    "proposal_index": "proposal_id suffix :tNNN is the proposal/trial sequence number, not charged runs spent; precheck/skip rows can consume trials without worker runs (W2_STOP_RULE_20261114.md). Addendum 3 says proposal index is not run budget spent.",
+    "schema_fields_only_in_unreleased_rows": {
+      "row_schema": "kev_fold_materialize.ROWS_FIELDS includes features; kev_fold_inputs.HISTORY_FEATURES includes budget_frac_left, budget_index",
+      "heldout_sha256_not_committed": {"0": "8293b0fecca9ddc814d88e13c67028477a41a477573f31be6beab9fc55cea358", "1": "8b86a0da7cf1c1c78f7f9495c526d869a2967d1ff0250e501da6bf9ffd0344a6", "2": "7c2e3f3fc6e8ff8a1419142651cc3c99ae00ddf9c84284ccbc78663792788f91"},
+      "raw_dev_inputs_local_only": "dev.inputs.jsonl sha256 6e9f43553195db6a3501eec07e3081779c908d06bad67a271bf8b5e902664580 (local cleared copy; not committed/covered for new phase read)",
+      "cap_W": "20 worker runs per campaign (published sweep spec / W2_STOP_RULE_20261114.md)"
+    }
+  },
+  "quarter_three_quarter_sensitivity": {
+    "covered": false,
+    "reason": "Requires pre-action runs-spent fraction u per decision; released/committed rows do not carry it; proposal index cannot substitute."
+  },
+  "mixtures": {
+    "prediction_vectors": {
+      "training_prior": "committed in coord/compute 232ed42348800b224d38b79845a57d6c148b29b0 reports/20261216-12-fold-bundle/remote/folds/baselines_fold{0,1,2}.json; 733/693/715 rows = 2141 unique; 12-bin vectors sum to 1",
+      "history_only": "same three files; 733/693/715 rows = 2141 unique; 12-bin vectors sum to 1; same keys as training_prior",
+      "m1_task_training_mean": "not to be substituted for missing L1 fold priors per §4I clarity; raw train.targets local only"
+    },
+    "definition": "p = w p_prior + (1-w) p_history on identical 12 bins; constant w chosen on separate source roots; decaying weight w = 1-u where u is pre-action fraction spent; retain pure forecasts, track prior keep counts/incumbent quality, same frozen selector rule at price 0.1 and same actions",
+    "algebraic_mixtures_from_released_vectors": true,
+    "development_comparison_scoring_or_tuning_from_released_records": false,
+    "reason": "Heldout soft/audit outcomes and increments rows are not committed/released (hashes ab772e7b..., role file hashes above), and u (runs spent fraction) is not in committed rows; constant-w tuning needs separate source-root outcomes and scope; §4I says no scoring until scope and tuning support are established.",
+    "approval_needed": "Science scope for the minimum development-only join of L1 fold priors, outcomes and forecasts under the frozen selector rule at price 0.1; release/stage heldout rows and increments + features.budget_frac_left/budget_index; authorize tuning constant w on separate source roots and describe pure forecasts; no M1 substitution."
+  },
+  "code_pins": {
+    "r1/c3/selector_ranking.py": "2654d81d96db9b43f52baa757e29be0f120b94a4c2eec513f8d18b4933735ceb",
+    "r1/c3/kev_fold_inputs.py": "832c2bda5ded83a471b612e0817c3bcd7d7cc4413bfbe71a7e1bcbc674bfc587",
+    "r1/c3/kev_fold_materialize.py": "dbae0cfddbd7cabad5e39ba81d367814d1c96e71b419b3e43ee7c2d455a84a95",
+    "docs/r1/reports/W2_STOP_RULE_20261114.md": "127b716b2b736f2c4ac3746a1f02392de1ca35676a165d1c85e7a1de351778d9",
+    "docs/r1/reports/W2_BUDGET_FIELDS_20261109.md": "45caa730f0f3e506cb22a09e51a2daaeebd32fb78ddf715c7e013ba3dc9e8e9d"
+  }
+}
