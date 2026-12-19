@@ -5,6 +5,16 @@ from pathlib import Path
 import sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from r1.c3 import d3c_budget as B
+def _release_ok(unit_id, reason):
+    return {"released": True}
+
+
+def _guard(*args, **kwargs):
+    kwargs.setdefault("deadman_primary_release", _release_ok)
+    kwargs.setdefault("deadman_fallback_release", _release_ok)
+    return B.D3CBudgetGuard(*args, **kwargs)
+
+
 
 
 class BudgetTests(unittest.TestCase):
@@ -13,7 +23,7 @@ class BudgetTests(unittest.TestCase):
         self.assertAlmostEqual(B.R_GPU_H, B.U_MAX_GPU_H)
         self.assertAlmostEqual(B.H_GPU_H, 2 * 60 / 3600)
         self.assertAlmostEqual(B.ADMIT_RESERVE_GPU_H, 2 * B.U_MAX_GPU_H + 2 * 60 / 3600)
-        g = B.D3CBudgetGuard()
+        g = _guard()
         central = 111.5442 / 36
         for i in range(36):
             now = 1000.0 + i * 10000
@@ -25,11 +35,11 @@ class BudgetTests(unittest.TestCase):
         self.assertAlmostEqual(g.spent_gpu_h, 111.5442, places=3)
 
     def test_refuse_overrun_and_stress_stop_before_exhaustion(self):
-        g = B.D3CBudgetGuard()
+        g = _guard()
         with self.assertRaises(B.BudgetStop):
             g.admit("bad", ["c1"], 10, projected_gpu_h=B.U_MAX_GPU_H + 0.01)
         self.assertEqual(g.state["spent_card_seconds"], 0.0)
-        g = B.D3CBudgetGuard()
+        g = _guard()
         n = 0
         while True:
             if not g.can_admit()["admit"]:
@@ -49,7 +59,7 @@ class BudgetTests(unittest.TestCase):
         self.assertLess(g.balance_gpu_h, B.ADMIT_RESERVE_GPU_H)
 
     def test_stalled_unit_without_telemetry_stops_before_exhaustion(self):
-        g = B.D3CBudgetGuard()
+        g = _guard()
         start = 1000.0
         g.admit("stall", ["c1", "c2"], start, evidence={"path": "/tmp/evidence-stall"})
         calls = []
@@ -80,7 +90,7 @@ class BudgetTests(unittest.TestCase):
             g.admit("next", ["c1"], start + 1000000)
 
     def test_lost_telemetry_counts_conservatively_and_recovery_gate(self):
-        g = B.D3CBudgetGuard()
+        g = _guard()
         start = 1000.0
         g.admit("u0", ["c1", "c2"], start)
         g.observe(start + 100, observed_card_seconds=200, last_telemetry_at=start + 100)
@@ -101,15 +111,15 @@ class BudgetTests(unittest.TestCase):
     def test_state_round_trip(self):
         with tempfile.TemporaryDirectory() as td:
             p = Path(td) / "budget.json"
-            g = B.D3CBudgetGuard(p)
+            g = _guard(p)
             g.admit("u0", ["c1"], 10.0)
             g.settle("u0", actual_card_seconds=3600.0, status="complete", outcome=0.0)
-            h = B.D3CBudgetGuard(p)
+            h = _guard(p)
             self.assertAlmostEqual(h.spent_gpu_h, 1.0)
             self.assertEqual(h.state["units"][0]["unit_id"], "u0")
 
     def test_future_or_backward_telemetry_does_not_delay_deadline(self):
-        g = B.D3CBudgetGuard()
+        g = _guard()
         g.admit("u", ["c1", "c2"], 1000.0)
         calls = []
         def hook(uid, reason):
@@ -121,7 +131,7 @@ class BudgetTests(unittest.TestCase):
         self.assertEqual(r["action"], "budget_stop")
         self.assertEqual(len(calls), 1)
         self.assertTrue(g.state["stopped"])
-        g = B.D3CBudgetGuard()
+        g = _guard()
         g.admit("neg", ["c1"], 1000.0)
         calls = []
         r = g.watchdog(1000.0 + 20000.0, observed_card_seconds=0.0,
@@ -132,14 +142,14 @@ class BudgetTests(unittest.TestCase):
     def test_stop_hook_exception_persists_stop_and_refuses_admission(self):
         with tempfile.TemporaryDirectory() as td:
             p = Path(td) / "budget.json"
-            g = B.D3CBudgetGuard(p)
+            g = _guard(p)
             g.admit("u", ["c1"], 1000.0)
             def failing_release(uid, reason):
                 raise RuntimeError("release channel down")
             with self.assertRaises(RuntimeError):
                 g.watchdog(1000.0 + B.UNIT_DEADLINE_CARD_SECONDS + 1.0,
                            stop_hook=failing_release)
-            h = B.D3CBudgetGuard(p)
+            h = _guard(p)
             self.assertTrue(h.state["stopped"])
             self.assertFalse(h.can_admit()["admit"])
             self.assertIn("stop_hook_error", h.state["events"][-1])
@@ -147,7 +157,7 @@ class BudgetTests(unittest.TestCase):
                 h.admit("next", ["c1"], 1000.0 + 100000.0)
 
     def test_settle_after_watchdog_stop_assigns_no_outcome(self):
-        g = B.D3CBudgetGuard()
+        g = _guard()
         g.admit("u", ["c1"], 1000.0)
         r = g.watchdog(1000.0 + B.UNIT_DEADLINE_CARD_SECONDS + 1.0,
                        stop_hook=lambda uid, reason: {"released": True})
@@ -162,12 +172,12 @@ class BudgetTests(unittest.TestCase):
                        {"now": 1010.0, "observed_card_seconds": float("inf")}):
             with tempfile.TemporaryDirectory() as td:
                 p = Path(td) / "budget.json"
-                g = B.D3CBudgetGuard(p)
+                g = _guard(p)
                 g.admit("u", ["c1", "c2"], 1000.0)
                 now = kwargs.pop("now")
                 r = g.watchdog(now, stop_hook=lambda uid, reason: {"released": True}, **kwargs)
                 self.assertEqual(r["action"], "budget_stop")
-                h = B.D3CBudgetGuard(p)
+                h = _guard(p)
                 self.assertTrue(h.state["stopped"])
                 self.assertFalse(h.can_admit()["admit"])
 
@@ -175,7 +185,7 @@ class BudgetTests(unittest.TestCase):
         for skew in (0.0015, 1.9):
             with tempfile.TemporaryDirectory() as td:
                 p = Path(td) / "budget.json"
-                g = B.D3CBudgetGuard(p)
+                g = _guard(p)
                 g.admit("u", ["c1", "c2"], 1000.0)
                 calls = []
                 now = 1010.0
@@ -185,13 +195,13 @@ class BudgetTests(unittest.TestCase):
                 self.assertEqual(r["action"], "continue", skew)
                 self.assertEqual(calls, [], skew)
                 self.assertFalse(g.state["stopped"], skew)
-                h = B.D3CBudgetGuard(p)
+                h = _guard(p)
                 self.assertFalse(h.state["stopped"])
 
     def test_future_skew_beyond_tolerance_stops(self):
         with tempfile.TemporaryDirectory() as td:
             p = Path(td) / "budget.json"
-            g = B.D3CBudgetGuard(p)
+            g = _guard(p)
             g.admit("u", ["c1", "c2"], 1000.0)
             calls = []
             now = 1010.0
@@ -205,7 +215,7 @@ class BudgetTests(unittest.TestCase):
                 g.admit("next", ["c1"], 1020.0)
 
     def test_overrun_attempt_clamps_charge_and_records_request(self):
-        g = B.D3CBudgetGuard()
+        g = _guard()
         g.admit("u", ["c1"], 1000.0)
         rec = g.settle("u", actual_card_seconds=200.0 * 3600.0, status="complete", outcome=0.1)
         self.assertTrue(rec["overrun_clamped"])

@@ -6,6 +6,16 @@ from pathlib import Path
 import sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from r1.c3 import d3c_budget as B
+def _release_ok(unit_id, reason):
+    return {"released": True}
+
+
+def _guard(*args, **kwargs):
+    kwargs.setdefault("deadman_primary_release", _release_ok)
+    kwargs.setdefault("deadman_fallback_release", _release_ok)
+    return B.D3CBudgetGuard(*args, **kwargs)
+
+
 
 
 class Revision4BudgetTests(unittest.TestCase):
@@ -18,7 +28,7 @@ class Revision4BudgetTests(unittest.TestCase):
             self.assertLessEqual(central, B.U_MAX_GPU_H, task)
             self.assertLessEqual(B.TASK_UPPER_BOUND_GPU_H[task], B.U_MAX_GPU_H, task)
         # each task's admission unit can be admitted under the explicit limit when balance allows
-        g = B.D3CBudgetGuard()
+        g = _guard()
         for task in B.TASK_CENTRAL_UNIT_GPU_H:
             decision = g.can_admit(projected_gpu_h=B.TASK_UPPER_BOUND_GPU_H[task])
             self.assertTrue(decision["admit"], task)
@@ -64,7 +74,7 @@ class Revision4BudgetTests(unittest.TestCase):
         def fallback(uid, reason):
             calls.append("fallback")
             return {"released": True}
-        g = B.D3CBudgetGuard(deadman_primary_release=primary, deadman_fallback_release=fallback)
+        g = _guard(deadman_primary_release=primary, deadman_fallback_release=fallback)
         g.admit("u", ["TASL-2", "TASL-7"], 1000.0)
         self.assertIsInstance(g.deadman, B.DeadmanLeaseRelease)
         self.assertTrue(g.deadman.armed)
@@ -83,7 +93,7 @@ class Revision4BudgetTests(unittest.TestCase):
         def fallback(uid, reason):
             calls.append(("fallback", uid, reason))
             return {"released": True}
-        g = B.D3CBudgetGuard(
+        g = _guard(
             deadman_primary_release=primary, deadman_fallback_release=fallback,
             clock=lambda: now[0], deadman_poll_interval_s=0.01)
         g.admit("u-timer", ["TASL-2", "TASL-7"], now[0])
@@ -105,7 +115,7 @@ class Revision4BudgetTests(unittest.TestCase):
         self.assertFalse(g.deadman._thread.is_alive())
 
     def test_undercounting_fresh_telemetry_stops_below_deadline_and_withholds_outcome(self):
-        g = B.D3CBudgetGuard()
+        g = _guard()
         g.admit("under-early", ["c1", "c2"], 1000.0)
         calls = []
         def hook(uid, reason):
@@ -122,7 +132,7 @@ class Revision4BudgetTests(unittest.TestCase):
         self.assertIsNone(rec["outcome"])
 
     def test_uncapped_actual_consumption_kept_beside_clamped_charge(self):
-        g = B.D3CBudgetGuard()
+        g = _guard()
         g.admit("u", ["c1", "c2"], 1000.0)
         rec = g.settle("u", actual_card_seconds=200.0 * 3600.0, status="complete", outcome=0.1)
         self.assertAlmostEqual(rec["charged_gpu_h"], B.CAP_GPU_H, places=9)
@@ -133,7 +143,7 @@ class Revision4BudgetTests(unittest.TestCase):
         self.assertAlmostEqual(g.snapshot()["actual_spent_gpu_h"], 200.0, places=9)
         self.assertEqual(g.state["events"][-1]["actual_gpu_h"], 200.0)
         # normal settlement keeps both ledgers aligned
-        g2 = B.D3CBudgetGuard()
+        g2 = _guard()
         g2.admit("v", ["c1"], 10.0)
         rec2 = g2.settle("v", actual_card_seconds=3600.0, status="complete", outcome=0.0)
         self.assertAlmostEqual(rec2["actual_gpu_h"], 1.0)

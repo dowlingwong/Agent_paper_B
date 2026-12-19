@@ -7,6 +7,16 @@ import unittest
 
 from r1.c3 import d3c_audit_isolation as AI
 from r1.c3 import d3c_budget as B
+def _release_ok(unit_id, reason):
+    return {"released": True}
+
+
+def _guard(*args, **kwargs):
+    kwargs.setdefault("deadman_primary_release", _release_ok)
+    kwargs.setdefault("deadman_fallback_release", _release_ok)
+    return B.D3CBudgetGuard(*args, **kwargs)
+
+
 from r1.c3 import d3c_launch_binding as L
 
 
@@ -24,7 +34,7 @@ class Revision6AdmissionPredicateTests(unittest.TestCase):
         self.assertIn('cumulative actual uncapped spend across all attempt directories', L.ADMISSION_PREDICATE)
 
     def test_one_admission_predicate_with_reconciled_cumulative_spend(self):
-        g = B.D3CBudgetGuard(require_reconciled_ledger=True)
+        g = _guard(require_reconciled_ledger=True)
         self.assertFalse(g.can_admit()["admit"])
         self.assertEqual(g.can_admit()["reason"], "ledger_unreconciled_or_ambiguous")
         with self.assertRaises(B.BudgetStop):
@@ -42,12 +52,12 @@ class Revision6AdmissionPredicateTests(unittest.TestCase):
         self.assertEqual(g.can_admit(projected_gpu_h=B.U_MAX_GPU_H + 0.01)["reason"],
                          "projected_cost_exceeds_U_max")
         boundary = 128.0 - B.ADMIT_RESERVE_GPU_H
-        g2 = B.D3CBudgetGuard(require_reconciled_ledger=True)
+        g2 = _guard(require_reconciled_ledger=True)
         self.assertTrue(g2.reconcile_ledger([{"attempt_id": "prior", "actual_gpu_h": boundary}])["reconciled"])
         self.assertTrue(g2.can_admit()["admit"])
         g2.admit("recovery-0", ["TASL-2", "TASL-7"], 1000.0, projected_gpu_h=B.U_MAX_GPU_H)
         g2.settle("recovery-0", actual_card_seconds=3600.0, status="complete", outcome=0.0)
-        g3 = B.D3CBudgetGuard(require_reconciled_ledger=True)
+        g3 = _guard(require_reconciled_ledger=True)
         self.assertTrue(g3.reconcile_ledger([{"attempt_id": "prior", "actual_gpu_h": boundary + 1e-6}])["reconciled"])
         self.assertFalse(g3.can_admit()["admit"])
         self.assertEqual(g3.can_admit()["reason"], "insufficient_balance_for_U_max_R_H")
@@ -55,7 +65,7 @@ class Revision6AdmissionPredicateTests(unittest.TestCase):
             g3.admit("recovery-over", ["TASL-2", "TASL-7"], 1000.0)
 
     def test_unreconciled_ambiguous_or_mismatched_ledger_refuses(self):
-        g = B.D3CBudgetGuard(require_reconciled_ledger=True)
+        g = _guard(require_reconciled_ledger=True)
         self.assertTrue(g.reconcile_ledger([{"attempt_id": "a1", "actual_gpu_h": 1.0}])["reconciled"])
         self.assertTrue(g.can_admit()["admit"])
         self.assertFalse(g.reconcile_ledger([{"attempt_id": "a1", "actual_gpu_h": 1.0},
@@ -107,7 +117,7 @@ class Revision6FinalOutcomeTests(unittest.TestCase):
 
 class Revision6LaunchIntegrationTests(unittest.TestCase):
     def _binding(self, *, release_override=None, release_timeout_s=0.05, clock=None):
-        guard = B.D3CBudgetGuard(
+        guard = _guard(
             deadman_primary_release=lambda unit, reason: {"released": True},
             deadman_fallback_release=lambda unit, reason: {"released": True},
             clock=clock or FakeClock(), deadman_poll_interval_s=0.01,
@@ -141,8 +151,11 @@ class Revision6LaunchIntegrationTests(unittest.TestCase):
         self.assertTrue(guard.deadman.armed and guard.deadman._thread.is_alive())
         result = binding.release_and_settle(status="complete", actual_card_seconds=100.0, outcome=0.0)
         self.assertTrue(result["released"])
-        self.assertEqual(order, [("acquire", "TASL-2"), ("acquire", "TASL-7"),
-                                 ("release", "TASL-2", True), ("release", "TASL-7", True)])
+        self.assertEqual(order[:2], [("acquire", "TASL-2"), ("acquire", "TASL-7")])
+        releases = order[2:]
+        self.assertEqual({(item[0], item[1]) for item in releases},
+                         {("release", "TASL-2"), ("release", "TASL-7")})
+        self.assertTrue(all(item[2] is True for item in releases))
         self.assertFalse(result["poller_alive"])
         self.assertFalse(guard.deadman.armed)
         self.assertIsNone(guard.state["active"])

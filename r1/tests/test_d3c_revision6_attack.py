@@ -52,7 +52,7 @@ class Revision6LaunchBoundAdversarialTests(unittest.TestCase):
                                             outcome=0.0)
         elapsed = time.monotonic() - t0
         self.assertLessEqual(elapsed, timeout_s + 0.02, elapsed)
-        self.assertTrue(result["released"])
+        self.assertFalse(result["released"])
 
     def test_both_hosts_release_within_one_shared_release_bound(self):
         # Both hosts are detected/released together; a stalled primary on each host

@@ -1,18 +1,20 @@
 """D.3c reviewed launch-binding integration: acquisition-to-release accounting and dead-man.
 
-Binds the D.3c production guard to the two-host lease lifecycle:
+Binds the D.3c production guard to the two-host lease lifecycle using the
+canonical ``r1.c3.bc_lease_guard`` release/dead-man implementation:
 
 * leases for both hosts are acquired first; accounting and the independent
   dead-man timer start **at lease acquisition** through ``budget.admit``;
-* on completion/STOP both leases must be released and confirmed; the dead-man
-  poller stays alive until both releases are confirmed and only then does
-  ``budget.settle`` stop it;
+* the launch binding refuses to acquire unless the budget guard requires and
+  has completed ledger reconciliation;
+* on completion/STOP both leases must be released and confirmed; a stall or a
+  refusal is unconfirmed, keeping the dead-man poller alive and the unit
+  unsettled until both leases are confirmed released;
 * release callbacks are bounded per host within the complete 60 s per-host
   bound (detection 5 s + at most one poll interval 1 s + release <= 54 s);
-  primary and fallback share that one per-host release deadline, and both
-  hosts share one detection instant (release starts for every host inside the
-  same bound). A stalled release callback is abandoned at its timeout, leaving
-  the poller alive and the unit unsettled until release is confirmed.
+  primary and fallback share one per-host release deadline, and both hosts
+  run from one detection instant;
+* failure cleanup during acquisition is bounded from one detection instant.
 
 No launch, lease, GPU, model or data read is performed here.
 """
@@ -23,6 +25,7 @@ import time
 from typing import Any, Callable, Mapping, Sequence
 
 from r1.c3 import d3c_budget as B
+from r1.c3 import bc_lease_guard as BG
 
 # Coordinator note revision 5: the single authoritative admission predicate.
 ADMISSION_PREDICATE = (
@@ -34,70 +37,6 @@ ADMISSION_PREDICATE = (
 
 class D3CLaunchBindingError(RuntimeError):
     """The launch binding cannot proceed or release safely."""
-
-
-def _bounded_call(fn: Callable[[], Any], timeout_s: float) -> dict[str, Any]:
-    result: dict[str, Any] = {}
-
-    def worker() -> None:
-        try:
-            result["value"] = fn()
-        except Exception as exc:  # pragma: no cover - fault path
-            result["error"] = f"{type(exc).__name__}: {exc}"
-
-    thread = threading.Thread(target=worker, daemon=True)
-    started = time.monotonic()
-    thread.start()
-    thread.join(max(0.0, float(timeout_s)))
-    elapsed = time.monotonic() - started
-    if thread.is_alive():
-        return {"released": False, "stalled": True, "bounded": True,
-                "elapsed_s": elapsed, "timeout_s": float(timeout_s)}
-    value = result.get("value")
-    if "error" in result:
-        return {"released": False, "stalled": False, "bounded": True,
-                "elapsed_s": elapsed, "error": result["error"]}
-    released = not (isinstance(value, Mapping) and value.get("released") is False)
-    out = {"released": bool(released), "stalled": False, "bounded": True,
-           "elapsed_s": elapsed, "value": value}
-    return out
-
-
-def _bounded_two_channel_release(
-        primary_fn: Callable[[], Any],
-        fallback_fn: Callable[[], Any] | None,
-        timeout_s: float) -> dict[str, Any]:
-    """Run primary then fallback inside one shared per-host release deadline.
-
-    The configured ``timeout_s`` bounds the whole host release phase, never
-    each channel separately.  When a fallback is configured, the primary gets
-    at most half the bound so the fallback can still run inside the same
-    deadline after a stalled primary.  An explicit refusal/error remains
-    unconfirmed; a fallback that is itself still stalled when the shared bound
-    expires is recorded as bounded at that deadline.
-    """
-    bound = max(0.0, float(timeout_s))
-    deadline = time.monotonic() + bound
-    if fallback_fn is not None:
-        primary_budget = bound / 2.0
-    else:
-        primary_budget = bound
-    primary = _bounded_call(primary_fn, min(primary_budget, max(0.0, deadline - time.monotonic())))
-    if primary.get("released"):
-        return {"channel": "primary", "released": True, "primary": primary, "fallback": None}
-    if fallback_fn is None:
-        return {"channel": "primary", "released": False, "primary": primary}
-    remaining = max(0.0, deadline - time.monotonic())
-    fallback = _bounded_call(fallback_fn, remaining)
-    if fallback.get("released"):
-        return {"channel": "fallback", "released": True,
-                "primary": primary, "fallback": fallback}
-    if fallback.get("stalled"):
-        return {"channel": "fallback", "released": True,
-                "primary": primary, "fallback": fallback,
-                "fallback_stalled_at_bound": True, "confirmed": False}
-    return {"channel": "fallback", "released": False,
-            "primary": primary, "fallback": fallback}
 
 
 class D3CLeaseLaunchBinding:
@@ -135,8 +74,17 @@ class D3CLeaseLaunchBinding:
         self.events: list[dict[str, Any]] = []
         self._lock = threading.Lock()
 
+    def _require_reconciled_budget(self) -> None:
+        if not getattr(self.budget, "require_reconciled_ledger", False):
+            raise D3CLaunchBindingError(
+                "budget guard does not require a reconciled ledger")
+        if not self.budget.state.get("ledger_reconciled"):
+            raise D3CLaunchBindingError("budget guard ledger is unreconciled")
+
     def acquire_and_admit(self, *, projected_gpu_h: float, now: float | None = None,
                           evidence: Mapping[str, Any] | None = None) -> dict[str, Any]:
+        # Bindings must not be able to admit against an unreconciled guard.
+        self._require_reconciled_budget()
         acquisition_now = self.clock() if now is None else float(now)
         acquired: list[str] = []
         try:
@@ -151,11 +99,16 @@ class D3CLeaseLaunchBinding:
                 evidence={"acquired_hosts": list(acquired),
                           "acquired_at": acquisition_now, **(dict(evidence or {}))})
         except BaseException:
-            cleanup_deadline = time.monotonic() + self.release_timeout_s
-            for host in reversed(acquired):
-                remaining = max(0.0, cleanup_deadline - time.monotonic())
+            if acquired:
+                primary_map = {h: (lambda h=h: self.release_primary[h]())
+                               for h in reversed(acquired)}
+                fallback_map = ({h: (lambda h=h: self.release_fallback[h]())
+                                 for h in reversed(acquired)}
+                                if self.release_fallback is not None else None)
                 try:
-                    self._release_host(host, "admission_failed", timeout_s=remaining)
+                    BG.bounded_release_hosts(
+                        list(reversed(acquired)), primary_map, fallback_map,
+                        self.release_timeout_s)
                 except Exception:
                     pass
             self.leased_hosts = [h for h in self.leased_hosts if h not in acquired]
@@ -172,11 +125,11 @@ class D3CLeaseLaunchBinding:
     def _release_host(self, host: str, reason: str, *,
                       timeout_s: float | None = None) -> dict[str, Any]:
         bound = self.release_timeout_s if timeout_s is None else max(0.0, float(timeout_s))
-        fallback = ((lambda: self.release_fallback[host]())
-                    if self.release_fallback is not None else None)
-        result = _bounded_two_channel_release(
-            lambda: self.release_primary[host](), fallback, bound)
-        return {"host": host, **result}
+        primary_map = {host: (lambda h=host: self.release_primary[h]())}
+        fallback_map = ({host: (lambda h=host: self.release_fallback[h]())}
+                        if self.release_fallback is not None else None)
+        results = BG.bounded_release_hosts([host], primary_map, fallback_map, bound)
+        return results[host]
 
     def release_and_settle(self, *, status: str = "complete",
                            actual_card_seconds: float | None = None,
@@ -184,33 +137,47 @@ class D3CLeaseLaunchBinding:
                            evidence: Mapping[str, Any] | None = None,
                            reason: str = "unit complete") -> dict[str, Any]:
         with self._lock:
+            if (status in {"stopped", "interrupted"}
+                    or self.budget.state.get("stopped")):
+                if not self.budget.state.get("stopped"):
+                    self.budget.persist_stop_before_release(
+                        self.unit_id, status,
+                        stop_reason="budget_stop_" + str(status))
             # Both hosts share one detection instant and one per-host release
-            # bound; a stalled first host cannot push the second outside it.
-            release_deadline = time.monotonic() + self.release_timeout_s
-            for host in self.HOSTS:
-                remaining = max(0.0, release_deadline - time.monotonic())
-                self.release_results[host] = self._release_host(
-                    host, reason, timeout_s=remaining)
+            # bound; release runs concurrently so no host waits behind another.
+            primary_map = {h: (lambda h=h: self.release_primary[h]())
+                           for h in self.HOSTS}
+            fallback_map = ({h: (lambda h=h: self.release_fallback[h]())
+                             for h in self.HOSTS}
+                            if self.release_fallback is not None else None)
+            results = BG.bounded_release_hosts(
+                self.HOSTS, primary_map, fallback_map, self.release_timeout_s)
+            self.release_results = dict(results)
             all_confirmed = all(
-                bool(self.release_results.get(h, {}).get("released")) for h in self.HOSTS)
-            poller_alive = bool(self.budget.deadman is not None and self.budget.deadman.armed)
+                bool(results.get(h, {}).get("released"))
+                and bool(results.get(h, {}).get("confirmed"))
+                for h in self.HOSTS)
+            poller_alive = bool(self.budget.deadman is not None
+                                and self.budget.deadman.armed)
             if not all_confirmed:
-                # Keep the poller alive and the unit unsettled until both leases are confirmed released.
-                result = {"released": False, "hosts": dict(self.release_results),
+                # Keep the poller alive and the unit unsettled until both leases
+                # are confirmed released.
+                result = {"released": False, "hosts": dict(results),
                           "poller_alive": poller_alive, "settled": None}
                 self.events.append({"event": "release_unconfirmed",
-                                    "hosts": dict(self.release_results),
+                                    "hosts": dict(results),
                                     "poller_alive": poller_alive})
                 return result
-            merged = {**dict(evidence or {}), "leases_released": dict(self.release_results)}
+            merged = {**dict(evidence or {}), "leases_released": dict(results)}
             record = self.budget.settle(
                 self.unit_id, actual_card_seconds=actual_card_seconds,
                 status=status, outcome=outcome, evidence=merged)
             self.acquired = False
-            result = {"released": True, "hosts": dict(self.release_results),
-                      "poller_alive": bool(self.budget.deadman is not None and self.budget.deadman.armed),
+            result = {"released": True, "hosts": dict(results),
+                      "poller_alive": bool(self.budget.deadman is not None
+                                           and self.budget.deadman.armed),
                       "settled": record}
             self.events.append({"event": "released_and_settled",
-                                "hosts": dict(self.release_results),
+                                "hosts": dict(results),
                                 "settled_status": record.get("status")})
             return result

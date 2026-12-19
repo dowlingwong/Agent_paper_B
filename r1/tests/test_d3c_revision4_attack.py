@@ -8,6 +8,16 @@ import time
 import unittest
 
 from r1.c3 import d3c_budget as B
+def _release_ok(unit_id, reason):
+    return {"released": True}
+
+
+def _guard(*args, **kwargs):
+    kwargs.setdefault("deadman_primary_release", _release_ok)
+    kwargs.setdefault("deadman_fallback_release", _release_ok)
+    return B.D3CBudgetGuard(*args, **kwargs)
+
+
 
 
 class Revision4AdversarialBudgetTests(unittest.TestCase):
@@ -22,7 +32,7 @@ class Revision4AdversarialBudgetTests(unittest.TestCase):
     def test_fresh_undercounting_telemetry_cannot_pass_per_unit_cap(self):
         # Two held cards: elapsed wall time already exceeds U_max * 3600 card-seconds,
         # while fresh telemetry reports only 100 card-seconds.
-        g = B.D3CBudgetGuard()
+        g = _guard()
         g.admit("under", ["c1", "c2"], self.START)
         elapsed = B.UNIT_DEADLINE_CARD_SECONDS / 2.0 + 1.0
         now = self.START + elapsed
@@ -37,7 +47,7 @@ class Revision4AdversarialBudgetTests(unittest.TestCase):
         self.assertIsNone(rec["outcome"])
 
     def test_fresh_undercounting_telemetry_is_floored_by_held_card_wall_time(self):
-        g = B.D3CBudgetGuard()
+        g = _guard()
         g.admit("under", ["c1", "c2"], self.START)
         elapsed = 10_000.0
         res = g.counted_card_seconds(self.START + elapsed, observed_card_seconds=100.0,
@@ -80,7 +90,7 @@ class Revision4AdversarialBudgetTests(unittest.TestCase):
     def test_skew_tolerance_boundaries(self):
         # <= 2 s future skew is clamped; > 2 s STOPs.
         for skew in (0.0005, 0.0015, 0.002, 0.05, 0.5, 1.9, 2.0):
-            g = B.D3CBudgetGuard()
+            g = _guard()
             g.admit("u", ["c1", "c2"], self.START)
             now = self.START + 10.0
             calls = []
@@ -89,7 +99,7 @@ class Revision4AdversarialBudgetTests(unittest.TestCase):
             self.assertEqual(r["action"], "continue", skew)
             self.assertEqual(calls, [], skew)
             self.assertFalse(g.state["stopped"], skew)
-        g = B.D3CBudgetGuard()
+        g = _guard()
         g.admit("u", ["c1", "c2"], self.START)
         now = self.START + 10.0
         calls = []
@@ -100,7 +110,7 @@ class Revision4AdversarialBudgetTests(unittest.TestCase):
         self.assertTrue(g.state["stopped"])
 
     def test_recovery_after_infrastructure_stop_uses_per_unit_reserve(self):
-        g = B.D3CBudgetGuard()
+        g = _guard()
         boundary = B.CAP_GPU_H - (B.U_MAX_GPU_H + B.R_GPU_H + B.H_GPU_H)
         g.state["spent_card_seconds"] = boundary * 3600.0
         self.assertTrue(g.can_admit(projected_gpu_h=B.U_MAX_GPU_H)["admit"])

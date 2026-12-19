@@ -16,6 +16,16 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from r1.c3 import d3c_audit_isolation as I
 from r1.c3 import d3c_budget as B
+def _release_ok(unit_id, reason):
+    return {"released": True}
+
+
+def _guard(*args, **kwargs):
+    kwargs.setdefault("deadman_primary_release", _release_ok)
+    kwargs.setdefault("deadman_fallback_release", _release_ok)
+    return B.D3CBudgetGuard(*args, **kwargs)
+
+
 
 
 class BudgetAdversarialTests(unittest.TestCase):
@@ -28,7 +38,7 @@ class BudgetAdversarialTests(unittest.TestCase):
         return hook
 
     def test_future_telemetry_must_not_delay_hard_deadline(self):
-        g = B.D3CBudgetGuard()
+        g = _guard()
         self.assertEqual(g.state["stopped"], False)
         g.admit("u", ["c1", "c2"], self.START)
         calls = []
@@ -43,7 +53,7 @@ class BudgetAdversarialTests(unittest.TestCase):
     def test_watchdog_stop_hook_exception_must_persist_stop(self):
         with tempfile.TemporaryDirectory() as td:
             path = Path(td) / "budget.json"
-            g = B.D3CBudgetGuard(path)
+            g = _guard(path)
             g.admit("u", ["c1"], self.START)
 
             def failing_release(unit_id, reason):
@@ -52,14 +62,14 @@ class BudgetAdversarialTests(unittest.TestCase):
             with self.assertRaises(RuntimeError):
                 g.watchdog(self.START + B.UNIT_DEADLINE_CARD_SECONDS + 1.0,
                            stop_hook=failing_release)
-            reloaded = B.D3CBudgetGuard(path)
+            reloaded = _guard(path)
             self.assertTrue(reloaded.state["stopped"])
             self.assertFalse(reloaded.can_admit()["admit"])
             with self.assertRaises(B.BudgetStop):
                 reloaded.admit("next", ["c1"], self.START + 100000.0)
 
     def test_settle_after_stop_must_not_assign_scientific_outcome(self):
-        g = B.D3CBudgetGuard()
+        g = _guard()
         g.admit("u", ["c1"], self.START)
         calls = []
         r = g.watchdog(self.START + B.UNIT_DEADLINE_CARD_SECONDS + 1.0,
@@ -72,37 +82,37 @@ class BudgetAdversarialTests(unittest.TestCase):
     def test_overflow_telemetry_must_safe_stop_and_persist(self):
         with tempfile.TemporaryDirectory() as td:
             path = Path(td) / "budget.json"
-            g = B.D3CBudgetGuard(path)
+            g = _guard(path)
             g.admit("u", ["c1", "c2"], self.START)
             calls = []
             r = g.watchdog(1e308, stop_hook=self._hook(calls))
             self.assertEqual(r["action"], "budget_stop")
-            reloaded = B.D3CBudgetGuard(path)
+            reloaded = _guard(path)
             self.assertTrue(reloaded.state["stopped"])
             self.assertFalse(reloaded.can_admit()["admit"])
 
     def test_nan_telemetry_must_safe_stop_and_persist(self):
         with tempfile.TemporaryDirectory() as td:
             path = Path(td) / "budget.json"
-            g = B.D3CBudgetGuard(path)
+            g = _guard(path)
             g.admit("u", ["c1", "c2"], self.START)
             calls = []
             r = g.watchdog(self.START + 10.0, observed_card_seconds=1.0,
                            last_telemetry_at=float("nan"),
                            stop_hook=self._hook(calls))
             self.assertEqual(r["action"], "budget_stop")
-            reloaded = B.D3CBudgetGuard(path)
+            reloaded = _guard(path)
             self.assertTrue(reloaded.state["stopped"])
             self.assertFalse(reloaded.can_admit()["admit"])
 
     def test_negative_and_duplicate_heartbeat_count_as_spent(self):
-        g = B.D3CBudgetGuard()
+        g = _guard()
         g.admit("neg", ["c1"], self.START)
         calls = []
         r = g.watchdog(self.START + 20000.0, observed_card_seconds=0.0,
                        last_telemetry_at=-100.0, stop_hook=self._hook(calls))
         self.assertEqual(r["action"], "budget_stop")
-        g = B.D3CBudgetGuard()
+        g = _guard()
         g.admit("dup", ["c1", "c2"], self.START)
         g.observe(self.START + 100.0, observed_card_seconds=200.0,
                   last_telemetry_at=self.START + 100.0)
@@ -116,7 +126,7 @@ class BudgetAdversarialTests(unittest.TestCase):
         self.assertAlmostEqual(B.ADMIT_RESERVE_GPU_H, B.U_MAX_GPU_H + B.R_GPU_H + B.H_GPU_H)
         self.assertAlmostEqual(B.R_GPU_H, B.U_MAX_GPU_H)
         self.assertAlmostEqual(B.H_GPU_H, 2 * 60 / 3600.0)
-        g = B.D3CBudgetGuard()
+        g = _guard()
         boundary = B.CAP_GPU_H - B.ADMIT_RESERVE_GPU_H
         g.state["spent_card_seconds"] = boundary * 3600.0
         self.assertTrue(g.can_admit()["admit"])
@@ -130,13 +140,13 @@ class BudgetAdversarialTests(unittest.TestCase):
     def test_normal_stop_persists_and_refuses_admission(self):
         with tempfile.TemporaryDirectory() as td:
             path = Path(td) / "budget.json"
-            g = B.D3CBudgetGuard(path)
+            g = _guard(path)
             g.admit("u", ["c1"], self.START)
             calls = []
             r = g.watchdog(self.START + B.UNIT_DEADLINE_CARD_SECONDS + 1.0,
                            stop_hook=self._hook(calls))
             self.assertEqual(r["action"], "budget_stop")
-            reloaded = B.D3CBudgetGuard(path)
+            reloaded = _guard(path)
             self.assertTrue(reloaded.state["stopped"])
             with self.assertRaises(B.BudgetStop):
                 reloaded.admit("next", ["c1"], self.START + 100000.0)
