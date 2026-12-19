@@ -24,13 +24,15 @@ This section and the section "Queue 16 Dec" supersede every order, hold and sign
 | Role | Order | Notes |
 |---|---|---|
 | **Local** | `-74` add. 5 (§4F identities, disjointness, baseline identity) → `-80` (§4F launch binding review) → `-79` add. 5 (D.3c integration) | accepted: … -74 add. 4 (main a4c3262c6), -78 add. 11 (main e29e9eb33), -79 add. 4 |
-| **Compute** | `-77` add. 11 RELEASED (64-root pilot, one invocation) → `-75` add. 27 (one canonical isolation module) → `-76` (D.3c rev 6 waits Local) | accepted: … -75 r4 PASS, -75 add. 24–26 (§4F record rev 2, launch binding ce20f5a16), -76 rev 6, -77 add. 8–10 |
+| **Compute** | `-81` canonical lease-release module (§4F + D.3c) · `-77` add. 11 RELEASED (64-root pilot, one invocation) → `-75` add. 27 (one canonical isolation module) → `-76` (D.3c rev 6 waits Local) | accepted: … -75 r4 PASS, -75 add. 24–26 (§4F record rev 2, launch binding ce20f5a16), -76 rev 6, -77 add. 8–10 |
 | **Writer** | idle (no open card) | accepted: … -25 (main d0316a5dd), -26 (manuscript main 4287bc499), -27 (main b04561362) |
 | **Science** | no open request | §4A pilot result ACCEPT (N = 329); §4A confirmation v3 ACCEPT (1efcefb8…) |
 | **Coordinator** | technical acceptance, merges, B stage packet, canon/COMPUTE.md update after compute -01, daily Chinese digest | |
 
 Priorities: P0 = Paper B evidence, L1, M1, LeadingOnes, §4A, manuscript. P1 = outer-selection follow-up, M2, M3 pilot, Paper C low-cost CPU. P2 = D.3c and other extensions. If one large new experiment fits, it is §4A.
 All cards dated before 16 Dec are historical unless named above.
+
+**19 Dec 11:55 — Local -80 add. 1 (§4F: 4 blockers) and -79 add. 6 (D.3c: 5 blockers) NOT ACCEPT; joint root cause = two diverging copies of release/dead-man/admission logic. Coordinator accepts Local's recommendation: compute -81, one canonical parameterised module on both branches, all 9 blockers, all Local attack files unchanged; then one joint Local re-check. Local's D.3c split-shape ruling ACCEPT noted; D.3c recovery audit allowance not applicable.** Handled tips: compute ce39c86e5, local bb07fd197, writer f3e873569, infra 701f82778.
 
 **19 Dec 11:24 — -63 handoff refresh only (10:16:58Z: 289 attempts, 96 pairs, 17.985 pair-h; 0 stopped terminals, 0 retried arms, 96/96 pair checks pass). No action.** Handled tips: compute ce39c86e5, local 171f4e4eb, writer f3e873569, infra 701f82778.
 
