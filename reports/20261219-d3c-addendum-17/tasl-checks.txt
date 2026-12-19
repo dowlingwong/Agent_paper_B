@@ -1,0 +1,13 @@
+== TASL-7 read-only check 2026-12-19T14:37:14Z ==
+HOST=TASL-7
+dowling
+running
+Linger=no
+systemd 249 (249.11-0ubuntu3.23)
+cgroup=0::/user.slice/user-1011.slice/session-10742.scope
+drwxr-xr-x 6 dowling dowling 0 Dec 19 06:37 /sys/fs/cgroup/user.slice/user-1011.slice/user@1011.service/app.slice
+controllers=memory pids
+subtree=memory pids
+== TASL-2 check (expected offline) 2026-12-19T14:37:18Z ==
+ssh: Could not resolve hostname portal_zhixu: nodename nor servname provided, or not known
+EXIT=255
