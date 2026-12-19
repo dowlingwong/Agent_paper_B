@@ -33,3 +33,27 @@ Science (`B4F_ADA_CONTAINMENT_R1_SCIENCE_RULING.md`) requires two independently 
 - at the absolute monotonic deadline, it signals only those pidfds.
 
 There is no other signal, no UID or name matching and no GPU reset. Compute must prove by construction that no descendant, external helper or transferred resource can keep a GPU allocation. If any process could, the design fails and the lane is held. This amendment takes effect only when Compute's exact design is written here, as amendment 2, before any test.
+
+## Amendment 2 · 21:20 CET 19 Dec 2026 · exact §4F design, recorded before any test, CPU fault tests included
+
+**Source.** Compute -75 addendum 52, `coord/compute` 382da4e01, `reports/20261219-75-52.md`, section "Proposed exact record for §4F only", items 1–5. The design is recorded **verbatim by reference**: that file's sections 1–5 at that commit are the record.
+
+**Summary.**
+- **Roles outside the scope.** The CPU controller, the workers, the durable ledger observer and an independent minimal watchdog. CPU roles get kernel-level device denial.
+- **Launchers.** The watchdog alone spawns one blocked native launcher per GPU service lifetime: the manager, and each K/P instance. It takes each pidfd atomically at creation and keeps it through reaping. Each launcher's PID, parent, start ticks, executable digest and role are persisted.
+- **The scope.** It is created by the systemd user `StartTransientUnit` **with the blocked PIDs**, replacing `systemd-run` parenting. This is a departure from the original record, and it is recorded here. Its properties are verified: membership, invocation id, cgroup, `RuntimeMaxSec`, `TimeoutStopSec=3s`, `KillMode=control-group` and `SendSIGKILL`.
+- **Before exec.**
+  - Close all undeclared descriptors.
+  - Set no-new-privileges.
+  - Install a seccomp filter that denies process creation (fork, vfork, clone3), descriptor transfer, ptrace, `pidfd_getfd` and io_uring, and allows threads only within the same thread group.
+  - Exclude MPS, shared services, external helpers and CUDA IPC.
+- **Deadline.** It is prearmed on `CLOCK_MONOTONIC`, with t0 derived from the verified scope expiry; F = t0 + 4 + T.
+- **At F, two independent paths:**
+  1. **Scope:** TERM, then KILL after 3 s.
+  2. **Watchdog:** TERM through its retained direct-child pidfds only, then KILL at F + 3 s. There is no synchronous logging and no manager call on this path.
+- **Budget from dispatch.** 3 s grace + 2 s escalation + 10 s driver drain + 3 s confirmation.
+- **Settlement.** Persisted liability, settled once and only on unambiguous evidence.
+
+**Coordinator check against the owner's non-interference rule: CONSISTENT.** Signals go only through the job's own verified scope, and through pidfds retained from spawn on the watchdog's own direct children. There is no UID, name or occupancy matching and no GPU reset.
+
+**Authorized by this record:** **CPU-only fault tests** of this design on the Mac or the Ada CPU. **Not authorized:** any GPU acquisition, rehearsal or change to the guard.

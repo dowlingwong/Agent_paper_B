@@ -955,3 +955,21 @@ Design and then prove, on CPU only:
 5. **Ada speed.** Say whether the productive T = 5,615 s is credible on RTX 6000 Ada, given what is known of its throughput relative to the A100 for these model sizes. A truncated qualification job is invalid. If the risk is material, say so plainly now.
 
 **Ada contention notice · 21:18 CET 19 Dec 2026.** The Coordinator ran one read-only check at 20:18 UTC. **GPUs 4, 5 and 6 are now occupied by other users' projects**: two VLA/robotics projects on 4 and 5, and an episode runner on 6. **Only GPU 7 is completely idle.** Under the owner's rule, use only a card that is completely idle at admission, defer the lane if its card is claimed, and never touch another user's process. The fixed split "4–5 for §4F, 6–7 for D.3c" no longer holds: a lane takes **any completely idle card among 4–7** at its own admission, records the UUID, and the two lanes never share a card. Science is ruling on whether §4F's qualification and production must use the same physical UUID (`20261219-4f-ada-equivalence-r1`), together with the deployment-equivalence criteria. Make no GPU claim until the lane is admitted.
+
+## Addendum 53 · 21:20 CET 19 Dec 2026 · amendment 2 recorded; CPU fault tests may run; price the truncation risk and the Ada GPU needs
+
+**Recorded:** `reports/20261219-ada/TEARDOWN_DESIGN_RECORD.md`, amendment 2 (your addendum 52, sections 1–5). The CPU-only fault tests may now run:
+- each path isolated;
+- stalled callbacks;
+- controller loss;
+- observer restart;
+- CPU and output saturation at the boundary phases, for both spans.
+
+Do not acquire any GPU.
+
+**Price it now, in a short .md with JSON, for the owner.** Your truncation warning is material: T = 5,615 is a composite allowance, not an Ada bound, and 7.146 leaves 1.6 s. Give the exact GPU-seconds for:
+1. **The Ada equivalence checks** that need a GPU (Science `20261219-4f-ada-equivalence-r1` is pending; plan for the proposed set): fixture prompt rendering and token ids, a deterministic temperature-0 self-replay across two fresh starts, the eight-step fixture at temperature 0.2, and the K/P sidecar numeric agreement. Base the figures on the historical r4 job 760398.0 timings and charge, rounded upward.
+2. **An Ada throughput probe** before any qualification job, if it is useful: the smallest GPU measurement that tells us whether T = 5,615 is credible on the RTX 6000 Ada, for example timing the eight-step fixture's manager decode and the sidecar prefill. Ideally this is the same run as item 1.
+3. **Truncation-safe options.** For productive T at +10 %, +25 % and +50 % over the composite, with staging moved off the lease wherever possible: the W, R and total cap each needs, the serial ledger, and the increase over 7.146, rounded up.
+
+The Coordinator then puts one priced request to the owner. The 7.146 cap remains binding until then. Zero retries. Preserve the D.3c STOPs.
