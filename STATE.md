@@ -23,7 +23,7 @@ This section and the section "Queue 16 Dec" supersede every order, hold and sign
 
 | Role | Order | Notes |
 |---|---|---|
-| **Local** | `-65` → `-66` (P0) → `-70` (P1, preparation) → `-71` (P2, design) | accepted: … -60, -62, -64 |
+| **Local** | `-65` → `-66` (P0) → `-72` (C P0 proof check) → `-70` (P1, preparation) → `-71` (P2, design) | accepted: … -60, -62, -64 |
 | **Compute** | **`-63` running (first, always)**; beside it, Mac CPU only: `-67` (C P0) → `-68` (B P1) → `-69` (C P1 design) | accepted: … -61, -63 first start |
 | **Writer** | `-24` (P0, effect-size presentation) | accepted: … -22, -23 (manuscript main fc3c3dc1a) |
 | **Science** | no open request | §4A pilot result ACCEPT (N = 329); §4A confirmation v3 ACCEPT (1efcefb8…) |
@@ -31,6 +31,8 @@ This section and the section "Queue 16 Dec" supersede every order, hold and sign
 
 Priorities: P0 = Paper B evidence, L1, M1, LeadingOnes, §4A, manuscript. P1 = outer-selection follow-up, M2, M3 pilot, Paper C low-cost CPU. P2 = D.3c and other extensions. If one large new experiment fits, it is §4A.
 All cards dated before 16 Dec are historical unless named above.
+
+**19 Dec 01:11 — Codex delivery (coord/infra 7d0227e5f, branch 516c61f55) merged: research main e07616cd1 (8 doc/LaTeX files, PLAN one row R1-BC-EFFECT-SIZE, no code; D8 ok). compute -69 addendum 1: monotonicity guaranteed only for the optimal observable policy under nested signals. local -72 issued: independent proof check of the new C theory (after -66). Local and Writer: events of 01:06 pending, consumed at their next 30-minute poll (local round ended 00:55 before the cards, writer 00:42); no restart.** Handled tips: compute 2ad99f335, local 63386231a, writer daf07d490, infra 7d0227e5f.
 
 **19 Dec 01:06 — source correction relayed to local -65 (addendum 2) and writer -24 (addendum 1): the 520 are the published C1 Sweep 2 seven-task summary (P3 = split; 188 ≤ 0, 162 small positive, 170 ≥ δ; 1,695 rejected, 617 > 0, 174 ≥ δ; Z = 1,446/2,215 pooled). Published summaries only, no C1 read; unidentifiable classes marked; severe-loss bounds from per-node FKδ, MKδ, Z for Science; development sample only with its own denominator.** Handled tips unchanged.
 
