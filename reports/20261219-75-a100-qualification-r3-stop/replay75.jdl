@@ -1,0 +1,27 @@
+# compute/20261219-75 addendum 22 r3: A100 single-card dual-service qualification replay and c
+# Stable remote key: pbc-20261219-75-a100-qual-r3
+universe = container
+container_image = docker://ghcr.io/dowlingwong/r1-htc-gpu@sha256:49dd9900e0bbb004fe1f45573583cf0cffeb9fe3d98f0ef6d3aa16fb4fe75949
+executable = replay75.sh
+arguments =
+should_transfer_files = YES
+when_to_transfer_output = ON_EXIT_OR_EVICT
+transfer_input_files = replay75.py,sidecar_qual.py,replay_fixture.json,checks.sha256,support.tar,/ceph/dwong/paperc_a03_20261202/models/google_gemma-4-31B-it-Q4_K_M.gguf,/work/dwong/paperb/work/trackp-p4-cluster-20261125/T4_stage_kev-4b/models/qwen3.5-4b-base/model.safetensors-00001-of-00002.safetensors,/work/dwong/paperb/work/trackp-p4-cluster-20261125/T4_stage_kev-4b/models/qwen3.5-4b-base/model.safetensors-00002-of-00002.safetensors
+transfer_output_files = receipt
+output = replay.out
+error = replay.err
+log = pbc-20261219-75-a100-qual-r3.log
++ProbeName = "pbc-20261219-75-a100-qual-r3"
++RequestWalltime = 2400
+RequestCPUs = 2
+RequestMemory = 65536
+request_disk = 90000000
+request_GPUs = 1
++RemoteJob = True
+environment = "PBC_ASSIGNED=$$(AssignedGPUs:UNASSIGNED)"
+allowed_job_duration = 2400
+max_retries = 0
+periodic_hold = (NumJobStarts > 1) || (JobStatus == 1 && (NumJobStarts > 0 || NumJobMatches > 0 && LastVacateTime > 0)) || ((JobStatus == 2 || JobStatus == 6 || JobStatus == 7) && (time() - JobStartDate > 2280)) || (time() - QDate > 2700)
+periodic_hold_reason = "Single engineering qualification budget or attempt limit reached"
+requirements = (MY.NumJobStarts =?= UNDEFINED || MY.NumJobStarts == 0) && (TARGET.Machine =?= "c03-001-175.gridka.de") && (TARGET.GPUs_DeviceName =?= "NVIDIA A100-PCIE-40GB") && (TARGET.GPUs >= 1) && (TARGET.Arch == "X86_64") && (TARGET.OpSys == "LINUX")
+queue 1

@@ -1,0 +1,736 @@
+{
+  "after": {
+    "free": 40461,
+    "name": "NVIDIA A100-PCIE-40GB",
+    "total": 40960,
+    "used": 4,
+    "uuid": "GPU-adfd71c5-135a-106c-5c3a-61eb8e713132"
+  },
+  "assignment": {
+    "PBC_ASSIGNED": "GPU-adfd71c5",
+    "_CONDOR_AssignedGPUs": "GPU-adfd71c5",
+    "_CONDOR_MACHINE_AD": "GPU-adfd71c5"
+  },
+  "binaries": {
+    "libggml-cuda.so": "56bdbdc3bcfa109e57406af682c991ea4b1250d946a0ab95e6fc8135ac79859a",
+    "libggml-cuda.so.0": "56bdbdc3bcfa109e57406af682c991ea4b1250d946a0ab95e6fc8135ac79859a",
+    "libggml-cuda.so.0.27.0": "56bdbdc3bcfa109e57406af682c991ea4b1250d946a0ab95e6fc8135ac79859a",
+    "llama-server": "5ceec2eb60dce54a651d49361a076e5d3d051cf8fa87af8b0f4f801afb25185e"
+  },
+  "commit": "620d2225cc436ab0b001e3200e590e3b286ef9ab",
+  "cuda_visible_devices": "GPU-adfd71c5-135a-106c-5c3a-61eb8e713132",
+  "decision_checks": {},
+  "errors": [
+    "Traceback (most recent call last):\n  File \"/var/lib/condor/execute/dir_1380284/replay75.py\", line 556, in main\n    launch(\"proposer_ab\", prop_base, PROPOSER_PORT, cv, mode=\"co_ab\")\n  File \"/var/lib/condor/execute/dir_1380284/replay75.py\", line 285, in launch\n    sock.bind((\"127.0.0.1\", port))\nOSError: [Errno 98] Address already in use\n"
+  ],
+  "fallback_summary": {},
+  "finished": "2026-12-19T03:42:53Z",
+  "fixture": {
+    "sha256": "0048b8843eb88589407cbd6b066b289943eac87c0215ab0c7646e280a99e2cc4",
+    "steps": [
+      {
+        "node": "digits_mlp",
+        "prompt_chars": 2377,
+        "seed": 2448382708,
+        "sidecar_proposal_sha256": "9b0298cd102f5bb16d1379db3ea0bfeeb61c373f0f2148ee8e5e12a722b01fe4",
+        "sidecar_state_sha256": "bf6329b7ac8182ebe6a2f31d407bb60301eb0e3b55774fa2e0fe217766393bff",
+        "sidecar_state_tokens": 188,
+        "trial_id": "digits_mlp__s114-trial-002"
+      },
+      {
+        "node": "digits_mlp",
+        "prompt_chars": 2945,
+        "seed": 288021663,
+        "sidecar_proposal_sha256": "5a216f7a54b73240ccd6171500e3e2b149fb308d473e602de5c7e58ba3db2ed3",
+        "sidecar_state_sha256": "02a91491a7d81165c0d8dc51e6aa993d9e00abc1c34cd0e905dfa49ab03fcab9",
+        "sidecar_state_tokens": 308,
+        "trial_id": "digits_mlp__s104-trial-007"
+      },
+      {
+        "node": "openml_breast_w",
+        "prompt_chars": 3396,
+        "seed": 3953086542,
+        "sidecar_proposal_sha256": "487973bd89676ad13fa7b5eac8fafea9caac897b3fe0c323ed718f59a1811392",
+        "sidecar_state_sha256": "be25c5cec70d1abeeec4d741b45b661dbcc39dc8fb85a2046d1187c018ae7c7d",
+        "sidecar_state_tokens": 395,
+        "trial_id": "openml_breast_w__s105-trial-011"
+      },
+      {
+        "node": "openml_breast_w",
+        "prompt_chars": 3642,
+        "seed": 4088313717,
+        "sidecar_proposal_sha256": "c32f059b6961e645ce2c017903a6b967afe1d256f305a4702bab4d44db8a2366",
+        "sidecar_state_sha256": "bb30592b76e9632dc56e179d80ff0f5e8c0ae3bc5960b2350b1b1d060450c0b2",
+        "sidecar_state_tokens": 443,
+        "trial_id": "openml_breast_w__s105-trial-013"
+      },
+      {
+        "node": "openml_ionosphere",
+        "prompt_chars": 3255,
+        "seed": 2231542582,
+        "sidecar_proposal_sha256": "7b8f7c26d3401023fb2dce616abd9d925dad5f86c2b5ca87d1d1eb340a110e4f",
+        "sidecar_state_sha256": "2c3c232634638ac4161fef99d1ce6ea9c9bb9866e7b382ddc853a5baadb753de",
+        "sidecar_state_tokens": 368,
+        "trial_id": "openml_ionosphere__s103-trial-010"
+      },
+      {
+        "node": "openml_ionosphere",
+        "prompt_chars": 3597,
+        "seed": 1605670616,
+        "sidecar_proposal_sha256": "01c6e97f1155b370a79714415c190c98b5942877f4c2c61daf5ecbb242141cbf",
+        "sidecar_state_sha256": "cd0692caa39ff782421e4b9f8869ba4f458eea733b42d4d6d1ec71957b086ba7",
+        "sidecar_state_tokens": 450,
+        "trial_id": "openml_ionosphere__s103-trial-013"
+      },
+      {
+        "node": "tabular_mlp",
+        "prompt_chars": 3004,
+        "seed": 175526388,
+        "sidecar_proposal_sha256": "21b65f4322160ae62228c0df764ad673cac2b9b78fb9d2f2f94640699cfb6a25",
+        "sidecar_state_sha256": "7691b86d5a138f819d4b333e7da96ed8d850dbd74a780f242f0913a4464d312f",
+        "sidecar_state_tokens": 306,
+        "trial_id": "tabular_mlp__s102-trial-007"
+      },
+      {
+        "node": "tabular_mlp",
+        "prompt_chars": 3382,
+        "seed": 1132846510,
+        "sidecar_proposal_sha256": "ec3e8a268176cf50423e12fe0899a9d0438beda47e6ead057d2e9b6f2cf2d49a",
+        "sidecar_state_sha256": "1d9d202f0f9a63e6811f824eebe44283b02ca623ba9bc09c63b399ac2732fdec",
+        "sidecar_state_tokens": 380,
+        "trial_id": "tabular_mlp__s102-trial-010"
+      }
+    ]
+  },
+  "fixture_sha256": "0048b8843eb88589407cbd6b066b289943eac87c0215ab0c7646e280a99e2cc4",
+  "hashes": {
+    ".gitattributes": "34448b82c17d60fec9b65b1f093c115ddbaadc04beb1b0140b6bfed2e012a930",
+    "LICENSE": "50cbab8a892c5f2993b8c7351a99182507472def3b1374558308605d99b86b32",
+    "README.md": "76ead24ea3de5a52610c755ffa0b6e7cb51e3c413f124a3776bc6f16b694474e",
+    "config.json": "ddc63e1c717afa86c865bb5e01313d89d72bb53b97ad4a8a03ba8510c0621670",
+    "google_gemma-4-31B-it-Q4_K_M.gguf": "2959c1b0a4f792493bb0092846ea06aec54547e47be979c282634d938d501b75",
+    "merges.txt": "a9d356d7bdf1ef4949e3e748e95b8e10ad9d4e2e838eddc38a0a7b6b94d1db8d",
+    "model.safetensors-00001-of-00002.safetensors": "df547074dce70532a0493e5433152bd17a65efb89088cfabc2e7e2371a93d712",
+    "model.safetensors-00002-of-00002.safetensors": "590fbaac095dd31db886c322d9d2f7df47777966391acf306ddddc3e4e3a15ef",
+    "model.safetensors.index.json": "eae340074abb0a5f31a6621f7ae8e8248a7c1790df04a722c4e4b70c2a6d1dbb",
+    "preprocessor_config.json": "27225450ac9c6529872ee1924fcb0962ff5634834f817040f444118116f4e516",
+    "tokenizer.json": "fe000e3ed39ed12b8d2481d527d44f93c65d37e87645d2dcc80d1bf9d50d2927",
+    "tokenizer_config.json": "3891e840d7dc5fca0af33d3a25083a735e36fe06214e3f707024820cb6b9f89c",
+    "video_preprocessor_config.json": "d039cd7d88b3502a99edd455496b75b44ecf7dd3b3669748bafac37e6cecc085",
+    "vocab.json": "ce99b4cb2983d118806ce0a8b777a35b093e2000a503ebde25853284c9dfa003"
+  },
+  "http_exchanges": [
+    {
+      "body": "{\"choices\":[{\"finish_reason\":\"stop\",\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"{\\\"summary\\\": \\\"reduce-alpha-1e-5\\\", \\\"rationale\\\": \\\"Reducing L2 regularization may allow the model to fit the digits data more closely, potentially increasing validation accuracy.\\\", \\\"objective\\\": \\\"In train.py, change ALPHA from 1e-4 to 1e-5. Edit only train.py.\\\", \\\"param\\\": \\\"ALPHA\\\", \\\"old_value\\\": \\\"1e-4\\\", \\\"new_value\\\": \\\"1e-5\\\"}\"}}],\"created\":1797651692,\"model\":\"gemma4_31b\",\"system_fingerprint\":\"b11669-620d2225c\",\"object\":\"chat.completion\",\"usage\":{\"completion_tokens\":98,\"prompt_tokens\":687,\"total_tokens\":785,\"prompt_tokens_details\":{\"cached_tokens\":0}},\"id\":\"chatcmpl-NhrKzjPJ7ssPfa3zPkdUW321BTwizER8\",\"timings\":{\"cache_n\":0,\"prompt_n\":687,\"prompt_ms\":872.77,\"prompt_per_token_ms\":1.2704075691411936,\"prompt_per_second\":787.148962498711,\"predicted_n\":98,\"predicted_ms\":2753.291,\"predicted_per_token_ms\":28.384443298969074,\"predicted_per_second\":35.23056589368868}}",
+      "body_truncated": false,
+      "error": null,
+      "exception_chain": [],
+      "mode": "isolated_proposer",
+      "ok": true,
+      "raw_bytes": 969,
+      "seconds": 3.632554285999504,
+      "service": "proposer",
+      "status": 200,
+      "step_index": 0,
+      "trial_id": "digits_mlp__s114-trial-002"
+    },
+    {
+      "body": "{\"choices\":[{\"finish_reason\":\"stop\",\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"{\\\"summary\\\": \\\"reduce-learning-rate-1e-4\\\", \\\"rationale\\\": \\\"A smaller learning rate can lead to better convergence and higher accuracy by avoiding overshooting the local minimum.\\\", \\\"objective\\\": \\\"In train.py, change LEARNING_RATE_INIT from 1e-3 to 1e-4. Edit only train.py.\\\", \\\"param\\\": \\\"LEARNING_RATE_INIT\\\", \\\"old_value\\\": \\\"1e-3\\\", \\\"new_value\\\": \\\"1e-4\\\"}\"}}],\"created\":1797651696,\"model\":\"gemma4_31b\",\"system_fingerprint\":\"b11669-620d2225c\",\"object\":\"chat.completion\",\"usage\":{\"completion_tokens\":109,\"prompt_tokens\":964,\"total_tokens\":1073,\"prompt_tokens_details\":{\"cached_tokens\":0}},\"id\":\"chatcmpl-3Bw2WzWEl4X2swloJCUydsctCXAYmm8e\",\"timings\":{\"cache_n\":0,\"prompt_n\":964,\"prompt_ms\":1043.296,\"prompt_per_token_ms\":1.0822572614107884,\"prompt_per_second\":923.9947244118639,\"predicted_n\":109,\"predicted_ms\":3085.73,\"predicted_per_token_ms\":28.571574074074075,\"predicted_per_second\":34.99982176016696}}",
+      "body_truncated": false,
+      "error": null,
+      "exception_chain": [],
+      "mode": "isolated_proposer",
+      "ok": true,
+      "raw_bytes": 999,
+      "seconds": 4.304998247011099,
+      "service": "proposer",
+      "status": 200,
+      "step_index": 1,
+      "trial_id": "digits_mlp__s104-trial-007"
+    },
+    {
+      "body": "{\"choices\":[{\"finish_reason\":\"stop\",\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"{\\\"summary\\\": \\\"reduce-C-0.1\\\", \\\"rationale\\\": \\\"Previous attempts to increase C failed, suggesting that stronger regularization (lower C) may better generalize and improve AUC.\\\", \\\"objective\\\": \\\"In config.yaml, change C from 0.3 to 0.1. Edit only config.yaml.\\\", \\\"param\\\": \\\"C\\\", \\\"old_value\\\": \\\"0.3\\\", \\\"new_value\\\": \\\"0.1\\\"}\"}}],\"created\":1797651700,\"model\":\"gemma4_31b\",\"system_fingerprint\":\"b11669-620d2225c\",\"object\":\"chat.completion\",\"usage\":{\"completion_tokens\":94,\"prompt_tokens\":1238,\"total_tokens\":1332,\"prompt_tokens_details\":{\"cached_tokens\":0}},\"id\":\"chatcmpl-pXUM2EAQ2tBcUMefump8hMxZTXtrs1io\",\"timings\":{\"cache_n\":0,\"prompt_n\":1238,\"prompt_ms\":1326.745,\"prompt_per_token_ms\":1.0716841680129239,\"prompt_per_second\":933.1107334114695,\"predicted_n\":94,\"predicted_ms\":2677.156,\"predicted_per_token_ms\":28.786623655913978,\"predicted_per_second\":34.73835667402273}}",
+      "body_truncated": false,
+      "error": null,
+      "exception_chain": [],
+      "mode": "isolated_proposer",
+      "ok": true,
+      "raw_bytes": 965,
+      "seconds": 4.246623970000655,
+      "service": "proposer",
+      "status": 200,
+      "step_index": 2,
+      "trial_id": "openml_breast_w__s105-trial-011"
+    },
+    {
+      "body": "{\"choices\":[{\"finish_reason\":\"stop\",\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"{\\\"summary\\\": \\\"reduce-C-0.1\\\", \\\"rationale\\\": \\\"Increasing C consistently led to performance degradation, suggesting that stronger regularization is needed to prevent overfitting on this dataset.\\\", \\\"objective\\\": \\\"In config.yaml, change C from 0.3 to 0.1. Edit only config.yaml.\\\", \\\"param\\\": \\\"C\\\", \\\"old_value\\\": \\\"0.3\\\", \\\"new_value\\\": \\\"0.1\\\"}\"}}],\"created\":1797651705,\"model\":\"gemma4_31b\",\"system_fingerprint\":\"b11669-620d2225c\",\"object\":\"chat.completion\",\"usage\":{\"completion_tokens\":93,\"prompt_tokens\":1374,\"total_tokens\":1467,\"prompt_tokens_details\":{\"cached_tokens\":0}},\"id\":\"chatcmpl-3MB0mYKK92kFFl82HHCNedBeeI4I3E3z\",\"timings\":{\"cache_n\":0,\"prompt_n\":1374,\"prompt_ms\":1463.324,\"prompt_per_token_ms\":1.06501018922853,\"prompt_per_second\":938.9581528082639,\"predicted_n\":93,\"predicted_ms\":2648.254,\"predicted_per_token_ms\":28.78536956521739,\"predicted_per_second\":34.73987011819864}}",
+      "body_truncated": false,
+      "error": null,
+      "exception_chain": [],
+      "mode": "isolated_proposer",
+      "ok": true,
+      "raw_bytes": 981,
+      "seconds": 4.385612158992444,
+      "service": "proposer",
+      "status": 200,
+      "step_index": 3,
+      "trial_id": "openml_breast_w__s105-trial-013"
+    },
+    {
+      "body": "{\"choices\":[{\"finish_reason\":\"stop\",\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"{\\\"summary\\\": \\\"reduce-C-0.8\\\", \\\"rationale\\\": \\\"Since increasing C beyond 1.0 led to a performance drop, slightly increasing regularization by reducing C may improve generalization.\\\", \\\"objective\\\": \\\"In config.yaml, change C from 1.0 to 0.8. Edit only config.yaml.\\\", \\\"param\\\": \\\"C\\\", \\\"old_value\\\": \\\"1.0\\\", \\\"new_value\\\": \\\"0.8\\\"}\"}}],\"created\":1797651709,\"model\":\"gemma4_31b\",\"system_fingerprint\":\"b11669-620d2225c\",\"object\":\"chat.completion\",\"usage\":{\"completion_tokens\":96,\"prompt_tokens\":1147,\"total_tokens\":1243,\"prompt_tokens_details\":{\"cached_tokens\":0}},\"id\":\"chatcmpl-L2bxJ6H1ThPSLYvUvh3NghGcutB6n3hI\",\"timings\":{\"cache_n\":0,\"prompt_n\":1147,\"prompt_ms\":1246.011,\"prompt_per_token_ms\":1.0863217088055797,\"prompt_per_second\":920.5376196518329,\"predicted_n\":96,\"predicted_ms\":2731.66,\"predicted_per_token_ms\":28.754315789473683,\"predicted_per_second\":34.77738810832973}}",
+      "body_truncated": false,
+      "error": null,
+      "exception_chain": [],
+      "mode": "isolated_proposer",
+      "ok": true,
+      "raw_bytes": 969,
+      "seconds": 4.261812665004982,
+      "service": "proposer",
+      "status": 200,
+      "step_index": 4,
+      "trial_id": "openml_ionosphere__s103-trial-010"
+    },
+    {
+      "body": "{\"choices\":[{\"finish_reason\":\"stop\",\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"{\\\"summary\\\": \\\"reduce-C-0.7\\\", \\\"rationale\\\": \\\"Since increasing C beyond 1.0 led to a performance drop, exploring a slightly more regularized model may improve generalization.\\\", \\\"objective\\\": \\\"In config.yaml, change C from 1.0 to 0.7. Edit only config.yaml.\\\", \\\"param\\\": \\\"C\\\", \\\"old_value\\\": \\\"1.0\\\", \\\"new_value\\\": \\\"0.7\\\"}\"}}],\"created\":1797651713,\"model\":\"gemma4_31b\",\"system_fingerprint\":\"b11669-620d2225c\",\"object\":\"chat.completion\",\"usage\":{\"completion_tokens\":97,\"prompt_tokens\":1303,\"total_tokens\":1400,\"prompt_tokens_details\":{\"cached_tokens\":0}},\"id\":\"chatcmpl-aYBf3okRU2wLPjt4RUSwVw33WVUeq1ed\",\"timings\":{\"cache_n\":0,\"prompt_n\":1303,\"prompt_ms\":1405.589,\"prompt_per_token_ms\":1.078732924021489,\"prompt_per_second\":927.0135153305839,\"predicted_n\":97,\"predicted_ms\":2768.169,\"predicted_per_token_ms\":28.83509375,\"predicted_per_second\":34.67996354268833}}",
+      "body_truncated": false,
+      "error": null,
+      "exception_chain": [],
+      "mode": "isolated_proposer",
+      "ok": true,
+      "raw_bytes": 957,
+      "seconds": 4.446959851004067,
+      "service": "proposer",
+      "status": 200,
+      "step_index": 5,
+      "trial_id": "openml_ionosphere__s103-trial-013"
+    },
+    {
+      "body": "{\"choices\":[{\"finish_reason\":\"stop\",\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"{\\\"summary\\\": \\\"reduce-alpha-1e-4\\\", \\\"rationale\\\": \\\"Reducing regularization may allow the model to capture more signal from the informative features despite the label noise.\\\", \\\"objective\\\": \\\"In train.py, change ALPHA from 1e-3 to 1e-4. Edit only train.py.\\\", \\\"param\\\": \\\"ALPHA\\\", \\\"old_value\\\": \\\"1e-3\\\", \\\"new_value\\\": \\\"1e-4\\\"}\"}}],\"created\":1797651718,\"model\":\"gemma4_31b\",\"system_fingerprint\":\"b11669-620d2225c\",\"object\":\"chat.completion\",\"usage\":{\"completion_tokens\":96,\"prompt_tokens\":1014,\"total_tokens\":1110,\"prompt_tokens_details\":{\"cached_tokens\":0}},\"id\":\"chatcmpl-31zsNQKRuNBG8cIwCORWpnKiWy7GyU1z\",\"timings\":{\"cache_n\":0,\"prompt_n\":1014,\"prompt_ms\":1100.614,\"prompt_per_token_ms\":1.0854181459566075,\"prompt_per_second\":921.3039267172687,\"predicted_n\":96,\"predicted_ms\":2743.764,\"predicted_per_token_ms\":28.881726315789475,\"predicted_per_second\":34.6239691168774}}",
+      "body_truncated": false,
+      "error": null,
+      "exception_chain": [],
+      "mode": "isolated_proposer",
+      "ok": true,
+      "raw_bytes": 968,
+      "seconds": 4.121670925000217,
+      "service": "proposer",
+      "status": 200,
+      "step_index": 6,
+      "trial_id": "tabular_mlp__s102-trial-007"
+    },
+    {
+      "body": "{\"choices\":[{\"finish_reason\":\"stop\",\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"{\\\"summary\\\": \\\"reduce-learning-rate-5e-4\\\", \\\"rationale\\\": \\\"Reducing the learning rate can lead to more stable convergence and better generalization on noisy tabular data.\\\", \\\"objective\\\": \\\"In train.py, change LEARNING_RATE_INIT from 1e-3 to 5e-4. Edit only train.py.\\\", \\\"param\\\": \\\"LEARNING_RATE_INIT\\\", \\\"old_value\\\": \\\"1e-3\\\", \\\"new_value\\\": \\\"5e-4\\\"}\"}}],\"created\":1797651722,\"model\":\"gemma4_31b\",\"system_fingerprint\":\"b11669-620d2225c\",\"object\":\"chat.completion\",\"usage\":{\"completion_tokens\":107,\"prompt_tokens\":1212,\"total_tokens\":1319,\"prompt_tokens_details\":{\"cached_tokens\":0}},\"id\":\"chatcmpl-vTU1N6YO4TSamHq3gQHnYQfM8XxloCil\",\"timings\":{\"cache_n\":0,\"prompt_n\":1212,\"prompt_ms\":1311.866,\"prompt_per_token_ms\":1.0823976897689769,\"prompt_per_second\":923.8748469737,\"predicted_n\":107,\"predicted_ms\":3082.893,\"predicted_per_token_ms\":29.083896226415096,\"predicted_per_second\":34.383288683713644}}",
+      "body_truncated": false,
+      "error": null,
+      "exception_chain": [],
+      "mode": "isolated_proposer",
+      "ok": true,
+      "raw_bytes": 993,
+      "seconds": 4.646284369999194,
+      "service": "proposer",
+      "status": 200,
+      "step_index": 7,
+      "trial_id": "tabular_mlp__s102-trial-010"
+    },
+    {
+      "body": "{\"probs\": [0.00014217241048250823, 0.09680563640286834, 0.08123533899184465, 0.17895292630295018, 0.1775439109444226, 0.1539296444357158, 0.11947410512506457, 0.08005671534205912, 0.06154494219946267, 0.03912359538958905, 0.006153828801615406, 0.00503718365392507], \"version\": \"A5/c3_sidecar/v1/Qwen/Qwen3.5-4B-Base@1001bb4d826a52d1f399e183466143f4da7b741b\", \"digest\": \"a27ed3f1cd136a8aaef6104f84d40c39defa7ecee3138b7b3a75a00c14caea0e\", \"compute_s\": 0.25995447700552177}",
+      "body_truncated": false,
+      "error": null,
+      "exception_chain": [],
+      "mode": "isolated_sidecar",
+      "ok": true,
+      "raw_bytes": 470,
+      "seconds": 0.26168604200938717,
+      "service": "sidecar",
+      "status": 200,
+      "step_index": 0,
+      "trial_id": "digits_mlp__s114-trial-002"
+    },
+    {
+      "body": "{\"probs\": [0.00042417656352408765, 0.026748524709865384, 0.03841195412085885, 0.08019611392480888, 0.15459007532789054, 0.192561840543501, 0.18916206939048563, 0.15751642517933212, 0.11130586309777614, 0.03957686395399177, 0.005234668452104618, 0.004271424735861017], \"version\": \"A5/c3_sidecar/v1/Qwen/Qwen3.5-4B-Base@1001bb4d826a52d1f399e183466143f4da7b741b\", \"digest\": \"a27ed3f1cd136a8aaef6104f84d40c39defa7ecee3138b7b3a75a00c14caea0e\", \"compute_s\": 0.2828014980041189}",
+      "body_truncated": false,
+      "error": null,
+      "exception_chain": [],
+      "mode": "isolated_sidecar",
+      "ok": true,
+      "raw_bytes": 471,
+      "seconds": 0.28462648201093543,
+      "service": "sidecar",
+      "status": 200,
+      "step_index": 1,
+      "trial_id": "digits_mlp__s104-trial-007"
+    },
+    {
+      "body": "{\"probs\": [7.043201414581816e-05, 0.006271054138558955, 0.004589190033008265, 0.05410734668251839, 0.1644034854762886, 0.28154119245314035, 0.21834929114756654, 0.16699701582478557, 0.08595613133917185, 0.015431213534962317, 0.0011425545186775823, 0.0011410928371757298], \"version\": \"A5/c3_sidecar/v1/Qwen/Qwen3.5-4B-Base@1001bb4d826a52d1f399e183466143f4da7b741b\", \"digest\": \"a27ed3f1cd136a8aaef6104f84d40c39defa7ecee3138b7b3a75a00c14caea0e\", \"compute_s\": 0.3065623720030999}",
+      "body_truncated": false,
+      "error": null,
+      "exception_chain": [],
+      "mode": "isolated_sidecar",
+      "ok": true,
+      "raw_bytes": 475,
+      "seconds": 0.30836563601042144,
+      "service": "sidecar",
+      "status": 200,
+      "step_index": 2,
+      "trial_id": "openml_breast_w__s105-trial-011"
+    },
+    {
+      "body": "{\"probs\": [7.484410777590147e-05, 0.007029993716309373, 0.004768895274748908, 0.056140189781754085, 0.16698733878244756, 0.2906932900564805, 0.21805970683840037, 0.159252686645708, 0.08033080271912567, 0.014325353727994214, 0.0011952465603220998, 0.0011416517889333182], \"version\": \"A5/c3_sidecar/v1/Qwen/Qwen3.5-4B-Base@1001bb4d826a52d1f399e183466143f4da7b741b\", \"digest\": \"a27ed3f1cd136a8aaef6104f84d40c39defa7ecee3138b7b3a75a00c14caea0e\", \"compute_s\": 0.2837115000002086}",
+      "body_truncated": false,
+      "error": null,
+      "exception_chain": [],
+      "mode": "isolated_sidecar",
+      "ok": true,
+      "raw_bytes": 474,
+      "seconds": 0.28556539499550126,
+      "service": "sidecar",
+      "status": 200,
+      "step_index": 3,
+      "trial_id": "openml_breast_w__s105-trial-013"
+    },
+    {
+      "body": "{\"probs\": [0.0013011549738180116, 0.002578810019026705, 0.001685600604829217, 0.012173602102353437, 0.11468925540953569, 0.20965324927734028, 0.2528731791235826, 0.25847208716665565, 0.1319417834071039, 0.012492634558397086, 0.0010311114069019903, 0.0011075319504553983], \"version\": \"A5/c3_sidecar/v1/Qwen/Qwen3.5-4B-Base@1001bb4d826a52d1f399e183466143f4da7b741b\", \"digest\": \"a27ed3f1cd136a8aaef6104f84d40c39defa7ecee3138b7b3a75a00c14caea0e\", \"compute_s\": 0.281938115003868}",
+      "body_truncated": false,
+      "error": null,
+      "exception_chain": [],
+      "mode": "isolated_sidecar",
+      "ok": true,
+      "raw_bytes": 474,
+      "seconds": 0.28370373000507243,
+      "service": "sidecar",
+      "status": 200,
+      "step_index": 4,
+      "trial_id": "openml_ionosphere__s103-trial-010"
+    },
+    {
+      "body": "{\"probs\": [0.00011643509469288993, 0.004156238057768079, 0.0030871427931905703, 0.030419887959173084, 0.16843747126196304, 0.24437363330244743, 0.2204918141693675, 0.20531329716492744, 0.10695887148665563, 0.015065344532495601, 0.0008336875460828759, 0.0007461766312359407], \"version\": \"A5/c3_sidecar/v1/Qwen/Qwen3.5-4B-Base@1001bb4d826a52d1f399e183466143f4da7b741b\", \"digest\": \"a27ed3f1cd136a8aaef6104f84d40c39defa7ecee3138b7b3a75a00c14caea0e\", \"compute_s\": 0.2912775480072014}",
+      "body_truncated": false,
+      "error": null,
+      "exception_chain": [],
+      "mode": "isolated_sidecar",
+      "ok": true,
+      "raw_bytes": 478,
+      "seconds": 0.2930290630029049,
+      "service": "sidecar",
+      "status": 200,
+      "step_index": 5,
+      "trial_id": "openml_ionosphere__s103-trial-013"
+    },
+    {
+      "body": "{\"probs\": [0.00017732230446942913, 0.030279992762899877, 0.025032411710956142, 0.07599347890017903, 0.13169198982368505, 0.15218898889890203, 0.14431680273738517, 0.1577017890866394, 0.1665327032099498, 0.09002872837905654, 0.014677478812920306, 0.011378313372957216], \"version\": \"A5/c3_sidecar/v1/Qwen/Qwen3.5-4B-Base@1001bb4d826a52d1f399e183466143f4da7b741b\", \"digest\": \"a27ed3f1cd136a8aaef6104f84d40c39defa7ecee3138b7b3a75a00c14caea0e\", \"compute_s\": 0.2626673640043009}",
+      "body_truncated": false,
+      "error": null,
+      "exception_chain": [],
+      "mode": "isolated_sidecar",
+      "ok": true,
+      "raw_bytes": 472,
+      "seconds": 0.26436499098781496,
+      "service": "sidecar",
+      "status": 200,
+      "step_index": 6,
+      "trial_id": "tabular_mlp__s102-trial-007"
+    },
+    {
+      "body": "{\"probs\": [0.00028886376772866557, 0.06069985706028413, 0.03219635907932911, 0.09992640752981245, 0.1924388870468964, 0.22781948124224516, 0.15556455482416137, 0.1093910754386056, 0.08067623675117373, 0.03141845119104486, 0.005363850313826394, 0.0042159757548920615], \"version\": \"A5/c3_sidecar/v1/Qwen/Qwen3.5-4B-Base@1001bb4d826a52d1f399e183466143f4da7b741b\", \"digest\": \"a27ed3f1cd136a8aaef6104f84d40c39defa7ecee3138b7b3a75a00c14caea0e\", \"compute_s\": 0.2821332539897412}",
+      "body_truncated": false,
+      "error": null,
+      "exception_chain": [],
+      "mode": "isolated_sidecar",
+      "ok": true,
+      "raw_bytes": 471,
+      "seconds": 0.2838606190052815,
+      "service": "sidecar",
+      "status": 200,
+      "step_index": 7,
+      "trial_id": "tabular_mlp__s102-trial-010"
+    }
+  ],
+  "image": "ghcr.io/dowlingwong/r1-htc-gpu@sha256:49dd9900e0bbb004fe1f45573583cf0cffeb9fe3d98f0ef6d3aa16fb4fe75949",
+  "initial": {
+    "free": 40461,
+    "name": "NVIDIA A100-PCIE-40GB",
+    "total": 40960,
+    "used": 4,
+    "uuid": "GPU-adfd71c5-135a-106c-5c3a-61eb8e713132"
+  },
+  "job_ad": {
+    "RemoteWallClockTime": null,
+    "containerimage": "docker://ghcr.io/dowlingwong/r1-htc-gpu@sha256:49dd9900e0bbb004fe1f45573583cf0cffeb9fe3d98f0ef6d3aa16fb4fe75949",
+    "globaljobid": "deepthought.etp.kit.edu#760395.0#1797651313",
+    "jobstartdate": "1797651362",
+    "numjobstarts": "0",
+    "qdate": "1797651313",
+    "requestgpus": "1"
+  },
+  "key": "pbc-20261219-75-a100-qual-r3",
+  "modes": {
+    "isolated_proposer": {
+      "min_free_mib": 18881,
+      "peak_gpu_mib": 21583,
+      "samples": 78
+    },
+    "isolated_sidecar": {
+      "min_free_mib": 31335,
+      "peak_gpu_mib": 9129,
+      "samples": 81
+    }
+  },
+  "prop_matching": {},
+  "request_failures": [],
+  "requests": [
+    {
+      "mode": "isolated_proposer",
+      "responses": [
+        {
+          "completion_tokens": 98,
+          "content": "{\"summary\": \"reduce-alpha-1e-5\", \"rationale\": \"Reducing L2 regularization may allow the model to fit the digits data more closely, potentially increasing validation accuracy.\", \"objective\": \"In train.py, change ALPHA from 1e-4 to 1e-5. Edit only train.py.\", \"param\": \"ALPHA\", \"old_value\": \"1e-4\", \"new_value\": \"1e-5\"}",
+          "content_sha256": "2d48b7ce6ffaa9fd42dbb81aa38328f019b117da775853efb2314c53e4252822",
+          "prompt_tokens": 687,
+          "raw_bytes": 969,
+          "seconds": 3.632554285999504
+        },
+        {
+          "completion_tokens": 109,
+          "content": "{\"summary\": \"reduce-learning-rate-1e-4\", \"rationale\": \"A smaller learning rate can lead to better convergence and higher accuracy by avoiding overshooting the local minimum.\", \"objective\": \"In train.py, change LEARNING_RATE_INIT from 1e-3 to 1e-4. Edit only train.py.\", \"param\": \"LEARNING_RATE_INIT\", \"old_value\": \"1e-3\", \"new_value\": \"1e-4\"}",
+          "content_sha256": "70dd705ba93fb73f7191e3eb951cb21ba8958e19e22691f01e982e2637b425cf",
+          "prompt_tokens": 964,
+          "raw_bytes": 999,
+          "seconds": 4.304998247011099
+        },
+        {
+          "completion_tokens": 94,
+          "content": "{\"summary\": \"reduce-C-0.1\", \"rationale\": \"Previous attempts to increase C failed, suggesting that stronger regularization (lower C) may better generalize and improve AUC.\", \"objective\": \"In config.yaml, change C from 0.3 to 0.1. Edit only config.yaml.\", \"param\": \"C\", \"old_value\": \"0.3\", \"new_value\": \"0.1\"}",
+          "content_sha256": "406a8672f2a999d8b6b18b0668b8a9577867c8ec948b8c4875157e7c33c882aa",
+          "prompt_tokens": 1238,
+          "raw_bytes": 965,
+          "seconds": 4.246623970000655
+        },
+        {
+          "completion_tokens": 93,
+          "content": "{\"summary\": \"reduce-C-0.1\", \"rationale\": \"Increasing C consistently led to performance degradation, suggesting that stronger regularization is needed to prevent overfitting on this dataset.\", \"objective\": \"In config.yaml, change C from 0.3 to 0.1. Edit only config.yaml.\", \"param\": \"C\", \"old_value\": \"0.3\", \"new_value\": \"0.1\"}",
+          "content_sha256": "8e3008342db128ab196b3d27fe80c6c88664ebaba580057ea573709a0ec4ac1a",
+          "prompt_tokens": 1374,
+          "raw_bytes": 981,
+          "seconds": 4.385612158992444
+        },
+        {
+          "completion_tokens": 96,
+          "content": "{\"summary\": \"reduce-C-0.8\", \"rationale\": \"Since increasing C beyond 1.0 led to a performance drop, slightly increasing regularization by reducing C may improve generalization.\", \"objective\": \"In config.yaml, change C from 1.0 to 0.8. Edit only config.yaml.\", \"param\": \"C\", \"old_value\": \"1.0\", \"new_value\": \"0.8\"}",
+          "content_sha256": "29c41f8947e80e5c6615de2fa54b0a28b0a8e0583f554659ad202ff735cbccfa",
+          "prompt_tokens": 1147,
+          "raw_bytes": 969,
+          "seconds": 4.261812665004982
+        },
+        {
+          "completion_tokens": 97,
+          "content": "{\"summary\": \"reduce-C-0.7\", \"rationale\": \"Since increasing C beyond 1.0 led to a performance drop, exploring a slightly more regularized model may improve generalization.\", \"objective\": \"In config.yaml, change C from 1.0 to 0.7. Edit only config.yaml.\", \"param\": \"C\", \"old_value\": \"1.0\", \"new_value\": \"0.7\"}",
+          "content_sha256": "e36c6708e8dd8177eaac127156101113b7c2c9cafee492bc7043c6be349525d5",
+          "prompt_tokens": 1303,
+          "raw_bytes": 957,
+          "seconds": 4.446959851004067
+        },
+        {
+          "completion_tokens": 96,
+          "content": "{\"summary\": \"reduce-alpha-1e-4\", \"rationale\": \"Reducing regularization may allow the model to capture more signal from the informative features despite the label noise.\", \"objective\": \"In train.py, change ALPHA from 1e-3 to 1e-4. Edit only train.py.\", \"param\": \"ALPHA\", \"old_value\": \"1e-3\", \"new_value\": \"1e-4\"}",
+          "content_sha256": "68445de00670383991caa2f8e033063461d8fd31abcd362afec69b0da99a5ca7",
+          "prompt_tokens": 1014,
+          "raw_bytes": 968,
+          "seconds": 4.121670925000217
+        },
+        {
+          "completion_tokens": 107,
+          "content": "{\"summary\": \"reduce-learning-rate-5e-4\", \"rationale\": \"Reducing the learning rate can lead to more stable convergence and better generalization on noisy tabular data.\", \"objective\": \"In train.py, change LEARNING_RATE_INIT from 1e-3 to 5e-4. Edit only train.py.\", \"param\": \"LEARNING_RATE_INIT\", \"old_value\": \"1e-3\", \"new_value\": \"5e-4\"}",
+          "content_sha256": "d3293e45364628d4f7976501750a8cf9760908467235729ec68e2deb68fb2f38",
+          "prompt_tokens": 1212,
+          "raw_bytes": 993,
+          "seconds": 4.646284369999194
+        }
+      ]
+    },
+    {
+      "mode": "isolated_sidecar",
+      "responses": [
+        {
+          "compute_s": 0.25995447700552177,
+          "digest": "a27ed3f1cd136a8aaef6104f84d40c39defa7ecee3138b7b3a75a00c14caea0e",
+          "probs": [
+            0.00014217241048250823,
+            0.09680563640286834,
+            0.08123533899184465,
+            0.17895292630295018,
+            0.1775439109444226,
+            0.1539296444357158,
+            0.11947410512506457,
+            0.08005671534205912,
+            0.06154494219946267,
+            0.03912359538958905,
+            0.006153828801615406,
+            0.00503718365392507
+          ],
+          "seconds": 0.26168604200938717,
+          "version": "A5/c3_sidecar/v1/Qwen/Qwen3.5-4B-Base@1001bb4d826a52d1f399e183466143f4da7b741b"
+        },
+        {
+          "compute_s": 0.2828014980041189,
+          "digest": "a27ed3f1cd136a8aaef6104f84d40c39defa7ecee3138b7b3a75a00c14caea0e",
+          "probs": [
+            0.00042417656352408765,
+            0.026748524709865384,
+            0.03841195412085885,
+            0.08019611392480888,
+            0.15459007532789054,
+            0.192561840543501,
+            0.18916206939048563,
+            0.15751642517933212,
+            0.11130586309777614,
+            0.03957686395399177,
+            0.005234668452104618,
+            0.004271424735861017
+          ],
+          "seconds": 0.28462648201093543,
+          "version": "A5/c3_sidecar/v1/Qwen/Qwen3.5-4B-Base@1001bb4d826a52d1f399e183466143f4da7b741b"
+        },
+        {
+          "compute_s": 0.3065623720030999,
+          "digest": "a27ed3f1cd136a8aaef6104f84d40c39defa7ecee3138b7b3a75a00c14caea0e",
+          "probs": [
+            7.043201414581816e-05,
+            0.006271054138558955,
+            0.004589190033008265,
+            0.05410734668251839,
+            0.1644034854762886,
+            0.28154119245314035,
+            0.21834929114756654,
+            0.16699701582478557,
+            0.08595613133917185,
+            0.015431213534962317,
+            0.0011425545186775823,
+            0.0011410928371757298
+          ],
+          "seconds": 0.30836563601042144,
+          "version": "A5/c3_sidecar/v1/Qwen/Qwen3.5-4B-Base@1001bb4d826a52d1f399e183466143f4da7b741b"
+        },
+        {
+          "compute_s": 0.2837115000002086,
+          "digest": "a27ed3f1cd136a8aaef6104f84d40c39defa7ecee3138b7b3a75a00c14caea0e",
+          "probs": [
+            7.484410777590147e-05,
+            0.007029993716309373,
+            0.004768895274748908,
+            0.056140189781754085,
+            0.16698733878244756,
+            0.2906932900564805,
+            0.21805970683840037,
+            0.159252686645708,
+            0.08033080271912567,
+            0.014325353727994214,
+            0.0011952465603220998,
+            0.0011416517889333182
+          ],
+          "seconds": 0.28556539499550126,
+          "version": "A5/c3_sidecar/v1/Qwen/Qwen3.5-4B-Base@1001bb4d826a52d1f399e183466143f4da7b741b"
+        },
+        {
+          "compute_s": 0.281938115003868,
+          "digest": "a27ed3f1cd136a8aaef6104f84d40c39defa7ecee3138b7b3a75a00c14caea0e",
+          "probs": [
+            0.0013011549738180116,
+            0.002578810019026705,
+            0.001685600604829217,
+            0.012173602102353437,
+            0.11468925540953569,
+            0.20965324927734028,
+            0.2528731791235826,
+            0.25847208716665565,
+            0.1319417834071039,
+            0.012492634558397086,
+            0.0010311114069019903,
+            0.0011075319504553983
+          ],
+          "seconds": 0.28370373000507243,
+          "version": "A5/c3_sidecar/v1/Qwen/Qwen3.5-4B-Base@1001bb4d826a52d1f399e183466143f4da7b741b"
+        },
+        {
+          "compute_s": 0.2912775480072014,
+          "digest": "a27ed3f1cd136a8aaef6104f84d40c39defa7ecee3138b7b3a75a00c14caea0e",
+          "probs": [
+            0.00011643509469288993,
+            0.004156238057768079,
+            0.0030871427931905703,
+            0.030419887959173084,
+            0.16843747126196304,
+            0.24437363330244743,
+            0.2204918141693675,
+            0.20531329716492744,
+            0.10695887148665563,
+            0.015065344532495601,
+            0.0008336875460828759,
+            0.0007461766312359407
+          ],
+          "seconds": 0.2930290630029049,
+          "version": "A5/c3_sidecar/v1/Qwen/Qwen3.5-4B-Base@1001bb4d826a52d1f399e183466143f4da7b741b"
+        },
+        {
+          "compute_s": 0.2626673640043009,
+          "digest": "a27ed3f1cd136a8aaef6104f84d40c39defa7ecee3138b7b3a75a00c14caea0e",
+          "probs": [
+            0.00017732230446942913,
+            0.030279992762899877,
+            0.025032411710956142,
+            0.07599347890017903,
+            0.13169198982368505,
+            0.15218898889890203,
+            0.14431680273738517,
+            0.1577017890866394,
+            0.1665327032099498,
+            0.09002872837905654,
+            0.014677478812920306,
+            0.011378313372957216
+          ],
+          "seconds": 0.26436499098781496,
+          "version": "A5/c3_sidecar/v1/Qwen/Qwen3.5-4B-Base@1001bb4d826a52d1f399e183466143f4da7b741b"
+        },
+        {
+          "compute_s": 0.2821332539897412,
+          "digest": "a27ed3f1cd136a8aaef6104f84d40c39defa7ecee3138b7b3a75a00c14caea0e",
+          "probs": [
+            0.00028886376772866557,
+            0.06069985706028413,
+            0.03219635907932911,
+            0.09992640752981245,
+            0.1924388870468964,
+            0.22781948124224516,
+            0.15556455482416137,
+            0.1093910754386056,
+            0.08067623675117373,
+            0.03141845119104486,
+            0.005363850313826394,
+            0.0042159757548920615
+          ],
+          "seconds": 0.2838606190052815,
+          "version": "A5/c3_sidecar/v1/Qwen/Qwen3.5-4B-Base@1001bb4d826a52d1f399e183466143f4da7b741b"
+        }
+      ]
+    }
+  ],
+  "schema": "pbc_4f_a100_qualification_result/v3",
+  "script_end_epoch": 1797651773.983856,
+  "script_runtime_s": 130.31183671951294,
+  "script_start_epoch": 1797651643.6720192,
+  "services": {
+    "isolated_proposer": {
+      "proposer_iso": {
+        "argv": [
+          "/opt/r1/llama/bin/llama-server",
+          "-m",
+          "/var/lib/condor/execute/dir_1380284/google_gemma-4-31B-it-Q4_K_M.gguf",
+          "--alias",
+          "gemma4_31b",
+          "-c",
+          "32768",
+          "-ngl",
+          "999",
+          "-np",
+          "1",
+          "--jinja",
+          "--chat-template-kwargs",
+          "{\"enable_thinking\":false}",
+          "--cache-type-k",
+          "q8_0",
+          "--cache-type-v",
+          "q8_0",
+          "--no-webui",
+          "--host",
+          "127.0.0.1",
+          "--port",
+          "18097",
+          "--threads",
+          "2"
+        ],
+        "cuda": "GPU-adfd71c5-135a-106c-5c3a-61eb8e713132",
+        "health": {
+          "first_http_s": 0.0010115920013049617,
+          "json": {
+            "status": "ok"
+          },
+          "ok": true,
+          "seconds": 11.198396017003688
+        },
+        "mode": "isolated_proposer",
+        "pid": 1208,
+        "startup_s": 11.199670425994555
+      },
+      "stop": {
+        "proposer_iso": {
+          "exit": 0,
+          "forced_kill": false
+        }
+      }
+    },
+    "isolated_sidecar": {
+      "sidecar_iso": {
+        "argv": [
+          "/opt/r1/envs/trackp/bin/python3",
+          "-I",
+          "-B",
+          "/var/lib/condor/execute/dir_1380284/sidecar_qual.py",
+          "/var/lib/condor/execute/dir_1380284",
+          "18098",
+          "/var/lib/condor/execute/dir_1380284/receipt/placement_isolated.json"
+        ],
+        "cuda": "GPU-adfd71c5-135a-106c-5c3a-61eb8e713132",
+        "health": {
+          "first_http_s": 0.002206391000072472,
+          "json": {
+            "digest": "a27ed3f1cd136a8aaef6104f84d40c39defa7ecee3138b7b3a75a00c14caea0e",
+            "status": "ok",
+            "version": "A5/c3_sidecar/v1/Qwen/Qwen3.5-4B-Base@1001bb4d826a52d1f399e183466143f4da7b741b"
+          },
+          "ok": true,
+          "seconds": 44.170336761002545
+        },
+        "mode": "isolated_sidecar",
+        "pid": 1629,
+        "startup_s": 44.17174315000011
+      },
+      "stop": {
+        "sidecar_iso": {
+          "exit": 0,
+          "forced_kill": false
+        }
+      }
+    }
+  },
+  "sidecar_fallbacks": [],
+  "sidecar_matching": {},
+  "started": "2026-12-19T03:40:43Z",
+  "status": "FAIL",
+  "task": "compute/20261219-75 addendum 22",
+  "version": {
+    "cmd": [
+      "/opt/r1/llama/bin/llama-server",
+      "--version"
+    ],
+    "rc": 0,
+    "stderr": "version: 0.7.0-dev (build 11669, commit 620d2225c)\nbuilt with GNU 11.5.0 for Linux x86_64\n",
+    "stdout": ""
+  },
+  "workload": {
+    "arm_weights": {
+      "K": 0.25,
+      "L": 0.25,
+      "P": 0.25,
+      "X": 0.25
+    },
+    "fallback_rule": "non-200 sidecar reply follows production: A1 fallback answers, logged prior_unavailable and counted; qualification FAILs if fallback share >1% or any non-ContextOverflow error; proposer non-200 FAILs; never retry",
+    "fallback_stop_share": 0.01,
+    "manager_calls_per_campaign": 20,
+    "sidecar_forecasts_per_sidecar_arm_campaign": 6,
+    "tolerances": {
+      "forecast_l1": 0.0001,
+      "forecast_max_abs": 1e-05
+    },
+    "worker_runs_per_campaign": 20,
+    "worker_seconds_per_campaign": 32.27698792645242
+  }
+}
