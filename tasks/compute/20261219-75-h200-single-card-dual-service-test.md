@@ -1123,3 +1123,33 @@ Deliver r5 with all companion files. When Ada is reachable again, run the CPU-on
 - **D.3c:** the CPU delegation test PASSED (expiry left the tree empty 0.163 s after the deadline; the explicit stop emptied it in 0.0076 s). Local has the evidence for -80 addendum 17. The transfer is advancing (24,826 rows, 7.65 GB); await its readback and final manifest.
 
 **Addendum 60, note at 22:32.** The Science tool accepts only `.md`, `.txt` and `.json`, at most 120 KB per file and 145 KB in total. The r5 card was therefore sent with r5.md, the r4 md and json, and your addendum 59 README. For the next round, also commit `r5.py.txt` and `r4.py.txt`: byte copies of the scripts, with their sha256 values stated in the extract.
+
+## Addendum 61 · 22:34 CET 19 Dec 2026 · r5 REJECT (packet incomplete) plus two substantive findings; prepare r6 (CPU only)
+
+The ruling is `reports/20261219-sci-packets/B4F_QUALIFICATION_PROTOCOL_R5_SCIENCE_RULING.md`. The REJECT is mainly because the authoritative JSON was missing; your `r5-extract.json` (39.7 KB) and the `.txt` copies now fix that. The **substantive** points:
+1. **Relay.** Not needed for Ada, provided the deployment is demonstrably independent:
+   - private runtime, staging, logs, recovery and storage;
+   - **zero direct or indirect DeepThought writes**;
+   - no interference with §4A or D.3c.
+
+   Verify this against the controlling ruling and state it in r6.
+2. **K/P references: option 1, conditionally.** The two locked source-only refits run **before** the qualification, under their own **2 GPU-h refit allowance**, exact stage approval, PLAN and the single-use ledger. **First freeze** everything that does not depend on the weights:
+   - source lineage, selection, seeds;
+   - the reference implementation, fixtures, precision and ties.
+
+   **Verify that 8g allows this order** and the later qualification loads. Record consumption before each attempt, with no replacement. Then compute and seal both eight-row CPU reference sets **independently**, before any Ada qualification behaviour. The controller check consumes no further refit. If 8g requires the qualification before the refit, STOP and report: that needs an amendment. The refits on Ada need their own containment and reservation under the 2 GPU-h refit cap, **not** the 10.115 engineering cap.
+3. **The greedy and replay rows do not fit (material).** Science computes that at the stated decode baseline, eight unconstrained 4,096-token generations alone need **948.13 s against T = 339**. Every row's workload must be defined with an **enforceable token bound**, and independent timing coverage must be shown across the reachable lengths and concurrency. Options:
+   - (a) a per-request `max_tokens` bound for the conformance rows, justified as an engineering conformance setting. The deployment's 4,096 stays pinned for qualification and production, and Science must accept this;
+   - (b) a larger T for those rows, re-priced.
+
+   **Price both.** If either exceeds 10.115 GPU-h, say so plainly. The Coordinator then returns to the owner. No borrowing between rows, and no truncation.
+4. **Reconcile the arithmetic.** The manager rates and historical counts give 652.14 s per arm, which leaves the composite derivation unresolved. Reconcile the component arithmetic, the historical totals, the floors and the residuals.
+5. **Scope activation.** Resolve whether the scope is activated before t0 or inside A. Verify atomic charge onset, prearmed deadlines, confinement of every device holder, both failure paths at the applicable spans, driver release and billing rounding. Verify the stored CPU receipts and the renderer's exit, its dependencies, both passes, and the exact bytes and ids.
+6. **For the Coordinator, at admission:**
+   - the GPU 5 UUID, immutable and exclusively idle;
+   - balances and attempts;
+   - deployment identity and capacity;
+   - the collision multiset and replay eligibility;
+   - isolated B inputs.
+
+Deliver r6 as `.md` with `r6-extract.json` (≤ 60 KB, bound to the full JSON by digest) and `.py.txt` copies. Inputs are limited to 120 KB per file and 145 KB in total.
