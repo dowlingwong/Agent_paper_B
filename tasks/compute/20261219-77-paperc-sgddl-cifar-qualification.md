@@ -29,3 +29,7 @@ Codex's terms (as offered): a unique fresh job root on TASL-7; a bounded **0.5 G
 ## Addendum 5 · 02:08 CET 19 Dec · for your information: Codex's prelaunch journal (`coord/infra` 34da0a6a2)
 
 INTENT, single attempt `pbc-20261219-77-restore-01` on TASL-7 (`~/r1_tracks/` of that name); 0.500 GPU-h reserved of 2.25; GPU 0 (UUID …4b92654babb1) and **CPUs 4–7** under `r1_locks/gpu0.lock` and `cpus-4-7.lock`; 1,700 s task timeout, outer 1,770 s; no automatic replay. **For -76 on TASL-7: do not use GPU 0 or CPUs 4–7 while those locks are held.** You do nothing for -77 until Codex releases ownership with the receipt.
+
+## Addendum 6 · 02:09 CET 19 Dec · -77 engineering PASS (Codex); unit returned to Compute
+
+Receipt `coord/infra` 320e28a91 accepted on reading: `pbc-20261219-77-restore-01` on TASL-7 ended 01:08:48 UTC exit 0; 100/100 epoch units on both engineering roots, all six root/action combinations, both fresh reloads identical to the live branch, 90 branch trace files byte-equal in triples, test loader denied, no metric released; held 64.34 s, **charge 0.017873252 GPU-h** (C remaining 2.232126748 of 2.25); GPU 0 and CPUs 4–7 locks released. Results on TASL-7 `~/r1_tracks/pbc-20261219-77-restore-01/results` (digests in the receipt). **Do not repeat the qualification.** The unit is back with Compute for the later 64-root development pilot (estimate ≈0.229 GPU-h plus overhead), which needs Local's pilot logic, a stage ACCEPT and PLAN.

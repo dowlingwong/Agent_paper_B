@@ -17,3 +17,7 @@ Start as soon as -75 is submitted (or waiting on a slot): Linux repair and quali
 ## Addendum 3 · 02:02 CET 19 Dec · Codex's fix is posted — use it now
 
 Branch `codex/bc-d3c-timestamp-20261219` at **e5f6413b98ecbc309eee34c4063bc365c4c405a9** on base `a9d93b127f4b3844de34dd7d3290cf9572e5abc8` (note `coord/infra` 58db41113, `reports/20261219-05-d3c-timestamp.md`). Only `r1/tests/test_t1_g5_job.py` changed. Make a fresh Linux attempt on TASL-7: do **not** fast-forward the research tree to the old base; keep the prior failure and all historical evidence; rebind the candidate SHA and its digests in a new receipt script; keep the intended matched Linux base and every check. Linux qualification and my technical acceptance are still required. Report actual IDs.
+
+## Addendum 4 · 02:09 CET 19 Dec · OWNERSHIP CHANGE: the Linux receipt rerun goes to Codex as temporary sole operator
+
+Checked before handoff (02:09): Compute's journal (round of 00:48Z) has **no -76 intent and no -76 job**; Compute has not yet read -76. **Only Codex operates the TASL-7 CPU Linux receipt rerun, new attempt c, with `e5f6413b9`** (on base a9d93b127) — strictly CPU only: no GPU, no service, no live data; Codex journals on `coord/infra` before launch and reports after. **Compute must not submit or start any Linux receipt attempt for -76**; it keeps -75 and all other -76 parts (TASL-2 availability check, the 144-campaign stage preparation, later GPU work) and everything else. Prior attempts a and b and the old STOP stay as recorded.
