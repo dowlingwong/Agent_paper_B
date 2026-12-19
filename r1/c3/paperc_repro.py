@@ -1,7 +1,7 @@
 """Paper C · independent reproduction of the oracle_v3 Q2 decomposition and reliability grid.
 
-Implements frozen SPEC v1 (reports/20261219-c-repro-stage/SPEC.md, sha256
-cb5d85fd06651cebe914357242e01254d7e206ba35e8f44ba6ff088b241a4e36) using only
+Implements frozen SPEC v2 (reports/20261219-c-repro-stage/SPEC.md, sha256
+6dc80eef6ce2c537eb604a9592037b0667c590b2695f585fa8bb686022b9d04f) using only
 the released oracle_v3 input files bound in the SPEC.  Standalone stdlib code:
 it does not import or read Compute's -67/-69 scripts, results or tables.
 
@@ -20,7 +20,7 @@ from fractions import Fraction as F
 from functools import lru_cache
 from pathlib import Path
 
-SPEC_SHA256 = "cb5d85fd06651cebe914357242e01254d7e206ba35e8f44ba6ff088b241a4e36"
+SPEC_SHA256 = "6dc80eef6ce2c537eb604a9592037b0667c590b2695f585fa8bb686022b9d04f"
 SCHEMA = "paperc_repro_v1"
 
 INPUT_HASHES = {
@@ -305,11 +305,9 @@ def h3_toy_check() -> dict:
     pooled_mean = sum(worlds) / len(worlds)
     pooled_max = max(pooled_mean, F(0))
     assert world_max == F(7, 60) and pooled_max == F(0)
+    # SPEC v2 section 4/7: report the two H3 check values only.
     return {
-        "worlds_q": [fs(q) for q in worlds],
-        "world_weights": ["1/5"] * 5,
         "average_world_wise_maxima": fs(world_max),
-        "pooled_mean": fs(pooled_mean),
         "maximum_after_pooling": fs(pooled_max),
     }
 
@@ -612,6 +610,10 @@ def evaluate_core(profiles, cues, margins, margin_js, budgets, c_values, betas,
             counts_sum = [[0] * NCAT for _ in range(3)]
             mass_sum = [0] * 3
             per_seed_G = [[0] * 3 for _ in range(nseeds)]
+            per_seed_B = [[0] * 3 for _ in range(nseeds)]
+            per_seed_H = [[0] * 3 for _ in range(nseeds)]
+            per_seed_M = [[0] * 3 for _ in range(nseeds)]
+            per_seed_counts = [[[0] * NCAT for _ in range(3)] for _ in range(nseeds)]
             for ji in range(nm):
                 for b in range(nb):
                     ctpl = count_tpl[ji * nb + b]
@@ -636,8 +638,17 @@ def evaluate_core(profiles, cues, margins, margin_js, budgets, c_values, betas,
                             mass_sum[g] += nseeds * mt[g]
                             for s in range(nseeds):
                                 a = 1 if (mask >> s) & 1 else 0
-                                per_seed_G[s][g] += sg[g][a][0]
-            return stats_sum, counts_sum, mass_sum, per_seed_G
+                                src = sg[g][a]
+                                per_seed_G[s][g] += src[0]
+                                per_seed_B[s][g] += src[1]
+                                per_seed_H[s][g] += src[2]
+                                per_seed_M[s][g] += src[3]
+                                csrc = ctpl[g][a]
+                                cdst = per_seed_counts[s][g]
+                                for ci in range(NCAT):
+                                    cdst[ci] += csrc[ci]
+            return (stats_sum, counts_sum, mass_sum, per_seed_G, per_seed_B,
+                    per_seed_H, per_seed_M, per_seed_counts)
         def full_group_dict(g):
             row = full_stats[g]
             return {
@@ -691,13 +702,12 @@ def evaluate_core(profiles, cues, margins, margin_js, budgets, c_values, betas,
             all_oc = [sum(oc[g][ci] for g in range(3)) for ci in range(NCAT)]
             obs_res["all"] = action_rule_group_dict(all_ost, all_oc, sum(omt),
                                                     sum(group_counts) * nb * ncues * nm)
-        fst, fc, fmt_int, per_seed_G = aggregate_fitted_mean()
+        (fst, fc, fmt_int, per_seed_G, per_seed_B, per_seed_H, per_seed_M,
+         per_seed_counts) = aggregate_fitted_mean()
         fitted_res = {}
         for g in range(3):
             gname = GROUPS[g]
-            g_stat = action_rule_group_dict(fst[g], fc[g], fmt_int[g],
-                                            group_counts[g] * nb * ncues * nm, mean_div=1)
-            # convert counts to mean rational strings; scale G..M and masses by 1/nseeds
+            count_total = group_counts[g] * nb * ncues * nm
             fitted_res[gname] = {
                 "G": fs(F(fst[g][0], nseeds * mass_den * qd)),
                 "B": fs(F(fst[g][1], nseeds * mass_den * qd)),
@@ -707,17 +717,37 @@ def evaluate_core(profiles, cues, margins, margin_js, budgets, c_values, betas,
                 "mass_mean": {cname: fs(F(fst[g][4 + ci], nseeds * mass_den)) for ci, cname in enumerate(CATEGORIES)},
                 "counts_sum": {cname: int(fc[g][ci]) for ci, cname in enumerate(CATEGORIES)},
                 "mass_sum": {cname: fs(F(fst[g][4 + ci], mass_den)) for ci, cname in enumerate(CATEGORIES)},
-                "count_total_mean": fs(F(group_counts[g] * nb * ncues * nm, 1)),
+                "count_total_mean": fs(F(count_total, 1)),
                 "mass_total_mean": fs(group_masses[gname]),
-                "count_total_sum": int(group_counts[g] * nb * ncues * nm * nseeds),
-                "mass_total_sum": fs(F(group_counts[g] * nb * ncues * nm * nseeds * wd, mass_den)),
+                "count_total_sum": int(count_total * nseeds),
+                "mass_total_sum": fs(F(count_total * nseeds * wd, mass_den)),
                 "per_seed_G": [fs(F(per_seed_G[s][g], mass_den * qd)) for s in range(nseeds)],
+                "per_seed_B": [fs(F(per_seed_B[s][g], mass_den * qd)) for s in range(nseeds)],
+                "per_seed_H": [fs(F(per_seed_H[s][g], mass_den * qd)) for s in range(nseeds)],
+                "per_seed_M": [fs(F(per_seed_M[s][g], mass_den * qd)) for s in range(nseeds)],
+                "per_seed_counts": [
+                    {cname: int(per_seed_counts[s][g][ci]) for ci, cname in enumerate(CATEGORIES)}
+                    for s in range(nseeds)
+                ],
+                "per_seed_count_total": [int(count_total) for _ in range(nseeds)],
                 "mean_G": fs(F(sum(per_seed_G[s][g] for s in range(nseeds)), nseeds * mass_den * qd)),
+                "mean_B": fs(F(sum(per_seed_B[s][g] for s in range(nseeds)), nseeds * mass_den * qd)),
+                "mean_H": fs(F(sum(per_seed_H[s][g] for s in range(nseeds)), nseeds * mass_den * qd)),
+                "mean_M": fs(F(sum(per_seed_M[s][g] for s in range(nseeds)), nseeds * mass_den * qd)),
                 "derived_interval_G": derived_interval([F(per_seed_G[s][g], mass_den * qd) for s in range(nseeds)], tstr),
             }
         all_fst = [sum(fst[g][i] for g in range(3)) for i in range(4 + NCAT)]
         all_fc = [sum(fc[g][ci] for g in range(3)) for ci in range(NCAT)]
-        all_per_seed = [sum(per_seed_G[s][g] for g in range(3)) for s in range(nseeds)]
+        all_count_total = nprof * nb * ncues * nm
+        all_per_seed_G = [sum(per_seed_G[s][g] for g in range(3)) for s in range(nseeds)]
+        all_per_seed_B = [sum(per_seed_B[s][g] for g in range(3)) for s in range(nseeds)]
+        all_per_seed_H = [sum(per_seed_H[s][g] for g in range(3)) for s in range(nseeds)]
+        all_per_seed_M = [sum(per_seed_M[s][g] for g in range(3)) for s in range(nseeds)]
+        all_per_seed_counts = [
+            {cname: sum(per_seed_counts[s][g][ci] for g in range(3))
+             for ci, cname in enumerate(CATEGORIES)}
+            for s in range(nseeds)
+        ]
         fitted_res["all"] = {
             "G": fs(F(all_fst[0], nseeds * mass_den * qd)),
             "B": fs(F(all_fst[1], nseeds * mass_den * qd)),
@@ -727,13 +757,21 @@ def evaluate_core(profiles, cues, margins, margin_js, budgets, c_values, betas,
             "mass_mean": {cname: fs(F(all_fst[4 + ci], nseeds * mass_den)) for ci, cname in enumerate(CATEGORIES)},
             "counts_sum": {cname: int(all_fc[ci]) for ci, cname in enumerate(CATEGORIES)},
             "mass_sum": {cname: fs(F(all_fst[4 + ci], mass_den)) for ci, cname in enumerate(CATEGORIES)},
-            "count_total_mean": fs(F(nprof * nb * ncues * nm, 1)),
+            "count_total_mean": fs(F(all_count_total, 1)),
             "mass_total_mean": "1/1",
-            "count_total_sum": int(nprof * nb * ncues * nm * nseeds),
-            "mass_total_sum": fs(F(nprof * nb * ncues * nm * nseeds * wd, mass_den)),
-            "per_seed_G": [fs(F(v, mass_den * qd)) for v in all_per_seed],
-            "mean_G": fs(F(sum(all_per_seed), nseeds * mass_den * qd)),
-            "derived_interval_G": derived_interval([F(v, mass_den * qd) for v in all_per_seed], tstr),
+            "count_total_sum": int(all_count_total * nseeds),
+            "mass_total_sum": fs(F(all_count_total * nseeds * wd, mass_den)),
+            "per_seed_G": [fs(F(v, mass_den * qd)) for v in all_per_seed_G],
+            "per_seed_B": [fs(F(v, mass_den * qd)) for v in all_per_seed_B],
+            "per_seed_H": [fs(F(v, mass_den * qd)) for v in all_per_seed_H],
+            "per_seed_M": [fs(F(v, mass_den * qd)) for v in all_per_seed_M],
+            "per_seed_counts": all_per_seed_counts,
+            "per_seed_count_total": [int(all_count_total) for _ in range(nseeds)],
+            "mean_G": fs(F(sum(all_per_seed_G), nseeds * mass_den * qd)),
+            "mean_B": fs(F(sum(all_per_seed_B), nseeds * mass_den * qd)),
+            "mean_H": fs(F(sum(all_per_seed_H), nseeds * mass_den * qd)),
+            "mean_M": fs(F(sum(all_per_seed_M), nseeds * mass_den * qd)),
+            "derived_interval_G": derived_interval([F(v, mass_den * qd) for v in all_per_seed_G], tstr),
         }
         G_full_all = F(full_res["all"]["G"])
         G_obs_all = F(obs_res["all"]["G"])

@@ -46,8 +46,7 @@ def test_cue_distribution_sums_and_hand_value():
 
 def test_h3_toy_values():
     h = R.h3_toy_check()
-    assert h["average_world_wise_maxima"] == "7/60"
-    assert h["maximum_after_pooling"] == "0/1"
+    assert h == {"average_world_wise_maxima": "7/60", "maximum_after_pooling": "0/1"}
 
 
 def test_t_quantile_df31_15sig():
@@ -131,6 +130,39 @@ def test_toy_full_evaluation_identities_and_partitions():
         assert mo["G_obs_ge_max0_G_fit"] is True
         # cancellation cells exist for null profile (C_t = 0)
         assert level["rules"]["full"]["null"]["counts"]["c_zero_cells"] > 0
+        # SPEC v2: per-seed G/B/H/M and integer counts for every group,
+        # with 32-seed means and per-seed identities.
+        assert "h3_toy" in out["checks"] and set(out["checks"]["h3_toy"]) == {
+            "average_world_wise_maxima", "maximum_after_pooling"}
+        nseeds = len(seals)
+        for gname in ("all", "single", "opposing", "null"):
+            rg = level["rules"]["fitted"][gname]
+            for key in ("per_seed_G", "per_seed_B", "per_seed_H", "per_seed_M"):
+                assert len(rg[key]) == nseeds
+                for value in rg[key]:
+                    assert "/" in value
+            assert len(rg["per_seed_counts"]) == nseeds
+            assert all(type(v) is int for v in rg["per_seed_count_total"])
+            for s in range(nseeds):
+                G = F(rg["per_seed_G"][s])
+                B = F(rg["per_seed_B"][s])
+                H = F(rg["per_seed_H"][s])
+                M = F(rg["per_seed_M"][s])
+                assert G == B - H
+                assert F(level["rules"]["full"][gname]["G"]) - G == H + M
+                c = rg["per_seed_counts"][s]
+                assert set(c) == set(R.CATEGORIES)
+                assert all(type(v) is int for v in c.values())
+                assert sum(c[k] for k in ("agreement", "beneficial", "harmful",
+                                          "neutral_switch")) == rg["per_seed_count_total"][s]
+            for field, per_seed_field in (("mean_G", "per_seed_G"), ("mean_B", "per_seed_B"),
+                                          ("mean_H", "per_seed_H"), ("mean_M", "per_seed_M")):
+                vals = [F(v) for v in rg[per_seed_field]]
+                assert F(rg[field]) == sum(vals) / nseeds
+            assert rg["mean_G"] == rg["G"] and rg["mean_B"] == rg["B"]
+            assert rg["mean_H"] == rg["H"] and rg["mean_M"] == rg["M"]
+            for cat in ("immediate_tie", "terminal_tie", "c_zero_cells", "c_zero_switch"):
+                assert cat in rg["per_seed_counts"][0]
 
 
 def test_released_input_checks_only():

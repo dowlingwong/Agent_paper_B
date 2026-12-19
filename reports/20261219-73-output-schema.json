@@ -1,0 +1,150 @@
+{
+  "description": "Paper C independent reproduction output schema (keys and meanings only, no mixture values)",
+  "spec": "reports/20261219-c-repro-stage/SPEC.md",
+  "spec_sha256": "6dc80eef6ce2c537eb604a9592037b0667c590b2695f585fa8bb686022b9d04f",
+  "output_schema": "paperc_repro_v1",
+  "code": {
+    "path": "r1/c3/paperc_repro.py",
+    "sha256": "3cd9653103af6356746ed9640ce8187835123f88fd1a4a293c12d0a27a429132"
+  },
+  "tests": {
+    "path": "r1/tests/test_paperc_repro.py",
+    "sha256": "294195468756f2f83969d5182fbfe906b4ad8e85d4dfd0ec9d293b73b8461660"
+  },
+  "value_encoding": {
+    "rational": "string \"p/q\" with coprime integers p and q > 0 (exact Fraction)",
+    "integer": "JSON integer",
+    "boolean": "JSON boolean",
+    "ratio": "rational string, or \"undefined\" when the denominator is <= 0",
+    "derived_interval": "12-significant-digit decimal strings for lower/upper/mean; exact rational strings for mean and sd_squared; t_quantile_15sig to 15 significant digits"
+  },
+  "groups": ["all", "single", "opposing", "null"],
+  "categories": {
+    "agreement": "action equals the immediate rule",
+    "switch_to_keep": "immediate rule discards and the rule keeps",
+    "switch_to_discard": "immediate rule keeps and the rule discards",
+    "beneficial": "switch with positive signed gain z = (a - b) q_t",
+    "harmful": "switch with negative signed gain z",
+    "neutral_switch": "switch with z = 0",
+    "beneficial_to_keep": "beneficial switch to keep",
+    "beneficial_to_discard": "beneficial switch to discard",
+    "harmful_to_keep": "harmful switch to keep",
+    "harmful_to_discard": "harmful switch to discard",
+    "neutral_to_keep": "neutral switch to keep",
+    "neutral_to_discard": "neutral switch to discard",
+    "missed": "agreement with a positive missed gain M term",
+    "immediate_tie": "cells with immediate margin m = 0",
+    "terminal_tie": "cells with terminal difference q_t = 0",
+    "reversal": "cells with m and q_t of opposite sign",
+    "c_zero_cells": "cells with continuation value C_t = 0",
+    "c_zero_switch": "c_zero_cells where the rule switches"
+  },
+  "rule_document_full_or_observable": {
+    "G": "rational: expected signed gain over the immediate rule",
+    "B": "rational: expected beneficial-switch gain",
+    "H": "rational: expected harmful-switch loss",
+    "M": "rational: expected missed gain on agreements",
+    "counts": "object with every category name as key and integer count as value",
+    "mass": "object with every category name as key and rational probability mass as value",
+    "count_total": "integer: number of evaluated cells in the group at this level",
+    "mass_total": "rational: probability mass of the group at this level"
+  },
+  "rule_document_fitted": {
+    "G": "rational: 32-seed mean signed gain",
+    "B": "rational: 32-seed mean beneficial-switch gain",
+    "H": "rational: 32-seed mean harmful-switch loss",
+    "M": "rational: 32-seed mean missed gain",
+    "counts_mean": "object: category name -> rational mean integer count over the 32 seeds",
+    "mass_mean": "object: category name -> rational mean probability mass over the 32 seeds",
+    "counts_sum": "object: category name -> integer sum of counts over the 32 seeds",
+    "mass_sum": "object: category name -> rational sum of probability masses over the 32 seeds",
+    "count_total_mean": "rational: mean total cells over the 32 seeds",
+    "mass_total_mean": "rational: mean total probability mass over the 32 seeds",
+    "count_total_sum": "integer: total cells summed over the 32 seeds",
+    "mass_total_sum": "rational: total probability mass summed over the 32 seeds",
+    "per_seed_G": "array of 32 rationals: signed gain for each seed",
+    "per_seed_B": "array of 32 rationals: beneficial-switch gain for each seed",
+    "per_seed_H": "array of 32 rationals: harmful-switch loss for each seed",
+    "per_seed_M": "array of 32 rationals: missed gain for each seed",
+    "per_seed_counts": "array of 32 objects: category name -> integer count for that seed",
+    "per_seed_count_total": "array of 32 integers: total cells for that seed",
+    "mean_G": "rational: 32-seed mean signed gain",
+    "mean_B": "rational: 32-seed mean beneficial-switch gain",
+    "mean_H": "rational: 32-seed mean harmful-switch loss",
+    "mean_M": "rational: 32-seed mean missed gain",
+    "derived_interval_G": {
+      "mean": "rational: exact mean of per_seed_G",
+      "sd_squared": "rational: sample variance of per_seed_G with divisor n-1",
+      "n": "integer: number of seeds (32 on the released mixture)",
+      "t_quantile_15sig": "string: t_{0.975,n-1} to 15 significant digits",
+      "lower_12sig": "string: lower endpoint to 12 significant digits",
+      "upper_12sig": "string: upper endpoint to 12 significant digits",
+      "mean_12sig": "string: mean to 12 significant digits"
+    }
+  },
+  "level_document": {
+    "rho": "rational reliability string or \"disclosure\"",
+    "rules": {
+      "full": "rule_document_full_or_observable for the full-information rule",
+      "observable": "rule_document_full_or_observable for the observable Bayes rule (equals full at disclosure)",
+      "fitted": "rule_document_fitted for the frozen learner"
+    },
+    "ratios_all": {
+      "G_obs_over_G_full": "ratio on group all",
+      "G_fit_over_G_full": "ratio on group all",
+      "G_fit_over_G_obs": "ratio on group all"
+    },
+    "identity_residuals": {
+      "group_keyed": "for each group and rule: G_minus_B_minus_H and G_full_minus_G_minus_H_minus_M rational residuals"
+    },
+    "checks": {
+      "cells_expected": "integer: expected cells per level",
+      "full_count_total": "integer",
+      "full_mass_total": "rational",
+      "observable_count_total": "integer",
+      "observable_mass_total": "rational",
+      "fitted_count_total_mean": "rational",
+      "fitted_mass_total_mean": "rational",
+      "group_masses_full": "group_keyed rational mass totals",
+      "mixture_ordering_all": {
+        "G_full": "rational",
+        "G_obs": "rational",
+        "G_fit_mean": "rational",
+        "G_full_ge_G_obs": "boolean",
+        "G_obs_ge_max0_G_fit": "boolean"
+      }
+    }
+  },
+  "top_level": {
+    "schema": "string: paperc_repro_v1",
+    "spec_sha256": "string: frozen SPEC digest",
+    "weights": {
+      "profile": "rational: 1/37",
+      "budget": "rational: 1/4",
+      "margin": "rational: 1/17",
+      "cue_law": "string: cue-law definition",
+      "disclosure": "string: disclosure definition",
+      "total_mass": "rational: 1/1",
+      "group_masses": "group_keyed rational profile masses",
+      "cells_per_level": "integer: 314,500"
+    },
+    "levels": "object keyed by none, weak, current, strong, disclosure; each value is a level_document",
+    "checks": {
+      "cells_per_level": "integer: 314,500",
+      "total_mass": "rational: 1/1",
+      "group_masses": "group_keyed rational profile masses",
+      "h3_toy": {
+        "average_world_wise_maxima": "rational: 7/60",
+        "maximum_after_pooling": "rational: 0/1"
+      },
+      "t_quantile_975_15sig": "string: 15-significant-digit t_{0.975,31}",
+      "n_seeds": "integer: 32",
+      "input_checks": "released-input verification counts and booleans from input-check"
+    },
+    "inputs": {
+      "root_note": "string: released input revision note",
+      "sha256": "path -> verified SHA-256 for each of the 13 released input files",
+      "input_checks": "released-input verification counts and booleans"
+    }
+  }
+}
