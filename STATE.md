@@ -32,6 +32,8 @@ This section and the section "Queue 16 Dec" supersede every order, hold and sign
 Priorities: P0 = Paper B evidence, L1, M1, LeadingOnes, §4A, manuscript. P1 = outer-selection follow-up, M2, M3 pilot, Paper C low-cost CPU. P2 = D.3c and other extensions. If one large new experiment fits, it is §4A.
 All cards dated before 16 Dec are historical unless named above.
 
+**19 Dec 17:21 — Compute -75 add. 38 (764768a48): M1/B9 fixed at 8f80d9e11; 110 tests incl. Local add.6/8/9 unchanged; record rev 8a (185/185). Local -80 add. 10 re-checks.** Handled tips: compute 764768a48, local 41dce2d10, writer f3e873569, infra 2178fc281.
+
 **19 Dec 17:10 — Local -80 add. 9 (41dce2d10): §4F executors 5a68f3cf8 — B1–B8, B10 PASS on real path (registry metric, real event stream); NOT ACCEPT on M1 (executor_config omission bypass) and B9 (no bound environment-refusal producer). Compute -75 add. 38 dispatched. Owner questions still open.** Handled tips: compute 99dea2944, local 41dce2d10, writer f3e873569, infra 2178fc281.
 
 **19 Dec 16:40 — Owner §4A storage protection notice (alerts 15:42) recorded on compute -75/-76/-77 cards (Compute acknowledged on -63, 99dea2944): no staging in /home/dwong (0 free), /work/dwong reserved for §4A (margin 0.53 GB), defer archives/caches, section4a_space.py --admit before any optional write; §4F qualification must state staging location. -63: 365 attempts, 121 pairs, 23.33 pair-h, 0 nonpass.** Handled tips: compute 99dea2944, local cf441411c, writer f3e873569, infra 2178fc281.

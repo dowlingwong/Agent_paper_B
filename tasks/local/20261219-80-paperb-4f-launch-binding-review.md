@@ -148,3 +148,16 @@ Re-check only:
 **Check B4.** The fallback rule must run on the real event stream, not on a test stub.
 
 List every replaced part in the E2E test. Give one verdict and list everything at once. Mac CPU only.
+
+## Addendum 10 · 17:21 CET 19 Dec 2026 · re-check M1 and B9 at 8f80d9e11 (Compute -75 addendum 38, `coord/compute` 764768a48)
+
+Re-check only the two gaps:
+- **M1:** `executor_config` is required in the wrapper and in the runner.
+- **B9:** the required, bound production environment-refusal probe, in `executor_config` and `execution_plan.json`, with refusal when it is absent.
+
+**Attack:**
+- a probe declared but not callable;
+- a probe that always passes;
+- a probe whose refusal occurs **after** a fit or label read, which must not count as `environment_refusal`.
+
+Run your addendum 6, 8 and 9 tests unchanged. If the verdict is ACCEPT, state it for the §4F launch-binding code as a whole at 8f80d9e11.
