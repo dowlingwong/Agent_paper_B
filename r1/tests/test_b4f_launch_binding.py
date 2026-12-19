@@ -18,8 +18,10 @@ from pathlib import Path
 
 import pytest
 
+from r1.c3 import b4f_consumers as CS
 from r1.c3 import b4f_guards as G
 from r1.c3 import b4f_runner as R
+from r1.c3 import d3c_audit_isolation as AI
 
 REPO = Path(__file__).resolve().parents[2]
 
@@ -285,6 +287,9 @@ def test_wrapper_heartbeat_arms_and_complete_settlement(tmp_path):
     assert (tmp_path / "attempt" / "wrapper.json").is_file()
     assert wrapper.runner.budget.deadman.armed is False
     assert terminal["scientific_outcome_assigned"] is False
+    assert wrapper.runner.consumers is not None
+    for name in ("search", "cache", "ledger", "audits", "refits"):
+        assert (tmp_path / "attempt" / name).is_dir()
 
 
 def test_submit_deadman_releases_exact_job_on_stale_heartbeat(tmp_path):
@@ -308,3 +313,229 @@ def test_submit_deadman_releases_exact_job_on_stale_heartbeat(tmp_path):
     assert stale["action"] == "release_requested"
     assert releases == [("760500.0", "digits_mlp__s11300001", "stale_heartbeat_deadman")]
     assert stale["release_bound_s"] == 55.0
+
+
+def _consumer_boundary(tmp_path: Path, *, baseline_sha: str | None = None):
+    unit_root = tmp_path / "unit"
+    unit_root.mkdir()
+    inputs = tmp_path / "inputs"
+    inputs.mkdir()
+    prior = tmp_path / "prior_unit"
+    prior.mkdir()
+    sealed = tmp_path / "sealed"
+    sealed.mkdir()
+    shared_cache = tmp_path / "shared_cache"
+    shared_cache.mkdir()
+    foreign = tmp_path / "foreign"
+    foreign.mkdir()
+    policy = AI.PathPolicy(permitted_read_roots=[inputs, unit_root],
+                           permitted_write_roots=[unit_root],
+                           sealed_paths=[sealed],
+                           shared_cache_roots=[shared_cache])
+    boundary = CS.B4FConsumerBoundary(
+        admission_unit_id="digits_mlp__s11300001",
+        attempt_id="digits_mlp__s11300001__a01",
+        unit_root=unit_root, policy=policy,
+        prior_unit_roots=[prior], prior_audit_roots=[prior / "audits"],
+        baseline_expected_sha256=baseline_sha)
+    return boundary, unit_root, inputs, prior, sealed, shared_cache, foreign
+
+
+def test_consumer_search_isolation_receipt(tmp_path):
+    boundary, unit_root, inputs, prior, sealed, shared_cache, foreign = _consumer_boundary(tmp_path)
+    boundary.prepare_roots()
+    cid = boundary.campaign_id("K")
+    allowed = boundary.search_write(cid, unit_root / "search" / "out.jsonl")
+    assert allowed.is_relative_to(unit_root.resolve())
+    assert boundary.search_read(cid, unit_root / "search" / "out.jsonl") == allowed
+    assert boundary.search_read(cid, inputs / "cleared.json") == (inputs / "cleared.json").resolve()
+    for path in (prior / "search" / "old.jsonl", foreign / "search" / "other.jsonl",
+                 sealed / "labels.json", unit_root / "sealed" / "x.json"):
+        with pytest.raises(AI.AuditIsolationError):
+            boundary.search_read(cid, path)
+        with pytest.raises(AI.AuditIsolationError):
+            boundary.search_write(cid, path)
+
+
+def test_consumer_cache_isolation_receipt(tmp_path):
+    boundary, unit_root, inputs, prior, sealed, shared_cache, foreign = _consumer_boundary(tmp_path)
+    boundary.prepare_roots()
+    cid = boundary.campaign_id("P")
+    allowed = boundary.cache_write(cid, unit_root / "cache" / "entry.bin")
+    assert allowed.is_relative_to(unit_root.resolve())
+    assert boundary.cache_read(cid, unit_root / "cache" / "entry.bin") == allowed
+    for path in (shared_cache / "entry.bin", prior / "cache" / "old.bin",
+                 foreign / "cache" / "other.bin", sealed / "cache.bin"):
+        with pytest.raises(AI.AuditIsolationError):
+            boundary.cache_read(cid, path)
+        with pytest.raises(AI.AuditIsolationError):
+            boundary.cache_write(cid, path)
+
+
+def test_consumer_history_isolation_receipt(tmp_path):
+    boundary, unit_root, inputs, prior, sealed, shared_cache, foreign = _consumer_boundary(tmp_path)
+    boundary.prepare_roots()
+    cid = boundary.campaign_id("K")
+    ok_entries = [{"trial": 1, "action": "keep", "unit_id": "digits_mlp__s11300001",
+                   "campaign_id": cid, "attempt_id": "digits_mlp__s11300001__a01",
+                   "final_outcome": {"keep": True}}]
+    out = boundary.history_validate(cid, ok_entries)
+    assert len(out) == 1 and out[0]["campaign_id"] == cid
+    bad_entries = [
+        [{"unit_id": "other_unit"}],
+        [{"campaign_id": "b4f:P:digits_mlp__s11300001"}],
+        [{"attempt_id": "digits_mlp__s11300001__a02"}],
+        [{"trial": 1, "outcome": 0.5}],
+        [{"trial": 1, "nested": {"audit_value": 0.5}}],
+        [{"trial": 1, "final_outcome": {"audit_result": 0.5}}],
+    ]
+    for entries in bad_entries:
+        with pytest.raises(AI.AuditIsolationError):
+            boundary.history_validate(cid, entries)
+    allowed = boundary.history_write(cid, unit_root / "ledger" / "ledger.jsonl")
+    assert allowed.is_relative_to(unit_root.resolve())
+    assert boundary.history_read(cid, unit_root / "ledger" / "ledger.jsonl") == allowed
+    for path in (prior / "ledger" / "old.jsonl", foreign / "ledger" / "other.jsonl",
+                 sealed / "ledger.jsonl"):
+        with pytest.raises(AI.AuditIsolationError):
+            boundary.history_read(cid, path)
+
+
+def test_consumer_audit_refit_and_baseline_isolation_receipt(tmp_path):
+    import hashlib
+    baseline_identity = {
+        "schema": CS.B4FBaselineIdentity.SCHEMA,
+        "separate_start_identity": "baseline_fits_shared__s0",
+        "separate_attempt_identity": "baseline_fits_shared__a00",
+        "arm_campaign_output": False,
+        "sha256": hashlib.sha256(b"baseline").hexdigest(),
+    }
+    boundary, unit_root, inputs, prior, sealed, shared_cache, foreign = _consumer_boundary(
+        tmp_path, baseline_sha=baseline_identity["sha256"])
+    boundary.prepare_roots()
+    cid = boundary.campaign_id("L")
+    assert boundary.audit_write(cid, unit_root / "audits" / "audit.json").is_relative_to(unit_root.resolve())
+    assert boundary.refit_write(cid, unit_root / "refits" / "refit.json").is_relative_to(unit_root.resolve())
+    assert boundary.audit_read_search(cid, unit_root / "search" / "out.jsonl").is_relative_to(unit_root.resolve())
+    assert boundary.refit_read_input(cid, inputs / "fold.json") == (inputs / "fold.json").resolve()
+    for fn in (boundary.audit_write, boundary.refit_write, boundary.audit_read_search,
+               boundary.refit_read_input):
+        for path in (prior / "search" / "old.jsonl", foreign / "search" / "other.jsonl",
+                     sealed / "labels.json"):
+            with pytest.raises(AI.AuditIsolationError):
+                fn(cid, path)
+    # Only same unit/campaign/attempt and identical tree may reuse an audit.
+    assert boundary.audit_reuse_allowed(
+        cid, source_unit_id="digits_mlp__s11300001",
+        source_attempt_id="digits_mlp__s11300001__a01",
+        source_campaign_id=cid, same_tree=True) is True
+    for kwargs in (
+        {"source_attempt_id": "digits_mlp__s11300001__a02", "source_campaign_id": cid, "same_tree": True},
+        {"source_attempt_id": "digits_mlp__s11300001__a01", "source_campaign_id": boundary.campaign_id("K"), "same_tree": True},
+        {"source_attempt_id": "digits_mlp__s11300001__a01", "source_campaign_id": cid, "same_tree": False},
+    ):
+        with pytest.raises(AI.AuditIsolationError):
+            boundary.audit_reuse_allowed(cid, source_unit_id="digits_mlp__s11300001", **kwargs)
+    joined = boundary.scoring_join_baseline(baseline_identity)
+    assert joined.join_identity()["joined_at"] == "scoring_only"
+    bad = dict(baseline_identity, sha256="0" * 64)
+    with pytest.raises(CS.B4FConsumerError):
+        boundary.scoring_join_baseline(bad)
+    missing_identity = CS.B4FConsumerBoundary(
+        admission_unit_id="digits_mlp__s11300001",
+        attempt_id="digits_mlp__s11300001__a01", unit_root=unit_root,
+        policy=AI.PathPolicy(permitted_read_roots=[inputs, unit_root],
+                             permitted_write_roots=[unit_root]))
+    with pytest.raises(CS.B4FConsumerError):
+        missing_identity.scoring_join_baseline(baseline_identity)
+
+
+def test_guards_enforce_refit_and_audit_and_campaign_limits(tmp_path):
+    refit = G.B4FRefitGuard(tmp_path / "refit.json")
+    refit.admit("K", 100.0, projected_gpu_h=0.2)
+    with pytest.raises(G.B4FBudgetStop):
+        refit.admit("K", 101.0, projected_gpu_h=0.2)
+    r1 = refit.settle("K", actual_gpu_h=1.2)
+    assert r1["remaining_gpu_h"] == pytest.approx(0.8)
+    refit.admit("P", 102.0, projected_gpu_h=0.5)
+    r2 = refit.settle("P", actual_gpu_h=1.5)
+    assert r2["overrun_clamped"] is True and refit.state["stopped"] is True
+    assert refit.state["charged_gpu_h"] == pytest.approx(2.0)
+    assert refit.state["actual_gpu_h"] == pytest.approx(2.7)
+    with pytest.raises(G.B4FBudgetStop):
+        refit.admit("K", 103.0)
+    fresh_refit = G.B4FRefitGuard()
+    with pytest.raises(G.B4FBudgetStop):
+        fresh_refit.admit("K", 1.0, projected_gpu_h=2.1)
+
+    audit = G.B4FAuditGuard(tmp_path / "audit.json")
+    audit.admit_unit("digits_mlp__s11300001__a01", 100.0)
+    for _ in range(50):
+        audit.charge_fit("digits_mlp__s11300001__a01", cpu_seconds=1.0)
+    with pytest.raises(G.B4FBudgetStop):
+        audit.charge_fit("digits_mlp__s11300001__a01", cpu_seconds=1.0)
+    assert audit.state["fits_used"] == 50
+    audit.settle_unit("digits_mlp__s11300001__a01")
+    # First-attempt unit is single-use (only the separate R1-BC-CPU-ADMISSION-RETRY allowance can reopen).
+    with pytest.raises(G.B4FBudgetStop):
+        audit.admit_unit("digits_mlp__s11300001__a01", 101.0)
+    audit2 = G.B4FAuditGuard(tmp_path / "audit2.json")
+    audit2.state["charged_cpu_h"] = 47.9
+    with pytest.raises(G.B4FBudgetStop):
+        audit2.admit_unit("digits_mlp__s11300001__a01", 100.0)
+    assert audit2.state["stopped"] is True
+    audit3 = G.B4FAuditGuard()
+    audit3.admit_unit("u", 100.0)
+    with pytest.raises(G.B4FBudgetStop):
+        audit3.charge_fit("u", cpu_seconds=G.AUDIT_FIT_CEILING_S + 0.01)
+    assert audit3.state["stop_reason"] == "audit_stop_fit_ceiling"
+
+    limits = G.B4FCampaignLimits("b4f:K:digits_mlp__s11300001")
+    for _ in range(80):
+        limits.manager_call()
+    with pytest.raises(G.B4FBudgetStop):
+        limits.manager_call()
+    for _ in range(80):
+        limits.sidecar_forecast()
+    with pytest.raises(G.B4FBudgetStop):
+        limits.sidecar_forecast()
+    for _ in range(20):
+        limits.worker_run()
+    with pytest.raises(G.B4FBudgetStop):
+        limits.worker_run()
+    for _ in range(50):
+        limits.audit_fit()
+    with pytest.raises(G.B4FBudgetStop):
+        limits.audit_fit()
+
+
+def test_storage_copy_refusal(tmp_path):
+    wrapper_mod = _load_tool("b4f_job_wrapper")
+    calls, primary, fallback = _release_recorder()
+    config = {
+        "unit_id": "digits_mlp__s11300001",
+        "attempt_id": "digits_mlp__s11300001__a01",
+        "host": "c03-001-175.gridka.de",
+        "card": "GPU-test-0001",
+        "attempt_root": str(tmp_path / "attempt"),
+        "launch_root": str(tmp_path),
+        "heartbeat_path": str(tmp_path / "attempt" / "heartbeat.json"),
+        "host_free_bytes": {"c03-001-175.gridka.de": 20 * G.GIB,
+                            "copy-submit-host": 20 * G.GIB},
+        "host_free_entries": {"c03-001-175.gridka.de": 2_000_000,
+                              "copy-submit-host": 2_000_000},
+        # Primary host is sufficient; the copy volume is below the pre-attempt requirement.
+        "copy_host": "copy-submit-host",
+        "copy_free_bytes": 5 * G.GIB,
+        "copy_free_entries": 2_000_000,
+    }
+    wrapper = wrapper_mod.B4FJobWrapper(
+        config, release_primary=primary, release_fallback=fallback,
+        arm_executor=lambda **kw: None, heartbeat_interval_s=0.02)
+    with pytest.raises(G.B4FStorageStop):
+        wrapper.run()
+    runner = wrapper.runner
+    assert runner is not None and runner.storage.state["stopped"] is True
+    assert runner.storage.state["events"][-1]["copy_allow"] is False
+    assert runner.budget.state["active"] is None
+    assert not (tmp_path / "attempt").exists()

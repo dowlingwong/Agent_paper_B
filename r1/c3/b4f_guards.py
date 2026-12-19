@@ -287,14 +287,24 @@ class B4FStorageGuard:
 
     def pre_attempt_check(self, attempt_id: str, *, host: str, free_bytes: int, free_entries: int,
                           retained_bytes: int, retained_entries: int,
-                          further_attempt: bool = True) -> dict[str, Any]:
+                          further_attempt: bool = True,
+                          copy_host: str | None = None,
+                          copy_free_bytes: int | None = None,
+                          copy_free_entries: int | None = None) -> dict[str, Any]:
         retained_b = max(0, int(retained_bytes))
         retained_e = max(0, int(retained_entries))
         free_b = int(free_bytes)
         free_e = int(free_entries)
         required_b = retained_b + ATTEMPT_WORST_CASE_BYTES + HOST_MARGIN_BYTES
         required_e = retained_e + ATTEMPT_WORST_CASE_ENTRIES
-        allow = bool(free_b >= required_b and free_e >= required_e)
+        primary_ok = bool(free_b >= required_b and free_e >= required_e)
+        if copy_host is None:
+            copy_ok = True
+        else:
+            copy_ok = bool(copy_free_bytes is not None and copy_free_entries is not None
+                           and int(copy_free_bytes) >= required_b
+                           and int(copy_free_entries) >= required_e)
+        allow = bool(primary_ok and copy_ok)
         event = {
             "at": _now_iso(), "event": "pre_attempt_space_check", "attempt_id": str(attempt_id),
             "host": str(host), "further_attempt": bool(further_attempt),
@@ -304,6 +314,12 @@ class B4FStorageGuard:
             "attempt_worst_case_entries": ATTEMPT_WORST_CASE_ENTRIES,
             "host_margin_bytes": HOST_MARGIN_BYTES,
             "required_free_bytes": required_b, "required_free_entries": required_e,
+            "copy_host": str(copy_host) if copy_host is not None else None,
+            "copy_free_bytes": int(copy_free_bytes) if copy_free_bytes is not None else None,
+            "copy_free_entries": int(copy_free_entries) if copy_free_entries is not None else None,
+            "copy_required_free_bytes": required_b if copy_host is not None else None,
+            "copy_required_free_entries": required_e if copy_host is not None else None,
+            "copy_allow": copy_ok,
             "allow": allow,
         }
         self.state["events"].append(event)
@@ -312,7 +328,7 @@ class B4FStorageGuard:
             self.state["stop_reason"] = "storage_stop_pre_attempt_space"
         self._save()
         return {"allow": allow, "required_free_bytes": required_b,
-                "required_free_entries": required_e, "event": event}
+                "required_free_entries": required_e, "copy_allow": copy_ok, "event": event}
 
     def snapshot(self) -> dict[str, Any]:
         return {"projection": self.projection(), "stopped": self.state["stopped"],
@@ -699,3 +715,256 @@ class B4FBudgetGuard:
             "stopped": self.state["stopped"], "stop_reason": self.state["stop_reason"],
             "units": list(self.state["units"]), "active": self.state["active"],
         }
+
+
+# ---- §4F enforced refit/audit/campaign limits (Science stage REVISE item 5) ----
+REFIT_CAP_GPU_H = 2.0
+REFIT_IDS = ("K", "P")
+AUDIT_CAP_CPU_H = 48.0
+AUDIT_FIT_CEILING_S = 9.213626373626374
+AUDIT_FITS_PER_START = 50
+AUDIT_FITS_TOTAL = 18200
+AUDIT_UNIT_CEILING_S = AUDIT_FITS_PER_START * AUDIT_FIT_CEILING_S
+AUDIT_RECOVERY_RESERVE_S = AUDIT_UNIT_CEILING_S
+CAMPAIGN_MANAGER_CALL_CAP = 80
+CAMPAIGN_RUN_CAP = 20
+CAMPAIGN_FORECAST_CAP = 80
+CAMPAIGN_CAPS = {
+    "manager_calls": CAMPAIGN_MANAGER_CALL_CAP,
+    "runs": CAMPAIGN_RUN_CAP,
+    "forecasts": CAMPAIGN_FORECAST_CAP,
+}
+REFIT_SCHEMA = "b4f_refit_guard/v1"
+AUDIT_SCHEMA = "b4f_audit_guard/v1"
+CAMPAIGN_SCHEMA = "b4f_campaign_limits/v1"
+
+
+class B4FRefitGuard:
+    """Enforce the two one-time locked refits (cap 2 GPU-h total, one attempt each)."""
+
+    def __init__(self, state_path: str | Path | None = None, *, cap_gpu_h: float = REFIT_CAP_GPU_H):
+        self.state_path = Path(state_path) if state_path else None
+        self.cap_gpu_h = float(cap_gpu_h)
+        self.state: dict[str, Any] = {
+            "schema": REFIT_SCHEMA, "cap_gpu_h": self.cap_gpu_h,
+            "charged_gpu_h": 0.0, "actual_gpu_h": 0.0,
+            "attempts": {}, "units": [], "stopped": False, "stop_reason": None,
+        }
+        if self.state_path and self.state_path.exists():
+            loaded = json.loads(self.state_path.read_text())
+            if loaded.get("schema") != REFIT_SCHEMA:
+                raise ValueError("refit guard schema differs")
+            self.state = loaded
+
+    def _save(self) -> None:
+        if self.state_path:
+            _atomic_json(self.state_path, self.state)
+
+    def admit(self, refit_id: str, now: float, *,
+              projected_gpu_h: float = 0.0) -> dict[str, Any]:
+        if refit_id not in REFIT_IDS:
+            raise B4FBudgetStop(f"unknown refit id {refit_id!r}")
+        if self.state["stopped"]:
+            raise B4FBudgetStop(self.state["stop_reason"] or "refit_guard_stopped")
+        if refit_id in self.state["attempts"]:
+            raise B4FBudgetStop(f"refit {refit_id} is a consumed one-time operation; no repeat")
+        remaining = self.cap_gpu_h - float(self.state["charged_gpu_h"])
+        projected = max(0.0, float(projected_gpu_h))
+        if projected > remaining + 1e-12:
+            self.state["stopped"] = True
+            self.state["stop_reason"] = "refit_cap_exceeded"
+            self._save()
+            raise B4FBudgetStop("refit admission exceeds the 2 GPU-h refit cap")
+        self.state["attempts"][refit_id] = {"started_at": float(now),
+                                           "projected_gpu_h": projected, "status": "active"}
+        self.state["units"].append({"refit_id": refit_id, "event": "admitted",
+                                    "at": _now_iso()})
+        self._save()
+        return {"refit_id": refit_id, "remaining_gpu_h_before": remaining,
+                "projected_gpu_h": projected}
+
+    def settle(self, refit_id: str, *, actual_gpu_h: float, status: str = "complete") -> dict[str, Any]:
+        attempt = self.state["attempts"].get(refit_id)
+        if not attempt or attempt.get("status") != "active":
+            raise B4FBudgetStop(f"refit {refit_id} is not active")
+        actual = float(actual_gpu_h)
+        if not math.isfinite(actual) or actual < 0.0:
+            actual = self.cap_gpu_h
+        remaining = self.cap_gpu_h - float(self.state["charged_gpu_h"])
+        overrun = actual > remaining + 1e-9
+        charged = min(actual, max(0.0, remaining))
+        if overrun:
+            self.state["stopped"] = True
+            self.state["stop_reason"] = "refit_cap_overrun"
+        self.state["charged_gpu_h"] = float(self.state["charged_gpu_h"]) + charged
+        self.state["actual_gpu_h"] = float(self.state["actual_gpu_h"]) + actual
+        attempt.update({"status": status, "actual_gpu_h": actual,
+                        "charged_gpu_h": charged, "settled_at": _now_iso()})
+        record = {"refit_id": refit_id, "status": status, "actual_gpu_h": actual,
+                  "charged_gpu_h": charged, "overrun_clamped": bool(overrun),
+                  "charged_gpu_h_total": self.state["charged_gpu_h"],
+                  "actual_gpu_h_total": self.state["actual_gpu_h"],
+                  "remaining_gpu_h": self.cap_gpu_h - float(self.state["charged_gpu_h"])}
+        self.state["units"].append({"refit_id": refit_id, "event": "settled",
+                                    "at": _now_iso(), **record})
+        self._save()
+        return record
+
+    def snapshot(self) -> dict[str, Any]:
+        return dict(self.state)
+
+
+class B4FAuditGuard:
+    """Enforce the audit cap (48 CPU-h), 50 fits/start, 18,200 total, single-use units."""
+
+    def __init__(self, state_path: str | Path | None = None, *, cap_cpu_h: float = AUDIT_CAP_CPU_H):
+        self.state_path = Path(state_path) if state_path else None
+        self.cap_cpu_h = float(cap_cpu_h)
+        self.state: dict[str, Any] = {
+            "schema": AUDIT_SCHEMA, "cap_cpu_h": self.cap_cpu_h,
+            "charged_cpu_h": 0.0, "actual_cpu_h": 0.0,
+            "fits_used": 0, "units": {}, "events": [],
+            "stopped": False, "stop_reason": None,
+            "constants": {
+                "fit_ceiling_s": AUDIT_FIT_CEILING_S,
+                "fits_per_start": AUDIT_FITS_PER_START,
+                "fits_total": AUDIT_FITS_TOTAL,
+                "unit_ceiling_s": AUDIT_UNIT_CEILING_S,
+                "recovery_reserve_s": AUDIT_RECOVERY_RESERVE_S,
+                "admission_reserve_cpu_h": (AUDIT_UNIT_CEILING_S + AUDIT_RECOVERY_RESERVE_S) / 3600.0,
+            },
+        }
+        if self.state_path and self.state_path.exists():
+            loaded = json.loads(self.state_path.read_text())
+            if loaded.get("schema") != AUDIT_SCHEMA:
+                raise ValueError("audit guard schema differs")
+            self.state = loaded
+
+    def _save(self) -> None:
+        if self.state_path:
+            _atomic_json(self.state_path, self.state)
+
+    def _remaining_cpu_h(self) -> float:
+        return self.cap_cpu_h - float(self.state["charged_cpu_h"])
+
+    def can_admit_unit(self, unit_id: str) -> dict[str, Any]:
+        reserve = (AUDIT_UNIT_CEILING_S + AUDIT_RECOVERY_RESERVE_S) / 3600.0
+        if self.state["stopped"]:
+            return {"admit": False, "reason": self.state["stop_reason"], "remaining_cpu_h": self._remaining_cpu_h()}
+        if unit_id in self.state["units"]:
+            return {"admit": False, "reason": "audit_unit_already_consumed", "remaining_cpu_h": self._remaining_cpu_h()}
+        if int(self.state["fits_used"]) >= AUDIT_FITS_TOTAL:
+            return {"admit": False, "reason": "audit_fits_total_reached", "remaining_cpu_h": self._remaining_cpu_h()}
+        ok = self._remaining_cpu_h() + 1e-12 >= reserve
+        return {"admit": bool(ok), "reason": "ok" if ok else "insufficient_audit_reserve",
+                "remaining_cpu_h": self._remaining_cpu_h(), "required_cpu_h": reserve}
+
+    def admit_unit(self, unit_id: str, now: float) -> dict[str, Any]:
+        decision = self.can_admit_unit(unit_id)
+        if not decision["admit"]:
+            if decision["reason"] in ("insufficient_audit_reserve",) and not self.state["stopped"]:
+                self.state["stopped"] = True
+                self.state["stop_reason"] = "audit_stop_before_admission"
+                self._save()
+            raise B4FBudgetStop(f"audit unit {unit_id} refused: {decision['reason']}")
+        self.state["units"][unit_id] = {"started_at": float(now), "fits": [], "status": "active"}
+        self.state["events"].append({"at": _now_iso(), "event": "unit_admitted",
+                                     "unit_id": unit_id, "remaining_cpu_h": decision["remaining_cpu_h"]})
+        self._save()
+        return decision
+
+    def charge_fit(self, unit_id: str, *, cpu_seconds: float) -> dict[str, Any]:
+        unit = self.state["units"].get(unit_id)
+        if not unit or unit.get("status") != "active":
+            raise B4FBudgetStop(f"audit unit {unit_id} is not active")
+        if len(unit["fits"]) >= AUDIT_FITS_PER_START:
+            self.state["stopped"] = True
+            self.state["stop_reason"] = "audit_stop_fit_count_cap"
+            self._save()
+            raise B4FBudgetStop("audit unit fit count exceeds 50")
+        if int(self.state["fits_used"]) >= AUDIT_FITS_TOTAL:
+            self.state["stopped"] = True
+            self.state["stop_reason"] = "audit_stop_total_fits_cap"
+            self._save()
+            raise B4FBudgetStop("audit total fit cap reached")
+        seconds = float(cpu_seconds)
+        if not math.isfinite(seconds) or seconds < 0.0 or seconds > AUDIT_FIT_CEILING_S + 1e-9:
+            self.state["stopped"] = True
+            self.state["stop_reason"] = "audit_stop_fit_ceiling"
+            self._save()
+            raise B4FBudgetStop("audit fit exceeds the enforced per-fit ceiling")
+        remaining_s = max(0.0, self._remaining_cpu_h() * 3600.0)
+        overrun = seconds > remaining_s + 1e-9
+        charged_s = min(seconds, remaining_s)
+        if overrun:
+            self.state["stopped"] = True
+            self.state["stop_reason"] = "audit_stop_cap_overrun"
+        self.state["charged_cpu_h"] = float(self.state["charged_cpu_h"]) + charged_s / 3600.0
+        self.state["actual_cpu_h"] = float(self.state["actual_cpu_h"]) + seconds / 3600.0
+        self.state["fits_used"] = int(self.state["fits_used"]) + 1
+        fit = {"fit_index": len(unit["fits"]), "cpu_seconds": seconds,
+               "charged_cpu_seconds": charged_s, "overrun_clamped": bool(overrun)}
+        unit["fits"].append(fit)
+        self._save()
+        return {**fit, "charged_cpu_h_total": self.state["charged_cpu_h"],
+                "actual_cpu_h_total": self.state["actual_cpu_h"],
+                "fits_used": self.state["fits_used"],
+                "remaining_cpu_h": self._remaining_cpu_h()}
+
+    def settle_unit(self, unit_id: str, *, status: str = "complete") -> dict[str, Any]:
+        unit = self.state["units"].get(unit_id)
+        if not unit or unit.get("status") != "active":
+            raise B4FBudgetStop(f"audit unit {unit_id} is not active")
+        unit["status"] = status
+        unit["settled_at"] = _now_iso()
+        record = {"unit_id": unit_id, "status": status, "fits": len(unit["fits"]),
+                  "charged_cpu_h_total": self.state["charged_cpu_h"],
+                  "actual_cpu_h_total": self.state["actual_cpu_h"],
+                  "remaining_cpu_h": self._remaining_cpu_h()}
+        self.state["events"].append({"at": _now_iso(), "event": "unit_settled", **record})
+        self._save()
+        return record
+
+    def snapshot(self) -> dict[str, Any]:
+        return dict(self.state)
+
+
+class B4FCampaignLimits:
+    """Enforce per-campaign caps on manager calls (80), runs (20) and forecasts (80)."""
+
+    def __init__(self, campaign_id: str):
+        if not campaign_id:
+            raise ValueError("campaign_id is required")
+        self.campaign_id = str(campaign_id)
+        self.counts = {key: 0 for key in CAMPAIGN_CAPS}
+        self.audit_fits = 0
+
+    def _charge(self, key: str, amount: int = 1) -> int:
+        cap = CAMPAIGN_CAPS[key]
+        new = self.counts[key] + int(amount)
+        if new > cap:
+            raise B4FBudgetStop(f"campaign {self.campaign_id} {key} cap {cap} exceeded")
+        self.counts[key] = new
+        return new
+
+    def manager_call(self) -> int:
+        return self._charge("manager_calls")
+
+    def worker_run(self) -> int:
+        return self._charge("runs")
+
+    def sidecar_forecast(self) -> int:
+        return self._charge("forecasts")
+
+    def audit_fit(self, amount: int = 1) -> int:
+        new = self.audit_fits + int(amount)
+        if new > AUDIT_FITS_PER_START:
+            raise B4FBudgetStop("§4F audit fit limit 50 per start exceeded")
+        self.audit_fits = new
+        return new
+
+    def snapshot(self) -> dict[str, Any]:
+        return {"schema": CAMPAIGN_SCHEMA, "campaign_id": self.campaign_id,
+                "counts": dict(self.counts), "caps": dict(CAMPAIGN_CAPS),
+                "audit_fits": self.audit_fits,
+                "audit_fits_cap": AUDIT_FITS_PER_START}

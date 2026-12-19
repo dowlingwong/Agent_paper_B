@@ -216,7 +216,13 @@ class B4FJobWrapper:
             clock=self.clock,
             deadman_poll_interval_s=self.config.get("deadman_poll_interval_s", 1.0),
             telemetry_probe=self.telemetry_probe,
-            arm_executor=self.arm_executor, audit_executor=self.audit_executor)
+            arm_executor=self.arm_executor, audit_executor=self.audit_executor,
+            path_policy=cfg.get("path_policy"),
+            prior_unit_roots=tuple(cfg.get("prior_unit_roots", [])),
+            prior_audit_roots=tuple(cfg.get("prior_audit_roots", [])),
+            baseline_expected_sha256=cfg.get("baseline_expected_sha256"),
+            refit_state_path=cfg.get("refit_state_path"),
+            audit_state_path=cfg.get("audit_state_path"))
         self.runner = runner
         # Call sites: storage admission, budget admission (dead-man start) and root creation.
         runner.admit(
@@ -224,7 +230,10 @@ class B4FJobWrapper:
             host_free_entries=cfg["host_free_entries"],
             retained_bytes=int(cfg.get("retained_bytes", 0)),
             retained_entries=int(cfg.get("retained_entries", 0)),
-            further_attempt=bool(cfg.get("further_attempt", False)))
+            further_attempt=bool(cfg.get("further_attempt", False)),
+            copy_host=cfg.get("copy_host"),
+            copy_free_bytes=cfg.get("copy_free_bytes"),
+            copy_free_entries=cfg.get("copy_free_entries"))
         self.start_heartbeat(runner)
         try:
             terminal = runner.execute()

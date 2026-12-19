@@ -26,6 +26,8 @@ from pathlib import Path
 from typing import Any, Callable, Mapping
 
 from r1.c3 import b4f_guards as G
+from r1.c3 import b4f_consumers as CS
+from r1.c3 import d3c_audit_isolation as AI
 
 
 class B4FRunnerError(RuntimeError):
@@ -55,7 +57,13 @@ class B4FUnitRunner:
                  telemetry_probe: Callable[[], Mapping[str, Any]] | None = None,
                  cap_gpu_h: float = G.CAP_GPU_H,
                  arm_executor: Callable[..., Any] | None = None,
-                 audit_executor: Callable[..., Any] | None = None):
+                 audit_executor: Callable[..., Any] | None = None,
+                 path_policy: AI.PathPolicy | Mapping[str, Any] | None = None,
+                 prior_unit_roots: tuple[str | Path, ...] = (),
+                 prior_audit_roots: tuple[str | Path, ...] = (),
+                 baseline_expected_sha256: str | None = None,
+                 refit_state_path: str | Path | None = None,
+                 audit_state_path: str | Path | None = None):
         if not unit_id or not attempt_id or not host or not card:
             raise B4FRunnerError("unit_id, attempt_id, host and card are required")
         if not str(attempt_id).startswith(str(unit_id) + "__a"):
@@ -79,6 +87,19 @@ class B4FUnitRunner:
         self.telemetry_probe = telemetry_probe
         self.arm_executor = arm_executor
         self.audit_executor = audit_executor
+        if path_policy is None:
+            self.path_policy = AI.PathPolicy(permitted_read_roots=[self.attempt_root],
+                                             permitted_write_roots=[self.attempt_root])
+        elif isinstance(path_policy, AI.PathPolicy):
+            self.path_policy = path_policy
+        else:
+            self.path_policy = AI.PathPolicy.from_mapping(path_policy)
+        self.prior_unit_roots = tuple(prior_unit_roots)
+        self.prior_audit_roots = tuple(prior_audit_roots)
+        self.baseline_expected_sha256 = baseline_expected_sha256
+        self.consumers: CS.B4FConsumerBoundary | None = None
+        self.refit_guard = G.B4FRefitGuard(refit_state_path)
+        self.audit_guard = G.B4FAuditGuard(audit_state_path)
         # Call sites: storage and budget guards are constructed before admission.
         self.storage = G.B4FStorageGuard(storage_state_path)
         self.budget = G.B4FBudgetGuard(
@@ -154,7 +175,10 @@ class B4FUnitRunner:
               host_free_entries: Mapping[str, int], retained_bytes: int = 0,
               retained_entries: int = 0, further_attempt: bool = False,
               now: float | None = None,
-              projected_gpu_h: float = G.U_MAX_GPU_H) -> dict[str, Any]:
+              projected_gpu_h: float = G.U_MAX_GPU_H,
+              copy_host: str | None = None,
+              copy_free_bytes: int | None = None,
+              copy_free_entries: int | None = None) -> dict[str, Any]:
         """Check storage, admit the budget unit (starts dead-man), then create the root."""
         if self.admitted:
             raise B4FRunnerError("unit already admitted")
@@ -167,7 +191,9 @@ class B4FUnitRunner:
             free_bytes=int(host_free_bytes[self.host]),
             free_entries=int(host_free_entries[self.host]),
             retained_bytes=int(retained_bytes), retained_entries=int(retained_entries),
-            further_attempt=bool(further_attempt))
+            further_attempt=bool(further_attempt),
+            copy_host=copy_host, copy_free_bytes=copy_free_bytes,
+            copy_free_entries=copy_free_entries)
         if not base["allow"]:
             self.admission_refusal = {"stage": "storage_base_admission", "decision": base}
             raise G.B4FStorageStop("storage_stop_base_admission_space")
@@ -188,6 +214,13 @@ class B4FUnitRunner:
             raise
         self.admitted = True
         self.attempt_root.mkdir(parents=True, exist_ok=False)
+        self.consumers = CS.B4FConsumerBoundary(
+            admission_unit_id=self.unit_id, attempt_id=self.attempt_id,
+            unit_root=self.attempt_root, policy=self.path_policy,
+            prior_unit_roots=self.prior_unit_roots,
+            prior_audit_roots=self.prior_audit_roots,
+            baseline_expected_sha256=self.baseline_expected_sha256)
+        consumer_roots = self.consumers.prepare_roots()
         receipt = {
             "schema": "b4f_unit_admission/v1",
             "unit_id": self.unit_id, "attempt_id": self.attempt_id, "host": self.host,
@@ -196,6 +229,8 @@ class B4FUnitRunner:
             "budget_active": active,
             "budget_snapshot": self.budget.snapshot(),
             "deadman_started": self.budget.deadman is not None,
+            "consumer_roots": {k: str(v) for k, v in consumer_roots.items()},
+            "isolation_key": ["admission_unit_id", "campaign_id", "attempt_id"],
         }
         _atomic_json(self.attempt_root / "admission.json", receipt)
         return receipt
@@ -270,13 +305,14 @@ class B4FUnitRunner:
                 if hb.get("action") == "budget_stop":
                     break
                 campaign_id = f"b4f:{arm}:{self.unit_id}"
-                arm_fn(campaign_id=campaign_id, arm=arm, index=index, attempt_id=self.attempt_id)
+                arm_fn(campaign_id=campaign_id, arm=arm, index=index,
+                       attempt_id=self.attempt_id, consumers=self.consumers)
                 complete_arms.append(campaign_id)
             if not self._stop_event.is_set() and not self.budget.state["stopped"] and audit_fn is not None:
                 hb = self.heartbeat_once()
                 if hb.get("action") != "budget_stop":
                     audit_fn(unit_id=self.unit_id, attempt_id=self.attempt_id,
-                             attempt_root=self.attempt_root)
+                             attempt_root=self.attempt_root, consumers=self.consumers)
         except BaseException as exc:  # preserve evidence, settle interrupted, re-raise after
             error = f"{type(exc).__name__}: {exc}"
             self.error = error
@@ -313,10 +349,37 @@ class B4FUnitRunner:
             _atomic_json(self.attempt_root / "terminal.json", record)
         return record
 
+    # ---- enforced refit/audit limits call sites ----
+    def admit_refit(self, refit_id: str, now: float | None = None, *,
+                    projected_gpu_h: float = 0.0) -> dict[str, Any]:
+        return self.refit_guard.admit(refit_id, self._now(now), projected_gpu_h=projected_gpu_h)
+
+    def settle_refit(self, refit_id: str, *, actual_gpu_h: float,
+                     status: str = "complete") -> dict[str, Any]:
+        return self.refit_guard.settle(refit_id, actual_gpu_h=actual_gpu_h, status=status)
+
+    def admit_audit_unit(self, now: float | None = None) -> dict[str, Any]:
+        return self.audit_guard.admit_unit(self.attempt_id, self._now(now))
+
+    def charge_audit_fit(self, *, cpu_seconds: float) -> dict[str, Any]:
+        return self.audit_guard.charge_fit(self.attempt_id, cpu_seconds=cpu_seconds)
+
+    def settle_audit_unit(self, *, status: str = "complete") -> dict[str, Any]:
+        return self.audit_guard.settle_unit(self.attempt_id, status=status)
+
     def snapshot(self) -> dict[str, Any]:
         return {"unit_id": self.unit_id, "attempt_id": self.attempt_id,
                 "host": self.host, "card": self.card, "admitted": self.admitted,
                 "stop_reason": self._stop_reason, "error": self.error,
+                "consumers": ({
+                    "admission_unit_id": self.consumers.admission_unit_id,
+                    "attempt_id": self.consumers.attempt_id,
+                    "unit_root": str(self.consumers.unit_root),
+                    "isolation_key": ["admission_unit_id", "campaign_id", "attempt_id"],
+                    "campaigns": sorted(self.consumers._guards),
+                } if self.consumers is not None else None),
+                "refit_guard": self.refit_guard.snapshot(),
+                "audit_guard": self.audit_guard.snapshot(),
                 "budget": self.budget.snapshot(), "storage": self.storage.snapshot(),
                 "deadman": self.budget.deadman.snapshot() if self.budget.deadman is not None else None,
                 "terminal": self.terminal}
