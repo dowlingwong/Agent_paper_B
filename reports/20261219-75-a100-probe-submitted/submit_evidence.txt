@@ -1,0 +1,30 @@
+=== dry-run match tail ===
+[2]           1  (Target.RequestMemory / Target.RequestCpus) <= ifThenElse(My.Cpus,My.Memory / My.Cpus * 2,0)
+[4]           1  ifThenElse(regexp("e.p\\.kit\\.edu",Target.GlobalJobId,"i"),Target.RemoteJob is true,true)
+[6]           1  ifThenElse(TARGET.RequestGPUs isnt undefined,(My.Cpus - Target.RequestCPUs) >= (My.GPUs - Target.RequestGPUs),(My.Cpus - Target.RequestCPUs) >= 16 * (My.GPUs))
+[8]           1  ifThenElse(TARGET._cp_orig_RequestCpus isnt undefined,TARGET.RequestCpus <= MY.Cpus,MY.ConsumptionCpus <= MY.Cpus)
+[9]           1  ifThenElse(TARGET._cp_orig_RequestDisk isnt undefined,TARGET.RequestDisk <= MY.Disk,MY.ConsumptionDisk <= MY.Disk)
+[11]          1  ifThenElse(TARGET._cp_orig_RequestGPUs isnt undefined,TARGET.RequestGPUs <= MY.GPUs,MY.ConsumptionGPUs <= MY.GPUs)
+[13]          1  ifThenElse(TARGET._cp_orig_RequestMemory isnt undefined,TARGET.RequestMemory <= MY.Memory,MY.ConsumptionMemory <= MY.Memory)
+
+slot1@c03-001-175.gridka.de: Run analysis summary of 1 jobs.
+    1 (100.00 %) match both slot and job requirements.
+    1 match the requirements of this slot.
+    1 have job requirements that match this slot.
+=== live offer summary ===
+Activity = "Idle"
+Arch = "X86_64"
+CloudSite = "topas"
+Cpus = 12
+GPUs = 3
+GPUs_DeviceName = "NVIDIA A100-PCIE-40GB"
+Machine = "c03-001-175.gridka.de"
+Name = "slot1@c03-001-175.gridka.de"
+OpSys = "LINUX"
+State = "Unclaimed"
+=== submission time ===
+2026-12-19T01:34:13Z
+=== support sha ===
+60ccabd6b1bf61ede58de59903fa928997f599830117e7815221f70751200ed5  support.tar
+=== queue ===
+760388 0 1 undefined 0.0
