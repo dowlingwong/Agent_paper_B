@@ -1,8 +1,8 @@
 # compute/20261218-63 §4A confirmation — live handoff
 
-**As of 2026-12-19T12:07:14Z (13:07:14 CET), read 12:12Z.** Task `compute/20261218-63`, card
-`tasks/compute/20261218-63-a4-confirmation-run.md` addendum 2 from fetched
-`origin/coord/coordinator` `eebf80e3f89e0bc3518808744d90852b6afe6db5` (card text for -63 unchanged;
+**As of 2026-12-19T15:37:48Z (16:37:48 CET), read 15:39Z.** Task `compute/20261218-63`, card
+`tasks/compute/20261218-63-a4-confirmation-run.md` addendum 3 from fetched
+`origin/coord/coordinator` `2d8b9dd1fffb7711127ce366636b5a63242a8848` (card text for -63 unchanged;
 other cards advanced while `-63` keeps running); authority `R1-B-4A-CONFIRMATION` on
 `origin/main` `179fbbbdc74118f7d790c5df146dc472debce4d9`. The continuation is running; **do not start anything twice**.
 Read this file and the latest watcher line before acting. A new session takes over the
@@ -40,46 +40,55 @@ continuation again.
 
 ## Latest known state (outcome-blind metadata only)
 
-- Latest watcher line `2026-12-19T12:07:14Z`, iteration 118 (read `12:12Z`):
-  `return_code`: null (running); `complete_attempts`: 314; `attempt_dirs`: 315;
-  `stopped_terminals`: 0; `retried_arms`: 0; `pair_checks_pass`: 104;
-  `pair_checks_nonpass`: 0; `verified_pairs`: 104; `last_verified_campaign`:
-  `openml_climate__s11100104`; `pair_hours_used`: `19.822935487296846` of `243.313125`;
+- Latest watcher line `2026-12-19T15:37:48Z`, iteration 139 (read `15:39Z`):
+  `return_code`: null (running); `complete_attempts`: 365; `attempt_dirs`: 366;
+  `stopped_terminals`: 0; `retried_arms`: 0; `pair_checks_pass`: 121;
+  `pair_checks_nonpass`: 0; `verified_pairs`: 121; `last_verified_campaign`:
+  `openml_climate__s11100121`; `pair_hours_used`: `23.332415844731862` of `243.313125`;
   `services_alive`: 2 (1 proposer, 1 sidecar); `service_scopes_active`: 1;
   `proposer_free_mib`: `9876`; `sidecar_free_mib`: `21922`; no wake.
-- Live sessions rechecked `12:11–12:12Z`: deepthought2 `pbc-20261218-63c-continuation`
-  pane PID `2646823` (`lease_runner` `2646826`, guardian `2646954`, `launch_wrapper`
-  `2646966`), `pbc-20261218-63c-watch-2` pane PID `2664232` (`watch_loop.py` `2664234`),
-  `pbc-a4c-anchor-2` pane PID `2633041`; service PIDs `2634649` (sidecar), `2634661`
-  (proposer), `2634620` (watchdog), `2634634` (backstop) all alive; both scopes active
-  (services and continuation); Mac relay `pbc-20261218-63c-relay` pane PID `77734`
-  alive; continuation rc file absent; no STOP marker in either root.
-- Latest relay lines: `2026-12-19T12:11:25Z POLL finished=105 pending_copy=1`;
-  `2026-12-19T12:12:00Z VERIFIED campaign=openml_climate__s11100105 files=225
-  list_sha256=34cc164d0e0a4f4db6bc96b81e9521323ece6c0b674a47b2288f21db82144422`;
-  last `SHARED_VERIFIED` `12:01:02Z files=128
-  list_sha256=5ca53d2fee5ab75dd282733389e6ae78242b88c6a1e4c9100bde3eb5d7d25420 attempt=1`.
-- Independent other work (handoff-refresh round 12:12Z; no new compute card ready):
-  `-63` addendum 3 Ceph `/ceph/dwong` headroom check delivered read-only at `dfe2c6032`
-  (`/work/dwong` and every `-63` path are outside `/ceph/dwong`; headroom 45,834
-  entries at 11:57:55Z; `-63` projection ~229,974 entries / ~2.29 GiB on NFS; 0 other
-  B/C writers there). `-77` addendum 16 archives delivered and accepted at `35ef95a99`
-  (`-75` r1–r4 staging/log trees → `/work/dwong/r1_archive/pbc-20261219-75-qual`,
-  110 payload files / 979,883,907 B, verified with isolated recovery; 20261219 C
-  reproduction run → `.compute-supervisor/r1_archive/part2-run-2e916b4eb`, verified).
-  `-81` addendum 1 delivered at `7a8746b14` (canonical `r1/c3/bc_lease_guard.py`
-  sha256 `a1a95e24…` identical on §4F `d008d6b11` and D.3c `ffa8eb571`; 79/81 tests);
-  Local `-80` add. 3 ACCEPT both bindings at `6fc8e1ddc`; Coordinator resubmitted
-  `20261219-4f-stage-r2` and `20261219-d3c-144-stage-r5` to Science (awaiting ruling).
-  `-75` addendum 29 delivered at `e25156cf2` (stage record rev 3; D.3c record r7).
-  `-76` D.3c remains P2: TASL-2 offline, STOPs/pins/attempts preserved; no launch.
-  `-69` reference v3 delivered (`cd0a61fca`); `-68` parked. No new compute card is
-  ready; this refresh changes only this handoff file. None of this touches these roots,
+- Live sessions rechecked `15:37–15:39Z`: deepthought2 has exactly the three -63
+  sessions `pbc-20261218-63c-continuation` (pane PID `2646823`; `lease_runner`
+  `2646826`, guardian `2646954`, `launch_wrapper` `2646966`),
+  `pbc-20261218-63c-watch-2` (pane PID `2664232`, `watch_loop.py` `2664234`) and
+  `pbc-a4c-anchor-2` (pane PID `2633041`); service PID `2634649` (sidecar) and
+  `2634661` (proposer) are running; continuation rc file absent; no STOP marker in
+  either root. Mac relay `pbc-20261218-63c-relay` pane PID `77734` alive.
+- Latest relay lines: `2026-12-19T15:27:20Z POLL finished=121 pending_copy=1`;
+  `2026-12-19T15:27:24Z PREPARED` and `15:27:59Z VERIFIED
+  campaign=openml_climate__s11100121 files=230
+  list_sha256=72f15c212204f603f134d064d16e786cb958697035439c440f7cec5679684f32`;
+  last `SHARED_VERIFIED` `15:28:27Z files=145
+  list_sha256=1d14437bddffad64bada67cac8ac6dcb9e83be19332038dd0b953c7a6d0fb347 attempt=1`.
+- **Storage protection acknowledged (19 Dec 2026, owner notice in
+  `.work-edits/paperbc-flow/compute.alerts` and
+  `.work-edits/storage-20261219/STORAGE_RUNBOOK.md`).** The §4A relay, pinned
+  paths, inputs, runtime and recovery jobs stay intact; no pause, migration or
+  restart. No new staging in `/home/dwong`; `/work/dwong` stays reserved for the
+  existing §4A relay and commitments; discretionary staging, bulk archives and
+  caches are deferred until §4A is reconciled. Preserve at least 27,525,120 KiB
+  plus the remaining §4A copy and reservations. Any new optional write requires a
+  fresh `python3 -B .work-edits/storage-20261219/section4a_space.py --admit
+  EXTRA_BYTES` check on the Mac before dispatch, including concurrent writes; a
+  nonzero exit holds only that write. No host setting, deletion, move, re-link,
+  spending or restart is authorized. Mac status at `15:35:08Z`, rechecked with
+  `--admit 0` at `15:39Z` (exit 0): `state=protected`, verified 121, work_free
+  31,187,795,968 B, work_floor 28,185,722,880 B, section4a_reserve 2,469,606,196 B,
+  margin 532,466,892 B, closed false. No discretionary DeepThought write was made
+  by this round.
+- Independent other work since the 12:12Z refresh (`origin/coord/coordinator`
+  `2d8b9dd1`): `-75` addenda 32–37 delivered (`4603078f8`; executor fixes B1–B10
+  and M1 at code `5a68f3cf8`, stage record rev 8, `verify_packet` 179/179,
+  100 affected tests; Local `-80` addendum 9 re-check requested at 16:35).
+  `-76` addenda 15–17 delivered; addendum 18 holds R8-1 for the owner Linger
+  decision (no code work, no host change, D.3c P2). `-77` addenda 15–16 archives
+  delivered and accepted at `35ef95a99`. `-81` addendum 1 delivered at
+  `7a8746b14`; Local `-80` addendum 3 accepted the bounds. Owner questions on
+  the §4F cost qualification (5,675 s job bound / 1.576389 GPU-h; engineering cap
+  7.146 GPU-h) and Linger remain open; no new compute card is ready. No submission,
+  lease, intent, retry, pin change, host change or read was made this round.
+  This refresh changes only this handoff file; none of this touches these roots,
   services, pair-hours or charges.
-- First watcher (`pbc-20261218-63c-watch`, script sha `585a05a2…`) woke at
-  `16:34:49Z` with `lost_service` because its own `services_alive()` returned null; it
-  touched nothing. Fixed watcher sha `b5ea8051…`; first watch-2 line `16:35:33Z` has no
-  wake. Old log preserved at `logs/watch-cont.log`.
 
 ## What the next session does
 
