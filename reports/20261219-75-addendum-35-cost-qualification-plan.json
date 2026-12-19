@@ -1,0 +1,343 @@
+{
+  "schema": "paperb_b4f_cost_qualification_plan/v1",
+  "task": "compute/20261219-75 addendum 35 (CPU-only planning; no GPU, launch, lease, campaign, refit, model call, audit fit or protected read)",
+  "generated_utc": "2026-12-19T15:06:27Z",
+  "base": {
+    "origin_coord_compute": "d80b0df848b43b0ef170d1b6b7665da6b4525250",
+    "origin_coord_coordinator": "c90ceab7145b231092e19021d33b86c1ee2c9409",
+    "origin_main": "179fbbbdc74118f7d790c5df146dc472debce4d9",
+    "task_card": "tasks/compute/20261219-75-h200-single-card-dual-service-test.md addendum 35 on origin/coord/coordinator c90ceab7145b231092e19021d33b86c1ee2c9409",
+    "science_ruling": "reports/20261219-sci-packets/B4F_COST_QUALIFICATION_SCIENCE_RULING.md"
+  },
+  "pause_holder": {
+    "paused": false,
+    "enabled": "76a2b79d-65d0-4c04-a0d3-d6927049c233",
+    "coordinator_file_matches": true,
+    "tmux_holder_session": "40",
+    "queue": "RUNNING"
+  },
+  "sources": {
+    "task_metadata_harness_commit": "9bb416805175149eb87b71f28d77530572aa4bce",
+    "task_metadata_paths": [
+      "/work/dwong/d3-audit-harness-20261128/nodes/<task>/train.py",
+      "/work/dwong/d3-audit-harness-20261128/nodes/<task>/benchmark.py",
+      "/work/dwong/d3-audit-harness-20261128/nodes/<task>/config.yaml",
+      "/work/dwong/d3-audit-harness-20261128/nodes/<task>/dataset.json"
+    ],
+    "features_metadata": "r1/c3/features.py NODE_INFO at origin/main 179fbbbdc74118f7d790c5df146dc472debce4d9",
+    "released_development_timing": [
+      "docs/r1/reports/d3a_g7_20261201/r1_d3_outcome_v2.json",
+      "docs/r1/reports/d3b_final_20261210/r1_d3_outcome_v2.json",
+      "docs/r1/reports/hpo_ref_final_20261211/outcome_table.json"
+    ],
+    "r4_qualification_evidence": [
+      "reports/20261219-75-addendum-23-r4-pass/receipt/result.json",
+      "reports/20261219-75-addendum-23-r4-pass/pbc-20261219-75-a100-qual-r4.log",
+      "reports/20261219-4f-stage-record/deployment_index.json",
+      "reports/20261219-4f-stage-record/execution_plan.json",
+      "reports/20261219-4f-stage-record/pins.json"
+    ],
+    "cache_sizes_source": "screen cache tree /work/dwong/screen_fix_20261127/data_cache_20261127T134927Z (tree_sha256 3843b53cddca6c32f00f5a1eeb96f34a78ca2871720900f4e6b8c0f724130d07; manifest 1987cc004aba9ead9705788d98cf05720855c5c0977be5c8eb3404f375382c21)",
+    "protected_or_sealed_reads": "none; no §4A outcome or sealed partition read"
+  },
+  "workload_inventory": {
+    "common_caps": {
+      "worker_runs_per_campaign": 20,
+      "verify_runs": 2,
+      "verify_split_policy": "vary",
+      "manager_calls_per_campaign_cap": 80,
+      "sidecar_forecasts_per_campaign_cap": 80,
+      "audit_fits_per_start": 50,
+      "audit_k_per_start": 10,
+      "audit_fits_total_at_n364": 18200
+    },
+    "tasks": {
+      "digits_mlp": {
+        "family": "mlp",
+        "rows": 1797,
+        "features": 64,
+        "cells": 115008,
+        "split": "60/20/20",
+        "train_rows": 1078,
+        "baseline": {"MAX_ITER": 40, "BATCH_SIZE": 64, "steps_per_epoch": 17, "baseline_steps": 680},
+        "max_legal": {"MAX_ITER": 300, "BATCH_SIZE_min": 8, "steps_per_epoch": 135, "steps": 40500},
+        "measured": {"campaigns": 198, "worker_seconds_max": 174.37001648545265, "worker_seconds_mean": 35.255, "worker_runs_max": 20, "llm_calls_max": 80, "llm_tokens_prompt_max": 195502, "llm_tokens_completion_max": 11870, "proposer_gpu_seconds_max": 577.956852124, "controller_seconds_max": 11.511},
+        "task_specific_staging_bytes": 3776,
+        "openml_cache_bytes": 0,
+        "ranks": {"worker_max": 1, "proposer_max": 2, "task_bytes": 7}
+      },
+      "tabular_mlp": {
+        "family": "mlp",
+        "rows": 2000,
+        "features": 20,
+        "cells": 40000,
+        "split": "60/20/20",
+        "train_rows": 1200,
+        "baseline": {"MAX_ITER": 40, "BATCH_SIZE": 64, "steps_per_epoch": 19, "baseline_steps": 760},
+        "max_legal": {"MAX_ITER": 300, "BATCH_SIZE_min": 8, "steps_per_epoch": 150, "steps": 45000},
+        "measured": {"campaigns": 198, "worker_seconds_max": 71.8959588110447, "worker_seconds_mean": 26.765, "worker_runs_max": 20, "llm_calls_max": 80, "llm_tokens_prompt_max": 209463, "llm_tokens_completion_max": 11401, "proposer_gpu_seconds_max": 848.659444407, "controller_seconds_max": 11.225},
+        "task_specific_staging_bytes": 4086,
+        "openml_cache_bytes": 0,
+        "ranks": {"worker_max": 2, "proposer_max": 1, "task_bytes": 6}
+      },
+      "openml_credit_approval": {
+        "family": "openml",
+        "rows": 690,
+        "features": 15,
+        "cells": 10350,
+        "split": "70/15/15",
+        "train_rows": 483,
+        "baseline": {"model_type": "logistic_regression", "max_iter": 1000},
+        "max_legal": {"model_type": ["logistic_regression", "random_forest", "gradient_boosting"], "max_iter_max": 3000, "n_estimators_max": 500, "max_depth_max": 30},
+        "measured": {"campaigns": 198, "worker_seconds_max": 64.906907, "worker_seconds_mean": 23.187, "worker_runs_max": 20, "llm_calls_max": 56, "llm_tokens_prompt_max": 109986, "llm_tokens_completion_max": 7150, "proposer_gpu_seconds_max": 562.089945878, "controller_seconds_max": 8.264},
+        "task_specific_staging_bytes": 29816,
+        "openml_cache_bytes": 19205,
+        "ranks": {"worker_max": 3, "proposer_max": 3, "task_bytes": 4}
+      },
+      "openml_sonar": {
+        "family": "openml",
+        "rows": 208,
+        "features": 60,
+        "cells": 12480,
+        "split": "70/15/15",
+        "train_rows": 146,
+        "baseline": {"model_type": "logistic_regression", "max_iter": 100},
+        "max_legal": {"model_type": ["logistic_regression", "random_forest", "gradient_boosting"], "max_iter_max": 3000, "n_estimators_max": 500, "max_depth_max": 30},
+        "measured": {"campaigns": 198, "worker_seconds_max": 53.236, "worker_seconds_mean": 23.235, "worker_runs_max": 20, "llm_calls_max": 42, "llm_tokens_prompt_max": 70517, "llm_tokens_completion_max": 5738, "proposer_gpu_seconds_max": 422.59949794, "controller_seconds_max": 11.737},
+        "task_specific_staging_bytes": 63758,
+        "openml_cache_bytes": 53168,
+        "ranks": {"worker_max": 4, "proposer_max": 6, "task_bytes": 2}
+      },
+      "openml_climate": {
+        "family": "openml",
+        "rows": 540,
+        "features": 20,
+        "cells": 10800,
+        "split": "70/15/15",
+        "train_rows": 378,
+        "baseline": {"model_type": "logistic_regression", "max_iter": 1000},
+        "max_legal": {"model_type": ["logistic_regression", "random_forest", "gradient_boosting"], "max_iter_max": 3000, "n_estimators_max": 500, "max_depth_max": 30},
+        "measured": {"campaigns": 198, "worker_seconds_max": 51.62971728295088, "worker_seconds_mean": 22.241, "worker_runs_max": 20, "llm_calls_max": 80, "llm_tokens_prompt_max": 194354, "llm_tokens_completion_max": 10970, "proposer_gpu_seconds_max": 545.839090793, "controller_seconds_max": 9.318},
+        "task_specific_staging_bytes": 72755,
+        "openml_cache_bytes": 62133,
+        "ranks": {"worker_max": 5, "proposer_max": 4, "task_bytes": 1}
+      },
+      "openml_ionosphere": {
+        "family": "openml",
+        "rows": 351,
+        "features": 34,
+        "cells": 11934,
+        "split": "70/15/15",
+        "train_rows": 246,
+        "baseline": {"model_type": "logistic_regression", "max_iter": 1000},
+        "max_legal": {"model_type": ["logistic_regression", "random_forest", "gradient_boosting"], "max_iter_max": 3000, "n_estimators_max": 500, "max_depth_max": 30},
+        "measured": {"campaigns": 198, "worker_seconds_max": 51.272, "worker_seconds_mean": 22.839, "worker_runs_max": 20, "llm_calls_max": 67, "llm_tokens_prompt_max": 140979, "llm_tokens_completion_max": 8595, "proposer_gpu_seconds_max": 497.877227189, "controller_seconds_max": 11.306},
+        "task_specific_staging_bytes": 60517,
+        "openml_cache_bytes": 49916,
+        "ranks": {"worker_max": 6, "proposer_max": 5, "task_bytes": 3}
+      },
+      "openml_breast_w": {
+        "family": "openml",
+        "rows": 699,
+        "features": 9,
+        "cells": 6291,
+        "split": "70/15/15",
+        "train_rows": 489,
+        "baseline": {"model_type": "logistic_regression", "max_iter": 100},
+        "max_legal": {"model_type": ["logistic_regression", "random_forest", "gradient_boosting"], "max_iter_max": 3000, "n_estimators_max": 500, "max_depth_max": 30},
+        "measured": {"campaigns": 198, "worker_seconds_max": 47.325, "worker_seconds_mean": 22.177, "worker_runs_max": 20, "llm_calls_max": 47, "llm_tokens_prompt_max": 83449, "llm_tokens_completion_max": 7295, "proposer_gpu_seconds_max": 309.164541004, "controller_seconds_max": 9.546},
+        "task_specific_staging_bytes": 20853,
+        "openml_cache_bytes": 10257,
+        "ranks": {"worker_max": 7, "proposer_max": 7, "task_bytes": 5}
+      }
+    },
+    "shared_staging_bytes_r4_received": 29162928357,
+    "shared_staging_same_for_all_tasks": true,
+    "ranking_overall_by_measured_training_worker_max": ["digits_mlp", "tabular_mlp", "openml_credit_approval", "openml_sonar", "openml_climate", "openml_ionosphere", "openml_breast_w"]
+  },
+  "covering_set": {
+    "tasks": ["digits_mlp", "tabular_mlp", "openml_climate"],
+    "size": 3,
+    "is_smallest": true,
+    "component_bounds": {
+      "training_and_verification_worker_time": {"bound_task": "digits_mlp", "bound_value_seconds": 174.37001648545265, "covers": ["tabular_mlp", "openml_breast_w", "openml_climate", "openml_credit_approval", "openml_ionosphere", "openml_sonar"]},
+      "data_cells": {"bound_task": "digits_mlp", "bound_value": 115008, "covers": ["tabular_mlp", "openml_breast_w", "openml_climate", "openml_credit_approval", "openml_ionosphere", "openml_sonar"]},
+      "metadata_rows_and_mlp_steps": {"bound_task": "tabular_mlp", "rows": 2000, "max_mlp_steps": 45000, "covers": ["digits_mlp", "openml_breast_w", "openml_climate", "openml_credit_approval", "openml_ionosphere", "openml_sonar"]},
+      "inference_prompt_tokens_and_proposer_gpu": {"bound_task": "tabular_mlp", "prompt_tokens_max": 209463, "proposer_gpu_seconds_max": 848.659444407, "covers_all_seven": true},
+      "completion_tokens": {"bound_task": "digits_mlp", "bound_value": 11870, "covers_all_seven": true},
+      "verification_runs": {"count": 20, "task_independent": true, "note": "all tasks share W=20 charged runs/campaign, verify_runs=2; selected starts reach 20"},
+      "audit_fits": {"count_per_start": 50, "task_independent": true, "coverage": "same count and same enforced 9.213626 s/fit ceiling for every task; qualification measures actual per-fit CPU on every selected start"},
+      "io_staging_bytes": {"bound_task": "openml_climate", "task_specific_bytes_max": 72755, "shared_bytes_all_tasks": 29162928357, "covers_omitted_tasks": true}
+    },
+    "why_no_smaller_set": [
+      "No single task bounds all five components: digits_mlp has the largest measured worker time and completion tokens but not the largest prompt tokens/proposer GPU time (tabular_mlp) or task-specific staging bytes (openml_climate).",
+      "Any set without digits_mlp fails the measured worker-time component (174.370 s > every other task).",
+      "Any set without tabular_mlp fails inference (209,463 prompt tokens and 848.659 s proposer GPU max > every other task).",
+      "Any set without openml_climate fails task-specific staging bytes (72,755 B > every other task).",
+      "Therefore the unique minimum covering set has 3 tasks."
+    ],
+    "selected_starts": [
+      {"task": "digits_mlp", "start_id": "digits_mlp__s6212", "start_seed": 6212, "source_campaign": "D.3a__LADDER__digits_mlp__s6212__r0", "source": "docs/r1/reports/d3a_g7_20261201/r1_d3_outcome_v2.json", "measured_worker_seconds": 174.37001648545265, "audit_seeds": [6811, 6812, 6813, 6814, 6815, 6816, 6817, 6818, 6819, 6820]},
+      {"task": "tabular_mlp", "start_id": "tabular_mlp__s6211", "start_seed": 6211, "source_campaign": "HPO-REF__SMAC3__tabular_mlp__s6211__r0", "source": "docs/r1/reports/hpo_ref_final_20261211/outcome_table.json", "measured_worker_seconds": 66.6861094031483, "audit_seeds": [6801, 6802, 6803, 6804, 6805, 6806, 6807, 6808, 6809, 6810], "selection_note": "highest distinct-seed start; s6212 (71.896 s) audit block collides with digits s6212, so s6211 is selected for pairwise-disjoint audit seeds"},
+      {"task": "openml_climate", "start_id": "openml_climate__s6210", "start_seed": 6210, "source_campaign": "HPO-REF__SMAC3__openml_climate__s6210__r0", "source": "docs/r1/reports/hpo_ref_final_20261211/outcome_table.json", "measured_worker_seconds": 51.62971728295088, "audit_seeds": [6791, 6792, 6793, 6794, 6795, 6796, 6797, 6798, 6799, 6800]}
+    ],
+    "disjointness_check": {
+      "roster_path": "reports/20261219-4f-stage-record/roster.json",
+      "reserved_start_block": [11300001, 11300364],
+      "reserved_audit_block": [11400001, 11403640],
+      "selected_start_seeds": [6212, 6211, 6210],
+      "start_seed_intersection_with_reserved": [],
+      "selected_campaign_ids_intersection_with_reserved": [],
+      "selected_audit_seed_intersection_with_reserved": [],
+      "selected_audit_seeds_pairwise_intersection": [],
+      "all_empty": true
+    }
+  },
+  "qualification_cost": {
+    "r4_measured_maxima": {
+      "manager_call_max_s": 4.681476883008145,
+      "sidecar_forecast_max_s": 0.2997903280047467,
+      "staging_s": 274.0,
+      "startup_proposer_s": 11.08651904600265,
+      "startup_sidecar_s": 44.17197388700151,
+      "cold_job_remote_wall_s": 613.0,
+      "cold_job_script_runtime_s": 321.2129044532776,
+      "cold_job_residual_s": 17.7870955467224,
+      "worker_fixture_s": 32.27698792645242
+    },
+    "global_worst_campaign_bound_gpu_h": 0.1591309426018011,
+    "task_campaign_bounds_gpu_h": {
+      "digits_mlp": 0.1591309426018011,
+      "tabular_mlp": 0.1306659265811322,
+      "openml_climate": 0.1250364150455506
+    },
+    "shared_start_overhead_gpu_h": 0.09146069248139005,
+    "covering_set_campaigns": 12,
+    "covering_set_starts": 3,
+    "projected_execution_task_specific_gpu_h": 1.9337152143581058,
+    "projected_execution_global_worst_gpu_h": 2.1839533886657834,
+    "cold_residual_three_starts_gpu_h": 0.014822579622193666,
+    "cold_partial_job_reserve_gpu_h": 0.1702777777777778,
+    "cold_and_partial_overhead_gpu_h": 0.18510035739997147,
+    "worst_case_admission_reservation_serial_gpu_h": 1.0,
+    "worst_case_admission_reservation_concurrent_gpu_h": 3.0,
+    "required_engineering_balance_serial_task_specific_gpu_h": 3.1188155717580775,
+    "required_engineering_balance_serial_global_worst_gpu_h": 3.369053746065755,
+    "required_engineering_balance_concurrent_task_specific_gpu_h": 5.118815571758077,
+    "remaining_engineering_gpu_h": 1.16,
+    "engineering_cap_gpu_h": 2.0,
+    "engineering_spent_gpu_h": 0.84,
+    "fits_remaining_allowance": false,
+    "additional_gpu_h_needed_serial_task_specific": 1.9588155717580775,
+    "additional_gpu_h_needed_serial_global_worst": 2.209053746065755,
+    "additional_gpu_h_needed_concurrent_task_specific": 3.958815571758077,
+    "new_cap_serial_task_specific_gpu_h": 3.9588155717580775,
+    "new_cap_serial_global_worst_gpu_h": 4.209053746065755,
+    "fit_statement": "Does not fit the remaining 1.16 GPU-h. Even projected execution + shared overhead alone is 1.933715 GPU-h (task-specific) or 2.183953 GPU-h (global worst), before cold/partial overhead and worst-case reservation. Smallest additional engineering GPU-h needed is 1.959 GPU-h (cap 2.0 -> 3.959 GPU-h) for serial qualification under the existing U_max=1.0 GPU-h admission reservation; 2.209 GPU-h with the global worst worker bound; 3.959 GPU-h if all three starts are admitted concurrently. No borrowing from the 260 GPU-h campaign cap or 2 GPU-h refit cap.",
+    "single_start_fit_note": "One start (digits) fits current 1.16 GPU-h (projected 0.728 GPU-h + overhead/reserve ~1.087 GPU-h) but is not a covering set and cannot establish c for the seven tasks."
+  },
+  "pins_and_measurement": {
+    "configuration_id": "b4f-a100-c03-001-175-r4",
+    "host": "c03-001-175.gridka.de",
+    "gpu_model": "NVIDIA A100-PCIE-40GB",
+    "gpu_total_mib": 40960,
+    "gpu_uuid_r4": "GPU-adfd71c5-135a-106c-5c3a-61eb8e713132",
+    "container_image": "ghcr.io/dowlingwong/r1-htc-gpu@sha256:49dd9900e0bbb004fe1f45573583cf0cffeb9fe3d98f0ef6d3aa16fb4fe75949",
+    "llama_cpp_commit": "620d2225cc436ab0b001e3200e590e3b286ef9ab",
+    "llama_server_sha256": "5ceec2eb60dce54a651d49361a076e5d3d051cf8fa87af8b0f4f801afb25185e",
+    "libggml_cuda_sha256": "56bdbdc3bcfa109e57406af682c991ea4b1250d946a0ab95e6fc8135ac79859a",
+    "model_files": {"total_files": 14, "gemma_gguf_sha256": "2959c1b0a4f792493bb0092846ea06aec54547e47be979c282634d938d501b75", "gemma_size_bytes": 19598489952, "qwen_base_file_hashes_in": "reports/20261219-4f-stage-record/deployment_index.json"},
+    "bundle_v3_sha256": "39369bf03a4c28254bb5204f7194bdfbdddb73d2a0a9e20b317647b6ef20f159",
+    "executor": {
+      "code_commit": "8be50642ebe94ae085bb98fb7caf1bd823c5c89d",
+      "arm_executor": "r1.c3.b4f_executor:arm_executor",
+      "audit_executor": "r1.c3.b4f_executor:audit_executor",
+      "b4f_executor_sha256": "77a155663e8ff4c64b75b25d1ebd7f2b6f1301d16ac8ac28fff9ecc78ad1efd3",
+      "model_refit_loading_path": "production policy_routing_table + refit guard/weight gate; K/P locked source-only refits with deployed weight digests checked before order 0; refit fitting separate under its 2 GPU-h one-attempt-each cap; no substitute model"
+    },
+    "job_template": {
+      "request_gpus": 1,
+      "request_cpus": 2,
+      "request_memory_mb": 65536,
+      "request_disk_kb": 90000000,
+      "allowed_job_duration_s": 3599,
+      "charge_bound_card_seconds": 3660.0,
+      "submit_spool": true,
+      "when_to_transfer_output": "ON_EXIT_OR_EVICT",
+      "hold_based_termination": true,
+      "max_retries": 0,
+      "job_packing": "one job per start (4 campaigns); serial concurrency 1"
+    },
+    "arm_orders_pinned": {
+      "digits_mlp": ["K", "P", "X", "L"],
+      "tabular_mlp": ["P", "L", "X", "K"],
+      "openml_climate": ["X", "L", "K", "P"]
+    },
+    "nonoverlapping_components": [
+      "task_training_plus_verification_worker_runs",
+      "manager_llm_serving_calls",
+      "kev_sidecar_forecasts_plus_refit_load",
+      "controller_ledger_copy_hash_processing",
+      "occupied_waiting_time_while_card_held"
+    ],
+    "unexercised_allowances": {
+      "worker_runs": "(20 - observed_runs) x max observed per-run time",
+      "manager_calls": "(80 - observed_calls) x max observed per-call time",
+      "sidecar_forecasts": "(80 - observed_forecasts) x max observed per-forecast time for K/P; L/X 0"
+    },
+    "aggregation": {
+      "per_component_max": "M[a,j] = max over selected starts s of T[a,s,j]",
+      "per_arm_cost": "C_a = sum_j M[a,j]",
+      "shared_overhead": "S = max over starts s of S_s (staging, cold container/service startup/teardown, output copy/persistence/retrieval, partial-job reserve)",
+      "c_formula": "c = (sum_{a in K,P,L,X} C_a + S) / 4",
+      "statistic": "maxima only; no fitted quantile",
+      "simultaneous_cards": "count each occupied card separately; qualification serial on one card",
+      "failed_or_truncated_qualification": "cannot establish c"
+    },
+    "audit_cpu_check": {
+      "fits": 150,
+      "fits_per_start": 50,
+      "fit_ceiling_s": 9.213626373626374,
+      "cap_cpu_h": 48.0,
+      "ceiling_total_s": 1382.043956043956,
+      "ceiling_total_cpu_h": 0.3839010989010989,
+      "central_seconds_per_fit": 1.580525,
+      "central_total_cpu_h": 0.06585520833333333,
+      "unit_ceiling_s": 460.6813186813187,
+      "reserve_unit_plus_recovery_s": 921.3626373626374,
+      "reserve_cpu_h": 0.25593406593406594,
+      "released_hpo_tabular_audit_scale": {"audits": 36, "total_s": 3354.448854, "mean_s_per_campaign": 93.17913483333334, "max_s_per_campaign": 317.718327, "note": "audit_campaign includes multiple configs/snapshots, not a per-fit substitute"},
+      "rule": "measure every fit; refuse/STOP if any fit > 9.213626 s or total > 48 CPU-h; separate from GPU c"
+    },
+    "freeze_rule": {
+      "m_formula": "m = min(52, floor(260 / (30.8 * c)))",
+      "m_eq_52": "retain 364 starts",
+      "2_le_m_lt_52": "use exactly 7m starts equally allocated with balanced arm order under original deterministic seed ranges",
+      "m_lt_2": "stop for redesign",
+      "never_resize_after_exposure": true,
+      "rebind_and_verify": ["roster", "exposure", "cost", "prediction", "analysis", "digests"]
+    }
+  },
+  "reconciliation_r3_vs_r4": {
+    "n_starts": 364,
+    "campaigns": 1456,
+    "r3_worst_case": {
+      "formula": "per_start = 4*(80*4.681476883008145 + 20*1.613849396322621 + 80*0.2997903280047467) + 274 + 11.08651904600265 + 44.17197388700151 = 2052.371952162939 s = 0.5701033200452609 GPU-h; x364",
+      "per_start_gpu_h": 0.5701033200452609,
+      "total_gpu_h": 207.51760849647496,
+      "basis": "enforced caps 80 manager calls and 80 forecasts per campaign; r4 maxima manager 4.681476883 s, forecast 0.299790328 s; r4 fixture worker 32.276987926 s (20 runs); shared overhead 329.258493 s/start"
+    },
+    "r4_implied": {
+      "c_service_gpu_h_per_campaign": 0.03356246492329008,
+      "c_overhead_gpu_h_per_campaign": 0.022865173120347512,
+      "c_gpu_h_per_campaign": 0.056427638043637596,
+      "unbuffered_total_gpu_h": 82.15864099153634,
+      "buffered_total_gpu_h": 90.37450509069,
+      "basis": "observed replay workload: 20 manager calls x 4.3844794344 s steady mean, 3.0 sidecar calls x 0.2860990363 s steady mean, fixture worker 32.276987926 s; staging 274 s + startup 55.258493 s over 4 campaigns; 10% cushion applied to buffered figure"
+    },
+    "difference_unbuffered_gpu_h": 125.35896750493862,
+    "difference_vs_buffered_gpu_h": 117.14310340578496,
+    "explanation": "Not a contradiction: r4 c is a service-timing calibration on observed replay workload (20 manager calls, 3 sidecar calls, steady means, fixture worker) and omitted task training/audits/staging of the real executor; R3 is the cap-enforced worst-case envelope (80 manager calls, 80 forecasts, r4 maxima, fixture worker). Main per-campaign terms: manager 80xmax vs 20xmean (+286.8 s), forecasts 80xmax vs 3xmean (+23.1 s), same worker/overhead; plus 10% cushion on r4 side (8.216 GPU-h). Real-path covering qualification is required before freezing c."
+  },
+  "no_action": "No launch, GPU, lease, campaign, refit, model call, audit fit, protected read, branch or worktree was created; -63 untouched and first; pins, STOPs, attempts, limits and remote jobs preserved."
+}
