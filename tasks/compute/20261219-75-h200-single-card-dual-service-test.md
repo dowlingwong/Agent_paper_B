@@ -651,3 +651,13 @@ Compute acknowledged the notice on -63 at 99dea2944. It applies here too. Latest
 - For §4F, put the peak staging location and its byte count for the cost qualification, and for production, in the plan. The 29.16 GB r4 bundle must not land on `/home/dwong` or `/work/dwong`.
 
 No deletion, move, re-link, host setting, spending or restart is authorised by this notice. Keep independent work going.
+
+## Addendum 38 · 17:10 CET 19 Dec 2026 · two binding gaps from Local -80 addendum 9 (small)
+
+Local (`coord/local` 41dce2d10) verified B1–B8 and B10 on the real path, including the registry metric and the real event stream. Two gaps remain:
+1. **M1.** `executor_config` or `executor_config_path` becomes **required** in the wrapper's `REQUIRED_CONFIG`, and `B4FUnitRunner` refuses `executor_config=None`, so that the `proposer_manifest` check cannot be bypassed.
+2. **B9.** Bind and **require** a production environment-refusal producer on the launch path: a pre-fit audit environment probe declared in `executor_config` and in `execution_plan.json`. Refuse a launch without one. Test that the bound production probe produces a zero-fit `environment_refusal`.
+
+Local's addendum 6, 8 and 9 tests must pass unchanged. Update stage record revision 8 to 8a, hashes only. Then Local re-checks these two gaps.
+
+Local's list of the eight parts the E2E test replaces (`reports/20261219-80-addendum-9…`) also becomes the checklist of what the real-path cost qualification must exercise unreplaced.
