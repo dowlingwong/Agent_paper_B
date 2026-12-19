@@ -1,0 +1,126 @@
+{
+ "acquisition_accounting_and_hard_bound": {
+  "aborted_result": {
+   "charged_card_seconds": 16880.4213,
+   "charged_gpu_h": 4.689005916666667,
+   "hard_charge_bound_card_seconds": 16880.4213,
+   "hard_charge_bound_gpu_h": 4.689005916666667,
+   "release_unconfirmed": true,
+   "released": false,
+   "scientific_outcome_assigned": false,
+   "settled_status": "admission_failed"
+  },
+  "deadman_cleanup_after_terminal_failed_admission": {
+   "active": null,
+   "deadman": null
+  },
+  "hard_charge_bound_formula": "min(U_max*3600 + H_card_seconds, 2 * HOST_HARD_LIMIT_S)",
+  "host_hard_limit_argv_systemd": [
+   "systemd-run",
+   "--scope",
+   "--property=RuntimeMaxSec=8440.211",
+   "--",
+   "python",
+   "gpu_job.py"
+  ],
+  "host_hard_limit_argv_timeout": [
+   "timeout",
+   "-k",
+   "30s",
+   "8440.211s",
+   "python",
+   "gpu_job.py"
+  ],
+  "host_hard_limit_formula": "U_max*3600 / 2 hosts + 60 s reserve",
+  "host_hard_limit_s_per_host": 8440.21065,
+  "normal_unconfirmed_release": {
+   "S_gpu_h": 4.689005916666667,
+   "active_retained": true,
+   "charge_bound_card_seconds": 16880.4213,
+   "deadman_armed": true,
+   "last_poll_observed_card_seconds": 10.0,
+   "ledger_charged_to_hard_bound_gpu_h": 4.689005916666667,
+   "poller_alive": true,
+   "released": false,
+   "settled": null
+  },
+  "observed_during_stalled_second_acquisition": {
+   "active_before_second": true,
+   "deadman_alive_before_second": true,
+   "outstanding_Q_before_second": 4.655672583333334,
+   "raised": "RuntimeError: second acquisition refused"
+  }
+ },
+ "code_commit": "b1bbb45a5e23f9366cd74bd5db58fbe258568d28",
+ "external_reconciliation_and_single_use": {
+  "first_admission_after_reconcile": {
+   "admitted": "u0",
+   "single_use_flag_after": false
+  },
+  "fresh_external_after_spend": {
+   "external_sources_verified": true,
+   "reconciled": true
+  },
+  "lease_record_mismatch": {
+   "reason": "ledger_disagrees_with_lease_record",
+   "reconciled": false
+  },
+  "no_external_records": {
+   "reason": "external_lease_and_scheduler_records_required",
+   "reconciled": false
+  },
+  "reconciled_ledger_entries_total": 2,
+  "recovery_admission_after_fresh_reconcile": {
+   "admit": true,
+   "reason": "ok"
+  },
+  "scheduler_record_mismatch": {
+   "reason": "ledger_disagrees_with_scheduler_or_lease_records",
+   "reconciled": false
+  },
+  "second_admission_after_spend_changed": {
+   "admit": false,
+   "reason": "ledger_unreconciled_or_ambiguous"
+  },
+  "second_admission_same_process_after_admission": {
+   "admit": false,
+   "reason": "ledger_unreconciled_or_ambiguous"
+  },
+  "valid_external": {
+   "external_sources_verified": true,
+   "reconciled": true
+  }
+ },
+ "final_outcome_boundary": {
+  "current_step_prefix_rejected_by_build_online_t1": "D3CFeatureError: ledger prefix must contain exactly steps 0..step-1",
+  "current_step_terminal_scalar_rejected_by_read_prefix": "D3CControlError: D.3c ledger prefix is not exactly steps 0..step-1",
+  "guard_refusals_for_audit_metadata": [
+   "AuditIsolationError: history entry 0 final_outcome carries non-search keys ['terminal_audit']",
+   "AuditIsolationError: history entry 0 final_outcome value must be a finite scalar",
+   "AuditIsolationError: history entry 0 final_outcome carries non-search keys ['audit_seed']"
+  ],
+  "pre_action_history_deltas": [
+   0.050000000000000044,
+   0.050000000000000044
+  ],
+  "producer_and_boundary_citations": [
+   "r1/c3/d3c_control.py:38-47 _read_prefix requires exactly steps 0..step-1",
+   "r1/c3/d3c_control.py:82-100 _prefix binds the search ledger path and validates history; current decision/outcome not read",
+   "r1/c3/d3c_features.py:155-164 final_outcome values used only from prior prefix entries",
+   "r1/c3/d3c_features.py:210-214 build_online_t1 rejects any prefix not exactly steps 0..step-1",
+   "r1/c3/d3c_outcome.py:331-345 _check_outcome validates search final_outcome kind/finite value and refuses code_state_sha256",
+   "r1/c3/d3c_production.py:4086 controller reads runs/campaign_ledger.jsonl; :4192/:4196 gate-A search ledger writer sets final_outcome from search only",
+   "r1/c3/d3c_audit_isolation.py:50-84 final_outcome allows only kind in {ok,divergent,infrastructure_failure} and finite scalar value; nested/direct audit keys refused",
+   "pinned search harness commit 51c4a1695 (deployment_bindings) writes the append-only search ledger before any terminal audit; terminal audit is a separate post-search process"
+  ],
+  "search_ledger_prefix_steps_used": [
+   0,
+   1,
+   2
+  ],
+  "terminal_audit_scalar": 0.999999,
+  "terminal_audit_scalar_in_pre_action_history": false
+ },
+ "schema": "paperb_d3c_revision8_cpu_fixture/v1",
+ "task": "compute/20261219-76 addendum 15 (D.3c r5 gaps 2-4; CPU-only fixture)"
+}

@@ -1,0 +1,182 @@
+{
+ "active_binding": {
+  "accepted_base_commit": "ffa8eb5715140aa73ac9ad429ca0b4e0a39eb379",
+  "branch": "compute-20261219-76-d3c-budget",
+  "canonical_bc_lease_guard_unchanged_byte_identical": true,
+  "canonical_modules": {
+   "r1/c3/bc_lease_guard.py": "a1a95e24690412a807a06d33f98cefe270bfcc8e349f9a4641b176da9ac51b40",
+   "r1/c3/d3c_audit_isolation.py": "f7468b4fc8286d123dc3dad75c42be1fc470c82dba244673339fb9e816f50a5d"
+  },
+  "commit": "b1bbb45a5e23f9366cd74bd5db58fbe258568d28",
+  "files": {
+   "r1/c3/bc_lease_guard.py": "a1a95e24690412a807a06d33f98cefe270bfcc8e349f9a4641b176da9ac51b40",
+   "r1/c3/d3c_audit_isolation.py": "f7468b4fc8286d123dc3dad75c42be1fc470c82dba244673339fb9e816f50a5d",
+   "r1/c3/d3c_budget.py": "b667dc1d9282c686801c6ffe6288c7b8f143c605e92d36d075424dbf38a4fdee",
+   "r1/c3/d3c_control.py": "045e8e6efd5affff693cbaef45d0f970b75b036c79a76d5080d86c5d4465dcb7",
+   "r1/c3/d3c_launch_binding.py": "a71844853ab3ffb89a180f14f7caa639a0c615f28e91ca41d98efd622a29c66e",
+   "r1/c3/d3c_production.py": "14951193872b03f6f972e16ff2facae16d547327956283b731b519ec4ccc5474",
+   "r1/tests/test_d3c_audit_isolation.py": "25db241b700c364862d8d57478c5cd0624cf7014488561e0dd4df11e2a3f57cc",
+   "r1/tests/test_d3c_budget.py": "71ddded79a45609ccac7e1a42675114a8661cf2f37bc78de0708d3196d8a9bc3",
+   "r1/tests/test_d3c_joint_crossport_attack.py": "26b2fafa78312f93772eec5128887928c3b2841a5c8d0dc569fba857ba0d1ecf",
+   "r1/tests/test_d3c_revision4.py": "f23d459a3e04834f0f976fc8c84c32c5c147246f700ad181ee639fb39c52b3cd",
+   "r1/tests/test_d3c_revision4_attack.py": "22ecda30b28cf8cf8eca55f652c415775c210ab9a0af5ab62e682a6346b6ef8b",
+   "r1/tests/test_d3c_revision6.py": "c4a0e01d27deb4e023da314a10d0e2fdce546d3988b071b176852a039d62ac47",
+   "r1/tests/test_d3c_revision6_attack.py": "895966c0b7929dc4e2790ae11dcbf3213914e4732b14ca866b7fa0113f8b30c0",
+   "tools/d3c_production_wrapper.py": "9177031e389538d56baeacee47f760132f8cec37bbe309ce9aa3db6a1a646522"
+  },
+  "parent": "ffa8eb5715140aa73ac9ad429ca0b4e0a39eb379",
+  "scientific_design_unchanged": "Revision-6 terms inherited unchanged; r8 only closes Science r5 gaps 1-4 on the existing card."
+ },
+ "authority_inputs": {
+  "science_r5_ruling": {
+   "path": "reports/20261219-sci-packets/D3C_144_STAGE_R5_SCIENCE_RULING.md",
+   "sha256": "740b8413d00d0f888a841d994f7d7701a5ab8097adb8f5c57a6b94e7c35d81e1"
+  }
+ },
+ "base": {
+  "card": "tasks/compute/20261219-76-d3c-repair-and-linux-qualification.md addendum 15",
+  "origin_coord_compute": "eacafd034f85cfef0f0f6462709737f15578920e",
+  "origin_coord_coordinator": "7ff442aa848fb7c1733cee7316d82ea0247cbbe4",
+  "origin_coord_local": "6fc8e1ddc2543d053523be735e09c698a8f311db",
+  "origin_main": "179fbbbdc74118f7d790c5df146dc472debce4d9"
+ },
+ "generated_utc": "2026-12-19T12:31:21Z",
+ "inherited_packet_references": {
+  "reports/20261219-76-d3c-deployment-index.json": "ec340e13da8db244572a807471343f6e4aed441e269cd3a6e070f42fc469d728",
+  "reports/20261219-76-d3c-deployment-pins.json": "8f507a54d4b79459236667b65a15db96ba12bbf49705177c508960143f21ffcd",
+  "reports/20261219-76-d3c-path-bindings.json": "9648684b596570b6ff3dd95ee64e04171d75eee5faeef4ff2183caf9d62edeaa",
+  "reports/20261219-76-d3c-pins-extract.json": "397dcb337d7bec8627b35cfbf7e72cd60cd462afdb4965f09b8c055a0e402c4d",
+  "reports/20261219-76-d3c-stage-record/D3C_STAGE_RECORD_20261219.md": "27c66c0605231bf8be9d4999aafb35d71861d7686a368c992d358a7302b79418",
+  "reports/20261219-76-d3c-stage-record/PATH_BINDINGS.json": "9648684b596570b6ff3dd95ee64e04171d75eee5faeef4ff2183caf9d62edeaa",
+  "reports/20261219-76-d3c-stage-record/SHA256SUMS": "c1978c2303d955a0ec372ae8dd03bfbf5bb98ad4602ee775a8bf3a7f7cbe0cf8",
+  "reports/20261219-76-d3c-stage-record/budget.json": "ca3ee218be83f1246d7afe433664e19bdc9c6e2786059e8fa08a80b7b92e0880",
+  "reports/20261219-76-d3c-stage-record/packet_hashes.json": "e95ee4431e76bc33d5ad59e9333783c79af4652d07b4521d1d5ae699e4a13ec9",
+  "reports/20261219-76-d3c-stage-record/pins.json": "4b19c03267f171b4266f54e9ad4dc451640e404a1cfbecfde3c85769624f0362",
+  "reports/20261219-76-d3c-stage-record/roster.json": "a0a1b50a19a662b616aa74863f79dccadb8f462e3000f56d119a2c63b4f67fda",
+  "reports/20261219-76-d3c-stage-record/storage_projection.json": "32294575b736c6e64f73ea4df1da894f2bb2372c6b3236690eb0ff83c41caa8c",
+  "reports/20261219-76-d3c-stage-record/verification.json": "6f78c50e7df308cc15cff9f9216af007eceb543aa68f987ea7cff7335eb58868",
+  "reports/20261219-76-d3c-stage-record/verify_packet.py": "7b2a6a92276b8837dde369a901e65980c1c701e934cc6fa6984d7624c35c6b28"
+ },
+ "item_map": {
+  "item1_inherited_terms": {
+   "contents": [
+    "budget and references (128 GPU-h cap, U_max/R/H/admit reserve, predicate verbatim, stop rule, projections, historical smoke separate)",
+    "pin extract with paths and storage (deployment/interpreters/environments/datasets/harness/path bindings/storage projection)",
+    "permitted and sealed inputs (read roots, write roots, sealed paths/markers, shared caches, open launch fields)",
+    "remaining attempt and recovery allowances read from the reconciled ledger (0 attempts, S=0, Q=0, B=128, 144 campaigns/36 starts, recovery escalations 0)"
+   ],
+   "coordinator_review": "The Coordinator reviews this cleared extract; scientific design is settled.",
+   "extract_json": "reports/20261219-d3c-inherited-terms-extract-r8.json",
+   "extract_json_sha256": "708b95b157858f6e99d12bd16ff65fa6a524cd70dd50a735452c1c63b4b1e02a",
+   "extract_md": "reports/20261219-d3c-inherited-terms-extract-r8.md"
+  },
+  "item2_fresh_single_use_reconciliation": {
+   "code_refs": [
+    "r1/c3/d3c_budget.py reconcile_ledger (external scheduler+lease records; mismatch/refusal reasons)",
+    "r1/c3/d3c_budget.py reconcile_attempt_directories",
+    "r1/c3/d3c_budget.py can_admit (requires fresh in-process reconciliation and external verification when required)",
+    "r1/c3/d3c_budget.py begin_acquisition consumes the reconciliation for one admission",
+    "r1/c3/d3c_launch_binding.py _require_reconciled_budget (refuses without external lease+scheduler verification when required)"
+   ],
+   "evidence": "reports/20261219-d3c-addendum-15/d3c-revision8-cpu-evidence.json",
+   "evidence_sha256": "97b5c4febf081e8e6ac92b3bb0a82eff96ce7291e47921e1981b5ee9c39aa534",
+   "fixture_results": {
+    "fresh_external_after_spend": "RECONCILED",
+    "lease_mismatch": "REFUSED ledger_disagrees_with_lease_record",
+    "no_external_records": "REFUSED external_lease_and_scheduler_records_required",
+    "recovery_admission_after_fresh_reconcile": "ADMITTED ok",
+    "scheduler_mismatch": "REFUSED ledger_disagrees_with_scheduler_or_lease_records",
+    "second_admission_after_spend_changed": "REFUSED ledger_unreconciled_or_ambiguous",
+    "second_admission_same_process_after_admission": "REFUSED ledger_unreconciled_or_ambiguous",
+    "valid_external": "RECONCILED external_sources_verified=true"
+   },
+   "tests": [
+    "test_external_reconciliation_and_single_use_consumption"
+   ]
+  },
+  "item3_accounting_termination_from_first_acquisition": {
+   "code_refs": [
+    "r1/c3/d3c_budget.py HOST_HARD_LIMIT_S (U_max*3600/2 hosts + 60 s = 8440.21065 s per host)",
+    "r1/c3/d3c_budget.py HARD_CHARGE_BOUND_CARD_SECONDS = min(U_max*3600 + H, 2*HOST_HARD_LIMIT_S) = 16880.4213 card-s = 4.6890059167 GPU-h",
+    "r1/c3/d3c_budget.py host_hard_limit_argv (timeout -k 30s 8440.211s / systemd-run RuntimeMaxSec=8440.211)",
+    "r1/c3/d3c_budget.py begin_acquisition/note_host_acquired/complete_acquisition; persist_stop_before_release(mark_deadline=False for failed admission)",
+    "r1/c3/d3c_launch_binding.py _abort_acquisition; acquire_and_admit starts accounting+deadman before first acquire; release_and_settle unconfirmed charges hard bound and keeps poller alive"
+   ],
+   "evidence": "reports/20261219-d3c-addendum-15/d3c-revision8-cpu-evidence.json",
+   "evidence_sha256": "97b5c4febf081e8e6ac92b3bb0a82eff96ce7291e47921e1981b5ee9c39aa534",
+   "fixture_results": {
+    "host_hard_limit_argv_systemd": [
+     "systemd-run",
+     "--scope",
+     "--property=RuntimeMaxSec=8440.211",
+     "--",
+     "<gpu command>"
+    ],
+    "host_hard_limit_argv_timeout": [
+     "timeout",
+     "-k",
+     "30s",
+     "8440.211s",
+     "<gpu command>"
+    ],
+    "normal_unconfirmed_release": "unit unsettled, poller alive, active retained, last poll 10 s but ledger S = 4.6890059167 GPU-h (hard bound), callback-independent",
+    "stalled_second_acquisition": "active=true, deadman_alive=true, outstanding_Q=4.6556725833 before second acquire; second raises; failed-admit STOP settled admission_failed with no outcome and charged 16880.4213 card-s (4.6890059167 GPU-h) when release channels stall"
+   },
+   "tests": [
+    "test_accounting_and_deadman_start_at_first_acquisition_failed_admit_and_hard_bound",
+    "test_normal_unconfirmed_release_keeps_poller_and_charges_hard_bound"
+   ]
+  },
+  "item4_final_outcome_boundary": {
+   "evidence": "reports/20261219-d3c-addendum-15/d3c-revision8-cpu-evidence.json",
+   "evidence_sha256": "97b5c4febf081e8e6ac92b3bb0a82eff96ce7291e47921e1981b5ee9c39aa534",
+   "fixture_result": {
+    "audit_metadata_around_final_outcome": "all REFUSED",
+    "current_step_prefix_rejected_by_build_online_t1": "D3CFeatureError: ledger prefix must contain exactly steps 0..step-1",
+    "current_step_scalar_rejected_by_read_prefix": "D3CControlError: D.3c ledger prefix is not exactly steps 0..step-1",
+    "pre_action_history_deltas": [
+     0.05,
+     0.05
+    ],
+    "terminal_audit_scalar": 0.999999,
+    "terminal_audit_scalar_in_pre_action_history": false
+   },
+   "producer_and_boundary_citations": [
+    "r1/c3/d3c_control.py:38-47 _read_prefix requires exactly steps 0..step-1",
+    "r1/c3/d3c_control.py:82-100 _prefix binds the search ledger path and validates history before featurising; current decision/outcome not read",
+    "r1/c3/d3c_features.py:155-164 only prior prefix final_outcome values feed history",
+    "r1/c3/d3c_features.py:210-214 build_online_t1 rejects prefix not exactly steps 0..step-1",
+    "r1/c3/d3c_outcome.py:331-345 _check_outcome validates final_outcome kind/finite scalar and refuses code_state_sha256",
+    "r1/c3/d3c_production.py:4086 controller reads runs/campaign_ledger.jsonl; :4192/:4196 gate-A search ledger fixture writer sets final_outcome from search only",
+    "r1/c3/d3c_audit_isolation.py:50-84 final_outcome allows only kind in {ok,divergent,infrastructure_failure} and finite scalar value; direct/nested audit keys refused",
+    "search-only producer is the pinned harness commit 51c4a1695 append-only campaign ledger; terminal audit is a separate post-search process and its scalar is not in the search ledger"
+   ],
+   "tests": [
+    "test_terminal_audit_scalar_cannot_reach_pre_action_features"
+   ]
+  }
+ },
+ "next": "Local -79 re-check of items 2-4 on b1bbb45a5; Coordinator review of inherited-terms extract; D.3c P2; TASL-2 required separately. No launch.",
+ "no_launch_statement": "This revision-8 record is CPU-only stage-record preparation. It grants no D.3c launch, GPU lease, campaign, model call, data read, retry or publication.",
+ "no_review_verdict_claimed": "Compute prepared revision 8; Local re-checks items 2-4 only; Coordinator reviews the inherited-terms extract and submits to Science. Science ACCEPT + PLAN, healthy TASL-2 and reviewed launch integration remain before any D.3c GPU work.",
+ "pause_holder": {
+  "coordinator_file_matches": true,
+  "enabled": "76a2b79d-65d0-4c04-a0d3-d6927049c233",
+  "paused": false,
+  "queue": "RUNNING",
+  "tmux_holder_session": "40 attached"
+ },
+ "schema": "paperb_d3c_stage_record_revision8/v1",
+ "task": "compute/20261219-76 addendum 15 (D.3c Science r5 gaps 1-4; CPU only; no launch)",
+ "tests": {
+  "command": "PYTHONDONTWRITEBYTECODE=1 <venv>/bin/python -B -m pytest -q -p no:cacheprovider r1/tests/test_bc_lease_guard.py r1/tests/test_d3c_budget.py r1/tests/test_d3c_budget_isolation_attack.py r1/tests/test_d3c_revision4.py r1/tests/test_d3c_revision4_attack.py r1/tests/test_d3c_revision6.py r1/tests/test_d3c_revision6_attack.py r1/tests/test_d3c_joint_crossport_attack.py r1/tests/test_d3c_audit_isolation.py",
+  "gpu": false,
+  "hc_unchanged": "r1/c3/bc_lease_guard.py a1a95e24... identical on both branches",
+  "log": "reports/20261219-d3c-addendum-15/affected-tests.log",
+  "log_sha256": "d58d31b2ad8cebe8463c1166bf17c6b0bb346b564cddf6bb46bc72573a93d2dd",
+  "protected_reads": false,
+  "pytest": "9.2.0",
+  "python": "3.12.8",
+  "result": "81 passed, 8 subtests passed in 2.36 s"
+ }
+}
