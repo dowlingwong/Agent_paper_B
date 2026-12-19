@@ -51,7 +51,7 @@
   "central_unit_gpu_h": 0.22571055217455038,
   "charge_bound_card_seconds": 3660.0,
   "charge_bound_gpu_h": 1.0166666666666666,
-  "charge_bound_rule": "min(U_max + 60 s, scheduler-side limit) while release is unconfirmed; callback-independent",
+  "charge_bound_rule": "charge bound min(U_max + 60 s, scheduler limit) = 3660 s while release unconfirmed; scheduler action limit 3599 s + PERIODIC_EXPR_INTERVAL 60 s + 0.804 s removal latency = 3659.804 s <= 3660 s, callback-independent",
   "enforced_260_bound": "ledger predicate B = 260 - S - Q >= U_max + R + H = 2.0166666666; U_max alone does not enforce the 260 total",
   "enforced_by": "r1/c3/b4f_guards.py B4FCampaignLimits (lines 932+); r1/c3/b4f_runner.py execute passes consumers/campaign limits",
   "measured_worst_case_note": "revision 1 measured eight-row replay mean envelope (retained as historical); replaced by worst_case_unit_bound_gpu_h",
@@ -63,9 +63,12 @@
    "manager_calls": 80,
    "runs": 20
   },
+  "periodic_expr_interval_s": 60.0,
+  "removal_latency_s": 0.804,
   "require_uncapped_actual_spend": true,
   "restart_reload": "fresh reconciliation required; single-use reconciliation consumed by one admission",
   "scheduler_hard_limit_s": 3660.0,
+  "scheduler_job_limit_s": 3599.0,
   "task_feasibility": {
    "digits_mlp": {
     "U_max_gpu_h": 1.0,
@@ -122,6 +125,7 @@
   "worst_case_bound_derivation": "worst-case per-start bound: 4 campaigns x (80 manager calls x 4.681476883008145 s + 20 runs total 32.27698792645242 s + 80 sidecar forecasts x 0.2997903280047467 s) + 274 s staging + 11.08651904600265 s proposer startup + 44.17197388700151 s sidecar startup; all / 3600",
   "worst_case_envelope_derivation": "4 campaigns x 80 manager calls x t_m + 12 sidecar forecasts x t_s + 4 x 20 runs x worker_s/20 + staging + startup_proposer + startup_sidecar, using r4 measured times",
   "worst_case_governing": true,
+  "worst_case_scheduler_occupancy_s": 3659.804,
   "worst_case_unit_bound_gpu_h": 0.5701033200452609,
   "worst_case_unit_bound_s": 2052.371952162939
  },
@@ -162,7 +166,7 @@
    ],
    "one_time_consumed": true
   },
-  "tests": "test_guards_enforce_refit_and_audit_and_campaign_limits in r1/tests/test_b4f_launch_binding.py @ ae0e559aeecdfe9bfc5b62a8ffc037042ede7c48"
+  "tests": "test_guards_enforce_refit_and_audit_and_campaign_limits in r1/tests/test_b4f_launch_binding.py @ 2e2e192594552940fe8c163a8c39ad9066d5da04"
  },
  "frozen": {
   "audit_fits": 18200,
@@ -175,39 +179,41 @@
   "n": 364
  },
  "guards": {
-  "b4f_guard_commit": "ae0e559aeecdfe9bfc5b62a8ffc037042ede7c48",
+  "b4f_guard_commit": "2e2e192594552940fe8c163a8c39ad9066d5da04",
   "b4f_guard_module": "r1/c3/b4f_guards.py",
-  "b4f_guard_sha256": "190bd3e73be50a86ef658ceefb1a97f7e048dff924dddc37d7492bbb4e23b6c0",
+  "b4f_guard_sha256": "a88e1bf1958e51eac29afc42f3250c572c24ec8712c377306a40503ddda3eeca",
   "bc_lease_guard_sha256": "a1a95e24690412a807a06d33f98cefe270bfcc8e349f9a4641b176da9ac51b40",
   "budget_module_sha256": "7e6d3b8a964b91502ae27b22dcc3863d7c9e05a58d5b525fc1343a44aba8f22a",
   "d3c_budget_rev4_commit": "85169a97a9852e04d2aa664090a1f9b15553cd92",
   "d3c_budget_rev5_commit": "fb31ff2817234bec94d2e37ed98da278712548fc",
   "d3c_budget_rev5_provenance_sha256": "e7430c00d12dc700db5522d80180b8972771384ca5f79c4c412c0471828d0a5d",
   "gate": "final \u00a74F wrapper binds these exact files/hashes and passes affected tests before any launch",
-  "isolation_commit": "ae0e559aeecdfe9bfc5b62a8ffc037042ede7c48",
+  "isolation_commit": "2e2e192594552940fe8c163a8c39ad9066d5da04",
   "isolation_module_sha256": "f7468b4fc8286d123dc3dad75c42be1fc470c82dba244673339fb9e816f50a5d",
   "launch_binding_branch": "compute-20261219-75-b4f-launch-binding",
-  "launch_binding_commit": "ae0e559aeecdfe9bfc5b62a8ffc037042ede7c48",
+  "launch_binding_commit": "2e2e192594552940fe8c163a8c39ad9066d5da04",
   "original_note": "62-hex value in revision 1; corrected in revision 2 to the 64-hex sha256 of r1/c3/d3c_budget.py at 85169a97a9852e04d2aa664090a1f9b15553cd92",
   "original_record_value_62hex": "7e6d3b8a964b91502ae27b22d3863d7c9e05a58d5b525fc1343a44aba8f22a"
  },
  "interruption_and_release": {
   "H_gpu_h": 0.016666666666666666,
   "accounting": "per-guard state keeps clamped charged card-seconds and uncapped actual card-seconds/GPU-h cumulatively and per unit, plus outstanding reservation Q; admission reconciles across all attempts",
+  "addendum33_cpu_evidence": "reports/20261219-4f-addendum-33-item3-evidence-preservation.json",
   "allow_charged_fallback": false,
   "charge_bound_card_seconds": 3660.0,
   "charge_bound_gpu_h": 1.0166666666666666,
-  "charge_bound_rule": "min(U_max + 60 s, scheduler limit), callback-independent; applied until release confirmed",
+  "charge_bound_rule": "charge bound stays 3,660 s while release unconfirmed; scheduler action bound 3,599 s, worst case 3,659.804 s",
   "condor_rm_to_free_measured_s": 0.8037528991699219,
   "cpu_evidence": "reports/20261219-4f-addendum-30/item5-cpu-evidence.json",
   "detection_latency_s": 5.0,
+  "hold_based_termination": true,
   "htcondor_preservation_evidence": "reports/20261219-4f-addendum-30/item5-htcondor-preservation.json",
   "independent_paths": [
    "in-job budget/telemetry guard",
-   "independent submit-host deadman monitor outside the job: detects stale heartbeat in <=5 s and releases via condor_rm on the exact job ID within <=55 s after detection",
-   "HTCondor schedd periodic_hold/remove on exact job ID and job-start wall bound (independent of job and monitor)"
+   "independent submit-host deadman monitor outside the job: detects stale heartbeat in <=5 s and issues condor_hold on the exact job ID within <=55 s after detection (evidence retrieved and hash-verified before condor_rm)",
+   "HTCondor schedd allowed_job_duration/periodic_hold at 3,599 s on exact job ID and job-start wall bound (independent of job and monitor); periodic_remove only post-retrieval cleanup"
   ],
-  "job_wall_cap_from_job_start_s": 3660.0,
+  "job_wall_cap_from_job_start_s": 3599.0,
   "measurement_evidence": {
    "history": "reports/20261219-75-addendum-26-revision2/evidence/condor_history.txt",
    "jdl": "reports/20261219-75-addendum-26-revision2/evidence/job.jdl",
@@ -220,6 +226,7 @@
   "measurement_slot": "slot1_15@c03-001-110.gridka.de",
   "measurement_within_H": true,
   "per_unit_interruption_cap_gpu_h": 1.0,
+  "periodic_expr_interval_s": 60.0,
   "preservation_rehearsal_jobs": [
    "760592.0",
    "760593.0",
@@ -227,15 +234,20 @@
   ],
   "release_after_detection_bound_s": 55.0,
   "release_bound_s": 60.0,
+  "removal_latency_s": 0.804,
+  "retrieval_before_remove": "condor_transfer_data from spool while Held/Idle; SHA-256 verify every retrieved file; condor_rm only after verified hash match",
+  "scheduler_job_limit_s": 3599.0,
   "scheduler_side_hard_limit": {
-   "field": "allowed_job_duration_s / periodic_remove",
-   "rule": "U_max + 60 s reserve, staging included; independent of callbacks",
-   "seconds": 3660.0
+   "field": "allowed_job_duration_s / periodic_hold",
+   "rule": "3,599 s action limit + PERIODIC_EXPR_INTERVAL 60 s + 0.804 s removal latency = 3,659.804 s <= 3,660 s charge bound; hold-based termination preserves spooled evidence; independent of callbacks",
+   "seconds": 3599.0
   },
   "skew_tolerance_s": 2.0,
   "stop_behavior": "persist STOP before release; interrupted unit gets no scientific outcome; evidence preserved; no automatic retry",
+  "submit_spool": true,
   "uncapped_actual_ledger": "keep clamped charged card-seconds and separate uncapped actual card-seconds/GPU-h cumulatively and per unit; report both",
-  "unit_deadline_card_seconds": 3600.0
+  "unit_deadline_card_seconds": 3600.0,
+  "worst_case_scheduler_occupancy_s": 3659.804
  },
  "item_bindings_r5": {
   "evidence_files": {
@@ -248,6 +260,33 @@
   "item5_retrieval_success_demonstrated": false,
   "remaining_allowances_file": "reports/20261219-4f-remaining-allowances.json",
   "remaining_allowances_sha256": "cd9c5f7e5a458eb7a560e7d84e8a04c90b470c01f21b7eb4edf0aed9641977c4"
+ },
+ "item_bindings_r6": {
+  "item1_executor_pin_gap": {
+   "extract_file": "reports/20261219-4f-executor-pin-extract.md",
+   "extract_sha256": "27d5bd3908dc78efcb72123173fdb915004d0a8698a8ab285edd47df08cf5be8",
+   "file": "reports/20261219-4f-addendum-33-item1-executor-gap.json",
+   "sha256": "ad3e7496016aaad2790e12894fbee34e0c17f7049c6698c6d3420837d6ebec41",
+   "summary": "No campaign executor exists that runs K/P/L/X search campaigns or produces paperb_b4f_audits/v1; r4 replay760398.0 is synthetic service/timing only; binding unchanged; \u00a74F launch blocked.",
+   "verdict": "GAP"
+  },
+  "item2_scheduler_bound": {
+   "charge_bound_card_seconds": 3660.0,
+   "file": "reports/20261219-4f-addendum-33-item2-scheduler-bound.json",
+   "periodic_expr_interval_s": 60.0,
+   "removal_latency_s": 0.804,
+   "scheduler_job_limit_s": 3599.0,
+   "sha256": "9f5d154009bfb31fd6f8cbea350b83c8c782b5b5b5693017f66d626faae146e6",
+   "summary": "allowed_job_duration=3599 and periodic_hold at 3599 keep worst-case 3599+60+0.804=3659.804 <= 3660 charge bound; in-job U_max watchdog at 3600 fires first when live; periodic_remove restricted to post-retrieval held-job cleanup because removal before transfer loses evidence.",
+   "verdict": "PASS_BOUND_UPDATED",
+   "worst_case_scheduler_occupancy_s": 3659.804
+  },
+  "item3_evidence_preservation": {
+   "file": "reports/20261219-4f-addendum-33-item3-evidence-preservation.json",
+   "sha256": "71316998c142775048471ef33edeb8ea67f6a2488e70c90bca418636645f9993",
+   "summary": "Root cause of 760612/760613 retrieval failure: jobs were submitted without -spool; condor_transfer_data requires a spooled job and SchedLog tried to send from submit-dir path where files did not exist. Fix: -spool + hold-based termination (periodic_hold/condor_hold) + ON_EXIT_OR_EVICT + condor_transfer_data while Held/Idle + SHA-256 verify + condor_rm only after match. Proven on held job 760614.0 and evicted job 760615.0 (see evidence); 760616.0 cancelled before start because target machine START=false.",
+   "verdict": "PASS_HASH_MATCH_RETRIEVAL_DEMONSTRATED"
+  }
  },
  "ledgers_at_record": {
   "audits": {
@@ -364,11 +403,12 @@
  "revision2a_utc": "2026-12-19T06:44:00Z",
  "revision4_utc": "2026-12-19T12:24:50Z",
  "revision4a_utc": "2026-12-19T13:11:09Z",
+ "revision6_utc": "2026-12-19T14:17:03Z",
  "schema": "paperb_b4f_budget/v1",
  "storage_copy_binding": {
   "guard": "r1/c3/b4f_guards.py B4FStorageGuard lines 266+ and 288+ (copy_host/copy_free fields)",
   "record": {
-   "commit": "ae0e559aeecdfe9bfc5b62a8ffc037042ede7c48",
+   "commit": "2e2e192594552940fe8c163a8c39ad9066d5da04",
    "consumer_calls": {
     "audit/refit": [
      "r1/c3/b4f_consumers.py:154 audit_write",
@@ -402,7 +442,7 @@
     ]
    },
    "evidence": "reports/20261219-4f-addendum-30/item5-cpu-evidence.json",
-   "guard_commit": "ae0e559aeecdfe9bfc5b62a8ffc037042ede7c48",
+   "guard_commit": "2e2e192594552940fe8c163a8c39ad9066d5da04",
    "guard_module": "r1/c3/d3c_audit_isolation.py",
    "guard_sha256": "f7468b4fc8286d123dc3dad75c42be1fc470c82dba244673339fb9e816f50a5d",
    "integration_tests": [

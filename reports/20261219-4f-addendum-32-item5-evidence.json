@@ -1,0 +1,75 @@
+{
+ "hash_match_demonstrated": false,
+ "job_760600_failure": {
+  "attempted_fix": "Waited for stable Idle/evicted state (760613) and used explicit file names; retrieval still failed. The 4-job CPU cap is reached, so no further job was submitted.",
+  "cause": "Same failure class as 760612/760613: condor_transfer_data is documented for jobs submitted with -spool; for these non-spooled ON_EXIT_OR_EVICT jobs the small-sandbox inline transfer path (ShadowLog: 'Not entering transfer queue because sandbox ... is too small (<= 104857600)') recorded 040 transfers and byte counts but did not materialize the files in the submit directory, and condor_transfer_data then failed looking for submit-dir paths. Transfer events and byte counts did not establish preservation.",
+  "observed_schedlog": "12/19/26 13:21:07 DoUpload: SCHEDD failed to send file(s): reading from file /tmp/pbc-20261219-75-evict-rehearsal/partial_output.txt: (errno 2) No such file or directory"
+ },
+ "jobs": [
+  {
+   "action": "condor_rm",
+   "hash_match": false,
+   "job_id": "760611.0",
+   "key": "pbc-20261219-75-cpu-rm-preserve2",
+   "outcome": "stayed in X/removed state until 13:52:07Z; history TransferOutputStats empty and TransferOutput=out; no partial output transferred or retrieved; RemoteWallClockTime 604 s",
+   "retrieved": false,
+   "when": "issued at 13:42:07Z, the same second the job began executing; graceful removal did not terminate the python payload"
+  },
+  {
+   "action": "scheduler hold/evict (AllowedJobDuration 180) then periodic_remove",
+   "hash_match": false,
+   "job_id": "760612.0",
+   "key": "pbc-20261219-75-cpu-evict-fetch2",
+   "outcome": "SpooledOutputFiles=out; TransferOutputStats bytes=5793 files=7; submit dir had no out; condor_transfer_data rc=1 reading /tmp/pbc-20261219-75-add32-cpu/out: No such file",
+   "retrieved": false
+  },
+  {
+   "action": "condor_vacate_job 7 s after confirmed running; waited for stable Idle (JobStatus=1) with SpooledOutputFiles present before retrieval",
+   "files": [
+    "partial_evidence.json",
+    "partial_evidence.sha256",
+    "release_callbacks.json",
+    "trace.log"
+   ],
+   "hash_match": false,
+   "job_id": "760613.0",
+   "key": "pbc-20261219-75-cpu-evict-fix3",
+   "outcome": "job evicted to Idle at 13:52:13Z with SpooledOutputFiles list and TransferOutputStats bytes=607 files=6; condor_transfer_data rc=1 reading /tmp/pbc-20261219-75-add32-cpu/partial_evidence.json: No such file; no files in submit dir; job removed 13:52:30Z",
+   "retrieved": false
+  },
+  {
+   "action": "scheduler limit removal",
+   "hash_match": false,
+   "job_id": "760610.0",
+   "key": "pbc-20261219-75-cpu-sched180-stall",
+   "outcome": "SpooledOutputFiles=out; TransferOutputStats bytes=5797 files=7; submit dir had no out; removed by PeriodicRemove; no retrieval attempted",
+   "retrieved": false
+  }
+ ],
+ "jobs_in_series": {
+  "cap": 4,
+  "count": 4,
+  "submitted": [
+   "760610.0",
+   "760611.0",
+   "760612.0",
+   "760613.0"
+  ]
+ },
+ "partial_evidence_written": {
+  "expected_sha256_by_key": {
+   "pbc-20261219-75-cpu-evict-fetch2": "bb812995c4d94a987ff5928f6cfdd62c6cf30293dd80424d393097fa4285881f",
+   "pbc-20261219-75-cpu-evict-fix3": "6db733d1e53b5f61a7ea1fd8a240e008349ab9cf0546814ded2bcf9b21d3153f",
+   "pbc-20261219-75-cpu-rm-preserve2": "1a571acb1255b3cffc815e34a488e7dea22898231215d67ae08d3c5c80b3b9e5",
+   "pbc-20261219-75-cpu-sched180-stall": "9db84ab0e6e50c4fbfc0f31b8d6bcb28f15279878ccb84c619039a356906be8b"
+  },
+  "known_content": "partial-evidence-known-hash",
+  "schema": "paperb_b4f_cpu_rehearsal_partial/v1"
+ },
+ "retrieval_success_demonstrated": false,
+ "schema": "paperb_b4f_item5_partial_evidence_recovery/v1",
+ "stop": "Addendum 32 item 5: partial evidence recovery through condor_transfer_data/ON_EXIT_OR_EVICT failed in all tested configurations; no hash-matching retrieval exists for \u00a74F launch. Candidate fix: submit with -spool or add a verified durable partial-evidence upload/copy before removal; requires a new CPU test card (cap reached) and Coordinator/Science decision.",
+ "task": "compute/20261219-75 addendum 32 item 5",
+ "tier": "tier 2 CPU-only test; no GPU, model, data, lease or exposure",
+ "verdict": "STOP"
+}

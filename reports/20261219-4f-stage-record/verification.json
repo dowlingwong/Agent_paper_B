@@ -11,6 +11,8 @@
   "charge_bound_card_seconds": 3660.0,
   "n": 364,
   "scheduler_hard_limit_s": 3660.0,
+  "scheduler_job_limit_s": 3599.0,
+  "worst_case_scheduler_occupancy_s": 3659.804,
   "worst_start_envelope_gpu_h": 0.5180091811363453
  },
  "checks": [
@@ -530,7 +532,7 @@
    "ok": true
   },
   {
-   "detail": 35957,
+   "detail": 34790,
    "name": "extract_size:pins",
    "ok": true
   },
@@ -550,7 +552,7 @@
    "ok": true
   },
   {
-   "detail": 6859,
+   "detail": 7119,
    "name": "extract_size:path",
    "ok": true
   },
@@ -615,7 +617,7 @@
    "ok": true
   },
   {
-   "detail": 12951,
+   "detail": 16241,
    "name": "effective_pins_extract_exists",
    "ok": true
   },
@@ -710,7 +712,7 @@
    "ok": true
   },
   {
-   "detail": 2335,
+   "detail": 2408,
    "name": "new_extract_size:data",
    "ok": true
   },
@@ -755,7 +757,7 @@
    "ok": true
   },
   {
-   "detail": 9317,
+   "detail": 13826,
    "name": "new_extract_size:job",
    "ok": true
   },
@@ -770,7 +772,7 @@
    "ok": true
   },
   {
-   "detail": 2641,
+   "detail": 3321,
    "name": "new_extract_size:analysis",
    "ok": true
   },
@@ -821,6 +823,31 @@
   },
   {
    "detail": null,
+   "name": "r6_item1_executor_gap",
+   "ok": true
+  },
+  {
+   "detail": null,
+   "name": "r6_item2_scheduler_bound",
+   "ok": true
+  },
+  {
+   "detail": null,
+   "name": "r6_item3_evidence_preservation",
+   "ok": true
+  },
+  {
+   "detail": null,
+   "name": "r6_evidence_manifest",
+   "ok": true
+  },
+  {
+   "detail": null,
+   "name": "r6_record_files",
+   "ok": true
+  },
+  {
+   "detail": null,
    "name": "runbook_excerpt_sha",
    "ok": true
   },
@@ -835,34 +862,38 @@
    "ok": true
   }
  ],
- "checks_passed": 157,
+ "checks_passed": 162,
  "code_binding": {
   "accounting_binding": {
    "admission_predicate": "B = 260 - S - Q >= U_max + R + H = 2.0166666666; S cumulative uncapped actual spend across all attempt directories from reconciled ledger; Q outstanding reservations",
    "allow_charged_fallback": false,
    "charge_bound_card_seconds": 3660.0,
    "charge_bound_gpu_h": 1.0166666666666666,
-   "charge_bound_rule": "min(U_max + 60 s, scheduler-side hard limit) while release is unconfirmed; callback-independent",
+   "charge_bound_rule": "min(U_max + 60 s, scheduler limit) = 3660 s while release unconfirmed; scheduler action limit 3599 s + PERIODIC_EXPR_INTERVAL 60 s + removal latency 0.804 s = 3659.804 s <= 3660 s",
    "cpu_evidence": "reports/20261219-4f-addendum-30/item5-cpu-evidence.json",
    "guard": "r1/c3/b4f_guards.py B4FBudgetGuard lines 307+, SCHEDULER_HARD_LIMIT_S:55, ALLOW_CHARGED_FALLBACK:58, mark_release_unconfirmed:594; r1/c3/b4f_runner.py:168/:493",
    "max_260_enforced_by": "ledger predicate B = 260 - S - Q >= 2.0166666666, not U_max (U_max 1.0 alone permits 364 GPU-h)",
    "outstanding_reservations_counted_in_Q": true,
+   "periodic_expr_interval_s": 60.0,
    "refused_cases": [
     "missing actual spend",
     "charged-only entry",
     "capped/clamped actual spend (actual_capped/capped_actual/actual_spend_capped/actual_is_uncapped false/actual_spend nested capped)"
    ],
+   "removal_latency_s": 0.804,
    "require_uncapped_actual_spend": true,
    "restart_and_reload": "persisted ledger_reconciled flag cleared on reload; fresh reconciliation in the process required before admission",
    "scheduler_hard_limit_s": 3660.0,
+   "scheduler_job_limit_s": 3599.0,
    "single_use_reconciliation": true,
    "tests": [
     "test_accounting_missing_capped_actual_and_single_use_reconciliation",
     "test_restart_reload_needs_fresh_reconciliation_and_Q_counts",
     "test_hard_scheduler_limit_and_unconfirmed_release_charge_bound"
-   ]
+   ],
+   "worst_case_scheduler_occupancy_s": 3659.804
   },
-  "active_launch_binding_commit": "ae0e559aeecdfe9bfc5b62a8ffc037042ede7c48",
+  "active_launch_binding_commit": "2e2e192594552940fe8c163a8c39ad9066d5da04",
   "branch": "compute-20261219-75-b4f-launch-binding",
   "coordinator_note": {
    "commit": "138a974e9b9f3e680f6834e38a01e61697b58cb2",
@@ -876,44 +907,44 @@
    "r1/c3/b4f_roster.py": "f7e46017f8d90aa0e1f50af4254962813a38e8e72ad39a98979760d5db0d743c",
    "r1/tests/test_b4f.py": "b1e59623c6b3b22c9cac48660d959ae8b9362f972670c8f1563568e3f76a3b46"
   },
-  "final_tip": "ae0e559aeecdfe9bfc5b62a8ffc037042ede7c48",
+  "final_tip": "2e2e192594552940fe8c163a8c39ad9066d5da04",
   "guard_reuse_source_commit": "85169a97a9852e04d2aa664090a1f9b15553cd92",
   "main_publication": {
    "branch": "local-20261219-74-paperb-4f-implementation",
    "commit": "a4c3262c6bf3ba7b16a1f53f3361b40d58547d8a",
    "note": "final Local -74 code merged to research main by Coordinator (D8 ok); engineering only"
   },
-  "rebound_utc": "2026-12-19T13:55:24Z",
-  "record_revision": "5",
+  "rebound_utc": "2026-12-19T14:17:03Z",
+  "record_revision": "6",
   "stage_inputs": {
    "commit": "c10519a120d20b419c4a42f88cc40f49e8aba28a",
    "path": "reports/20261219-74-addendum-5-baseline-contracts/stage-inputs.json",
    "sha256": "5e424532547c7c5cb1cec71af26bfbe651ec17c3c714d55f0251facdcf1c661d"
   },
-  "status": "ACTIVE_LAUNCH_BINDING_AE0E559AE_ITEM3_CODE_LOCAL_RECHECK_PENDING_STOP_ITEM2_ITEM5"
+  "status": "ACTIVE_LAUNCH_BINDING_2E2E19259_SCHEDULER_3599_ITEM5_RETRIEVAL_PROVEN_EXECUTOR_GAP_OPEN"
  },
  "extracts": {
   "deployment": {
    "bytes": 6739,
    "path": "reports/20261219-4f-deployment-index.json",
-   "sha256": "01a80cba621a04e7aa635ea75ad8722362e2de542e895eae563a8ac4ea36a1ad"
+   "sha256": "a55ad34ce608ff0da264ef5974337a7c72709c37b101cec722bc1c4c09e76649"
   },
   "path": {
-   "bytes": 6859,
+   "bytes": 7119,
    "path": "reports/20261219-4f-path-bindings.json",
-   "sha256": "4dfe2e5abc024a03c988a3d590c146371bcfeef827fa8debd39671563b8e7f88"
+   "sha256": "0f782953c714ef992c3a20bf271517956008fa9260a6a43980428b4add04f966"
   },
   "pins": {
-   "bytes": 35957,
+   "bytes": 34790,
    "path": "reports/20261219-4f-pins-extract.json",
-   "sha256": "946bd592f1dcc375839d25b1665634ebd50595ae1efaf04a1ff7a2331df1aa47"
+   "sha256": "5fc1eaf46aeb0895c68a297bcc5ca496371171ed9f21cabf5de434aef669cdc7"
   }
  },
- "note": "Revision 5 (compute/20261219-75 addendum 32): active launch binding ae0e559aeecdfe9bfc5b62a8ffc037042ede7c48 adds durable refit/audit consumption records and the pre-campaign loaded-weight gate; single remaining-allowances file sha256 cd9c5f7e5a458eb7a560e7d84e8a04c90b470c01f21b7eb4edf0aed9641977c4 supersedes 2c3cfd7d (revision 4) and 4d0cfe59 (revision 4a); separate cleared extracts bound; item 2 scoring binding verification STOP (code differs for divergent/failed search runs and terminal endpoint; non-finite audit gain matches); item 4 scheduler removal observed at 190 s vs 180 s limit and slot released at 187 s, worst-case occupancy at 3660 s = 3720.804 s; item 5 partial evidence retrieval STOP (condor_transfer_data/ON_EXIT_OR_EVICT failed for 760610-760613; 4-job CPU cap reached); no launch, GPU, lease, model or data read.",
+ "note": "Revision 6 (compute/20261219-75 addendum 33): active launch binding 2e2e192594552940fe8c163a8c39ad9066d5da04; scheduler action bound 3,599 s with worst-case occupancy 3,659.804 s <= 3,660 s charge bound; hold-based termination with -spool and ON_EXIT_OR_EVICT; held job 760614.0 and evicted job 760615.0 retrieved partial evidence via condor_transfer_data and matched SHA-256 (760616.0 cancelled before start because target START=false); item 1 executor pin GAP \u2014 no K/P/L/X campaign executor or paperb_b4f_audits/v1 producer exists, r4 replay is synthetic only; r5 evidence files restored byte-exact; no launch, GPU, lease, model or data read.",
  "ok": true,
  "revision4": {
-  "active_launch_binding_commit": "ae0e559aeecdfe9bfc5b62a8ffc037042ede7c48",
-  "effective_pins_extract_sha256": "dfa1b72cb32139eb6dea598909854a85a23e79b43cd15286ea60dd57dbc87baa",
+  "active_launch_binding_commit": "2e2e192594552940fe8c163a8c39ad9066d5da04",
+  "effective_pins_extract_sha256": "4d9892a5550dbc368be62132b0fee23d0e8132ce50c466bea30273aa7f4351ff",
   "item3_baseline_outputs_sha256": "be9efd831ab5d1c77185e6f78d4f483ae3a044cff7ee3f0d80f2290ec7b158ed",
   "item3_consumer_outputs_sha256": "8dc2ef184247ae6b1da1015b738d442ce614d3c8dc2d2bbacab9d49bc71629c6",
   "item5_cpu_evidence_sha256": "fcbc3346a701dac3a4e2d0e7d57dca459e89ada50f1fce14cc3588ccea74bc94",
@@ -924,17 +955,38 @@
  "revision5": {
   "active_launch_binding_commit": "ae0e559aeecdfe9bfc5b62a8ffc037042ede7c48",
   "extracts": {
-   "analysis": "694054d143a7f383f9657e303fbcdb33726aee192a2f078dac76894dbb137a86",
-   "data": "92e14e22ddc7a389469608fff71a2c9175fc884bec747e4b5d6c99f33b0bed0c",
-   "job": "65b84bb8511391ef7d032a93475a5644daa9b18e770ade93c5f4868aa9345f4a",
-   "refit": "21f646e744209033cfeab2e769aedf09e32e658ca292bff0744c396485674466",
-   "roster": "4d6bbc86808bb11b6fa2dec10b918a9e19dc0c07bdf6b11c06e5910ad348cf4a"
+   "analysis": "7da1752827a0b040a4e4e5e5af13f8777093f21f98a75c4c76e7ce62102f814a",
+   "data": "bc70a3fa2b3474c03ce2105a1af6268e6ee404446e5962ec53f728e8c931e82c",
+   "job": "82b3bbeffc99b6f637db7616906477f8de28cfb7284a5c3cd6ae9a83d0d02904",
+   "refit": "2e75457e22501926ac566f6ed3897c1ebc8f694c9781f45a65cb6a2d72e4da30",
+   "roster": "2d89b1ad1ee8f9b2d7df320e05089a18666cbe7713faa2fc2bde95a5d14ce9e4"
   },
   "item2_verdict": "STOP",
   "item3_status": "IMPLEMENTED_IN_ACTIVE_BINDING_AE0E559AE",
   "item4_verdict": "STOP_FOR_STRICT_3660_CLAIM",
   "item5_verdict": "STOP",
   "remaining_allowances_sha256": "cd9c5f7e5a458eb7a560e7d84e8a04c90b470c01f21b7eb4edf0aed9641977c4",
+  "stage_inputs_sha256": "5e424532547c7c5cb1cec71af26bfbe651ec17c3c714d55f0251facdcf1c661d"
+ },
+ "revision6": {
+  "active_launch_binding_commit": "2e2e192594552940fe8c163a8c39ad9066d5da04",
+  "extracts": {
+   "analysis": "7da1752827a0b040a4e4e5e5af13f8777093f21f98a75c4c76e7ce62102f814a",
+   "data": "bc70a3fa2b3474c03ce2105a1af6268e6ee404446e5962ec53f728e8c931e82c",
+   "job": "82b3bbeffc99b6f637db7616906477f8de28cfb7284a5c3cd6ae9a83d0d02904",
+   "refit": "2e75457e22501926ac566f6ed3897c1ebc8f694c9781f45a65cb6a2d72e4da30",
+   "roster": "2d89b1ad1ee8f9b2d7df320e05089a18666cbe7713faa2fc2bde95a5d14ce9e4"
+  },
+  "item1_executor_pin_gap_verdict": "GAP",
+  "item2_charge_bound_card_seconds": 3660.0,
+  "item2_scheduler_job_limit_s": 3599.0,
+  "item2_worst_case_scheduler_occupancy_s": 3659.804,
+  "item3_evidence_preservation_verdict": "PASS_HASH_MATCH_RETRIEVAL_DEMONSTRATED",
+  "item3_jobs": [
+   "760614.0",
+   "760615.0",
+   "760616.0"
+  ],
   "stage_inputs_sha256": "5e424532547c7c5cb1cec71af26bfbe651ec17c3c714d55f0251facdcf1c661d"
  },
  "roster": {
@@ -957,5 +1009,5 @@
   "total_bytes": 4197716556,
   "total_entries": 847113
  },
- "verified_utc": "2026-12-19T13:56:34Z"
+ "verified_utc": "2026-12-19T14:18:17Z"
 }

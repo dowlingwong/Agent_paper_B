@@ -19,7 +19,7 @@
   ],
   "cpu_evidence": "reports/20261219-4f-addendum-30/item5-cpu-evidence.json",
   "guard": "r1/c3/b4f_guards.py B4FStorageGuard.base_admission_check and pre_attempt_check (host_free_bytes/entries and copy_host/copy_free_bytes/entries)",
-  "integration_test": "test_storage_copy_refusal and test_storage_requires_copy_volume_check in r1/tests/test_b4f_launch_binding*.py @ ae0e559aeecdfe9bfc5b62a8ffc037042ede7c48",
+  "integration_test": "test_storage_copy_refusal and test_storage_requires_copy_volume_check in r1/tests/test_b4f_launch_binding*.py @ 2e2e192594552940fe8c163a8c39ad9066d5da04",
   "rule": "base admission and every pre-attempt check require both the actual output volume and its copy volume to satisfy the same free-bytes/entries threshold; copies verified by hash before further unit use"
  },
  "full_projection": {

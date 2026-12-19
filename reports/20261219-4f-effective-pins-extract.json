@@ -4,34 +4,38 @@
   "allow_charged_fallback": false,
   "charge_bound_card_seconds": 3660.0,
   "charge_bound_gpu_h": 1.0166666666666666,
-  "charge_bound_rule": "min(U_max + 60 s, scheduler-side hard limit) while release is unconfirmed; callback-independent",
+  "charge_bound_rule": "min(U_max + 60 s, scheduler limit) = 3660 s while release unconfirmed; scheduler action limit 3599 s + PERIODIC_EXPR_INTERVAL 60 s + removal latency 0.804 s = 3659.804 s <= 3660 s",
   "cpu_evidence": "reports/20261219-4f-addendum-30/item5-cpu-evidence.json",
   "guard": "r1/c3/b4f_guards.py B4FBudgetGuard lines 307+, SCHEDULER_HARD_LIMIT_S:55, ALLOW_CHARGED_FALLBACK:58, mark_release_unconfirmed:594; r1/c3/b4f_runner.py:168/:493",
   "max_260_enforced_by": "ledger predicate B = 260 - S - Q >= 2.0166666666, not U_max (U_max 1.0 alone permits 364 GPU-h)",
   "outstanding_reservations_counted_in_Q": true,
+  "periodic_expr_interval_s": 60.0,
   "refused_cases": [
    "missing actual spend",
    "charged-only entry",
    "capped/clamped actual spend (actual_capped/capped_actual/actual_spend_capped/actual_is_uncapped false/actual_spend nested capped)"
   ],
+  "removal_latency_s": 0.804,
   "require_uncapped_actual_spend": true,
   "restart_and_reload": "persisted ledger_reconciled flag cleared on reload; fresh reconciliation in the process required before admission",
   "scheduler_hard_limit_s": 3660.0,
+  "scheduler_job_limit_s": 3599.0,
   "single_use_reconciliation": true,
   "tests": [
    "test_accounting_missing_capped_actual_and_single_use_reconciliation",
    "test_restart_reload_needs_fresh_reconciliation_and_Q_counts",
    "test_hard_scheduler_limit_and_unconfirmed_release_charge_bound"
-  ]
+  ],
+  "worst_case_scheduler_occupancy_s": 3659.804
  },
  "active_binding": {
-  "base_commit": "6151221de387b47ef4a20f5dcc3059d651757bda",
+  "base_commit": "ae0e559aeecdfe9bfc5b62a8ffc037042ede7c48",
   "branch": "compute-20261219-75-b4f-launch-binding",
   "canonical_modules": {
    "r1/c3/bc_lease_guard.py": "a1a95e24690412a807a06d33f98cefe270bfcc8e349f9a4641b176da9ac51b40",
    "r1/c3/d3c_audit_isolation.py": "f7468b4fc8286d123dc3dad75c42be1fc470c82dba244673339fb9e816f50a5d"
   },
-  "commit": "ae0e559aeecdfe9bfc5b62a8ffc037042ede7c48",
+  "commit": "2e2e192594552940fe8c163a8c39ad9066d5da04",
   "stage_inputs": {
    "commit": "c10519a120d20b419c4a42f88cc40f49e8aba28a",
    "path": "reports/20261219-74-addendum-5-baseline-contracts/stage-inputs.json",
@@ -39,8 +43,8 @@
   }
  },
  "analysis_binding": {
-  "effective_code_commit": "ae0e559aeecdfe9bfc5b62a8ffc037042ede7c48",
-  "note": "analysis code unchanged from 2e8b31cd5 through active launch binding ae0e559ae",
+  "effective_code_commit": "2e2e192594552940fe8c163a8c39ad9066d5da04",
+  "note": "analysis code unchanged from 2e8b31cd5 through active launch binding 2e2e19259",
   "path": "r1/c3/b4f_analysis.py",
   "prediction_analysis_artifact": "reports/20261219-4f-stage/PREDICTION_AND_ANALYSIS.md",
   "prediction_analysis_commit": "138a974e9b9f3e680f6834e38a01e61697b58cb2",
@@ -50,13 +54,14 @@
  "cleared_extracts": {
   "analysis_pins": "reports/20261219-4f-extract-analysis-pins.json",
   "data_pins": "reports/20261219-4f-extract-data-pins.json",
+  "executor_pin_extract": "reports/20261219-4f-executor-pin-extract.md",
   "job_pins": "reports/20261219-4f-extract-job-pins.json",
   "refit_pins": "reports/20261219-4f-extract-refit-pins.json",
   "roster_pins": "reports/20261219-4f-extract-roster-pins.json",
   "verification": "reports/20261219-4f-stage-record/verification.json"
  },
  "data_binding": {
-  "binding_note": "data config/roster and Local -74 add.5 stage inputs 5e424532 are bound to active code commit ae0e559ae; no data read",
+  "binding_note": "data config/roster and Local -74 add.5 stage inputs 5e424532 are bound to active code commit 2e2e19259; no data read",
   "cleared_extracts": {
    "deployment_index": "reports/20261219-4f-deployment-index.json",
    "effective_data_refit_job_analysis": "reports/20261219-4f-effective-pins-extract.json",
@@ -64,7 +69,7 @@
    "pins": "reports/20261219-4f-pins-extract.json"
   },
   "cleared_roots": "launch-bound <cleared_t0_data_root>, <cleared_audit_data_cache_root>, <sealed_label_trees_root>; no data read in this packet",
-  "effective_code_commit": "ae0e559aeecdfe9bfc5b62a8ffc037042ede7c48",
+  "effective_code_commit": "2e2e192594552940fe8c163a8c39ad9066d5da04",
   "roster_file_sha256": "2ab820d9bbd846a47535c7bdec3bab3d7804b4cee3056cde211023140209b2d6",
   "roster_sha256": "d42d8af1891b8557dfaea86f18699563924c446c20738d59152839f3e883029c",
   "stage_inputs": {
@@ -74,15 +79,40 @@
   }
  },
  "deployment_index_file": "reports/20261219-4f-stage-record/deployment_index.json",
- "generated_utc": "2026-12-19T13:55:24Z",
+ "generated_utc": "2026-12-19T14:17:03Z",
  "item_bindings": {
-  "item2": {
+  "item1_executor_pin_gap": {
+   "extract_file": "reports/20261219-4f-executor-pin-extract.md",
+   "extract_sha256": "27d5bd3908dc78efcb72123173fdb915004d0a8698a8ab285edd47df08cf5be8",
+   "file": "reports/20261219-4f-addendum-33-item1-executor-gap.json",
+   "sha256": "ad3e7496016aaad2790e12894fbee34e0c17f7049c6698c6d3420837d6ebec41",
+   "summary": "No campaign executor exists that runs K/P/L/X search campaigns or produces paperb_b4f_audits/v1; r4 replay760398.0 is synthetic service/timing only; binding unchanged; \u00a74F launch blocked.",
+   "verdict": "GAP"
+  },
+  "item2_scheduler_bound": {
+   "charge_bound_card_seconds": 3660.0,
+   "file": "reports/20261219-4f-addendum-33-item2-scheduler-bound.json",
+   "periodic_expr_interval_s": 60.0,
+   "removal_latency_s": 0.804,
+   "scheduler_job_limit_s": 3599.0,
+   "sha256": "9f5d154009bfb31fd6f8cbea350b83c8c782b5b5b5693017f66d626faae146e6",
+   "summary": "allowed_job_duration=3599 and periodic_hold at 3599 keep worst-case 3599+60+0.804=3659.804 <= 3660 charge bound; in-job U_max watchdog at 3600 fires first when live; periodic_remove restricted to post-retrieval held-job cleanup because removal before transfer loses evidence.",
+   "verdict": "PASS_BOUND_UPDATED",
+   "worst_case_scheduler_occupancy_s": 3659.804
+  },
+  "item3_evidence_preservation": {
+   "file": "reports/20261219-4f-addendum-33-item3-evidence-preservation.json",
+   "sha256": "71316998c142775048471ef33edeb8ea67f6a2488e70c90bca418636645f9993",
+   "summary": "Root cause of 760612/760613 retrieval failure: jobs were submitted without -spool; condor_transfer_data requires a spooled job and SchedLog tried to send from submit-dir path where files did not exist. Fix: -spool + hold-based termination (periodic_hold/condor_hold) + ON_EXIT_OR_EVICT + condor_transfer_data while Held/Idle + SHA-256 verify + condor_rm only after match. Proven on held job 760614.0 and evicted job 760615.0 (see evidence); 760616.0 cancelled before start because target machine START=false.",
+   "verdict": "PASS_HASH_MATCH_RETRIEVAL_DEMONSTRATED"
+  },
+  "r5_item2_scoring_binding_verification": {
    "file": "reports/20261219-4f-addendum-32-item2-scoring-binding-check.json",
    "item2_sha256": "512106cbd6eea0cf04f7304d59d8b3e030f3d2d68ee1863ea8bc6e82fe8ed14f",
    "summary": "code differs: (a) divergent/failed search-run caps/incumbent/retry not implemented; (b) terminal endpoint/start-config gain 0 not implemented; (c) non-finite audit gain -> MISSING_ENDPOINT matches; binding not changed",
    "verdict": "STOP"
   },
-  "item3": {
+  "r5_item3_consumption_and_weight_gate": {
    "code_refs": [
     "r1/c3/b4f_guards.py:966 B4FRefitGuard",
     "r1/c3/b4f_guards.py:1009 _validate_consumption_record",
@@ -146,7 +176,7 @@
     "failure": "persisted stage STOP before any exposure (B4FWeightGateStop)",
     "separation": "gate inspects only weight/pin/routing fields and runs before any order-0 campaign; distinct from the blind technical checkpoint after order 0 four search campaigns"
    },
-   "local_recheck": "Local re-checks only the item-3 code delta at ae0e559ae; no review verdict claimed by Compute",
+   "local_recheck": "Local re-checks only the item-3 code delta at 2e2e19259; no review verdict claimed by Compute",
    "schemas": {
     "audit_consumption": "b4f_audit_consumption/v1",
     "audit_terminal": "b4f_audit_terminal/v1",
@@ -163,7 +193,7 @@
     "test_guards_enforce_refit_and_audit_and_campaign_limits"
    ]
   },
-  "item4": {
+  "r5_item4_scheduler_test": {
    "file": "reports/20261219-4f-addendum-32-item4-scheduler-evidence.json",
    "item4_sha256": "db8a52c41a3f4780991eeacea20d59af3c5675185e99d46dc9012f291518dbdb",
    "job_id": "760610.0",
@@ -172,7 +202,7 @@
    "verdict": "STOP_FOR_STRICT_3660_CLAIM",
    "worst_case_occupancy_3660_s": 3720.80375289917
   },
-  "item5": {
+  "r5_item5_partial_evidence": {
    "file": "reports/20261219-4f-addendum-32-item5-evidence.json",
    "hash_match_demonstrated": false,
    "item5_sha256": "ba6c4a21dc2111087c0db5b9f982adf3c09360889324c7fed3968796ed52cc6f",
@@ -187,25 +217,32 @@
   }
  },
  "job_binding": {
-  "effective_code_commit": "ae0e559aeecdfe9bfc5b62a8ffc037042ede7c48",
-  "evidence_preservation": "when_to_transfer_output = ON_EXIT_OR_EVICT; transfer_output_files = single fresh output directory; atomic writes under attempt_root; copies verified by hash before further unit uses host; CPU-only HTCondor rehearsal jobs 760592/760593/760600 observed 040 output transfers for ON_EXIT_OR_EVICT",
-  "htcondor_template": "execution_plan.json htcondor_template (allowed_job_duration_s 3660 and periodic_remove bound at U_max + 60 s; concrete JDL hash bound at launch after live checks)",
-  "periodic_remove": "(CurrentTime - JobCurrentStartDate) > 3660",
+  "allowed_job_duration_s": 3599,
+  "charge_bound_card_seconds": 3660.0,
+  "effective_code_commit": "2e2e192594552940fe8c163a8c39ad9066d5da04",
+  "evidence_preservation": "submit -spool; when_to_transfer_output=ON_EXIT_OR_EVICT; hold-based termination at bound; condor_transfer_data from spool while Held/Idle; verify SHA-256 of every retrieved file against expected manifest; condor_rm only after all hashes match; STOP on mismatch (addendum 33 item 3, jobs 760614/760615/760616)",
+  "hold_based_termination": true,
+  "htcondor_template": "execution_plan.json htcondor_template (allowed_job_duration_s 3599 and periodic_hold at 3,599 s (charge bound 3,660 s); periodic_remove restricted to post-retrieval held-job cleanup; concrete JDL hash bound at launch after live checks)",
+  "periodic_hold": "(NumJobStarts > 1) || (JobStatus == 1 && (NumJobStarts > 0 || NumJobMatches > 0 && LastVacateTime > 0)) || ((JobStatus == 2 || JobStatus == 6 || JobStatus == 7) && ((time() - JobStartDate > 3599) || (CurrentTime - JobCurrentStartDate > 3599))) || (time() - QDate > 4200)",
+  "periodic_remove": "(JobStatus == 5) && (CurrentTime - EnteredCurrentStatus > 900)",
   "recovery_rule": "execution_plan.json recovery.rule (Coordinator note revision 2): zero-exposure admission failure only, at most one recovery per start, fresh directory, charged and reserved, prohibited after any exposure or consumption; check_recovery_eligibility enforces it",
+  "retrieval_procedure": "condor_submit -spool; on hold/evict wait SpooledOutputFiles/stable Held or Idle; mkdir fresh retrieve dir; cd retrieve dir; condor_transfer_data <cluster.proc>; sha256sum -c expected; only after match condor_rm <cluster.proc>",
   "scheduler_hard_limit_s": 3660.0,
+  "scheduler_job_limit_s": 3599.0,
   "submit_deadman_monitor": {
-   "commit": "ae0e559aeecdfe9bfc5b62a8ffc037042ede7c48",
+   "commit": "2e2e192594552940fe8c163a8c39ad9066d5da04",
    "path": "tools/b4f_submit_deadman.py",
-   "sha256": "ee95be1d90b041010079a3d473bcb4bb5ee666297dc0e71596c585c6295327fd"
+   "sha256": "944ba5151ebb4ca07a89d232eaf63328be96d1a97d4f2921ab7af50c9d31e419"
   },
+  "submit_spool": true,
   "wrapper": {
-   "commit": "ae0e559aeecdfe9bfc5b62a8ffc037042ede7c48",
+   "commit": "2e2e192594552940fe8c163a8c39ad9066d5da04",
    "path": "tools/b4f_job_wrapper.py",
-   "sha256": "1e353b82aac29a1f4509c5469fdccd7eabeb030d20c4c0d8dffb20d56260f107"
+   "sha256": "407933c23a2ded14f84011928720fb18a6442b5ca1071fd637f676dd1a5f8b06"
   }
  },
  "path_bindings_file": "reports/20261219-4f-stage-record/PATH_BINDINGS.json",
- "record_revision": "5",
+ "record_revision": "6",
  "refit_binding": {
   "actual_contract_results": {
    "all_family_overlaps_zero": true,
@@ -217,7 +254,7 @@
   "actual_outputs": "reports/20261219-4f-addendum-30/item3-baseline-identity.json",
   "baseline_identity": "Local -74 addendum 5 (stage_inputs 5e424532): separate start identity b4f:baseline_shared:<campaign_id> and attempt identity ...__a00; joined only in scoring via b4f_consumers.B4FBaselineIdentity.scoring_join_baseline",
   "deployed_weight_pins_condition": "K and P deployed weight pins are a launch-time condition: the K and P refits run inside the stage; their digests are published and checked by the pre-campaign loaded-weight gate BEFORE any order-0 campaign, distinct K/P and each matching its loaded refit receipt and the routing table; the gate is separate from the blind technical checkpoint after order 0's four search campaigns",
-  "effective_code_commit": "ae0e559aeecdfe9bfc5b62a8ffc037042ede7c48",
+  "effective_code_commit": "2e2e192594552940fe8c163a8c39ad9066d5da04",
   "guard": "r1/c3/b4f_guards.py B4FRefitGuard lines 907+: cap 2 GPU-h total, one attempt each for K and P, one-time consumed, no repeat/recovery",
   "refits": {
    "K": {

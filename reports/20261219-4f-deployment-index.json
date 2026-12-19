@@ -5,7 +5,7 @@
   "sha256": "39369bf03a4c28254bb5204f7194bdfbdddb73d2a0a9e20b317647b6ef20f159",
   "source": "coord/infra 18959959d / reports/20261219-16-a100-repair.md; addendum 13"
  },
- "code_binding_commit": "ae0e559aeecdfe9bfc5b62a8ffc037042ede7c48",
+ "code_binding_commit": "2e2e192594552940fe8c163a8c39ad9066d5da04",
  "configuration_id": "b4f-a100-c03-001-175-r4",
  "deployment_checks_before_each_job": [
   "job key intent recorded before submission; exact remote name in ProbeName/log; no duplicate",

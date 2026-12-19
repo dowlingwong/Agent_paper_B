@@ -1,0 +1,1 @@
+760614 0 3 1 undefined 35.0 undefined via condor_rm (by user dwong) partial_evidence.json,partial_evidence.sha256,release_callbacks.json,trace.log [ CedarSizeBytesTotal = 1408; CedarFilesCountTotal = 6; CedarSizeBytesLastRun = 1408; CedarFilesCountLastRun = 6 ]

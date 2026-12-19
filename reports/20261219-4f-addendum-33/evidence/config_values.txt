@@ -1,0 +1,6 @@
+60
+1200
+0.01
+/var/lib/condor/spool
+$CondorVersion: 25.0.17 2026-12-16 BuildID: 990751 PackageID: 25.0.17-1 $
+$CondorPlatform: x86_64_AlmaLinux8 $

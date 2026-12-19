@@ -1,0 +1,68 @@
+{
+ "config": {
+  "MAX_PERIODIC_EXPR_INTERVAL_s": 1200,
+  "PERIODIC_EXPR_INTERVAL_s": 60,
+  "PERIODIC_EXPR_TIMESLICE": 0.01,
+  "SPOOL": "/var/lib/condor/spool",
+  "pool_machine": "c03-001-175.gridka.de",
+  "schedd": "deepthought.etp.kit.edu"
+ },
+ "finding": "The scheduler removed the scaled-180s job at 190 s and released its slot at 187 s (10 s / 7 s overshoot), proving scheduler-side enforcement independent of callbacks. However the worst-case occupancy at the 3,660 s limit is 3,660 + 60 (PERIODIC_EXPR_INTERVAL) + 0.804 (removal latency) = 3,720.804 s, exceeding the 3,660 s reserve by up to 60.804 s. The record does not claim strict 3,660 s chargeable occupancy; Science/Coordinator decide the reserve/limit adjustment.",
+ "job": {
+  "abort_log_utc": "2026-12-19T13:45:13Z",
+  "gpu_requested": 0,
+  "hold_log_utc": "2026-12-19T13:45:09Z",
+  "hold_overshoot_s": 6,
+  "jdl_fields": {
+   "RequestWalltime": 180,
+   "allowed_job_duration": 180,
+   "periodic_remove": "(CurrentTime - JobCurrentStartDate) > 180",
+   "when_to_transfer_output": "ON_EXIT_OR_EVICT"
+  },
+  "job_id": "760610.0",
+  "job_start_epoch": 1797687723,
+  "job_start_utc": "2026-12-19T13:42:03Z",
+  "key": "pbc-20261219-75-cpu-sched180-stall",
+  "limit_expiry_utc": "2026-12-19T13:45:03Z",
+  "payload": "stalls both release callbacks (primary/fallback marked stalled; no self-release) and keeps the slot busy",
+  "removal_overshoot_s": 10,
+  "remove_reason": "The job attribute PeriodicRemove expression '(CurrentTime - JobCurrentStartDate) > 180' evaluated to TRUE",
+  "slot": "slot1_16@c03-001-175.gridka.de",
+  "slot_freed": true,
+  "slot_release_evidence": "SchedLog 'Completed RELEASE_CLAIM ...' at 14:45:10 CET (13:45:10Z); condor_q empty after; job log 009 abort 13:45:13Z",
+  "slot_release_overshoot_s": 7,
+  "slot_release_schedlog_utc": "2026-12-19T13:45:10Z",
+  "submit_host": "deepthought.etp.kit.edu"
+ },
+ "jobs_in_series": {
+  "cap": 4,
+  "count": 4,
+  "submitted": [
+   "760610.0",
+   "760611.0",
+   "760612.0",
+   "760613.0"
+  ]
+ },
+ "observed": {
+  "observed_hold_overshoot_s": 6,
+  "observed_overshoot_s": 10,
+  "observed_slot_release_overshoot_s": 7,
+  "removal_at_about_limit_plus_interval": true,
+  "second_scheduler_job_760612_hold_overshoot_s": 11
+ },
+ "scaled_limit_s": 180,
+ "schema": "paperb_b4f_item4_scheduler_bound_test/v1",
+ "task": "compute/20261219-75 addendum 32 item 4",
+ "tier": "tier 2 CPU-only test; no GPU, model, data, lease or exposure",
+ "verdict": "STOP_FOR_STRICT_3660_CLAIM",
+ "worst_case_chargeable_occupancy_for_3660_s": {
+  "PERIODIC_EXPR_INTERVAL_s": 60,
+  "exceeds_reserved_3660_by_s": 60.8037528991697,
+  "formula": "3660 + PERIODIC_EXPR_INTERVAL + removal_latency",
+  "removal_latency_s": 0.8037528991699219,
+  "removal_latency_source": "prior CPU-only condor_rm-to-free measurement, job 760399.0 in reports/20261219-75-addendum-26-revision2/evidence/cpu-release-measure.json",
+  "reserved_H_s": 60,
+  "value_s": 3720.80375289917
+ }
+}

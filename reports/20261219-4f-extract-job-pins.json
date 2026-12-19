@@ -1,8 +1,8 @@
 {
  "active_binding": {
-  "base_commit": "6151221de387b47ef4a20f5dcc3059d651757bda",
+  "base_commit": "ae0e559aeecdfe9bfc5b62a8ffc037042ede7c48",
   "branch": "compute-20261219-75-b4f-launch-binding",
-  "commit": "ae0e559aeecdfe9bfc5b62a8ffc037042ede7c48",
+  "commit": "2e2e192594552940fe8c163a8c39ad9066d5da04",
   "stage_inputs": {
    "commit": "c10519a120d20b419c4a42f88cc40f49e8aba28a",
    "path": "reports/20261219-74-addendum-5-baseline-contracts/stage-inputs.json",
@@ -40,41 +40,119 @@
    "storage_fixture": "reports/20261219-4f-addendum-30/item5-cpu-evidence.json"
   },
   "htcondor": {
-   "note": "partial outputs transfer on evict/removal; removed/held jobs preserved; remote logs and receipts kept; no cleanup on signal",
+   "note": "submit with -spool; hold-based termination (condor_hold) with ON_EXIT_OR_EVICT; condor_transfer_data from spool while Held/Idle; SHA-256 verify all retrieved files; condor_rm only after verified hash match; removed/held jobs and remote logs preserved; no cleanup on signal",
+   "retrieval": "condor_transfer_data from spool then SHA-256 verify; condor_rm only after verified match",
+   "submit_spool": true,
+   "termination": "hold-based (allowed_job_duration/periodic_hold at 3,599 s or condor_hold); not condor_rm",
    "transfer_output_files": "single fresh attempt_root output directory only",
    "transfer_output_remaps": "none",
    "when_to_transfer_output": "ON_EXIT_OR_EVICT"
   },
-  "rule": "partial and terminal evidence is written atomically under the fresh attempt_root and preserved through eviction/removal"
+  "revision6": {
+   "hash_match_evicted": true,
+   "hash_match_held": true,
+   "item3_evidence": "reports/20261219-4f-addendum-33-item3-evidence-preservation.json",
+   "jobs": [
+    "760614.0",
+    "760615.0",
+    "760616.0"
+   ],
+   "note": "addendum 33 item 3; see evidence JSON for exact hashes and job states; 760616 cancelled before start because target machine START=false",
+   "root_cause_760612_760613": "not submitted with -spool; condor_transfer_data requires spooled job; SchedLog tried to send from submit-dir path /tmp/.../out or partial_evidence.json where no file existed; fixed by condor_submit -spool and hold/evict before retrieval"
+  },
+  "rule": "partial and terminal evidence is written atomically under the fresh attempt_root, transferred to spool on hold/evict (submit -spool), retrieved with condor_transfer_data, SHA-256 verified, and only then removed; originals preserved"
  },
  "execution_plan_file": "reports/20261219-4f-stage-record/execution_plan.json",
- "execution_plan_sha256": "22c15210632b65a6d1456289e3eded64ebea1a90728d37384437dbc5731db8de",
- "generated_utc": "2026-12-19T13:55:24Z",
+ "execution_plan_sha256": "96efdad83ea3a0a3747a6e35f95df4bf3fae8659816b3ae260a52270215ecbaf",
+ "generated_utc": "2026-12-19T14:17:03Z",
  "htcondor_template": {
   "RemoteJob": true,
   "RequestWalltime_s": 3660,
-  "allowed_job_duration_s": 3660,
-  "charge_bound_rule": "while release unconfirmed charge min(U_max + 60 s, scheduler limit) = 3660 s, callback-independent",
+  "allowed_job_duration_s": 3599,
+  "charge_bound_card_seconds": 3660.0,
+  "charge_bound_rule": "charge bound stays 3,660 s while release unconfirmed; scheduler action bound 3,599 s, worst case 3,659.804 s, callback-independent",
   "container_image": "ghcr.io/dowlingwong/r1-htc-gpu@sha256:49dd9900e0bbb004fe1f45573583cf0cffeb9fe3d98f0ef6d3aa16fb4fe75949",
   "environment": "PBC_ASSIGNED=$$(AssignedGPUs:UNASSIGNED)",
+  "evidence_retrieval": "condor_transfer_data from spool while Held/Idle; verify SHA-256 against expected manifest; condor_rm only after verified hash match",
   "job_files_hashes": "exact replay/job wrapper JDL hashes bound at final code tip",
   "max_retries": 0,
-  "periodic_hold": "(NumJobStarts > 1) || (JobStatus == 1 && (NumJobStarts > 0 || NumJobMatches > 0 && LastVacateTime > 0)) || ((JobStatus == 2 || JobStatus == 6 || JobStatus == 7) && (time() - JobStartDate > 3660)) || (time() - QDate > 4200)",
-  "periodic_hold_reason": "\u00a74F single attempt or per-unit interruption cap reached",
-  "periodic_remove": "(CurrentTime - JobCurrentStartDate) > 3660",
+  "periodic_hold": "(NumJobStarts > 1) || (JobStatus == 1 && (NumJobStarts > 0 || NumJobMatches > 0 && LastVacateTime > 0)) || ((JobStatus == 2 || JobStatus == 6 || JobStatus == 7) && ((time() - JobStartDate > 3599) || (CurrentTime - JobCurrentStartDate > 3599))) || (time() - QDate > 4200)",
+  "periodic_hold_reason": "\u00a74F single attempt, per-unit interruption cap at 3,599 s, or held-job cleanup; hold-based termination preserves spooled evidence",
+  "periodic_remove": "(JobStatus == 5) && (CurrentTime - EnteredCurrentStatus > 900)",
   "request_cpus": 2,
   "request_disk_kb": 90000000,
   "request_gpus": 1,
   "request_memory_mb": 65536,
   "requirements": "NumJobStarts == 0; TARGET.Machine =?= \"c03-001-175.gridka.de\"; TARGET.GPUs_DeviceName =?= \"NVIDIA A100-PCIE-40GB\"; TARGET.GPUs >= 1; TARGET.Arch =?= \"X86_64\"; TARGET.OpSys =?= \"LINUX\"",
-  "scheduler_hard_limit_rule": "allowed_job_duration/periodic_remove set to U_max (3600 s) + 60 s reserve = 3660 s, staging included; scheduler ends job and frees card independent of callbacks",
+  "scheduler_hard_limit_rule": "allowed_job_duration/periodic_hold set to 3,599 s so worst case 3,599 + 60 + 0.804 = 3,659.804 s <= 3,660 s charge bound; hold-based termination preserves spooled evidence until hash-verified retrieval and condor_rm",
+  "scheduler_job_limit_s": 3599.0,
   "should_transfer_files": "YES",
+  "submit_spool": true,
   "transfer_input_files": "pinned campaign bundle/code, support bundle v3, 14 model files, cleared inputs; exact list and hashes bound before launch",
   "transfer_output_files": "single fresh output directory only",
   "universe": "container",
   "when_to_transfer_output": "ON_EXIT_OR_EVICT"
  },
- "item4_scheduler_test": {
+ "item1_executor_pin_gap": {
+  "extract_file": "reports/20261219-4f-executor-pin-extract.md",
+  "extract_sha256": "27d5bd3908dc78efcb72123173fdb915004d0a8698a8ab285edd47df08cf5be8",
+  "file": "reports/20261219-4f-addendum-33-item1-executor-gap.json",
+  "sha256": "ad3e7496016aaad2790e12894fbee34e0c17f7049c6698c6d3420837d6ebec41",
+  "summary": "No campaign executor exists that runs K/P/L/X search campaigns or produces paperb_b4f_audits/v1; r4 replay760398.0 is synthetic service/timing only; binding unchanged; \u00a74F launch blocked.",
+  "verdict": "GAP"
+ },
+ "item2_scheduler_bound": {
+  "charge_bound_card_seconds": 3660.0,
+  "file": "reports/20261219-4f-addendum-33-item2-scheduler-bound.json",
+  "periodic_expr_interval_s": 60.0,
+  "removal_latency_s": 0.804,
+  "scheduler_job_limit_s": 3599.0,
+  "sha256": "9f5d154009bfb31fd6f8cbea350b83c8c782b5b5b5693017f66d626faae146e6",
+  "summary": "allowed_job_duration=3599 and periodic_hold at 3599 keep worst-case 3599+60+0.804=3659.804 <= 3660 charge bound; in-job U_max watchdog at 3600 fires first when live; periodic_remove restricted to post-retrieval held-job cleanup because removal before transfer loses evidence.",
+  "verdict": "PASS_BOUND_UPDATED",
+  "worst_case_scheduler_occupancy_s": 3659.804
+ },
+ "item3_evidence_preservation": {
+  "file": "reports/20261219-4f-addendum-33-item3-evidence-preservation.json",
+  "sha256": "71316998c142775048471ef33edeb8ea67f6a2488e70c90bca418636645f9993",
+  "summary": "Root cause of 760612/760613 retrieval failure: jobs were submitted without -spool; condor_transfer_data requires a spooled job and SchedLog tried to send from submit-dir path where files did not exist. Fix: -spool + hold-based termination (periodic_hold/condor_hold) + ON_EXIT_OR_EVICT + condor_transfer_data while Held/Idle + SHA-256 verify + condor_rm only after match. Proven on held job 760614.0 and evicted job 760615.0 (see evidence); 760616.0 cancelled before start because target machine START=false.",
+  "verdict": "PASS_HASH_MATCH_RETRIEVAL_DEMONSTRATED"
+ },
+ "job_binding": {
+  "allowed_job_duration_s": 3599,
+  "charge_bound_card_seconds": 3660.0,
+  "effective_code_commit": "2e2e192594552940fe8c163a8c39ad9066d5da04",
+  "evidence_preservation": "submit -spool; when_to_transfer_output=ON_EXIT_OR_EVICT; hold-based termination at bound; condor_transfer_data from spool while Held/Idle; verify SHA-256 of every retrieved file against expected manifest; condor_rm only after all hashes match; STOP on mismatch (addendum 33 item 3, jobs 760614/760615/760616)",
+  "hold_based_termination": true,
+  "htcondor_template": "execution_plan.json htcondor_template (allowed_job_duration_s 3599 and periodic_hold at 3,599 s (charge bound 3,660 s); periodic_remove restricted to post-retrieval held-job cleanup; concrete JDL hash bound at launch after live checks)",
+  "periodic_hold": "(NumJobStarts > 1) || (JobStatus == 1 && (NumJobStarts > 0 || NumJobMatches > 0 && LastVacateTime > 0)) || ((JobStatus == 2 || JobStatus == 6 || JobStatus == 7) && ((time() - JobStartDate > 3599) || (CurrentTime - JobCurrentStartDate > 3599))) || (time() - QDate > 4200)",
+  "periodic_remove": "(JobStatus == 5) && (CurrentTime - EnteredCurrentStatus > 900)",
+  "recovery_rule": "execution_plan.json recovery.rule (Coordinator note revision 2): zero-exposure admission failure only, at most one recovery per start, fresh directory, charged and reserved, prohibited after any exposure or consumption; check_recovery_eligibility enforces it",
+  "retrieval_procedure": "condor_submit -spool; on hold/evict wait SpooledOutputFiles/stable Held or Idle; mkdir fresh retrieve dir; cd retrieve dir; condor_transfer_data <cluster.proc>; sha256sum -c expected; only after match condor_rm <cluster.proc>",
+  "scheduler_hard_limit_s": 3660.0,
+  "scheduler_job_limit_s": 3599.0,
+  "submit_deadman_monitor": {
+   "commit": "2e2e192594552940fe8c163a8c39ad9066d5da04",
+   "path": "tools/b4f_submit_deadman.py",
+   "sha256": "944ba5151ebb4ca07a89d232eaf63328be96d1a97d4f2921ab7af50c9d31e419"
+  },
+  "submit_spool": true,
+  "wrapper": {
+   "commit": "2e2e192594552940fe8c163a8c39ad9066d5da04",
+   "path": "tools/b4f_job_wrapper.py",
+   "sha256": "407933c23a2ded14f84011928720fb18a6442b5ca1071fd637f676dd1a5f8b06"
+  }
+ },
+ "job_granularity": {
+  "attempts_per_unit": 1,
+  "campaigns_per_job": 4,
+  "campaigns_total": 1456,
+  "jobs_per_unit": 1,
+  "max_jobs": 364,
+  "max_retries": 0,
+  "unit": "admission unit = one start (roster row: one task + start seed + four campaigns K/P/L/X)"
+ },
+ "r5_item4_scheduler_test": {
   "file": "reports/20261219-4f-addendum-32-item4-scheduler-evidence.json",
   "item4_sha256": "db8a52c41a3f4780991eeacea20d59af3c5675185e99d46dc9012f291518dbdb",
   "job_id": "760610.0",
@@ -83,7 +161,7 @@
   "verdict": "STOP_FOR_STRICT_3660_CLAIM",
   "worst_case_occupancy_3660_s": 3720.80375289917
  },
- "item5_partial_evidence": {
+ "r5_item5_partial_evidence": {
   "file": "reports/20261219-4f-addendum-32-item5-evidence.json",
   "hash_match_demonstrated": false,
   "item5_sha256": "ba6c4a21dc2111087c0db5b9f982adf3c09360889324c7fed3968796ed52cc6f",
@@ -96,34 +174,7 @@
   "retrieval_success_demonstrated": false,
   "verdict": "STOP"
  },
- "job_binding": {
-  "effective_code_commit": "ae0e559aeecdfe9bfc5b62a8ffc037042ede7c48",
-  "evidence_preservation": "when_to_transfer_output = ON_EXIT_OR_EVICT; transfer_output_files = single fresh output directory; atomic writes under attempt_root; copies verified by hash before further unit uses host; CPU-only HTCondor rehearsal jobs 760592/760593/760600 observed 040 output transfers for ON_EXIT_OR_EVICT",
-  "htcondor_template": "execution_plan.json htcondor_template (allowed_job_duration_s 3660 and periodic_remove bound at U_max + 60 s; concrete JDL hash bound at launch after live checks)",
-  "periodic_remove": "(CurrentTime - JobCurrentStartDate) > 3660",
-  "recovery_rule": "execution_plan.json recovery.rule (Coordinator note revision 2): zero-exposure admission failure only, at most one recovery per start, fresh directory, charged and reserved, prohibited after any exposure or consumption; check_recovery_eligibility enforces it",
-  "scheduler_hard_limit_s": 3660.0,
-  "submit_deadman_monitor": {
-   "commit": "ae0e559aeecdfe9bfc5b62a8ffc037042ede7c48",
-   "path": "tools/b4f_submit_deadman.py",
-   "sha256": "ee95be1d90b041010079a3d473bcb4bb5ee666297dc0e71596c585c6295327fd"
-  },
-  "wrapper": {
-   "commit": "ae0e559aeecdfe9bfc5b62a8ffc037042ede7c48",
-   "path": "tools/b4f_job_wrapper.py",
-   "sha256": "1e353b82aac29a1f4509c5469fdccd7eabeb030d20c4c0d8dffb20d56260f107"
-  }
- },
- "job_granularity": {
-  "attempts_per_unit": 1,
-  "campaigns_per_job": 4,
-  "campaigns_total": 1456,
-  "jobs_per_unit": 1,
-  "max_jobs": 364,
-  "max_retries": 0,
-  "unit": "admission unit = one start (roster row: one task + start seed + four campaigns K/P/L/X)"
- },
- "record_revision": "5",
+ "record_revision": "6",
  "recovery": {
   "allow_charged_fallback": false,
   "audit_retry": "R1-BC-CPU-ADMISSION-RETRY: one reserved second start of an audit unit for the whole stage, only after a proven environment refusal before any fit or label access; never recover a consumed unit or any fit already run",

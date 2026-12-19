@@ -1,4 +1,10 @@
 {
+ "campaign_executor_binding": {
+  "evidence": "reports/20261219-4f-addendum-33-item1-executor-gap.json",
+  "extract": "reports/20261219-4f-executor-pin-extract.md",
+  "rule": "No executor exists that runs K/P/L/X search campaigns or produces paperb_b4f_audits/v1; arm_executor/audit_executor unset in launch template; binding unchanged; launch blocked.",
+  "status": "GAP"
+ },
  "consumption_records": {
   "audits": {
    "fields": [
@@ -105,12 +111,27 @@
    "storage_fixture": "reports/20261219-4f-addendum-30/item5-cpu-evidence.json"
   },
   "htcondor": {
-   "note": "partial outputs transfer on evict/removal; removed/held jobs preserved; remote logs and receipts kept; no cleanup on signal",
+   "note": "submit with -spool; hold-based termination (condor_hold) with ON_EXIT_OR_EVICT; condor_transfer_data from spool while Held/Idle; SHA-256 verify all retrieved files; condor_rm only after verified hash match; removed/held jobs and remote logs preserved; no cleanup on signal",
+   "retrieval": "condor_transfer_data from spool then SHA-256 verify; condor_rm only after verified match",
+   "submit_spool": true,
+   "termination": "hold-based (allowed_job_duration/periodic_hold at 3,599 s or condor_hold); not condor_rm",
    "transfer_output_files": "single fresh attempt_root output directory only",
    "transfer_output_remaps": "none",
    "when_to_transfer_output": "ON_EXIT_OR_EVICT"
   },
-  "rule": "partial and terminal evidence is written atomically under the fresh attempt_root and preserved through eviction/removal"
+  "revision6": {
+   "hash_match_evicted": true,
+   "hash_match_held": true,
+   "item3_evidence": "reports/20261219-4f-addendum-33-item3-evidence-preservation.json",
+   "jobs": [
+    "760614.0",
+    "760615.0",
+    "760616.0"
+   ],
+   "note": "addendum 33 item 3; see evidence JSON for exact hashes and job states; 760616 cancelled before start because target machine START=false",
+   "root_cause_760612_760613": "not submitted with -spool; condor_transfer_data requires spooled job; SchedLog tried to send from submit-dir path /tmp/.../out or partial_evidence.json where no file existed; fixed by condor_submit -spool and hold/evict before retrieval"
+  },
+  "rule": "partial and terminal evidence is written atomically under the fresh attempt_root, transferred to spool on hold/evict (submit -spool), retrieved with condor_transfer_data, SHA-256 verified, and only then removed; originals preserved"
  },
  "first_start_checkpoint": {
   "arm_order": [
@@ -136,22 +157,26 @@
  "htcondor_template": {
   "RemoteJob": true,
   "RequestWalltime_s": 3660,
-  "allowed_job_duration_s": 3660,
-  "charge_bound_rule": "while release unconfirmed charge min(U_max + 60 s, scheduler limit) = 3660 s, callback-independent",
+  "allowed_job_duration_s": 3599,
+  "charge_bound_card_seconds": 3660.0,
+  "charge_bound_rule": "charge bound stays 3,660 s while release unconfirmed; scheduler action bound 3,599 s, worst case 3,659.804 s, callback-independent",
   "container_image": "ghcr.io/dowlingwong/r1-htc-gpu@sha256:49dd9900e0bbb004fe1f45573583cf0cffeb9fe3d98f0ef6d3aa16fb4fe75949",
   "environment": "PBC_ASSIGNED=$$(AssignedGPUs:UNASSIGNED)",
+  "evidence_retrieval": "condor_transfer_data from spool while Held/Idle; verify SHA-256 against expected manifest; condor_rm only after verified hash match",
   "job_files_hashes": "exact replay/job wrapper JDL hashes bound at final code tip",
   "max_retries": 0,
-  "periodic_hold": "(NumJobStarts > 1) || (JobStatus == 1 && (NumJobStarts > 0 || NumJobMatches > 0 && LastVacateTime > 0)) || ((JobStatus == 2 || JobStatus == 6 || JobStatus == 7) && (time() - JobStartDate > 3660)) || (time() - QDate > 4200)",
-  "periodic_hold_reason": "\u00a74F single attempt or per-unit interruption cap reached",
-  "periodic_remove": "(CurrentTime - JobCurrentStartDate) > 3660",
+  "periodic_hold": "(NumJobStarts > 1) || (JobStatus == 1 && (NumJobStarts > 0 || NumJobMatches > 0 && LastVacateTime > 0)) || ((JobStatus == 2 || JobStatus == 6 || JobStatus == 7) && ((time() - JobStartDate > 3599) || (CurrentTime - JobCurrentStartDate > 3599))) || (time() - QDate > 4200)",
+  "periodic_hold_reason": "\u00a74F single attempt, per-unit interruption cap at 3,599 s, or held-job cleanup; hold-based termination preserves spooled evidence",
+  "periodic_remove": "(JobStatus == 5) && (CurrentTime - EnteredCurrentStatus > 900)",
   "request_cpus": 2,
   "request_disk_kb": 90000000,
   "request_gpus": 1,
   "request_memory_mb": 65536,
   "requirements": "NumJobStarts == 0; TARGET.Machine =?= \"c03-001-175.gridka.de\"; TARGET.GPUs_DeviceName =?= \"NVIDIA A100-PCIE-40GB\"; TARGET.GPUs >= 1; TARGET.Arch =?= \"X86_64\"; TARGET.OpSys =?= \"LINUX\"",
-  "scheduler_hard_limit_rule": "allowed_job_duration/periodic_remove set to U_max (3600 s) + 60 s reserve = 3660 s, staging included; scheduler ends job and frees card independent of callbacks",
+  "scheduler_hard_limit_rule": "allowed_job_duration/periodic_hold set to 3,599 s so worst case 3,599 + 60 + 0.804 = 3,659.804 s <= 3,660 s charge bound; hold-based termination preserves spooled evidence until hash-verified retrieval and condor_rm",
+  "scheduler_job_limit_s": 3599.0,
   "should_transfer_files": "YES",
+  "submit_spool": true,
   "transfer_input_files": "pinned campaign bundle/code, support bundle v3, 14 model files, cleared inputs; exact list and hashes bound before launch",
   "transfer_output_files": "single fresh output directory only",
   "universe": "container",
@@ -168,19 +193,19 @@
  },
  "launch_binding": {
   "branch": "compute-20261219-75-b4f-launch-binding",
-  "commit": "ae0e559aeecdfe9bfc5b62a8ffc037042ede7c48",
+  "commit": "2e2e192594552940fe8c163a8c39ad9066d5da04",
   "files": {
    "r1/c3/b4f_consumers.py": "390d557492a93483f94e3e6b3549d2dffacfd70ad04d75896f2e005462ccdbe8",
-   "r1/c3/b4f_guards.py": "190bd3e73be50a86ef658ceefb1a97f7e048dff924dddc37d7492bbb4e23b6c0",
-   "r1/c3/b4f_runner.py": "33cca56b01e6ca1bf71c73c3be106efa37acd65fd9f5c7c798117ffe75d56e38",
+   "r1/c3/b4f_guards.py": "a88e1bf1958e51eac29afc42f3250c572c24ec8712c377306a40503ddda3eeca",
+   "r1/c3/b4f_runner.py": "d0d132a5f2650ccce5c3032e2f8af8bcae717e24f6b215d882a98ecc9ec77aa0",
    "r1/c3/d3c_audit_isolation.py": "f7468b4fc8286d123dc3dad75c42be1fc470c82dba244673339fb9e816f50a5d",
-   "r1/tests/test_b4f_launch_binding.py": "d1d6858d866c5b3082e6380c5afd7c5d5f4f895781ed31737db4f7cdeb6a336c",
-   "tools/b4f_job_wrapper.py": "1e353b82aac29a1f4509c5469fdccd7eabeb030d20c4c0d8dffb20d56260f107",
-   "tools/b4f_submit_deadman.py": "ee95be1d90b041010079a3d473bcb4bb5ee666297dc0e71596c585c6295327fd"
+   "r1/tests/test_b4f_launch_binding.py": "0ee06dd2a04eb9e069231477f09ba9047ad850ff775c460f11f670506439c985",
+   "tools/b4f_job_wrapper.py": "407933c23a2ded14f84011928720fb18a6442b5ca1071fd637f676dd1a5f8b06",
+   "tools/b4f_submit_deadman.py": "944ba5151ebb4ca07a89d232eaf63328be96d1a97d4f2921ab7af50c9d31e419"
   },
-  "integration_tests": "r1/tests/test_b4f_launch_binding.py @ ae0e559ae (18 tests; 83 affected tests passed total)",
-  "review": "Local -80 add.4 base accept with minor M1; M1 fixed; item-3 consumption/gate code at ae0e559ae awaits Local recheck only; Compute claims no review verdict.",
-  "status": "ITEM3_AND_GATE_DELIVERED_LOCAL_RECHECK_PENDING_M1_FIXED"
+  "integration_tests": "r1/tests/test_b4f_launch_binding.py @ 2e2e19259 (18 tests; 83 affected tests passed total)",
+  "review": "Local -80 add.4 base accept with minor M1; M1 fixed; item-3 consumption/gate code at ae0e559ae plus addendum 33 scheduler/hold changes at 2e2e19259 await Local recheck; Compute claims no review verdict.",
+  "status": "SCHEDULER_3599_AND_HOLD_PRESERVATION_DELIVERED_LOCAL_RECHECK_PENDING_EXECUTOR_GAP_OPEN"
  },
  "loaded_weight_gate": {
   "checks": [
@@ -265,6 +290,7 @@
  "revision4_utc": "2026-12-19T12:24:50Z",
  "revision4a_utc": "2026-12-19T13:11:09Z",
  "revision5_utc": "2026-12-19T13:55:24Z",
+ "revision6_utc": "2026-12-19T14:17:03Z",
  "schema": "paperb_b4f_execution_plan/v1",
  "status": "draft plan for Science; no launch, lease, campaign, GPU or submission from this record",
  "stop_rules": [
@@ -279,6 +305,6 @@
   "proven identical deployed K/P policies before exposure (stop before exposure)",
   "any signed STOP, evidence incident or Coordinator hold"
  ],
- "task": "compute/20261219-75 addendum 32 (revision 5)",
+ "task": "compute/20261219-75 addendum 33 (revision 6)",
  "tier": "tier 3 evidence stage; one Science ACCEPT + PLAN row required before any launch; this packet is tier 2 CPU preparation and grants no launch"
 }

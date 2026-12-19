@@ -1,0 +1,43 @@
+{
+ "schema": "paperb_b4f_add33_scheduler_bound/v1",
+ "task": "compute/20261219-75 addendum 33 item 2",
+ "code_commit": "2e2e192594552940fe8c163a8c39ad9066d5da04",
+ "branch": "compute-20261219-75-b4f-launch-binding",
+ "verdict": "PASS_BOUND_UPDATED",
+ "constants_and_values": {
+  "U_max_gpu_h": 1.0,
+  "unit_deadline_card_seconds": 3600.0,
+  "release_reserve_card_seconds": 60.0,
+  "charge_bound_card_seconds": 3660.0,
+  "charge_bound_gpu_h": 1.0166666666666666,
+  "scheduler_job_limit_s": 3599.0,
+  "periodic_expr_interval_s": 60.0,
+  "removal_latency_s": 0.804,
+  "worst_case_scheduler_occupancy_s": 3659.804,
+  "worst_case_formula": "3599 + 60 + 0.804 = 3659.804 <= 3660 s charge bound",
+  "in_job_watchdog": "U_max watchdog at 3600 s remains earlier than scheduler expression evaluation at 3599 + up to 60 s when live; 3599 < 3600 < 3659"
+ },
+ "code_refs": [
+  "r1/c3/b4f_guards.py:58-66 SCHEDULER_JOB_LIMIT_S 3599, PERIODIC_EXPR_INTERVAL_S 60, REMOVAL_LATENCY_S 0.804, WORST_CASE_SCHEDULER_OCCUPANCY_S",
+  "r1/c3/b4f_guards.py:358-375 constants recorded in guard state",
+  "r1/c3/b4f_guards.py:619-637 release_unconfirmed carries scheduler_job_limit_s and scheduler_hard_limit_s",
+  "r1/c3/b4f_runner.py:515-525 unconfirmed record includes scheduler_job_limit_s",
+  "tools/b4f_job_wrapper.py:160-174 rejects allowed_job_duration_s > 3599 or non-finite/non-positive; default 3599",
+  "tools/b4f_job_wrapper.py:314-321 wrapper receipt includes scheduler_job_limit_s, scheduler_hard_limit_s, charge_bound_card_seconds, worst_case_scheduler_occupancy_s",
+  "r1/tests/test_b4f_launch_binding.py:98-111 constants checks",
+  "r1/tests/test_b4f_launch_binding.py:804-857 scheduler bound and unconfirmed charge bound tests"
+ ],
+ "scheduler_template_change": {
+  "allowed_job_duration_s": 3599,
+  "periodic_hold_bound_s": 3599,
+  "periodic_hold_at_bound": "hold-based termination (item 3); periodic_remove restricted to post-retrieval held-job cleanup so removal cannot race evidence transfer",
+  "charge_bound_card_seconds": 3660,
+  "note": "Item 2 requested periodic_remove 3599; item 3 requires removal only after hash-verified transfer. Applied 3599 to allowed_job_duration and periodic_hold and retained 3660 charge bound; periodic_remove is post-retrieval cleanup. Semantic decision recorded for Local recheck."
+ },
+ "tests": {
+  "affected_suite": "87 passed in 4.27 s (Python 3.12.8, pytest 9.2.0, CPU only)",
+  "log": "reports/20261219-4f-addendum-33/affected-tests.log",
+  "no_new_scheduler_test": "760610.0 already measured latency (addendum 32); no new scheduler test submitted"
+ },
+ "no_launch_statement": "No launch, GPU, lease, campaign, model call or data read performed."
+}

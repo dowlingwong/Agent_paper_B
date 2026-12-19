@@ -1,8 +1,8 @@
 {
  "active_binding": {
-  "base_commit": "6151221de387b47ef4a20f5dcc3059d651757bda",
+  "base_commit": "ae0e559aeecdfe9bfc5b62a8ffc037042ede7c48",
   "branch": "compute-20261219-75-b4f-launch-binding",
-  "commit": "ae0e559aeecdfe9bfc5b62a8ffc037042ede7c48",
+  "commit": "2e2e192594552940fe8c163a8c39ad9066d5da04",
   "stage_inputs": {
    "commit": "c10519a120d20b419c4a42f88cc40f49e8aba28a",
    "path": "reports/20261219-74-addendum-5-baseline-contracts/stage-inputs.json",
@@ -10,40 +10,48 @@
   }
  },
  "analysis_binding": {
-  "effective_code_commit": "ae0e559aeecdfe9bfc5b62a8ffc037042ede7c48",
-  "note": "analysis code unchanged from 2e8b31cd5 through active launch binding ae0e559ae",
+  "effective_code_commit": "2e2e192594552940fe8c163a8c39ad9066d5da04",
+  "note": "analysis code unchanged from 2e8b31cd5 through active launch binding 2e2e19259",
   "path": "r1/c3/b4f_analysis.py",
   "prediction_analysis_artifact": "reports/20261219-4f-stage/PREDICTION_AND_ANALYSIS.md",
   "prediction_analysis_commit": "138a974e9b9f3e680f6834e38a01e61697b58cb2",
   "prediction_analysis_sha256": "ca2d0470749b46bb7f4581e0a2835f0a80e7e43602d56408a6d3781c4ae86f73",
   "sha256": "206a608184d1a07adc157248b6603e36e41f4c4da50070c61860009e21b0488f"
  },
- "generated_utc": "2026-12-19T13:55:24Z",
+ "generated_utc": "2026-12-19T14:17:03Z",
  "interpretation": {
   "confirmatory_claim": false,
   "descriptive_only": true,
   "divergent_audit_fit": "any non-finite of ten audit gains or non-COMPLETE arm invalidates endpoint; primary MISSING_ENDPOINT; no replacement seed/refit",
-  "divergent_search_run": "final_outcome divergent or infrastructure_failure; counts against caps; never adopted/retried; endpoint start configuration gain 0 if no valid incumbent (binding; code differs - STOP item 2)",
+  "divergent_search_run": "binding requires final_outcome divergent/infrastructure_failure, cap charge, no incumbent adoption, no retry; CODE GAP \u2014 not implemented in active \u00a74F code (item1)",
   "equivalence_claim": false,
   "missing_endpoint": "primary contrast MISSING_ENDPOINT; no primary theta/interval interpreted",
   "predicted_direction": "K > P",
+  "terminal_endpoint": "binding requires audited final incumbent or start configuration gain 0 when no valid incumbent; CODE GAP \u2014 not implemented (item1)",
   "thresholds": {
    "margin_0.20": "low > 0.20 above; high < 0.20 below; boundary includes",
    "zero": "low > 0 above; high < 0 below; boundary includes"
   }
  },
- "item2_scoring_binding_verification": {
-  "file": "reports/20261219-4f-addendum-32-item2-scoring-binding-check.json",
-  "item2_sha256": "512106cbd6eea0cf04f7304d59d8b3e030f3d2d68ee1863ea8bc6e82fe8ed14f",
-  "summary": "code differs: (a) divergent/failed search-run caps/incumbent/retry not implemented; (b) terminal endpoint/start-config gain 0 not implemented; (c) non-finite audit gain -> MISSING_ENDPOINT matches; binding not changed",
-  "verdict": "STOP"
+ "item1_executor_pin_gap": {
+  "extract_file": "reports/20261219-4f-executor-pin-extract.md",
+  "extract_sha256": "27d5bd3908dc78efcb72123173fdb915004d0a8698a8ab285edd47df08cf5be8",
+  "file": "reports/20261219-4f-addendum-33-item1-executor-gap.json",
+  "sha256": "ad3e7496016aaad2790e12894fbee34e0c17f7049c6698c6d3420837d6ebec41",
+  "summary": "No campaign executor exists that runs K/P/L/X search campaigns or produces paperb_b4f_audits/v1; r4 replay760398.0 is synthetic service/timing only; binding unchanged; \u00a74F launch blocked.",
+  "verdict": "GAP"
  },
  "prediction_and_analysis": {
   "commit": "138a974e9b9f3e680f6834e38a01e61697b58cb2",
   "path": "reports/20261219-4f-stage/PREDICTION_AND_ANALYSIS.md",
   "sha256": "ca2d0470749b46bb7f4581e0a2835f0a80e7e43602d56408a6d3781c4ae86f73"
  },
- "record_revision": "5",
- "schema": "paperb_b4f_clear_extract_analysis/v1",
- "scoring_rules_sha256": null
+ "r5_item2_scoring_binding_verification": {
+  "file": "reports/20261219-4f-addendum-32-item2-scoring-binding-check.json",
+  "item2_sha256": "512106cbd6eea0cf04f7304d59d8b3e030f3d2d68ee1863ea8bc6e82fe8ed14f",
+  "summary": "code differs: (a) divergent/failed search-run caps/incumbent/retry not implemented; (b) terminal endpoint/start-config gain 0 not implemented; (c) non-finite audit gain -> MISSING_ENDPOINT matches; binding not changed",
+  "verdict": "STOP"
+ },
+ "record_revision": "6",
+ "schema": "paperb_b4f_clear_extract_analysis/v1"
 }

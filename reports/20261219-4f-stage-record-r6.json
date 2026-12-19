@@ -1,0 +1,190 @@
+{
+ "active_binding": {
+  "accepted_base_commit": "d008d6b11eab155afb892293655519734c19b988",
+  "branch": "compute-20261219-75-b4f-launch-binding",
+  "canonical_modules_unchanged": {
+   "r1/c3/bc_lease_guard.py": "a1a95e24690412a807a06d33f98cefe270bfcc8e349f9a4641b176da9ac51b40",
+   "r1/c3/d3c_audit_isolation.py": "f7468b4fc8286d123dc3dad75c42be1fc470c82dba244673339fb9e816f50a5d"
+  },
+  "commit": "2e2e192594552940fe8c163a8c39ad9066d5da04",
+  "launch_files": {
+   "r1/c3/b4f_guards.py": "a88e1bf1958e51eac29afc42f3250c572c24ec8712c377306a40503ddda3eeca",
+   "r1/c3/b4f_runner.py": "d0d132a5f2650ccce5c3032e2f8af8bcae717e24f6b215d882a98ecc9ec77aa0",
+   "r1/tests/test_b4f_launch_binding.py": "0ee06dd2a04eb9e069231477f09ba9047ad850ff775c460f11f670506439c985",
+   "tools/b4f_job_wrapper.py": "407933c23a2ded14f84011928720fb18a6442b5ca1071fd637f676dd1a5f8b06",
+   "tools/b4f_submit_deadman.py": "944ba5151ebb4ca07a89d232eaf63328be96d1a97d4f2921ab7af50c9d31e419"
+  },
+  "parent_commit": "ae0e559aeecdfe9bfc5b62a8ffc037042ede7c48",
+  "stage_inputs_sha256": "5e424532547c7c5cb1cec71af26bfbe651ec17c3c714d55f0251facdcf1c661d",
+  "status": "ACTIVE_LAUNCH_BINDING_2E2E19259_SCHEDULER_3599_ITEM5_RETRIEVAL_PROVEN_EXECUTOR_GAP_OPEN"
+ },
+ "authority_inputs": {
+  "coordinator_note_commit": "138a974e9b9f3e680f6834e38a01e61697b58cb2",
+  "coordinator_note_revision": 3,
+  "coordinator_note_sha256": "e17ca3a455800600994dd7ac592bfc299a4392966e4041f0cd4649c09d9ac4c0",
+  "prediction_analysis_sha256": "ca2d0470749b46bb7f4581e0a2835f0a80e7e43602d56408a6d3781c4ae86f73",
+  "prediction_and_analysis_revision": 1,
+  "science_r3_ruling": "reports/20261219-sci-packets/B4F_STAGE_R3_SCIENCE_RULING.md"
+ },
+ "base": {
+  "coord_compute": "8f1772f83bd21dce859b5c49e33746edb3afbed1",
+  "coord_coordinator": "3a99a2796b75dbd4c4509022c32c74e1bfb7bbf9",
+  "main": "179fbbbdc74118f7d790c5df146dc472debce4d9"
+ },
+ "file_bindings": {
+  "affected_tests": {
+   "bytes": 179,
+   "path": "reports/20261219-4f-addendum-33/affected-tests.log",
+   "sha256": "16cd33d3d433ba5860989148a7708d0574333b900b069e2056eb25df9fcbaea8"
+  },
+  "analysis_pins": {
+   "bytes": 3321,
+   "path": "reports/20261219-4f-extract-analysis-pins.json",
+   "sha256": "7da1752827a0b040a4e4e5e5af13f8777093f21f98a75c4c76e7ce62102f814a"
+  },
+  "data_pins": {
+   "bytes": 2408,
+   "path": "reports/20261219-4f-extract-data-pins.json",
+   "sha256": "bc70a3fa2b3474c03ce2105a1af6268e6ee404446e5962ec53f728e8c931e82c"
+  },
+  "effective_pins": {
+   "bytes": 16241,
+   "path": "reports/20261219-4f-effective-pins-extract.json",
+   "sha256": "4d9892a5550dbc368be62132b0fee23d0e8132ce50c466bea30273aa7f4351ff"
+  },
+  "evidence_manifest": {
+   "bytes": 2812,
+   "path": "reports/20261219-4f-addendum-33/evidence/SHA256SUMS",
+   "sha256": "a2e8c834e134bd6766ea231865d559b776e737cdd98a5a248479a588e0e43591"
+  },
+  "executor_pin_extract": {
+   "bytes": 6037,
+   "path": "reports/20261219-4f-executor-pin-extract.md",
+   "sha256": "27d5bd3908dc78efcb72123173fdb915004d0a8698a8ab285edd47df08cf5be8"
+  },
+  "item1_executor_gap": {
+   "bytes": 3312,
+   "path": "reports/20261219-4f-addendum-33-item1-executor-gap.json",
+   "sha256": "ad3e7496016aaad2790e12894fbee34e0c17f7049c6698c6d3420837d6ebec41"
+  },
+  "item2_scheduler_bound": {
+   "bytes": 2684,
+   "path": "reports/20261219-4f-addendum-33-item2-scheduler-bound.json",
+   "sha256": "9f5d154009bfb31fd6f8cbea350b83c8c782b5b5b5693017f66d626faae146e6"
+  },
+  "item3_evidence_preservation": {
+   "bytes": 7383,
+   "path": "reports/20261219-4f-addendum-33-item3-evidence-preservation.json",
+   "sha256": "71316998c142775048471ef33edeb8ea67f6a2488e70c90bca418636645f9993"
+  },
+  "job_pins": {
+   "bytes": 13826,
+   "path": "reports/20261219-4f-extract-job-pins.json",
+   "sha256": "82b3bbeffc99b6f637db7616906477f8de28cfb7284a5c3cd6ae9a83d0d02904"
+  },
+  "pins_extract": {
+   "bytes": 34790,
+   "path": "reports/20261219-4f-pins-extract.json",
+   "sha256": "5fc1eaf46aeb0895c68a297bcc5ca496371171ed9f21cabf5de434aef669cdc7"
+  },
+  "r5_item2": {
+   "bytes": 3854,
+   "path": "reports/20261219-4f-addendum-32-item2-scoring-binding-check.json",
+   "sha256": "512106cbd6eea0cf04f7304d59d8b3e030f3d2d68ee1863ea8bc6e82fe8ed14f"
+  },
+  "r5_item4": {
+   "bytes": 2958,
+   "path": "reports/20261219-4f-addendum-32-item4-scheduler-evidence.json",
+   "sha256": "db8a52c41a3f4780991eeacea20d59af3c5675185e99d46dc9012f291518dbdb"
+  },
+  "r5_item5": {
+   "bytes": 4191,
+   "path": "reports/20261219-4f-addendum-32-item5-evidence.json",
+   "sha256": "ba6c4a21dc2111087c0db5b9f982adf3c09360889324c7fed3968796ed52cc6f"
+  },
+  "refit_pins": {
+   "bytes": 5151,
+   "path": "reports/20261219-4f-extract-refit-pins.json",
+   "sha256": "2e75457e22501926ac566f6ed3897c1ebc8f694c9781f45a65cb6a2d72e4da30"
+  },
+  "remaining_allowances": {
+   "bytes": 2472,
+   "path": "reports/20261219-4f-remaining-allowances.json",
+   "sha256": "cd9c5f7e5a458eb7a560e7d84e8a04c90b470c01f21b7eb4edf0aed9641977c4"
+  },
+  "roster_pins": {
+   "bytes": 2166,
+   "path": "reports/20261219-4f-extract-roster-pins.json",
+   "sha256": "2d89b1ad1ee8f9b2d7df320e05089a18666cbe7713faa2fc2bde95a5d14ce9e4"
+  }
+ },
+ "generated_utc": "2026-12-19T14:18:17Z",
+ "item_map": {
+  "item1_executor_pin": {
+   "evidence_file": "reports/20261219-4f-addendum-33-item1-executor-gap.json",
+   "extract_file": "reports/20261219-4f-executor-pin-extract.md",
+   "result": "No campaign executor exists that runs K/P/L/X search campaigns or produces paperb_b4f_audits/v1 consumed by b4f_analysis. r4 replay 760398.0 is synthetic HTTP/fixture-ledger only (replay75.py sha256 d0aa7e6ce067ccce1fba8c0cfef7200cdd1f1d7d3dcc73e23e39f7478f5961f79). Existing \u00a74A runner r1/c3/a4_campaign_runner.py (sha256 df455b9937de35a901ab692b54e829a566d70971842c1328931495fcd1ae3ab2) is F/X/L only and not pinned into \u00a74F. Change nothing. Quoted rules and missing points are in the extract.",
+   "sha256": "27d5bd3908dc78efcb72123173fdb915004d0a8698a8ab285edd47df08cf5be8",
+   "verdict": "GAP"
+  },
+  "item2_scheduler_bound": {
+   "evidence_file": "reports/20261219-4f-addendum-33-item2-scheduler-bound.json",
+   "result": "allowed_job_duration and periodic_hold at 3,599 s give worst-case 3,599 + 60 + 0.804 = 3,659.804 s <= 3,660 s charge bound; in-job U_max watchdog at 3,600 s fires first when live. periodic_remove restricted to post-retrieval held-job cleanup (9,000 s after hold) because item 3 requires removal only after hash-verified transfer; semantic decision recorded for Local. Wrapper rejects allowed_job_duration_s > 3599; verify_packet and tests updated; 87 affected tests passed. No new scheduler test (760610.0 latency already measured).",
+   "sha256": "9f5d154009bfb31fd6f8cbea350b83c8c782b5b5b5693017f66d626faae146e6",
+   "values": {
+    "allowed_job_duration_s": 3599,
+    "charge_bound_card_seconds": 3660.0,
+    "periodic_expr_interval_s": 60.0,
+    "periodic_hold_at_s": 3599,
+    "removal_latency_s": 0.804,
+    "scheduler_job_limit_s": 3599.0,
+    "worst_case_scheduler_occupancy_s": 3659.804
+   },
+   "verdict": "PASS_BOUND_UPDATED"
+  },
+  "item3_evidence_preservation": {
+   "cancelled_job": {
+    "id": "760616.0",
+    "reason": "target c03-001-159.gridka.de START=false; 0 starts, 0 GPU-h"
+   },
+   "debug": "760612.0 and 760613.0 failed because submitted without -spool; condor_transfer_data requires a spooled job and SchedLog tried to read submit-dir paths not present. With condor_submit -spool and hold/evict before retrieval, declared transfer_output_files were spooled under /var/lib/condor/spool and materialized in SUBMIT_Iwd on condor_transfer_data with matching SHA-256.",
+   "evicted_job": {
+    "evict": "condor_vacate_job -> Claim deactivated",
+    "id": "760615.0",
+    "matches": true,
+    "partial_evidence_sha256": "8eb2b7fedfa47579caf884aa6a2825f5354f139b72a652d85e92c570924abf84",
+    "removed_after_verified_hash": true
+   },
+   "evidence_file": "reports/20261219-4f-addendum-33-item3-evidence-preservation.json",
+   "held_job": {
+    "held_reason": "The job exceeded allowed job duration of 00:30",
+    "id": "760614.0",
+    "matches": true,
+    "partial_evidence_sha256": "451b455498491d4bdd547cddf410ada0dd07fa5e40ae44886998f3e2a585c7fe",
+    "removed_after_verified_hash": true
+   },
+   "sha256": "71316998c142775048471ef33edeb8ea67f6a2488e70c90bca418636645f9993",
+   "transfer_data_note": "condor_transfer_data returned rc=1 because scheduler stdout/err names (hold_preserve.out/evict_preserve.out) were absent in spool for held/evicted container jobs; all four declared evidence files materialized and matched hashes. Launch template should keep stdout/err inside the single transferred output dir or include them in the declared list.",
+   "verdict": "PASS_HASH_MATCH_RETRIEVAL_DEMONSTRATED"
+  },
+  "r5_evidence_restored": {
+   "note": "The three revision-5 top-level evidence JSONs referenced by r5 record were present in the prior worktree but omitted from the coord/compute commit; restored byte-exact (hashes match r5 metadata): item2 512106cb, item4 db8a52c4, item5 ba6c4a21."
+  },
+  "review_verdict": "No review verdict claimed by Compute. Local re-checks item-3 code (ae0e559ae) and addendum 33 changes (2e2e19259) once. Coordinator review and Science ACCEPT + PLAN remain required; \u00a74F launch remains blocked by the item 1 executor GAP.",
+  "tests": {
+   "affected_suite": "87 passed in 4.27 s (Python 3.12.8, pytest 9.2.0, CPU only)",
+   "log": "reports/20261219-4f-addendum-33/affected-tests.log",
+   "log_sha256": "16cd33d3d433ba5860989148a7708d0574333b900b069e2056eb25df9fcbaea8"
+  }
+ },
+ "no_launch_statement": "CPU-only record/verification and three CPU-only test jobs (760614.0-760616.0, zero GPU); no launch, GPU lease, campaign, model call, data read, protected read, retry or release authority.",
+ "pause_holder": {
+  "coordinator_file_matches": true,
+  "enabled": "76a2b79d-65d0-4c04-a0d3-d6927049c233",
+  "paused": false,
+  "queue": "RUNNING",
+  "tmux_holder_session": "40 attached"
+ },
+ "schema": "paperb_b4f_stage_record_revision6/v1",
+ "task": "compute/20261219-75 addendum 33 (stage record revision 6; prior revisions retained)"
+}

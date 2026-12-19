@@ -1,0 +1,44 @@
+{
+ "schema": "paperb_b4f_add33_executor_pin/v1",
+ "task": "compute/20261219-75 addendum 33 item 1",
+ "code_commit": "2e2e192594552940fe8c163a8c39ad9066d5da04",
+ "branch": "compute-20261219-75-b4f-launch-binding",
+ "verdict": "GAP",
+ "finding": "No campaign executor exists yet that runs the K/P/L/X search campaigns or produces the paperb_b4f_audits/v1 schema consumed by b4f_analysis. Change nothing.",
+ "extract": {
+  "path": "reports/20261219-4f-executor-pin-extract.md",
+  "sha256": "27d5bd3908dc78efcb72123173fdb915004d0a8698a8ab285edd47df08cf5be8"
+ },
+ "interface_required": {
+  "arm_executor": "tools/b4f_job_wrapper.py:199-200 loads launch_config arm_executor via r1.c3.b4f_runner.B4FUnitRunner.execute; r1/c3/b4f_runner.py:404-443 requires a callable and raises 'an arm_executor is required (no campaign launch from this draft)' when absent",
+  "audit_executor": "tools/b4f_job_wrapper.py:201-202; r1/c3/b4f_runner.py:445-468 injected callable",
+  "launch_config_values": "arm_executor and audit_executor are absent from the launch template"
+ },
+ "consumer_contract": [
+  "r1/c3/b4f_analysis.py:37 AUDITS_SCHEMA = paperb_b4f_audits/v1",
+  "r1/c3/b4f_analysis.py:245-272 requires starts list with K/P/L/X arms",
+  "r1/c3/b4f_analysis.py:277-295 reads status, audit_raw_gains (10 finite values) and optional cap_stop; non-finite audit gain invalidates endpoint -> MISSING_ENDPOINT/MISSING_PRIMARY (b4f_analysis.py:369-379; r1/tests/test_b4f.py:199-216)"
+ ],
+ "quoted_rules": {
+  "divergent_or_failed_run": "NOT IMPLEMENTED: no code sets final_outcome divergent/infrastructure_failure, counts it against caps, refuses incumbent adoption or forbids retry; only r1/c3/d3c_audit_isolation.py:61-84 permits final_outcome kinds in history; r1/c3/b4f_guards.py:1499-1547 B4FCampaignLimits enforces only manager_calls/runs/forecasts/audit_fits caps",
+  "terminal_endpoint_no_valid_incumbent": "NOT IMPLEMENTED: b4f_analysis.py:5-10,225-310 consumes supplied audit_raw_gains only; no endpoint selector/start-config gain 0 producer",
+  "cap_stop": "b4f_analysis.py:293-294 counts cap_stop only when supplied; no producer",
+  "status_and_audit_raw_gains": "b4f_analysis.py:277-295 requires status == COMPLETE and exactly 10 finite audit_raw_gains; no producer",
+  "nonfinite_audit_gain": "MATCHES binding: b4f_analysis.py:278-295,369-379; r1/tests/test_b4f.py:199-216"
+ },
+ "r4_replay_is_not_executor": {
+  "path": "reports/20261219-75-addendum-23-rehearsal/r4_job_files/replay75.py",
+  "sha256": "d0aa7e6ce067ccce1fba8c0cfef7200cdd1f1d7d3dcc73e23e39f7478f5961f79",
+  "job_id": "760398.0",
+  "evidence": "replay75.py:446-490 ledger_replay builds fixture decisions; replay75.py:643-655 compares fixture ledgers; no b4f_runner/arm_executor invoke, no paperb_b4f_audits/v1 output"
+ },
+ "existing_4a_machinery_not_bound": {
+  "path": "r1/c3/a4_campaign_runner.py",
+  "commit": "2e2e192594552940fe8c163a8c39ad9066d5da04",
+  "sha256": "df455b9937de35a901ab692b54e829a566d70971842c1328931495fcd1ae3ab2",
+  "reason": "§4A F/X/L runner (LIVE_ARMS line 58; run_campaign_from_manifest line 1709), not §4F K/P/L/X and does not emit paperb_b4f_audits/v1; not pinned in §4F"
+ },
+ "binding_changed": false,
+ "launch_blocked": true,
+ "no_launch_statement": "No launch, GPU, lease, campaign, model call or data read performed."
+}

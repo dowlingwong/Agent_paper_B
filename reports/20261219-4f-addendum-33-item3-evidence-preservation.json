@@ -1,0 +1,116 @@
+{
+ "schema": "paperb_b4f_add33_evidence_preservation/v1",
+ "task": "compute/20261219-75 addendum 33 item 3",
+ "verdict": "PASS_HASH_MATCH_RETRIEVAL_DEMONSTRATED",
+ "config": {
+  "PERIODIC_EXPR_INTERVAL": 60,
+  "MAX_PERIODIC_EXPR_INTERVAL": 1200,
+  "PERIODIC_EXPR_TIMESLICE": 0.01,
+  "SPOOL": "/var/lib/condor/spool",
+  "job_submit_flag": "-spool",
+  "when_to_transfer_output": "ON_EXIT_OR_EVICT",
+  "submit_host": "deepthought.etp.kit.edu",
+  "pool": "c03-001-140.gridka.de"
+ },
+ "debug_760612_760613": {
+  "jobs": ["760612.0", "760613.0"],
+  "prior_failure": "condor_transfer_data tried to read /tmp/pbc-20261219-75-add32-cpu/out and /tmp/pbc-20261219-75-add32-cpu/partial_evidence.json from the submit dir and failed with errno 2; jobs were submitted without -spool and used the small-sandbox inline transfer path.",
+  "root_cause": "condor_transfer_data is for spooled jobs. Without condor_submit -spool, job Iwd/paths resolve on the submit host and no spool source exists; with -spool, the sandbox moves to /var/lib/condor/spool/<cluster>/0/cluster<cluster>.proc0.subproc0 and declared transfer_output_files are spooled there on hold/evict.",
+  "fix": "submit with condor_submit -spool; terminate by hold (allowed_job_duration/periodic_hold at bound or condor_hold), not removal; wait for hold/evict spool transfer; run condor_transfer_data while Held/Idle; verify every declared file SHA-256; condor_rm only after hash match."
+ },
+ "jobs_this_card": [
+  {
+   "job_id": "760614.0",
+   "key": "pbc-20261219-75-cpu-hold-preserve",
+   "target": "c03-001-175.gridka.de",
+   "state_test": "held",
+   "submitted_local_log": "2026-12-19 15:04:41 CET (14:04:41Z)",
+   "executing_local_log": "2026-12-19 15:14:18 CET (14:14:18Z)",
+   "output_transfer_local_log": "2026-12-19 15:14:49 CET (14:14:49Z)",
+   "held_local_log": "2026-12-19 15:14:49 CET (14:14:49Z)",
+   "hold_reason": "The job exceeded allowed job duration of 00:30",
+   "spooled_output_files": "partial_evidence.json,partial_evidence.sha256,release_callbacks.json,trace.log",
+   "transfer_output_stats": "CedarSizeBytesTotal = 1408; CedarFilesCountTotal = 6; CedarSizeBytesLastRun = 1408; CedarFilesCountLastRun = 6",
+   "transfer_data": {
+    "command": "condor_transfer_data 760614.0 (job submitted -spool, JobStatus=5 held)",
+    "returncode": 1,
+    "stdout": "Fetching data files...",
+    "stderr": "DCSchedd::receiveJobSandbox:7003:File transfer failed ... reading from file /var/lib/condor/spool/614/0/cluster760614.proc0.subproc0/hold_preserve.out.760614.0: (errno 2) No such file or directory",
+    "explicit_files_materialized": true,
+    "note": "All four declared transfer_output_files were materialized in SUBMIT_Iwd; only the scheduler stdout/err names were absent in spool (container universe uses _condor_stdout/_condor_stderr)."
+   },
+   "hash_match": {
+    "file": "partial_evidence.json",
+    "expected": "451b455498491d4bdd547cddf410ada0dd07fa5e40ae44886998f3e2a585c7fe",
+    "actual_retrieved": "451b455498491d4bdd547cddf410ada0dd07fa5e40ae44886998f3e2a585c7fe",
+    "sha256sum_check": "partial_evidence.json: OK",
+    "matches": true,
+    "overall_sha256_check_ok": true
+   },
+   "retrieved_files_sha256": {
+    "partial_evidence.json": "451b455498491d4bdd547cddf410ada0dd07fa5e40ae44886998f3e2a585c7fe",
+    "partial_evidence.sha256": "1fb50a93466250fcce39f6cdb787a8421aa1da3c193d557afb68ffa7f69addc6",
+    "release_callbacks.json": "8e67f69fb64ee6046339c03e0968ede105a272d9e4ceb6e94786818d00b8097b",
+    "trace.log": "8ffcfe46d1c973e2edb28d7d7428fd0b43ff409fadc6e557b6107b9f14ebe0b6"
+   },
+   "removed_after_verified_hash": true,
+   "remove_local_utc": "2026-12-19T14:16:17Z"
+  },
+  {
+   "job_id": "760615.0",
+   "key": "pbc-20261219-75-cpu-evict-preserve",
+   "target": "c03-001-175.gridka.de",
+   "state_test": "evicted",
+   "submitted_local_log": "2026-12-19 15:04:46 CET (14:04:46Z)",
+   "executing_local_log": "2026-12-19 15:14:18 CET (14:14:18Z)",
+   "vacate_utc": "2026-12-19T14:15:51Z",
+   "evicted_local_log": "2026-12-19 15:15:52 CET (14:15:52Z)",
+   "evict_reason": "Claim deactivated (condor_vacate_job)",
+   "spooled_output_files": "partial_evidence.json,partial_evidence.sha256,release_callbacks.json,trace.log",
+   "transfer_output_stats": "CedarSizeBytesTotal = 3237; CedarFilesCountTotal = 6; CedarSizeBytesLastRun = 3237; CedarFilesCountLastRun = 6",
+   "transfer_data": {
+    "command": "condor_transfer_data 760615.0 (job submitted -spool, JobStatus=1 Idle with SpooledOutputFiles after eviction)",
+    "returncode": 1,
+    "stdout": "Fetching data files...",
+    "stderr": "DCSchedd::receiveJobSandbox:7003:File transfer failed ... reading from file /var/lib/condor/spool/615/0/cluster760615.proc0.subproc0/evict_preserve.out.760615.0: (errno 2) No such file or directory",
+    "explicit_files_materialized": true,
+    "note": "All four declared transfer_output_files were materialized in SUBMIT_Iwd; only the scheduler stdout/err names were absent in spool (container universe uses _condor_stdout/_condor_stderr)."
+   },
+   "hash_match": {
+    "file": "partial_evidence.json",
+    "expected": "8eb2b7fedfa47579caf884aa6a2825f5354f139b72a652d85e92c570924abf84",
+    "actual_retrieved": "8eb2b7fedfa47579caf884aa6a2825f5354f139b72a652d85e92c570924abf84",
+    "sha256sum_check": "partial_evidence.json: OK",
+    "matches": true,
+    "overall_sha256_check_ok": true
+   },
+   "retrieved_files_sha256": {
+    "partial_evidence.json": "8eb2b7fedfa47579caf884aa6a2825f5354f139b72a652d85e92c570924abf84",
+    "partial_evidence.sha256": "eb13bc43c683780db9e7a0ce4e0e0210e7ac04c0156048e340cead4953c211e6",
+    "release_callbacks.json": "298bfb1fa31c5d504360a2b4b0ec2f3392b2a642938ab91ffbfef0d949471cda",
+    "trace.log": "ed5ee8eab41870de688361b3bdc732a4b10a76528d34f0a7ba7203dfabd99db2"
+   },
+   "removed_after_verified_hash": true,
+   "remove_local_utc": "2026-12-19T14:16:17Z"
+  },
+  {
+   "job_id": "760616.0",
+   "key": "pbc-20261219-75-cpu-add33-preserve-combined",
+   "target": "c03-001-159.gridka.de",
+   "state_test": "cancelled_before_start",
+   "num_job_starts": 0,
+   "remote_wall_clock_time_s": 0.0,
+   "reason": "target machine c03-001-159.gridka.de had START=false; job never matched/started; cancelled via condor_rm before any execution"
+  }
+ ],
+ "evidence_preservation_rule": {
+  "termination": "hold-based: periodic_hold at 3,599 s bound (or condor_hold release), not periodic_remove/condor_rm",
+  "submit": "condor_submit -spool",
+  "transfer": "when_to_transfer_output = ON_EXIT_OR_EVICT; wait for SpooledOutputFiles/stable Held or Idle; condor_transfer_data <cluster.proc>",
+  "verify_before_remove": "SHA-256 every declared evidence file against expected manifest; STOP on any missing/mismatch; condor_rm only after all declared hashes match",
+  "launch_note": "For future launches place HTCondor stdout/err inside the single fresh transferred output directory (or include them in the declared output list) so condor_transfer_data also finds them; the declared evidence files already transfer and hash-verify.",
+  "incremental_alternative": "condor_chirp put remains permitted by item 3(b) if the launch binding enables it; not needed for the demonstrated held/evicted retrieval."
+ },
+ "cpu_job_count": 3,
+ "no_launch_statement": "CPU-only test jobs 760614.0-760616.0; no GPU, model, data or protected read; both evidence jobs removed after hash-verified retrieval."
+}

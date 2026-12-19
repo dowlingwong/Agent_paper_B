@@ -1,0 +1,54 @@
+{
+ "active_code_commit": "ae0e559aeecdfe9bfc5b62a8ffc037042ede7c48",
+ "binding_sources": {
+  "coordinator_note_commit": "138a974e9b9f3e680f6834e38a01e61697b58cb2",
+  "coordinator_note_revision": 3,
+  "coordinator_note_sha256": "e17ca3a455800600994dd7ac592bfc299a4392966e4041f0cd4649c09d9ac4c0",
+  "prediction_analysis_commit": "138a974e9b9f3e680f6834e38a01e61697b58cb2",
+  "prediction_analysis_revision": 1,
+  "prediction_analysis_sha256": "ca2d0470749b46bb7f4581e0a2835f0a80e7e43602d56408a6d3781c4ae86f73"
+ },
+ "changed_binding": false,
+ "checks": [
+  {
+   "binding": "a divergent or failed search run is final_outcome divergent or infrastructure_failure, counts against the caps, is never adopted as incumbent and is never retried",
+   "code_refs": [
+    "r1/c3/d3c_audit_isolation.py:61-84 final_outcome schema allows only kind in {ok,divergent,infrastructure_failure} plus finite scalar value in current-campaign ledger history",
+    "r1/c3/b4f_consumers.py:142-146 history_validate delegates to AuditIsolationGuard.validate_history",
+    "r1/c3/b4f_guards.py B4FCampaignLimits counts manager calls/runs/forecasts only; no final_outcome/incumbent/retry input or linkage",
+    "r1/c3/b4f_runner.py execute() delegates the four arm campaigns to an injected arm_executor callable; no search-run loop, incumbent adoption or retry code",
+    "r1/c3/b4f_analysis.py has no divergent/failed search-run handling; it consumes only terminal audit_raw_gains"
+   ],
+   "finding": "Only the history schema allows the three final_outcome kinds; no active \u00a74F code sets them, charges divergent/failed runs against caps, refuses adoption as incumbent, or forbids retry.",
+   "id": "2a_divergent_or_failed_search_run",
+   "verdict": "DIFFERS_MISSING"
+  },
+  {
+   "binding": "the terminal endpoint is the audited final incumbent, or the start configuration (gain 0) when there is no valid incumbent",
+   "code_refs": [
+    "r1/c3/b4f_analysis.py:5-10 declares inputs as supplied audit_raw_gains final-minus-start raw terminal gains",
+    "r1/c3/b4f_analysis.py:225-310 validate_audits requires status COMPLETE and ten finite audit_raw_gains; it never derives an incumbent endpoint or substitutes the start configuration/gain 0",
+    "r1/c3/b4f_analysis.py:174-224 _contrast scores the supplied values only"
+   ],
+   "finding": "No \u00a74F code produces the terminal endpoint, selects the audited final incumbent, or substitutes start configuration gain 0 when no valid incumbent exists; this binding is absent from the pinned launch code.",
+   "id": "2b_terminal_endpoint",
+   "verdict": "DIFFERS_MISSING"
+  },
+  {
+   "binding": "a non-finite audit gain makes the endpoint invalid, and MISSING_ENDPOINT follows",
+   "code_refs": [
+    "r1/c3/b4f_analysis.py:278-295 validate_audits rejects status != COMPLETE, wrong length, or any non-finite gain and records a missing endpoint",
+    "r1/c3/b4f_analysis.py:174-180 _contrast sets status = MISSING_ENDPOINT when missing_starts != 0",
+    "r1/c3/b4f_analysis.py:369-379 analyze sets status = MISSING_PRIMARY when a primary endpoint is missing",
+    "r1/tests/test_b4f.py:199-212 test_engineering_epoch_divergence_unreachable_from_b4f_and_nonfinite_audit_endpoint covers NaN -> MISSING_PRIMARY"
+   ],
+   "finding": "matches the binding",
+   "id": "2c_nonfinite_audit_gain",
+   "verdict": "MATCHES"
+  }
+ ],
+ "schema": "paperb_b4f_item2_scoring_binding_check/v1",
+ "stop": "Addendum 32 item 2: the active \u00a74F launch-binding code differs from the Coordinator's scoring binding for items (a) and (b). Compute stops this verification line and reports; the binding was not changed. \u00a74F launch/evidence remains blocked until the owner of the missing search-run/endpoint code supplies a reviewed implementation and Local/Science re-check.",
+ "task": "compute/20261219-75 addendum 32 item 2",
+ "verdict": "STOP"
+}
