@@ -1,0 +1,8 @@
+[paperc_repro] level none
+[paperc_repro] level weak
+[paperc_repro] level current
+[paperc_repro] level strong
+[paperc_repro] level disclosure
+real 8.65
+user 8.44
+sys 0.05

@@ -1,0 +1,6 @@
+time: command terminated abnormally
+real 1.02
+user 0.99
+sys 0.01
+bash: line 5: 26779 Cputime limit exceeded: 24  /usr/bin/time -p /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/venv-bc-20261216/bin/python -c 'while True: pass'
+rc=152
