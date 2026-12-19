@@ -23,7 +23,7 @@ This section and the section "Queue 16 Dec" supersede every order, hold and sign
 
 | Role | Order | Notes |
 |---|---|---|
-| **Local** | `-73` add. 1 → `-74` (§4F implementation) → `-78` (review of Codex's SGD-DL code, then pilot analysis) | accepted: … -66, -70, -71, -72, -73 part 1 |
+| **Local** | `-78` add. 8 (matched suite) and add. 9 (pilot REVISE items); `-79` (D.3c budget guard and isolation review) | accepted: … -73 Part 2 (outputs committed before comparison), -74, -78 add. 6 |
 | **Compute** | **`-63` first**; `-75` (H200 test) → `-76` (D.3c, Codex fix e5f6413b9); `-77` engineering run **operated by Codex** (addendum 4), pilot later back to Compute; Mac: `-69` add. 5; `-68` parked | accepted: … -63 first start, -67, -69 add. 4, -68 add. 4 |
 | **Writer** | `-25` (C fragment; not ready until a prospective C evidence stage) | accepted: … -24, -26 (manuscript main 4287bc499; research pin updated) |
 | **Science** | no open request | §4A pilot result ACCEPT (N = 329); §4A confirmation v3 ACCEPT (1efcefb8…) |
@@ -31,6 +31,8 @@ This section and the section "Queue 16 Dec" supersede every order, hold and sign
 
 Priorities: P0 = Paper B evidence, L1, M1, LeadingOnes, §4A, manuscript. P1 = outer-selection follow-up, M2, M3 pilot, Paper C low-cost CPU. P2 = D.3c and other extensions. If one large new experiment fits, it is §4A.
 All cards dated before 16 Dec are historical unless named above.
+
+**19 Dec 03:25 — C reproduction Part 2 run (local 7e46376c7; outputs 897416f2…, 11.47 CPU-s, committed before comparison); Coordinator comparison 9a9729ef8: 2,252/2,623 pass, 371 fail — all subgroup gain-type fields, Local contribution-weighted vs reference conditional, exact factor = group mass; result submitted to Science (dd0d5b6a…). -75 qualification job 760391.0 submitted by Compute (prespec c7a2fdab… first). D.3c record r2 (c6acc638b) with budget guard 1610e2778; new local -79 to review the guard and isolation before resubmission.** Handled tips: compute 394226f72, local 7e46376c7, writer 74ee31a8f, infra 701f82778.
 
 **19 Dec 03:10 — Science REVISE r2 on D.3c: scientific OPEN 1–3 decided (no directional prediction; no cross-node pooling; divergence = scientific failure, stage STOP on baseline/terminal-audit failure); blockers: enforceable 128 GPU-h bound with worst-case admission and stalled-unit STOP, audit isolation and deployment bindings (Compute -76 addendum 9), publication eligibility and pre-analysis sensitivity review (Coordinator note revision 2).** Handled tips unchanged.
 
