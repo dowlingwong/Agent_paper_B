@@ -1,0 +1,10 @@
+Python 3.14.5
+pytest 9.2.0
+AR_HARNESS_ROOT=/Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/frozen18h
+PYTHONDONTWRITEBYTECODE=1
+runner: /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/venv-bc-20261216/bin/python -B
+4F command: python -B -m pytest -q -p no:cacheprovider r1/tests/test_bc_lease_guard.py r1/tests/test_b4f.py r1/tests/test_b4f_contracts.py r1/tests/test_b4f_launch_binding.py r1/tests/test_b4f_launch_binding_attack.py r1/tests/test_b4f_launch_binding_joint_attack.py
+4F TMPDIR: /tmp/pb-local-80add2-4f.G2x7fz (fresh)
+D3C command: python -B -m unittest r1.tests.test_bc_lease_guard r1.tests.test_d3c_budget r1.tests.test_d3c_audit_isolation r1.tests.test_d3c_budget_isolation_attack r1.tests.test_d3c_revision4 r1.tests.test_d3c_isolation_integration r1.tests.test_d3c_revision4_attack r1.tests.test_d3c_revision6 r1.tests.test_d3c_revision6_attack r1.tests.test_d3c_joint_crossport_attack
+D3C TMPDIR: /tmp/pb-local-80add2-d3c.4P3HZm (fresh)
+serial, one run at a time

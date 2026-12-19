@@ -1,0 +1,19 @@
+=== tip 84184b737 : §4F-4 cross-arm write-before-owner ===
+P-first write allowed: intruder.jsonl under K
+K later write refused: AuditIsolationError cross-campaign directory access refused: /private/var/folders/y6/2zvmjscx2s18w96j7qx32nnr0000gn/T/tmp57ul4zva/unit/search/K/out.jsonl is under /private/var/folders/y6/2zvmjscx2s18w96j7qx32nnr0000gn/T/tmp57ul4zva/unit/search/K owned by b4f:P:u, not b4f:K:u
+=== tip 84184b737 : §4F poll interval over bound ===
+poll=100 admitted; per_host_release_bound_s= 105.0 effective= 0.0 worst_case_extra_card_seconds= 5.0
+direct poll=56 accepted; per_host_release_bound_s= 61.0
+default bounds: {'detection_latency_s': 5.0, 'poll_interval_s': 1.0, 'release_bound_s': 55.0, 'effective_release_timeout_s': 54.0, 'per_host_release_bound_s': 60.0} H_card_s= 60.0
+=== tip 84184b737 : decision 5 empty root / terminal / no-terminal ===
+empty root: {'reconciled': True, 'attempts': 0, 'reconciled_actual_gpu_h': 0.0}
+spent terminal: {'reconciled': True, 'attempts': 1, 'reconciled_actual_gpu_h': 0.25} S= 0.25
+no-terminal: {'reconciled': False, 'reason': 'ledger_error: attempt_directory_without_terminal:u__a02', 'reconciled_actual_gpu_h': 0.0}
+Previous HEAD position was 84184b737 compute/20261219-75 add. 30: sync canonical bc_lease_guard with D.3c tip; ledger error reason and unconfirmed-settle guard
+HEAD is now at 1279acb35 compute/20261219-76 add. 15: canonical bc_lease_guard for D.3c release/deadman/admission/ledger; reconciled binding check; 77 tests
+=== tip 1279acb35 : D3C charged-only ledger fallback ===
+charged-only reconcile: {'reconciled': True, 'attempts': 1, 'reconciled_actual_gpu_h': 1.0} S= 1.0
+=== tip 1279acb35 : D3C stale ledger_reconciled on state reload ===
+reloaded ledger_reconciled: True binding admitted: True
+=== tip 1279acb35 : decision 2 D3C bounds ===
+{'detection_latency_s': 5.0, 'poll_interval_s': 1.0, 'release_bound_s': 54.0, 'effective_release_timeout_s': 54.0, 'per_host_release_bound_s': 60.0, 'worst_case_extra_card_seconds': 120.0} H_card_s= 120.0
