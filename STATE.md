@@ -32,6 +32,8 @@ This section and the section "Queue 16 Dec" supersede every order, hold and sign
 Priorities: P0 = Paper B evidence, L1, M1, LeadingOnes, §4A, manuscript. P1 = outer-selection follow-up, M2, M3 pilot, Paper C low-cost CPU. P2 = D.3c and other extensions. If one large new experiment fits, it is §4A.
 All cards dated before 16 Dec are historical unless named above.
 
+**19 Dec 02:16 — compute -75 barrier report (dd49db75f, no submit) corrected (addendum 4): Start/Requirements reference TARGET, so -af without a job ad cannot decide; raw ad at 02:15:58 showed c03-001-175 with 3 free A100, 12 CPUs; evaluate against a concrete dry-run job (3 CPU, 1 GPU, 64 GB, +RemoteJob), stage from ceph by sandbox transfer (/work 15 GB free < Gemma 19.6 GB), submit the bounded probe when matched.** Handled tips: compute dd49db75f, local ae02b148e, writer 74ee31a8f, infra e72337262.
+
 **19 Dec 02:15 — compute -69 add. 5 (6a5ec2981) accepted: reference v2 d272ce3d… complete for SPEC v2 §7.3, no published value changed. Codex released -76 attempt c to Compute (infra e72337262; PID 792760, focused 2 + production 62 passed, gate_a running): -76 addendum 6.** Handled tips: compute 6a5ec2981, local ae02b148e, writer 74ee31a8f, infra e72337262.
 
 **19 Dec 02:13 — relayed to Compute: -75 addendum 3 (g4401 vanished from ETP collectors 02:12:49–02:13:01; TOpAS c03-001-175 A100: ≤3 CPUs for 1 GPU, +RemoteJob = True, explicit staging; recheck live Start, image and fit before launch); -76 addendum 5 (Codex attempt c running since 02:11:33 on TASL-7 CPUs 0–3; Compute takes over polling and receipt only after Codex's release). Compute still in its 01:48 round: it has not yet read addenda 4/5.** Handled tips: compute a74b41e45, local ae02b148e, writer 74ee31a8f, infra 8bd03ea7f.

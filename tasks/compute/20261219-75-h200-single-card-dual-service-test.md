@@ -19,3 +19,13 @@ N depends on your c: N = 7 × min(52, floor(260/(30.8 c))); 364 starts need c �
 - **H200 g4401 (NEMO2/ETP):** advertised Idle with `Start` evaluating **false** at 02:12:17 CET, then **disappeared from both ETP collectors** at 02:12:49–02:13:01. Do not assume it is available.
 - **A100 fallback TOpAS `c03-001-175`:** 4 CPUs and 2 GPUs; its `Start` expression requires remaining CPUs ≥ remaining GPUs, so for 1 GPU request **at most 3 CPUs** at that instant; ETP submissions need **`+RemoteJob = True`**; stage the image and weights explicitly.
 - **Immediately before launch** re-check the live raw `Start` expression, the image and that both models fit in the card's memory; record them in the report. One hardware target only (no H200/A100 mixing for §4F). Report the submit ID or the exact barrier.
+
+## Addendum 4 · 02:16 CET 19 Dec · CORRECTION to your barrier report dd49db75f — do not wait for a naked Start = true
+
+Your report reads `Start = undefined` / `Requirements = error` from `condor_status -af` as "not eligible". That is wrong: the `Start` and `Requirements` expressions reference **TARGET** attributes, so without a concrete job ad they cannot evaluate. Codex read the raw `condor_status -long` ad: at 02:15:58 CET **TOpAS `c03-001-175` showed 3 free A100 and 12 CPUs**; `FLOCK_TO` includes TOpAS and file transfer is allowed.
+
+Do now, in this order:
+1. **Evaluate the raw machine ad against a concrete dry-run job ad** (e.g. `request_cpus = 3`, `request_gpus = 1`, `request_memory = 65536`, `+RemoteJob = True`), e.g. `condor_q -better-analyze` on a held/dry-run submit, or `condor_submit -dry-run` plus ClassAd evaluation of `Start`/`Requirements` with that job as TARGET. Record the result.
+2. **Stage inputs now from ceph with explicit sandbox transfer** (`transfer_input_files`, `should_transfer_files = YES`): `/work/dwong` has only 15 GB free and the Gemma weights alone are 19.6 GB, so do not stage through `/work`. Verify sizes and SHA-256 of what is transferred.
+3. When step 1 shows a match, **prepare and submit the bounded probe** (synthetic requests only; within the 2 GPU-h engineering cap; one target configuration) without waiting for a naked `Start = true`. Report the submit ID at once, then measurements, or the exact barrier.
+Codex is checking ad matching independently without submitting; you remain the only submitter. -76 attempt c monitoring continues in parallel (addendum 6).
