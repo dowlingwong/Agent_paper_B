@@ -1,0 +1,41 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.12.8, pytest-9.2.0, pluggy-1.7.0 -- /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/card40-venv/venv/bin/python
+rootdir: /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/local-80-add24/tip-b8d585d3ddca274a0d997cca6545dc4ed38fd29d
+configfile: pyproject.toml
+plugins: anyio-4.14.2, langsmith-0.8.3
+collecting ... collected 10 items
+
+r1/tests/test_b4f_containment.py::test_ruling_span_table PASSED          [ 10%]
+r1/tests/test_b4f_containment.py::test_plan_sealed_once_and_digest_bound PASSED [ 20%]
+r1/tests/test_b4f_containment.py::test_make_plan_refusals PASSED         [ 30%]
+r1/tests/test_b4f_containment.py::test_admission_refuses_without_both_paths PASSED [ 40%]
+r1/tests/test_b4f_containment.py::test_external_path_alone_kills_hostile_tree_at_F PASSED [ 50%]
+r1/tests/test_b4f_containment.py::test_external_path_terminates_orphans_after_leader_exit PASSED [ 60%]
+r1/tests/test_b4f_containment.py::test_external_path_settles_when_never_admitted PASSED [ 70%]
+r1/tests/test_b4f_containment.py::test_in_job_path_alone_kills_tree_at_F PASSED [ 80%]
+r1/tests/test_b4f_containment.py::test_in_job_refuses_disabled_plan PASSED [ 90%]
+r1/tests/test_b4f_containment.py::test_watchdog_deadline_immutable_after_plan_tamper PASSED [100%]
+
+=============================== warnings summary ===============================
+../../card40-venv/venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+  /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/card40-venv/venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED r1/tests/test_b4f_containment.py::test_ruling_span_table
+PASSED r1/tests/test_b4f_containment.py::test_plan_sealed_once_and_digest_bound
+PASSED r1/tests/test_b4f_containment.py::test_make_plan_refusals
+PASSED r1/tests/test_b4f_containment.py::test_admission_refuses_without_both_paths
+PASSED r1/tests/test_b4f_containment.py::test_external_path_alone_kills_hostile_tree_at_F
+PASSED r1/tests/test_b4f_containment.py::test_external_path_terminates_orphans_after_leader_exit
+PASSED r1/tests/test_b4f_containment.py::test_external_path_settles_when_never_admitted
+PASSED r1/tests/test_b4f_containment.py::test_in_job_path_alone_kills_tree_at_F
+PASSED r1/tests/test_b4f_containment.py::test_in_job_refuses_disabled_plan
+PASSED r1/tests/test_b4f_containment.py::test_watchdog_deadline_immutable_after_plan_tamper
+======================== 10 passed, 1 warning in 35.92s ========================
+rc=0
