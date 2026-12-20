@@ -1,0 +1,52 @@
+== host ucrtasl now 2026-12-20T13:09:47Z 1797772187
+== proc mount options
+rw,nosuid,nodev,noexec,relatime
+== kernel.yama.ptrace_scope 1
+== own cgroup form
+0::/user.slice/user-<own>.slice/session-575596.scope
+== compute modes (frozen cards 4-7)
+4, Default
+5, Default
+6, Default
+7, Default
+== per-pid CSV memory visibility (index, uid class, used_memory MiB)
+card 0 mem_mib 33688 proc visible uid_class other_uid cgroup readable cgroup_class not_own_user_manager stat readable status_uid readable exe unreadable fd unreadable
+card 0 mem_mib 3040 proc visible uid_class other_uid cgroup readable cgroup_class not_own_user_manager stat readable status_uid readable exe unreadable fd unreadable
+card 0 mem_mib 7084 proc visible uid_class other_uid cgroup readable cgroup_class not_own_user_manager stat readable status_uid readable exe unreadable fd unreadable
+card 1 mem_mib 33688 proc visible uid_class other_uid cgroup readable cgroup_class not_own_user_manager stat readable status_uid readable exe unreadable fd unreadable
+card 1 mem_mib 424 proc visible uid_class other_uid cgroup readable cgroup_class not_own_user_manager stat readable status_uid readable exe unreadable fd unreadable
+card 2 mem_mib 16772 proc visible uid_class other_uid cgroup readable cgroup_class not_own_user_manager stat readable status_uid readable exe unreadable fd unreadable
+card 3 mem_mib 8230 proc visible uid_class other_uid cgroup readable cgroup_class not_own_user_manager stat readable status_uid readable exe unreadable fd unreadable
+card 4 mem_mib 17640 proc visible uid_class other_uid cgroup readable cgroup_class not_own_user_manager stat readable status_uid readable exe unreadable fd unreadable
+card 7 mem_mib 20644 proc visible uid_class other_uid cgroup readable cgroup_class not_own_user_manager stat readable status_uid readable exe unreadable fd unreadable
+== -q -d PIDS per-pid fields present (counts only)
+2
+2
+== pmon one sample (card, uid class, sm%) on cards 4-7
+card 4 pid_class other_uid sm 75
+card 5 pid_class na sm -
+card 6 pid_class na sm -
+card 7 pid_class other_uid sm 99
+== -q -d COMPUTE (cards 4-7)
+GPU 00000000:81:00.0
+    Compute Mode                          : Default
+GPU 00000000:A1:00.0
+    Compute Mode                          : Default
+GPU 00000000:C1:00.0
+    Compute Mode                          : Default
+GPU 00000000:E1:00.0
+    Compute Mode                          : Default
+== own uid is root: no
+== nvidia-smi binary mode 755 root
+== NVML python bindings in b4f runtimes (read-only listing)
+runtime cpu311 pynvml absent
+runtime pbc-20261219-75-ada51-build pynvml absent
+runtime trackp-gpu-50238e5a pynvml absent
+runtime uv-cache-50238e5a pynvml absent
+runtime uv-cache-9bb4168 pynvml absent
+runtime venv-9bb4168 pynvml absent
+runtime venv pynvml absent
+runtime wheelhouse-50238e5a pynvml absent
+runtime wheelhouse-9bb4168 pynvml absent
+== libnvidia-ml visible: 1
+== done 2026-12-20T13:09:48Z

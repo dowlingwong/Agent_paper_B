@@ -1,0 +1,14 @@
+compute -75 add. 116 · tests (Mac, compute/.venv python, AR_HARNESS_ROOT = clean 9bb416805 harness clone)
+
+Affected (new module): r1/tests/test_b4f_occupancy.py -> 35 passed in 0.17 s.
+
+Full b4f suite (all 26 r1/tests/test_b4f_*.py files), run once on each SHA:
+  final 3ad517e9c: 39 failed, 662 passed, 5 skipped
+  base  1efe727b8: 39 failed, 627 passed, 5 skipped
+  662 - 627 = 35 = the new tests. The failing test names are identical on both SHAs (34 distinct names,
+  39 parametrised cases): the harness-checkout clean / pin / declared-data-cache checks and the executor
+  end-to-end fixture starts that call them. Each one reports "harness checkout ... is not clean", a
+  B4FHarnessRefusal regex mismatch or a declared-data-cache refusal. These tests make git checkouts, and
+  git checkouts in this Mac sandbox fail them. They are not caused by this change (two new files, imported
+  by nothing else). Not verified here: those 34 on a normal host or on Ada.
+Skipped 5: Linux /proc format checks (Ada) and the ps path refused in this sandbox.
