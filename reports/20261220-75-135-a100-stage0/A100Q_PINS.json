@@ -1,0 +1,26 @@
+{
+ "billable_bound": {
+  "interval_break_even_s": 120,
+  "layer_order_ok": true,
+  "margin_s": 60,
+  "phases": {
+   "hold_after_s": 540,
+   "periodic_interval_s": 60,
+   "transfer_out_s": 30,
+   "vacate_s": 30
+  },
+  "reserve_gpu_s": 720,
+  "within": true,
+  "worst_gpu_s": 660
+ },
+ "code_commit": "ccfb8f42e27ca9387cec94df74d3fa06bb0ac06b",
+ "image": "ghcr.io/dowlingwong/r1-htc-gpu@sha256:49dd9900e0bbb004fe1f45573583cf0cffeb9fe3d98f0ef6d3aa16fb4fe75949",
+ "jobs_module_sha256": "3600e38974591e4bddc032908ac2547fcbde8733d0fefd6c513b5083be7bae9b",
+ "periodic_hold": "(JobStatus == 1 && NumJobStarts >= 1) || (NumJobStarts > 1) || (JobStatus == 2 && time() - JobCurrentStartDate > 540)",
+ "probe_sha256": "c1c6ff63635aa330b5b94dda6a693608f9c9f7e72e0c67fdad67ffdcfc11cbf3",
+ "python": "/opt/r1/envs/trackp/bin/python",
+ "submit_sha256": {
+  "a100q-01-entry": "a26f23c1bf29f56f681276dcc64d19749015b95c469bba08ec0193fbb7fbae8f",
+  "a100q-02-vacate": "6669902155a62abc4aacf4f8b45ffa70ea4a104b54f4c7aec6c8d803028dc05f"
+ }
+}
