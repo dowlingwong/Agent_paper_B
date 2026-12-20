@@ -181,6 +181,9 @@ class B4FJobWrapper:
             required.append("lane_id")
             if "card" in launch_config:
                 raise B4FLaunchBindingError("placement ada_lane: the card comes from the lane binder")
+            if LS.PLACEHOLDER in json.dumps(launch_config, sort_keys=True, default=repr):
+                raise B4FLaunchBindingError(  # add. 86 S1: mechanical, over the whole config
+                    f"launch_config carries unrendered {LS.PLACEHOLDER} text")
             if launch_config.get("lane_services") is not None:  # add. 82 C9; add. 84 C11
                 try:
                     LS.validate_specs(launch_config["lane_services"], production=True)
@@ -258,18 +261,27 @@ class B4FJobWrapper:
                 if not (0.0 < spec_timeout <= G.RELEASE_CALL_BOUND_SECONDS):
                     raise B4FLaunchBindingError(
                         f"release.{channel}.timeout_s must fit inside the shared release bound")
-        if self.ada_lane and isinstance(release_cfg, Mapping):  # add. 84 C10: the stop's share
-            for channel in ("primary", "fallback"):
+        if self.ada_lane and isinstance(release_cfg, Mapping):
+            # add. 86 N8: admit each command against the share bc_lease_guard._two_channel_until
+            # really gives it. The primary channel gets bound/2 when a fallback exists and runs the
+            # lane-service stop (<= RELEASE_STOP_BOUND_S) before its command; the fallback gets at
+            # least the other half and never repeats the stop, so a slow or failed stop cannot
+            # shorten the fallback command.
+            bound = G.RELEASE_CALL_BOUND_SECONDS
+            has_fallback = release_fallback is not None or release_cfg.get("fallback") is not None
+            share = bound / 2.0 if has_fallback else bound
+            limits = {"primary": share - LS.RELEASE_STOP_BOUND_S, "fallback": bound - share}
+            for channel, limit in limits.items():
                 spec = release_cfg.get(channel)
-                if isinstance(spec, Mapping) and spec.get("timeout_s") is not None and \
-                        float(spec["timeout_s"]) > G.RELEASE_CALL_BOUND_SECONDS - LS.RELEASE_STOP_BOUND_S:
+                if isinstance(spec, Mapping) and float(spec.get("timeout_s", 30.0)) > limit:
                     raise B4FLaunchBindingError(
-                        f"release.{channel}.timeout_s must leave {LS.RELEASE_STOP_BOUND_S} s of the "
-                        "shared release bound for the lane-service stop")
+                        f"release.{channel}.timeout_s must be <= {limit} s (its channel share"
+                        + (f" minus the {LS.RELEASE_STOP_BOUND_S} s lane-service stop)"
+                           if channel == "primary" else ")"))
         self.release_primary = self._services_first(release_primary or command_release(
             release_cfg.get("primary") if isinstance(release_cfg, Mapping) else None,
             name="primary", job_id=job_id))
-        self.release_fallback = self._services_first(release_fallback or command_release(
+        self.release_fallback = self._services_checked(release_fallback or command_release(
             release_cfg.get("fallback") if isinstance(release_cfg, Mapping) else None,
             name="fallback", job_id=job_id))
         self.clock = clock or time.monotonic
@@ -299,11 +311,29 @@ class B4FJobWrapper:
         self.runner: R.B4FUnitRunner | None = None
         self.terminal: dict[str, Any] | None = None
 
-    def _services_first(self, release: Callable[[str, str], Any]) -> Callable[[str, str], Any]:
-        """Add. 84 C10: every release callback stops the lane services before the bound command.
+    def _services_checked(self, release: Callable[[str, str], Any]) -> Callable[[str, str], Any]:
+        """Add. 86 N8: the fallback channel. No second stop (its command keeps its whole share);
+        while any lane service is still running, its release is never a confirmation."""
+        def release_if_services_stopped(unit_id: str, reason: str) -> Any:
+            result = release(unit_id, reason)
+            services = self.lane_services
+            if services is None:
+                return result
+            out = dict(result) if isinstance(result, Mapping) else {"released": bool(result)}
+            running = services.record()["running"]
+            out["lane_services_running"] = running
+            if running:
+                out["released"] = False
+            return out
 
-        The runner's stop hook, its bounded release and the in-process dead-man all receive these
-        wrapped callbacks. The bound command still runs when the stop fails (it ends the job's own
+        return release_if_services_stopped
+
+    def _services_first(self, release: Callable[[str, str], Any]) -> Callable[[str, str], Any]:
+        """Add. 84 C10 / add. 86 N8: the primary channel stops the lane services before its command.
+
+        The runner's stop hook, its bounded release and the in-process dead-man all receive this
+        primary (and the checked fallback). The stop runs once per release sequence, here, inside
+        the primary's share. The bound command still runs when the stop fails (it ends the job's own
         GPU use), but the release then counts as unconfirmed: the lease stays, the card stays busy
         and the dead-man keeps trying, which retries the stop first.
         """

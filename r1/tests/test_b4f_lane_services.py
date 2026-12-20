@@ -52,8 +52,27 @@ def _exe_sha() -> str:
 
 
 def _prod(spec):
-    """Add. 84 C11: production specs carry ready_path and exe_sha256."""
-    return dict(spec, exe_sha256=_exe_sha())
+    """Add. 84 C11 + add. 86 S2: a production Python-module spec.
+
+    ``<venv>/bin/python -B -m svcpkg <port> <mode>`` with cwd = PYTHONPATH = the test directory,
+    PYTHONNOUSERSITE=1, ``exe_sha256`` of the resolved interpreter, and the served package and a
+    (small, fake) venv site-packages bound in ``trees_sha256``.
+    """
+    base = Path(spec["argv"][2]).parent
+    pkg = base / "svcpkg"
+    pkg.mkdir(exist_ok=True)
+    (pkg / "__main__.py").write_text(SERVER)
+    py = base / "venv" / "bin" / "python"
+    py.parent.mkdir(parents=True, exist_ok=True)
+    if not py.is_symlink():
+        py.symlink_to(sys.executable)
+    site = base / "venv" / "lib" / "python3" / "site-packages"
+    site.mkdir(parents=True, exist_ok=True)
+    (site / "marker.txt").write_text("fake site-packages for the tests\n")
+    port, mode = spec["argv"][3], spec["argv"][4]
+    return dict(spec, argv=[str(py), "-B", "-m", "svcpkg", port, mode], cwd=str(base),
+                env={"PYTHONPATH": str(base), "PYTHONNOUSERSITE": "1"}, exe_sha256=_exe_sha(),
+                trees_sha256={str(pkg): LS.tree_sha256(pkg), str(site): LS.tree_sha256(site)})
 
 
 def _spec(tmp_path, name="proposer", mode="ok", **extra):
@@ -420,7 +439,8 @@ def test_c10_runner_and_deadman_are_built_with_the_wrapped_callbacks(tmp_path, m
     w.lane_session = session
     w.environ_reader = lambda pid: f"CUDA_VISIBLE_DEVICES={U[6]}".encode()
     w.run()
-    assert w.release_primary.__name__ == w.release_fallback.__name__ == "release_after_services"
+    assert w.release_primary.__name__ == "release_after_services"  # add. 86 N8: stop in primary only
+    assert w.release_fallback.__name__ == "release_if_services_stopped"
     assert seen and all(p is w.release_primary and f is w.release_fallback and
                         dp is w.release_primary and df is w.release_fallback for p, f, dp, df in seen)
 
@@ -526,3 +546,230 @@ def test_c10_stop_from_record_never_signals_a_reused_pid(tmp_path):
     out = LS.stop_from_record(record, term_wait_s=0.2, kill_wait_s=0.2)
     assert out["all_stopped"] is True  # we are still alive: nothing was signalled
     assert out["services"][0]["action"] == "pid_reused_not_signalled"
+
+
+# ------------------------------------------------------------------------------- add. 86 R11
+
+KILLED_AFTER_SPAWN = r'''
+import json, os, sys
+sys.path.insert(0, sys.argv[1])
+from r1.c3 import b4f_lane_services as LS
+uuid, record, specs, pidfile, after = sys.argv[2], sys.argv[3], json.loads(sys.argv[4]), sys.argv[5], int(sys.argv[6])
+real, n = LS.subprocess.Popen, [0]
+def popen(*a, **kw):
+    proc = real(*a, **kw)
+    n[0] += 1
+    open(pidfile, "a").write(f"{proc.pid}\n")
+    if n[0] == after:
+        os._exit(0)  # killed between the spawn and the pid row
+    return proc
+LS.subprocess.Popen = popen
+s = LS.LaneServices(specs, read_environ=lambda pid: ("CUDA_VISIBLE_DEVICES=" + uuid).encode(),
+                    record_path=record, production=True, unit_id="u1")
+s.start(uuid)
+'''
+
+
+@pytest.mark.parametrize("after", [1, 2])
+def test_r11_wrapper_killed_between_spawn_and_pid_row_is_never_all_clear(tmp_path, bound_env, after):
+    import subprocess
+    root = Path(__file__).resolve().parents[2]
+    specs = [_prod(_spec(tmp_path, "proposer")), _prod(_spec(tmp_path, "sidecar_K"))]
+    record, pidfile = tmp_path / "run" / "services" / "u1.json", tmp_path / "pids"
+    script = tmp_path / "killed.py"
+    script.write_text(KILLED_AFTER_SPAWN)
+    subprocess.run([sys.executable, "-B", str(script), str(root), U[6], str(record), json.dumps(specs),
+                    str(pidfile), str(after)], check=True, timeout=60)
+    pids = [int(x) for x in pidfile.read_text().split()]
+    try:
+        rows = json.loads(record.read_text())["services"]
+        assert rows[-1]["state"] == "spawning" and rows[-1]["pid"] is None  # the intent row
+        tool = [sys.executable, "-B", str(root / "tools" / "b4f_lane_services_stop.py")]
+        r = subprocess.run(tool + ["--record", str(record), "--term-wait-s", "1", "--kill-wait-s", "2"],
+                           capture_output=True, text=True, timeout=60)
+        out = json.loads(r.stdout)
+        assert r.returncode == 1 and out["all_stopped"] is False
+        assert out["rows_without_pid"] == [rows[-1]["name"]]
+    finally:
+        for pid in pids:
+            try:
+                os.killpg(pid, signal.SIGKILL)
+            except ProcessLookupError:
+                pass
+
+
+def test_r11_empty_record_is_not_all_clear(tmp_path):
+    record = tmp_path / "u1.json"
+    record.write_text(json.dumps({"schema": LS.RECORD_SCHEMA, "unit_id": "u1", "uuid": U[6],
+                                  "host": LS.HOST, "services": []}))
+    out = LS.stop_from_record(record)
+    assert out["all_stopped"] is False and out["empty_record"] is True
+
+
+def test_r11_spawn_failed_in_process_leaves_a_clear_row(tmp_path, bound_env):
+    spec = dict(_spec(tmp_path), cwd=str(tmp_path / "no-such-dir"))
+    s = _services(tmp_path, [spec], record_path=tmp_path / "svc.json")
+    with pytest.raises(FileNotFoundError):
+        s.start(bound_env)
+    row, = json.loads((tmp_path / "svc.json").read_text())["services"]
+    assert row["state"] == "spawn_failed" and row["pid"] is None
+    out = LS.stop_from_record(tmp_path / "svc.json")
+    assert out["all_stopped"] is True and out["services"][0]["action"] == "spawn_failed_no_child"
+
+
+# ------------------------------------------------------------------------------- add. 86 S1-S3
+
+def test_s1_placeholder_text_is_refused_mechanically(tmp_path):
+    spec = _prod(_spec(tmp_path))
+    with pytest.raises(LS.LaneServiceError, match="TO_BIND"):
+        LS.validate_specs([dict(spec, argv=spec["argv"] + ["TO_BIND: flags"])])
+    wrapper_mod = _load_wrapper()
+    session, *_ = _lane(tmp_path, Feed(output()))
+    cfg = _wrapper_config(tmp_path, session, lane_services=[spec])
+    cfg["roster_row"] = dict(cfg["roster_row"], note="TO_BIND: anything")
+    with pytest.raises(wrapper_mod.B4FLaunchBindingError, match="TO_BIND"):
+        wrapper_mod.B4FJobWrapper(cfg, arm_executor=lambda **kw: None, audit_executor=lambda **kw: None)
+
+
+@pytest.mark.parametrize("mutate,match", [
+    (lambda s: s.pop("cwd"), "cwd"),
+    (lambda s: s["env"].update(PYTHONPATH="/elsewhere"), "PYTHONPATH"),
+    (lambda s: s["env"].pop("PYTHONNOUSERSITE"), "PYTHONNOUSERSITE"),
+    (lambda s: s["trees_sha256"].pop(next(p for p in s["trees_sha256"] if p.endswith("svcpkg"))), "served package"),
+    (lambda s: s["trees_sha256"].pop(next(p for p in s["trees_sha256"] if "site-packages" in p)), "site-packages"),
+    (lambda s: s["argv"].insert(1, "-I"), "-B -m"),
+    (lambda s: s["argv"].remove("-B"), "-B -m"),
+    (lambda s: s["env"].update(LD_PRELOAD="/x.so"), "may not set"),
+])
+def test_s2_python_service_must_bind_venv_cwd_and_import_root(tmp_path, mutate, match):
+    spec = _prod(_spec(tmp_path))
+    LS.validate_specs([spec], production=True)
+    bad = json.loads(json.dumps(spec))
+    mutate(bad)
+    with pytest.raises(LS.LaneServiceError, match=match):
+        LS.validate_specs([bad], production=True)
+
+
+def test_s2_changed_served_tree_refuses_the_start_before_any_spawn(tmp_path, bound_env):
+    spec = _prod(_spec(tmp_path))
+    (tmp_path / "svcpkg" / "extra.py").write_text("x = 1\n")  # the tree no longer matches its pin
+    s = _services(tmp_path, [spec], record_path=tmp_path / "svc.json", production=True)
+    with pytest.raises(LS.LaneServiceError, match="is not the bound"):
+        s.start(bound_env)
+    assert not _port_open(spec["port"])
+    assert json.loads((tmp_path / "svc.json").read_text())["services"] == []  # nothing spawned
+
+
+def test_s2_served_module_runs_from_the_bound_cwd(tmp_path, bound_env):
+    spec = _prod(_spec(tmp_path))
+    s = _services(tmp_path, [spec], production=True)
+    started, = s.start(bound_env)
+    try:
+        env = dict(kv.split("=", 1) for kv in
+                   http_environ_reader({started["pid"]: spec["port"]})(started["pid"]).decode().split("\0") if "=" in kv)
+        assert env["PYTHONPATH"] == str(tmp_path) and env["PYTHONNOUSERSITE"] == "1"
+    finally:
+        s.stop()
+
+
+def test_s3_llama_server_binds_its_model_file(tmp_path, bound_env):
+    exe = tmp_path / "bin" / "llama-server"
+    exe.parent.mkdir()
+    exe.write_text("#!/bin/sh\nexit 3\n")
+    exe.chmod(0o755)
+    model = tmp_path / "model.gguf"
+    model.write_bytes(b"GGUF fixture bytes")
+    import hashlib
+    spec = {"name": "proposer", "argv": [str(exe), "-m", str(model), "--port", "18097"], "port": _free_port(),
+            "ready_path": "/health", "exe_sha256": hashlib.sha256(exe.read_bytes()).hexdigest(),
+            "files_sha256": {str(model): LS.file_sha256(model)}}
+    LS.validate_specs([spec], production=True)
+    with pytest.raises(LS.LaneServiceError, match="-m model"):
+        LS.validate_specs([dict(spec, files_sha256={})], production=True)
+    with pytest.raises(LS.LaneServiceError, match="llama-server or a venv Python module"):
+        LS.validate_specs([dict(spec, argv=["/bin/sh"] + spec["argv"][1:])], production=True)
+    model.write_bytes(b"GGUF other bytes")
+    s = _services(tmp_path, [spec], production=True)
+    with pytest.raises(LS.LaneServiceError, match="is not the bound"):
+        s.start(bound_env)
+
+
+def test_tree_digest_is_content_exact(tmp_path):
+    d = tmp_path / "t"
+    (d / "a b").mkdir(parents=True)
+    (d / "a b" / "f.py").write_text("x")
+    one = LS.tree_sha256(d)
+    assert LS.tree_sha256(d) == one
+    (d / "a b" / "f.py").chmod(0o755)
+    two = LS.tree_sha256(d)
+    assert two != one  # execute bit
+    (d / "link").symlink_to("a b")
+    assert LS.tree_sha256(d) != two  # symlinks count, not followed
+    (d / "empty").mkdir()
+    assert LS.tree_sha256(d) not in (one, two)
+
+
+# ------------------------------------------------------------------------------- add. 86 N8
+
+def test_n8_commands_are_admitted_against_their_real_channel_share(tmp_path):
+    from r1.c3 import b4f_guards as G
+    wrapper_mod = _load_wrapper()
+    session, *_ = _lane(tmp_path, Feed(output()))
+    half = G.RELEASE_CALL_BOUND_SECONDS / 2.0
+
+    def build(p, f):
+        release = {"primary": {"kind": "command", "argv": ["true"], "timeout_s": p},
+                   "fallback": {"kind": "command", "argv": ["true"], "timeout_s": f}}
+        return wrapper_mod.B4FJobWrapper(
+            _wrapper_config(tmp_path, session, lane_services=[_prod(_spec(tmp_path))], release=release),
+            arm_executor=lambda **kw: None, audit_executor=lambda **kw: None)
+
+    build(half - LS.RELEASE_STOP_BOUND_S, half)
+    with pytest.raises(wrapper_mod.B4FLaunchBindingError, match="primary"):
+        build(half - LS.RELEASE_STOP_BOUND_S + 0.5, half)
+    with pytest.raises(wrapper_mod.B4FLaunchBindingError, match="fallback"):
+        build(half - LS.RELEASE_STOP_BOUND_S, half + 0.5)
+
+
+def test_n8_a_slow_failed_stop_leaves_the_fallback_its_whole_share(tmp_path, monkeypatch):
+    from r1.c3 import bc_lease_guard as BG
+    monkeypatch.setenv("CUDA_VISIBLE_DEVICES", U[6])
+    wrapper_mod = _load_wrapper()
+    session, *_ = _lane(tmp_path, Feed(output()))
+    specs = [_prod(_spec(tmp_path))]
+    seen = {}
+
+    def primary(u, r):
+        seen["primary_at"] = time.monotonic()
+        return {"released": True}
+
+    def fallback(u, r):
+        seen["fallback_at"] = time.monotonic()
+        return {"released": True}
+
+    w = wrapper_mod.B4FJobWrapper(
+        _wrapper_config(tmp_path, session, lane_services=specs),
+        release_primary=primary, release_fallback=fallback,
+        arm_executor=lambda **kw: None, audit_executor=lambda **kw: None)
+    w.lane_services = _services(tmp_path, specs)
+    w.lane_services.start(U[6])
+    stops = []
+
+    def slow_failed_stop():
+        stops.append(time.monotonic())
+        time.sleep(0.3)
+        raise LS.LaneServiceError("lane services not verified stopped: ['proposer']")
+
+    monkeypatch.setattr(w.lane_services, "stop_for_release", slow_failed_stop)
+    t0 = time.monotonic()
+    out = BG.bounded_release_callbacks(w.release_primary, w.release_fallback, "u", "deadman", timeout_s=2.0)
+    assert len(stops) == 1  # the stop ran once, in the primary channel only
+    assert out["released"] is False  # neither channel may confirm while the service runs
+    assert out["primary"]["value"]["lane_services_stop"]["ok"] is False
+    assert out["fallback"]["value"]["lane_services_running"] == ["proposer"]
+    assert seen["primary_at"] - stops[0] >= 0.3  # the primary command ran after the slow stop
+    assert seen["fallback_at"] - t0 < 1.0  # the fallback started inside its own half (1 s of 2) ...
+    assert out["fallback"]["stalled"] is False and out["fallback"]["timeout_s"] >= 1.0  # ... in full
+    monkeypatch.undo()
+    w.lane_services.stop()
+    assert w.release_fallback("u", "r")["released"] is True  # all stopped: the fallback may confirm
