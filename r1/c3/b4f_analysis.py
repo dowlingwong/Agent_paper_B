@@ -200,6 +200,11 @@ def _contrast(roster: Mapping[str, Any], values: Mapping[tuple[str, int, str], f
         "position": _position(inference) if estimable else
         {"zero": None, "margin": None, "margin_value": PRACTICAL_MARGIN},
         "n_complete_pairs_total": int(sum(r["n"] for r in rows)),
+        # add. 128 (item 6): paired denominators; surviving pairs never support the unconditional comparison.
+        "paired_denominators": {"planned_starts": int(len(roster["starts"])),
+                                "complete_pairs": int(sum(r["n"] for r in rows)),
+                                "missing_pair_starts": int(missing_starts)},
+        "unconditional_comparison_supported": bool(planned_complete),
         "tasks": [
             {
                 "task": row["task"],
@@ -266,8 +271,58 @@ def _sealed_start(start, unit_id, attempt, settlement):
         return False
 
 
+UNIT_STOP_STATUSES = ("stopped",)
+UNIT_STOP_EVIDENCE_KEYS = ("stop_reason", "first_stop_reason", "unit_stop")
+
+
+def unit_stop_through_settlement(settlement) -> str | None:
+    """add. 128 (Science trace r3 items 4 and 7, D14): the cause of a unit-level stop recorded anywhere from
+    admission through settlement, including during or after the last audit fit, or None.
+
+    A start whose settlement records a unit stop is never scored, so a stop inside the audit gives the same
+    result as one just before it. Isolated arm failures do not set these fields (the runner settles such a
+    unit ``interrupted`` with ``invalid_arms``), so valid unaffected arms keep their endpoints: this is not a
+    blanket complete-status filter.
+    """
+    if not isinstance(settlement, Mapping):
+        return "no_settlement"
+    if settlement.get("status") in UNIT_STOP_STATUSES:
+        return f"settlement_status_{settlement.get('status')}"
+    evidence = settlement.get("evidence")
+    if isinstance(evidence, Mapping):
+        for key in UNIT_STOP_EVIDENCE_KEYS:
+            value = evidence.get(key)
+            if value not in (None, False, ""):
+                return str(value) if not isinstance(value, bool) else key
+    return None
+
+
+FINALIZATION_SCHEMA = "b4f_controller_finalization/v1"
+
+
+def authenticated_finalization(fin, unit_id, attempt, settlement) -> bool:
+    """add. 128: the independent controller's finalization of one start (``b4f_controller``): its own
+    digest, the unit and attempt, the SHA-256 of the exact settlement document, no unit stop through
+    settlement (the last audit fit included), a complete audit and a valid span."""
+    if not isinstance(fin, Mapping) or fin.get("schema") != FINALIZATION_SCHEMA:
+        return False
+    body = {k: v for k, v in fin.items() if k != "finalization_sha256"}
+    try:
+        if fin.get("finalization_sha256") != hashlib.sha256(_canonical(body)).hexdigest():
+            return False
+        settlement_sha = hashlib.sha256(_canonical(settlement)).hexdigest()
+    except (TypeError, ValueError):
+        return False
+    return (fin.get("unit_id") == unit_id and fin.get("attempt_id") == attempt
+            and fin.get("settlement_sha256") == settlement_sha
+            and fin.get("scorable") is True and fin.get("unit_stop") is None
+            and fin.get("audit_complete") is True and fin.get("span_valid") is True)
+
+
 def authenticated_endpoint(doc, unit_id, arm, attempt, *, start=None, settlement=None):
     if not _sealed_start(start, unit_id, attempt, settlement):
+        return False
+    if unit_stop_through_settlement(settlement) is not None:
         return False
     arms = start.get("arms")
     seals = settlement["evidence"].get("terminal_seals")
@@ -283,8 +338,12 @@ def authenticated_endpoint(doc, unit_id, arm, attempt, *, start=None, settlement
 
 
 def validate_audits(audits: Mapping[str, Any], roster: Mapping[str, Any],
-                    task_scales: Mapping[str, Any], *, settlements=None) -> tuple[dict, dict]:
-    """Validate audit records against the roster, endpoint rules and frozen sigma."""
+                    task_scales: Mapping[str, Any], *, settlements=None,
+                    finalizations=None) -> tuple[dict, dict]:
+    """Validate audit records against the roster, endpoint rules and frozen sigma.
+
+    ``finalizations`` (add. 128, inactive until the controller path is activated): when supplied, every
+    scored start also needs the controller's authenticated finalization of its exact settlement."""
     try:
         roster_report = R.check_roster(roster)
     except R.RosterError as exc:
@@ -331,6 +390,12 @@ def validate_audits(audits: Mapping[str, Any], roster: Mapping[str, Any],
         if not isinstance(arms, Mapping) or set(arms) != set(ARMS):
             raise B4FAnalysisError(f"audit start {cid}: arms must contain exactly K, P, L, X")
         settlement = settlements.get(cid) if isinstance(settlements, Mapping) else None
+        unit_stop = (unit_stop_through_settlement(settlement)
+                     if _sealed_start(rec, cid, rec.get("attempt_id"), settlement) else None)
+        finalized = True
+        if finalizations is not None:
+            fin = finalizations.get(cid) if isinstance(finalizations, Mapping) else None
+            finalized = authenticated_finalization(fin, cid, rec.get("attempt_id"), settlement)
         for arm in ARMS:
             arm_doc = arms[arm]
             if not isinstance(arm_doc, Mapping):
@@ -339,6 +404,7 @@ def validate_audits(audits: Mapping[str, Any], roster: Mapping[str, Any],
             gains = arm_doc.get("audit_raw_gains")
             valid = (
                 status == "COMPLETE"
+                and finalized
                 and authenticated_endpoint(arm_doc, cid, arm, rec.get("attempt_id"),
                                            start=rec, settlement=settlement)
                 and isinstance(gains, list)
@@ -346,11 +412,17 @@ def validate_audits(audits: Mapping[str, Any], roster: Mapping[str, Any],
                 and all(_finite(g) for g in gains)
             )
             if not valid:
+                if unit_stop is not None:
+                    cause = f"unit_stop: {unit_stop}"
+                elif not finalized and status == "COMPLETE":
+                    cause = "no_authenticated_finalization"
+                else:
+                    cause = (arm_doc.get("failure") or arm_doc.get("missing_reason")
+                             or "invalid_or_missing_endpoint")
                 missing.append({
                     "campaign_id": cid, "task": task, "start_seed": int(seed),
-                    "arm": arm, "status": status,
-                    "cause": arm_doc.get("failure") or arm_doc.get("missing_reason")
-                    or "invalid_or_missing_endpoint",
+                    "arm": arm, "status": status, "cause": cause,
+                    "scope": arm_doc.get("missing_scope") or ("unit" if unit_stop is not None else "arm"),
                 })
                 continue
             if arm_doc.get("cap_stop") is True:
@@ -359,16 +431,25 @@ def validate_audits(audits: Mapping[str, Any], roster: Mapping[str, Any],
             raw_values[(task, int(seed), arm)] = raw_mean
             values[(task, int(seed), arm)] = raw_mean / sigma[task]
         # Optional first-disagreement traces for K vs P.
-        if "traces" in rec and _sealed_start(rec, cid, rec.get("attempt_id"), settlement):
+        if ("traces" in rec and _sealed_start(rec, cid, rec.get("attempt_id"), settlement)
+                and unit_stop is None and finalized):
             traces = rec["traces"]
             if not isinstance(traces, Mapping) or "K" not in traces or "P" not in traces:
                 raise B4FAnalysisError(f"audit start {cid}: traces must include K and P")
             traces_report[cid] = first_actionable_disagreement(traces["K"], traces["P"])
     missing_by_arm = {arm: sum(1 for m in missing if m["arm"] == arm) for arm in ARMS}
     missing_by_task = {task: sum(1 for m in missing if m["task"] == task) for task in TASKS}
+    # add. 128 (Science trace r3 item 6): arm-specific failures by cause and scope.
+    by_arm_cause: dict[str, dict[str, int]] = {arm: {} for arm in ARMS}
+    by_scope: dict[str, int] = {}
+    for m in missing:
+        by_arm_cause[m["arm"]][m["cause"]] = by_arm_cause[m["arm"]].get(m["cause"], 0) + 1
+        by_scope[m["scope"]] = by_scope.get(m["scope"], 0) + 1
     missingness = {
         "total_missing_endpoints": len(missing),
         "by_arm": missing_by_arm,
+        "by_arm_cause": by_arm_cause,
+        "by_scope": by_scope,
         "by_task": missing_by_task,
         "records": missing,
         "primary_missing": bool(missing_by_arm["K"] or missing_by_arm["P"]),
@@ -417,13 +498,15 @@ def _arm_summary(roster: Mapping[str, Any], raw_map: Mapping[tuple[str, int, str
 
 
 def analyze(audits: Mapping[str, Any], roster: Mapping[str, Any],
-            scoring_config: Mapping[str, Any], task_scales: Mapping[str, Any], *, settlements=None) -> dict[str, Any]:
+            scoring_config: Mapping[str, Any], task_scales: Mapping[str, Any], *, settlements=None,
+            finalizations=None) -> dict[str, Any]:
     """Run the frozen descriptive §4F analysis and return the report document."""
     try:
         scoring = R.check_scoring_rules(scoring_config)
     except R.RosterError as exc:
         raise B4FAnalysisError(str(exc)) from exc
-    values, meta = validate_audits(audits, roster, task_scales, settlements=settlements)
+    values, meta = validate_audits(audits, roster, task_scales, settlements=settlements,
+                                   finalizations=finalizations)
     raw_map = meta["raw"]
     sigma = meta["sigma_node"]
     missingness = meta["missingness"]

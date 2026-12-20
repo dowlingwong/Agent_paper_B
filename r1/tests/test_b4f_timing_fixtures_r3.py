@@ -375,12 +375,13 @@ def test_unit_stopped_before_its_audit_has_no_analysis_record(base_order1, tmp_p
                                              (0.25, "budget_stop_independent_deadman_release")])
 def test_unit_deadline_inside_the_audit_still_scores_the_start(base, tmp_path, monkeypatch, fit_s,
                                                                recorded):  # noqa: F811
-    """Boundary gap (audit interruption). The same U_max trigger one heartbeat earlier (r2_umax_boundary_at)
-    gives no scored endpoint; fired while the CPU audit runs, the stop hook releases the card but nothing
-    stops the audit, the unit settles 'stopped' with the audit digest and seals, and the frozen analysis
-    accepts all four endpoints (it does not read the settlement status). The monitor stops heartbeating at
-    the budget stop; an audit lasting > 5 s after it lets the independent dead-man fire and overwrite the
-    recorded stop reason (40 fits x 0.25 s), while the event log keeps the deadline first."""
+    """Boundary gap (audit interruption), add. 127; **closed by add. 128 (D14)**. Fired while the CPU audit
+    runs (default path, no controller link), the stop hook releases the card but nothing stops the audit and
+    the unit settles 'stopped' with the audit digest and seals. Since add. 128 the analysis reads the unit
+    stop through settlement and scores **no** endpoint of the start, as when the same trigger fires one
+    heartbeat earlier (r2_umax_boundary_at). The monitor stops heartbeating at the budget stop; an audit
+    lasting > 5 s after it lets the independent dead-man fire and overwrite ``stop_reason`` (40 fits x
+    0.25 s); since add. 128 (D16) ``first_stop_reason`` keeps the deadline."""
     running = threading.Event()
     real_factory = T.X._audit_runner_factory
 
@@ -414,7 +415,11 @@ def test_unit_deadline_inside_the_audit_still_scores_the_start(base, tmp_path, m
         "unit_status": term.get("status"), "recorded_stop_reason": fp["budget_stop_reason"],
         "stop_events": events, "per_arm_records": _arm_records(fp), "analysis": analysis})
     assert events and events[0] == ("budget_stop", "held_card_seconds_deadline"), events
-    assert analysis["status"] == "OK" and analysis["missingness"]["total_missing_endpoints"] == 0
+    budget = json.loads((tmp_path / "budget.json").read_text())
+    assert budget["first_stop_reason"] == "budget_stop_held_card_seconds_deadline"          # D16
+    assert analysis["status"] == "MISSING_PRIMARY"                                          # D14 closed
+    assert analysis["missingness"]["total_missing_endpoints"] == 4
+    assert all(m["cause"].startswith("unit_stop: ") for m in analysis["missingness"]["records"])
 
 
 @pytest.mark.parametrize("arm,index,score_changes", [("K", 3, True), ("L", 9, False), ("L", 4, True),

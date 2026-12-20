@@ -41,6 +41,28 @@ class B4FRunnerError(RuntimeError):
     """The §4F unit runner cannot proceed under the launch binding."""
 
 
+class B4FUnitStop(RuntimeError):
+    """add. 128 (controller path only): a unit stop observed between audit fits; the audit is interrupted."""
+
+
+def _arm_cause(term: Mapping[str, Any]) -> str:
+    """add. 128: the controller cause of an ineligible arm terminal (scope from b4f_controller.CAUSE_SCOPE)."""
+    status, stop_class, error = term.get("status"), term.get("stop_class"), str(term.get("error") or "")
+    if status == "STOP" and stop_class == "limit_hit":
+        return "run_limit_hit"
+    if status == "STOP" and stop_class == "fallback_stop":
+        return "sidecar_fallback_stop"
+    if status == "STOP" and stop_class == "digest_or_pin_drift":
+        return "pin_drift"
+    if status == "INFRASTRUCTURE_STOP" and stop_class == "transport_loss":
+        return "proposer_transport_loss"
+    if status == "INFRASTRUCTURE_STOP" and stop_class == "service_lost":
+        return "sidecar_lost" if error.startswith("SidecarLost") else "proposer_service_lost"
+    if status == "BUDGET_STOP":
+        return "arm_budget_stop"
+    return "invalid_search_terminal"
+
+
 # Exact production identities declared in the §4F stage record
 # (reports/20261219-4f-stage-record/execution_plan.json).  Launch-path
 # module:name declarations are resolved at binding validation, must be
@@ -581,7 +603,7 @@ class B4FUnitRunner:
                  weight_gate_state_path: str | Path | None = None,
                  weight_gate_inputs: Mapping[str, Any] | None = None,
                  executor_config: Mapping[str, Any] | str | Path | None = None,
-                 lane: Any = None):
+                 lane: Any = None, controller_link: Any = None):
         if not unit_id or not attempt_id or not host or not card:
             raise B4FRunnerError("unit_id, attempt_id, host and card are required")
         # add. 80 C1: on an Ada lane the card is the binder's, already acquired and journaled;
@@ -665,6 +687,58 @@ class B4FUnitRunner:
         self._monitor_stop = threading.Event()
         self._monitor_thread: threading.Thread | None = None
         self._lock = threading.Lock()
+        # add. 128 (INACTIVE: None on every existing path). A b4f_controller.UnitLink: durable per-arm seals,
+        # the ladder checks before each arm, before the audit and between audit fits, the first unit stop,
+        # audit completion and the fsynced settlement the independent controller binds.
+        self.controller_link = controller_link
+        if controller_link is not None:
+            from r1.c3 import b4f_controller as BC
+            if type(controller_link) is not BC.UnitLink or controller_link.unit_id != self.unit_id \
+                    or controller_link.attempt_id != self.attempt_id:
+                raise B4FRunnerError("controller_link must be the UnitLink of this unit and attempt")
+
+    # ---- add. 128 controller path (inactive unless controller_link is given) ----
+    def _link_stop(self, reason: str) -> None:
+        if self._stop_reason is None:
+            self._stop_reason = str(reason)
+        self._stop_event.set()
+        if self.controller_link is not None:
+            self.controller_link.unit_stop(str(reason))
+
+    def _link_check(self, phase: str) -> bool:
+        """True when the ladder cuts the start at ``phase`` (the stop is recorded first)."""
+        if self.controller_link is None:
+            return False
+        verdict = self.controller_link.check(phase)
+        if verdict.get("action") != "continue":
+            self._link_stop("ladder_" + str(verdict.get("reason")))
+            return True
+        return False
+
+    def _link_audit_fit(self) -> Callable[..., Any]:
+        link = self.controller_link
+        fits = {"n": 0}
+
+        def audit_fit(*, cpu_seconds: float) -> dict[str, Any]:
+            # A unit stop from any source (watchdog, dead-man, ladder) ends the audit before the next fit.
+            if self._stop_event.is_set() or self.budget.state.get("stopped"):
+                self._link_stop(self._stop_reason or str(self.budget.state.get("stop_reason") or "unit_stopped"))
+                raise B4FUnitStop("unit stopped before an audit fit")
+            if self._link_check("audit"):
+                raise B4FUnitStop("audit deadline")
+            result = self.charge_audit_fit(cpu_seconds=cpu_seconds)
+            fits["n"] += 1
+            link.audit_fit(fits["n"])
+            return result
+        audit_fit.fits = fits  # type: ignore[attr-defined]
+        return audit_fit
+
+    def _write_unit_terminal(self, record: Mapping[str, Any]) -> None:
+        if self.controller_link is not None:
+            from r1.c3 import b4f_durable as DU
+            DU.atomic_json_durable(self.attempt_root / "terminal.json", record)
+        else:
+            _atomic_json(self.attempt_root / "terminal.json", record)
 
     @staticmethod
     def _load_executor_config(executor_config: Any) -> dict[str, Any]:
@@ -827,7 +901,7 @@ class B4FUnitRunner:
         self.admitted = False
         self._release_confirmed = False
         if self.attempt_root.exists():
-            _atomic_json(self.attempt_root / "terminal.json", record)
+            self._write_unit_terminal(record)
             self.terminal = record
         return {"released": True, "settled": record,
                 "release_result": release,
@@ -982,6 +1056,8 @@ class B4FUnitRunner:
         if result.get("action") == "budget_stop":
             self._stop_reason = str(result.get("reason") or "budget_stop")
             self._stop_event.set()
+            if self.controller_link is not None:
+                self.controller_link.unit_stop(self._stop_reason)
         return result
 
     def heartbeat_once(self, stop_hook: Callable[[str, str], Mapping[str, Any] | None] | None = None) -> dict[str, Any]:
@@ -1073,9 +1149,16 @@ class B4FUnitRunner:
         audit_unit_open = False
         audit_result = None
         audit_settled = False
+        link = self.controller_link
+        if link is not None:
+            link.begin(self.arm_order)
+            if self._stop_reason is not None:
+                link.unit_stop(self._stop_reason)
         try:
             for index, arm in enumerate(self.arm_order):
                 if self._stop_event.is_set() or self.budget.state["stopped"]:
+                    break
+                if self._link_check("before_arm"):
                     break
                 hb = self.heartbeat_once()
                 if hb.get("action") == "budget_stop":
@@ -1095,24 +1178,48 @@ class B4FUnitRunner:
                     from r1.c3 import b4f_analysis as analysis
                     term = dict(result)
                     term.pop("terminal_path", None)
-                    if not analysis.eligible_terminal(term, self.unit_id, arm, self.attempt_id,
-                                                      term.get("final_snapshot_sha256")):
+                    eligible = analysis.eligible_terminal(term, self.unit_id, arm, self.attempt_id,
+                                                          term.get("final_snapshot_sha256"))
+                    if link is not None:
+                        # add. 128: the arm's seal is durable when the arm ends, before anything else runs.
+                        link.arm_seal(arm, analysis.terminal_digest(term), status=term.get("status"),
+                                      stop_class=term.get("stop_class"), eligible=bool(eligible))
+                        if not eligible:
+                            link.arm_incident(arm, _arm_cause(term), status=term.get("status"),
+                                              stop_class=term.get("stop_class"))
+                    if not eligible:
                         invalid_arms.append(campaign_id)
                         continue
                     self.consumers.terminal_seals[arm] = analysis.terminal_digest(term)
                 complete_arms.append(campaign_id)
-            if not self._stop_event.is_set() and not self.budget.state["stopped"] and audit_fn is not None:
+            if (not self._stop_event.is_set() and not self.budget.state["stopped"] and audit_fn is not None
+                    and not self._link_check("before_audit")):
                 hb = self.heartbeat_once()
                 if hb.get("action") != "budget_stop":
                     self.admit_audit_unit()
                     audit_unit_open = True
                     audit_limits = (self.consumers.campaign_limits("K")
                                     if self.consumers is not None else None)
+                    audit_fit_cb = self.charge_audit_fit
+                    if link is not None:
+                        link.audit_begin()
+                        audit_fit_cb = self._link_audit_fit()
                     audit_result = audit_fn(
                         unit_id=self.unit_id, attempt_id=self.attempt_id,
                         attempt_root=self.attempt_root, consumers=self.consumers,
-                        audit_fit=self.charge_audit_fit, limits=audit_limits,
+                        audit_fit=audit_fit_cb, limits=audit_limits,
                         executor_config=self.executor_config)
+                    if link is not None:
+                        # A stop that fired during or after the last fit is still a unit stop: the
+                        # settlement records it and the start is not scored (no early exit needed here).
+                        if self._stop_event.is_set() or self.budget.state.get("stopped"):
+                            self._link_stop(self._stop_reason
+                                            or str(self.budget.state.get("stop_reason") or "unit_stopped"))
+                        elif not (isinstance(audit_result, Mapping)
+                                  and audit_result.get("status") == "environment_refusal"):
+                            link.audit_complete(audit_result.get("audit_start_sha256")
+                                                if isinstance(audit_result, Mapping) else None,
+                                                fits=audit_fit_cb.fits["n"])
                     # The audit executor charges the durable B4FAuditGuard through
                     # the audit_fit callback before every fit; do not charge again.
                     if (isinstance(audit_result, Mapping)
@@ -1142,6 +1249,9 @@ class B4FUnitRunner:
         status = "stopped" if stopped else ("interrupted" if error is not None else "complete")
         if invalid_arms and status == "complete":
             status = "interrupted"
+        if link is not None and stopped:
+            link.unit_stop(self._stop_reason or str(self.budget.state.get("stop_reason") or "unit_stopped"))
+        self._isolated_only = bool(invalid_arms and error is None and not stopped)
         sample = self._telemetry()
         started = (self.budget.state.get("active") or {}).get("started_at")
         observed = sample.get("observed_card_seconds")
@@ -1155,6 +1265,8 @@ class B4FUnitRunner:
                                        "terminal_seals": getattr(self.consumers, "terminal_seals", {}),
                                        "error": error,
                                        "stop_reason": self._stop_reason,
+                                       # add. 128 (D16): the first stop cause, never overwritten.
+                                       "first_stop_reason": self.budget.state.get("first_stop_reason"),
                                        "weight_gate": self.weight_gate_result,
                                        "telemetry": sample})
         record["error"] = error
@@ -1164,7 +1276,9 @@ class B4FUnitRunner:
             raise B4FRunnerError(
                 "lease release unconfirmed; unit remains unsettled and active")
         if "charged_card_seconds" in record and self.attempt_root.exists():
-            _atomic_json(self.attempt_root / "terminal.json", record)
+            self._write_unit_terminal(record)
+        if link is not None and "charged_card_seconds" in record:
+            link.settlement(record)
         self.terminal = record
         if error is not None:
             raise B4FRunnerError(error)
@@ -1176,7 +1290,11 @@ class B4FUnitRunner:
         # Call site 3: persist STOP (when interrupted/stopped), confirm bounded
         # release of the card/lease, and only then stop the dead-man and settle.
         if self.budget.state.get("active") is not None:
-            if status in {"stopped", "interrupted"} or self.budget.state.get("stopped"):
+            # add. 128 (controller path only): a unit "interrupted" solely by isolated arm failures, with
+            # no error and no stop, is not a unit STOP; its arms stay missing and the campaign continues.
+            isolated_only = bool(self.controller_link is not None and getattr(self, "_isolated_only", False)
+                                 and status == "interrupted" and not self.budget.state.get("stopped"))
+            if (status in {"stopped", "interrupted"} or self.budget.state.get("stopped")) and not isolated_only:
                 if not self.budget.state.get("stopped"):
                     self.budget.persist_stop_before_release(self.unit_id, status)
             release = self._bounded_release_unit(status)
@@ -1209,7 +1327,7 @@ class B4FUnitRunner:
         self.admitted = False
         self.terminal = record
         if self.attempt_root.exists():
-            _atomic_json(self.attempt_root / "terminal.json", record)
+            self._write_unit_terminal(record)
         return record
 
     # ---- enforced refit/audit limits and loaded-weight gate call sites ----

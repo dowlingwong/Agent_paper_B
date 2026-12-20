@@ -232,6 +232,78 @@ def _balanced_arm_orders(per_task: int, rng: random.Random) -> list[list[str]]:
     return orders
 
 
+# ---- add. 128 (Science trace r3 item 5, D15): prospective arm-order correction. INACTIVE ----
+# The default rule stays the frozen 24-permutation cycle (shuffled per task) of the published stage roster.
+# The paired rule is selected only by ``build_roster(..., order_rule=ORDER_RULE_PAIRED)``.
+ORDER_RULE_CYCLE24 = "cycle24_shuffled_v1"
+ORDER_RULE_PAIRED = "williams_mirror_pairs_v1"
+ORDER_RULES = (ORDER_RULE_CYCLE24, ORDER_RULE_PAIRED)
+# Williams Latin square for four treatments (indices into ARMS = K, P, L, X): every arm once per position.
+_WILLIAMS = ((0, 1, 3, 2), (1, 2, 0, 3), (2, 3, 1, 0), (3, 0, 2, 1))
+
+
+def paired_balanced_orders(per_task: int, task_index: int) -> list[list[str]]:
+    """Deterministic, outcome-independent arm orders for one task.
+
+    Consecutive starts form mirror pairs (a Williams row and its reverse): within every pair each arm's
+    positions sum to 3, so every even prefix has equal mean positions (1.5) for K, P, L and X and K runs
+    before P in exactly half the starts; every 8 starts use each arm in each position twice. Rows start at
+    Williams row ``task_index mod 4`` and the pair orientation alternates with the task parity, so the one
+    residual row of an odd per-task count rotates across tasks (its first arm and its K/P precedence).
+    """
+    if type(per_task) is not int or per_task < 1:
+        raise RosterError("per_task must be a positive integer")
+    seq: list[list[str]] = []
+    k = 0
+    while len(seq) < per_task:
+        row = [ARMS[i] for i in _WILLIAMS[(task_index + k) % 4]]
+        pair = (row, row[::-1]) if task_index % 2 == 0 else (row[::-1], row)
+        seq.extend([list(pair[0]), list(pair[1])])
+        k += 1
+    return seq[:per_task]
+
+
+def order_balance(roster: Mapping[str, Any]) -> dict[str, Any]:
+    """Arm-position exposure of a roster: per task and overall position counts, mean positions and the
+    number of starts with K before P."""
+    def stats(rows):
+        pos = {arm: [0, 0, 0, 0] for arm in ARMS}
+        for row in rows:
+            for i, arm in enumerate(row["arm_order"]):
+                pos[arm][i] += 1
+        n = len(rows)
+        mean = {arm: (sum(i * c for i, c in enumerate(pos[arm])) / n if n else None) for arm in ARMS}
+        k_first = sum(row["arm_order"].index("K") < row["arm_order"].index("P") for row in rows)
+        return {"n": n, "positions": pos, "mean_position": mean, "K_before_P": k_first}
+    starts = list(roster["starts"])
+    return {"overall": stats(starts),
+            "by_task": {task: stats([r for r in starts if r["task"] == task]) for task in TASKS}}
+
+
+def check_order_rule(roster: Mapping[str, Any]) -> dict[str, Any]:
+    """Freeze check: recompute every arm order from the roster's declared rule and verify the balance
+    properties of the paired rule (equal mean positions and K/P precedence within each task up to one
+    residual start)."""
+    rule = roster.get("arm_order_rule", ORDER_RULE_CYCLE24)
+    if rule not in ORDER_RULES:
+        raise RosterError(f"unknown arm_order_rule {rule!r}")
+    report = order_balance(roster)
+    if rule == ORDER_RULE_PAIRED:
+        per_task = int(roster["starts_per_task"])
+        for task_index, task in enumerate(TASKS):
+            rows = [r for r in roster["starts"] if r["task"] == task]
+            if [r["arm_order"] for r in rows] != paired_balanced_orders(per_task, task_index):
+                raise RosterError(f"{task}: arm orders differ from {ORDER_RULE_PAIRED}")
+            st = report["by_task"][task]
+            if abs(2 * st["K_before_P"] - per_task) > 1:
+                raise RosterError(f"{task}: K/P precedence is not balanced")
+            sums = {arm: sum(i * c for i, c in enumerate(st["positions"][arm])) for arm in ARMS}
+            if max(sums.values()) - min(sums.values()) > 3:
+                raise RosterError(f"{task}: arm positions are not balanced")
+    return {"arm_order_rule": rule, "roster_sha256": roster.get("roster_sha256"),
+            "roster_file_sha256": canonical_roster_file_sha256(roster), **report}
+
+
 def _check_arm_balance(rows: Sequence[Mapping[str, Any]], per_task: int) -> dict[str, Any]:
     counts: dict[tuple[str, ...], int] = {}
     first = {arm: 0 for arm in ARMS}
@@ -376,7 +448,7 @@ def build_stage_roster() -> dict[str, Any]:
 
 
 def build_roster(n: int | None = None, *, c: float | None = None,
-                 seed: int = ROSTER_SEED) -> dict[str, Any]:
+                 seed: int = ROSTER_SEED, order_rule: str = ORDER_RULE_CYCLE24) -> dict[str, Any]:
     """Build the deterministic §4F roster and canonical digest.
 
     Supply either N or the qualified cost c; if both are given, N must equal
@@ -385,6 +457,8 @@ def build_roster(n: int | None = None, *, c: float | None = None,
     """
     if type(seed) is not int:
         raise RosterError("roster seed must be an integer")
+    if order_rule not in ORDER_RULES:
+        raise RosterError(f"unknown arm order rule {order_rule!r}")
     formula_info = None
     if c is not None:
         formula_info = compute_n(c)
@@ -405,7 +479,8 @@ def build_roster(n: int | None = None, *, c: float | None = None,
     for task_index, task in enumerate(TASKS):
         task_start_base = START_BASE + task_index * per_task
         task_starts = list(range(task_start_base, task_start_base + per_task))
-        orders = _balanced_arm_orders(per_task, rng)
+        orders = (_balanced_arm_orders(per_task, rng) if order_rule == ORDER_RULE_CYCLE24
+                  else paired_balanced_orders(per_task, task_index))
         for j, (start_seed, order) in enumerate(zip(task_starts, orders)):
             index = task_index * per_task + j
             audits = [AUDIT_BASE + index * AUDIT_K + k for k in range(AUDIT_K)]
@@ -436,6 +511,8 @@ def build_roster(n: int | None = None, *, c: float | None = None,
         "audit_block": [audit_seeds[0], audit_seeds[-1]],
         "starts": starts,
     }
+    if order_rule != ORDER_RULE_CYCLE24:
+        body["arm_order_rule"] = order_rule
     if formula_info is not None:
         body["qualified_c_gpu_hours"] = formula_info["c_gpu_hours"]
         body["n_formula"] = formula_info
@@ -524,6 +601,10 @@ def check_roster(roster: Mapping[str, Any]) -> dict[str, Any]:
         if len(rows) != per_task:
             raise RosterError(f"{task}: expected {per_task} starts, got {len(rows)}")
         balance[task] = _check_arm_balance(rows, per_task)
+    if "arm_order_rule" in roster:
+        if roster["arm_order_rule"] == ORDER_RULE_CYCLE24:
+            raise RosterError("the default arm order rule is never declared in the roster body")
+        check_order_rule(roster)
     start_seeds = sorted(seen_starts)
     audit_seeds = sorted(seen_audits)
     if roster.get("start_block") != [start_seeds[0], start_seeds[-1]]:

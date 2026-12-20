@@ -434,6 +434,12 @@ class B4FBudgetGuard:
         if self.state_path:
             _atomic_json(self.state_path, self.state)
 
+    def _note_stop(self, stop_reason: str) -> None:
+        """add. 128 (D16): keep the first stop cause and every later one; ``stop_reason`` is unchanged."""
+        if self.state.get("first_stop_reason") is None:
+            self.state["first_stop_reason"] = str(stop_reason)
+        self.state.setdefault("stop_incidents", []).append(str(stop_reason))
+
     @staticmethod
     def _start_id(unit_or_attempt_id: str) -> str:
         return re.sub(r"__a\d+$", "", str(unit_or_attempt_id))
@@ -511,6 +517,7 @@ class B4FBudgetGuard:
         """Persist the STOP durably before any release callback is invoked."""
         self.state["stopped"] = True
         self.state["stop_reason"] = stop_reason or ("budget_stop_" + str(reason))
+        self._note_stop(self.state["stop_reason"])
         active = self.state.get("active")
         if active is not None and str(active.get("unit_id")) == str(unit_id):
             active["deadline_triggered"] = True
@@ -535,6 +542,7 @@ class B4FBudgetGuard:
             if not self.state["stopped"] and decision["reason"] == "insufficient_balance_for_U_max_R_H":
                 self.state["stopped"] = True
                 self.state["stop_reason"] = "budget_stop_before_admission"
+                self._note_stop(self.state["stop_reason"])
                 self._event("budget_stop_before_admission",
                             balance_gpu_h=self.admission_balance_gpu_h,
                             required_gpu_h=ADMIT_RESERVE_GPU_H, candidate_unit=unit_id)
@@ -794,6 +802,7 @@ class B4FBudgetGuard:
                 reason = "balance_reserve_would_be_exhausted"
             self.state["stopped"] = True
             self.state["stop_reason"] = "budget_stop_" + reason
+            self._note_stop(self.state["stop_reason"])
             active["stop_hook_called"] = True
             evidence = dict(active.get("evidence") or {})
             evidence.setdefault("interrupted", True)
@@ -858,6 +867,7 @@ class B4FBudgetGuard:
         if overrun:
             self.state["stopped"] = True
             self.state["stop_reason"] = "budget_stop_overrun_attempt"
+            self._note_stop(self.state["stop_reason"])
             charged = available_card_seconds
         stopped_or_interrupted = (bool(active.get("deadline_triggered")) or bool(active.get("uncertain"))
                                   or bool(self.state["stopped"]) or overrun
