@@ -33,11 +33,14 @@ JOBS = {
 # Clocks, all relative to JobCurrentStartDate (the claim start; input transfer and image start are inside it).
 TRANSFER_IN_BOUND_S = 300         # r4 19 Dec: 274 s input transfer (image start included)
 MIN_RUN_S = 120                   # probe work after the transfer (E3 cuobjdump <= 120 s is the longest step)
-DEADMAN_CLAIM_S = 480             # layer 1, in-job, anchored at JobCurrentStartDate (probe --deadman-claim-s)
+DEADMAN_CLAIM_S = 420             # layer 1, in-job, anchored at JobCurrentStartDate (probe --deadman-claim-s)
 IN_JOB_STOP_S = 30                # dead-man fire -> records fsynced -> process exit (context released by exit)
-ALLOWED_JOB_DURATION_S = 510      # layer 2, startd, execution-relative (>= claim-relative): never before 1 + stop
-HOLD_AFTER_S = 540                # layer 3, schedd periodic_hold on time() - JobCurrentStartDate (F1: >= 1 + stop)
-ASSUMED_PERIODIC_INTERVAL_S = 60  # HTCondor default; TOpAS value UNREAD (G1/G4) -> read live before submission
+ALLOWED_JOB_DURATION_S = 450      # layer 2, startd, execution-relative (>= claim-relative): never before 1 + stop
+HOLD_AFTER_S = 460                # layer 3, schedd periodic_hold on time() - JobCurrentStartDate (F1: >= 1 + stop)
+# add. 152: Science's worst case for the schedd evaluation delay. The HTCondor default is 60; the TOpAS value is
+# UNREAD (G1/G4) and must be read live (<= this) before submission. The bound is computed at this worst case.
+ASSUMED_PERIODIC_INTERVAL_S = 120
+HEARTBEAT_ATTR = "PbcHeartbeat"   # add. 152 S4: live heartbeat in the schedd's job ad (condor_chirp), not in-job
 JOB_MAX_VACATE_TIME_S = 30        # grace between SIGTERM and SIGKILL
 TRANSFER_OUT_BOUND_S = 30         # records.jsonl + logs, a few kB
 REQUEST_WALLTIME_S = 720          # layer 4, ETP: remote jobs need +RequestWalltime (s); outermost, = the reserve
@@ -81,6 +84,7 @@ def render_submit(key: str, probe_name: str = "b4f_a100q_probe.py") -> str:
         "request_memory = 16GB",
         "request_disk = 2GB",
         "+RemoteJob = True",
+        "+WantIOProxy = True",
         f"+RequestWalltime = {REQUEST_WALLTIME_S}",
         f'+PbcKey = "{key}"',
         "max_retries = 0",

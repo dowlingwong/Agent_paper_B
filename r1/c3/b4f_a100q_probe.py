@@ -41,7 +41,23 @@ PROBE_VERSION = "a100q-probe/rev3"
 IDLE_BASELINE_MIB = 4          # A100-PCIE-40GB idle reading, TOpAS 19 Dec r4 (760398.0 baseline/after)
 CONTEXT_MIB = 64
 DEADMAN_S = 420                # rev 2 value (in-job-start relative); kept for the record, not used by rev 3
-DEADMAN_CLAIM_S = 480          # rev 3: dead-man anchored at JobCurrentStartDate; outer limits in b4f_a100q_jobs
+DEADMAN_CLAIM_S = 420          # rev 3: dead-man anchored at JobCurrentStartDate; outer limits in b4f_a100q_jobs
+HEARTBEAT_ATTR = "PbcHeartbeat"  # add. 152 S4: written to the schedd job ad by condor_chirp (independently read)
+
+
+def chirp_heartbeat(n: int, t: float) -> dict[str, Any]:
+    """add. 152 S4: publish a live heartbeat outside the job (the schedd's job ad, via the I/O proxy). The
+    Coordinator reads it before the deliberate vacate; a missing heartbeat means no vacate (progression stops)."""
+    exe = None
+    for cand in (os.path.join(os.environ.get("_CONDOR_LIBEXEC", ""), "condor_chirp"), "/usr/libexec/condor/condor_chirp",
+                 "/usr/bin/condor_chirp"):
+        if cand and os.path.isfile(cand) and os.access(cand, os.X_OK):
+            exe = cand
+            break
+    if exe is None:
+        return {"chirp": None, "error": "condor_chirp not found"}
+    r = _run([exe, "set_job_attr", HEARTBEAT_ATTR, f'"{n}@{t:.3f}"'], timeout=10)
+    return {"chirp": exe, "rc": r.get("rc"), "error": r.get("error")}
 NVIDIA_NODE = re.compile(r"^nvidia(\d+)$")
 LIBGGML_CUDA = "/opt/r1/llama/bin/libggml-cuda.so"   # Dockerfile 3c54a0e89 l.146: build/bin copied to /opt/r1/llama/bin
 LIBGGML_CUDA_SHA256 = "56bdbdc3bcfa109e57406af682c991ea4b1250d946a0ab95e6fc8135ac79859a"
@@ -388,7 +404,7 @@ def run(mode: str, out: str, job_ad: str | None, machine_ad: str | None,
             torch.cuda.synchronize()
             n += 1
             if n % 10 == 0:
-                rec.write("V0-heartbeat", n=n)
+                rec.write("V0-heartbeat", n=n, independent=chirp_heartbeat(n, time.time()))
             time.sleep(1.0)
         rec.write("V1", signal=stop["sig"], t_signal=stop["t"], deadman=stop["sig"] is None, kernels=n)
     del buf

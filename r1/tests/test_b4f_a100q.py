@@ -160,10 +160,12 @@ def test_check_ad_refuses_every_etp_rule_break(mut, needle):
 
 
 def test_720_bounds_every_billable_phase_and_layers_are_ordered():
-    b = J.billable_bound()
-    assert b["within"] and b["worst_gpu_s"] == 660 and b["margin_s"] == 60 and b["layer_order_ok"]
-    assert b["interval_break_even_s"] == 120
-    assert not J.billable_bound(periodic_interval_s=121)["within"]
+    b = J.billable_bound()   # add. 152: at Science's worst-case evaluation delay of 120 s
+    assert J.ASSUMED_PERIODIC_INTERVAL_S == 120
+    assert b["within"] and b["worst_gpu_s"] == 460 + 120 + 30 + 30 == 640 and b["margin_s"] == 80
+    assert b["layer_order_ok"] and b["interval_break_even_s"] == 200
+    assert not J.billable_bound(periodic_interval_s=201)["within"]
+    assert not J.billable_bound(transfer_out_s=111)["within"]
 
 
 def test_layer_map_dead_man_first_and_walltime_covers_the_transfer():
@@ -175,10 +177,28 @@ def test_layer_map_dead_man_first_and_walltime_covers_the_transfer():
     # rev 2 defect: a 420 s dead-man from the in-job start after the r4 274 s transfer fires at claim + 694 s,
     # after the 540 s hold -> refused when expressed on the claim clock
     assert any("dead-man stop" in m for m in J.layer_map(deadman_claim_s=274 + 420)["violations"])
-    assert any("allowed_job_duration" in m for m in J.layer_map(allowed_s=480)["violations"])
-    assert any("less than" in m for m in J.layer_map(transfer_in_bound_s=400)["violations"])
-    assert any("below hold" in m for m in J.layer_map(walltime_s=650)["violations"])
+    assert any("allowed_job_duration" in m for m in J.layer_map(allowed_s=440)["violations"])
+    assert any("less than" in m for m in J.layer_map(transfer_in_bound_s=301)["violations"])
+    assert any("below hold" in m for m in J.layer_map(walltime_s=630)["violations"])
     assert any("exceeds the reserve" in m for m in J.layer_map(walltime_s=721)["violations"])
+    # the rev 3 first draft (480/510/540) leaves no margin at a 120 s evaluation delay: 540+120+30+30 = 720
+    assert J.layer_map(deadman_claim_s=480, allowed_s=510, hold_after_s=540)["layer3_periodic_hold"]["removed_by"] == 720
+
+
+def test_heartbeat_is_published_outside_the_job_or_reported_missing(tmp_path, monkeypatch):
+    calls = []
+    monkeypatch.setattr(P, "_run", lambda cmd, timeout=30: calls.append(cmd) or {"rc": 0})
+    monkeypatch.setenv("_CONDOR_LIBEXEC", str(tmp_path))
+    assert P.chirp_heartbeat(10, 5.0)["error"] == "condor_chirp not found" or calls
+    exe = tmp_path / "condor_chirp"
+    exe.write_text("#!/bin/sh\n")
+    exe.chmod(0o755)
+    calls.clear()
+    r = P.chirp_heartbeat(10, 5.0)
+    assert r["chirp"] == str(exe) and r["rc"] == 0
+    assert calls == [[str(exe), "set_job_attr", P.HEARTBEAT_ATTR, '"10@5.000"']] and P.HEARTBEAT_ATTR == J.HEARTBEAT_ATTR
+    for key in J.JOBS:
+        assert "+WantIOProxy = True" in J.render_submit(key)
 
 
 @pytest.mark.parametrize("nvd,ok", [("GPU-adfd71c5", True), ("gpu-ADFD71C5", True), ("GPU-adfd71c6", False),
