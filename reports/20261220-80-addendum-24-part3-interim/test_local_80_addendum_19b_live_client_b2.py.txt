@@ -1,0 +1,159 @@
+"""Local -80 addendum 19 pre-review at a857b42e2 (B2): the real ``tap_client`` on the pinned stack.
+
+Harness client/manager bytes are identical at 51c4a169 and 9bb4168. Only the httpx transport is
+replaced (MockTransport injected into the fresh client that ``tap_client`` builds); the WireTap
+event hooks, the OpenAI SDK and langchain-openai run unmodified. No network, server or GPU.
+
+``test_FINDING_*`` pass when they demonstrate a gap.
+"""
+import json
+
+import httpx
+import pytest
+from langchain_core.messages import HumanMessage
+from langchain_openai import ChatOpenAI
+
+from autoresearch.llm.transport_retry import TransportRetryPolicy, classify_transport_error, invoke_with_retry
+from r1.c3 import b4f_proposals as P
+
+SENT = []
+MODE = {}
+_RealClient = httpx.Client
+
+
+def handler(request):
+    SENT.append(request.content)
+    if MODE.get("drop"):
+        raise httpx.ReadError("connection reset by peer", request=request)
+    if MODE["status"] != 200:
+        return httpx.Response(MODE["status"], json={"error": "x"})
+    body = {"id": "x", "object": "chat.completion", "created": 0, "model": "m",
+            "choices": [{"index": 0, "finish_reason": MODE["finish"],
+                         "message": {"role": "assistant", "content": MODE["content"]}}]}
+    body["usage"] = {"prompt_tokens": 5, "completion_tokens": MODE["y"], "total_tokens": 5 + MODE["y"]}
+    return httpx.Response(200, json=body)
+
+
+class MockedClient(_RealClient):
+    def __init__(self, *a, **kw):
+        kw["transport"] = httpx.MockTransport(handler)
+        super().__init__(*a, **kw)
+
+
+@pytest.fixture(autouse=True)
+def reset():
+    SENT.clear()
+    MODE.clear()
+    MODE.update(finish="stop", y=10, status=200, content='{"edit": 1}')
+
+
+def harness_like_llm(**extra):
+    # the pinned _build_chat_model for provider llamacpp: max_retries=0, cache_prompt in extra_body
+    kw = dict(model="m", base_url="http://127.0.0.1:9/v1", api_key="x", temperature=0.7, seed=3,
+              max_retries=0, extra_body={"cache_prompt": False})
+    kw.update(extra)
+    return ChatOpenAI(**kw)
+
+
+def chat(**extra):
+    sink = []
+    llm = harness_like_llm(**extra)
+    httpx.Client = MockedClient  # only while the real tap_client builds its fresh client
+    try:
+        c = P.OptionBChat(llm, sink)
+    finally:
+        httpx.Client = _RealClient
+    assert isinstance(c._inner.root_client._client, MockedClient)
+    return c, sink
+
+
+def test_real_tap_seals_sent_and_received_bytes():
+    c, sink = chat()
+    resp = c.invoke([HumanMessage(content="hi")])
+    assert resp.content == '{"edit": 1}' and len(SENT) == 1
+    rec = sink[0]
+    assert bytes.fromhex(rec["wire"]) == SENT[0]
+    assert json.loads(SENT[0])["max_tokens"] == 1024 and json.loads(SENT[0])["cache_prompt"] is False
+    P.ingress_guard(SENT[0])
+    P.admit(SENT[0], {**json.loads(SENT[0]), "max_tokens": 4096})
+
+
+def test_length_stop_blanked_and_sealed():
+    MODE.update(finish="length", y=1024, content='{"edit": 1')
+    c, sink = chat()
+    assert c.invoke([HumanMessage(content="hi")]).content == ""
+    assert sink[0]["length"] and sink[0]["invalid_call"]
+    raw = json.loads(bytes.fromhex(sink[0]["response"]["raw"]))
+    assert raw["choices"][0]["finish_reason"] == "length"
+
+
+def test_per_call_extra_body_dropping_cap_is_refused_before_send():
+    c, _ = chat()
+    with pytest.raises(ValueError, match="ingress guard refused"):
+        c.invoke([HumanMessage(content="hi")], extra_body={"cache_prompt": False})
+    assert SENT == []
+
+
+def test_guard_refusal_is_not_retryable():
+    c, _ = chat()
+    with pytest.raises(ValueError) as ei:
+        c.invoke([HumanMessage(content="hi")], extra_body={"n_predict": 5})
+    assert classify_transport_error(ei.value) is None and SENT == []
+
+
+def test_server_over_cap_raises():
+    MODE.update(y=1500)
+    c, _ = chat()
+    with pytest.raises(Exception):
+        c.invoke([HumanMessage(content="hi")])
+
+
+def test_5xx_stays_retryable_under_harness_policy():
+    MODE.update(status=503)
+    c, sink = chat()
+    with pytest.raises(Exception) as ei:
+        c.invoke([HumanMessage(content="hi")])
+    assert classify_transport_error(ei.value) == "server_5xx"
+    assert sink == []
+
+
+def test_harness_retry_after_5xx_then_success_records_one_call():
+    c, sink = chat()
+    calls = {"n": 0}
+
+    def once():
+        calls["n"] += 1
+        MODE["status"] = 503 if calls["n"] == 1 else 200
+        return c.invoke([HumanMessage(content="hi")])
+
+    resp, attempts = invoke_with_retry(once, TransportRetryPolicy(max_attempts=3, backoff_seconds=(0, 0)),
+                                       sleep=lambda s: None)
+    assert resp.content == '{"edit": 1}' and len(attempts) == 2 and len(SENT) == 2
+    assert len(sink) == 1
+
+
+def test_FINDING_failed_attempt_bytes_not_in_sealed_record():
+    """A 5xx or dropped attempt was sent (and may have generated tokens) but its bytes stay only in
+    the per-call WireTap, which is discarded; the sealed proposal record has the successful
+    exchange only."""
+    c, sink = chat()
+    calls = {"n": 0}
+
+    def once():
+        calls["n"] += 1
+        MODE["drop"] = calls["n"] == 1
+        return c.invoke([HumanMessage(content="hi")])
+
+    invoke_with_retry(once, TransportRetryPolicy(max_attempts=3, backoff_seconds=(0, 0)), sleep=lambda s: None)
+    assert len(SENT) == 2 and len(sink) == 1
+    assert c._tap.unanswered == [SENT[0]]          # kept in memory only
+    assert set(sink[0]) & {"unanswered", "attempts"} == set()
+
+
+def test_content_not_compared_with_raw_bytes_NOTE():
+    """Only finish_reason and the token counts are cross-checked against the raw bytes; content
+    comes from the SDK parse of the same bytes, so this is a completeness note, not a gap."""
+    c, sink = chat()
+    resp = c.invoke([HumanMessage(content="hi")])
+    raw = json.loads(bytes.fromhex(sink[0]["response"]["raw"]))
+    assert raw["choices"][0]["message"]["content"] == resp.content

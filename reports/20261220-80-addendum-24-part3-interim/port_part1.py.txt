@@ -1,0 +1,62 @@
+"""Port the -80 add. 19 part-1 proposal tests to the sealed raw exchange introduced by B2 (a857b42e2)."""
+import sys
+
+src = open(sys.argv[1]).read()
+old_resp = src[src.index("def response("):src.index("class Validator")]
+new_resp = '''def response(reason="stop", generated=50, content='{"edit": 1}', prompt=PROMPT, **over):
+    """Sealed exchange at a857b42e2+: {"status": int, "raw": hex of the received body bytes}."""
+    usage = {"prompt_tokens": prompt, "completion_tokens": generated}
+    usage.update(over.pop("usage_extra", {}))
+    body = {"choices": [{"index": 0, "finish_reason": reason,
+                         "message": {"role": "assistant", "content": content}}],
+            "usage": usage}
+    raw = json.dumps(body).encode()
+    if over.pop("body_truncated", False) is not False:
+        raw = raw[:-7]                                  # truncated body bytes
+    if over.pop("two_choices", False):
+        body["choices"].append(body["choices"][0])
+        raw = json.dumps(body).encode()
+    out = {"status": over.pop("status", 200), "raw": raw.hex()}
+    out.update(over)
+    return out
+
+
+'''
+src = src.replace(old_resp, new_resp)
+
+old_cases = '''    lambda w: w + b" ",                                                 # whitespace
+    lambda w: json.dumps(json.loads(w), sort_keys=True).encode(),       # re-ordered keys
+])
+def test_admit_refuses_altered_wire'''
+assert old_cases in src
+src = src.replace(old_cases, '''])
+def test_admit_refuses_altered_wire''')
+
+anchor = "def test_admit_refuses_a_different_call():"
+assert anchor in src
+src = src.replace(anchor, '''@pytest.mark.parametrize("mutate", [
+    lambda w: w + b" ",                                                 # whitespace
+    lambda w: json.dumps(json.loads(w), sort_keys=True).encode(),       # re-ordered keys
+])
+def test_admit_accepts_same_body_other_bytes_B2(mutate):
+    """B2 (add. 71): admission takes the bytes actually sent and compares the parsed body type-exactly."""
+    p.admit(mutate(p.serialize(tmpl(3))), tmpl(3))
+
+
+def test_consume_refuses_extra_response_field():
+    with pytest.raises(ValueError):
+        p.consume(tmpl(), p.serialize(tmpl()), response(json={"x": 1}), Validator())
+
+
+''' + anchor)
+
+old_two = '''    resp = response()
+    resp["json"]["choices"].append(resp["json"]["choices"][0])
+    with pytest.raises(ValueError):'''
+assert old_two in src
+src = src.replace(old_two, '''    resp = response(two_choices=True)
+    with pytest.raises(ValueError):''')
+src = src.replace("Local -80 addendum 19: independent",
+                  "Local -80 addendum 24 (port of addendum 19 part 1 to the sealed raw exchange): independent")
+open(sys.argv[2], "w").write(src)
+print("ported", src.count("def test_"), "tests")

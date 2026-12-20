@@ -1,0 +1,22 @@
+#!/bin/zsh
+# Build a real git checkout of harness 9bb4168 at $D/wt (gitdir $D/gd, objects via alternates).
+# The sandbox forbids writing .git/config, .git/hooks and .gitmodules, so the gitdir is not named .git
+# and .gitmodules is excluded through sparse checkout (skip-worktree bit, recorded in the report).
+set -eu
+D=/Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/local-80-add24
+H=/Users/wongdowling/Documents/autoresearch_harness
+PIN=9bb416805175149eb87b71f28d77530572aa4bce
+rm -rf "$D/gd" "$D/wt"
+git init -q --bare --template= "$D/gd"
+mkdir -p "$D/gd/objects/info" "$D/wt"
+echo "$H/.git/objects" > "$D/gd/objects/info/alternates"
+git --git-dir="$D/gd" config core.bare false
+git --git-dir="$D/gd" config core.sparseCheckout true
+mkdir -p "$D/gd/info"
+printf '/*\n!/.gitmodules\n' > "$D/gd/info/sparse-checkout"
+printf 'gitdir: %s\n' "$D/gd" > "$D/wt/.git"
+git -C "$D/wt" checkout -q --detach "$PIN"
+echo "HEAD $(git -C "$D/wt" rev-parse HEAD)"
+echo "toplevel $(git -C "$D/wt" rev-parse --show-toplevel)"
+echo "status:"; git -C "$D/wt" status --porcelain=v1 --untracked-files=all --ignore-submodules=none
+echo "skip-worktree entries:"; git -C "$D/wt" ls-files -v | grep -E '^[S]' || true

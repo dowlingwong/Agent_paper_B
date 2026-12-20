@@ -1,0 +1,22 @@
+#!/bin/zsh
+# -80 add. 24: check_imported_harness on a real 9bb4168 checkout, at a given research SHA.
+set -u
+SHA="$1"
+W=/Users/wongdowling/Documents/agent_paper_B-workers/local
+D="$W/.scratch/local-80-add24"
+TIP="$D/tip-$SHA"
+OUT="$D/out-$SHA"
+PY="$W/.scratch/card40-venv/venv/bin/python"
+mkdir -p "$OUT"
+test -d "$TIP/r1" || { echo "run run_pre.sh first"; exit 2; }
+cp "$D"/indep_h/*.py "$TIP/r1/tests/"
+export AR_HARNESS_ROOT="$D/wt"
+export PYTHONPATH="$D/wt/src"
+export LOCAL80_GITDIR="$D/gd"
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+cd "$TIP"
+"$PY" -B -m pytest -p no:cacheprovider -v r1/tests/test_local_80_addendum_24_check_harness_real.py > "$OUT/check-harness-real.log" 2>&1
+echo "rc=$?" >> "$OUT/check-harness-real.log"
+"$PY" -B -m pytest -p no:cacheprovider -v r1/tests/test_b4f_harness_check.py > "$OUT/compute-harness-check.log" 2>&1
+echo "rc=$?" >> "$OUT/compute-harness-check.log"
+tail -3 "$OUT/check-harness-real.log" "$OUT/compute-harness-check.log"

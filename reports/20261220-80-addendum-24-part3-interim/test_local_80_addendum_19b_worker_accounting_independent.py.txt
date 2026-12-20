@@ -1,0 +1,67 @@
+"""Local -80 addendum 19 pre-review: worker accounting at the add. 68 tip (CPU, synthetic).
+
+``test_FINDING_*`` pass when they demonstrate a gap."""
+import json
+from types import SimpleNamespace
+
+from r1.c3 import b4f_executor as E
+
+
+class Limits:
+    def __init__(self, runs, calls=0):
+        self.counts = {"runs": runs, "manager_calls": calls}
+
+
+def state(invocations, sent=None):
+    limited = SimpleNamespace(invocations=invocations)
+    st = {"limited_worker": limited}
+    if sent is not None:
+        st["budgeted_manager"] = SimpleNamespace(_meter=SimpleNamespace(sent=sent))
+    return st
+
+
+def events(tmp_path, indices):
+    p = tmp_path / "events.jsonl"
+    p.write_text("".join(json.dumps({"event_type": "worker_started",
+                                     "trial_id": f"c-trial-{i}"}) + "\n" for i in indices))
+    return p
+
+
+def search(*idx):
+    return [{"kind": "search", "budget_index": i} for i in idx]
+
+
+def test_consistent_campaign_agrees(tmp_path):
+    out = E._worker_accounting(events(tmp_path, [0, 1, 2]), state(search(0, 2)), Limits(2))
+    assert out["meters_agree"] is True
+    assert out["synthetic_budget_indices"] == [1]
+    assert out["unmatched_search_invocations"] == []
+
+
+def test_runs_vs_invocations_mismatch_stops(tmp_path):
+    out = E._worker_accounting(events(tmp_path, [0]), state(search(0)), Limits(2))
+    assert out["meters_agree"] is False
+
+
+def test_FINDING_real_run_without_event_still_agrees(tmp_path):
+    """A charged search invocation with no worker_started event (unmatched) is not a STOP."""
+    out = E._worker_accounting(events(tmp_path, []), state(search(0, 1)), Limits(2))
+    assert out["unmatched_search_invocations"] == [0, 1]
+    assert out["meters_agree"] is True
+
+
+def test_FINDING_missing_event_stream_still_agrees(tmp_path):
+    out = E._worker_accounting(tmp_path / "absent.jsonl", state(search(0, 1)), Limits(2))
+    assert out["worker_started_events"] == 0 and out["meters_agree"] is True
+
+
+def test_FINDING_synthetic_event_not_tied_to_an_invalid_proposal(tmp_path):
+    """A worker_started event at a budget index with no meter invocation is classed synthetic
+    whatever the proposal record says; nothing checks it against proposal_calls[invalid_proposal]."""
+    out = E._worker_accounting(events(tmp_path, [0, 1, 2, 3]), state(search(0)), Limits(1))
+    assert out["synthetic_worker_events"] == 3 and out["meters_agree"] is True
+
+
+def test_FINDING_charged_sends_not_compared(tmp_path):
+    out = E._worker_accounting(events(tmp_path, [0]), state(search(0), sent=0), Limits(1, calls=5))
+    assert out["charged_sends"] == 0 and out["manager_calls"] == 5 and out["meters_agree"] is True

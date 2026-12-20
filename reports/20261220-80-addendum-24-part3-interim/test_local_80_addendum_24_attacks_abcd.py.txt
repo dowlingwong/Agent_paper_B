@@ -1,0 +1,154 @@
+"""Local -80 addendum 24: attacks A-D of the addendum 19 part 1 review, re-run on the live path.
+
+Part 1 (bf8522c1a) results: A live wire REFUSED by admission; B naive guard PASSES an uncapped
+request; C replay PASSES with a self-rendered wire although the sent body had no cap; D a
+length-stopped '{"edit": 1}' reaches the parser. Each test below states the property that must now
+hold. Real ``OptionBChat`` / ``tap_client`` / ``WireTap`` on the pinned langchain-openai stack; only
+the httpx transport is a MockTransport. No network, server, GPU or study data.
+"""
+from hashlib import sha256
+import json
+
+import httpx
+import pytest
+from langchain_core.messages import HumanMessage
+from langchain_openai import ChatOpenAI
+
+from r1.c3 import b4f_proposals as P
+
+SENT = []
+MODE = {}
+_RealClient = httpx.Client
+
+
+def handler(request):
+    SENT.append(request.content)
+    body = {"id": "x", "object": "chat.completion", "created": 0, "model": "m",
+            "choices": [{"index": 0, "finish_reason": MODE["finish"],
+                         "message": {"role": "assistant", "content": MODE["content"]}}],
+            "usage": {"prompt_tokens": 900, "completion_tokens": MODE["y"],
+                      "total_tokens": 900 + MODE["y"]}}
+    return httpx.Response(200, json=body)
+
+
+class MockedClient(_RealClient):
+    def __init__(self, *a, **kw):
+        kw["transport"] = httpx.MockTransport(handler)
+        super().__init__(*a, **kw)
+
+
+@pytest.fixture(autouse=True)
+def reset():
+    SENT.clear()
+    MODE.clear()
+    MODE.update(finish="stop", y=700, content='{"edit": 1}')
+
+
+def harness_like(**extra):
+    kw = dict(model="m", base_url="http://127.0.0.1:9/v1", api_key="x", temperature=0.7, seed=3,
+              max_retries=0, extra_body={"cache_prompt": False})
+    kw.update(extra)
+    return ChatOpenAI(**kw)
+
+
+def option_b(**extra):
+    sink = []
+    llm = harness_like(**extra)  # built before the patch, as the harness builds it
+    httpx.Client = MockedClient  # only while the real tap_client builds its fresh client
+    try:
+        chat = P.OptionBChat(llm, sink)
+    finally:
+        httpx.Client = _RealClient
+    return chat, sink
+
+
+def template_of(wire):
+    return dict(json.loads(wire), max_tokens=4096)
+
+
+def row_from(rec, index, edit, worker):
+    return dict(index=index, wire=rec["wire"], response=rec["response"], edit=edit, worker=worker)
+
+
+def seal(rows):
+    h = sha256(b"b4f-option-b-v1")
+    for r in rows:
+        h.update(sha256(json.dumps(r, sort_keys=True, allow_nan=False).encode()).digest())
+    return h.hexdigest()
+
+
+def validate(text):
+    try:
+        obj = json.loads(text)
+    except ValueError:
+        return None
+    return obj if isinstance(obj, dict) and "edit" in obj else None
+
+
+# A: the live client's wire carries exactly max_tokens 1024 and passes admission.
+def test_A_live_wire_is_admitted():
+    chat, sink = option_b()
+    chat.invoke([HumanMessage(content="hi")])
+    assert len(SENT) == 1
+    body = json.loads(SENT[0])
+    assert [k for k in body if k in P.LIMIT_KEYS] == ["max_tokens"] and body["max_tokens"] == 1024
+    P.admit(SENT[0], template_of(SENT[0]))
+    assert bytes.fromhex(sink[0]["wire"]) == SENT[0]
+
+
+# B: an uncapped or differently capped request is refused at ingress, and never sent from the tap.
+@pytest.mark.parametrize("drop", [
+    lambda b: {k: v for k, v in b.items() if k != "max_tokens"},
+    lambda b: dict({k: v for k, v in b.items() if k != "max_tokens"}, max_completion_tokens=1024),
+    lambda b: dict(b, n_predict=99999),
+])
+def test_B_uncapped_body_refused_by_guard(drop):
+    chat, _ = option_b()
+    chat.invoke([HumanMessage(content="hi")])
+    bad = json.dumps(drop(json.loads(SENT[0]))).encode()
+    with pytest.raises(ValueError):
+        P.ingress_guard(bad)
+
+
+def test_B_per_call_override_never_sent():
+    chat, sink = option_b()
+    with pytest.raises(Exception):
+        chat.invoke([HumanMessage(content="hi")], extra_body={"cache_prompt": False})
+    assert SENT == [] and sink == []
+
+
+# C: replay works from the sealed sent bytes; substituting a self-rendered wire breaks the seal, and
+# a sealed uncapped wire is refused even with a matching seal.
+def test_C_replay_binds_sent_bytes():
+    chat, sink = option_b()
+    chat.invoke([HumanMessage(content="hi")])
+    rows = [row_from(sink[0], 0, {"edit": 1}, True)]
+    tmpl = template_of(SENT[0])
+    out = P.replay(rows, lambda i: tmpl, validate, 1, seal(rows))
+    assert out["calls"] == 1 and out["generated"] == 700 and out["invalid"] == 0
+    swapped = [dict(rows[0], wire=P.serialize(tmpl).hex())]
+    if swapped[0]["wire"] != rows[0]["wire"]:
+        with pytest.raises(ValueError):
+            P.replay(swapped, lambda i: tmpl, validate, 1, seal(rows))
+    uncapped = json.dumps({k: v for k, v in json.loads(SENT[0]).items() if k != "max_tokens"}).encode()
+    forged = [dict(rows[0], wire=uncapped.hex())]
+    with pytest.raises(ValueError):
+        P.replay(forged, lambda i: tmpl, validate, 1, seal(forged))
+
+
+# D: a length stop with a parseable prefix returns no content and is an invalid call.
+@pytest.mark.parametrize("content", ['{"edit": 1}', '{"edit": 1'])
+def test_D_length_content_never_reaches_parser(content):
+    MODE.update(finish="length", y=1024, content=content)
+    chat, sink = option_b()
+    resp = chat.invoke([HumanMessage(content="hi")])
+    assert resp.content == ""
+    assert sink[0]["length"] is True and sink[0]["invalid_call"] is True
+    rows = [row_from(sink[0], 0, None, False)]
+    seen = []
+    out = P.replay(rows, lambda i: template_of(SENT[0]), lambda t: seen.append(t) or {"edit": 9}, 1,
+                   seal(rows))
+    assert seen == [] and out["length"] == 1 and out["invalid"] == 1
+    with pytest.raises(ValueError):
+        bad = [row_from(sink[0], 0, None, True)]           # a worker after an invalid call
+        P.replay(bad, lambda i: template_of(SENT[0]), validate, 1, seal(bad))

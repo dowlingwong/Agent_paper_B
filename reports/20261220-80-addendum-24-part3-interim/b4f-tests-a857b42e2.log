@@ -1,0 +1,408 @@
+...............EE.EE.................................................... [ 34%]
+........................................................................ [ 68%]
+..................................................................       [100%]
+==================================== ERRORS ====================================
+_____ ERROR at setup of test_invalid_stop_and_unusable_metrics[digits_mlp] _____
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-296/test_invalid_stop_and_unusable0')
+
+    @pytest.fixture()
+    def sidecars(tmp_path):
+        servers = []
+        urls = {}
+        digests = {}
+        for arm, base in (("K", "fake-base-k@0"), ("P", "fake-base-p@0")):
+            pin = Pin.load(write_fake_pin(tmp_path / f"pin-{arm}", base=base))
+            server = Sidecar(pin, FakeLoader({"default": RAW}))
+>           urls[arm] = server.start()
+                        ^^^^^^^^^^^^^^
+
+r1/tests/test_b4f_executor.py:197: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+r1/c3/serve.py:255: in start
+    self.server = ThreadingHTTPServer((host, port), self.handler())
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/homebrew/Cellar/python@3.12/3.12.8/Frameworks/Python.framework/Versions/3.12/lib/python3.12/socketserver.py:457: in __init__
+    self.server_bind()
+/opt/homebrew/Cellar/python@3.12/3.12.8/Frameworks/Python.framework/Versions/3.12/lib/python3.12/http/server.py:136: in server_bind
+    socketserver.TCPServer.server_bind(self)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <http.server.ThreadingHTTPServer object at 0x10c504f80>
+
+    def server_bind(self):
+        """Called by constructor to bind the socket.
+    
+        May be overridden.
+    
+        """
+        if self.allow_reuse_address and hasattr(socket, "SO_REUSEADDR"):
+            self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        if self.allow_reuse_port and hasattr(socket, "SO_REUSEPORT"):
+            self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEPORT, 1)
+>       self.socket.bind(self.server_address)
+E       PermissionError: [Errno 1] Operation not permitted
+
+/opt/homebrew/Cellar/python@3.12/3.12.8/Frameworks/Python.framework/Versions/3.12/lib/python3.12/socketserver.py:473: PermissionError
+___ ERROR at setup of test_invalid_stop_and_unusable_metrics[openml_climate] ___
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-296/test_invalid_stop_and_unusable1')
+
+    @pytest.fixture()
+    def sidecars(tmp_path):
+        servers = []
+        urls = {}
+        digests = {}
+        for arm, base in (("K", "fake-base-k@0"), ("P", "fake-base-p@0")):
+            pin = Pin.load(write_fake_pin(tmp_path / f"pin-{arm}", base=base))
+            server = Sidecar(pin, FakeLoader({"default": RAW}))
+>           urls[arm] = server.start()
+                        ^^^^^^^^^^^^^^
+
+r1/tests/test_b4f_executor.py:197: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+r1/c3/serve.py:255: in start
+    self.server = ThreadingHTTPServer((host, port), self.handler())
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/homebrew/Cellar/python@3.12/3.12.8/Frameworks/Python.framework/Versions/3.12/lib/python3.12/socketserver.py:457: in __init__
+    self.server_bind()
+/opt/homebrew/Cellar/python@3.12/3.12.8/Frameworks/Python.framework/Versions/3.12/lib/python3.12/http/server.py:136: in server_bind
+    socketserver.TCPServer.server_bind(self)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <http.server.ThreadingHTTPServer object at 0x108907650>
+
+    def server_bind(self):
+        """Called by constructor to bind the socket.
+    
+        May be overridden.
+    
+        """
+        if self.allow_reuse_address and hasattr(socket, "SO_REUSEADDR"):
+            self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        if self.allow_reuse_port and hasattr(socket, "SO_REUSEPORT"):
+            self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEPORT, 1)
+>       self.socket.bind(self.server_address)
+E       PermissionError: [Errno 1] Operation not permitted
+
+/opt/homebrew/Cellar/python@3.12/3.12.8/Frameworks/Python.framework/Versions/3.12/lib/python3.12/socketserver.py:473: PermissionError
+___ ERROR at setup of test_b4f_executor_end_to_end_fixture_start[digits_mlp] ___
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-296/test_b4f_executor_end_to_end_f0')
+
+    @pytest.fixture()
+    def sidecars(tmp_path):
+        servers = []
+        urls = {}
+        digests = {}
+        for arm, base in (("K", "fake-base-k@0"), ("P", "fake-base-p@0")):
+            pin = Pin.load(write_fake_pin(tmp_path / f"pin-{arm}", base=base))
+            server = Sidecar(pin, FakeLoader({"default": RAW}))
+>           urls[arm] = server.start()
+                        ^^^^^^^^^^^^^^
+
+r1/tests/test_b4f_executor.py:197: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+r1/c3/serve.py:255: in start
+    self.server = ThreadingHTTPServer((host, port), self.handler())
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/homebrew/Cellar/python@3.12/3.12.8/Frameworks/Python.framework/Versions/3.12/lib/python3.12/socketserver.py:457: in __init__
+    self.server_bind()
+/opt/homebrew/Cellar/python@3.12/3.12.8/Frameworks/Python.framework/Versions/3.12/lib/python3.12/http/server.py:136: in server_bind
+    socketserver.TCPServer.server_bind(self)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <http.server.ThreadingHTTPServer object at 0x10c94aa20>
+
+    def server_bind(self):
+        """Called by constructor to bind the socket.
+    
+        May be overridden.
+    
+        """
+        if self.allow_reuse_address and hasattr(socket, "SO_REUSEADDR"):
+            self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        if self.allow_reuse_port and hasattr(socket, "SO_REUSEPORT"):
+            self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEPORT, 1)
+>       self.socket.bind(self.server_address)
+E       PermissionError: [Errno 1] Operation not permitted
+
+/opt/homebrew/Cellar/python@3.12/3.12.8/Frameworks/Python.framework/Versions/3.12/lib/python3.12/socketserver.py:473: PermissionError
+_ ERROR at setup of test_b4f_executor_end_to_end_fixture_start[openml_climate] _
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-296/test_b4f_executor_end_to_end_f1')
+
+    @pytest.fixture()
+    def sidecars(tmp_path):
+        servers = []
+        urls = {}
+        digests = {}
+        for arm, base in (("K", "fake-base-k@0"), ("P", "fake-base-p@0")):
+            pin = Pin.load(write_fake_pin(tmp_path / f"pin-{arm}", base=base))
+            server = Sidecar(pin, FakeLoader({"default": RAW}))
+>           urls[arm] = server.start()
+                        ^^^^^^^^^^^^^^
+
+r1/tests/test_b4f_executor.py:197: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+r1/c3/serve.py:255: in start
+    self.server = ThreadingHTTPServer((host, port), self.handler())
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/homebrew/Cellar/python@3.12/3.12.8/Frameworks/Python.framework/Versions/3.12/lib/python3.12/socketserver.py:457: in __init__
+    self.server_bind()
+/opt/homebrew/Cellar/python@3.12/3.12.8/Frameworks/Python.framework/Versions/3.12/lib/python3.12/http/server.py:136: in server_bind
+    socketserver.TCPServer.server_bind(self)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <http.server.ThreadingHTTPServer object at 0x10c94c3b0>
+
+    def server_bind(self):
+        """Called by constructor to bind the socket.
+    
+        May be overridden.
+    
+        """
+        if self.allow_reuse_address and hasattr(socket, "SO_REUSEADDR"):
+            self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        if self.allow_reuse_port and hasattr(socket, "SO_REUSEPORT"):
+            self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEPORT, 1)
+>       self.socket.bind(self.server_address)
+E       PermissionError: [Errno 1] Operation not permitted
+
+/opt/homebrew/Cellar/python@3.12/3.12.8/Frameworks/Python.framework/Versions/3.12/lib/python3.12/socketserver.py:473: PermissionError
+=============================== warnings summary ===============================
+../../card40-venv/venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+  /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/card40-venv/venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+r1/tests/test_b4f_option_b_live.py::test_runs_charged_in_parent_not_forked_copy
+r1/tests/test_b4f_option_b_live.py::test_runs_charged_in_parent_not_forked_copy
+r1/tests/test_b4f_option_b_live.py::test_runs_charged_in_parent_not_forked_copy
+  /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/local-80-add24/tip-a857b42e2dc2d4daadd85d29092639acdaf86a7f/r1/c3/a4_campaign_runner.py:544: DeprecationWarning: This process (pid=63053) is multi-threaded, use of fork() may lead to deadlocks in the child.
+    pid = os.fork()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+==================================== PASSES ====================================
+_____________ test_wrapper_heartbeat_arms_and_complete_settlement ______________
+----------------------------- Captured stdout call -----------------------------
+{"b4f_heartbeat": {"action": "continue", "attempt_id": "digits_mlp__s11300001__a01", "card_seconds": 0.0, "job_id": "760500.0", "job_key": "pbc-20261219-4f-s11300001-a01", "monotonic": 1000.0, "observed_card_seconds": 0.0, "schema": "b4f_job_heartbeat/v1", "seq": 1, "stop_reason": null, "unit_id": "digits_mlp__s11300001", "utc": "2026-12-20T00:14:38Z"}}
+______________ test_final_stage_binding_n364_and_prelaunch_checks ______________
+----------------------------- Captured stdout call -----------------------------
+{"audit_block": [11400001, 11403640], "file_bytes": 87741, "file_sha256": "2ab820d9bbd846a47535c7bdec3bab3d7804b4cee3056cde211023140209b2d6", "n": 364, "out": "/private/tmp/claude-501/pytest-of-wongdowling/pytest-296/test_final_stage_binding_n364_0/roster.json", "registries_checked": 110, "roster_sha256": "d42d8af1891b8557dfaea86f18699563924c446c20738d59152839f3e883029c", "stage_binding": {"audit_block": [11400001, 11403640], "audit_fits": 18200, "campaigns": 1456, "n": 364, "registries_checked": 110, "roster_file_bytes": 87741, "roster_file_sha256": "2ab820d9bbd846a47535c7bdec3bab3d7804b4cee3056cde211023140209b2d6", "roster_sha256": "d42d8af1891b8557dfaea86f18699563924c446c20738d59152839f3e883029c", "stage_record_checked": true, "start_block": [11300001, 11300364], "starts_per_task": 52, "verdict": "PASS"}, "start_block": [11300001, 11300364], "starts_per_task": 52, "verdict": "PASS"}
+STOP: stage record frozen.roster_sha256 differs from the frozen constant
+=========================== short test summary info ============================
+PASSED r1/tests/test_b4f_ada8h.py::test_reject_substitution
+PASSED r1/tests/test_b4f_ada8h.py::test_bad_position[-1]
+PASSED r1/tests/test_b4f_ada8h.py::test_bad_position[41]
+PASSED r1/tests/test_b4f_ada8h.py::test_bad_position[True]
+PASSED r1/tests/test_b4f_ada8h.py::test_bad_position[1.0]
+PASSED r1/tests/test_b4f_ada8h.py::test_quote
+PASSED r1/tests/test_b4f_contracts.py::test_registry_inventory_digest
+PASSED r1/tests/test_b4f_contracts.py::test_excluded_source_manifest_requires_every_family_and_digest_formats
+PASSED r1/tests/test_b4f_contracts.py::test_actual_exposure_and_configuration_disjointness_at_n364
+PASSED r1/tests/test_b4f_contracts.py::test_source_only_refit_inputs_and_recipe_binding
+PASSED r1/tests/test_b4f_contracts.py::test_x_information_restrictions
+PASSED r1/tests/test_b4f_contracts.py::test_proposer_matching_and_arm_state_reset
+PASSED r1/tests/test_b4f_contracts.py::test_policy_routing_table_and_digest_checked_load
+PASSED r1/tests/test_b4f_contracts.py::test_fallback_rule_denominator_interval_and_endpoint_consequences
+PASSED r1/tests/test_b4f_contracts.py::test_shared_baseline_identity_separate_identity_and_scoring_only_join
+PASSED r1/tests/test_b4f_endpoint.py::test_refuse_kept_and_zero_keep_drift
+PASSED r1/tests/test_b4f_executor.py::test_fallback_rule_events_have_denominator_threshold_and_missing_endpoint
+PASSED r1/tests/test_b4f_executor.py::test_audit_executor_environment_refusal_is_zero_fit_and_retryable
+PASSED r1/tests/test_b4f_executor.py::test_runner_settles_environment_refusal_zero_fit_and_allows_single_retry
+PASSED r1/tests/test_b4f_executor.py::test_proposer_manifest_required_for_launch_unit
+PASSED r1/tests/test_b4f_executor.py::test_production_environment_probe_bound_produces_zero_fit_refusal
+PASSED r1/tests/test_b4f_executor.py::test_runner_production_probe_settles_zero_fit_environment_refusal
+PASSED r1/tests/test_b4f_executor.py::test_runner_requires_executor_config_and_environment_probe
+PASSED r1/tests/test_b4f_lane.py::test_choose_is_the_published_rule
+PASSED r1/tests/test_b4f_lane.py::test_first_entry_binds_first_idle_and_persists
+PASSED r1/tests/test_b4f_lane.py::test_once_only_binding_never_reselects
+PASSED r1/tests/test_b4f_lane.py::test_no_idle_card_writes_no_record
+PASSED r1/tests/test_b4f_lane.py::test_fsync_of_file_and_directory_before_return
+PASSED r1/tests/test_b4f_lane.py::test_stale_or_future_probe_refused[60.001]
+PASSED r1/tests/test_b4f_lane.py::test_stale_or_future_probe_refused[3600.0]
+PASSED r1/tests/test_b4f_lane.py::test_stale_or_future_probe_refused[-0.5]
+PASSED r1/tests/test_b4f_lane.py::test_probe_from_other_epoch_refused
+PASSED r1/tests/test_b4f_lane.py::test_lock_is_exclusive_across_processes
+PASSED r1/tests/test_b4f_lane.py::test_tampered_record_refused[change0-True]
+PASSED r1/tests/test_b4f_lane.py::test_tampered_record_refused[change1-True]
+PASSED r1/tests/test_b4f_lane.py::test_tampered_record_refused[change2-False]
+PASSED r1/tests/test_b4f_lane.py::test_tampered_record_refused[change3-True]
+PASSED r1/tests/test_b4f_lane.py::test_record_with_foreign_uuid_refused_even_if_sealed
+PASSED r1/tests/test_b4f_lane.py::test_duplicate_key_record_refused
+PASSED r1/tests/test_b4f_lane.py::test_concurrent_record_is_never_overwritten
+PASSED r1/tests/test_b4f_lane.py::test_malformed_probe_refused[bad0]
+PASSED r1/tests/test_b4f_lane.py::test_malformed_probe_refused[bad1]
+PASSED r1/tests/test_b4f_lane.py::test_malformed_probe_refused[bad2]
+PASSED r1/tests/test_b4f_lane.py::test_malformed_probe_refused[bad3]
+PASSED r1/tests/test_b4f_lane.py::test_malformed_probe_refused[bad4]
+PASSED r1/tests/test_b4f_lane.py::test_alias_or_incomplete_row_refused_before_and_after_binding[change0]
+PASSED r1/tests/test_b4f_lane.py::test_alias_or_incomplete_row_refused_before_and_after_binding[change1]
+PASSED r1/tests/test_b4f_lane.py::test_alias_or_incomplete_row_refused_before_and_after_binding[change2]
+PASSED r1/tests/test_b4f_lane.py::test_alias_or_incomplete_row_refused_before_and_after_binding[change3]
+PASSED r1/tests/test_b4f_lane.py::test_alias_or_incomplete_row_refused_before_and_after_binding[change4]
+PASSED r1/tests/test_b4f_lane.py::test_frozen_set_validated[ordered0]
+PASSED r1/tests/test_b4f_lane.py::test_frozen_set_validated[ordered1]
+PASSED r1/tests/test_b4f_lane.py::test_frozen_set_validated[ordered2]
+PASSED r1/tests/test_b4f_lane.py::test_frozen_set_validated[ordered3]
+PASSED r1/tests/test_b4f_lane.py::test_frozen_set_validated[ordered4]
+PASSED r1/tests/test_b4f_lane.py::test_age_limit_cannot_exceed_frozen_maximum[0.0]
+PASSED r1/tests/test_b4f_lane.py::test_age_limit_cannot_exceed_frozen_maximum[-1.0]
+PASSED r1/tests/test_b4f_lane.py::test_age_limit_cannot_exceed_frozen_maximum[120.0]
+PASSED r1/tests/test_b4f_lane.py::test_age_limit_cannot_exceed_frozen_maximum[inf]
+PASSED r1/tests/test_b4f_lane.py::test_age_limit_cannot_exceed_frozen_maximum[30]
+PASSED r1/tests/test_b4f_launch_binding_attack.py::test_deadman_stalled_release_callback_is_bounded_and_uses_fallback
+PASSED r1/tests/test_b4f_launch_binding_attack.py::test_deadman_worst_case_bound_includes_poll_interval
+PASSED r1/tests/test_b4f_launch_binding_attack.py::test_submit_deadman_stalled_release_callback_is_bounded
+PASSED r1/tests/test_b4f_launch_binding_attack.py::test_submit_deadman_rejects_release_timeout_beyond_bound
+PASSED r1/tests/test_b4f_launch_binding_attack.py::test_deadman_release_persists_stop_before_release
+PASSED r1/tests/test_b4f_launch_binding_attack.py::test_admission_refuses_nan_projected_cost
+PASSED r1/tests/test_b4f_launch_binding_attack.py::test_budget_admission_reconciles_prior_attempt_spend
+PASSED r1/tests/test_b4f_launch_binding_attack.py::test_recovery_admission_requires_zero_exposure_prior_attempt
+PASSED r1/tests/test_b4f_launch_binding_attack.py::test_baseline_key_refused_by_consumers_and_only_valid_scoring_identity
+PASSED r1/tests/test_b4f_launch_binding_attack.py::test_cross_arm_search_output_refused
+PASSED r1/tests/test_b4f_launch_binding_attack.py::test_storage_requires_copy_volume_check
+PASSED r1/tests/test_b4f_launch_binding_attack.py::test_audit_recovery_attempt_cannot_charge_second_50_fits_for_same_start
+PASSED r1/tests/test_b4f_launch_binding_attack.py::test_telemetry_invalid_values_safe_stop_and_withhold_outcome[nan_observed-kwargs0-invalid_or_untrusted_telemetry]
+PASSED r1/tests/test_b4f_launch_binding_attack.py::test_telemetry_invalid_values_safe_stop_and_withhold_outcome[inf_observed-kwargs1-invalid_or_untrusted_telemetry]
+PASSED r1/tests/test_b4f_launch_binding_attack.py::test_telemetry_invalid_values_safe_stop_and_withhold_outcome[future_skew_over_2s-kwargs2-invalid_or_untrusted_telemetry]
+PASSED r1/tests/test_b4f_launch_binding_attack.py::test_telemetry_invalid_values_safe_stop_and_withhold_outcome[negative_time-kwargs3-invalid_or_untrusted_telemetry]
+PASSED r1/tests/test_b4f_launch_binding_attack.py::test_future_skew_within_tolerance_does_not_stop
+PASSED r1/tests/test_b4f_launch_binding_attack.py::test_stop_hook_exception_persists_stop_before_raising
+PASSED r1/tests/test_b4f_launch_binding_attack.py::test_admit_failure_after_deadman_start_releases_and_stops
+PASSED r1/tests/test_b4f_launch_binding_joint_attack.py::test_deadman_primary_and_fallback_share_one_host_deadline
+PASSED r1/tests/test_b4f_launch_binding_joint_attack.py::test_failure_cleanup_release_is_bounded
+PASSED r1/tests/test_b4f_launch_binding_joint_attack.py::test_unconfirmed_release_keeps_poller_alive_and_unit_unsettled
+PASSED r1/tests/test_b4f_launch_binding_joint_attack.py::test_recovery_refuses_generic_interrupted_attempt_without_admission_failure_receipt
+PASSED r1/tests/test_b4f_launch_binding_joint_attack.py::test_attempt_directory_without_terminal_refuses_admission
+PASSED r1/tests/test_b4f_launch_binding_joint_attack.py::test_cross_arm_directory_read_refused
+PASSED r1/tests/test_b4f_launch_binding_joint_attack.py::test_cross_arm_directory_write_refused
+PASSED r1/tests/test_b4f_launch_binding_joint_attack.py::test_admission_refuses_negative_cost_and_missing_release_callbacks
+PASSED r1/tests/test_b4f_launch_binding.py::test_constants_match_stage_record
+PASSED r1/tests/test_b4f_launch_binding.py::test_admission_refused_before_attempt_root
+PASSED r1/tests/test_b4f_launch_binding.py::test_stall_leads_to_deadman_release
+PASSED r1/tests/test_b4f_launch_binding.py::test_deadman_primary_failure_uses_fallback
+PASSED r1/tests/test_b4f_launch_binding.py::test_undercount_leads_to_stop_and_withheld_outcome
+PASSED r1/tests/test_b4f_launch_binding.py::test_wrapper_storage_refusal_before_any_arm
+PASSED r1/tests/test_b4f_launch_binding.py::test_wrapper_heartbeat_arms_and_complete_settlement
+PASSED r1/tests/test_b4f_launch_binding.py::test_submit_deadman_releases_exact_job_on_stale_heartbeat
+PASSED r1/tests/test_b4f_launch_binding.py::test_consumer_search_isolation_receipt
+PASSED r1/tests/test_b4f_launch_binding.py::test_consumer_cache_isolation_receipt
+PASSED r1/tests/test_b4f_launch_binding.py::test_consumer_history_isolation_receipt
+PASSED r1/tests/test_b4f_launch_binding.py::test_consumer_history_final_outcome_is_canonical_search_only
+PASSED r1/tests/test_b4f_launch_binding.py::test_consumer_audit_refit_and_baseline_isolation_receipt
+PASSED r1/tests/test_b4f_launch_binding.py::test_guards_enforce_refit_and_audit_and_campaign_limits
+PASSED r1/tests/test_b4f_launch_binding.py::test_submit_deadman_reads_log_heartbeat_and_start_deadline
+PASSED r1/tests/test_b4f_launch_binding.py::test_wrapper_rejects_release_timeout_beyond_bound
+PASSED r1/tests/test_b4f_launch_binding.py::test_wrapper_requires_both_executors_bound
+PASSED r1/tests/test_b4f_launch_binding.py::test_wrapper_requires_durable_state_paths
+PASSED r1/tests/test_b4f_launch_binding.py::test_runner_refuses_audit_when_start_guard_consumed
+PASSED r1/tests/test_b4f_launch_binding.py::test_storage_copy_refusal
+PASSED r1/tests/test_b4f_launch_binding.py::test_cross_arm_p_first_write_and_read_refused
+PASSED r1/tests/test_b4f_launch_binding.py::test_poll_interval_over_bound_rejected
+PASSED r1/tests/test_b4f_launch_binding.py::test_accounting_missing_capped_actual_and_single_use_reconciliation
+PASSED r1/tests/test_b4f_launch_binding.py::test_restart_reload_needs_fresh_reconciliation_and_Q_counts
+PASSED r1/tests/test_b4f_launch_binding.py::test_hard_scheduler_limit_and_unconfirmed_release_charge_bound
+PASSED r1/tests/test_b4f_launch_binding.py::test_mark_release_unconfirmed_requires_matching_active_unit
+PASSED r1/tests/test_b4f_launch_binding.py::test_refit_consumption_record_durable_and_ambiguous
+PASSED r1/tests/test_b4f_launch_binding.py::test_audit_consumption_record_durable_restart_and_retry
+PASSED r1/tests/test_b4f_launch_binding.py::test_pre_campaign_loaded_weight_gate_checks_and_stop
+PASSED r1/tests/test_b4f_launch_binding.py::test_runner_order_zero_weight_gate_blocks_before_arms_and_is_separate
+PASSED r1/tests/test_b4f_launch_binding.py::test_wrapper_refuses_nonproduction_or_unresolvable_hook_declarations
+PASSED r1/tests/test_b4f_launch_binding.py::test_runner_refuses_invalid_declared_hooks_and_injected_strings
+PASSED r1/tests/test_b4f_launch_binding.py::test_wrapper_accepts_exact_production_hooks_from_json_config_path
+PASSED r1/tests/test_b4f_launch_binding.py::test_bound_launch_hook_identities_and_nested_maps_are_immutable
+PASSED r1/tests/test_b4f_launch_binding.py::test_production_json_binds_pinned_default_audit_runner
+PASSED r1/tests/test_b4f_option_b_live.py::test_ingress_guard_refuses[{"messages": []}]
+PASSED r1/tests/test_b4f_option_b_live.py::test_ingress_guard_refuses[{"max_completion_tokens": 1024}]
+PASSED r1/tests/test_b4f_option_b_live.py::test_ingress_guard_refuses[{"n_predict": 1024}]
+PASSED r1/tests/test_b4f_option_b_live.py::test_ingress_guard_refuses[{"max_tokens": 1024, "max_completion_tokens": 1024}]
+PASSED r1/tests/test_b4f_option_b_live.py::test_ingress_guard_refuses[{"max_tokens": 1024, "n_predict": 4096}]
+PASSED r1/tests/test_b4f_option_b_live.py::test_ingress_guard_refuses[{"max_tokens": 1025}]
+PASSED r1/tests/test_b4f_option_b_live.py::test_ingress_guard_refuses[{"max_tokens": 1024.0}]
+PASSED r1/tests/test_b4f_option_b_live.py::test_ingress_guard_refuses[{"max_tokens": true}]
+PASSED r1/tests/test_b4f_option_b_live.py::test_ingress_guard_refuses[{"max_tokens": 1024, "max_tokens": 1024}]
+PASSED r1/tests/test_b4f_option_b_live.py::test_ingress_guard_refuses[{"max_tokens": 1024, "m": {"a": 1, "a": 2}}]
+PASSED r1/tests/test_b4f_option_b_live.py::test_ingress_guard_refuses[{"max_tokens": 1024, "t": NaN}]
+PASSED r1/tests/test_b4f_option_b_live.py::test_ingress_guard_refuses[[1024]]
+PASSED r1/tests/test_b4f_option_b_live.py::test_ingress_guard_refuses[{}]
+PASSED r1/tests/test_b4f_option_b_live.py::test_ingress_guard_limits
+PASSED r1/tests/test_b4f_option_b_live.py::test_limit_rides_in_body_and_keeps_cache_prompt
+PASSED r1/tests/test_b4f_option_b_live.py::test_other_limits_refused[kwargs0]
+PASSED r1/tests/test_b4f_option_b_live.py::test_other_limits_refused[kwargs1]
+PASSED r1/tests/test_b4f_option_b_live.py::test_other_limits_refused[kwargs2]
+PASSED r1/tests/test_b4f_option_b_live.py::test_unenforced_or_unmetered_response_raises[msg0]
+PASSED r1/tests/test_b4f_option_b_live.py::test_unenforced_or_unmetered_response_raises[msg1]
+PASSED r1/tests/test_b4f_option_b_live.py::test_unenforced_or_unmetered_response_raises[msg2]
+PASSED r1/tests/test_b4f_option_b_live.py::test_non_stop_returns_no_content[length]
+PASSED r1/tests/test_b4f_option_b_live.py::test_non_stop_returns_no_content[None]
+PASSED r1/tests/test_b4f_option_b_live.py::test_non_stop_returns_no_content[tool_calls]
+PASSED r1/tests/test_b4f_option_b_live.py::test_sealed_wire_is_the_transport_bytes_and_replays
+PASSED r1/tests/test_b4f_option_b_live.py::test_uncapped_transport_body_is_never_sent[drop0]
+PASSED r1/tests/test_b4f_option_b_live.py::test_uncapped_transport_body_is_never_sent[drop1]
+PASSED r1/tests/test_b4f_option_b_live.py::test_untapped_client_fails_closed
+PASSED r1/tests/test_b4f_option_b_live.py::test_transport_retry_keeps_unanswered_attempt
+PASSED r1/tests/test_b4f_option_b_live.py::test_two_requests_for_one_call_refused
+PASSED r1/tests/test_b4f_option_b_live.py::test_parsed_reply_must_match_raw_bytes[raw0]
+PASSED r1/tests/test_b4f_option_b_live.py::test_parsed_reply_must_match_raw_bytes[raw1]
+PASSED r1/tests/test_b4f_option_b_live.py::test_parsed_reply_must_match_raw_bytes[raw2]
+PASSED r1/tests/test_b4f_option_b_live.py::test_parsed_reply_must_match_raw_bytes[{"choices":[],"usage":{"prompt_tokens":900,"completion_tokens":40}}]
+PASSED r1/tests/test_b4f_option_b_live.py::test_parsed_reply_must_match_raw_bytes[not json]
+PASSED r1/tests/test_b4f_option_b_live.py::test_fresh_transport_per_client_not_shared
+PASSED r1/tests/test_b4f_option_b_live.py::test_replay_admission_is_type_exact[change0]
+PASSED r1/tests/test_b4f_option_b_live.py::test_replay_admission_is_type_exact[change1]
+PASSED r1/tests/test_b4f_option_b_live.py::test_replay_admission_is_type_exact[change2]
+PASSED r1/tests/test_b4f_option_b_live.py::test_replay_admission_is_type_exact[change3]
+PASSED r1/tests/test_b4f_option_b_live.py::test_manager_length_is_invalid_before_parse[manager_proposal/v1]
+PASSED r1/tests/test_b4f_option_b_live.py::test_manager_length_is_invalid_before_parse[None]
+PASSED r1/tests/test_b4f_option_b_live.py::test_manager_parse_failure_counts_as_invalid_proposal
+PASSED r1/tests/test_b4f_option_b_live.py::test_injected_llm_refused
+PASSED r1/tests/test_b4f_option_b_live.py::test_budgeted_manager_meters_the_option_b_client
+PASSED r1/tests/test_b4f_option_b_live.py::test_runs_charged_in_parent_not_forked_copy
+PASSED r1/tests/test_b4f_option_b_live.py::test_accounting_separates_synthetic_worker_events
+PASSED r1/tests/test_b4f_proposals.py::test_length_never_parsed
+PASSED r1/tests/test_b4f_proposals.py::test_guard[1025]
+PASSED r1/tests/test_b4f_proposals.py::test_guard[4096]
+PASSED r1/tests/test_b4f_proposals.py::test_guard[1024.0]
+PASSED r1/tests/test_b4f_proposals.py::test_guard[1025, "max_tokens": 1024]
+PASSED r1/tests/test_b4f_proposals.py::test_no_length_dispatch[worker-True]
+PASSED r1/tests/test_b4f_proposals.py::test_no_length_dispatch[edit-value1]
+PASSED r1/tests/test_b4f_proposals.py::test_no_length_dispatch[index-1]
+PASSED r1/tests/test_b4f_proposals.py::test_raw_and_cap
+PASSED r1/tests/test_b4f_proposals.py::test_raw_response_bytes_parsed_by_replay[response0]
+PASSED r1/tests/test_b4f_proposals.py::test_raw_response_bytes_parsed_by_replay[response1]
+PASSED r1/tests/test_b4f_proposals.py::test_raw_response_bytes_parsed_by_replay[response2]
+PASSED r1/tests/test_b4f_proposals.py::test_raw_response_bytes_parsed_by_replay[response3]
+PASSED r1/tests/test_b4f_proposals.py::test_raw_response_bytes_parsed_by_replay[response4]
+PASSED r1/tests/test_b4f_proposals.py::test_raw_response_bytes_parsed_by_replay[response5]
+PASSED r1/tests/test_b4f_refit.py::test_temperature
+PASSED r1/tests/test_b4f_refit.py::test_bad_row[bad0]
+PASSED r1/tests/test_b4f_refit.py::test_bad_row[bad1]
+PASSED r1/tests/test_b4f_refit.py::test_bad_row[bad2]
+PASSED r1/tests/test_b4f_refit.py::test_bad_row[bad3]
+PASSED r1/tests/test_b4f_refit.py::test_bad_row[bad4]
+PASSED r1/tests/test_b4f_refit.py::test_nonfinite_objective
+PASSED r1/tests/test_b4f_refit.py::test_wire
+PASSED r1/tests/test_b4f_refit.py::test_freeze
+PASSED r1/tests/test_b4f_refit.py::test_partial_batch
+PASSED r1/tests/test_b4f_refit.py::test_fit_settings
+PASSED r1/tests/test_b4f.py::test_final_stage_binding_n364_and_prelaunch_checks
+PASSED r1/tests/test_b4f.py::test_engineering_epoch_divergence_unreachable_from_b4f_and_nonfinite_audit_endpoint
+PASSED r1/tests/test_b4f.py::test_compute_n_formula_and_redesign_stop
+PASSED r1/tests/test_b4f.py::test_roster_layout_balance_collisions_and_tamper
+PASSED r1/tests/test_b4f.py::test_locked_refits_and_policy_identity_checks
+PASSED r1/tests/test_b4f.py::test_task_scales_and_scoring_rules
+PASSED r1/tests/test_b4f.py::test_configuration_exposure_disjointness
+PASSED r1/tests/test_b4f.py::test_pin_builder_binds_four_arms_and_first_start
+PASSED r1/tests/test_b4f.py::test_analysis_primary_references_position_and_missingness
+PASSED r1/tests/test_b4f.py::test_first_actionable_disagreement_matching_rules
+PASSED r1/tests/test_b4f.py::test_analysis_requires_runner_seals_and_only_policy_endings
+ERROR r1/tests/test_b4f_endpoint.py::test_invalid_stop_and_unusable_metrics[digits_mlp]
+ERROR r1/tests/test_b4f_endpoint.py::test_invalid_stop_and_unusable_metrics[openml_climate]
+ERROR r1/tests/test_b4f_executor.py::test_b4f_executor_end_to_end_fixture_start[digits_mlp]
+ERROR r1/tests/test_b4f_executor.py::test_b4f_executor_end_to_end_fixture_start[openml_climate]
+206 passed, 4 warnings, 4 errors in 5.30s
+b4f rc=1
