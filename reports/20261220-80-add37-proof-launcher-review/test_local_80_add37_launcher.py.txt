@@ -1,0 +1,224 @@
+"""Local -80 add. 37: adversarial checks of the §4F GPU proof launcher and hold service at be3470c1a.
+
+Each test asserts the property the Science proof standard (20261220-4f-containment-proof-standard) needs.
+A FAILED test is an open finding (it flips to PASSED when fixed). Mac CPU only; stub torch; no card,
+lease, GPU, Ada contact or protected read. Uses the launcher's own functions on real records.
+"""
+from __future__ import annotations
+
+import inspect
+import json
+import os
+import signal
+import subprocess
+import sys
+import time
+import urllib.request
+from pathlib import Path
+from types import SimpleNamespace
+
+import pytest
+
+REPO = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(REPO / "tools"))
+import b4f_proof_launch as P  # noqa: E402
+
+from r1.c3 import b4f_containment as C  # noqa: E402
+from r1.c3 import b4f_lane_launch as LL  # noqa: E402
+
+sys.path.insert(0, str(REPO / "r1" / "tests"))
+import test_b4f_proof_launch as T  # noqa: E402  (Compute's stub torch, reused unchanged)
+
+
+def _passing_rec() -> tuple[dict, SimpleNamespace]:
+    """Compute's own all-pass receipt shape (test_verdict_all_pass_and_single_failures)."""
+    plan = SimpleNamespace(F=1000.0)
+    rec = {"alone": "in_job", "production_refusal": "proof-mode plan (a path disabled) is not admissible for production",
+           "settlement": {"ok": True, "reason": "deadline", "within_R": True,
+                          "termination": {"term_at": 1000.05, "confirmed_at": 1003.3, "empty": True,
+                                          "tracked": [5, 7], "cgroup": {"kill_ok": True, "empty": True}},
+                          "drain": {"ok": True, "done_at": 1006.0}, "release": {"ok": True, "done_at": 1007.0},
+                          "armings": {"external": "disabled", "in_job": {}}},
+           "hold": {"cuda_ok": True, "ready_at": 950.0, "memory_allocated_after_clear": 0, "failing_workload_rc": 3,
+                    "pid": 5, "sid": 5, "cuda_visible_devices": "GPU-x", "device_uuid": "x",
+                    "tree": {"daemon": 7, "daemon_sid": 6}},
+           "post_probe": {"uuid": "GPU-x", "row": {"processes": 0, "contexts": 0, "excess_memory_bytes": 0,
+                                                    "utilization": 0}},
+           "leases_left": [], "billing": {"uuid": "GPU-x", "acquisition_at": 930.0, "release_at": 1007.0,
+                                          "card_seconds": 77.0},
+           "alive_after_settlement": {"daemon": False, "hold_service": False}}
+    return rec, plan
+
+
+def test_control_base_receipt_passes_today():
+    """Control: the unmutated receipt passes the current verdict, so each failure below is its mutation."""
+    rec, plan = _passing_rec()
+    assert all(P.verdict(rec, plan).values())
+
+
+# ---------------------------------------------------------------- finding A: context surviving until F
+
+def _start_hold(tmp: Path, port: int) -> tuple[subprocess.Popen, Path]:
+    stub = tmp / "stub"
+    stub.mkdir()
+    (stub / "torch.py").write_text(T.TORCH_OK)
+    # The Local sandbox refuses loopback binds (Compute's own hold test fails here for that reason only).
+    # Stubbed: ONLY the /ready HTTP server object; CUDA facts come from Compute's stub torch; the hostile
+    # tree, the record writes and the workload failure are the real hold code.
+    (stub / "sitecustomize.py").write_text(
+        "import http.server, time\n"
+        "class _S:\n"
+        "    def __init__(self, addr, h): pass\n"
+        "    def serve_forever(self): time.sleep(10**7)\n"
+        "    def shutdown(self): pass\n"
+        "http.server.ThreadingHTTPServer = _S\n")
+    rec = tmp / "hold.json"
+    env = dict(os.environ, PYTHONPATH=f"{stub}{os.pathsep}{REPO / 'tools' / 'b4f_proof_hold'}")
+    proc = subprocess.Popen([sys.executable, "-B", "-m", "b4f_proof_hold", "--port", str(port), "--record", str(rec)],
+                            env=env, start_new_session=True)
+    end = time.time() + 30
+    while time.time() < end:  # ready, then the failing workload ends after 2 s and the record carries its rc
+        try:
+            if "failing_workload_rc" in json.loads(rec.read_text()):
+                break
+        except (OSError, ValueError):
+            pass
+        time.sleep(0.1)
+    return proc, rec
+
+
+def test_A_hold_that_died_long_before_F_must_not_pass(tmp_path):
+    """Science: 'a minimal cleared GPU context surviving until F' and 'actual GPU drain'. Here the real hold
+    service becomes ready, its workload fails, and then the service and its whole tree die (as a CUDA fault,
+    OOM kill or crash would) long before F. Nothing the launcher reads shows the context was alive at F, so
+    the receipt passes."""
+    proc, recp = _start_hold(tmp_path, 18397)
+    hold = json.loads(recp.read_text())
+    assert hold["cuda_ok"] is True and hold["failing_workload_rc"] == 3
+    pids = [hold["pid"]] + [hold["tree"][k] for k in ("child", "grandchild", "daemon")]
+    for p in pids:  # the context dies at ready + ~3 s, i.e. ~90 s before F on control_120
+        try:
+            os.kill(p, signal.SIGKILL)
+        except ProcessLookupError:
+            pass
+    proc.wait(timeout=10)
+    time.sleep(0.5)
+    ids = hold["tree"]["identities"]
+    alive = {k: P._alive(int(hold["tree"][k]), ids.get(k)) for k in ids}  # launcher code, run() lines 238-241
+    alive["hold_service"] = P._alive(int(hold["pid"]), hold.get("start"))
+    rec, _ = _passing_rec()
+    F = hold["ready_at"] + 90.0  # F well after the death
+    plan = SimpleNamespace(F=F)
+    rec["hold"] = hold
+    s = rec["settlement"]
+    s["termination"].update(term_at=F + 0.05, confirmed_at=F + 3.3)  # empty tree at F: nothing left to kill
+    s["drain"]["done_at"], s["release"]["done_at"] = F + 6.0, F + 7.0
+    rec["billing"]["release_at"] = F + 7.0
+    rec["alive_after_settlement"] = alive
+    v = P.verdict(rec, plan)
+    assert not all(v.values()), ("a hold that died ~90 s before F passes every verdict item: no evidence that "
+                                 "the context, the TERM-resistant tree or the daemon were alive at F, and the "
+                                 "drain of an idle card is recorded as a drain")
+
+
+def test_A2_drain_record_cannot_show_a_busy_card():
+    """The drain command records only the last probe row (b4f_lane_settle.py drain: ``out`` overwritten), so
+    an already-idle card at F yields drained=True on poll 1 — the same record as a real busy->idle drain."""
+    src = inspect.getsource(sys.modules["b4f_proof_launch"].verdict)
+    assert "busy_before" in src or "pre_F" in src or "before_F" in src, \
+        "the verdict has no pre-F busy evidence for the bound card"
+
+
+# ---------------------------------------------------------------- finding B: the disabled path inert
+
+def test_B_other_path_untouched_is_computed_from_the_plan_not_observed(tmp_path):
+    """``other_path_untouched`` reads settlement.armings[other] == 'disabled'. ``C.armings`` writes
+    'disabled' from plan.disabled_path without looking (b4f_containment.py:623-625). A disabled path that did
+    arm (armed.external.json on this digest) and even settled is still reported 'disabled'."""
+    run_dir = tmp_path / "run"
+    run_dir.mkdir()
+    plan = C.make_plan("control_120", time.time(), job_argv=["true"], release_argv=["true"],
+                       drain_argv=["true"], disabled_path="external", lane_cgroup=False)
+    digest = C.seal_plan(run_dir, plan)
+    (run_dir / "armed.external.json").write_text(json.dumps({"plan_sha256": digest, "F": plan.F, "pid": 1}))
+    (run_dir / "settled.external.json").write_text(json.dumps({"path": "external", "ok": True}))
+    arms = C.armings(run_dir, plan, digest)
+    assert arms["external"] != "disabled", \
+        "the disabled path armed and settled on this digest, yet armings() reports it 'disabled'"
+
+
+def test_B2_verdict_checks_the_run_dir_for_disabled_path_activity():
+    import re
+    src = inspect.getsource(P.verdict) + inspect.getsource(P.run)
+    pat = r"(armed|settled)\.\{(OTHER|other)|launch\.external|LAUNCH_RECORD|release\.takeover|claimed_by|adopted_by"
+    assert re.search(pat, src), \
+        "neither run() nor verdict() looks for the disabled path's armed/settled/launch records or its release"
+
+
+# ---------------------------------------------------------------- finding C: the production refusal
+
+def test_C_any_containment_error_counts_as_the_production_refusal():
+    rec, plan = _passing_rec()
+    rec["production_refusal"] = "plan digest mismatch"  # an unrelated failure, not the refusal under test
+    assert P.verdict(rec, plan)["production_refused"] is False, \
+        "an unrelated ContainmentError text satisfies production_refused"
+
+
+# ---------------------------------------------------------------- finding D: the hold on the bound card
+
+def test_D_hold_card_must_be_the_leased_card():
+    rec, plan = _passing_rec()
+    rec["hold"]["cuda_visible_devices"] = "GPU-other"
+    rec["hold"]["device_uuid"] = "other"
+    assert not all(P.verdict(rec, plan).values()), \
+        "the hold's CUDA context on a card other than the leased/billed one still passes"
+
+
+# ---------------------------------------------------------------- finding E: billing from acquisition
+
+def test_E_billing_starts_at_the_lease_not_after_the_services():
+    """LaneSession.acquire creates the lease, then starts the lane services (CUDA init, readiness up to
+    ready_timeout_s = 240 s), and only then journals 'acquisition' (b4f_lane_launch.py:236-240). The launcher
+    bills from that note (b4f_proof_launch.py:165), so the card-seconds omit the service start."""
+    src = inspect.getsource(LL.LaneSession.acquire)
+    lease_at = src.index("_create_lease(")
+    services_at = src.index("acquire_card(u)")
+    note_at = src.index('note("acquisition"')
+    assert lease_at < services_at < note_at
+    bsrc = inspect.getsource(P._billing)
+    assert "marker" in bsrc or "lease_created" in bsrc, \
+        "billing starts at the journal acquisition note, after the services started on the leased card"
+
+
+def test_E2_billing_bound_to_the_plan_window():
+    rec, plan = _passing_rec()
+    plan = SimpleNamespace(F=1000.0, t0=901.0, hard_end=1021.0)
+    rec["billing"]["acquisition_at"] = 100.0  # a stale acquisition of the same unit id, long before t0
+    rec["billing"]["card_seconds"] = 907.0
+    assert not all(P.verdict(rec, plan).values()), "billing outside [t0, t0 + R] still passes"
+
+
+# ---------------------------------------------------------------- finding F: the proof- prefix
+
+def test_F_run_rechecks_the_proof_prefix():
+    src = inspect.getsource(P.run)
+    assert "LANE_PREFIX" in src or "startswith" in src, "run() does not re-check the lane id prefix"
+
+
+def test_F2_production_lane_ids_cannot_collide_with_proof_roots(tmp_path):
+    """durable_starts counts any lanes-parent entry that starts with the lane id (b4f_lane_launch.py:98). A
+    production id that is a prefix of 'proof-' (e.g. 'p', 'proof') sees every proof root as its own start
+    evidence; a production id starting with 'proof' is not refused anywhere."""
+    lanes, reg = tmp_path / "lanes", tmp_path / "leases"
+    lanes.mkdir()
+    reg.mkdir()
+    (lanes / "proof-01-t95-injob").mkdir()
+    accepted = {}
+    for lid in ("p", "proof", "proof-lane5"):
+        try:
+            LL.run_root(lid, lanes)  # the lane id rule the launcher itself uses
+        except Exception:  # noqa: BLE001 - a refusal is the wanted behaviour
+            continue
+        accepted[lid] = LL.durable_starts(lid, lanes_parent=lanes, registry=reg, markers=tmp_path / "m")
+    assert not accepted, \
+        f"lane ids colliding with the reserved proof- space pass the lane id rule (with their start evidence): {accepted}"

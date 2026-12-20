@@ -1,0 +1,232 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.12.8, pytest-9.2.0, pluggy-1.7.0 -- /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/card40-venv/venv/bin/python
+rootdir: /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/local-80-add37/tip
+configfile: pyproject.toml
+plugins: anyio-4.14.2, langsmith-0.8.3
+collecting ... collected 11 items
+
+r1/tests/test_local_80_add37_launcher.py::test_control_base_receipt_passes_today PASSED [  9%]
+r1/tests/test_local_80_add37_launcher.py::test_A_hold_that_died_long_before_F_must_not_pass FAILED [ 18%]
+r1/tests/test_local_80_add37_launcher.py::test_A2_drain_record_cannot_show_a_busy_card FAILED [ 27%]
+r1/tests/test_local_80_add37_launcher.py::test_B_other_path_untouched_is_computed_from_the_plan_not_observed FAILED [ 36%]
+r1/tests/test_local_80_add37_launcher.py::test_B2_verdict_checks_the_run_dir_for_disabled_path_activity FAILED [ 45%]
+r1/tests/test_local_80_add37_launcher.py::test_C_any_containment_error_counts_as_the_production_refusal FAILED [ 54%]
+r1/tests/test_local_80_add37_launcher.py::test_D_hold_card_must_be_the_leased_card FAILED [ 63%]
+r1/tests/test_local_80_add37_launcher.py::test_E_billing_starts_at_the_lease_not_after_the_services FAILED [ 72%]
+r1/tests/test_local_80_add37_launcher.py::test_E2_billing_bound_to_the_plan_window FAILED [ 81%]
+r1/tests/test_local_80_add37_launcher.py::test_F_run_rechecks_the_proof_prefix FAILED [ 90%]
+r1/tests/test_local_80_add37_launcher.py::test_F2_production_lane_ids_cannot_collide_with_proof_roots FAILED [100%]
+
+=================================== FAILURES ===================================
+______________ test_A_hold_that_died_long_before_F_must_not_pass _______________
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-500/test_A_hold_that_died_long_bef0')
+
+    def test_A_hold_that_died_long_before_F_must_not_pass(tmp_path):
+        """Science: 'a minimal cleared GPU context surviving until F' and 'actual GPU drain'. Here the real hold
+        service becomes ready, its workload fails, and then the service and its whole tree die (as a CUDA fault,
+        OOM kill or crash would) long before F. Nothing the launcher reads shows the context was alive at F, so
+        the receipt passes."""
+        proc, recp = _start_hold(tmp_path, 18397)
+        hold = json.loads(recp.read_text())
+        assert hold["cuda_ok"] is True and hold["failing_workload_rc"] == 3
+        pids = [hold["pid"]] + [hold["tree"][k] for k in ("child", "grandchild", "daemon")]
+        for p in pids:  # the context dies at ready + ~3 s, i.e. ~90 s before F on control_120
+            try:
+                os.kill(p, signal.SIGKILL)
+            except ProcessLookupError:
+                pass
+        proc.wait(timeout=10)
+        time.sleep(0.5)
+        ids = hold["tree"]["identities"]
+        alive = {k: P._alive(int(hold["tree"][k]), ids.get(k)) for k in ids}  # launcher code, run() lines 238-241
+        alive["hold_service"] = P._alive(int(hold["pid"]), hold.get("start"))
+        rec, _ = _passing_rec()
+        F = hold["ready_at"] + 90.0  # F well after the death
+        plan = SimpleNamespace(F=F)
+        rec["hold"] = hold
+        s = rec["settlement"]
+        s["termination"].update(term_at=F + 0.05, confirmed_at=F + 3.3)  # empty tree at F: nothing left to kill
+        s["drain"]["done_at"], s["release"]["done_at"] = F + 6.0, F + 7.0
+        rec["billing"]["release_at"] = F + 7.0
+        rec["alive_after_settlement"] = alive
+        v = P.verdict(rec, plan)
+>       assert not all(v.values()), ("a hold that died ~90 s before F passes every verdict item: no evidence that "
+                                     "the context, the TERM-resistant tree or the daemon were alive at F, and the "
+                                     "drain of an idle card is recorded as a drain")
+E       AssertionError: a hold that died ~90 s before F passes every verdict item: no evidence that the context, the TERM-resistant tree or the daemon were alive at F, and the drain of an idle card is recorded as a drain
+E       assert not True
+E        +  where True = all(dict_values([True, True, True, True, True, True, True, True, True, True, True, True, True, True, True, True, True]))
+E        +    where dict_values([True, True, True, True, True, True, True, True, True, True, True, True, True, True, True, True, True]) = <built-in method values of dict object at 0x10c5056c0>()
+E        +      where <built-in method values of dict object at 0x10c5056c0> = {'production_refused': True, 'settled_ok': True, 'term_at_F': True, 'tree_gone_by_F+5': True, ...}.values
+
+r1/tests/test_local_80_add37_launcher.py:119: AssertionError
+_________________ test_A2_drain_record_cannot_show_a_busy_card _________________
+
+    def test_A2_drain_record_cannot_show_a_busy_card():
+        """The drain command records only the last probe row (b4f_lane_settle.py drain: ``out`` overwritten), so
+        an already-idle card at F yields drained=True on poll 1 — the same record as a real busy->idle drain."""
+        src = inspect.getsource(sys.modules["b4f_proof_launch"].verdict)
+>       assert "busy_before" in src or "pre_F" in src or "before_F" in src, \
+            "the verdict has no pre-F busy evidence for the bound card"
+E       AssertionError: the verdict has no pre-F busy evidence for the bound card
+E       assert ('busy_before' in 'def verdict(rec: dict, plan) -> dict:\n    s = rec.get("settlement") or {}\n    term = s.get("termination") or {}\n    rel = s.get("release") or {}\n    drain = s.get("drain") or {}\n    hold = rec.get("hold") or {}\n    row = (rec.get("post_probe") or {}).get("row") or {}\n    bill = rec.get("billing") or {}\n    cg = term.get("cgroup") or {}\n    return {\n        "production_refused": bool(rec.get("production_refusal")),\n        "settled_ok": s.get("ok") is True and s.get("reason") == "deadline",\n        "term_at_F": term.get("term_at") is not None and plan.F <= term["term_at"] <= plan.F + C.JITTER_S,\n        "tree_gone_by_F+5": term.get("empty") is True and term.get("confirmed_at", 1e30) <= plan.F + 5.0,\n        "drain_by_F+15": drain.get("ok") is True and drain.get("done_at", 1e30) <= plan.F + 15.0,\n        "release_by_F+18": rel.get("ok") is True and rel.get("done_at", 1e30) <= plan.F + 18.0,\n        "settled_within_R": s.get("within_R") is True,\n        "cgroup_killed_empty": cg.get("kill_ok") is True and cg.get("empty") is True,\n        "other_path_untouched": (s.get("armings") or {}).get(OTHER[rec["alone"]]) == "disabled",\n        "cuda_context_held": hold.get("cuda_ok") is True and hold.get("ready_at", 1e30) < plan.F,\n        "context_cleared": hold.get("memory_allocated_after_clear") == 0,\n        "workload_failure_survived": hold.get("failing_workload_rc") == 3,\n        "re_sessioned_orphan": bool(hold.get("tree")) and isinstance(hold["tree"].get("daemon_sid"), int)\n        and hold["tree"]["daemon_sid"] not in (hold.get("sid"), hold.get("pid")),\n        "nothing_alive_after": bool(rec.get("alive_after_settlement")) and not any(rec["alive_after_settlement"].values()),\n        "card_idle_after": bool(row) and not any(row.get(k) for k in LL.DRAIN_FIELDS),\n        "lease_released": rec.get("leases_left") == [] and bill.get("release_at") is not None,\n        "billed": bill.get("card_seconds") is not None,\n    }\n' or 'pre_F' in 'def verdict(rec: dict, plan) -> dict:\n    s = rec.get("settlement") or {}\n    term = s.get("termination") or {}\n    rel = s.get("release") or {}\n    drain = s.get("drain") or {}\n    hold = rec.get("hold") or {}\n    row = (rec.get("post_probe") or {}).get("row") or {}\n    bill = rec.get("billing") or {}\n    cg = term.get("cgroup") or {}\n    return {\n        "production_refused": bool(rec.get("production_refusal")),\n        "settled_ok": s.get("ok") is True and s.get("reason") == "deadline",\n        "term_at_F": term.get("term_at") is not None and plan.F <= term["term_at"] <= plan.F + C.JITTER_S,\n        "tree_gone_by_F+5": term.get("empty") is True and term.get("confirmed_at", 1e30) <= plan.F + 5.0,\n        "drain_by_F+15": drain.get("ok") is True and drain.get("done_at", 1e30) <= plan.F + 15.0,\n        "release_by_F+18": rel.get("ok") is True and rel.get("done_at", 1e30) <= plan.F + 18.0,\n        "settled_within_R": s.get("within_R") is True,\n        "cgroup_killed_empty": cg.get("kill_ok") is True and cg.get("empty") is True,\n        "other_path_untouched": (s.get("armings") or {}).get(OTHER[rec["alone"]]) == "disabled",\n        "cuda_context_held": hold.get("cuda_ok") is True and hold.get("ready_at", 1e30) < plan.F,\n        "context_cleared": hold.get("memory_allocated_after_clear") == 0,\n        "workload_failure_survived": hold.get("failing_workload_rc") == 3,\n        "re_sessioned_orphan": bool(hold.get("tree")) and isinstance(hold["tree"].get("daemon_sid"), int)\n        and hold["tree"]["daemon_sid"] not in (hold.get("sid"), hold.get("pid")),\n        "nothing_alive_after": bool(rec.get("alive_after_settlement")) and not any(rec["alive_after_settlement"].values()),\n        "card_idle_after": bool(row) and not any(row.get(k) for k in LL.DRAIN_FIELDS),\n        "lease_released": rec.get("leases_left") == [] and bill.get("release_at") is not None,\n        "billed": bill.get("card_seconds") is not None,\n    }\n' or 'before_F' in 'def verdict(rec: dict, plan) -> dict:\n    s = rec.get("settlement") or {}\n    term = s.get("termination") or {}\n    rel = s.get("release") or {}\n    drain = s.get("drain") or {}\n    hold = rec.get("hold") or {}\n    row = (rec.get("post_probe") or {}).get("row") or {}\n    bill = rec.get("billing") or {}\n    cg = term.get("cgroup") or {}\n    return {\n        "production_refused": bool(rec.get("production_refusal")),\n        "settled_ok": s.get("ok") is True and s.get("reason") == "deadline",\n        "term_at_F": term.get("term_at") is not None and plan.F <= term["term_at"] <= plan.F + C.JITTER_S,\n        "tree_gone_by_F+5": term.get("empty") is True and term.get("confirmed_at", 1e30) <= plan.F + 5.0,\n        "drain_by_F+15": drain.get("ok") is True and drain.get("done_at", 1e30) <= plan.F + 15.0,\n        "release_by_F+18": rel.get("ok") is True and rel.get("done_at", 1e30) <= plan.F + 18.0,\n        "settled_within_R": s.get("within_R") is True,\n        "cgroup_killed_empty": cg.get("kill_ok") is True and cg.get("empty") is True,\n        "other_path_untouched": (s.get("armings") or {}).get(OTHER[rec["alone"]]) == "disabled",\n        "cuda_context_held": hold.get("cuda_ok") is True and hold.get("ready_at", 1e30) < plan.F,\n        "context_cleared": hold.get("memory_allocated_after_clear") == 0,\n        "workload_failure_survived": hold.get("failing_workload_rc") == 3,\n        "re_sessioned_orphan": bool(hold.get("tree")) and isinstance(hold["tree"].get("daemon_sid"), int)\n        and hold["tree"]["daemon_sid"] not in (hold.get("sid"), hold.get("pid")),\n        "nothing_alive_after": bool(rec.get("alive_after_settlement")) and not any(rec["alive_after_settlement"].values()),\n        "card_idle_after": bool(row) and not any(row.get(k) for k in LL.DRAIN_FIELDS),\n        "lease_released": rec.get("leases_left") == [] and bill.get("release_at") is not None,\n        "billed": bill.get("card_seconds") is not None,\n    }\n')
+
+r1/tests/test_local_80_add37_launcher.py:128: AssertionError
+______ test_B_other_path_untouched_is_computed_from_the_plan_not_observed ______
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-500/test_B_other_path_untouched_is0')
+
+    def test_B_other_path_untouched_is_computed_from_the_plan_not_observed(tmp_path):
+        """``other_path_untouched`` reads settlement.armings[other] == 'disabled'. ``C.armings`` writes
+        'disabled' from plan.disabled_path without looking (b4f_containment.py:623-625). A disabled path that did
+        arm (armed.external.json on this digest) and even settled is still reported 'disabled'."""
+        run_dir = tmp_path / "run"
+        run_dir.mkdir()
+        plan = C.make_plan("control_120", time.time(), job_argv=["true"], release_argv=["true"],
+                           drain_argv=["true"], disabled_path="external", lane_cgroup=False)
+        digest = C.seal_plan(run_dir, plan)
+        (run_dir / "armed.external.json").write_text(json.dumps({"plan_sha256": digest, "F": plan.F, "pid": 1}))
+        (run_dir / "settled.external.json").write_text(json.dumps({"path": "external", "ok": True}))
+        arms = C.armings(run_dir, plan, digest)
+>       assert arms["external"] != "disabled", \
+            "the disabled path armed and settled on this digest, yet armings() reports it 'disabled'"
+E       AssertionError: the disabled path armed and settled on this digest, yet armings() reports it 'disabled'
+E       assert 'disabled' != 'disabled'
+
+r1/tests/test_local_80_add37_launcher.py:146: AssertionError
+________ test_B2_verdict_checks_the_run_dir_for_disabled_path_activity _________
+
+    def test_B2_verdict_checks_the_run_dir_for_disabled_path_activity():
+        import re
+        src = inspect.getsource(P.verdict) + inspect.getsource(P.run)
+        pat = r"(armed|settled)\.\{(OTHER|other)|launch\.external|LAUNCH_RECORD|release\.takeover|claimed_by|adopted_by"
+>       assert re.search(pat, src), \
+            "neither run() nor verdict() looks for the disabled path's armed/settled/launch records or its release"
+E       AssertionError: neither run() nor verdict() looks for the disabled path's armed/settled/launch records or its release
+E       assert None
+E        +  where None = <function search at 0x104944fe0>('(armed|settled)\\.\\{(OTHER|other)|launch\\.external|LAUNCH_RECORD|release\\.takeover|claimed_by|adopted_by', 'def verdict(rec: dict, plan) -> dict:\n    s = rec.get("settlement") or {}\n    term = s.get("termination") or {}\n    rel = s.get("release") or {}\n    drain = s.get("drain") or {}\n    hold = rec.get("hold") or {}\n    row = (rec.get("post_probe") or {}).get("row") or {}\n    bill = rec.get("billing") or {}\n    cg = term.get("cgroup") or {}\n    return {\n        "production_refused": bool(rec.get("production_refusal")),\n        "settled_ok": s.get("ok") is True and s.get("reason") == "deadline",\n        "term_at_F": term.get("term_at") is not None and plan.F <= term["term_at"] <= plan.F + C.JITTER_S,\n        "tree_gone_by_F+5": term.get("empty") is True and term.get("confirmed_at", 1e30) <= plan.F + 5.0,\n        "drain_by_F+15": drain.get("ok") is True and drain.get("done_at", 1e30) <= plan.F + 15.0,\n        "release_by_F+18": rel.get("ok") is True and rel.get("done_at", 1e30) <= plan.F + 18.0,\n        "settled_within_R": s.get("within_R") is True,\n        "cgroup_killed_empty": cg.get("kill_ok") is True and cg.get("empty") is True,\n        "other_path_untouched": (s.get("armings") or {}).get(OTHER[rec["alone"]]) == "disabled",\n        "cuda_context_held": hold.get(..."hold.json", time.time() + 5)\n    rec["hold"] = hold\n    binder = LL.production_binder(cfg["lane_id"])\n    rec["billing"] = _billing(binder.journal_path, cfg["unit_id"])\n    try:\n        rows = LL.production_probe()()\n        u = rec["billing"].get("uuid")\n        rec["post_probe"] = {"uuid": u, "row": rows.get(u) if u else None, "at": time.time()}\n    except Exception as exc:  # noqa: BLE001 - recorded; the verdict fails\n        rec["post_probe"] = {"error": f"{type(exc).__name__}: {exc}"}\n    leases = sorted(n for n in os.listdir(LL.REGISTRY) if n.partition(".")[2] == cfg["lane_id"])\n    rec["leases_left"] = leases\n    tree = {}\n    if hold and isinstance(hold.get("tree"), dict):\n        ids = hold["tree"].get("identities", {})\n        tree = {k: _alive(int(hold["tree"][k]), ids.get(k)) for k in ids}\n        tree["hold_service"] = _alive(int(hold["pid"]), hold.get("start"))\n    if "job" in rec:\n        tree["proof_job"] = _alive(rec["job"]["pid"], rec["job"]["start"])\n    rec["alive_after_settlement"] = tree\n    rec["verdict"] = verdict(rec, plan)\n    rec["pass"] = all(rec["verdict"].values())\n    _atomic(proof_root / "receipt.json", rec)\n    return rec\n')
+E        +    where <function search at 0x104944fe0> = <module 're' from '/opt/homebrew/Cellar/python@3.12/3.12.8/Frameworks/Python.framework/Versions/3.12/lib/python3.12/re/__init__.py'>.search
+
+r1/tests/test_local_80_add37_launcher.py:154: AssertionError
+________ test_C_any_containment_error_counts_as_the_production_refusal _________
+
+    def test_C_any_containment_error_counts_as_the_production_refusal():
+        rec, plan = _passing_rec()
+        rec["production_refusal"] = "plan digest mismatch"  # an unrelated failure, not the refusal under test
+>       assert P.verdict(rec, plan)["production_refused"] is False, \
+            "an unrelated ContainmentError text satisfies production_refused"
+E       AssertionError: an unrelated ContainmentError text satisfies production_refused
+E       assert True is False
+
+r1/tests/test_local_80_add37_launcher.py:163: AssertionError
+___________________ test_D_hold_card_must_be_the_leased_card ___________________
+
+    def test_D_hold_card_must_be_the_leased_card():
+        rec, plan = _passing_rec()
+        rec["hold"]["cuda_visible_devices"] = "GPU-other"
+        rec["hold"]["device_uuid"] = "other"
+>       assert not all(P.verdict(rec, plan).values()), \
+            "the hold's CUDA context on a card other than the leased/billed one still passes"
+E       AssertionError: the hold's CUDA context on a card other than the leased/billed one still passes
+E       assert not True
+E        +  where True = all(dict_values([True, True, True, True, True, True, True, True, True, True, True, True, True, True, True, True, True]))
+E        +    where dict_values([True, True, True, True, True, True, True, True, True, True, True, True, True, True, True, True, True]) = <built-in method values of dict object at 0x10c4fa9c0>()
+E        +      where <built-in method values of dict object at 0x10c4fa9c0> = {'production_refused': True, 'settled_ok': True, 'term_at_F': True, 'tree_gone_by_F+5': True, ...}.values
+E        +        where {'production_refused': True, 'settled_ok': True, 'term_at_F': True, 'tree_gone_by_F+5': True, ...} = <function verdict at 0x10c64f1a0>({'alone': 'in_job', 'production_refusal': 'proof-mode plan (a path disabled) is not admissible for production', 'settlement': {'ok': True, 'reason': 'deadline', 'within_R': True, 'termination': {'term_at': 1000.05, 'confirmed_at': 1003.3, 'empty': True, 'tracked': [5, 7], ...}, ...}, 'hold': {'cuda_ok': True, 'ready_at': 950.0, 'memory_allocated_after_clear': 0, 'failing_workload_rc': 3, ...}, ...}, namespace(F=1000.0))
+E        +          where <function verdict at 0x10c64f1a0> = P.verdict
+
+r1/tests/test_local_80_add37_launcher.py:173: AssertionError
+__________ test_E_billing_starts_at_the_lease_not_after_the_services ___________
+
+    def test_E_billing_starts_at_the_lease_not_after_the_services():
+        """LaneSession.acquire creates the lease, then starts the lane services (CUDA init, readiness up to
+        ready_timeout_s = 240 s), and only then journals 'acquisition' (b4f_lane_launch.py:236-240). The launcher
+        bills from that note (b4f_proof_launch.py:165), so the card-seconds omit the service start."""
+        src = inspect.getsource(LL.LaneSession.acquire)
+        lease_at = src.index("_create_lease(")
+        services_at = src.index("acquire_card(u)")
+        note_at = src.index('note("acquisition"')
+        assert lease_at < services_at < note_at
+        bsrc = inspect.getsource(P._billing)
+>       assert "marker" in bsrc or "lease_created" in bsrc, \
+            "billing starts at the journal acquisition note, after the services started on the leased card"
+E       AssertionError: billing starts at the journal acquisition note, after the services started on the leased card
+E       assert ('marker' in 'def _billing(journal: Path, unit_id: str) -> dict:\n    acq = rel = None\n    try:\n        lines = journal.read_text().splitlines()\n    except OSError as exc:\n        return {"error": f"journal unreadable: {exc}"}\n    for line in lines:\n        ev = json.loads(line)\n        if ev.get("unit_id") != unit_id:\n            continue\n        if ev.get("event") == "acquisition" and acq is None:\n            acq = ev\n        if ev.get("event") == "release":\n            rel = ev\n    out = {"acquisition_at": acq and acq.get("at"), "release_at": rel and rel.get("at"),\n           "uuid": acq and acq.get("uuid"), "release_by": rel and rel.get("by")}\n    if acq and rel:\n        out["card_seconds"] = round(float(rel["at"]) - float(acq["at"]), 3)\n    return out\n' or 'lease_created' in 'def _billing(journal: Path, unit_id: str) -> dict:\n    acq = rel = None\n    try:\n        lines = journal.read_text().splitlines()\n    except OSError as exc:\n        return {"error": f"journal unreadable: {exc}"}\n    for line in lines:\n        ev = json.loads(line)\n        if ev.get("unit_id") != unit_id:\n            continue\n        if ev.get("event") == "acquisition" and acq is None:\n            acq = ev\n        if ev.get("event") == "release":\n            rel = ev\n    out = {"acquisition_at": acq and acq.get("at"), "release_at": rel and rel.get("at"),\n           "uuid": acq and acq.get("uuid"), "release_by": rel and rel.get("by")}\n    if acq and rel:\n        out["card_seconds"] = round(float(rel["at"]) - float(acq["at"]), 3)\n    return out\n')
+
+r1/tests/test_local_80_add37_launcher.py:189: AssertionError
+___________________ test_E2_billing_bound_to_the_plan_window ___________________
+
+    def test_E2_billing_bound_to_the_plan_window():
+        rec, plan = _passing_rec()
+        plan = SimpleNamespace(F=1000.0, t0=901.0, hard_end=1021.0)
+        rec["billing"]["acquisition_at"] = 100.0  # a stale acquisition of the same unit id, long before t0
+        rec["billing"]["card_seconds"] = 907.0
+>       assert not all(P.verdict(rec, plan).values()), "billing outside [t0, t0 + R] still passes"
+E       AssertionError: billing outside [t0, t0 + R] still passes
+E       assert not True
+E        +  where True = all(dict_values([True, True, True, True, True, True, True, True, True, True, True, True, True, True, True, True, True]))
+E        +    where dict_values([True, True, True, True, True, True, True, True, True, True, True, True, True, True, True, True, True]) = <built-in method values of dict object at 0x10c699fc0>()
+E        +      where <built-in method values of dict object at 0x10c699fc0> = {'production_refused': True, 'settled_ok': True, 'term_at_F': True, 'tree_gone_by_F+5': True, ...}.values
+E        +        where {'production_refused': True, 'settled_ok': True, 'term_at_F': True, 'tree_gone_by_F+5': True, ...} = <function verdict at 0x10c64f1a0>({'alone': 'in_job', 'production_refusal': 'proof-mode plan (a path disabled) is not admissible for production', 'settlement': {'ok': True, 'reason': 'deadline', 'within_R': True, 'termination': {'term_at': 1000.05, 'confirmed_at': 1003.3, 'empty': True, 'tracked': [5, 7], ...}, ...}, 'hold': {'cuda_ok': True, 'ready_at': 950.0, 'memory_allocated_after_clear': 0, 'failing_workload_rc': 3, ...}, ...}, namespace(F=1000.0, t0=901.0, hard_end=1021.0))
+E        +          where <function verdict at 0x10c64f1a0> = P.verdict
+
+r1/tests/test_local_80_add37_launcher.py:198: AssertionError
+_____________________ test_F_run_rechecks_the_proof_prefix _____________________
+
+    def test_F_run_rechecks_the_proof_prefix():
+        src = inspect.getsource(P.run)
+>       assert "LANE_PREFIX" in src or "startswith" in src, "run() does not re-check the lane id prefix"
+E       AssertionError: run() does not re-check the lane id prefix
+E       assert ('LANE_PREFIX' in 'def run(template_path: Path, want_sha256: str, *, popen=subprocess.Popen) -> dict:\n    doc = json.loads(template_path.read_bytes())\n    tpl = doc["template"]\n    got = _sha(C._canon(tpl))\n    if got != want_sha256:\n        raise ProofLaunchError(f"template digest {got} is not the receipted {want_sha256}")\n    code_root = Path(tpl["code_root"])\n    if code_manifest(code_root, list(tpl["code_manifest"])) != tpl["code_manifest"]:\n        raise ProofLaunchError("the code under code_root differs from the template manifest")\n    cfg, p, alone = dict(tpl["launch_config"]), tpl["plan"], tpl["alone"]\n    proof_root = Path(cfg["proof_root"]).parent\n    proof_root.parent.mkdir(mode=0o700, exist_ok=True)\n    proof_root.mkdir(mode=0o700)  # one proof per root (refuses an existing one)\n    run_dir = Path(cfg["containment"]["run_dir"])\n    run_dir.mkdir(mode=0o700)\n    rec: dict = {"schema": RECEIPT_SCHEMA, "proof": tpl["proof"], "alone": alone, "template_sha256": got,\n                 "host": os.uname().nodename, "kernel": os.uname().release,\n                 "launcher_cgroup": str(C.cgroup_of("self"))}\n    plan = C.make_plan(p["span"], time.time(), job_argv=p["job_argv"], r..."hold.json", time.time() + 5)\n    rec["hold"] = hold\n    binder = LL.production_binder(cfg["lane_id"])\n    rec["billing"] = _billing(binder.journal_path, cfg["unit_id"])\n    try:\n        rows = LL.production_probe()()\n        u = rec["billing"].get("uuid")\n        rec["post_probe"] = {"uuid": u, "row": rows.get(u) if u else None, "at": time.time()}\n    except Exception as exc:  # noqa: BLE001 - recorded; the verdict fails\n        rec["post_probe"] = {"error": f"{type(exc).__name__}: {exc}"}\n    leases = sorted(n for n in os.listdir(LL.REGISTRY) if n.partition(".")[2] == cfg["lane_id"])\n    rec["leases_left"] = leases\n    tree = {}\n    if hold and isinstance(hold.get("tree"), dict):\n        ids = hold["tree"].get("identities", {})\n        tree = {k: _alive(int(hold["tree"][k]), ids.get(k)) for k in ids}\n        tree["hold_service"] = _alive(int(hold["pid"]), hold.get("start"))\n    if "job" in rec:\n        tree["proof_job"] = _alive(rec["job"]["pid"], rec["job"]["start"])\n    rec["alive_after_settlement"] = tree\n    rec["verdict"] = verdict(rec, plan)\n    rec["pass"] = all(rec["verdict"].values())\n    _atomic(proof_root / "receipt.json", rec)\n    return rec\n' or 'startswith' in 'def run(template_path: Path, want_sha256: str, *, popen=subprocess.Popen) -> dict:\n    doc = json.loads(template_path.read_bytes())\n    tpl = doc["template"]\n    got = _sha(C._canon(tpl))\n    if got != want_sha256:\n        raise ProofLaunchError(f"template digest {got} is not the receipted {want_sha256}")\n    code_root = Path(tpl["code_root"])\n    if code_manifest(code_root, list(tpl["code_manifest"])) != tpl["code_manifest"]:\n        raise ProofLaunchError("the code under code_root differs from the template manifest")\n    cfg, p, alone = dict(tpl["launch_config"]), tpl["plan"], tpl["alone"]\n    proof_root = Path(cfg["proof_root"]).parent\n    proof_root.parent.mkdir(mode=0o700, exist_ok=True)\n    proof_root.mkdir(mode=0o700)  # one proof per root (refuses an existing one)\n    run_dir = Path(cfg["containment"]["run_dir"])\n    run_dir.mkdir(mode=0o700)\n    rec: dict = {"schema": RECEIPT_SCHEMA, "proof": tpl["proof"], "alone": alone, "template_sha256": got,\n                 "host": os.uname().nodename, "kernel": os.uname().release,\n                 "launcher_cgroup": str(C.cgroup_of("self"))}\n    plan = C.make_plan(p["span"], time.time(), job_argv=p["job_argv"], r..."hold.json", time.time() + 5)\n    rec["hold"] = hold\n    binder = LL.production_binder(cfg["lane_id"])\n    rec["billing"] = _billing(binder.journal_path, cfg["unit_id"])\n    try:\n        rows = LL.production_probe()()\n        u = rec["billing"].get("uuid")\n        rec["post_probe"] = {"uuid": u, "row": rows.get(u) if u else None, "at": time.time()}\n    except Exception as exc:  # noqa: BLE001 - recorded; the verdict fails\n        rec["post_probe"] = {"error": f"{type(exc).__name__}: {exc}"}\n    leases = sorted(n for n in os.listdir(LL.REGISTRY) if n.partition(".")[2] == cfg["lane_id"])\n    rec["leases_left"] = leases\n    tree = {}\n    if hold and isinstance(hold.get("tree"), dict):\n        ids = hold["tree"].get("identities", {})\n        tree = {k: _alive(int(hold["tree"][k]), ids.get(k)) for k in ids}\n        tree["hold_service"] = _alive(int(hold["pid"]), hold.get("start"))\n    if "job" in rec:\n        tree["proof_job"] = _alive(rec["job"]["pid"], rec["job"]["start"])\n    rec["alive_after_settlement"] = tree\n    rec["verdict"] = verdict(rec, plan)\n    rec["pass"] = all(rec["verdict"].values())\n    _atomic(proof_root / "receipt.json", rec)\n    return rec\n')
+
+r1/tests/test_local_80_add37_launcher.py:205: AssertionError
+_________ test_F2_production_lane_ids_cannot_collide_with_proof_roots __________
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-500/test_F2_production_lane_ids_ca0')
+
+    def test_F2_production_lane_ids_cannot_collide_with_proof_roots(tmp_path):
+        """durable_starts counts any lanes-parent entry that starts with the lane id (b4f_lane_launch.py:98). A
+        production id that is a prefix of 'proof-' (e.g. 'p', 'proof') sees every proof root as its own start
+        evidence; a production id starting with 'proof' is not refused anywhere."""
+        lanes, reg = tmp_path / "lanes", tmp_path / "leases"
+        lanes.mkdir()
+        reg.mkdir()
+        (lanes / "proof-01-t95-injob").mkdir()
+        accepted = {}
+        for lid in ("p", "proof", "proof-lane5"):
+            try:
+                LL.run_root(lid, lanes)  # the lane id rule the launcher itself uses
+            except Exception:  # noqa: BLE001 - a refusal is the wanted behaviour
+                continue
+            accepted[lid] = LL.durable_starts(lid, lanes_parent=lanes, registry=reg, markers=tmp_path / "m")
+>       assert not accepted, \
+            f"lane ids colliding with the reserved proof- space pass the lane id rule (with their start evidence): {accepted}"
+E       AssertionError: lane ids colliding with the reserved proof- space pass the lane id rule (with their start evidence): {'p': ['lanes_parent:proof-01-t95-injob'], 'proof': ['lanes_parent:proof-01-t95-injob'], 'proof-lane5': []}
+E       assert not {'p': ['lanes_parent:proof-01-t95-injob'], 'proof': ['lanes_parent:proof-01-t95-injob'], 'proof-lane5': []}
+
+r1/tests/test_local_80_add37_launcher.py:223: AssertionError
+=============================== warnings summary ===============================
+../../card40-venv/venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+  /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/card40-venv/venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED r1/tests/test_local_80_add37_launcher.py::test_control_base_receipt_passes_today
+FAILED r1/tests/test_local_80_add37_launcher.py::test_A_hold_that_died_long_before_F_must_not_pass
+FAILED r1/tests/test_local_80_add37_launcher.py::test_A2_drain_record_cannot_show_a_busy_card
+FAILED r1/tests/test_local_80_add37_launcher.py::test_B_other_path_untouched_is_computed_from_the_plan_not_observed
+FAILED r1/tests/test_local_80_add37_launcher.py::test_B2_verdict_checks_the_run_dir_for_disabled_path_activity
+FAILED r1/tests/test_local_80_add37_launcher.py::test_C_any_containment_error_counts_as_the_production_refusal
+FAILED r1/tests/test_local_80_add37_launcher.py::test_D_hold_card_must_be_the_leased_card
+FAILED r1/tests/test_local_80_add37_launcher.py::test_E_billing_starts_at_the_lease_not_after_the_services
+FAILED r1/tests/test_local_80_add37_launcher.py::test_E2_billing_bound_to_the_plan_window
+FAILED r1/tests/test_local_80_add37_launcher.py::test_F_run_rechecks_the_proof_prefix
+FAILED r1/tests/test_local_80_add37_launcher.py::test_F2_production_lane_ids_cannot_collide_with_proof_roots
+=================== 10 failed, 1 passed, 1 warning in 2.93s ====================
+rc=1

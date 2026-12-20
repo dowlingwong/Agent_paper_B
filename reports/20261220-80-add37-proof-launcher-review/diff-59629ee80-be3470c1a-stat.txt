@@ -1,0 +1,7 @@
+ r1/tests/test_b4f_containment_cgroup.py         |  39 +++
+ r1/tests/test_b4f_proof_launch.py               | 228 ++++++++++++
+ tools/b4f_cgroup_dryrun.py                      | 443 +++++++++++++++++++-----
+ tools/b4f_proof_hold/b4f_proof_hold/__init__.py |   1 +
+ tools/b4f_proof_hold/b4f_proof_hold/__main__.py | 180 ++++++++++
+ tools/b4f_proof_launch.py                       | 321 +++++++++++++++++
+ 6 files changed, 1128 insertions(+), 84 deletions(-)

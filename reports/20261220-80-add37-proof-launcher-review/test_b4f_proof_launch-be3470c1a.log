@@ -1,0 +1,65 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.12.8, pytest-9.2.0, pluggy-1.7.0 -- /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/card40-venv/venv/bin/python
+rootdir: /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/local-80-add37/tip
+configfile: pyproject.toml
+plugins: anyio-4.14.2, langsmith-0.8.3
+collecting ... collected 10 items
+
+r1/tests/test_b4f_proof_launch.py::test_render_binds_pins_and_is_deterministic PASSED [ 10%]
+r1/tests/test_b4f_proof_launch.py::test_render_refuses[kw0-proof-] PASSED [ 20%]
+r1/tests/test_b4f_proof_launch.py::test_render_refuses[kw1-span] PASSED  [ 30%]
+r1/tests/test_b4f_proof_launch.py::test_render_refuses[kw2-alone] PASSED [ 40%]
+r1/tests/test_b4f_proof_launch.py::test_render_refuses_wrong_runtime_digest_and_existing_root PASSED [ 50%]
+r1/tests/test_b4f_proof_launch.py::test_run_refuses_a_template_that_is_not_the_receipted_one PASSED [ 60%]
+r1/tests/test_b4f_proof_launch.py::test_hold_service_ready_hostile_tree_and_workload_failure FAILED [ 70%]
+r1/tests/test_b4f_proof_launch.py::test_hold_service_cuda_failure_is_not_ready PASSED [ 80%]
+r1/tests/test_b4f_proof_launch.py::test_billing_reads_the_unit_acquisition_and_release PASSED [ 90%]
+r1/tests/test_b4f_proof_launch.py::test_verdict_all_pass_and_single_failures PASSED [100%]
+
+=================================== FAILURES ===================================
+__________ test_hold_service_ready_hostile_tree_and_workload_failure ___________
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-501/test_hold_service_ready_hostil0')
+
+    def test_hold_service_ready_hostile_tree_and_workload_failure(tmp_path):
+        port = 18190 + os.getpid() % 50
+        proc, recp = _hold(tmp_path, TORCH_OK, port)
+        rec = {}
+        try:
+            body = None
+            end = time.time() + 20
+            while time.time() < end and body is None:
+                try:
+                    opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))  # loopback, no proxy
+                    with opener.open(f"http://127.0.0.1:{port}/ready", timeout=1) as r:
+                        assert r.status == 200
+                        body = json.loads(r.read())
+                except OSError:
+                    time.sleep(0.1)
+>           assert body and body["cuda_ok"] is True and body["memory_allocated_after_clear"] == 0
+E           assert (None)
+
+r1/tests/test_b4f_proof_launch.py:168: AssertionError
+=============================== warnings summary ===============================
+../../card40-venv/venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+  /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/card40-venv/venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED r1/tests/test_b4f_proof_launch.py::test_render_binds_pins_and_is_deterministic
+PASSED r1/tests/test_b4f_proof_launch.py::test_render_refuses[kw0-proof-]
+PASSED r1/tests/test_b4f_proof_launch.py::test_render_refuses[kw1-span]
+PASSED r1/tests/test_b4f_proof_launch.py::test_render_refuses[kw2-alone]
+PASSED r1/tests/test_b4f_proof_launch.py::test_render_refuses_wrong_runtime_digest_and_existing_root
+PASSED r1/tests/test_b4f_proof_launch.py::test_run_refuses_a_template_that_is_not_the_receipted_one
+PASSED r1/tests/test_b4f_proof_launch.py::test_hold_service_cuda_failure_is_not_ready
+PASSED r1/tests/test_b4f_proof_launch.py::test_billing_reads_the_unit_acquisition_and_release
+PASSED r1/tests/test_b4f_proof_launch.py::test_verdict_all_pass_and_single_failures
+FAILED r1/tests/test_b4f_proof_launch.py::test_hold_service_ready_hostile_tree_and_workload_failure
+=================== 1 failed, 9 passed, 1 warning in 20.31s ====================
+rc=1

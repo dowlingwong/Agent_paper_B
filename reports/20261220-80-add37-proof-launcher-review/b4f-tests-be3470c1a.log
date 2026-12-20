@@ -1,0 +1,2719 @@
+...........................................................s...s........ [ 11%]
+............s..................................................EE.EEEE.. [ 23%]
+..........................................................sssss......... [ 35%]
+.........................FFFFFF...........F.FF.FFFFFFFFFFFF.FFFFFFFFFFFF [ 47%]
+FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF.FF...................................... [ 59%]
+........................................................................ [ 71%]
+........................................................................ [ 82%]
+.......................................F................................ [ 94%]
+................................                                         [100%]
+==================================== ERRORS ====================================
+_____ ERROR at setup of test_invalid_stop_and_unusable_metrics[digits_mlp] _____
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-503/test_invalid_stop_and_unusable0')
+
+    @pytest.fixture()
+    def sidecars(tmp_path):
+        servers = []
+        urls = {}
+        digests = {}
+        for arm, base in (("K", "fake-base-k@0"), ("P", "fake-base-p@0")):
+            pin = Pin.load(write_fake_pin(tmp_path / f"pin-{arm}", base=base))
+            server = Sidecar(pin, FakeLoader({"default": RAW}))
+>           urls[arm] = server.start()
+                        ^^^^^^^^^^^^^^
+
+r1/tests/test_b4f_executor.py:198: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+r1/c3/serve.py:255: in start
+    self.server = ThreadingHTTPServer((host, port), self.handler())
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/homebrew/Cellar/python@3.12/3.12.8/Frameworks/Python.framework/Versions/3.12/lib/python3.12/socketserver.py:457: in __init__
+    self.server_bind()
+/opt/homebrew/Cellar/python@3.12/3.12.8/Frameworks/Python.framework/Versions/3.12/lib/python3.12/http/server.py:136: in server_bind
+    socketserver.TCPServer.server_bind(self)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <http.server.ThreadingHTTPServer object at 0x10cde13a0>
+
+    def server_bind(self):
+        """Called by constructor to bind the socket.
+    
+        May be overridden.
+    
+        """
+        if self.allow_reuse_address and hasattr(socket, "SO_REUSEADDR"):
+            self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        if self.allow_reuse_port and hasattr(socket, "SO_REUSEPORT"):
+            self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEPORT, 1)
+>       self.socket.bind(self.server_address)
+E       PermissionError: [Errno 1] Operation not permitted
+
+/opt/homebrew/Cellar/python@3.12/3.12.8/Frameworks/Python.framework/Versions/3.12/lib/python3.12/socketserver.py:473: PermissionError
+___ ERROR at setup of test_invalid_stop_and_unusable_metrics[openml_climate] ___
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-503/test_invalid_stop_and_unusable1')
+
+    @pytest.fixture()
+    def sidecars(tmp_path):
+        servers = []
+        urls = {}
+        digests = {}
+        for arm, base in (("K", "fake-base-k@0"), ("P", "fake-base-p@0")):
+            pin = Pin.load(write_fake_pin(tmp_path / f"pin-{arm}", base=base))
+            server = Sidecar(pin, FakeLoader({"default": RAW}))
+>           urls[arm] = server.start()
+                        ^^^^^^^^^^^^^^
+
+r1/tests/test_b4f_executor.py:198: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+r1/c3/serve.py:255: in start
+    self.server = ThreadingHTTPServer((host, port), self.handler())
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/homebrew/Cellar/python@3.12/3.12.8/Frameworks/Python.framework/Versions/3.12/lib/python3.12/socketserver.py:457: in __init__
+    self.server_bind()
+/opt/homebrew/Cellar/python@3.12/3.12.8/Frameworks/Python.framework/Versions/3.12/lib/python3.12/http/server.py:136: in server_bind
+    socketserver.TCPServer.server_bind(self)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <http.server.ThreadingHTTPServer object at 0x10cde2240>
+
+    def server_bind(self):
+        """Called by constructor to bind the socket.
+    
+        May be overridden.
+    
+        """
+        if self.allow_reuse_address and hasattr(socket, "SO_REUSEADDR"):
+            self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        if self.allow_reuse_port and hasattr(socket, "SO_REUSEPORT"):
+            self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEPORT, 1)
+>       self.socket.bind(self.server_address)
+E       PermissionError: [Errno 1] Operation not permitted
+
+/opt/homebrew/Cellar/python@3.12/3.12.8/Frameworks/Python.framework/Versions/3.12/lib/python3.12/socketserver.py:473: PermissionError
+___ ERROR at setup of test_b4f_executor_end_to_end_fixture_start[digits_mlp] ___
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-503/test_b4f_executor_end_to_end_f0')
+
+    @pytest.fixture()
+    def sidecars(tmp_path):
+        servers = []
+        urls = {}
+        digests = {}
+        for arm, base in (("K", "fake-base-k@0"), ("P", "fake-base-p@0")):
+            pin = Pin.load(write_fake_pin(tmp_path / f"pin-{arm}", base=base))
+            server = Sidecar(pin, FakeLoader({"default": RAW}))
+>           urls[arm] = server.start()
+                        ^^^^^^^^^^^^^^
+
+r1/tests/test_b4f_executor.py:198: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+r1/c3/serve.py:255: in start
+    self.server = ThreadingHTTPServer((host, port), self.handler())
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/homebrew/Cellar/python@3.12/3.12.8/Frameworks/Python.framework/Versions/3.12/lib/python3.12/socketserver.py:457: in __init__
+    self.server_bind()
+/opt/homebrew/Cellar/python@3.12/3.12.8/Frameworks/Python.framework/Versions/3.12/lib/python3.12/http/server.py:136: in server_bind
+    socketserver.TCPServer.server_bind(self)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <http.server.ThreadingHTTPServer object at 0x10d17b3b0>
+
+    def server_bind(self):
+        """Called by constructor to bind the socket.
+    
+        May be overridden.
+    
+        """
+        if self.allow_reuse_address and hasattr(socket, "SO_REUSEADDR"):
+            self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        if self.allow_reuse_port and hasattr(socket, "SO_REUSEPORT"):
+            self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEPORT, 1)
+>       self.socket.bind(self.server_address)
+E       PermissionError: [Errno 1] Operation not permitted
+
+/opt/homebrew/Cellar/python@3.12/3.12.8/Frameworks/Python.framework/Versions/3.12/lib/python3.12/socketserver.py:473: PermissionError
+_ ERROR at setup of test_b4f_executor_end_to_end_fixture_start[openml_climate] _
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-503/test_b4f_executor_end_to_end_f1')
+
+    @pytest.fixture()
+    def sidecars(tmp_path):
+        servers = []
+        urls = {}
+        digests = {}
+        for arm, base in (("K", "fake-base-k@0"), ("P", "fake-base-p@0")):
+            pin = Pin.load(write_fake_pin(tmp_path / f"pin-{arm}", base=base))
+            server = Sidecar(pin, FakeLoader({"default": RAW}))
+>           urls[arm] = server.start()
+                        ^^^^^^^^^^^^^^
+
+r1/tests/test_b4f_executor.py:198: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+r1/c3/serve.py:255: in start
+    self.server = ThreadingHTTPServer((host, port), self.handler())
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/homebrew/Cellar/python@3.12/3.12.8/Frameworks/Python.framework/Versions/3.12/lib/python3.12/socketserver.py:457: in __init__
+    self.server_bind()
+/opt/homebrew/Cellar/python@3.12/3.12.8/Frameworks/Python.framework/Versions/3.12/lib/python3.12/http/server.py:136: in server_bind
+    socketserver.TCPServer.server_bind(self)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <http.server.ThreadingHTTPServer object at 0x10d177500>
+
+    def server_bind(self):
+        """Called by constructor to bind the socket.
+    
+        May be overridden.
+    
+        """
+        if self.allow_reuse_address and hasattr(socket, "SO_REUSEADDR"):
+            self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        if self.allow_reuse_port and hasattr(socket, "SO_REUSEPORT"):
+            self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEPORT, 1)
+>       self.socket.bind(self.server_address)
+E       PermissionError: [Errno 1] Operation not permitted
+
+/opt/homebrew/Cellar/python@3.12/3.12.8/Frameworks/Python.framework/Versions/3.12/lib/python3.12/socketserver.py:473: PermissionError
+_ ERROR at setup of test_b4f_executor_end_to_end_fixture_start[openml_climate:undeclared] _
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-503/test_b4f_executor_end_to_end_f2')
+
+    @pytest.fixture()
+    def sidecars(tmp_path):
+        servers = []
+        urls = {}
+        digests = {}
+        for arm, base in (("K", "fake-base-k@0"), ("P", "fake-base-p@0")):
+            pin = Pin.load(write_fake_pin(tmp_path / f"pin-{arm}", base=base))
+            server = Sidecar(pin, FakeLoader({"default": RAW}))
+>           urls[arm] = server.start()
+                        ^^^^^^^^^^^^^^
+
+r1/tests/test_b4f_executor.py:198: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+r1/c3/serve.py:255: in start
+    self.server = ThreadingHTTPServer((host, port), self.handler())
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/homebrew/Cellar/python@3.12/3.12.8/Frameworks/Python.framework/Versions/3.12/lib/python3.12/socketserver.py:457: in __init__
+    self.server_bind()
+/opt/homebrew/Cellar/python@3.12/3.12.8/Frameworks/Python.framework/Versions/3.12/lib/python3.12/http/server.py:136: in server_bind
+    socketserver.TCPServer.server_bind(self)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <http.server.ThreadingHTTPServer object at 0x10d17b7a0>
+
+    def server_bind(self):
+        """Called by constructor to bind the socket.
+    
+        May be overridden.
+    
+        """
+        if self.allow_reuse_address and hasattr(socket, "SO_REUSEADDR"):
+            self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        if self.allow_reuse_port and hasattr(socket, "SO_REUSEPORT"):
+            self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEPORT, 1)
+>       self.socket.bind(self.server_address)
+E       PermissionError: [Errno 1] Operation not permitted
+
+/opt/homebrew/Cellar/python@3.12/3.12.8/Frameworks/Python.framework/Versions/3.12/lib/python3.12/socketserver.py:473: PermissionError
+_ ERROR at setup of test_b4f_executor_end_to_end_fixture_start[openml_climate:d3_root] _
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-503/test_b4f_executor_end_to_end_f3')
+
+    @pytest.fixture()
+    def sidecars(tmp_path):
+        servers = []
+        urls = {}
+        digests = {}
+        for arm, base in (("K", "fake-base-k@0"), ("P", "fake-base-p@0")):
+            pin = Pin.load(write_fake_pin(tmp_path / f"pin-{arm}", base=base))
+            server = Sidecar(pin, FakeLoader({"default": RAW}))
+>           urls[arm] = server.start()
+                        ^^^^^^^^^^^^^^
+
+r1/tests/test_b4f_executor.py:198: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+r1/c3/serve.py:255: in start
+    self.server = ThreadingHTTPServer((host, port), self.handler())
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/homebrew/Cellar/python@3.12/3.12.8/Frameworks/Python.framework/Versions/3.12/lib/python3.12/socketserver.py:457: in __init__
+    self.server_bind()
+/opt/homebrew/Cellar/python@3.12/3.12.8/Frameworks/Python.framework/Versions/3.12/lib/python3.12/http/server.py:136: in server_bind
+    socketserver.TCPServer.server_bind(self)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <http.server.ThreadingHTTPServer object at 0x10d175e50>
+
+    def server_bind(self):
+        """Called by constructor to bind the socket.
+    
+        May be overridden.
+    
+        """
+        if self.allow_reuse_address and hasattr(socket, "SO_REUSEADDR"):
+            self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        if self.allow_reuse_port and hasattr(socket, "SO_REUSEPORT"):
+            self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEPORT, 1)
+>       self.socket.bind(self.server_address)
+E       PermissionError: [Errno 1] Operation not permitted
+
+/opt/homebrew/Cellar/python@3.12/3.12.8/Frameworks/Python.framework/Versions/3.12/lib/python3.12/socketserver.py:473: PermissionError
+=================================== FAILURES ===================================
+___________ test_c9_start_verifies_environ_then_stop_leaves_nothing ____________
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-503/test_c9_start_verifies_environ0')
+bound_env = 'GPU-3b36edea-1a09-a37e-aa42-8277c7319e77'
+
+    def test_c9_start_verifies_environ_then_stop_leaves_nothing(tmp_path, bound_env):
+>       specs = [_spec(tmp_path, "proposer"), _spec(tmp_path, "sidecar_K"), _spec(tmp_path, "sidecar_P")]
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+r1/tests/test_b4f_lane_services.py:130: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+r1/tests/test_b4f_lane_services.py:83: in _spec
+    port = _free_port()
+           ^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _free_port() -> int:
+        with socket.socket() as s:
+>           s.bind(("127.0.0.1", 0))
+E           PermissionError: [Errno 1] Operation not permitted
+
+r1/tests/test_b4f_lane_services.py:46: PermissionError
+________________ test_c9_environ_must_be_exactly_the_bound_uuid ________________
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-503/test_c9_environ_must_be_exactl0')
+bound_env = 'GPU-3b36edea-1a09-a37e-aa42-8277c7319e77'
+
+    def test_c9_environ_must_be_exactly_the_bound_uuid(tmp_path, bound_env):
+>       spec = _spec(tmp_path)
+               ^^^^^^^^^^^^^^^
+
+r1/tests/test_b4f_lane_services.py:145: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+r1/tests/test_b4f_lane_services.py:83: in _spec
+    port = _free_port()
+           ^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _free_port() -> int:
+        with socket.socket() as s:
+>           s.bind(("127.0.0.1", 0))
+E           PermissionError: [Errno 1] Operation not permitted
+
+r1/tests/test_b4f_lane_services.py:46: PermissionError
+____________________________ test_c9_start_refusals ____________________________
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-503/test_c9_start_refusals0')
+bound_env = 'GPU-3b36edea-1a09-a37e-aa42-8277c7319e77'
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10cd7d100>
+
+    def test_c9_start_refusals(tmp_path, bound_env, monkeypatch):
+        with pytest.raises(LS.LaneServiceError, match="exited with rc 3"):
+>           _services(tmp_path, [_spec(tmp_path, mode="exit")]).start(bound_env)
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+r1/tests/test_b4f_lane_services.py:158: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+r1/tests/test_b4f_lane_services.py:83: in _spec
+    port = _free_port()
+           ^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _free_port() -> int:
+        with socket.socket() as s:
+>           s.bind(("127.0.0.1", 0))
+E           PermissionError: [Errno 1] Operation not permitted
+
+r1/tests/test_b4f_lane_services.py:46: PermissionError
+____________ test_c9_a_failed_later_service_stops_the_earlier_ones _____________
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-503/test_c9_a_failed_later_service0')
+bound_env = 'GPU-3b36edea-1a09-a37e-aa42-8277c7319e77'
+
+    def test_c9_a_failed_later_service_stops_the_earlier_ones(tmp_path, bound_env):
+>       first = _spec(tmp_path, "proposer")
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+r1/tests/test_b4f_lane_services.py:175: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+r1/tests/test_b4f_lane_services.py:83: in _spec
+    port = _free_port()
+           ^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _free_port() -> int:
+        with socket.socket() as s:
+>           s.bind(("127.0.0.1", 0))
+E           PermissionError: [Errno 1] Operation not permitted
+
+r1/tests/test_b4f_lane_services.py:46: PermissionError
+_________________ test_c9_term_ignored_is_killed_and_verified __________________
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-503/test_c9_term_ignored_is_killed0')
+bound_env = 'GPU-3b36edea-1a09-a37e-aa42-8277c7319e77'
+
+    def test_c9_term_ignored_is_killed_and_verified(tmp_path, bound_env):
+>       spec = _spec(tmp_path, mode="ignore_term", stop_timeout_s=0.5)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+r1/tests/test_b4f_lane_services.py:183: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+r1/tests/test_b4f_lane_services.py:83: in _spec
+    port = _free_port()
+           ^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _free_port() -> int:
+        with socket.socket() as s:
+>           s.bind(("127.0.0.1", 0))
+E           PermissionError: [Errno 1] Operation not permitted
+
+r1/tests/test_b4f_lane_services.py:46: PermissionError
+_______________ test_c9_stop_failure_raises_and_keeps_the_record _______________
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-503/test_c9_stop_failure_raises_an0')
+bound_env = 'GPU-3b36edea-1a09-a37e-aa42-8277c7319e77'
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10cefa720>
+
+    def test_c9_stop_failure_raises_and_keeps_the_record(tmp_path, bound_env, monkeypatch):
+>       s = _services(tmp_path, [_spec(tmp_path)])
+                                 ^^^^^^^^^^^^^^^
+
+r1/tests/test_b4f_lane_services.py:191: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+r1/tests/test_b4f_lane_services.py:83: in _spec
+    port = _free_port()
+           ^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _free_port() -> int:
+        with socket.socket() as s:
+>           s.bind(("127.0.0.1", 0))
+E           PermissionError: [Errno 1] Operation not permitted
+
+r1/tests/test_b4f_lane_services.py:46: PermissionError
+_ test_c9_failed_acquisition_note_stops_started_services_then_drops_the_lease __
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-503/test_c9_failed_acquisition_not0')
+bound_env = 'GPU-3b36edea-1a09-a37e-aa42-8277c7319e77'
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10cef94c0>
+
+    def test_c9_failed_acquisition_note_stops_started_services_then_drops_the_lease(tmp_path, bound_env,
+                                                                                    monkeypatch):
+        session, parent, registry = _lane(tmp_path, Feed(output(used={5: 900}, apps=[(5, 11)],
+                                                                pids=[(5, 11, "C")])))
+>       specs = [_spec(tmp_path, "proposer"), _spec(tmp_path, "sidecar_K")]
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+r1/tests/test_b4f_lane_services.py:245: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+r1/tests/test_b4f_lane_services.py:83: in _spec
+    port = _free_port()
+           ^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _free_port() -> int:
+        with socket.socket() as s:
+>           s.bind(("127.0.0.1", 0))
+E           PermissionError: [Errno 1] Operation not permitted
+
+r1/tests/test_b4f_lane_services.py:46: PermissionError
+______ test_c9_wrapper_starts_services_inside_the_lease_and_records_them _______
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-503/test_c9_wrapper_starts_service0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10cef8d10>
+
+    def test_c9_wrapper_starts_services_inside_the_lease_and_records_them(tmp_path, monkeypatch):
+        monkeypatch.delenv("CUDA_VISIBLE_DEVICES", raising=False)
+        wrapper_mod = _load_wrapper()
+        feed = Feed(output(used={5: 900}, apps=[(5, 11)], pids=[(5, 11, "C")]))
+        session, parent, registry = _lane(tmp_path, feed)
+>       specs = [_prod(_spec(tmp_path, n)) for n in ("proposer", "sidecar_K", "sidecar_P")]
+                       ^^^^^^^^^^^^^^^^^^
+
+r1/tests/test_b4f_lane_services.py:287: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+r1/tests/test_b4f_lane_services.py:83: in _spec
+    port = _free_port()
+           ^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _free_port() -> int:
+        with socket.socket() as s:
+>           s.bind(("127.0.0.1", 0))
+E           PermissionError: [Errno 1] Operation not permitted
+
+r1/tests/test_b4f_lane_services.py:46: PermissionError
+_______ test_c9_failed_service_start_leaves_no_lease_and_no_acquisition ________
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-503/test_c9_failed_service_start_l0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10cf35bb0>
+
+    def test_c9_failed_service_start_leaves_no_lease_and_no_acquisition(tmp_path, monkeypatch):
+        monkeypatch.delenv("CUDA_VISIBLE_DEVICES", raising=False)
+        wrapper_mod = _load_wrapper()
+        session, parent, registry = _lane(tmp_path, Feed(output()))
+        w = wrapper_mod.B4FJobWrapper(
+>           _wrapper_config(tmp_path, session, lane_services=[_prod(_spec(tmp_path, mode="exit"))]),
+                                                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            release_primary=lambda u, r: {"released": True}, release_fallback=lambda u, r: {"released": True},
+            arm_executor=lambda **kw: None, audit_executor=lambda **kw: None)
+
+r1/tests/test_b4f_lane_services.py:326: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+r1/tests/test_b4f_lane_services.py:83: in _spec
+    port = _free_port()
+           ^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _free_port() -> int:
+        with socket.socket() as s:
+>           s.bind(("127.0.0.1", 0))
+E           PermissionError: [Errno 1] Operation not permitted
+
+r1/tests/test_b4f_lane_services.py:46: PermissionError
+_____ test_c11_production_specs_need_ready_path_and_exe_sha256[ready_path] _____
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-503/test_c11_production_specs_need0')
+drop = 'ready_path'
+
+    @pytest.mark.parametrize("drop", ["ready_path", "exe_sha256"])
+    def test_c11_production_specs_need_ready_path_and_exe_sha256(tmp_path, drop):
+>       spec = _prod(_spec(tmp_path))
+                     ^^^^^^^^^^^^^^^
+
+r1/tests/test_b4f_lane_services.py:354: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+r1/tests/test_b4f_lane_services.py:83: in _spec
+    port = _free_port()
+           ^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _free_port() -> int:
+        with socket.socket() as s:
+>           s.bind(("127.0.0.1", 0))
+E           PermissionError: [Errno 1] Operation not permitted
+
+r1/tests/test_b4f_lane_services.py:46: PermissionError
+_____ test_c11_production_specs_need_ready_path_and_exe_sha256[exe_sha256] _____
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-503/test_c11_production_specs_need1')
+drop = 'exe_sha256'
+
+    @pytest.mark.parametrize("drop", ["ready_path", "exe_sha256"])
+    def test_c11_production_specs_need_ready_path_and_exe_sha256(tmp_path, drop):
+>       spec = _prod(_spec(tmp_path))
+                     ^^^^^^^^^^^^^^^
+
+r1/tests/test_b4f_lane_services.py:354: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+r1/tests/test_b4f_lane_services.py:83: in _spec
+    port = _free_port()
+           ^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _free_port() -> int:
+        with socket.socket() as s:
+>           s.bind(("127.0.0.1", 0))
+E           PermissionError: [Errno 1] Operation not permitted
+
+r1/tests/test_b4f_lane_services.py:46: PermissionError
+__________ test_c10_durable_record_exists_before_the_acquisition_note __________
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-503/test_c10_durable_record_exists0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10cef93a0>
+
+    def test_c10_durable_record_exists_before_the_acquisition_note(tmp_path, monkeypatch):
+        monkeypatch.delenv("CUDA_VISIBLE_DEVICES", raising=False)
+        wrapper_mod = _load_wrapper()
+        session, parent, registry = _lane(tmp_path, Feed(output(used={5: 900}, apps=[(5, 11)],
+                                                                pids=[(5, 11, "C")])))
+>       specs = [_prod(_spec(tmp_path, n)) for n in ("proposer", "sidecar_K")]
+                       ^^^^^^^^^^^^^^^^^^
+
+r1/tests/test_b4f_lane_services.py:374: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+r1/tests/test_b4f_lane_services.py:83: in _spec
+    port = _free_port()
+           ^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _free_port() -> int:
+        with socket.socket() as s:
+>           s.bind(("127.0.0.1", 0))
+E           PermissionError: [Errno 1] Operation not permitted
+
+r1/tests/test_b4f_lane_services.py:46: PermissionError
+___________ test_c10_every_release_callback_stops_the_services_first ___________
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-503/test_c10_every_release_callbac0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10d174740>
+
+    def test_c10_every_release_callback_stops_the_services_first(tmp_path, monkeypatch):
+        monkeypatch.setenv("CUDA_VISIBLE_DEVICES", U[6])
+        wrapper_mod = _load_wrapper()
+        session, *_ = _lane(tmp_path, Feed(output()))
+>       specs = [_prod(_spec(tmp_path, n)) for n in ("proposer", "sidecar_K", "sidecar_P")]
+                       ^^^^^^^^^^^^^^^^^^
+
+r1/tests/test_b4f_lane_services.py:407: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+r1/tests/test_b4f_lane_services.py:83: in _spec
+    port = _free_port()
+           ^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _free_port() -> int:
+        with socket.socket() as s:
+>           s.bind(("127.0.0.1", 0))
+E           PermissionError: [Errno 1] Operation not permitted
+
+r1/tests/test_b4f_lane_services.py:46: PermissionError
+_______ test_c10_runner_and_deadman_are_built_with_the_wrapped_callbacks _______
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-503/test_c10_runner_and_deadman_ar0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10cd7e3c0>
+
+    def test_c10_runner_and_deadman_are_built_with_the_wrapped_callbacks(tmp_path, monkeypatch):
+        monkeypatch.delenv("CUDA_VISIBLE_DEVICES", raising=False)
+        wrapper_mod = _load_wrapper()
+        session, parent, registry = _lane(tmp_path, Feed(output(used={5: 900}, apps=[(5, 11)],
+                                                                pids=[(5, 11, "C")])))
+        seen = []
+        w = wrapper_mod.B4FJobWrapper(
+>           _wrapper_config(tmp_path, session, lane_services=[_prod(_spec(tmp_path, "proposer"))]),
+                                                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            release_primary=lambda u, r: {"released": True}, release_fallback=lambda u, r: {"released": True},
+            arm_executor=lambda **kw: seen.append((w.runner.release_primary, w.runner.release_fallback,
+                                                   w.runner.budget.deadman_primary_release,
+                                                   w.runner.budget.deadman_fallback_release)),
+            audit_executor=lambda **kw: None, clock=Clock(), heartbeat_interval_s=0.02)
+
+r1/tests/test_b4f_lane_services.py:435: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+r1/tests/test_b4f_lane_services.py:83: in _spec
+    port = _free_port()
+           ^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _free_port() -> int:
+        with socket.socket() as s:
+>           s.bind(("127.0.0.1", 0))
+E           PermissionError: [Errno 1] Operation not permitted
+
+r1/tests/test_b4f_lane_services.py:46: PermissionError
+_ test_c10_unverified_stop_makes_the_release_unconfirmed_but_still_runs_the_command _
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-503/test_c10_unverified_stop_makes0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10cd7e450>
+
+    def test_c10_unverified_stop_makes_the_release_unconfirmed_but_still_runs_the_command(tmp_path,
+                                                                                           monkeypatch):
+        monkeypatch.setenv("CUDA_VISIBLE_DEVICES", U[6])
+        wrapper_mod = _load_wrapper()
+        session, *_ = _lane(tmp_path, Feed(output()))
+>       specs = [_prod(_spec(tmp_path))]
+                       ^^^^^^^^^^^^^^^
+
+r1/tests/test_b4f_lane_services.py:455: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+r1/tests/test_b4f_lane_services.py:83: in _spec
+    port = _free_port()
+           ^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _free_port() -> int:
+        with socket.socket() as s:
+>           s.bind(("127.0.0.1", 0))
+E           PermissionError: [Errno 1] Operation not permitted
+
+r1/tests/test_b4f_lane_services.py:46: PermissionError
+________ test_c10_release_command_must_leave_room_for_the_service_stop _________
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-503/test_c10_release_command_must_0')
+
+    def test_c10_release_command_must_leave_room_for_the_service_stop(tmp_path):
+        from r1.c3 import b4f_guards as G
+        wrapper_mod = _load_wrapper()
+        session, *_ = _lane(tmp_path, Feed(output()))
+        too_long = G.RELEASE_CALL_BOUND_SECONDS - LS.RELEASE_STOP_BOUND_S + 1.0
+        release = {"primary": {"kind": "command", "argv": ["true"], "timeout_s": too_long}}
+        with pytest.raises(wrapper_mod.B4FLaunchBindingError, match="lane-service stop"):
+            wrapper_mod.B4FJobWrapper(
+>               _wrapper_config(tmp_path, session, lane_services=[_prod(_spec(tmp_path))], release=release),
+                                                                        ^^^^^^^^^^^^^^^
+                arm_executor=lambda **kw: None, audit_executor=lambda **kw: None)
+
+r1/tests/test_b4f_lane_services.py:481: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+r1/tests/test_b4f_lane_services.py:83: in _spec
+    port = _free_port()
+           ^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _free_port() -> int:
+        with socket.socket() as s:
+>           s.bind(("127.0.0.1", 0))
+E           PermissionError: [Errno 1] Operation not permitted
+
+r1/tests/test_b4f_lane_services.py:46: PermissionError
+________________ test_c10_parallel_stop_fits_the_release_share _________________
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-503/test_c10_parallel_stop_fits_th0')
+bound_env = 'GPU-3b36edea-1a09-a37e-aa42-8277c7319e77'
+
+    def test_c10_parallel_stop_fits_the_release_share(tmp_path, bound_env):
+>       specs = [_spec(tmp_path, n, mode="ignore_term", stop_timeout_s=1.0) for n in ("a", "b", "c")]
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+r1/tests/test_b4f_lane_services.py:487: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+r1/tests/test_b4f_lane_services.py:83: in _spec
+    port = _free_port()
+           ^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _free_port() -> int:
+        with socket.socket() as s:
+>           s.bind(("127.0.0.1", 0))
+E           PermissionError: [Errno 1] Operation not permitted
+
+r1/tests/test_b4f_lane_services.py:46: PermissionError
+__________ test_c10_stop_tool_stops_orphaned_services_from_the_record __________
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-503/test_c10_stop_tool_stops_orpha0')
+bound_env = 'GPU-3b36edea-1a09-a37e-aa42-8277c7319e77'
+
+    def test_c10_stop_tool_stops_orphaned_services_from_the_record(tmp_path, bound_env):
+        import subprocess
+        root = Path(__file__).resolve().parents[2]
+>       specs = [_prod(_spec(tmp_path, "proposer")), _prod(_spec(tmp_path, "sidecar_K", mode="ignore_term"))]
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+r1/tests/test_b4f_lane_services.py:518: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+r1/tests/test_b4f_lane_services.py:83: in _spec
+    port = _free_port()
+           ^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _free_port() -> int:
+        with socket.socket() as s:
+>           s.bind(("127.0.0.1", 0))
+E           PermissionError: [Errno 1] Operation not permitted
+
+r1/tests/test_b4f_lane_services.py:46: PermissionError
+_____________ test_c10_stop_from_record_never_signals_a_reused_pid _____________
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-503/test_c10_stop_from_record_neve0')
+
+    def test_c10_stop_from_record_never_signals_a_reused_pid(tmp_path):
+        record = tmp_path / "u1.json"
+        record.write_text(json.dumps({"schema": LS.RECORD_SCHEMA, "unit_id": "u1", "uuid": U[6], "host": LS.HOST,
+                                      "services": [{"name": "proposer", "pid": os.getpid(), "pgid": os.getpgid(0),
+>                                                   "port": _free_port(), "start_identity": "darwin:1.000000",
+                                                            ^^^^^^^^^^^^
+                                                    "state": "verified"}]}))
+
+r1/tests/test_b4f_lane_services.py:546: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _free_port() -> int:
+        with socket.socket() as s:
+>           s.bind(("127.0.0.1", 0))
+E           PermissionError: [Errno 1] Operation not permitted
+
+r1/tests/test_b4f_lane_services.py:46: PermissionError
+___ test_r11_wrapper_killed_between_spawn_and_pid_row_is_never_all_clear[1] ____
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-503/test_r11_wrapper_killed_betwee0')
+bound_env = 'GPU-3b36edea-1a09-a37e-aa42-8277c7319e77', after = 1
+
+    @pytest.mark.parametrize("after", [1, 2])
+    def test_r11_wrapper_killed_between_spawn_and_pid_row_is_never_all_clear(tmp_path, bound_env, after):
+        import subprocess
+        root = Path(__file__).resolve().parents[2]
+>       specs = [_prod(_spec(tmp_path, "proposer")), _prod(_spec(tmp_path, "sidecar_K"))]
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+r1/tests/test_b4f_lane_services.py:579: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+r1/tests/test_b4f_lane_services.py:83: in _spec
+    port = _free_port()
+           ^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _free_port() -> int:
+        with socket.socket() as s:
+>           s.bind(("127.0.0.1", 0))
+E           PermissionError: [Errno 1] Operation not permitted
+
+r1/tests/test_b4f_lane_services.py:46: PermissionError
+___ test_r11_wrapper_killed_between_spawn_and_pid_row_is_never_all_clear[2] ____
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-503/test_r11_wrapper_killed_betwee1')
+bound_env = 'GPU-3b36edea-1a09-a37e-aa42-8277c7319e77', after = 2
+
+    @pytest.mark.parametrize("after", [1, 2])
+    def test_r11_wrapper_killed_between_spawn_and_pid_row_is_never_all_clear(tmp_path, bound_env, after):
+        import subprocess
+        root = Path(__file__).resolve().parents[2]
+>       specs = [_prod(_spec(tmp_path, "proposer")), _prod(_spec(tmp_path, "sidecar_K"))]
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+r1/tests/test_b4f_lane_services.py:579: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+r1/tests/test_b4f_lane_services.py:83: in _spec
+    port = _free_port()
+           ^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _free_port() -> int:
+        with socket.socket() as s:
+>           s.bind(("127.0.0.1", 0))
+E           PermissionError: [Errno 1] Operation not permitted
+
+r1/tests/test_b4f_lane_services.py:46: PermissionError
+_____________ test_r11_spawn_failed_in_process_leaves_a_clear_row ______________
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-503/test_r11_spawn_failed_in_proce0')
+bound_env = 'GPU-3b36edea-1a09-a37e-aa42-8277c7319e77'
+
+    def test_r11_spawn_failed_in_process_leaves_a_clear_row(tmp_path, bound_env):
+>       spec = dict(_spec(tmp_path), cwd=str(tmp_path / "no-such-dir"))
+                    ^^^^^^^^^^^^^^^
+
+r1/tests/test_b4f_lane_services.py:612: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+r1/tests/test_b4f_lane_services.py:83: in _spec
+    port = _free_port()
+           ^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _free_port() -> int:
+        with socket.socket() as s:
+>           s.bind(("127.0.0.1", 0))
+E           PermissionError: [Errno 1] Operation not permitted
+
+r1/tests/test_b4f_lane_services.py:46: PermissionError
+_______________ test_r11_interrupted_spawn_is_never_called_clear _______________
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-503/test_r11_interrupted_spawn_is_0')
+bound_env = 'GPU-3b36edea-1a09-a37e-aa42-8277c7319e77'
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10ccfd730>
+
+    def test_r11_interrupted_spawn_is_never_called_clear(tmp_path, bound_env, monkeypatch):
+        """Only an OSError from Popen proves no child exists; any other exception may follow the fork."""
+        def interrupted(*a, **kw):
+            raise KeyboardInterrupt
+    
+        monkeypatch.setattr(LS.subprocess, "Popen", interrupted)
+>       s = _services(tmp_path, [_spec(tmp_path)], record_path=tmp_path / "svc.json")
+                                 ^^^^^^^^^^^^^^^
+
+r1/tests/test_b4f_lane_services.py:628: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+r1/tests/test_b4f_lane_services.py:83: in _spec
+    port = _free_port()
+           ^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _free_port() -> int:
+        with socket.socket() as s:
+>           s.bind(("127.0.0.1", 0))
+E           PermissionError: [Errno 1] Operation not permitted
+
+r1/tests/test_b4f_lane_services.py:46: PermissionError
+_______________ test_s1_placeholder_text_is_refused_mechanically _______________
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-503/test_s1_placeholder_text_is_re0')
+
+    def test_s1_placeholder_text_is_refused_mechanically(tmp_path):
+>       spec = _prod(_spec(tmp_path))
+                     ^^^^^^^^^^^^^^^
+
+r1/tests/test_b4f_lane_services.py:640: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+r1/tests/test_b4f_lane_services.py:83: in _spec
+    port = _free_port()
+           ^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _free_port() -> int:
+        with socket.socket() as s:
+>           s.bind(("127.0.0.1", 0))
+E           PermissionError: [Errno 1] Operation not permitted
+
+r1/tests/test_b4f_lane_services.py:46: PermissionError
+___ test_s2_python_service_must_bind_venv_cwd_and_import_root[<lambda>-cwd] ____
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-503/test_s2_python_service_must_bi0')
+mutate = <function <lambda> at 0x10ce55c60>, match = 'cwd'
+
+    @pytest.mark.parametrize("mutate,match", [
+        (lambda s: s.pop("cwd"), "cwd"),
+        (lambda s: s["env"].update(PYTHONPATH="/elsewhere"), "PYTHONPATH"),
+        (lambda s: s["env"].pop("PYTHONNOUSERSITE"), "PYTHONNOUSERSITE"),
+        (lambda s: s["trees_sha256"].pop(next(p for p in s["trees_sha256"] if p.endswith("svcroot"))), "dedicated cwd"),
+        (lambda s: s["trees_sha256"].pop(next(p for p in s["trees_sha256"] if "site-packages" in p)), "site-packages"),
+        (lambda s: s["argv"].insert(1, "-I"), "-B -m"),
+        (lambda s: s["argv"].remove("-B"), "-B -m"),
+        # add. 90 N14: exactly -B; any other interpreter flag is refused
+        (lambda s: s["argv"].insert(1, "-E"), "exactly"),
+        (lambda s: s["argv"].insert(1, "-s"), "exactly"),
+        (lambda s: s["argv"].__setitem__(slice(1, 1), ["-X", "importtime"]), "exactly"),
+        (lambda s: s["argv"].insert(1, "-P"), "exactly"),
+        (lambda s: s["argv"].insert(1, "-B"), "exactly"),
+        (lambda s: s["env"].update(LD_PRELOAD="/x.so"), "may not set"),
+    ])
+    def test_s2_python_service_must_bind_venv_cwd_and_import_root(tmp_path, mutate, match):
+>       spec = _prod(_spec(tmp_path))
+                     ^^^^^^^^^^^^^^^
+
+r1/tests/test_b4f_lane_services.py:668: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+r1/tests/test_b4f_lane_services.py:83: in _spec
+    port = _free_port()
+           ^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _free_port() -> int:
+        with socket.socket() as s:
+>           s.bind(("127.0.0.1", 0))
+E           PermissionError: [Errno 1] Operation not permitted
+
+r1/tests/test_b4f_lane_services.py:46: PermissionError
+_ test_s2_python_service_must_bind_venv_cwd_and_import_root[<lambda>-PYTHONPATH] _
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-503/test_s2_python_service_must_bi1')
+mutate = <function <lambda> at 0x10ce55d00>, match = 'PYTHONPATH'
+
+    @pytest.mark.parametrize("mutate,match", [
+        (lambda s: s.pop("cwd"), "cwd"),
+        (lambda s: s["env"].update(PYTHONPATH="/elsewhere"), "PYTHONPATH"),
+        (lambda s: s["env"].pop("PYTHONNOUSERSITE"), "PYTHONNOUSERSITE"),
+        (lambda s: s["trees_sha256"].pop(next(p for p in s["trees_sha256"] if p.endswith("svcroot"))), "dedicated cwd"),
+        (lambda s: s["trees_sha256"].pop(next(p for p in s["trees_sha256"] if "site-packages" in p)), "site-packages"),
+        (lambda s: s["argv"].insert(1, "-I"), "-B -m"),
+        (lambda s: s["argv"].remove("-B"), "-B -m"),
+        # add. 90 N14: exactly -B; any other interpreter flag is refused
+        (lambda s: s["argv"].insert(1, "-E"), "exactly"),
+        (lambda s: s["argv"].insert(1, "-s"), "exactly"),
+        (lambda s: s["argv"].__setitem__(slice(1, 1), ["-X", "importtime"]), "exactly"),
+        (lambda s: s["argv"].insert(1, "-P"), "exactly"),
+        (lambda s: s["argv"].insert(1, "-B"), "exactly"),
+        (lambda s: s["env"].update(LD_PRELOAD="/x.so"), "may not set"),
+    ])
+    def test_s2_python_service_must_bind_venv_cwd_and_import_root(tmp_path, mutate, match):
+>       spec = _prod(_spec(tmp_path))
+                     ^^^^^^^^^^^^^^^
+
+r1/tests/test_b4f_lane_services.py:668: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+r1/tests/test_b4f_lane_services.py:83: in _spec
+    port = _free_port()
+           ^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _free_port() -> int:
+        with socket.socket() as s:
+>           s.bind(("127.0.0.1", 0))
+E           PermissionError: [Errno 1] Operation not permitted
+
+r1/tests/test_b4f_lane_services.py:46: PermissionError
+_ test_s2_python_service_must_bind_venv_cwd_and_import_root[<lambda>-PYTHONNOUSERSITE] _
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-503/test_s2_python_service_must_bi2')
+mutate = <function <lambda> at 0x10ce55da0>, match = 'PYTHONNOUSERSITE'
+
+    @pytest.mark.parametrize("mutate,match", [
+        (lambda s: s.pop("cwd"), "cwd"),
+        (lambda s: s["env"].update(PYTHONPATH="/elsewhere"), "PYTHONPATH"),
+        (lambda s: s["env"].pop("PYTHONNOUSERSITE"), "PYTHONNOUSERSITE"),
+        (lambda s: s["trees_sha256"].pop(next(p for p in s["trees_sha256"] if p.endswith("svcroot"))), "dedicated cwd"),
+        (lambda s: s["trees_sha256"].pop(next(p for p in s["trees_sha256"] if "site-packages" in p)), "site-packages"),
+        (lambda s: s["argv"].insert(1, "-I"), "-B -m"),
+        (lambda s: s["argv"].remove("-B"), "-B -m"),
+        # add. 90 N14: exactly -B; any other interpreter flag is refused
+        (lambda s: s["argv"].insert(1, "-E"), "exactly"),
+        (lambda s: s["argv"].insert(1, "-s"), "exactly"),
+        (lambda s: s["argv"].__setitem__(slice(1, 1), ["-X", "importtime"]), "exactly"),
+        (lambda s: s["argv"].insert(1, "-P"), "exactly"),
+        (lambda s: s["argv"].insert(1, "-B"), "exactly"),
+        (lambda s: s["env"].update(LD_PRELOAD="/x.so"), "may not set"),
+    ])
+    def test_s2_python_service_must_bind_venv_cwd_and_import_root(tmp_path, mutate, match):
+>       spec = _prod(_spec(tmp_path))
+                     ^^^^^^^^^^^^^^^
+
+r1/tests/test_b4f_lane_services.py:668: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+r1/tests/test_b4f_lane_services.py:83: in _spec
+    port = _free_port()
+           ^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _free_port() -> int:
+        with socket.socket() as s:
+>           s.bind(("127.0.0.1", 0))
+E           PermissionError: [Errno 1] Operation not permitted
+
+r1/tests/test_b4f_lane_services.py:46: PermissionError
+_ test_s2_python_service_must_bind_venv_cwd_and_import_root[<lambda>-dedicated cwd] _
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-503/test_s2_python_service_must_bi3')
+mutate = <function <lambda> at 0x10ce55e40>, match = 'dedicated cwd'
+
+    @pytest.mark.parametrize("mutate,match", [
+        (lambda s: s.pop("cwd"), "cwd"),
+        (lambda s: s["env"].update(PYTHONPATH="/elsewhere"), "PYTHONPATH"),
+        (lambda s: s["env"].pop("PYTHONNOUSERSITE"), "PYTHONNOUSERSITE"),
+        (lambda s: s["trees_sha256"].pop(next(p for p in s["trees_sha256"] if p.endswith("svcroot"))), "dedicated cwd"),
+        (lambda s: s["trees_sha256"].pop(next(p for p in s["trees_sha256"] if "site-packages" in p)), "site-packages"),
+        (lambda s: s["argv"].insert(1, "-I"), "-B -m"),
+        (lambda s: s["argv"].remove("-B"), "-B -m"),
+        # add. 90 N14: exactly -B; any other interpreter flag is refused
+        (lambda s: s["argv"].insert(1, "-E"), "exactly"),
+        (lambda s: s["argv"].insert(1, "-s"), "exactly"),
+        (lambda s: s["argv"].__setitem__(slice(1, 1), ["-X", "importtime"]), "exactly"),
+        (lambda s: s["argv"].insert(1, "-P"), "exactly"),
+        (lambda s: s["argv"].insert(1, "-B"), "exactly"),
+        (lambda s: s["env"].update(LD_PRELOAD="/x.so"), "may not set"),
+    ])
+    def test_s2_python_service_must_bind_venv_cwd_and_import_root(tmp_path, mutate, match):
+>       spec = _prod(_spec(tmp_path))
+                     ^^^^^^^^^^^^^^^
+
+r1/tests/test_b4f_lane_services.py:668: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+r1/tests/test_b4f_lane_services.py:83: in _spec
+    port = _free_port()
+           ^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _free_port() -> int:
+        with socket.socket() as s:
+>           s.bind(("127.0.0.1", 0))
+E           PermissionError: [Errno 1] Operation not permitted
+
+r1/tests/test_b4f_lane_services.py:46: PermissionError
+_ test_s2_python_service_must_bind_venv_cwd_and_import_root[<lambda>-site-packages] _
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-503/test_s2_python_service_must_bi4')
+mutate = <function <lambda> at 0x10ce55ee0>, match = 'site-packages'
+
+    @pytest.mark.parametrize("mutate,match", [
+        (lambda s: s.pop("cwd"), "cwd"),
+        (lambda s: s["env"].update(PYTHONPATH="/elsewhere"), "PYTHONPATH"),
+        (lambda s: s["env"].pop("PYTHONNOUSERSITE"), "PYTHONNOUSERSITE"),
+        (lambda s: s["trees_sha256"].pop(next(p for p in s["trees_sha256"] if p.endswith("svcroot"))), "dedicated cwd"),
+        (lambda s: s["trees_sha256"].pop(next(p for p in s["trees_sha256"] if "site-packages" in p)), "site-packages"),
+        (lambda s: s["argv"].insert(1, "-I"), "-B -m"),
+        (lambda s: s["argv"].remove("-B"), "-B -m"),
+        # add. 90 N14: exactly -B; any other interpreter flag is refused
+        (lambda s: s["argv"].insert(1, "-E"), "exactly"),
+        (lambda s: s["argv"].insert(1, "-s"), "exactly"),
+        (lambda s: s["argv"].__setitem__(slice(1, 1), ["-X", "importtime"]), "exactly"),
+        (lambda s: s["argv"].insert(1, "-P"), "exactly"),
+        (lambda s: s["argv"].insert(1, "-B"), "exactly"),
+        (lambda s: s["env"].update(LD_PRELOAD="/x.so"), "may not set"),
+    ])
+    def test_s2_python_service_must_bind_venv_cwd_and_import_root(tmp_path, mutate, match):
+>       spec = _prod(_spec(tmp_path))
+                     ^^^^^^^^^^^^^^^
+
+r1/tests/test_b4f_lane_services.py:668: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+r1/tests/test_b4f_lane_services.py:83: in _spec
+    port = _free_port()
+           ^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _free_port() -> int:
+        with socket.socket() as s:
+>           s.bind(("127.0.0.1", 0))
+E           PermissionError: [Errno 1] Operation not permitted
+
+r1/tests/test_b4f_lane_services.py:46: PermissionError
+__ test_s2_python_service_must_bind_venv_cwd_and_import_root[<lambda>--B -m0] __
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-503/test_s2_python_service_must_bi5')
+mutate = <function <lambda> at 0x10ce55f80>, match = '-B -m'
+
+    @pytest.mark.parametrize("mutate,match", [
+        (lambda s: s.pop("cwd"), "cwd"),
+        (lambda s: s["env"].update(PYTHONPATH="/elsewhere"), "PYTHONPATH"),
+        (lambda s: s["env"].pop("PYTHONNOUSERSITE"), "PYTHONNOUSERSITE"),
+        (lambda s: s["trees_sha256"].pop(next(p for p in s["trees_sha256"] if p.endswith("svcroot"))), "dedicated cwd"),
+        (lambda s: s["trees_sha256"].pop(next(p for p in s["trees_sha256"] if "site-packages" in p)), "site-packages"),
+        (lambda s: s["argv"].insert(1, "-I"), "-B -m"),
+        (lambda s: s["argv"].remove("-B"), "-B -m"),
+        # add. 90 N14: exactly -B; any other interpreter flag is refused
+        (lambda s: s["argv"].insert(1, "-E"), "exactly"),
+        (lambda s: s["argv"].insert(1, "-s"), "exactly"),
+        (lambda s: s["argv"].__setitem__(slice(1, 1), ["-X", "importtime"]), "exactly"),
+        (lambda s: s["argv"].insert(1, "-P"), "exactly"),
+        (lambda s: s["argv"].insert(1, "-B"), "exactly"),
+        (lambda s: s["env"].update(LD_PRELOAD="/x.so"), "may not set"),
+    ])
+    def test_s2_python_service_must_bind_venv_cwd_and_import_root(tmp_path, mutate, match):
+>       spec = _prod(_spec(tmp_path))
+                     ^^^^^^^^^^^^^^^
+
+r1/tests/test_b4f_lane_services.py:668: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+r1/tests/test_b4f_lane_services.py:83: in _spec
+    port = _free_port()
+           ^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _free_port() -> int:
+        with socket.socket() as s:
+>           s.bind(("127.0.0.1", 0))
+E           PermissionError: [Errno 1] Operation not permitted
+
+r1/tests/test_b4f_lane_services.py:46: PermissionError
+__ test_s2_python_service_must_bind_venv_cwd_and_import_root[<lambda>--B -m1] __
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-503/test_s2_python_service_must_bi6')
+mutate = <function <lambda> at 0x10ce56020>, match = '-B -m'
+
+    @pytest.mark.parametrize("mutate,match", [
+        (lambda s: s.pop("cwd"), "cwd"),
+        (lambda s: s["env"].update(PYTHONPATH="/elsewhere"), "PYTHONPATH"),
+        (lambda s: s["env"].pop("PYTHONNOUSERSITE"), "PYTHONNOUSERSITE"),
+        (lambda s: s["trees_sha256"].pop(next(p for p in s["trees_sha256"] if p.endswith("svcroot"))), "dedicated cwd"),
+        (lambda s: s["trees_sha256"].pop(next(p for p in s["trees_sha256"] if "site-packages" in p)), "site-packages"),
+        (lambda s: s["argv"].insert(1, "-I"), "-B -m"),
+        (lambda s: s["argv"].remove("-B"), "-B -m"),
+        # add. 90 N14: exactly -B; any other interpreter flag is refused
+        (lambda s: s["argv"].insert(1, "-E"), "exactly"),
+        (lambda s: s["argv"].insert(1, "-s"), "exactly"),
+        (lambda s: s["argv"].__setitem__(slice(1, 1), ["-X", "importtime"]), "exactly"),
+        (lambda s: s["argv"].insert(1, "-P"), "exactly"),
+        (lambda s: s["argv"].insert(1, "-B"), "exactly"),
+        (lambda s: s["env"].update(LD_PRELOAD="/x.so"), "may not set"),
+    ])
+    def test_s2_python_service_must_bind_venv_cwd_and_import_root(tmp_path, mutate, match):
+>       spec = _prod(_spec(tmp_path))
+                     ^^^^^^^^^^^^^^^
+
+r1/tests/test_b4f_lane_services.py:668: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+r1/tests/test_b4f_lane_services.py:83: in _spec
+    port = _free_port()
+           ^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _free_port() -> int:
+        with socket.socket() as s:
+>           s.bind(("127.0.0.1", 0))
+E           PermissionError: [Errno 1] Operation not permitted
+
+r1/tests/test_b4f_lane_services.py:46: PermissionError
+_ test_s2_python_service_must_bind_venv_cwd_and_import_root[<lambda>-exactly0] _
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-503/test_s2_python_service_must_bi7')
+mutate = <function <lambda> at 0x10ce560c0>, match = 'exactly'
+
+    @pytest.mark.parametrize("mutate,match", [
+        (lambda s: s.pop("cwd"), "cwd"),
+        (lambda s: s["env"].update(PYTHONPATH="/elsewhere"), "PYTHONPATH"),
+        (lambda s: s["env"].pop("PYTHONNOUSERSITE"), "PYTHONNOUSERSITE"),
+        (lambda s: s["trees_sha256"].pop(next(p for p in s["trees_sha256"] if p.endswith("svcroot"))), "dedicated cwd"),
+        (lambda s: s["trees_sha256"].pop(next(p for p in s["trees_sha256"] if "site-packages" in p)), "site-packages"),
+        (lambda s: s["argv"].insert(1, "-I"), "-B -m"),
+        (lambda s: s["argv"].remove("-B"), "-B -m"),
+        # add. 90 N14: exactly -B; any other interpreter flag is refused
+        (lambda s: s["argv"].insert(1, "-E"), "exactly"),
+        (lambda s: s["argv"].insert(1, "-s"), "exactly"),
+        (lambda s: s["argv"].__setitem__(slice(1, 1), ["-X", "importtime"]), "exactly"),
+        (lambda s: s["argv"].insert(1, "-P"), "exactly"),
+        (lambda s: s["argv"].insert(1, "-B"), "exactly"),
+        (lambda s: s["env"].update(LD_PRELOAD="/x.so"), "may not set"),
+    ])
+    def test_s2_python_service_must_bind_venv_cwd_and_import_root(tmp_path, mutate, match):
+>       spec = _prod(_spec(tmp_path))
+                     ^^^^^^^^^^^^^^^
+
+r1/tests/test_b4f_lane_services.py:668: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+r1/tests/test_b4f_lane_services.py:83: in _spec
+    port = _free_port()
+           ^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _free_port() -> int:
+        with socket.socket() as s:
+>           s.bind(("127.0.0.1", 0))
+E           PermissionError: [Errno 1] Operation not permitted
+
+r1/tests/test_b4f_lane_services.py:46: PermissionError
+_ test_s2_python_service_must_bind_venv_cwd_and_import_root[<lambda>-exactly1] _
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-503/test_s2_python_service_must_bi8')
+mutate = <function <lambda> at 0x10ce56160>, match = 'exactly'
+
+    @pytest.mark.parametrize("mutate,match", [
+        (lambda s: s.pop("cwd"), "cwd"),
+        (lambda s: s["env"].update(PYTHONPATH="/elsewhere"), "PYTHONPATH"),
+        (lambda s: s["env"].pop("PYTHONNOUSERSITE"), "PYTHONNOUSERSITE"),
+        (lambda s: s["trees_sha256"].pop(next(p for p in s["trees_sha256"] if p.endswith("svcroot"))), "dedicated cwd"),
+        (lambda s: s["trees_sha256"].pop(next(p for p in s["trees_sha256"] if "site-packages" in p)), "site-packages"),
+        (lambda s: s["argv"].insert(1, "-I"), "-B -m"),
+        (lambda s: s["argv"].remove("-B"), "-B -m"),
+        # add. 90 N14: exactly -B; any other interpreter flag is refused
+        (lambda s: s["argv"].insert(1, "-E"), "exactly"),
+        (lambda s: s["argv"].insert(1, "-s"), "exactly"),
+        (lambda s: s["argv"].__setitem__(slice(1, 1), ["-X", "importtime"]), "exactly"),
+        (lambda s: s["argv"].insert(1, "-P"), "exactly"),
+        (lambda s: s["argv"].insert(1, "-B"), "exactly"),
+        (lambda s: s["env"].update(LD_PRELOAD="/x.so"), "may not set"),
+    ])
+    def test_s2_python_service_must_bind_venv_cwd_and_import_root(tmp_path, mutate, match):
+>       spec = _prod(_spec(tmp_path))
+                     ^^^^^^^^^^^^^^^
+
+r1/tests/test_b4f_lane_services.py:668: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+r1/tests/test_b4f_lane_services.py:83: in _spec
+    port = _free_port()
+           ^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _free_port() -> int:
+        with socket.socket() as s:
+>           s.bind(("127.0.0.1", 0))
+E           PermissionError: [Errno 1] Operation not permitted
+
+r1/tests/test_b4f_lane_services.py:46: PermissionError
+_ test_s2_python_service_must_bind_venv_cwd_and_import_root[<lambda>-exactly2] _
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-503/test_s2_python_service_must_bi9')
+mutate = <function <lambda> at 0x10ce56200>, match = 'exactly'
+
+    @pytest.mark.parametrize("mutate,match", [
+        (lambda s: s.pop("cwd"), "cwd"),
+        (lambda s: s["env"].update(PYTHONPATH="/elsewhere"), "PYTHONPATH"),
+        (lambda s: s["env"].pop("PYTHONNOUSERSITE"), "PYTHONNOUSERSITE"),
+        (lambda s: s["trees_sha256"].pop(next(p for p in s["trees_sha256"] if p.endswith("svcroot"))), "dedicated cwd"),
+        (lambda s: s["trees_sha256"].pop(next(p for p in s["trees_sha256"] if "site-packages" in p)), "site-packages"),
+        (lambda s: s["argv"].insert(1, "-I"), "-B -m"),
+        (lambda s: s["argv"].remove("-B"), "-B -m"),
+        # add. 90 N14: exactly -B; any other interpreter flag is refused
+        (lambda s: s["argv"].insert(1, "-E"), "exactly"),
+        (lambda s: s["argv"].insert(1, "-s"), "exactly"),
+        (lambda s: s["argv"].__setitem__(slice(1, 1), ["-X", "importtime"]), "exactly"),
+        (lambda s: s["argv"].insert(1, "-P"), "exactly"),
+        (lambda s: s["argv"].insert(1, "-B"), "exactly"),
+        (lambda s: s["env"].update(LD_PRELOAD="/x.so"), "may not set"),
+    ])
+    def test_s2_python_service_must_bind_venv_cwd_and_import_root(tmp_path, mutate, match):
+>       spec = _prod(_spec(tmp_path))
+                     ^^^^^^^^^^^^^^^
+
+r1/tests/test_b4f_lane_services.py:668: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+r1/tests/test_b4f_lane_services.py:83: in _spec
+    port = _free_port()
+           ^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _free_port() -> int:
+        with socket.socket() as s:
+>           s.bind(("127.0.0.1", 0))
+E           PermissionError: [Errno 1] Operation not permitted
+
+r1/tests/test_b4f_lane_services.py:46: PermissionError
+_ test_s2_python_service_must_bind_venv_cwd_and_import_root[<lambda>-exactly3] _
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-503/test_s2_python_service_must_bi10')
+mutate = <function <lambda> at 0x10ce562a0>, match = 'exactly'
+
+    @pytest.mark.parametrize("mutate,match", [
+        (lambda s: s.pop("cwd"), "cwd"),
+        (lambda s: s["env"].update(PYTHONPATH="/elsewhere"), "PYTHONPATH"),
+        (lambda s: s["env"].pop("PYTHONNOUSERSITE"), "PYTHONNOUSERSITE"),
+        (lambda s: s["trees_sha256"].pop(next(p for p in s["trees_sha256"] if p.endswith("svcroot"))), "dedicated cwd"),
+        (lambda s: s["trees_sha256"].pop(next(p for p in s["trees_sha256"] if "site-packages" in p)), "site-packages"),
+        (lambda s: s["argv"].insert(1, "-I"), "-B -m"),
+        (lambda s: s["argv"].remove("-B"), "-B -m"),
+        # add. 90 N14: exactly -B; any other interpreter flag is refused
+        (lambda s: s["argv"].insert(1, "-E"), "exactly"),
+        (lambda s: s["argv"].insert(1, "-s"), "exactly"),
+        (lambda s: s["argv"].__setitem__(slice(1, 1), ["-X", "importtime"]), "exactly"),
+        (lambda s: s["argv"].insert(1, "-P"), "exactly"),
+        (lambda s: s["argv"].insert(1, "-B"), "exactly"),
+        (lambda s: s["env"].update(LD_PRELOAD="/x.so"), "may not set"),
+    ])
+    def test_s2_python_service_must_bind_venv_cwd_and_import_root(tmp_path, mutate, match):
+>       spec = _prod(_spec(tmp_path))
+                     ^^^^^^^^^^^^^^^
+
+r1/tests/test_b4f_lane_services.py:668: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+r1/tests/test_b4f_lane_services.py:83: in _spec
+    port = _free_port()
+           ^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _free_port() -> int:
+        with socket.socket() as s:
+>           s.bind(("127.0.0.1", 0))
+E           PermissionError: [Errno 1] Operation not permitted
+
+r1/tests/test_b4f_lane_services.py:46: PermissionError
+_ test_s2_python_service_must_bind_venv_cwd_and_import_root[<lambda>-exactly4] _
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-503/test_s2_python_service_must_bi11')
+mutate = <function <lambda> at 0x10ce56340>, match = 'exactly'
+
+    @pytest.mark.parametrize("mutate,match", [
+        (lambda s: s.pop("cwd"), "cwd"),
+        (lambda s: s["env"].update(PYTHONPATH="/elsewhere"), "PYTHONPATH"),
+        (lambda s: s["env"].pop("PYTHONNOUSERSITE"), "PYTHONNOUSERSITE"),
+        (lambda s: s["trees_sha256"].pop(next(p for p in s["trees_sha256"] if p.endswith("svcroot"))), "dedicated cwd"),
+        (lambda s: s["trees_sha256"].pop(next(p for p in s["trees_sha256"] if "site-packages" in p)), "site-packages"),
+        (lambda s: s["argv"].insert(1, "-I"), "-B -m"),
+        (lambda s: s["argv"].remove("-B"), "-B -m"),
+        # add. 90 N14: exactly -B; any other interpreter flag is refused
+        (lambda s: s["argv"].insert(1, "-E"), "exactly"),
+        (lambda s: s["argv"].insert(1, "-s"), "exactly"),
+        (lambda s: s["argv"].__setitem__(slice(1, 1), ["-X", "importtime"]), "exactly"),
+        (lambda s: s["argv"].insert(1, "-P"), "exactly"),
+        (lambda s: s["argv"].insert(1, "-B"), "exactly"),
+        (lambda s: s["env"].update(LD_PRELOAD="/x.so"), "may not set"),
+    ])
+    def test_s2_python_service_must_bind_venv_cwd_and_import_root(tmp_path, mutate, match):
+>       spec = _prod(_spec(tmp_path))
+                     ^^^^^^^^^^^^^^^
+
+r1/tests/test_b4f_lane_services.py:668: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+r1/tests/test_b4f_lane_services.py:83: in _spec
+    port = _free_port()
+           ^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _free_port() -> int:
+        with socket.socket() as s:
+>           s.bind(("127.0.0.1", 0))
+E           PermissionError: [Errno 1] Operation not permitted
+
+r1/tests/test_b4f_lane_services.py:46: PermissionError
+_ test_s2_python_service_must_bind_venv_cwd_and_import_root[<lambda>-may not set] _
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-503/test_s2_python_service_must_bi12')
+mutate = <function <lambda> at 0x10ce563e0>, match = 'may not set'
+
+    @pytest.mark.parametrize("mutate,match", [
+        (lambda s: s.pop("cwd"), "cwd"),
+        (lambda s: s["env"].update(PYTHONPATH="/elsewhere"), "PYTHONPATH"),
+        (lambda s: s["env"].pop("PYTHONNOUSERSITE"), "PYTHONNOUSERSITE"),
+        (lambda s: s["trees_sha256"].pop(next(p for p in s["trees_sha256"] if p.endswith("svcroot"))), "dedicated cwd"),
+        (lambda s: s["trees_sha256"].pop(next(p for p in s["trees_sha256"] if "site-packages" in p)), "site-packages"),
+        (lambda s: s["argv"].insert(1, "-I"), "-B -m"),
+        (lambda s: s["argv"].remove("-B"), "-B -m"),
+        # add. 90 N14: exactly -B; any other interpreter flag is refused
+        (lambda s: s["argv"].insert(1, "-E"), "exactly"),
+        (lambda s: s["argv"].insert(1, "-s"), "exactly"),
+        (lambda s: s["argv"].__setitem__(slice(1, 1), ["-X", "importtime"]), "exactly"),
+        (lambda s: s["argv"].insert(1, "-P"), "exactly"),
+        (lambda s: s["argv"].insert(1, "-B"), "exactly"),
+        (lambda s: s["env"].update(LD_PRELOAD="/x.so"), "may not set"),
+    ])
+    def test_s2_python_service_must_bind_venv_cwd_and_import_root(tmp_path, mutate, match):
+>       spec = _prod(_spec(tmp_path))
+                     ^^^^^^^^^^^^^^^
+
+r1/tests/test_b4f_lane_services.py:668: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+r1/tests/test_b4f_lane_services.py:83: in _spec
+    port = _free_port()
+           ^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _free_port() -> int:
+        with socket.socket() as s:
+>           s.bind(("127.0.0.1", 0))
+E           PermissionError: [Errno 1] Operation not permitted
+
+r1/tests/test_b4f_lane_services.py:46: PermissionError
+________ test_s2_changed_served_tree_refuses_the_start_before_any_spawn ________
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-503/test_s2_changed_served_tree_re0')
+bound_env = 'GPU-3b36edea-1a09-a37e-aa42-8277c7319e77'
+
+    def test_s2_changed_served_tree_refuses_the_start_before_any_spawn(tmp_path, bound_env):
+>       spec = _prod(_spec(tmp_path))
+                     ^^^^^^^^^^^^^^^
+
+r1/tests/test_b4f_lane_services.py:677: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+r1/tests/test_b4f_lane_services.py:83: in _spec
+    port = _free_port()
+           ^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _free_port() -> int:
+        with socket.socket() as s:
+>           s.bind(("127.0.0.1", 0))
+E           PermissionError: [Errno 1] Operation not permitted
+
+r1/tests/test_b4f_lane_services.py:46: PermissionError
+________________ test_s2_served_module_runs_from_the_bound_cwd _________________
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-503/test_s2_served_module_runs_fro0')
+bound_env = 'GPU-3b36edea-1a09-a37e-aa42-8277c7319e77'
+
+    def test_s2_served_module_runs_from_the_bound_cwd(tmp_path, bound_env):
+>       spec = _prod(_spec(tmp_path))
+                     ^^^^^^^^^^^^^^^
+
+r1/tests/test_b4f_lane_services.py:687: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+r1/tests/test_b4f_lane_services.py:83: in _spec
+    port = _free_port()
+           ^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _free_port() -> int:
+        with socket.socket() as s:
+>           s.bind(("127.0.0.1", 0))
+E           PermissionError: [Errno 1] Operation not permitted
+
+r1/tests/test_b4f_lane_services.py:46: PermissionError
+____________ test_s2a_site_packages_root_itself_not_a_subdirectory _____________
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-503/test_s2a_site_packages_root_it0')
+
+    def test_s2a_site_packages_root_itself_not_a_subdirectory(tmp_path):
+>       spec = _prod(_spec(tmp_path))
+                     ^^^^^^^^^^^^^^^
+
+r1/tests/test_b4f_lane_services.py:707: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+r1/tests/test_b4f_lane_services.py:83: in _spec
+    port = _free_port()
+           ^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _free_port() -> int:
+        with socket.socket() as s:
+>           s.bind(("127.0.0.1", 0))
+E           PermissionError: [Errno 1] Operation not permitted
+
+r1/tests/test_b4f_lane_services.py:46: PermissionError
+_________________ test_s2b_cwd_with_a_stray_module_is_refused __________________
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-503/test_s2b_cwd_with_a_stray_modu0')
+
+    def test_s2b_cwd_with_a_stray_module_is_refused(tmp_path):
+>       spec = _prod(_spec(tmp_path))
+                     ^^^^^^^^^^^^^^^
+
+r1/tests/test_b4f_lane_services.py:723: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+r1/tests/test_b4f_lane_services.py:83: in _spec
+    port = _free_port()
+           ^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _free_port() -> int:
+        with socket.socket() as s:
+>           s.bind(("127.0.0.1", 0))
+E           PermissionError: [Errno 1] Operation not permitted
+
+r1/tests/test_b4f_lane_services.py:46: PermissionError
+___ test_s2c_forbidden_names_refused_from_spec_and_inherited_env[PYTHONHOME] ___
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-503/test_s2c_forbidden_names_refus0')
+name = 'PYTHONHOME'
+
+    @pytest.mark.parametrize("name", ["PYTHONHOME", "LD_PRELOAD", "LD_LIBRARY_PATH", "PYTHONPYCACHEPREFIX",
+                                      "DYLD_INSERT_LIBRARIES", "LD_AUDIT", "PYTHONSTARTUP"])
+    def test_s2c_forbidden_names_refused_from_spec_and_inherited_env(tmp_path, name):
+>       spec = _prod(_spec(tmp_path))
+                     ^^^^^^^^^^^^^^^
+
+r1/tests/test_b4f_lane_services.py:734: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+r1/tests/test_b4f_lane_services.py:83: in _spec
+    port = _free_port()
+           ^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _free_port() -> int:
+        with socket.socket() as s:
+>           s.bind(("127.0.0.1", 0))
+E           PermissionError: [Errno 1] Operation not permitted
+
+r1/tests/test_b4f_lane_services.py:46: PermissionError
+___ test_s2c_forbidden_names_refused_from_spec_and_inherited_env[LD_PRELOAD] ___
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-503/test_s2c_forbidden_names_refus1')
+name = 'LD_PRELOAD'
+
+    @pytest.mark.parametrize("name", ["PYTHONHOME", "LD_PRELOAD", "LD_LIBRARY_PATH", "PYTHONPYCACHEPREFIX",
+                                      "DYLD_INSERT_LIBRARIES", "LD_AUDIT", "PYTHONSTARTUP"])
+    def test_s2c_forbidden_names_refused_from_spec_and_inherited_env(tmp_path, name):
+>       spec = _prod(_spec(tmp_path))
+                     ^^^^^^^^^^^^^^^
+
+r1/tests/test_b4f_lane_services.py:734: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+r1/tests/test_b4f_lane_services.py:83: in _spec
+    port = _free_port()
+           ^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _free_port() -> int:
+        with socket.socket() as s:
+>           s.bind(("127.0.0.1", 0))
+E           PermissionError: [Errno 1] Operation not permitted
+
+r1/tests/test_b4f_lane_services.py:46: PermissionError
+_ test_s2c_forbidden_names_refused_from_spec_and_inherited_env[LD_LIBRARY_PATH] _
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-503/test_s2c_forbidden_names_refus2')
+name = 'LD_LIBRARY_PATH'
+
+    @pytest.mark.parametrize("name", ["PYTHONHOME", "LD_PRELOAD", "LD_LIBRARY_PATH", "PYTHONPYCACHEPREFIX",
+                                      "DYLD_INSERT_LIBRARIES", "LD_AUDIT", "PYTHONSTARTUP"])
+    def test_s2c_forbidden_names_refused_from_spec_and_inherited_env(tmp_path, name):
+>       spec = _prod(_spec(tmp_path))
+                     ^^^^^^^^^^^^^^^
+
+r1/tests/test_b4f_lane_services.py:734: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+r1/tests/test_b4f_lane_services.py:83: in _spec
+    port = _free_port()
+           ^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _free_port() -> int:
+        with socket.socket() as s:
+>           s.bind(("127.0.0.1", 0))
+E           PermissionError: [Errno 1] Operation not permitted
+
+r1/tests/test_b4f_lane_services.py:46: PermissionError
+_ test_s2c_forbidden_names_refused_from_spec_and_inherited_env[PYTHONPYCACHEPREFIX] _
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-503/test_s2c_forbidden_names_refus3')
+name = 'PYTHONPYCACHEPREFIX'
+
+    @pytest.mark.parametrize("name", ["PYTHONHOME", "LD_PRELOAD", "LD_LIBRARY_PATH", "PYTHONPYCACHEPREFIX",
+                                      "DYLD_INSERT_LIBRARIES", "LD_AUDIT", "PYTHONSTARTUP"])
+    def test_s2c_forbidden_names_refused_from_spec_and_inherited_env(tmp_path, name):
+>       spec = _prod(_spec(tmp_path))
+                     ^^^^^^^^^^^^^^^
+
+r1/tests/test_b4f_lane_services.py:734: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+r1/tests/test_b4f_lane_services.py:83: in _spec
+    port = _free_port()
+           ^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _free_port() -> int:
+        with socket.socket() as s:
+>           s.bind(("127.0.0.1", 0))
+E           PermissionError: [Errno 1] Operation not permitted
+
+r1/tests/test_b4f_lane_services.py:46: PermissionError
+_ test_s2c_forbidden_names_refused_from_spec_and_inherited_env[DYLD_INSERT_LIBRARIES] _
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-503/test_s2c_forbidden_names_refus4')
+name = 'DYLD_INSERT_LIBRARIES'
+
+    @pytest.mark.parametrize("name", ["PYTHONHOME", "LD_PRELOAD", "LD_LIBRARY_PATH", "PYTHONPYCACHEPREFIX",
+                                      "DYLD_INSERT_LIBRARIES", "LD_AUDIT", "PYTHONSTARTUP"])
+    def test_s2c_forbidden_names_refused_from_spec_and_inherited_env(tmp_path, name):
+>       spec = _prod(_spec(tmp_path))
+                     ^^^^^^^^^^^^^^^
+
+r1/tests/test_b4f_lane_services.py:734: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+r1/tests/test_b4f_lane_services.py:83: in _spec
+    port = _free_port()
+           ^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _free_port() -> int:
+        with socket.socket() as s:
+>           s.bind(("127.0.0.1", 0))
+E           PermissionError: [Errno 1] Operation not permitted
+
+r1/tests/test_b4f_lane_services.py:46: PermissionError
+____ test_s2c_forbidden_names_refused_from_spec_and_inherited_env[LD_AUDIT] ____
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-503/test_s2c_forbidden_names_refus5')
+name = 'LD_AUDIT'
+
+    @pytest.mark.parametrize("name", ["PYTHONHOME", "LD_PRELOAD", "LD_LIBRARY_PATH", "PYTHONPYCACHEPREFIX",
+                                      "DYLD_INSERT_LIBRARIES", "LD_AUDIT", "PYTHONSTARTUP"])
+    def test_s2c_forbidden_names_refused_from_spec_and_inherited_env(tmp_path, name):
+>       spec = _prod(_spec(tmp_path))
+                     ^^^^^^^^^^^^^^^
+
+r1/tests/test_b4f_lane_services.py:734: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+r1/tests/test_b4f_lane_services.py:83: in _spec
+    port = _free_port()
+           ^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _free_port() -> int:
+        with socket.socket() as s:
+>           s.bind(("127.0.0.1", 0))
+E           PermissionError: [Errno 1] Operation not permitted
+
+r1/tests/test_b4f_lane_services.py:46: PermissionError
+_ test_s2c_forbidden_names_refused_from_spec_and_inherited_env[PYTHONSTARTUP] __
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-503/test_s2c_forbidden_names_refus6')
+name = 'PYTHONSTARTUP'
+
+    @pytest.mark.parametrize("name", ["PYTHONHOME", "LD_PRELOAD", "LD_LIBRARY_PATH", "PYTHONPYCACHEPREFIX",
+                                      "DYLD_INSERT_LIBRARIES", "LD_AUDIT", "PYTHONSTARTUP"])
+    def test_s2c_forbidden_names_refused_from_spec_and_inherited_env(tmp_path, name):
+>       spec = _prod(_spec(tmp_path))
+                     ^^^^^^^^^^^^^^^
+
+r1/tests/test_b4f_lane_services.py:734: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+r1/tests/test_b4f_lane_services.py:83: in _spec
+    port = _free_port()
+           ^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _free_port() -> int:
+        with socket.socket() as s:
+>           s.bind(("127.0.0.1", 0))
+E           PermissionError: [Errno 1] Operation not permitted
+
+r1/tests/test_b4f_lane_services.py:46: PermissionError
+___________ test_add100_offline_and_no_hub_kernels_are_fixed_values ____________
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-503/test_add100_offline_and_no_hub0')
+
+    def test_add100_offline_and_no_hub_kernels_are_fixed_values(tmp_path):
+        assert LS.ENV_FIXED == {"HF_HUB_OFFLINE": "1", "TRANSFORMERS_OFFLINE": "1", "USE_HUB_KERNELS": "NO"}
+>       spec = _prod(_spec(tmp_path))
+                     ^^^^^^^^^^^^^^^
+
+r1/tests/test_b4f_lane_services.py:747: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+r1/tests/test_b4f_lane_services.py:83: in _spec
+    port = _free_port()
+           ^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _free_port() -> int:
+        with socket.socket() as s:
+>           s.bind(("127.0.0.1", 0))
+E           PermissionError: [Errno 1] Operation not permitted
+
+r1/tests/test_b4f_lane_services.py:46: PermissionError
+______ test_s2c_start_refuses_a_forbidden_inherited_name_before_any_spawn ______
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-503/test_s2c_start_refuses_a_forbi0')
+bound_env = 'GPU-3b36edea-1a09-a37e-aa42-8277c7319e77'
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10cf373e0>
+
+    def test_s2c_start_refuses_a_forbidden_inherited_name_before_any_spawn(tmp_path, bound_env, monkeypatch):
+>       spec = _prod(_spec(tmp_path))
+                     ^^^^^^^^^^^^^^^
+
+r1/tests/test_b4f_lane_services.py:760: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+r1/tests/test_b4f_lane_services.py:83: in _spec
+    port = _free_port()
+           ^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _free_port() -> int:
+        with socket.socket() as s:
+>           s.bind(("127.0.0.1", 0))
+E           PermissionError: [Errno 1] Operation not permitted
+
+r1/tests/test_b4f_lane_services.py:46: PermissionError
+_________ test_s3a_llama_server_refuses_every_other_model_flag[extra0] _________
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-503/test_s3a_llama_server_refuses_0')
+extra = ['--model', '/m2.gguf']
+
+    @pytest.mark.parametrize("extra", [["--model", "/m2.gguf"], ["-hf", "org/repo"], ["-mu", "http://x"],
+                                       ["--lora", "/a.gguf"], ["-md", "/d.gguf"], ["--model-draft=/d.gguf"],
+                                       ["--mmproj", "/p.gguf"], ["--hf-file", "f"], ["-m", "/m2.gguf"],
+                                       ["--rpc", "10.0.0.2:50052"], ["--rpc=10.0.0.2:50052"]])  # add. 90 N12
+    def test_s3a_llama_server_refuses_every_other_model_flag(tmp_path, extra):
+>       exe, model, spec = _llama_build(tmp_path)
+                           ^^^^^^^^^^^^^^^^^^^^^^
+
+r1/tests/test_b4f_lane_services.py:796: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+r1/tests/test_b4f_lane_services.py:784: in _llama_build
+    spec = {"name": "proposer", "argv": [str(exe), "-m", str(model), "--port", "18097"], "port": _free_port(),
+                                                                                                 ^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _free_port() -> int:
+        with socket.socket() as s:
+>           s.bind(("127.0.0.1", 0))
+E           PermissionError: [Errno 1] Operation not permitted
+
+r1/tests/test_b4f_lane_services.py:46: PermissionError
+_________ test_s3a_llama_server_refuses_every_other_model_flag[extra1] _________
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-503/test_s3a_llama_server_refuses_1')
+extra = ['-hf', 'org/repo']
+
+    @pytest.mark.parametrize("extra", [["--model", "/m2.gguf"], ["-hf", "org/repo"], ["-mu", "http://x"],
+                                       ["--lora", "/a.gguf"], ["-md", "/d.gguf"], ["--model-draft=/d.gguf"],
+                                       ["--mmproj", "/p.gguf"], ["--hf-file", "f"], ["-m", "/m2.gguf"],
+                                       ["--rpc", "10.0.0.2:50052"], ["--rpc=10.0.0.2:50052"]])  # add. 90 N12
+    def test_s3a_llama_server_refuses_every_other_model_flag(tmp_path, extra):
+>       exe, model, spec = _llama_build(tmp_path)
+                           ^^^^^^^^^^^^^^^^^^^^^^
+
+r1/tests/test_b4f_lane_services.py:796: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+r1/tests/test_b4f_lane_services.py:784: in _llama_build
+    spec = {"name": "proposer", "argv": [str(exe), "-m", str(model), "--port", "18097"], "port": _free_port(),
+                                                                                                 ^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _free_port() -> int:
+        with socket.socket() as s:
+>           s.bind(("127.0.0.1", 0))
+E           PermissionError: [Errno 1] Operation not permitted
+
+r1/tests/test_b4f_lane_services.py:46: PermissionError
+_________ test_s3a_llama_server_refuses_every_other_model_flag[extra2] _________
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-503/test_s3a_llama_server_refuses_2')
+extra = ['-mu', 'http://x']
+
+    @pytest.mark.parametrize("extra", [["--model", "/m2.gguf"], ["-hf", "org/repo"], ["-mu", "http://x"],
+                                       ["--lora", "/a.gguf"], ["-md", "/d.gguf"], ["--model-draft=/d.gguf"],
+                                       ["--mmproj", "/p.gguf"], ["--hf-file", "f"], ["-m", "/m2.gguf"],
+                                       ["--rpc", "10.0.0.2:50052"], ["--rpc=10.0.0.2:50052"]])  # add. 90 N12
+    def test_s3a_llama_server_refuses_every_other_model_flag(tmp_path, extra):
+>       exe, model, spec = _llama_build(tmp_path)
+                           ^^^^^^^^^^^^^^^^^^^^^^
+
+r1/tests/test_b4f_lane_services.py:796: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+r1/tests/test_b4f_lane_services.py:784: in _llama_build
+    spec = {"name": "proposer", "argv": [str(exe), "-m", str(model), "--port", "18097"], "port": _free_port(),
+                                                                                                 ^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _free_port() -> int:
+        with socket.socket() as s:
+>           s.bind(("127.0.0.1", 0))
+E           PermissionError: [Errno 1] Operation not permitted
+
+r1/tests/test_b4f_lane_services.py:46: PermissionError
+_________ test_s3a_llama_server_refuses_every_other_model_flag[extra3] _________
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-503/test_s3a_llama_server_refuses_3')
+extra = ['--lora', '/a.gguf']
+
+    @pytest.mark.parametrize("extra", [["--model", "/m2.gguf"], ["-hf", "org/repo"], ["-mu", "http://x"],
+                                       ["--lora", "/a.gguf"], ["-md", "/d.gguf"], ["--model-draft=/d.gguf"],
+                                       ["--mmproj", "/p.gguf"], ["--hf-file", "f"], ["-m", "/m2.gguf"],
+                                       ["--rpc", "10.0.0.2:50052"], ["--rpc=10.0.0.2:50052"]])  # add. 90 N12
+    def test_s3a_llama_server_refuses_every_other_model_flag(tmp_path, extra):
+>       exe, model, spec = _llama_build(tmp_path)
+                           ^^^^^^^^^^^^^^^^^^^^^^
+
+r1/tests/test_b4f_lane_services.py:796: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+r1/tests/test_b4f_lane_services.py:784: in _llama_build
+    spec = {"name": "proposer", "argv": [str(exe), "-m", str(model), "--port", "18097"], "port": _free_port(),
+                                                                                                 ^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _free_port() -> int:
+        with socket.socket() as s:
+>           s.bind(("127.0.0.1", 0))
+E           PermissionError: [Errno 1] Operation not permitted
+
+r1/tests/test_b4f_lane_services.py:46: PermissionError
+_________ test_s3a_llama_server_refuses_every_other_model_flag[extra4] _________
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-503/test_s3a_llama_server_refuses_4')
+extra = ['-md', '/d.gguf']
+
+    @pytest.mark.parametrize("extra", [["--model", "/m2.gguf"], ["-hf", "org/repo"], ["-mu", "http://x"],
+                                       ["--lora", "/a.gguf"], ["-md", "/d.gguf"], ["--model-draft=/d.gguf"],
+                                       ["--mmproj", "/p.gguf"], ["--hf-file", "f"], ["-m", "/m2.gguf"],
+                                       ["--rpc", "10.0.0.2:50052"], ["--rpc=10.0.0.2:50052"]])  # add. 90 N12
+    def test_s3a_llama_server_refuses_every_other_model_flag(tmp_path, extra):
+>       exe, model, spec = _llama_build(tmp_path)
+                           ^^^^^^^^^^^^^^^^^^^^^^
+
+r1/tests/test_b4f_lane_services.py:796: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+r1/tests/test_b4f_lane_services.py:784: in _llama_build
+    spec = {"name": "proposer", "argv": [str(exe), "-m", str(model), "--port", "18097"], "port": _free_port(),
+                                                                                                 ^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _free_port() -> int:
+        with socket.socket() as s:
+>           s.bind(("127.0.0.1", 0))
+E           PermissionError: [Errno 1] Operation not permitted
+
+r1/tests/test_b4f_lane_services.py:46: PermissionError
+_________ test_s3a_llama_server_refuses_every_other_model_flag[extra5] _________
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-503/test_s3a_llama_server_refuses_5')
+extra = ['--model-draft=/d.gguf']
+
+    @pytest.mark.parametrize("extra", [["--model", "/m2.gguf"], ["-hf", "org/repo"], ["-mu", "http://x"],
+                                       ["--lora", "/a.gguf"], ["-md", "/d.gguf"], ["--model-draft=/d.gguf"],
+                                       ["--mmproj", "/p.gguf"], ["--hf-file", "f"], ["-m", "/m2.gguf"],
+                                       ["--rpc", "10.0.0.2:50052"], ["--rpc=10.0.0.2:50052"]])  # add. 90 N12
+    def test_s3a_llama_server_refuses_every_other_model_flag(tmp_path, extra):
+>       exe, model, spec = _llama_build(tmp_path)
+                           ^^^^^^^^^^^^^^^^^^^^^^
+
+r1/tests/test_b4f_lane_services.py:796: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+r1/tests/test_b4f_lane_services.py:784: in _llama_build
+    spec = {"name": "proposer", "argv": [str(exe), "-m", str(model), "--port", "18097"], "port": _free_port(),
+                                                                                                 ^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _free_port() -> int:
+        with socket.socket() as s:
+>           s.bind(("127.0.0.1", 0))
+E           PermissionError: [Errno 1] Operation not permitted
+
+r1/tests/test_b4f_lane_services.py:46: PermissionError
+_________ test_s3a_llama_server_refuses_every_other_model_flag[extra6] _________
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-503/test_s3a_llama_server_refuses_6')
+extra = ['--mmproj', '/p.gguf']
+
+    @pytest.mark.parametrize("extra", [["--model", "/m2.gguf"], ["-hf", "org/repo"], ["-mu", "http://x"],
+                                       ["--lora", "/a.gguf"], ["-md", "/d.gguf"], ["--model-draft=/d.gguf"],
+                                       ["--mmproj", "/p.gguf"], ["--hf-file", "f"], ["-m", "/m2.gguf"],
+                                       ["--rpc", "10.0.0.2:50052"], ["--rpc=10.0.0.2:50052"]])  # add. 90 N12
+    def test_s3a_llama_server_refuses_every_other_model_flag(tmp_path, extra):
+>       exe, model, spec = _llama_build(tmp_path)
+                           ^^^^^^^^^^^^^^^^^^^^^^
+
+r1/tests/test_b4f_lane_services.py:796: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+r1/tests/test_b4f_lane_services.py:784: in _llama_build
+    spec = {"name": "proposer", "argv": [str(exe), "-m", str(model), "--port", "18097"], "port": _free_port(),
+                                                                                                 ^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _free_port() -> int:
+        with socket.socket() as s:
+>           s.bind(("127.0.0.1", 0))
+E           PermissionError: [Errno 1] Operation not permitted
+
+r1/tests/test_b4f_lane_services.py:46: PermissionError
+_________ test_s3a_llama_server_refuses_every_other_model_flag[extra7] _________
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-503/test_s3a_llama_server_refuses_7')
+extra = ['--hf-file', 'f']
+
+    @pytest.mark.parametrize("extra", [["--model", "/m2.gguf"], ["-hf", "org/repo"], ["-mu", "http://x"],
+                                       ["--lora", "/a.gguf"], ["-md", "/d.gguf"], ["--model-draft=/d.gguf"],
+                                       ["--mmproj", "/p.gguf"], ["--hf-file", "f"], ["-m", "/m2.gguf"],
+                                       ["--rpc", "10.0.0.2:50052"], ["--rpc=10.0.0.2:50052"]])  # add. 90 N12
+    def test_s3a_llama_server_refuses_every_other_model_flag(tmp_path, extra):
+>       exe, model, spec = _llama_build(tmp_path)
+                           ^^^^^^^^^^^^^^^^^^^^^^
+
+r1/tests/test_b4f_lane_services.py:796: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+r1/tests/test_b4f_lane_services.py:784: in _llama_build
+    spec = {"name": "proposer", "argv": [str(exe), "-m", str(model), "--port", "18097"], "port": _free_port(),
+                                                                                                 ^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _free_port() -> int:
+        with socket.socket() as s:
+>           s.bind(("127.0.0.1", 0))
+E           PermissionError: [Errno 1] Operation not permitted
+
+r1/tests/test_b4f_lane_services.py:46: PermissionError
+_________ test_s3a_llama_server_refuses_every_other_model_flag[extra8] _________
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-503/test_s3a_llama_server_refuses_8')
+extra = ['-m', '/m2.gguf']
+
+    @pytest.mark.parametrize("extra", [["--model", "/m2.gguf"], ["-hf", "org/repo"], ["-mu", "http://x"],
+                                       ["--lora", "/a.gguf"], ["-md", "/d.gguf"], ["--model-draft=/d.gguf"],
+                                       ["--mmproj", "/p.gguf"], ["--hf-file", "f"], ["-m", "/m2.gguf"],
+                                       ["--rpc", "10.0.0.2:50052"], ["--rpc=10.0.0.2:50052"]])  # add. 90 N12
+    def test_s3a_llama_server_refuses_every_other_model_flag(tmp_path, extra):
+>       exe, model, spec = _llama_build(tmp_path)
+                           ^^^^^^^^^^^^^^^^^^^^^^
+
+r1/tests/test_b4f_lane_services.py:796: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+r1/tests/test_b4f_lane_services.py:784: in _llama_build
+    spec = {"name": "proposer", "argv": [str(exe), "-m", str(model), "--port", "18097"], "port": _free_port(),
+                                                                                                 ^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _free_port() -> int:
+        with socket.socket() as s:
+>           s.bind(("127.0.0.1", 0))
+E           PermissionError: [Errno 1] Operation not permitted
+
+r1/tests/test_b4f_lane_services.py:46: PermissionError
+_________ test_s3a_llama_server_refuses_every_other_model_flag[extra9] _________
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-503/test_s3a_llama_server_refuses_9')
+extra = ['--rpc', '10.0.0.2:50052']
+
+    @pytest.mark.parametrize("extra", [["--model", "/m2.gguf"], ["-hf", "org/repo"], ["-mu", "http://x"],
+                                       ["--lora", "/a.gguf"], ["-md", "/d.gguf"], ["--model-draft=/d.gguf"],
+                                       ["--mmproj", "/p.gguf"], ["--hf-file", "f"], ["-m", "/m2.gguf"],
+                                       ["--rpc", "10.0.0.2:50052"], ["--rpc=10.0.0.2:50052"]])  # add. 90 N12
+    def test_s3a_llama_server_refuses_every_other_model_flag(tmp_path, extra):
+>       exe, model, spec = _llama_build(tmp_path)
+                           ^^^^^^^^^^^^^^^^^^^^^^
+
+r1/tests/test_b4f_lane_services.py:796: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+r1/tests/test_b4f_lane_services.py:784: in _llama_build
+    spec = {"name": "proposer", "argv": [str(exe), "-m", str(model), "--port", "18097"], "port": _free_port(),
+                                                                                                 ^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _free_port() -> int:
+        with socket.socket() as s:
+>           s.bind(("127.0.0.1", 0))
+E           PermissionError: [Errno 1] Operation not permitted
+
+r1/tests/test_b4f_lane_services.py:46: PermissionError
+________ test_s3a_llama_server_refuses_every_other_model_flag[extra10] _________
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-503/test_s3a_llama_server_refuses_10')
+extra = ['--rpc=10.0.0.2:50052']
+
+    @pytest.mark.parametrize("extra", [["--model", "/m2.gguf"], ["-hf", "org/repo"], ["-mu", "http://x"],
+                                       ["--lora", "/a.gguf"], ["-md", "/d.gguf"], ["--model-draft=/d.gguf"],
+                                       ["--mmproj", "/p.gguf"], ["--hf-file", "f"], ["-m", "/m2.gguf"],
+                                       ["--rpc", "10.0.0.2:50052"], ["--rpc=10.0.0.2:50052"]])  # add. 90 N12
+    def test_s3a_llama_server_refuses_every_other_model_flag(tmp_path, extra):
+>       exe, model, spec = _llama_build(tmp_path)
+                           ^^^^^^^^^^^^^^^^^^^^^^
+
+r1/tests/test_b4f_lane_services.py:796: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+r1/tests/test_b4f_lane_services.py:784: in _llama_build
+    spec = {"name": "proposer", "argv": [str(exe), "-m", str(model), "--port", "18097"], "port": _free_port(),
+                                                                                                 ^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _free_port() -> int:
+        with socket.socket() as s:
+>           s.bind(("127.0.0.1", 0))
+E           PermissionError: [Errno 1] Operation not permitted
+
+r1/tests/test_b4f_lane_services.py:46: PermissionError
+_________ test_c12_llama_server_cwd_is_bin_and_every_library_is_bound __________
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-503/test_c12_llama_server_cwd_is_b0')
+
+    def test_c12_llama_server_cwd_is_bin_and_every_library_is_bound(tmp_path):
+>       exe, model, spec = _llama_build(tmp_path)
+                           ^^^^^^^^^^^^^^^^^^^^^^
+
+r1/tests/test_b4f_lane_services.py:803: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+r1/tests/test_b4f_lane_services.py:784: in _llama_build
+    spec = {"name": "proposer", "argv": [str(exe), "-m", str(model), "--port", "18097"], "port": _free_port(),
+                                                                                                 ^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _free_port() -> int:
+        with socket.socket() as s:
+>           s.bind(("127.0.0.1", 0))
+E           PermissionError: [Errno 1] Operation not permitted
+
+r1/tests/test_b4f_lane_services.py:46: PermissionError
+___ test_r14_llama_server_bin_is_bound_as_a_whole_tree_and_verified_at_start ___
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-503/test_r14_llama_server_bin_is_b0')
+bound_env = 'GPU-3b36edea-1a09-a37e-aa42-8277c7319e77'
+
+    def test_r14_llama_server_bin_is_bound_as_a_whole_tree_and_verified_at_start(tmp_path, bound_env):
+>       exe, model, spec = _llama_build(tmp_path)
+                           ^^^^^^^^^^^^^^^^^^^^^^
+
+r1/tests/test_b4f_lane_services.py:822: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+r1/tests/test_b4f_lane_services.py:784: in _llama_build
+    spec = {"name": "proposer", "argv": [str(exe), "-m", str(model), "--port", "18097"], "port": _free_port(),
+                                                                                                 ^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _free_port() -> int:
+        with socket.socket() as s:
+>           s.bind(("127.0.0.1", 0))
+E           PermissionError: [Errno 1] Operation not permitted
+
+r1/tests/test_b4f_lane_services.py:46: PermissionError
+__________________ test_s3_llama_server_binds_its_model_file ___________________
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-503/test_s3_llama_server_binds_its0')
+bound_env = 'GPU-3b36edea-1a09-a37e-aa42-8277c7319e77'
+
+    def test_s3_llama_server_binds_its_model_file(tmp_path, bound_env):
+>       exe, model, spec = _llama_build(tmp_path)
+                           ^^^^^^^^^^^^^^^^^^^^^^
+
+r1/tests/test_b4f_lane_services.py:834: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+r1/tests/test_b4f_lane_services.py:784: in _llama_build
+    spec = {"name": "proposer", "argv": [str(exe), "-m", str(model), "--port", "18097"], "port": _free_port(),
+                                                                                                 ^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _free_port() -> int:
+        with socket.socket() as s:
+>           s.bind(("127.0.0.1", 0))
+E           PermissionError: [Errno 1] Operation not permitted
+
+r1/tests/test_b4f_lane_services.py:46: PermissionError
+________ test_n8_commands_are_admitted_against_their_real_channel_share ________
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-503/test_n8_commands_are_admitted_0')
+
+    def test_n8_commands_are_admitted_against_their_real_channel_share(tmp_path):
+        from r1.c3 import b4f_guards as G
+        wrapper_mod = _load_wrapper()
+        session, *_ = _lane(tmp_path, Feed(output()))
+        half = G.RELEASE_CALL_BOUND_SECONDS / 2.0
+    
+        def build(p, f):
+            release = {"primary": {"kind": "command", "argv": ["true"], "timeout_s": p},
+                       "fallback": {"kind": "command", "argv": ["true"], "timeout_s": f}}
+            return wrapper_mod.B4FJobWrapper(
+                _wrapper_config(tmp_path, session, lane_services=[_prod(_spec(tmp_path))], release=release),
+                arm_executor=lambda **kw: None, audit_executor=lambda **kw: None)
+    
+>       build(half - LS.RELEASE_STOP_BOUND_S, half)
+
+r1/tests/test_b4f_lane_services.py:876: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+r1/tests/test_b4f_lane_services.py:873: in build
+    _wrapper_config(tmp_path, session, lane_services=[_prod(_spec(tmp_path))], release=release),
+                                                            ^^^^^^^^^^^^^^^
+r1/tests/test_b4f_lane_services.py:83: in _spec
+    port = _free_port()
+           ^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _free_port() -> int:
+        with socket.socket() as s:
+>           s.bind(("127.0.0.1", 0))
+E           PermissionError: [Errno 1] Operation not permitted
+
+r1/tests/test_b4f_lane_services.py:46: PermissionError
+________ test_n8_a_slow_failed_stop_leaves_the_fallback_its_whole_share ________
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-503/test_n8_a_slow_failed_stop_lea0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10cf2aff0>
+
+    def test_n8_a_slow_failed_stop_leaves_the_fallback_its_whole_share(tmp_path, monkeypatch):
+        from r1.c3 import bc_lease_guard as BG
+        monkeypatch.setenv("CUDA_VISIBLE_DEVICES", U[6])
+        wrapper_mod = _load_wrapper()
+        session, *_ = _lane(tmp_path, Feed(output()))
+>       specs = [_prod(_spec(tmp_path))]
+                       ^^^^^^^^^^^^^^^
+
+r1/tests/test_b4f_lane_services.py:888: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+r1/tests/test_b4f_lane_services.py:83: in _spec
+    port = _free_port()
+           ^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _free_port() -> int:
+        with socket.socket() as s:
+>           s.bind(("127.0.0.1", 0))
+E           PermissionError: [Errno 1] Operation not permitted
+
+r1/tests/test_b4f_lane_services.py:46: PermissionError
+__________ test_hold_service_ready_hostile_tree_and_workload_failure ___________
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-503/test_hold_service_ready_hostil0')
+
+    def test_hold_service_ready_hostile_tree_and_workload_failure(tmp_path):
+        port = 18190 + os.getpid() % 50
+        proc, recp = _hold(tmp_path, TORCH_OK, port)
+        rec = {}
+        try:
+            body = None
+            end = time.time() + 20
+            while time.time() < end and body is None:
+                try:
+                    opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))  # loopback, no proxy
+                    with opener.open(f"http://127.0.0.1:{port}/ready", timeout=1) as r:
+                        assert r.status == 200
+                        body = json.loads(r.read())
+                except OSError:
+                    time.sleep(0.1)
+>           assert body and body["cuda_ok"] is True and body["memory_allocated_after_clear"] == 0
+E           assert (None)
+
+r1/tests/test_b4f_proof_launch.py:168: AssertionError
+=============================== warnings summary ===============================
+../../card40-venv/venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+  /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/card40-venv/venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+r1/tests/test_b4f_option_b_live.py::test_runs_charged_in_parent_not_forked_copy
+r1/tests/test_b4f_option_b_live.py::test_runs_charged_in_parent_not_forked_copy
+r1/tests/test_b4f_option_b_live.py::test_runs_charged_in_parent_not_forked_copy
+  /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/local-80-add37/tip/r1/c3/a4_campaign_runner.py:544: DeprecationWarning: This process (pid=42452) is multi-threaded, use of fork() may lead to deadlocks in the child.
+    pid = os.fork()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+==================================== PASSES ====================================
+________________ test_c1_wrapper_runs_a_unit_on_the_bound_card _________________
+----------------------------- Captured stdout call -----------------------------
+{"b4f_heartbeat": {"action": "continue", "attempt_id": "digits_mlp__s11300001__a01", "card_seconds": 0.0, "job_id": null, "job_key": null, "monotonic": 1000.0, "observed_card_seconds": 0.0, "schema": "b4f_job_heartbeat/v1", "seq": 1, "stop_reason": null, "unit_id": "digits_mlp__s11300001", "utc": "2026-12-20T09:50:43Z"}}
+__________ test_add88_wrapper_arms_the_in_job_deadman_before_any_work __________
+----------------------------- Captured stdout call -----------------------------
+{"b4f_heartbeat": {"action": "continue", "attempt_id": "digits_mlp__s11300001__a01", "card_seconds": 0.0, "job_id": null, "job_key": null, "monotonic": 1000.0, "observed_card_seconds": 0.0, "schema": "b4f_job_heartbeat/v1", "seq": 1, "stop_reason": null, "unit_id": "digits_mlp__s11300001", "utc": "2026-12-20T09:50:44Z"}}
+_____________ test_wrapper_heartbeat_arms_and_complete_settlement ______________
+----------------------------- Captured stdout call -----------------------------
+{"b4f_heartbeat": {"action": "continue", "attempt_id": "digits_mlp__s11300001__a01", "card_seconds": 0.0, "job_id": "760500.0", "job_key": "pbc-20261219-4f-s11300001-a01", "monotonic": 1000.0, "observed_card_seconds": 0.0, "schema": "b4f_job_heartbeat/v1", "seq": 1, "stop_reason": null, "unit_id": "digits_mlp__s11300001", "utc": "2026-12-20T09:50:46Z"}}
+______________ test_final_stage_binding_n364_and_prelaunch_checks ______________
+----------------------------- Captured stdout call -----------------------------
+{"audit_block": [11400001, 11403640], "file_bytes": 87741, "file_sha256": "2ab820d9bbd846a47535c7bdec3bab3d7804b4cee3056cde211023140209b2d6", "n": 364, "out": "/private/tmp/claude-501/pytest-of-wongdowling/pytest-503/test_final_stage_binding_n364_0/roster.json", "registries_checked": 110, "roster_sha256": "d42d8af1891b8557dfaea86f18699563924c446c20738d59152839f3e883029c", "stage_binding": {"audit_block": [11400001, 11403640], "audit_fits": 18200, "campaigns": 1456, "n": 364, "registries_checked": 110, "roster_file_bytes": 87741, "roster_file_sha256": "2ab820d9bbd846a47535c7bdec3bab3d7804b4cee3056cde211023140209b2d6", "roster_sha256": "d42d8af1891b8557dfaea86f18699563924c446c20738d59152839f3e883029c", "stage_record_checked": true, "start_block": [11300001, 11300364], "starts_per_task": 52, "verdict": "PASS"}, "start_block": [11300001, 11300364], "starts_per_task": 52, "verdict": "PASS"}
+STOP: stage record frozen.roster_sha256 differs from the frozen constant
+=========================== short test summary info ============================
+PASSED r1/tests/test_b4f_ada8h.py::test_reject_substitution
+PASSED r1/tests/test_b4f_ada8h.py::test_bad_position[-1]
+PASSED r1/tests/test_b4f_ada8h.py::test_bad_position[41]
+PASSED r1/tests/test_b4f_ada8h.py::test_bad_position[True]
+PASSED r1/tests/test_b4f_ada8h.py::test_bad_position[1.0]
+PASSED r1/tests/test_b4f_ada8h.py::test_quote
+PASSED r1/tests/test_b4f_busy.py::test_frozen_inventory_matches_the_published_inventory_and_order
+PASSED r1/tests/test_b4f_busy.py::test_all_idle_rows_cover_exactly_the_frozen_set
+PASSED r1/tests/test_b4f_busy.py::test_the_0052_situation_selects_card_6
+PASSED r1/tests/test_b4f_busy.py::test_each_busy_field_alone_makes_the_card_busy[kw0-processes]
+PASSED r1/tests/test_b4f_busy.py::test_each_busy_field_alone_makes_the_card_busy[kw1-contexts]
+PASSED r1/tests/test_b4f_busy.py::test_each_busy_field_alone_makes_the_card_busy[kw2-excess_memory_bytes]
+PASSED r1/tests/test_b4f_busy.py::test_each_busy_field_alone_makes_the_card_busy[kw3-leases]
+PASSED r1/tests/test_b4f_busy.py::test_each_busy_field_alone_makes_the_card_busy[kw4-utilization]
+PASSED r1/tests/test_b4f_busy.py::test_graphics_context_counts_as_process_and_context
+PASSED r1/tests/test_b4f_busy.py::test_same_pid_in_apps_and_pids_is_one_process
+PASSED r1/tests/test_b4f_busy.py::test_memory_below_baseline_is_not_negative
+PASSED r1/tests/test_b4f_busy.py::test_mapping_mismatch_marks_unverified_and_choose_refuses
+PASSED r1/tests/test_b4f_busy.py::test_incomplete_or_inconsistent_output_refuses[<lambda>-truncated0]
+PASSED r1/tests/test_b4f_busy.py::test_incomplete_or_inconsistent_output_refuses[<lambda>-not closed]
+PASSED r1/tests/test_b4f_busy.py::test_incomplete_or_inconsistent_output_refuses[<lambda>-missing or out of order]
+PASSED r1/tests/test_b4f_busy.py::test_incomplete_or_inconsistent_output_refuses[<lambda>-truncated1]
+PASSED r1/tests/test_b4f_busy.py::test_incomplete_or_inconsistent_output_refuses[<lambda>-memory.used]
+PASSED r1/tests/test_b4f_busy.py::test_incomplete_or_inconsistent_output_refuses[<lambda>-utilization]
+PASSED r1/tests/test_b4f_busy.py::test_incomplete_or_inconsistent_output_refuses[<lambda>-PIDS blocks missing]
+PASSED r1/tests/test_b4f_busy.py::test_incomplete_or_inconsistent_output_refuses[<lambda>-ASCII]
+PASSED r1/tests/test_b4f_busy.py::test_missing_frozen_card_refuses
+PASSED r1/tests/test_b4f_busy.py::test_duplicate_gpu_row_refuses
+PASSED r1/tests/test_b4f_busy.py::test_app_on_unlisted_gpu_refuses
+PASSED r1/tests/test_b4f_busy.py::test_unknown_lease_registry_entry_refuses[stray]
+PASSED r1/tests/test_b4f_busy.py::test_unknown_lease_registry_entry_refuses[GPU-00000000-0000-0000-0000-000000000000.x]
+PASSED r1/tests/test_b4f_busy.py::test_unknown_lease_registry_entry_refuses[GPU-3b36edea-1a09-a37e-aa42-8277c7319e77]
+PASSED r1/tests/test_b4f_busy.py::test_unknown_lease_registry_entry_refuses[GPU-3b36edea-1a09-a37e-aa42-8277c7319e77.]
+PASSED r1/tests/test_b4f_busy.py::test_lease_on_another_card_counts_there_only
+PASSED r1/tests/test_b4f_busy.py::test_script_is_read_only_and_bound_by_digest
+PASSED r1/tests/test_b4f_busy.py::test_run_local_refuses_nonzero_exit_and_returns_stdout
+PASSED r1/tests/test_b4f_busy.py::test_lane_binder_uses_the_pinned_script_and_parser
+PASSED r1/tests/test_b4f_contained_launch.py::test_watchdog_argv_wraps_the_scope_only_with_the_lane_cgroup
+PASSED r1/tests/test_b4f_contained_launch.py::test_launch_refuses_production_on_linux_without_the_lane_cgroup
+PASSED r1/tests/test_b4f_contained_launch.py::test_r13_launch_refuses_every_linux_proof_plan_without_the_lane_cgroup[in_job]
+PASSED r1/tests/test_b4f_contained_launch.py::test_r13_launch_refuses_every_linux_proof_plan_without_the_lane_cgroup[external]
+PASSED r1/tests/test_b4f_contained_launch.py::test_launch_refuses_without_systemd_run
+PASSED r1/tests/test_b4f_contained_launch.py::test_launch_refuses_a_proof_plan_for_production
+PASSED r1/tests/test_b4f_contained_launch.py::test_launch_goes_through_the_scope_wrapper_without_ld_and_plumbs_a_refusal
+PASSED r1/tests/test_b4f_contained_launch.py::test_check_armed_scope
+PASSED r1/tests/test_b4f_contained_launch.py::test_launch_without_the_lane_cgroup_arms_admits_and_settles
+PASSED r1/tests/test_b4f_contained_launch.py::test_cli_refuses_and_records_without_a_scope
+PASSED r1/tests/test_b4f_containment_cgroup.py::test_plan_binds_lane_cgroup
+PASSED r1/tests/test_b4f_containment_cgroup.py::test_admission_refuses_lane_cgroup_plan_without_job_subcgroup
+PASSED r1/tests/test_b4f_containment_cgroup.py::test_production_on_linux_refuses_without_lane_cgroup
+PASSED r1/tests/test_b4f_containment_cgroup.py::test_r13_proof_admission_on_linux_refuses_without_lane_cgroup[in_job]
+PASSED r1/tests/test_b4f_containment_cgroup.py::test_r13_proof_admission_on_linux_refuses_without_lane_cgroup[external]
+PASSED r1/tests/test_b4f_containment_cgroup.py::test_watchdog_never_arms_without_the_job_subcgroup
+PASSED r1/tests/test_b4f_containment_cgroup.py::test_sentinel_refuses_to_arm_without_the_job_subcgroup
+PASSED r1/tests/test_b4f_containment_cgroup.py::test_cgroup_reads_fail_closed
+PASSED r1/tests/test_b4f_containment_cgroup.py::test_terminate_reports_not_empty_while_the_cgroup_is_populated
+PASSED r1/tests/test_b4f_containment_cgroup.py::test_terminate_counts_an_empty_cgroup
+PASSED r1/tests/test_b4f_containment_cgroup.py::test_settlement_needs_the_cgroup_phase
+PASSED r1/tests/test_b4f_containment_cgroup.py::test_load_job_cgroup_checks_layout
+PASSED r1/tests/test_b4f_containment_cgroup.py::test_add105_suite_covers_the_required_scenarios
+PASSED r1/tests/test_b4f_containment_cgroup.py::test_add105_driver_smoke_without_cgroup[in_job-disarm_clean]
+PASSED r1/tests/test_b4f_containment_cgroup.py::test_add105_driver_smoke_without_cgroup[both-sh_true]
+PASSED r1/tests/test_b4f_containment_f93.py::test_f1_fork_storm_is_killed_to_a_fixpoint_external_alone
+PASSED r1/tests/test_b4f_containment_f93.py::test_f6_leader_rc_records_the_kill
+PASSED r1/tests/test_b4f_containment_f93.py::test_f6_leader_rc_records_a_clean_and_a_failing_exit
+PASSED r1/tests/test_b4f_containment_f93.py::test_f5_spawn_failure_still_settles_and_releases
+PASSED r1/tests/test_b4f_containment_f93.py::test_f4_production_job_that_never_arms_path_1_is_stopped_and_not_ok
+PASSED r1/tests/test_b4f_containment_f93.py::test_f4_arm_wait_reason_in_the_watchdog
+PASSED r1/tests/test_b4f_containment_f93.py::test_f7_reused_pid_children_are_not_adopted
+PASSED r1/tests/test_b4f_containment_f93.py::test_f8_release_runs_exactly_once_with_both_settlements
+PASSED r1/tests/test_b4f_containment_f93.py::test_f9_ok_requires_within_R_a_recorded_drain_and_the_phases
+PASSED r1/tests/test_b4f_containment.py::test_ruling_span_table
+PASSED r1/tests/test_b4f_containment.py::test_plan_sealed_once_and_digest_bound
+PASSED r1/tests/test_b4f_containment.py::test_make_plan_refusals
+PASSED r1/tests/test_b4f_containment.py::test_admission_refuses_without_both_paths
+PASSED r1/tests/test_b4f_containment.py::test_external_path_alone_kills_hostile_tree_at_F
+PASSED r1/tests/test_b4f_containment.py::test_external_path_terminates_orphans_after_leader_exit
+PASSED r1/tests/test_b4f_containment.py::test_external_path_settles_when_never_admitted
+PASSED r1/tests/test_b4f_containment.py::test_in_job_path_alone_kills_tree_at_F
+PASSED r1/tests/test_b4f_containment.py::test_in_job_refuses_disabled_plan
+PASSED r1/tests/test_b4f_containment.py::test_watchdog_deadline_immutable_after_plan_tamper
+PASSED r1/tests/test_b4f_containment.py::test_path1_process_alone_survives_hostile_host[gil]
+PASSED r1/tests/test_b4f_containment.py::test_path1_process_alone_survives_hostile_host[crash]
+PASSED r1/tests/test_b4f_containment.py::test_path1_process_alone_survives_hostile_host[killpg]
+PASSED r1/tests/test_b4f_containment.py::test_n18_forked_worker_does_not_delay_host_death_detection[forkcrash]
+PASSED r1/tests/test_b4f_containment.py::test_n18_forked_worker_does_not_delay_host_death_detection[forkcrash_dup]
+PASSED r1/tests/test_b4f_containment.py::test_n18_control_fd_is_cloexec_and_closed_in_forked_children
+PASSED r1/tests/test_b4f_containment.py::test_n21_arming_host_must_be_the_leader_path2_spawned[exec-True]
+PASSED r1/tests/test_b4f_containment.py::test_n21_arming_host_must_be_the_leader_path2_spawned[sh_true-False]
+PASSED r1/tests/test_b4f_containment.py::test_n21_arming_host_must_be_the_leader_path2_spawned[sh_exec-True]
+PASSED r1/tests/test_b4f_containment.py::test_path1_disarm_ends_sentinel_without_firing
+PASSED r1/tests/test_b4f_containment.py::test_n19_disarm_with_a_live_descendant_fires_and_settles
+PASSED r1/tests/test_b4f_containment.py::test_n19_clean_disarm_records_the_empty_scans
+PASSED r1/tests/test_b4f_containment.py::test_n19_non_leader_host_never_adopts_its_session
+PASSED r1/tests/test_b4f_containment.py::test_n19_tracker_session_rule_off_ignores_the_session
+PASSED r1/tests/test_b4f_containment.py::test_n20_dead_claimant_is_taken_over_exactly_once[True]
+PASSED r1/tests/test_b4f_containment.py::test_n20_dead_claimant_is_taken_over_exactly_once[False]
+PASSED r1/tests/test_b4f_containment.py::test_n20_reused_pid_counts_as_gone
+PASSED r1/tests/test_b4f_containment.py::test_n20_live_claimant_is_never_taken_over
+PASSED r1/tests/test_b4f_containment.py::test_n20_second_taker_runs_nothing
+PASSED r1/tests/test_b4f_containment.py::test_n20_claim_records_the_claimant_start_identity
+PASSED r1/tests/test_b4f_contracts.py::test_registry_inventory_digest
+PASSED r1/tests/test_b4f_contracts.py::test_excluded_source_manifest_requires_every_family_and_digest_formats
+PASSED r1/tests/test_b4f_contracts.py::test_actual_exposure_and_configuration_disjointness_at_n364
+PASSED r1/tests/test_b4f_contracts.py::test_source_only_refit_inputs_and_recipe_binding
+PASSED r1/tests/test_b4f_contracts.py::test_x_information_restrictions
+PASSED r1/tests/test_b4f_contracts.py::test_proposer_matching_and_arm_state_reset
+PASSED r1/tests/test_b4f_contracts.py::test_policy_routing_table_and_digest_checked_load
+PASSED r1/tests/test_b4f_contracts.py::test_fallback_rule_denominator_interval_and_endpoint_consequences
+PASSED r1/tests/test_b4f_contracts.py::test_shared_baseline_identity_separate_identity_and_scoring_only_join
+PASSED r1/tests/test_b4f_data_cache.py::test_openml_task_needs_a_declared_cache_file
+PASSED r1/tests/test_b4f_data_cache.py::test_c7_openml_map_must_be_exactly_the_four_sklearn_files[one_file]
+PASSED r1/tests/test_b4f_data_cache.py::test_c7_openml_map_must_be_exactly_the_four_sklearn_files[three_of_four]
+PASSED r1/tests/test_b4f_data_cache.py::test_c7_openml_map_must_be_exactly_the_four_sklearn_files[extra_fifth]
+PASSED r1/tests/test_b4f_data_cache.py::test_c7_openml_map_must_be_exactly_the_four_sklearn_files[wrong_kind]
+PASSED r1/tests/test_b4f_data_cache.py::test_c7_openml_map_must_be_exactly_the_four_sklearn_files[ids_differ]
+PASSED r1/tests/test_b4f_data_cache.py::test_c7_openml_map_must_be_exactly_the_four_sklearn_files[two_downloads]
+PASSED r1/tests/test_b4f_data_cache.py::test_c7_openml_map_must_be_exactly_the_four_sklearn_files[not_sklearn_layout]
+PASSED r1/tests/test_b4f_data_cache.py::test_c7_map_digest_is_bound_in_the_executor_config
+PASSED r1/tests/test_b4f_data_cache.py::test_untracked_declared_cache_file_is_admitted_by_its_digest
+PASSED r1/tests/test_b4f_data_cache.py::test_untracked_cache_file_refused_unless_declared_with_its_digest
+PASSED r1/tests/test_b4f_data_cache.py::test_declared_cache_file_missing_refuses
+PASSED r1/tests/test_b4f_data_cache.py::test_other_untracked_entries_still_refuse_with_a_declared_cache
+PASSED r1/tests/test_b4f_data_cache.py::test_stager_verifies_the_copy_and_rechecks_after_each_seed
+PASSED r1/tests/test_b4f_data_cache.py::test_stager_refuses_a_copy_that_is_not_the_verified_cache[missing]
+PASSED r1/tests/test_b4f_data_cache.py::test_stager_refuses_a_copy_that_is_not_the_verified_cache[differs]
+PASSED r1/tests/test_b4f_data_cache.py::test_stager_refuses_a_copy_that_is_not_the_verified_cache[extra]
+PASSED r1/tests/test_b4f_data_cache.py::test_stager_refuses_a_copy_that_is_not_the_verified_cache[link]
+PASSED r1/tests/test_b4f_data_cache.py::test_stager_refuses_an_empty_harness_cache_and_ignores_other_tasks
+PASSED r1/tests/test_b4f_data_cache.py::test_production_audit_runner_always_uses_the_stager
+PASSED r1/tests/test_b4f_data_cache.py::test_audit_environment_probe_refuses_a_separate_cache_root
+PASSED r1/tests/test_b4f_data_cache.py::test_audit_harness_check_refuses_an_undeclared_openml_task
+PASSED r1/tests/test_b4f_endpoint.py::test_refuse_kept_and_zero_keep_drift
+PASSED r1/tests/test_b4f_executor.py::test_fallback_rule_events_have_denominator_threshold_and_missing_endpoint
+PASSED r1/tests/test_b4f_executor.py::test_audit_executor_environment_refusal_is_zero_fit_and_retryable
+PASSED r1/tests/test_b4f_executor.py::test_runner_settles_environment_refusal_zero_fit_and_allows_single_retry
+PASSED r1/tests/test_b4f_executor.py::test_proposer_manifest_required_for_launch_unit
+PASSED r1/tests/test_b4f_executor.py::test_production_environment_probe_bound_produces_zero_fit_refusal
+PASSED r1/tests/test_b4f_executor.py::test_runner_production_probe_settles_zero_fit_environment_refusal
+PASSED r1/tests/test_b4f_executor.py::test_runner_requires_executor_config_and_environment_probe
+PASSED r1/tests/test_b4f_harness_check.py::test_clean_pinned_root_passes_and_records
+PASSED r1/tests/test_b4f_harness_check.py::test_refuses_manifest_commit_other_than_pin
+PASSED r1/tests/test_b4f_harness_check.py::test_refuses_checkout_head_other_than_pin
+PASSED r1/tests/test_b4f_harness_check.py::test_refuses_dirty_tracked_file
+PASSED r1/tests/test_b4f_harness_check.py::test_refuses_untracked_file
+PASSED r1/tests/test_b4f_harness_check.py::test_refuses_staged_change
+PASSED r1/tests/test_b4f_harness_check.py::test_refuses_file_digest_mismatch
+PASSED r1/tests/test_b4f_harness_check.py::test_refuses_modified_bound_file_even_with_matching_pin_list
+PASSED r1/tests/test_b4f_harness_check.py::test_refuses_ar_harness_root_unset
+PASSED r1/tests/test_b4f_harness_check.py::test_refuses_ar_harness_root_other_than_imported
+PASSED r1/tests/test_b4f_harness_check.py::test_refuses_config_harness_root_other_than_imported
+PASSED r1/tests/test_b4f_harness_check.py::test_refuses_missing_config_harness_root
+PASSED r1/tests/test_b4f_harness_check.py::test_refuses_module_loaded_from_another_root
+PASSED r1/tests/test_b4f_harness_check.py::test_refuses_archive_without_git
+PASSED r1/tests/test_b4f_harness_check.py::test_refuses_root_that_is_a_subdirectory_of_another_checkout
+PASSED r1/tests/test_b4f_harness_check.py::test_inherited_git_overrides_do_not_redirect_the_check
+PASSED r1/tests/test_b4f_harness_check.py::test_pinned_constants_name_the_manifest_pin_and_three_files
+PASSED r1/tests/test_b4f_harness_check.py::test_actually_imported_harness_matches_an_independent_reading
+PASSED r1/tests/test_b4f_harness_tree.py::test_clean_checkout_passes_and_records_tree_and_count
+PASSED r1/tests/test_b4f_harness_tree.py::test_git_blob_id_matches_hash_object_no_filters
+PASSED r1/tests/test_b4f_harness_tree.py::test_refuses_tree_other_than_pinned_tree
+PASSED r1/tests/test_b4f_harness_tree.py::test_section4f_pin_defaults_to_the_pinned_tree
+PASSED r1/tests/test_b4f_harness_tree.py::test_refuses_assume_unchanged_edit_that_git_status_hides
+PASSED r1/tests/test_b4f_harness_tree.py::test_refuses_skip_worktree_edit_that_git_status_hides
+PASSED r1/tests/test_b4f_harness_tree.py::test_refuses_edit_even_when_index_stat_matches
+PASSED r1/tests/test_b4f_harness_tree.py::test_refuses_shadow_package_hidden_by_info_exclude
+PASSED r1/tests/test_b4f_harness_tree.py::test_refuses_shadow_module_hidden_by_global_excludes_file
+PASSED r1/tests/test_b4f_harness_tree.py::test_refuses_stale_pyc_in_ignored_pycache
+PASSED r1/tests/test_b4f_harness_tree.py::test_refuses_sourceless_pyc_next_to_source
+PASSED r1/tests/test_b4f_harness_tree.py::test_bytecode_rule_refuses_pycache_prefix
+PASSED r1/tests/test_b4f_harness_tree.py::test_bytecode_rule_refuses_bytecode_writes
+PASSED r1/tests/test_b4f_harness_tree.py::test_refuses_foreign_empty_directory_and_nested_git
+PASSED r1/tests/test_b4f_harness_tree.py::test_refuses_foreign_symlink
+PASSED r1/tests/test_b4f_harness_tree.py::test_refuses_pin_file_replaced_by_symlink
+PASSED r1/tests/test_b4f_harness_tree.py::test_refuses_missing_pin_file
+PASSED r1/tests/test_b4f_harness_tree.py::test_refuses_executable_bit_change
+PASSED r1/tests/test_b4f_harness_tree.py::test_refuses_index_path_not_in_pin
+PASSED r1/tests/test_b4f_harness_tree.py::test_inherited_git_environment_is_ignored
+PASSED r1/tests/test_b4f_harness_tree.py::test_gitlink_must_be_an_empty_directory
+PASSED r1/tests/test_b4f_harness_tree.py::test_declared_data_cache_file_passes_by_its_digest
+PASSED r1/tests/test_b4f_harness_tree.py::test_undeclared_data_cache_file_refused
+PASSED r1/tests/test_b4f_harness_tree.py::test_declared_data_cache_file_with_other_bytes_refused
+PASSED r1/tests/test_b4f_harness_tree.py::test_declared_data_cache_file_missing_refused
+PASSED r1/tests/test_b4f_harness_tree.py::test_declaration_cannot_whitelist_code_or_pin_paths[src/pkg/shadow.py]
+PASSED r1/tests/test_b4f_harness_tree.py::test_declaration_cannot_whitelist_code_or_pin_paths[nodes/openml_x/benchmark.py]
+PASSED r1/tests/test_b4f_harness_tree.py::test_declaration_cannot_whitelist_code_or_pin_paths[nodes/openml_x/data_cache/x.py]
+PASSED r1/tests/test_b4f_harness_tree.py::test_declaration_cannot_whitelist_code_or_pin_paths[nodes/openml_x/data_cache/../../../src/pkg/s.txt]
+PASSED r1/tests/test_b4f_harness_tree.py::test_declaration_cannot_whitelist_code_or_pin_paths[nodes/openml_x/data_cache/__pycache__/a.bin]
+PASSED r1/tests/test_b4f_harness_tree.py::test_declaration_cannot_whitelist_code_or_pin_paths[nodes/openml_x/data_cache/.gitignore]
+PASSED r1/tests/test_b4f_harness_tree.py::test_audit_root_production_runner_needs_env_root
+PASSED r1/tests/test_b4f_harness_tree.py::test_audit_root_must_resolve_to_the_arm_root
+PASSED r1/tests/test_b4f_harness_tree.py::test_audit_root_runs_the_hardened_check
+PASSED r1/tests/test_b4f_harness_tree.py::test_audit_executor_refuses_before_any_fit_and_records_refusal
+PASSED r1/tests/test_b4f_lane_launch.py::test_r7_unparseable_process_id_line_refuses
+PASSED r1/tests/test_b4f_lane_launch.py::test_n5_subclass_of_pinned_probe_refused
+PASSED r1/tests/test_b4f_lane_launch.py::test_c1_execute_and_parse_bound_by_identity
+PASSED r1/tests/test_b4f_lane_launch.py::test_c1_production_factories_bind_the_pinned_objects
+PASSED r1/tests/test_b4f_lane_launch.py::test_binder_refuses_half_bound_identity
+PASSED r1/tests/test_b4f_lane_launch.py::test_c1_session_acquire_journal_and_release
+PASSED r1/tests/test_b4f_lane_launch.py::test_c1_busy_at_first_entry_holds_without_record
+PASSED r1/tests/test_b4f_lane_launch.py::test_c1_failed_acquisition_leaves_no_lease_and_no_acquisition
+PASSED r1/tests/test_b4f_lane_launch.py::test_c1_our_own_lease_makes_the_card_busy_for_another_lane
+PASSED r1/tests/test_b4f_lane_launch.py::test_c1_campaign_start_and_release_need_an_acquired_card
+PASSED r1/tests/test_b4f_lane_launch.py::test_c2_durable_start_refuses_first_k[registry]
+PASSED r1/tests/test_b4f_lane_launch.py::test_c2_durable_start_refuses_first_k[attempt]
+PASSED r1/tests/test_b4f_lane_launch.py::test_c2_durable_start_refuses_first_k[moved_root]
+PASSED r1/tests/test_b4f_lane_launch.py::test_c2_local_tail_truncation_plus_record_loss_is_refused
+PASSED r1/tests/test_b4f_lane_launch.py::test_c2_other_lanes_do_not_count
+PASSED r1/tests/test_b4f_lane_launch.py::test_c2_missing_registry_counts_as_evidence
+PASSED r1/tests/test_b4f_lane_launch.py::test_c2_journal_starts_on_the_submit_host
+PASSED r1/tests/test_b4f_lane_launch.py::test_c1_wrapper_runs_a_unit_on_the_bound_card
+PASSED r1/tests/test_b4f_lane_launch.py::test_c1_wrapper_holds_when_the_bound_card_is_busy
+PASSED r1/tests/test_b4f_lane_launch.py::test_c1_wrapper_admission_refusal_releases_the_lane
+PASSED r1/tests/test_b4f_lane_launch.py::test_add88_ada_lane_duration_is_the_span_T_not_3599
+PASSED r1/tests/test_b4f_lane_launch.py::test_add88_wrapper_binds_the_sealed_plan
+PASSED r1/tests/test_b4f_lane_launch.py::test_add88_wrapper_arms_the_in_job_deadman_before_any_work
+PASSED r1/tests/test_b4f_lane_launch.py::test_add88_wrapper_refuses_to_start_unarmed
+PASSED r1/tests/test_b4f_lane_launch.py::test_c1_wrapper_refuses_configured_card_and_ada_without_lane
+PASSED r1/tests/test_b4f_lane_launch.py::test_c1_wrapper_refuses_attempt_root_outside_the_lane
+PASSED r1/tests/test_b4f_lane_launch.py::test_c1_runner_refuses_a_card_that_is_not_the_lane_card
+PASSED r1/tests/test_b4f_lane_launch.py::test_c6_bytecode_rule_needs_the_environment
+PASSED r1/tests/test_b4f_lane_launch.py::test_c6_wrapper_main_sets_the_environment
+PASSED r1/tests/test_b4f_lane_launch.py::test_r8_dotted_lane_id_refused_and_whole_suffix_compared
+PASSED r1/tests/test_b4f_lane_launch.py::test_r9_ada_refusal_keys_on_the_executing_host_and_the_ada_root
+PASSED r1/tests/test_b4f_lane_launch.py::test_c8_marker_outside_the_run_root_is_written_before_the_lease
+PASSED r1/tests/test_b4f_lane_launch.py::test_c8_hold_writes_no_marker
+PASSED r1/tests/test_b4f_lane_launch.py::test_c8_renamed_run_root_cannot_reopen_first_k
+PASSED r1/tests/test_b4f_lane_services.py::test_c9_spec_validation[bad0]
+PASSED r1/tests/test_b4f_lane_services.py::test_c9_spec_validation[bad1]
+PASSED r1/tests/test_b4f_lane_services.py::test_c9_spec_validation[bad2]
+PASSED r1/tests/test_b4f_lane_services.py::test_c9_spec_validation[bad3]
+PASSED r1/tests/test_b4f_lane_services.py::test_c9_spec_validation[bad4]
+PASSED r1/tests/test_b4f_lane_services.py::test_c9_spec_validation[bad5]
+PASSED r1/tests/test_b4f_lane_services.py::test_c9_spec_validation[bad6]
+PASSED r1/tests/test_b4f_lane_services.py::test_c9_spec_validation[bad7]
+PASSED r1/tests/test_b4f_lane_services.py::test_c9_spec_validation[bad8]
+PASSED r1/tests/test_b4f_lane_services.py::test_c9_spec_validation[bad9]
+PASSED r1/tests/test_b4f_lane_services.py::test_c9_release_stops_services_before_journaling_and_keeps_the_lease_on_failure
+PASSED r1/tests/test_b4f_lane_services.py::test_c9_unverified_stop_after_a_failed_start_keeps_the_lease
+PASSED r1/tests/test_b4f_lane_services.py::test_c9_production_path_requires_lane_services
+PASSED r1/tests/test_b4f_lane_services.py::test_r11_empty_record_is_not_all_clear
+PASSED r1/tests/test_b4f_lane_services.py::test_tree_digest_is_content_exact
+PASSED r1/tests/test_b4f_lane.py::test_choose_is_the_published_rule
+PASSED r1/tests/test_b4f_lane.py::test_first_entry_binds_first_idle_and_anchors_in_journal
+PASSED r1/tests/test_b4f_lane.py::test_once_only_binding_never_reselects
+PASSED r1/tests/test_b4f_lane.py::test_no_idle_card_writes_no_record
+PASSED r1/tests/test_b4f_lane.py::test_fsync_order_before_return
+PASSED r1/tests/test_b4f_lane.py::test_record_loss_is_refused_not_rebound
+PASSED r1/tests/test_b4f_lane.py::test_self_consistent_replacement_record_is_refused
+PASSED r1/tests/test_b4f_lane.py::test_journal_loss_with_record_present_is_refused
+PASSED r1/tests/test_b4f_lane.py::test_damaged_journal_is_refused[edit]
+PASSED r1/tests/test_b4f_lane.py::test_damaged_journal_is_refused[drop_first]
+PASSED r1/tests/test_b4f_lane.py::test_damaged_journal_is_refused[partial]
+PASSED r1/tests/test_b4f_lane.py::test_damaged_journal_is_refused[reopen]
+PASSED r1/tests/test_b4f_lane.py::test_damaged_journal_is_refused[noncanonical]
+PASSED r1/tests/test_b4f_lane.py::test_first_k_refused_once_lane_started_even_without_a_binding
+PASSED r1/tests/test_b4f_lane.py::test_note_records_lane_events_for_the_bound_card_only
+PASSED r1/tests/test_b4f_lane.py::test_note_before_binding_refused
+PASSED r1/tests/test_b4f_lane.py::test_journal_of_another_lane_producer_or_root_refused[lane]
+PASSED r1/tests/test_b4f_lane.py::test_journal_of_another_lane_producer_or_root_refused[producer]
+PASSED r1/tests/test_b4f_lane.py::test_journal_of_another_lane_producer_or_root_refused[root]
+PASSED r1/tests/test_b4f_lane.py::test_caller_supplied_rows_are_refused
+PASSED r1/tests/test_b4f_lane.py::test_producer_called_only_under_the_lock
+PASSED r1/tests/test_b4f_lane.py::test_producer_with_other_pin_or_changed_script_refused
+PASSED r1/tests/test_b4f_lane.py::test_observed_at_is_the_binders_own_t0
+PASSED r1/tests/test_b4f_lane.py::test_probe_duration_bound[0.0-True]
+PASSED r1/tests/test_b4f_lane.py::test_probe_duration_bound[30.0-True]
+PASSED r1/tests/test_b4f_lane.py::test_probe_duration_bound[30.001-False]
+PASSED r1/tests/test_b4f_lane.py::test_probe_duration_bound[3600.0-False]
+PASSED r1/tests/test_b4f_lane.py::test_clock_anomalies_refused[times0-probe duration]
+PASSED r1/tests/test_b4f_lane.py::test_clock_anomalies_refused[times1-probe age]
+PASSED r1/tests/test_b4f_lane.py::test_clock_anomalies_refused[times2-probe age]
+PASSED r1/tests/test_b4f_lane.py::test_clock_anomalies_refused[times3-non-finite]
+PASSED r1/tests/test_b4f_lane.py::test_clock_anomalies_refused[times4-non-finite]
+PASSED r1/tests/test_b4f_lane.py::test_malformed_probe_rows_refused[bad0]
+PASSED r1/tests/test_b4f_lane.py::test_malformed_probe_rows_refused[bad1]
+PASSED r1/tests/test_b4f_lane.py::test_malformed_probe_rows_refused[bad2]
+PASSED r1/tests/test_b4f_lane.py::test_malformed_probe_rows_refused[bad3]
+PASSED r1/tests/test_b4f_lane.py::test_alias_or_incomplete_row_refused_before_and_after_binding[change0]
+PASSED r1/tests/test_b4f_lane.py::test_alias_or_incomplete_row_refused_before_and_after_binding[change1]
+PASSED r1/tests/test_b4f_lane.py::test_alias_or_incomplete_row_refused_before_and_after_binding[change2]
+PASSED r1/tests/test_b4f_lane.py::test_alias_or_incomplete_row_refused_before_and_after_binding[change3]
+PASSED r1/tests/test_b4f_lane.py::test_alias_or_incomplete_row_refused_before_and_after_binding[change4]
+PASSED r1/tests/test_b4f_lane.py::test_lock_is_exclusive_across_processes
+PASSED r1/tests/test_b4f_lane.py::test_tampered_record_refused[change0-True]
+PASSED r1/tests/test_b4f_lane.py::test_tampered_record_refused[change1-True]
+PASSED r1/tests/test_b4f_lane.py::test_tampered_record_refused[change2-False]
+PASSED r1/tests/test_b4f_lane.py::test_tampered_record_refused[change3-True]
+PASSED r1/tests/test_b4f_lane.py::test_tampered_record_refused[change4-True]
+PASSED r1/tests/test_b4f_lane.py::test_duplicate_key_record_refused
+PASSED r1/tests/test_b4f_lane.py::test_concurrent_record_is_never_overwritten
+PASSED r1/tests/test_b4f_lane.py::test_frozen_set_validated[ordered0]
+PASSED r1/tests/test_b4f_lane.py::test_frozen_set_validated[ordered1]
+PASSED r1/tests/test_b4f_lane.py::test_frozen_set_validated[ordered2]
+PASSED r1/tests/test_b4f_lane.py::test_frozen_set_validated[ordered3]
+PASSED r1/tests/test_b4f_lane.py::test_frozen_set_validated[ordered4]
+PASSED r1/tests/test_b4f_lane.py::test_construction_limits_validated[kw0]
+PASSED r1/tests/test_b4f_lane.py::test_construction_limits_validated[kw1]
+PASSED r1/tests/test_b4f_lane.py::test_construction_limits_validated[kw2]
+PASSED r1/tests/test_b4f_lane.py::test_construction_limits_validated[kw3]
+PASSED r1/tests/test_b4f_lane.py::test_construction_limits_validated[kw4]
+PASSED r1/tests/test_b4f_lane.py::test_construction_limits_validated[kw5]
+PASSED r1/tests/test_b4f_lane.py::test_construction_limits_validated[kw6]
+PASSED r1/tests/test_b4f_lane.py::test_construction_limits_validated[kw7]
+PASSED r1/tests/test_b4f_lane.py::test_construction_limits_validated[kw8]
+PASSED r1/tests/test_b4f_lane.py::test_construction_limits_validated[kw9]
+PASSED r1/tests/test_b4f_lane.py::test_construction_limits_validated[kw10]
+PASSED r1/tests/test_b4f_lane.py::test_construction_limits_validated[kw11]
+PASSED r1/tests/test_b4f_lane.py::test_construction_limits_validated[kw12]
+PASSED r1/tests/test_b4f_lane.py::test_pinned_probe_construction_validated
+PASSED r1/tests/test_b4f_lane.py::test_missing_run_root_refused
+PASSED r1/tests/test_b4f_launch_binding_attack.py::test_deadman_stalled_release_callback_is_bounded_and_uses_fallback
+PASSED r1/tests/test_b4f_launch_binding_attack.py::test_deadman_worst_case_bound_includes_poll_interval
+PASSED r1/tests/test_b4f_launch_binding_attack.py::test_submit_deadman_stalled_release_callback_is_bounded
+PASSED r1/tests/test_b4f_launch_binding_attack.py::test_submit_deadman_rejects_release_timeout_beyond_bound
+PASSED r1/tests/test_b4f_launch_binding_attack.py::test_deadman_release_persists_stop_before_release
+PASSED r1/tests/test_b4f_launch_binding_attack.py::test_admission_refuses_nan_projected_cost
+PASSED r1/tests/test_b4f_launch_binding_attack.py::test_budget_admission_reconciles_prior_attempt_spend
+PASSED r1/tests/test_b4f_launch_binding_attack.py::test_recovery_admission_requires_zero_exposure_prior_attempt
+PASSED r1/tests/test_b4f_launch_binding_attack.py::test_baseline_key_refused_by_consumers_and_only_valid_scoring_identity
+PASSED r1/tests/test_b4f_launch_binding_attack.py::test_cross_arm_search_output_refused
+PASSED r1/tests/test_b4f_launch_binding_attack.py::test_storage_requires_copy_volume_check
+PASSED r1/tests/test_b4f_launch_binding_attack.py::test_audit_recovery_attempt_cannot_charge_second_50_fits_for_same_start
+PASSED r1/tests/test_b4f_launch_binding_attack.py::test_telemetry_invalid_values_safe_stop_and_withhold_outcome[nan_observed-kwargs0-invalid_or_untrusted_telemetry]
+PASSED r1/tests/test_b4f_launch_binding_attack.py::test_telemetry_invalid_values_safe_stop_and_withhold_outcome[inf_observed-kwargs1-invalid_or_untrusted_telemetry]
+PASSED r1/tests/test_b4f_launch_binding_attack.py::test_telemetry_invalid_values_safe_stop_and_withhold_outcome[future_skew_over_2s-kwargs2-invalid_or_untrusted_telemetry]
+PASSED r1/tests/test_b4f_launch_binding_attack.py::test_telemetry_invalid_values_safe_stop_and_withhold_outcome[negative_time-kwargs3-invalid_or_untrusted_telemetry]
+PASSED r1/tests/test_b4f_launch_binding_attack.py::test_future_skew_within_tolerance_does_not_stop
+PASSED r1/tests/test_b4f_launch_binding_attack.py::test_stop_hook_exception_persists_stop_before_raising
+PASSED r1/tests/test_b4f_launch_binding_attack.py::test_admit_failure_after_deadman_start_releases_and_stops
+PASSED r1/tests/test_b4f_launch_binding_joint_attack.py::test_deadman_primary_and_fallback_share_one_host_deadline
+PASSED r1/tests/test_b4f_launch_binding_joint_attack.py::test_failure_cleanup_release_is_bounded
+PASSED r1/tests/test_b4f_launch_binding_joint_attack.py::test_unconfirmed_release_keeps_poller_alive_and_unit_unsettled
+PASSED r1/tests/test_b4f_launch_binding_joint_attack.py::test_recovery_refuses_generic_interrupted_attempt_without_admission_failure_receipt
+PASSED r1/tests/test_b4f_launch_binding_joint_attack.py::test_attempt_directory_without_terminal_refuses_admission
+PASSED r1/tests/test_b4f_launch_binding_joint_attack.py::test_cross_arm_directory_read_refused
+PASSED r1/tests/test_b4f_launch_binding_joint_attack.py::test_cross_arm_directory_write_refused
+PASSED r1/tests/test_b4f_launch_binding_joint_attack.py::test_admission_refuses_negative_cost_and_missing_release_callbacks
+PASSED r1/tests/test_b4f_launch_binding.py::test_constants_match_stage_record
+PASSED r1/tests/test_b4f_launch_binding.py::test_admission_refused_before_attempt_root
+PASSED r1/tests/test_b4f_launch_binding.py::test_stall_leads_to_deadman_release
+PASSED r1/tests/test_b4f_launch_binding.py::test_deadman_primary_failure_uses_fallback
+PASSED r1/tests/test_b4f_launch_binding.py::test_undercount_leads_to_stop_and_withheld_outcome
+PASSED r1/tests/test_b4f_launch_binding.py::test_wrapper_storage_refusal_before_any_arm
+PASSED r1/tests/test_b4f_launch_binding.py::test_wrapper_heartbeat_arms_and_complete_settlement
+PASSED r1/tests/test_b4f_launch_binding.py::test_submit_deadman_releases_exact_job_on_stale_heartbeat
+PASSED r1/tests/test_b4f_launch_binding.py::test_consumer_search_isolation_receipt
+PASSED r1/tests/test_b4f_launch_binding.py::test_consumer_cache_isolation_receipt
+PASSED r1/tests/test_b4f_launch_binding.py::test_consumer_history_isolation_receipt
+PASSED r1/tests/test_b4f_launch_binding.py::test_consumer_history_final_outcome_is_canonical_search_only
+PASSED r1/tests/test_b4f_launch_binding.py::test_consumer_audit_refit_and_baseline_isolation_receipt
+PASSED r1/tests/test_b4f_launch_binding.py::test_guards_enforce_refit_and_audit_and_campaign_limits
+PASSED r1/tests/test_b4f_launch_binding.py::test_submit_deadman_reads_log_heartbeat_and_start_deadline
+PASSED r1/tests/test_b4f_launch_binding.py::test_wrapper_rejects_release_timeout_beyond_bound
+PASSED r1/tests/test_b4f_launch_binding.py::test_wrapper_requires_both_executors_bound
+PASSED r1/tests/test_b4f_launch_binding.py::test_wrapper_requires_durable_state_paths
+PASSED r1/tests/test_b4f_launch_binding.py::test_runner_refuses_audit_when_start_guard_consumed
+PASSED r1/tests/test_b4f_launch_binding.py::test_storage_copy_refusal
+PASSED r1/tests/test_b4f_launch_binding.py::test_cross_arm_p_first_write_and_read_refused
+PASSED r1/tests/test_b4f_launch_binding.py::test_poll_interval_over_bound_rejected
+PASSED r1/tests/test_b4f_launch_binding.py::test_accounting_missing_capped_actual_and_single_use_reconciliation
+PASSED r1/tests/test_b4f_launch_binding.py::test_restart_reload_needs_fresh_reconciliation_and_Q_counts
+PASSED r1/tests/test_b4f_launch_binding.py::test_hard_scheduler_limit_and_unconfirmed_release_charge_bound
+PASSED r1/tests/test_b4f_launch_binding.py::test_mark_release_unconfirmed_requires_matching_active_unit
+PASSED r1/tests/test_b4f_launch_binding.py::test_refit_consumption_record_durable_and_ambiguous
+PASSED r1/tests/test_b4f_launch_binding.py::test_audit_consumption_record_durable_restart_and_retry
+PASSED r1/tests/test_b4f_launch_binding.py::test_pre_campaign_loaded_weight_gate_checks_and_stop
+PASSED r1/tests/test_b4f_launch_binding.py::test_runner_order_zero_weight_gate_blocks_before_arms_and_is_separate
+PASSED r1/tests/test_b4f_launch_binding.py::test_wrapper_refuses_nonproduction_or_unresolvable_hook_declarations
+PASSED r1/tests/test_b4f_launch_binding.py::test_runner_refuses_invalid_declared_hooks_and_injected_strings
+PASSED r1/tests/test_b4f_launch_binding.py::test_wrapper_accepts_exact_production_hooks_from_json_config_path
+PASSED r1/tests/test_b4f_launch_binding.py::test_bound_launch_hook_identities_and_nested_maps_are_immutable
+PASSED r1/tests/test_b4f_launch_binding.py::test_production_json_binds_pinned_default_audit_runner
+PASSED r1/tests/test_b4f_option_b_live.py::test_ingress_guard_refuses[{"messages": []}]
+PASSED r1/tests/test_b4f_option_b_live.py::test_ingress_guard_refuses[{"max_completion_tokens": 1024}]
+PASSED r1/tests/test_b4f_option_b_live.py::test_ingress_guard_refuses[{"n_predict": 1024}]
+PASSED r1/tests/test_b4f_option_b_live.py::test_ingress_guard_refuses[{"max_tokens": 1024, "max_completion_tokens": 1024}]
+PASSED r1/tests/test_b4f_option_b_live.py::test_ingress_guard_refuses[{"max_tokens": 1024, "n_predict": 4096}]
+PASSED r1/tests/test_b4f_option_b_live.py::test_ingress_guard_refuses[{"max_tokens": 1025}]
+PASSED r1/tests/test_b4f_option_b_live.py::test_ingress_guard_refuses[{"max_tokens": 1024.0}]
+PASSED r1/tests/test_b4f_option_b_live.py::test_ingress_guard_refuses[{"max_tokens": true}]
+PASSED r1/tests/test_b4f_option_b_live.py::test_ingress_guard_refuses[{"max_tokens": 1024, "max_tokens": 1024}]
+PASSED r1/tests/test_b4f_option_b_live.py::test_ingress_guard_refuses[{"max_tokens": 1024, "m": {"a": 1, "a": 2}}]
+PASSED r1/tests/test_b4f_option_b_live.py::test_ingress_guard_refuses[{"max_tokens": 1024, "t": NaN}]
+PASSED r1/tests/test_b4f_option_b_live.py::test_ingress_guard_refuses[[1024]]
+PASSED r1/tests/test_b4f_option_b_live.py::test_ingress_guard_refuses[{}]
+PASSED r1/tests/test_b4f_option_b_live.py::test_ingress_guard_limits
+PASSED r1/tests/test_b4f_option_b_live.py::test_limit_rides_in_body_and_keeps_cache_prompt
+PASSED r1/tests/test_b4f_option_b_live.py::test_other_limits_refused[kwargs0]
+PASSED r1/tests/test_b4f_option_b_live.py::test_other_limits_refused[kwargs1]
+PASSED r1/tests/test_b4f_option_b_live.py::test_other_limits_refused[kwargs2]
+PASSED r1/tests/test_b4f_option_b_live.py::test_unenforced_or_unmetered_response_raises[msg0]
+PASSED r1/tests/test_b4f_option_b_live.py::test_unenforced_or_unmetered_response_raises[msg1]
+PASSED r1/tests/test_b4f_option_b_live.py::test_unenforced_or_unmetered_response_raises[msg2]
+PASSED r1/tests/test_b4f_option_b_live.py::test_non_stop_returns_no_content[length]
+PASSED r1/tests/test_b4f_option_b_live.py::test_non_stop_returns_no_content[None]
+PASSED r1/tests/test_b4f_option_b_live.py::test_non_stop_returns_no_content[tool_calls]
+PASSED r1/tests/test_b4f_option_b_live.py::test_sealed_wire_is_the_transport_bytes_and_replays
+PASSED r1/tests/test_b4f_option_b_live.py::test_uncapped_transport_body_is_never_sent[drop0]
+PASSED r1/tests/test_b4f_option_b_live.py::test_uncapped_transport_body_is_never_sent[drop1]
+PASSED r1/tests/test_b4f_option_b_live.py::test_untapped_client_fails_closed
+PASSED r1/tests/test_b4f_option_b_live.py::test_transport_retry_keeps_unanswered_attempt
+PASSED r1/tests/test_b4f_option_b_live.py::test_two_requests_for_one_call_refused
+PASSED r1/tests/test_b4f_option_b_live.py::test_parsed_reply_must_match_raw_bytes[raw0]
+PASSED r1/tests/test_b4f_option_b_live.py::test_parsed_reply_must_match_raw_bytes[raw1]
+PASSED r1/tests/test_b4f_option_b_live.py::test_parsed_reply_must_match_raw_bytes[raw2]
+PASSED r1/tests/test_b4f_option_b_live.py::test_parsed_reply_must_match_raw_bytes[{"choices":[],"usage":{"prompt_tokens":900,"completion_tokens":40}}]
+PASSED r1/tests/test_b4f_option_b_live.py::test_parsed_reply_must_match_raw_bytes[not json]
+PASSED r1/tests/test_b4f_option_b_live.py::test_fresh_transport_per_client_not_shared
+PASSED r1/tests/test_b4f_option_b_live.py::test_replay_admission_is_type_exact[change0]
+PASSED r1/tests/test_b4f_option_b_live.py::test_replay_admission_is_type_exact[change1]
+PASSED r1/tests/test_b4f_option_b_live.py::test_replay_admission_is_type_exact[change2]
+PASSED r1/tests/test_b4f_option_b_live.py::test_replay_admission_is_type_exact[change3]
+PASSED r1/tests/test_b4f_option_b_live.py::test_manager_length_is_invalid_before_parse[manager_proposal/v1]
+PASSED r1/tests/test_b4f_option_b_live.py::test_manager_length_is_invalid_before_parse[None]
+PASSED r1/tests/test_b4f_option_b_live.py::test_manager_parse_failure_counts_as_invalid_proposal
+PASSED r1/tests/test_b4f_option_b_live.py::test_injected_llm_refused
+PASSED r1/tests/test_b4f_option_b_live.py::test_budgeted_manager_meters_the_option_b_client
+PASSED r1/tests/test_b4f_option_b_live.py::test_runs_charged_in_parent_not_forked_copy
+PASSED r1/tests/test_b4f_option_b_live.py::test_accounting_separates_synthetic_worker_events
+PASSED r1/tests/test_b4f_option_b_live.py::test_r3_complete_needs_every_meter_condition[unmatched-without a worker_started event]
+PASSED r1/tests/test_b4f_option_b_live.py::test_r3_complete_needs_every_meter_condition[missing-event stream not read]
+PASSED r1/tests/test_b4f_option_b_live.py::test_r3_complete_needs_every_meter_condition[unreadable-event stream not read]
+PASSED r1/tests/test_b4f_option_b_live.py::test_r3_complete_needs_every_meter_condition[no_record-without an invalid proposal record]
+PASSED r1/tests/test_b4f_option_b_live.py::test_r3_complete_needs_every_meter_condition[valid_record-without an invalid proposal record]
+PASSED r1/tests/test_b4f_option_b_live.py::test_r3_complete_needs_every_meter_condition[one_record_two_events-without an invalid proposal record]
+PASSED r1/tests/test_b4f_option_b_live.py::test_r3_complete_needs_every_meter_condition[under_sent-charged sends fewer]
+PASSED r1/tests/test_b4f_option_b_live.py::test_r3_complete_needs_every_meter_condition[no_meter-charged sends fewer]
+PASSED r1/tests/test_b4f_option_b_live.py::test_r3_production_manager_requires_call_records
+PASSED r1/tests/test_b4f_option_b_live.py::test_r3_baseline_agrees_and_revision_records_explain_repeated_synthetic
+PASSED r1/tests/test_b4f_option_b_live.py::test_n1_dropped_attempt_is_sealed_in_the_call_record
+PASSED r1/tests/test_b4f_option_b_live.py::test_n1_single_attempt_record_and_no_double_sealing
+PASSED r1/tests/test_b4f_option_b_live.py::test_n1_call_with_no_answer_is_sealed_by_the_manager
+PASSED r1/tests/test_b4f_option_b_live.py::test_add83_reservation_refusal_sends_nothing_and_is_an_attempted_call
+PASSED r1/tests/test_b4f_option_b_live.py::test_r12_manager_seals_a_refused_retry_as_transport_loss
+PASSED r1/tests/test_b4f_option_b_live.py::test_r12_executor_maps_refused_retry_to_retryable_infrastructure_stop
+PASSED r1/tests/test_b4f_option_b_live.py::test_add83_manager_answered_calls_reconcile_with_the_reservation
+PASSED r1/tests/test_b4f_option_b_live.py::test_sdk_length_stop_is_an_invalid_call_from_the_raw_bytes
+PASSED r1/tests/test_b4f_option_b_live.py::test_sdk_length_stop_must_be_proven_by_the_raw_bytes[msg0]
+PASSED r1/tests/test_b4f_option_b_live.py::test_sdk_length_stop_must_be_proven_by_the_raw_bytes[msg1]
+PASSED r1/tests/test_b4f_option_b_live.py::test_sdk_length_stop_must_be_proven_by_the_raw_bytes[msg2]
+PASSED r1/tests/test_b4f_option_b_live.py::test_other_sdk_error_after_a_200_is_not_turned_into_an_invalid_call
+PASSED r1/tests/test_b4f_option_b_live.py::test_http_status_error_keeps_the_sdk_error_and_its_attempt
+PASSED r1/tests/test_b4f_option_b_live.py::test_http_status_error_must_match_the_status_on_the_wire
+PASSED r1/tests/test_b4f_option_b_live.py::test_manager_sdk_length_stop_is_invalid_and_the_campaign_continues
+PASSED r1/tests/test_b4f_option_b_live.py::test_n3_guard_limit_must_be_an_int
+PASSED r1/tests/test_b4f_proof_job.py::test_production_wrapper_still_refuses_a_proof_plan
+PASSED r1/tests/test_b4f_proof_job.py::test_proof_job_refuses_a_production_plan_and_useful_work
+PASSED r1/tests/test_b4f_proof_job.py::test_r13_proof_job_on_linux_refuses_a_plan_without_the_lane_cgroup[in_job]
+PASSED r1/tests/test_b4f_proof_job.py::test_r13_proof_job_on_linux_refuses_a_plan_without_the_lane_cgroup[external]
+PASSED r1/tests/test_b4f_proof_job.py::test_external_alone_requires_the_watchdog_spawn_and_admission
+PASSED r1/tests/test_b4f_proof_job.py::test_external_alone_holds_the_bound_card_and_never_arms_in_job
+PASSED r1/tests/test_b4f_proof_job.py::test_in_job_alone_arms_the_deadman_without_the_external_path
+PASSED r1/tests/test_b4f_proof_job.py::test_settlement_drain_and_release_after_the_job_is_gone
+PASSED r1/tests/test_b4f_proof_job.py::test_settlement_drain_reports_a_busy_bound_card
+PASSED r1/tests/test_b4f_proof_job.py::test_settle_release_refuses_when_a_service_is_not_stopped
+PASSED r1/tests/test_b4f_proof_job.py::test_held_when_the_bound_card_is_busy
+PASSED r1/tests/test_b4f_proof_launch.py::test_render_binds_pins_and_is_deterministic
+PASSED r1/tests/test_b4f_proof_launch.py::test_render_refuses[kw0-proof-]
+PASSED r1/tests/test_b4f_proof_launch.py::test_render_refuses[kw1-span]
+PASSED r1/tests/test_b4f_proof_launch.py::test_render_refuses[kw2-alone]
+PASSED r1/tests/test_b4f_proof_launch.py::test_render_refuses_wrong_runtime_digest_and_existing_root
+PASSED r1/tests/test_b4f_proof_launch.py::test_run_refuses_a_template_that_is_not_the_receipted_one
+PASSED r1/tests/test_b4f_proof_launch.py::test_hold_service_cuda_failure_is_not_ready
+PASSED r1/tests/test_b4f_proof_launch.py::test_billing_reads_the_unit_acquisition_and_release
+PASSED r1/tests/test_b4f_proof_launch.py::test_verdict_all_pass_and_single_failures
+PASSED r1/tests/test_b4f_proposals.py::test_length_never_parsed
+PASSED r1/tests/test_b4f_proposals.py::test_quote_constants_are_the_priced_arm
+PASSED r1/tests/test_b4f_proposals.py::test_reservation_fills_exactly_and_refuses_the_81st_call
+PASSED r1/tests/test_b4f_proposals.py::test_reservation_retry_needs_slack
+PASSED r1/tests/test_b4f_proposals.py::test_r12_refused_retry_is_transport_loss_not_budget_stop
+PASSED r1/tests/test_b4f_proposals.py::test_r12_first_send_refusal_outside_calls_exhausted_is_an_invariant_breach
+PASSED r1/tests/test_b4f_proposals.py::test_wire_permit_refuses_an_unreserved_resend
+PASSED r1/tests/test_b4f_proposals.py::test_call_summary_uses_attempted_calls_and_reconciles_sends
+PASSED r1/tests/test_b4f_proposals.py::test_call_summary_missing_usage_blocks[prompt_tokens]
+PASSED r1/tests/test_b4f_proposals.py::test_call_summary_missing_usage_blocks[completion_tokens]
+PASSED r1/tests/test_b4f_proposals.py::test_call_summary_checks_the_reservation
+PASSED r1/tests/test_b4f_proposals.py::test_replay_enforces_1024_on_every_send_and_no_free_retry
+PASSED r1/tests/test_b4f_proposals.py::test_replay_counts_failed_calls_and_the_joint_bound
+PASSED r1/tests/test_b4f_proposals.py::test_guard[1025]
+PASSED r1/tests/test_b4f_proposals.py::test_guard[4096]
+PASSED r1/tests/test_b4f_proposals.py::test_guard[1024.0]
+PASSED r1/tests/test_b4f_proposals.py::test_guard[1025, "max_tokens": 1024]
+PASSED r1/tests/test_b4f_proposals.py::test_no_length_dispatch[worker-True]
+PASSED r1/tests/test_b4f_proposals.py::test_no_length_dispatch[edit-value1]
+PASSED r1/tests/test_b4f_proposals.py::test_no_length_dispatch[index-1]
+PASSED r1/tests/test_b4f_proposals.py::test_raw_and_cap
+PASSED r1/tests/test_b4f_proposals.py::test_raw_response_bytes_parsed_by_replay[response0]
+PASSED r1/tests/test_b4f_proposals.py::test_raw_response_bytes_parsed_by_replay[response1]
+PASSED r1/tests/test_b4f_proposals.py::test_raw_response_bytes_parsed_by_replay[response2]
+PASSED r1/tests/test_b4f_proposals.py::test_raw_response_bytes_parsed_by_replay[response3]
+PASSED r1/tests/test_b4f_proposals.py::test_raw_response_bytes_parsed_by_replay[response4]
+PASSED r1/tests/test_b4f_proposals.py::test_raw_response_bytes_parsed_by_replay[response5]
+PASSED r1/tests/test_b4f_refit.py::test_temperature
+PASSED r1/tests/test_b4f_refit.py::test_bad_row[bad0]
+PASSED r1/tests/test_b4f_refit.py::test_bad_row[bad1]
+PASSED r1/tests/test_b4f_refit.py::test_bad_row[bad2]
+PASSED r1/tests/test_b4f_refit.py::test_bad_row[bad3]
+PASSED r1/tests/test_b4f_refit.py::test_bad_row[bad4]
+PASSED r1/tests/test_b4f_refit.py::test_nonfinite_objective
+PASSED r1/tests/test_b4f_refit.py::test_wire
+PASSED r1/tests/test_b4f_refit.py::test_freeze
+PASSED r1/tests/test_b4f_refit.py::test_partial_batch
+PASSED r1/tests/test_b4f_refit.py::test_fit_settings
+PASSED r1/tests/test_b4f_stage_fixtures.py::test_lower_bound_exactly_zero_contains_zero_and_is_not_above
+PASSED r1/tests/test_b4f_stage_fixtures.py::test_upper_bound_exactly_zero_contains_zero_and_is_not_below
+PASSED r1/tests/test_b4f_stage_fixtures.py::test_lower_bound_exactly_at_margin_spans_it
+PASSED r1/tests/test_b4f_stage_fixtures.py::test_upper_bound_exactly_at_margin_spans_it
+PASSED r1/tests/test_b4f_stage_fixtures.py::test_one_quantum_above_the_margin_is_above
+PASSED r1/tests/test_b4f_stage_fixtures.py::test_quantisation_is_twelve_decimals_and_applies_before_the_comparison
+PASSED r1/tests/test_b4f_stage_fixtures.py::test_non_estimable_inference_has_no_position
+PASSED r1/tests/test_b4f_stage_fixtures.py::test_all_equal_pairs_in_one_task_make_the_primary_contrast_degenerate
+PASSED r1/tests/test_b4f_stage_fixtures.py::test_some_equal_pairs_are_counted_but_do_not_change_the_estimate
+PASSED r1/tests/test_b4f_stage_fixtures.py::test_a_missing_endpoint_blocks_planned_interpretation
+PASSED r1/tests/test_b4f_stage_fixtures.py::test_flat_objective_ties_resolve_to_the_lowest_temperature
+PASSED r1/tests/test_b4f_stage_fixtures.py::test_recurrence_evaluates_both_points_every_iteration
+PASSED r1/tests/test_b4f.py::test_final_stage_binding_n364_and_prelaunch_checks
+PASSED r1/tests/test_b4f.py::test_engineering_epoch_divergence_unreachable_from_b4f_and_nonfinite_audit_endpoint
+PASSED r1/tests/test_b4f.py::test_compute_n_formula_and_redesign_stop
+PASSED r1/tests/test_b4f.py::test_roster_layout_balance_collisions_and_tamper
+PASSED r1/tests/test_b4f.py::test_locked_refits_and_policy_identity_checks
+PASSED r1/tests/test_b4f.py::test_task_scales_and_scoring_rules
+PASSED r1/tests/test_b4f.py::test_configuration_exposure_disjointness
+PASSED r1/tests/test_b4f.py::test_pin_builder_binds_four_arms_and_first_start
+PASSED r1/tests/test_b4f.py::test_analysis_primary_references_position_and_missingness
+PASSED r1/tests/test_b4f.py::test_first_actionable_disagreement_matching_rules
+PASSED r1/tests/test_b4f.py::test_analysis_requires_runner_seals_and_only_policy_endings
+SKIPPED [1] r1/tests/test_b4f_containment_cgroup.py:192: needs a delegated, writable cgroup v2 (Ada scope)
+SKIPPED [1] r1/tests/test_b4f_containment_cgroup.py:233: needs a delegated, writable cgroup v2 (Ada scope)
+SKIPPED [1] r1/tests/test_b4f_containment.py:320: F3 membership relies on the host child subreaper (Linux); macOS has none and the middle process exits before a 50 ms snapshot: OPEN on the Mac, to be proven on Linux
+SKIPPED [1] r1/tests/test_b4f_harness_tree.py:374: AR_HARNESS_ROOT /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/local-80-add24/h9 is not a git repository holding the 9bb4168 pin
+SKIPPED [1] r1/tests/test_b4f_harness_tree.py:380: AR_HARNESS_ROOT /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/local-80-add24/h9 is not a git repository holding the 9bb4168 pin
+SKIPPED [1] r1/tests/test_b4f_harness_tree.py:389: AR_HARNESS_ROOT /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/local-80-add24/h9 is not a git repository holding the 9bb4168 pin
+SKIPPED [1] r1/tests/test_b4f_harness_tree.py:398: AR_HARNESS_ROOT /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/local-80-add24/h9 is not a git repository holding the 9bb4168 pin
+SKIPPED [1] r1/tests/test_b4f_harness_tree.py:418: AR_HARNESS_ROOT /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/local-80-add24/h9 is not a git repository holding the 9bb4168 pin
+ERROR r1/tests/test_b4f_endpoint.py::test_invalid_stop_and_unusable_metrics[digits_mlp]
+ERROR r1/tests/test_b4f_endpoint.py::test_invalid_stop_and_unusable_metrics[openml_climate]
+ERROR r1/tests/test_b4f_executor.py::test_b4f_executor_end_to_end_fixture_start[digits_mlp]
+ERROR r1/tests/test_b4f_executor.py::test_b4f_executor_end_to_end_fixture_start[openml_climate]
+ERROR r1/tests/test_b4f_executor.py::test_b4f_executor_end_to_end_fixture_start[openml_climate:undeclared]
+ERROR r1/tests/test_b4f_executor.py::test_b4f_executor_end_to_end_fixture_start[openml_climate:d3_root]
+FAILED r1/tests/test_b4f_lane_services.py::test_c9_start_verifies_environ_then_stop_leaves_nothing
+FAILED r1/tests/test_b4f_lane_services.py::test_c9_environ_must_be_exactly_the_bound_uuid
+FAILED r1/tests/test_b4f_lane_services.py::test_c9_start_refusals - Permissio...
+FAILED r1/tests/test_b4f_lane_services.py::test_c9_a_failed_later_service_stops_the_earlier_ones
+FAILED r1/tests/test_b4f_lane_services.py::test_c9_term_ignored_is_killed_and_verified
+FAILED r1/tests/test_b4f_lane_services.py::test_c9_stop_failure_raises_and_keeps_the_record
+FAILED r1/tests/test_b4f_lane_services.py::test_c9_failed_acquisition_note_stops_started_services_then_drops_the_lease
+FAILED r1/tests/test_b4f_lane_services.py::test_c9_wrapper_starts_services_inside_the_lease_and_records_them
+FAILED r1/tests/test_b4f_lane_services.py::test_c9_failed_service_start_leaves_no_lease_and_no_acquisition
+FAILED r1/tests/test_b4f_lane_services.py::test_c11_production_specs_need_ready_path_and_exe_sha256[ready_path]
+FAILED r1/tests/test_b4f_lane_services.py::test_c11_production_specs_need_ready_path_and_exe_sha256[exe_sha256]
+FAILED r1/tests/test_b4f_lane_services.py::test_c10_durable_record_exists_before_the_acquisition_note
+FAILED r1/tests/test_b4f_lane_services.py::test_c10_every_release_callback_stops_the_services_first
+FAILED r1/tests/test_b4f_lane_services.py::test_c10_runner_and_deadman_are_built_with_the_wrapped_callbacks
+FAILED r1/tests/test_b4f_lane_services.py::test_c10_unverified_stop_makes_the_release_unconfirmed_but_still_runs_the_command
+FAILED r1/tests/test_b4f_lane_services.py::test_c10_release_command_must_leave_room_for_the_service_stop
+FAILED r1/tests/test_b4f_lane_services.py::test_c10_parallel_stop_fits_the_release_share
+FAILED r1/tests/test_b4f_lane_services.py::test_c10_stop_tool_stops_orphaned_services_from_the_record
+FAILED r1/tests/test_b4f_lane_services.py::test_c10_stop_from_record_never_signals_a_reused_pid
+FAILED r1/tests/test_b4f_lane_services.py::test_r11_wrapper_killed_between_spawn_and_pid_row_is_never_all_clear[1]
+FAILED r1/tests/test_b4f_lane_services.py::test_r11_wrapper_killed_between_spawn_and_pid_row_is_never_all_clear[2]
+FAILED r1/tests/test_b4f_lane_services.py::test_r11_spawn_failed_in_process_leaves_a_clear_row
+FAILED r1/tests/test_b4f_lane_services.py::test_r11_interrupted_spawn_is_never_called_clear
+FAILED r1/tests/test_b4f_lane_services.py::test_s1_placeholder_text_is_refused_mechanically
+FAILED r1/tests/test_b4f_lane_services.py::test_s2_python_service_must_bind_venv_cwd_and_import_root[<lambda>-cwd]
+FAILED r1/tests/test_b4f_lane_services.py::test_s2_python_service_must_bind_venv_cwd_and_import_root[<lambda>-PYTHONPATH]
+FAILED r1/tests/test_b4f_lane_services.py::test_s2_python_service_must_bind_venv_cwd_and_import_root[<lambda>-PYTHONNOUSERSITE]
+FAILED r1/tests/test_b4f_lane_services.py::test_s2_python_service_must_bind_venv_cwd_and_import_root[<lambda>-dedicated cwd]
+FAILED r1/tests/test_b4f_lane_services.py::test_s2_python_service_must_bind_venv_cwd_and_import_root[<lambda>-site-packages]
+FAILED r1/tests/test_b4f_lane_services.py::test_s2_python_service_must_bind_venv_cwd_and_import_root[<lambda>--B -m0]
+FAILED r1/tests/test_b4f_lane_services.py::test_s2_python_service_must_bind_venv_cwd_and_import_root[<lambda>--B -m1]
+FAILED r1/tests/test_b4f_lane_services.py::test_s2_python_service_must_bind_venv_cwd_and_import_root[<lambda>-exactly0]
+FAILED r1/tests/test_b4f_lane_services.py::test_s2_python_service_must_bind_venv_cwd_and_import_root[<lambda>-exactly1]
+FAILED r1/tests/test_b4f_lane_services.py::test_s2_python_service_must_bind_venv_cwd_and_import_root[<lambda>-exactly2]
+FAILED r1/tests/test_b4f_lane_services.py::test_s2_python_service_must_bind_venv_cwd_and_import_root[<lambda>-exactly3]
+FAILED r1/tests/test_b4f_lane_services.py::test_s2_python_service_must_bind_venv_cwd_and_import_root[<lambda>-exactly4]
+FAILED r1/tests/test_b4f_lane_services.py::test_s2_python_service_must_bind_venv_cwd_and_import_root[<lambda>-may not set]
+FAILED r1/tests/test_b4f_lane_services.py::test_s2_changed_served_tree_refuses_the_start_before_any_spawn
+FAILED r1/tests/test_b4f_lane_services.py::test_s2_served_module_runs_from_the_bound_cwd
+FAILED r1/tests/test_b4f_lane_services.py::test_s2a_site_packages_root_itself_not_a_subdirectory
+FAILED r1/tests/test_b4f_lane_services.py::test_s2b_cwd_with_a_stray_module_is_refused
+FAILED r1/tests/test_b4f_lane_services.py::test_s2c_forbidden_names_refused_from_spec_and_inherited_env[PYTHONHOME]
+FAILED r1/tests/test_b4f_lane_services.py::test_s2c_forbidden_names_refused_from_spec_and_inherited_env[LD_PRELOAD]
+FAILED r1/tests/test_b4f_lane_services.py::test_s2c_forbidden_names_refused_from_spec_and_inherited_env[LD_LIBRARY_PATH]
+FAILED r1/tests/test_b4f_lane_services.py::test_s2c_forbidden_names_refused_from_spec_and_inherited_env[PYTHONPYCACHEPREFIX]
+FAILED r1/tests/test_b4f_lane_services.py::test_s2c_forbidden_names_refused_from_spec_and_inherited_env[DYLD_INSERT_LIBRARIES]
+FAILED r1/tests/test_b4f_lane_services.py::test_s2c_forbidden_names_refused_from_spec_and_inherited_env[LD_AUDIT]
+FAILED r1/tests/test_b4f_lane_services.py::test_s2c_forbidden_names_refused_from_spec_and_inherited_env[PYTHONSTARTUP]
+FAILED r1/tests/test_b4f_lane_services.py::test_add100_offline_and_no_hub_kernels_are_fixed_values
+FAILED r1/tests/test_b4f_lane_services.py::test_s2c_start_refuses_a_forbidden_inherited_name_before_any_spawn
+FAILED r1/tests/test_b4f_lane_services.py::test_s3a_llama_server_refuses_every_other_model_flag[extra0]
+FAILED r1/tests/test_b4f_lane_services.py::test_s3a_llama_server_refuses_every_other_model_flag[extra1]
+FAILED r1/tests/test_b4f_lane_services.py::test_s3a_llama_server_refuses_every_other_model_flag[extra2]
+FAILED r1/tests/test_b4f_lane_services.py::test_s3a_llama_server_refuses_every_other_model_flag[extra3]
+FAILED r1/tests/test_b4f_lane_services.py::test_s3a_llama_server_refuses_every_other_model_flag[extra4]
+FAILED r1/tests/test_b4f_lane_services.py::test_s3a_llama_server_refuses_every_other_model_flag[extra5]
+FAILED r1/tests/test_b4f_lane_services.py::test_s3a_llama_server_refuses_every_other_model_flag[extra6]
+FAILED r1/tests/test_b4f_lane_services.py::test_s3a_llama_server_refuses_every_other_model_flag[extra7]
+FAILED r1/tests/test_b4f_lane_services.py::test_s3a_llama_server_refuses_every_other_model_flag[extra8]
+FAILED r1/tests/test_b4f_lane_services.py::test_s3a_llama_server_refuses_every_other_model_flag[extra9]
+FAILED r1/tests/test_b4f_lane_services.py::test_s3a_llama_server_refuses_every_other_model_flag[extra10]
+FAILED r1/tests/test_b4f_lane_services.py::test_c12_llama_server_cwd_is_bin_and_every_library_is_bound
+FAILED r1/tests/test_b4f_lane_services.py::test_r14_llama_server_bin_is_bound_as_a_whole_tree_and_verified_at_start
+FAILED r1/tests/test_b4f_lane_services.py::test_s3_llama_server_binds_its_model_file
+FAILED r1/tests/test_b4f_lane_services.py::test_n8_commands_are_admitted_against_their_real_channel_share
+FAILED r1/tests/test_b4f_lane_services.py::test_n8_a_slow_failed_stop_leaves_the_fallback_its_whole_share
+FAILED r1/tests/test_b4f_proof_launch.py::test_hold_service_ready_hostile_tree_and_workload_failure
+67 failed, 527 passed, 8 skipped, 4 warnings, 6 errors in 184.38s (0:03:04)
+b4f rc=1

@@ -1,0 +1,44 @@
+#!/bin/zsh
+# Assemble the -80 add. 37 review and commit it onto origin/coord/local with a private index
+# (the worktree index and its branch stay untouched). Prints base and new commit.
+set -eu
+W=/Users/wongdowling/Documents/agent_paper_B-workers/local
+D=/Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/local-80-add37
+SHA=be3470c1a3782a9901d0d13bec15f10425e213b7
+O="$D/out"
+NAME=20261220-80-add37-proof-launcher-review
+A="$D/art/dir"
+rm -rf "$A"; mkdir -p "$A"
+for f in test_local_80_add37_launcher test_b4f_proof_launch test_b4f_containment_cgroup; do
+  cp "$O/$f.log" "$A/$f-be3470c1a.log"
+done
+cp "$O/b4f-tests.log" "$A/b4f-tests-be3470c1a.log"
+cp "$O/nonpass.txt" "$A/nonpass-be3470c1a.txt"
+cp "$O/new-nonpass.txt" "$A/new-nonpass-vs-59629ee80.txt"
+cp "$O/local-tests-SHA256SUMS" "$A/local-tests-SHA256SUMS"
+cp "$O/code-SHA256SUMS" "$A/code-SHA256SUMS"
+cp "$O/tpl-manifest.txt" "$A/template-proof01-code-manifest.txt"
+cp "$D/indep/test_local_80_add37_launcher.py" "$A/test_local_80_add37_launcher.py.txt"
+cp "$D/run_add37.sh" "$A/run_add37.sh.txt"
+cp "$D/assemble.sh" "$A/assemble.sh.txt"
+git -C "$W" diff 59629ee80aaca5dd718facf761c6a8393206adf9 "$SHA" --stat > "$A/diff-59629ee80-be3470c1a-stat.txt"
+( cd "$A" && find . -type f ! -name SHA256SUMS | sort | xargs shasum -a 256 ) > "$A/SHA256SUMS"
+cd "$W"
+BASE=$(git rev-parse origin/coord/local)
+export GIT_INDEX_FILE="$D/private.index"
+rm -f "$GIT_INDEX_FILE"
+git read-tree "$BASE"
+blob=$(git hash-object -w "$D/art/REPORT.md")
+git update-index --add --cacheinfo "100644,$blob,reports/$NAME.md"
+( cd "$A" && find . -type f | sort ) | while read -r rel; do
+  rel=${rel#./}
+  b=$(git hash-object -w "$A/$rel")
+  git update-index --add --cacheinfo "100644,$b,reports/$NAME/$rel"
+done
+tree=$(git write-tree)
+c=$(git commit-tree "$tree" -p "$BASE" -F "$D/commit-msg.txt")
+unset GIT_INDEX_FILE
+echo "$c" > "$D/commit.txt"
+echo "base $BASE"
+echo "commit $c"
+git diff --stat "$BASE" "$c" | tail -2
