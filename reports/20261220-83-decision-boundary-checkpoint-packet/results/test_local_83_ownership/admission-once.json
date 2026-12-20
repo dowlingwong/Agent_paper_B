@@ -1,0 +1,16 @@
+{
+ "cap_s": 5000.0,
+ "charged": {
+  "s1": {
+   "actual_s": 400.0,
+   "generation": 2,
+   "overrun": false,
+   "reserved_s": 1000.0
+  }
+ },
+ "charged_total_s": 400.0,
+ "headroom_s": 4600.0,
+ "reservations": {},
+ "reserved_total_s": 0,
+ "schema": "b4f_aggregate_admission/v0-proto"
+}

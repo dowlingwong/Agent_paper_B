@@ -1,0 +1,11 @@
+"""Print the by-arm, by-position and by-quartile tables of an exposure result file (argv[1])."""
+import json
+import sys
+
+doc = json.loads(open(sys.argv[1]).read())
+for name, table in doc.items():
+    if not isinstance(table, dict) or "by_arm" not in table:
+        continue
+    print(name)
+    for key in ("by_arm", "by_position", "by_index_quartile", "by_kp_precedence", "x_position_counts"):
+        print("  ", key, json.dumps(table.get(key)))

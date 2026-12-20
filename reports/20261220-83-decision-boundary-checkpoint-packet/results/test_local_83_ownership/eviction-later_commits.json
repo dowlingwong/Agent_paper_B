@@ -1,0 +1,5 @@
+{
+ "classification": "stop",
+ "detail": "ledger 12 records vs checkpoint 9",
+ "reason": "subsequent_effects"
+}

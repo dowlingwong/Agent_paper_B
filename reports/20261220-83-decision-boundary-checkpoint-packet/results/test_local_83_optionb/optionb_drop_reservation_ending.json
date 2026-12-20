@@ -1,0 +1,40 @@
+{
+ "first_divergence": {
+  "field": "proposals",
+  "length": [
+   23,
+   9
+  ]
+ },
+ "full_ended": null,
+ "full_reservation": {
+  "arm_budget_ns": 5844163046400,
+  "completed": 23,
+  "last_refusal": null,
+  "open_sends": 0,
+  "refusals": 0,
+  "refused_retries": 0,
+  "sends": 24,
+  "spent_ns": 247720339170,
+  "within_budget": true,
+  "worst_send_ns": 73052038080
+ },
+ "split_ended": {
+  "detail": "proposal_send_reservation refused a retry after a transport loss",
+  "index": 8,
+  "position": 9,
+  "type": "RefusedRetry"
+ },
+ "split_reservation": {
+  "arm_budget_ns": 5844163046400,
+  "completed": 1,
+  "last_refusal": "retry",
+  "open_sends": 0,
+  "refusals": 1,
+  "refused_retries": 1,
+  "sends": 1,
+  "spent_ns": 73052038080,
+  "within_budget": true,
+  "worst_send_ns": 73052038080
+ }
+}

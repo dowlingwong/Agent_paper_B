@@ -1,0 +1,146 @@
+{
+ "results": [
+  {
+   "detail": "charged 0.0 + reserved 3000.0 + 1000.0 > 3500.0",
+   "ok": false,
+   "reason": "insufficient_headroom",
+   "who": "lane-0"
+  },
+  {
+   "ok": true,
+   "reservation": {
+    "components": {
+     "eviction": 60.0,
+     "handback": 40.0,
+     "pauses": 25.0,
+     "queued": 100.0,
+     "restore": 25.0,
+     "run": 700.0,
+     "startup": 50.0
+    },
+    "generation": 1,
+    "lane": "lane-1",
+    "route": "topas",
+    "total_s": 1000.0
+   },
+   "who": "lane-1"
+  },
+  {
+   "ok": true,
+   "reservation": {
+    "components": {
+     "eviction": 60.0,
+     "handback": 40.0,
+     "pauses": 25.0,
+     "queued": 100.0,
+     "restore": 25.0,
+     "run": 700.0,
+     "startup": 50.0
+    },
+    "generation": 1,
+    "lane": "lane-2",
+    "route": "ada",
+    "total_s": 1000.0
+   },
+   "who": "lane-2"
+  },
+  {
+   "detail": "charged 0.0 + reserved 3000.0 + 1000.0 > 3500.0",
+   "ok": false,
+   "reason": "insufficient_headroom",
+   "who": "lane-3"
+  },
+  {
+   "detail": "charged 0.0 + reserved 3000.0 + 1000.0 > 3500.0",
+   "ok": false,
+   "reason": "insufficient_headroom",
+   "who": "lane-4"
+  },
+  {
+   "ok": true,
+   "reservation": {
+    "components": {
+     "eviction": 60.0,
+     "handback": 40.0,
+     "pauses": 25.0,
+     "queued": 100.0,
+     "restore": 25.0,
+     "run": 700.0,
+     "startup": 50.0
+    },
+    "generation": 1,
+    "lane": "lane-5",
+    "route": "topas",
+    "total_s": 1000.0
+   },
+   "who": "lane-5"
+  },
+  {
+   "detail": "charged 0.0 + reserved 3000.0 + 1000.0 > 3500.0",
+   "ok": false,
+   "reason": "insufficient_headroom",
+   "who": "lane-6"
+  },
+  {
+   "detail": "charged 0.0 + reserved 3000.0 + 1000.0 > 3500.0",
+   "ok": false,
+   "reason": "insufficient_headroom",
+   "who": "lane-7"
+  }
+ ],
+ "snapshot": {
+  "cap_s": 3500.0,
+  "charged": {},
+  "charged_total_s": 0.0,
+  "headroom_s": 500.0,
+  "reservations": {
+   "start-01": {
+    "components": {
+     "eviction": 60.0,
+     "handback": 40.0,
+     "pauses": 25.0,
+     "queued": 100.0,
+     "restore": 25.0,
+     "run": 700.0,
+     "startup": 50.0
+    },
+    "generation": 1,
+    "lane": "lane-1",
+    "route": "topas",
+    "total_s": 1000.0
+   },
+   "start-02": {
+    "components": {
+     "eviction": 60.0,
+     "handback": 40.0,
+     "pauses": 25.0,
+     "queued": 100.0,
+     "restore": 25.0,
+     "run": 700.0,
+     "startup": 50.0
+    },
+    "generation": 1,
+    "lane": "lane-2",
+    "route": "ada",
+    "total_s": 1000.0
+   },
+   "start-05": {
+    "components": {
+     "eviction": 60.0,
+     "handback": 40.0,
+     "pauses": 25.0,
+     "queued": 100.0,
+     "restore": 25.0,
+     "run": 700.0,
+     "startup": 50.0
+    },
+    "generation": 1,
+    "lane": "lane-5",
+    "route": "topas",
+    "total_s": 1000.0
+   }
+  },
+  "reserved_total_s": 3000.0,
+  "schema": "b4f_aggregate_admission/v0-proto"
+ }
+}

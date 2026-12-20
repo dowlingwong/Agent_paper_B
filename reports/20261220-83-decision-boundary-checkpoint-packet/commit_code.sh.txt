@@ -1,0 +1,23 @@
+#!/bin/zsh
+# Local -83 batch 3: code commit = batch-2 tree 264ef1ad5 + the batch-3 test files (parent 264ef1ad5).
+# Private index; the worktree index is untouched.
+set -eu
+W=/Users/wongdowling/Documents/agent_paper_B-workers/local
+D="$W/.scratch/local-83-b3"
+S="$D/src"
+BASE=264ef1ad55fff879253d6b39a0e4f93757256b5c
+export GIT_INDEX_FILE="$D/code.index"
+rm -f "$GIT_INDEX_FILE"
+git -C "$W" read-tree "$BASE"
+for rel in r1/tests/local_83_driver.py r1/tests/local_83_optionb.py r1/tests/test_local_83_optionb.py \
+           r1/tests/test_local_83_unit_pause.py r1/tests/test_local_83_missingness.py \
+           r1/tests/local_83_exposure.py r1/tests/test_local_83_exposure.py; do
+  b=$(git -C "$W" hash-object -w "$S/$rel")
+  git -C "$W" update-index --add --cacheinfo "100644,$b,$rel"
+done
+tree=$(git -C "$W" write-tree)
+c=$(git -C "$W" commit-tree "$tree" -p "$BASE" -F "$D/code-msg.txt")
+unset GIT_INDEX_FILE
+echo "$c" > "$D/code-commit.txt"
+echo "commit $c"
+git -C "$W" diff --stat "$BASE" "$c"

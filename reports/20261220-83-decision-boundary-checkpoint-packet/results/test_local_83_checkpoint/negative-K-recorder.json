@@ -1,0 +1,5 @@
+{
+ "label": "negative-K-recorder",
+ "status": "error",
+ "error": "SnapshotParityStop: charged-run parity failure at hook E0: G1 wrapper counted 0, ComputeBudget.worker_runs is 4; a block charge or an untracked run would make the snapshot invalid"
+}

@@ -1,0 +1,12 @@
+{
+ "final_sha256_raw": {
+  "path": "final_sha256_raw",
+  "split": "b714f34836d8dfeaf6d95f9bd7d9b5e1534a268e6b39b0836827407a63de7935",
+  "uninterrupted": "bfe3f87c7999f6494f999000c01de7ea2b669223f41e731022251ab7c16a5670"
+ },
+ "snapshot_hashes": {
+  "path": "snapshot_hashes.w10.json",
+  "split": "7339fb07fb50f381a36b3f79077529111a10b8f36f6e9a892b51b1dd9f53320d",
+  "uninterrupted": "754472a1d90cdb0aa4ae825e3712b5d1a62fe6d86272c8676d9cb0c819eabb3d"
+ }
+}

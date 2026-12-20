@@ -1,0 +1,10 @@
+{
+ "label": "negative-L-invocations",
+ "first_divergence": {
+  "worker_accounting": {
+   "path": "worker_accounting.disagreements.len",
+   "uninterrupted": 0,
+   "split": 2
+  }
+ }
+}

@@ -1,0 +1,15 @@
+r1/c3/b4f_checkpoint.py
+r1/c3/b4f_ownership.py
+r1/tests/local_83_driver.py
+r1/tests/local_83_exposure.py
+r1/tests/local_83_ktrace.py
+r1/tests/local_83_optionb.py
+r1/tests/local_83_ownership_cli.py
+r1/tests/test_local_83_checkpoint.py
+r1/tests/test_local_83_dropped_fields.py
+r1/tests/test_local_83_exposure.py
+r1/tests/test_local_83_ktrace.py
+r1/tests/test_local_83_missingness.py
+r1/tests/test_local_83_optionb.py
+r1/tests/test_local_83_ownership.py
+r1/tests/test_local_83_unit_pause.py

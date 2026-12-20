@@ -1,0 +1,724 @@
+{
+ "<control: nothing dropped>": {
+  "class": [
+   "none"
+  ],
+  "dropped_report": null,
+  "example": {},
+  "first_paths": {}
+ },
+ "arm_object._decision_events": {
+  "class": [
+   "none"
+  ],
+  "dropped_report": {
+   "arm_object._decision_events": {
+    "fresh": "[]",
+    "lost": "[{'action': 'continue', 'budget_index': 1, 'epoch': 'E0', 'ledger_seq': 1}, {'action': 'continue', 'budget_index': 1, 'epoch': 'E1', 'ledger_seq': 2}, {'action': 'continue', 'budget_index': 1, 'epoch'",
+    "lost_differs_from_fresh": true
+   }
+  },
+  "example": {},
+  "first_paths": {}
+ },
+ "arm_object._meta_by_budget": {
+  "class": [
+   "none"
+  ],
+  "dropped_report": {
+   "arm_object._meta_by_budget": {
+    "fresh": "{}",
+    "lost": "{}",
+    "lost_differs_from_fresh": false
+   }
+  },
+  "example": {},
+  "first_paths": {}
+ },
+ "arm_object._pending_e2": {
+  "class": [
+   "none"
+  ],
+  "dropped_report": {
+   "arm_object._pending_e2": {
+    "fresh": "None",
+    "lost": "None",
+    "lost_differs_from_fresh": false
+   }
+  },
+  "example": {},
+  "first_paths": {}
+ },
+ "arm_object.decide_calls": {
+  "class": [
+   "none"
+  ],
+  "dropped_report": {
+   "arm_object.decide_calls": {
+    "fresh": "0",
+    "lost": "12",
+    "lost_differs_from_fresh": true
+   }
+  },
+  "example": {},
+  "first_paths": {}
+ },
+ "arm_object.ledger_seals": {
+  "class": [
+   "none"
+  ],
+  "dropped_report": {
+   "arm_object.ledger_seals": {
+    "fresh": "0",
+    "lost": "12",
+    "lost_differs_from_fresh": true
+   }
+  },
+  "example": {},
+  "first_paths": {}
+ },
+ "arm_object.shadow_records": {
+  "class": [
+   "none"
+  ],
+  "dropped_report": {
+   "arm_object.shadow_records": {
+    "fresh": "[]",
+    "lost": "[]",
+    "lost_differs_from_fresh": false
+   }
+  },
+  "example": {},
+  "first_paths": {}
+ },
+ "controller_inner._pending": {
+  "class": [
+   "none"
+  ],
+  "dropped_report": {
+   "controller_inner._pending": {
+    "fresh": "None",
+    "lost": "None",
+    "lost_differs_from_fresh": false
+   }
+  },
+  "example": {},
+  "first_paths": {}
+ },
+ "controller_inner._plans": {
+  "class": [
+   "none"
+  ],
+  "dropped_report": {
+   "controller_inner._plans": {
+    "fresh": "None",
+    "lost": "None",
+    "lost_differs_from_fresh": false
+   }
+  },
+  "example": {},
+  "first_paths": {}
+ },
+ "controller_inner.log": {
+  "class": [
+   "g1",
+   "decisions"
+  ],
+  "dropped_report": {
+   "controller_inner.log": {
+    "fresh": "[]",
+    "lost": "[{'action': 'continue', 'budget_index': 1, 'controller': 'd3_ladder/v1[c=-1.3,eta=-0.008597319644904173]', 'featurizer': 'c3_features/v3', 'reason': 'no_features', 'rule_layer': False}, {'action': 'co",
+    "lost_differs_from_fresh": true
+   }
+  },
+  "example": {
+   "controller_state": [
+    "1",
+    "5"
+   ],
+   "controller_state_sha256": [
+    "86114e2ef1d29b0455180502ac4993844e95e4391690d7a326b488e6667eb170",
+    "6e8b709e3214b911baeb9c3e28b7214dc2fbd8df241f5c20d6c9b14908ee7f0d"
+   ],
+   "final": [
+    "58f3c123c1be16f2f23cf425ed2073de9dd72be9f31028d39955dd785ab5ee3f",
+    "f608c7d8d250ebc488de73179c5e44b15353193342bf7408e2f1997f928326d9"
+   ]
+  },
+  "first_paths": {
+   "controller_state": "controller_state.log[0].budget_index",
+   "controller_state_sha256": "controller_state_sha256",
+   "final": "final.controller_state_sha256",
+   "snapshots": "snapshots.final.json.controller_state_sha256"
+  }
+ },
+ "controller_inner.revisions_requested": {
+  "class": [
+   "none"
+  ],
+  "dropped_report": {
+   "controller_inner.revisions_requested": {
+    "fresh": "None",
+    "lost": "None",
+    "lost_differs_from_fresh": false
+   }
+  },
+  "example": {},
+  "first_paths": {}
+ },
+ "files.a4_ledger": {
+  "class": [
+   "decisions"
+  ],
+  "dropped_report": {
+   "files.a4_ledger": {
+    "checkpoint_files": 1,
+    "nonempty": 1
+   }
+  },
+  "example": {
+   "forecast_ledger": [
+    "c49cbfb2929e59aef4031ea8119ccadfe82bc8ea9a57623ad872707431ec1bba",
+    "792ddd0a1f1dfdb19c93ae8110780d7b104bb67c3cb7ec87266c1387b9536ca0"
+   ]
+  },
+  "first_paths": {
+   "forecast_ledger": "forecast_ledger[0].hash"
+  }
+ },
+ "files.events": {
+  "class": [
+   "decisions",
+   "accounting"
+  ],
+  "dropped_report": {
+   "files.events": {
+    "checkpoint_files": 1,
+    "nonempty": 1
+   }
+  },
+  "example": {
+   "decision_events": [
+    "1",
+    "5"
+   ],
+   "worker_accounting": [
+    "0",
+    "1"
+   ]
+  },
+  "first_paths": {
+   "decision_events": "decision_events[0].payload.budget_index",
+   "worker_accounting": "worker_accounting.disagreements.len"
+  }
+ },
+ "files.ledger": {
+  "class": [
+   "g1",
+   "decisions",
+   "accounting",
+   "other"
+  ],
+  "dropped_report": {
+   "files.ledger": {
+    "checkpoint_files": 1,
+    "nonempty": 1
+   }
+  },
+  "example": {
+   "decisions": [
+    "0.905",
+    "0.91"
+   ],
+   "forecast_ledger": [
+    "4c313a9fe97a5355fea005a331b4fd962a42a7de6bb795c95384eb34312a250c",
+    "83f82e5f0a8a5f578c81349576e3e5a2765354a10f492d2a4ec5cf47014b1865"
+   ],
+   "ledger": [
+    "None",
+    "0.903333"
+   ]
+  },
+  "first_paths": {
+   "controller_state": "controller_state.log[4].budget_index",
+   "controller_state_sha256": "controller_state_sha256",
+   "decision_events": "decision_events[60].payload.budget_index",
+   "decisions": "decisions[0].metrics.val_score",
+   "final": "final.config_sha256",
+   "forecast_ledger": "forecast_ledger[12].hash",
+   "history": "history[0].final_outcome.value",
+   "ledger": "ledger[0].current_best_before",
+   "score": "score.gains[0]",
+   "snapshots": "snapshots.final.json.config_sha256",
+   "trial_configs_sha256": "trial_configs_sha256",
+   "worker_accounting": "worker_accounting.search_budget_indices[1]"
+  }
+ },
+ "files.node": {
+  "class": [
+   "g1",
+   "decisions",
+   "other"
+  ],
+  "dropped_report": {
+   "files.node": {
+    "checkpoint_files": 2,
+    "nonempty": 2
+   }
+  },
+  "example": {
+   "decisions": [
+    "0.896667",
+    "0.905"
+   ],
+   "forecast_ledger": [
+    "4e90d311264f77fb1b78a6a674c0ea5b64747b1cc025ee94c1b3d005dcc6c7cb",
+    "dc4681658c9e10aed1dd86346e9c06388926723fb323333c62394209beeafa9f"
+   ],
+   "ledger": [
+    "Bayes threshold keep: delta -0.006666 exceeds t*=-0.008597 (maximize).",
+    "Bayes threshold keep: delta 0.001667 exceeds t*=-0.008597 (maximize)."
+   ]
+  },
+  "first_paths": {
+   "controller_state": "controller_state.log[4].features_hash",
+   "controller_state_sha256": "controller_state_sha256",
+   "decision_events": "decision_events[63].payload.summary",
+   "decisions": "decisions[4].metrics.val_score",
+   "final": "final.config_sha256",
+   "forecast_ledger": "forecast_ledger[13].hash",
+   "history": "history[4].final_outcome.value",
+   "ledger": "ledger[4].decision_rationale",
+   "score": "score.gains[0]",
+   "snapshots": "snapshots.final.json.config_sha256",
+   "trial_configs_sha256": "trial_configs_sha256"
+  }
+ },
+ "files.shadow": {
+  "class": [
+   "none"
+  ],
+  "dropped_report": {
+   "files.shadow": {
+    "checkpoint_files": 1,
+    "nonempty": 0
+   }
+  },
+  "example": {},
+  "first_paths": {}
+ },
+ "files.snapshots": {
+  "class": [
+   "none"
+  ],
+  "dropped_report": {
+   "files.snapshots": {
+    "checkpoint_files": 0,
+    "nonempty": 0
+   }
+  },
+  "example": {},
+  "first_paths": {}
+ },
+ "invocations.all": {
+  "class": [
+   "accounting"
+  ],
+  "dropped_report": {
+   "invocations.all": {
+    "fresh": "[]",
+    "lost": "[{'budget_index': 1, 'kind': 'search'}, {'budget_index': 2, 'kind': 'search'}, {'budget_index': 3, 'kind': 'search'}, {'budget_index': 4, 'kind': 'search'}]",
+    "lost_differs_from_fresh": true
+   }
+  },
+  "example": {
+   "worker_accounting": [
+    "0",
+    "2"
+   ]
+  },
+  "first_paths": {
+   "worker_accounting": "worker_accounting.disagreements.len"
+  }
+ },
+ "limits.audit_fits": {
+  "class": [
+   "none"
+  ],
+  "dropped_report": {
+   "limits.audit_fits": {
+    "fresh": "0",
+    "lost": "0",
+    "lost_differs_from_fresh": false
+   }
+  },
+  "example": {},
+  "first_paths": {}
+ },
+ "limits.counts": {
+  "class": [
+   "refused"
+  ],
+  "dropped_report": null,
+  "reason": "allowance_reset",
+  "status": "refused"
+ },
+ "loop.compute_budget": {
+  "class": [
+   "error"
+  ],
+  "dropped_report": {
+   "loop.compute_budget": {
+    "fresh": "{'max_worker_runs': 20, 'max_worker_seconds': None, 'max_llm_calls': 80, 'worker_runs': 0, 'llm_calls': 0}",
+    "lost": "{'llm_calls': 0, 'max_llm_calls': 80, 'max_worker_runs': 20, 'max_worker_seconds': None, 'worker_runs': 4}",
+    "lost_differs_from_fresh": true
+   }
+  },
+  "reason": "SnapshotParityStop: charged-run parity failure at hook E0: G1 wrapper counted 4, ComputeBudget.worker_runs is 0; a block charge or an untracked run would make the snapshot invalid",
+  "status": "error"
+ },
+ "loop.current_best": {
+  "class": [
+   "g1",
+   "decisions"
+  ],
+  "dropped_report": {
+   "loop.current_best": {
+    "fresh": "harness default (not given to run_real_campaign)",
+    "lost": "0.903333"
+   }
+  },
+  "example": {
+   "decision_events": [
+    "6219143ac8eca2afdc7765d5d0d70d69d6590862e4b3251dd72259197dc2f482",
+    "ee9e6e671764ec141a22c46652ce76f46a646e20eb245b9f802783c21a791b29"
+   ],
+   "forecast_ledger": [
+    "ed8b957d6014b985ef45e9222a222646bb12d3c85d960abf8e02b260f80e1146",
+    "47db4ad429769cce3274805def6eda472fcda19b43d54220b7b18b50ced90556"
+   ],
+   "ledger": [
+    "0.903333",
+    "0.905"
+   ]
+  },
+  "first_paths": {
+   "controller_state": "controller_state.log[4].features_hash",
+   "controller_state_sha256": "controller_state_sha256",
+   "decision_events": "decision_events[65].payload.detail.features_hash",
+   "final": "final.controller_state_sha256",
+   "forecast_ledger": "forecast_ledger[15].hash",
+   "ledger": "ledger[4].current_best_before",
+   "snapshots": "snapshots.final.json.controller_state_sha256"
+  }
+ },
+ "loop.incumbent_stack": {
+  "class": [
+   "decisions"
+  ],
+  "dropped_report": {
+   "loop.incumbent_stack": {
+    "fresh": "harness default (not given to run_real_campaign)",
+    "lost": "[{'current_best_before': None, 'files': {'train.py': 'IyEvdXNyL2Jpbi9lbnYgcHl0aG9uMwoiIiJkaWdpdHNfbWxwOiBlZGl0YWJsZSBoeXBlcnBhcmFtZXRlcnMgZm9yIGEgZnJvemVuIHNrbGVhcm4gTUxQIGJlbmNobWFyayAoUjEgTDhiKS4KCk"
+   }
+  },
+  "example": {
+   "decision_events": [
+    "True",
+    "False"
+   ]
+  },
+  "first_paths": {
+   "decision_events": "decision_events[61].payload.mask.demote"
+  }
+ },
+ "loop.seen_active_hashes": {
+  "class": [
+   "none"
+  ],
+  "dropped_report": {
+   "loop.seen_active_hashes": {
+    "fresh": "harness default (not given to run_real_campaign)",
+    "lost": "['27b8cbd93a19e09d17ad48059433328a1840b8c1d0f651af90b7d642bb71b85a', '3e936c72757b5551b10c25b9cecd945ad53f103ae83167440bbc543d6a789750', '6af8afebb988ac151b4b5f9c6598da09d8fd6d6ea2d21ed5d99e048cc56823"
+   }
+  },
+  "example": {},
+  "first_paths": {}
+ },
+ "loop.seen_effective_hashes": {
+  "class": [
+   "none"
+  ],
+  "dropped_report": {
+   "loop.seen_effective_hashes": {
+    "fresh": "harness default (not given to run_real_campaign)",
+    "lost": "['27b8cbd93a19e09d17ad48059433328a1840b8c1d0f651af90b7d642bb71b85a', '3e936c72757b5551b10c25b9cecd945ad53f103ae83167440bbc543d6a789750', '6af8afebb988ac151b4b5f9c6598da09d8fd6d6ea2d21ed5d99e048cc56823"
+   }
+  },
+  "example": {},
+  "first_paths": {}
+ },
+ "prior.counters": {
+  "class": [
+   "none"
+  ],
+  "dropped_report": {
+   "prior.counters": {
+    "fresh": "None",
+    "lost": "None",
+    "lost_differs_from_fresh": false
+   }
+  },
+  "example": {},
+  "first_paths": {}
+ },
+ "prior.inner_counters": {
+  "class": [
+   "none"
+  ],
+  "dropped_report": {
+   "prior.inner_counters": {
+    "fresh": "None",
+    "lost": "None",
+    "lost_differs_from_fresh": false
+   }
+  },
+  "example": {},
+  "first_paths": {}
+ },
+ "recorder._controller_calls": {
+  "class": [
+   "none"
+  ],
+  "dropped_report": {
+   "recorder._controller_calls": {
+    "fresh": "0",
+    "lost": "12",
+    "lost_differs_from_fresh": true
+   }
+  },
+  "example": {},
+  "first_paths": {}
+ },
+ "recorder._controller_state_at_hook": {
+  "class": [
+   "none"
+  ],
+  "dropped_report": {
+   "recorder._controller_state_at_hook": {
+    "fresh": "",
+    "lost": "a9deb092d90c62e2aebe0d71c60516c7496b820c39bf7753c68443aa94f4dd64",
+    "lost_differs_from_fresh": true
+   }
+  },
+  "example": {},
+  "first_paths": {}
+ },
+ "recorder._final_written": {
+  "class": [
+   "none"
+  ],
+  "dropped_report": {
+   "recorder._final_written": {
+    "fresh": "False",
+    "lost": "False",
+    "lost_differs_from_fresh": false
+   }
+  },
+  "example": {},
+  "first_paths": {}
+ },
+ "recorder._last_budget": {
+  "class": [
+   "none"
+  ],
+  "dropped_report": {
+   "recorder._last_budget": {
+    "fresh": "None",
+    "lost": "{'llm_calls': 0, 'max_llm_calls': 80, 'max_worker_runs': 20, 'max_worker_seconds': None, 'worker_runs': 4, 'worker_seconds': 0.04212820762768388}",
+    "lost_differs_from_fresh": true
+   }
+  },
+  "example": {},
+  "first_paths": {}
+ },
+ "recorder._pending": {
+  "class": [
+   "none"
+  ],
+  "dropped_report": {
+   "recorder._pending": {
+    "fresh": "None",
+    "lost": "None",
+    "lost_differs_from_fresh": false
+   }
+  },
+  "example": {},
+  "first_paths": {}
+ },
+ "recorder._post_decision_state": {
+  "class": [
+   "none"
+  ],
+  "dropped_report": {
+   "recorder._post_decision_state": {
+    "fresh": "None",
+    "lost": "2d95cf2c054c2a94d3b66400cd135f764cfa1f2072f0948bf289a5627e9dafe3",
+    "lost_differs_from_fresh": true
+   }
+  },
+  "example": {},
+  "first_paths": {}
+ },
+ "recorder._pre_written": {
+  "class": [
+   "none"
+  ],
+  "dropped_report": {
+   "recorder._pre_written": {
+    "fresh": "{}",
+    "lost": "{}",
+    "lost_differs_from_fresh": false
+   }
+  },
+  "example": {},
+  "first_paths": {}
+ },
+ "recorder._trial": {
+  "class": [
+   "none"
+  ],
+  "dropped_report": {
+   "recorder._trial": {
+    "fresh": "None",
+    "lost": "{'__dc__': '_TrialState', 'config_sha256': '37106744b5f16bfbf6fd63185017b60791ad3026ed2b3825dbb6f99355208054', 'controller_calls_at_e1': 10, 'controller_state_sha256': 'a9deb092d90c62e2aebe0d71c60516c",
+    "lost_differs_from_fresh": true
+   }
+  },
+  "example": {},
+  "first_paths": {}
+ },
+ "recorder._trial_configs": {
+  "class": [
+   "g1"
+  ],
+  "dropped_report": {
+   "recorder._trial_configs": {
+    "fresh": "[]",
+    "lost": "[{'budget_index': 1, 'config_sha256': '867dc6ced63e9acc33abd1aefa3ac413e88ba0cbef6cd677df786ac37a105951', 'decision': 'kept', 'files': {'train.py': '#!/usr/bin/env python3\\n\"\"\"digits_mlp: editable hyp",
+    "lost_differs_from_fresh": true
+   }
+  },
+  "example": {
+   "trial_configs_sha256": [
+    "601de51b7227bf610be2b0885b2afd6c6de37b224887025a84749dab52850447",
+    "37f9086896663caf9bb7e69e659d6c23f18af2ec81bdde0dad43d872abc17b37"
+   ]
+  },
+  "first_paths": {
+   "trial_configs_sha256": "trial_configs_sha256"
+  }
+ },
+ "recorder._written": {
+  "class": [
+   "none"
+  ],
+  "dropped_report": {
+   "recorder._written": {
+    "fresh": "{}",
+    "lost": "{}",
+    "lost_differs_from_fresh": false
+   }
+  },
+  "example": {},
+  "first_paths": {}
+ },
+ "recorder.controller_stopped": {
+  "class": [
+   "none"
+  ],
+  "dropped_report": {
+   "recorder.controller_stopped": {
+    "fresh": "False",
+    "lost": "False",
+    "lost_differs_from_fresh": false
+   }
+  },
+  "example": {},
+  "first_paths": {}
+ },
+ "recorder.count": {
+  "class": [
+   "error"
+  ],
+  "dropped_report": {
+   "recorder.count": {
+    "fresh": "0",
+    "lost": "4",
+    "lost_differs_from_fresh": true
+   }
+  },
+  "reason": "SnapshotParityStop: charged-run parity failure at hook E0: G1 wrapper counted 0, ComputeBudget.worker_runs is 4; a block charge or an untracked run would make the snapshot invalid",
+  "status": "error"
+ },
+ "recorder.start_config": {
+  "class": [
+   "g1",
+   "other"
+  ],
+  "dropped_report": {
+   "recorder.start_config": {
+    "fresh": "None",
+    "lost": "{'train.py': '#!/usr/bin/env python3\\n\"\"\"digits_mlp: editable hyperparameters for a frozen sklearn MLP benchmark (R1 L8b).\\n\\nOnly the constants below are editable. Output:\\n    val_score: 0.XXXXXX   ",
+    "lost_differs_from_fresh": true
+   }
+  },
+  "example": {
+   "final": [
+    "#!/usr/bin/env python3\n\"\"\"digits_mlp: editable hyperparameters for a frozen sklearn MLP benchmark (R1 L8b).\n\nOnly the constants below are editable. Output:\n    ",
+    "#!/usr/bin/env python3\n\"\"\"digits_mlp: editable hyperparameters for a frozen sklearn MLP benchmark (R1 L8b).\n\nOnly the constants below are editable. Output:\n    "
+   ],
+   "score": [
+    "-0.00478999999999985",
+    "0.0026300000000001322"
+   ],
+   "snapshots": [
+    "#!/usr/bin/env python3\n\"\"\"digits_mlp: editable hyperparameters for a frozen sklearn MLP benchmark (R1 L8b).\n\nOnly the constants below are editable. Output:\n    ",
+    "#!/usr/bin/env python3\n\"\"\"digits_mlp: editable hyperparameters for a frozen sklearn MLP benchmark (R1 L8b).\n\nOnly the constants below are editable. Output:\n    "
+   ]
+  },
+  "first_paths": {
+   "final": "final.start_config.train.py",
+   "score": "score.gains[0]",
+   "snapshots": "snapshots.final.json.start_config.train.py"
+  }
+ },
+ "worker.diverged": {
+  "class": [
+   "none"
+  ],
+  "dropped_report": {
+   "worker.diverged": {
+    "fresh": "False",
+    "lost": "False",
+    "lost_differs_from_fresh": false
+   }
+  },
+  "example": {},
+  "first_paths": {}
+ },
+ "worker.runs": {
+  "class": [
+   "none"
+  ],
+  "dropped_report": {
+   "worker.runs": {
+    "fresh": "0",
+    "lost": "4",
+    "lost_differs_from_fresh": true
+   }
+  },
+  "example": {},
+  "first_paths": {}
+ }
+}

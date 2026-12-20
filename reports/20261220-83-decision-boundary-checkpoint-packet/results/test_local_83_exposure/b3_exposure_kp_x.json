@@ -1,0 +1,28 @@
+{
+ "by_kp_precedence": {
+  "K|K_first": {
+   "opportunities": 133,
+   "pauses": 0,
+   "rate": 0.0
+  },
+  "K|P_first": {
+   "opportunities": 133,
+   "pauses": 7,
+   "rate": 0.0526
+  },
+  "P|K_first": {
+   "opportunities": 133,
+   "pauses": 7,
+   "rate": 0.0526
+  },
+  "P|P_first": {
+   "opportunities": 133,
+   "pauses": 0,
+   "rate": 0.0
+  }
+ },
+ "k_first_starts": 7,
+ "x_position_counts": {
+  "3": 14
+ }
+}

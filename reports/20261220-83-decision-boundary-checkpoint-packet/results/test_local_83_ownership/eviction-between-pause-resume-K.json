@@ -1,0 +1,22 @@
+{
+ "first_divergence": null,
+ "lease_new": {
+  "generation": 2,
+  "lane": "ada-1",
+  "owner": "segment-1",
+  "route": "ada",
+  "start_id": "b4f-start-007"
+ },
+ "lease_old": {
+  "generation": 1,
+  "lane": "ada-0",
+  "owner": "segment-0",
+  "route": "ada",
+  "start_id": "b4f-start-007"
+ },
+ "verdict": {
+  "checkpoint_sha256": "6b1951194d4963943680810817b45e5c7233daf52e71bac1def05b541622fc38",
+  "classification": "pause",
+  "reason": "clean_boundary"
+ }
+}

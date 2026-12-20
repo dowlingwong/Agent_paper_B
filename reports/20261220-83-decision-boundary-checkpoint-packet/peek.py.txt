@@ -1,0 +1,15 @@
+"""Print a compact view of batch-3 result JSON files (argv: directory, prefix)."""
+import json
+import sys
+from pathlib import Path
+
+d, prefix = Path(sys.argv[1]), sys.argv[2]
+for p in sorted(d.glob(f"{prefix}*.json")):
+    doc = json.loads(p.read_text())
+    keep = {k: doc[k] for k in doc if k in ("class", "first_divergence", "summary_same", "meter_covers_answered",
+                                            "split_summary", "split_meter", "split_guard", "split_limits",
+                                            "full_ended", "split_ended")}
+    if "first_divergence" in keep and isinstance(keep["first_divergence"], dict):
+        fd = keep["first_divergence"]
+        keep["first_divergence"] = {k: (str(v)[:160]) for k, v in fd.items()}
+    print(p.name, json.dumps(keep, sort_keys=True)[:900])

@@ -1,0 +1,33 @@
+{
+ "lost": [
+  "K"
+ ],
+ "primary": "MISSING_ENDPOINT",
+ "primary_denominators": {
+  "complete_pairs": 13,
+  "missing_pair_starts": 1,
+  "planned_starts": 14
+ },
+ "references": {
+  "K-L": [
+   "MISSING_ENDPOINT",
+   1
+  ],
+  "K-X": [
+   "MISSING_ENDPOINT",
+   1
+  ],
+  "L-X": [
+   "DEGENERATE",
+   0
+  ],
+  "P-L": [
+   "DEGENERATE",
+   0
+  ],
+  "P-X": [
+   "DEGENERATE",
+   0
+  ]
+ }
+}

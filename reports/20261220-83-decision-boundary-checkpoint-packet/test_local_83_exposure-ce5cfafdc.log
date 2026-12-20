@@ -1,0 +1,29 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.12.8, pytest-9.2.0, pluggy-1.7.0 -- .scratch/card40-venv/venv/bin/python
+rootdir: .scratch/local-83-b3/at-ce5cfafdc15ead02fd99a5a03d34f3e8ee9e680f
+configfile: pyproject.toml
+plugins: anyio-4.14.2, langsmith-0.8.3
+collecting ... collected 4 items
+
+r1/tests/test_local_83_exposure.py::test_trigger_is_prospective_and_reads_resource_fields_only PASSED [ 25%]
+r1/tests/test_local_83_exposure.py::test_tables_equal_speeds_roster_and_reversed_orders PASSED [ 50%]
+r1/tests/test_local_83_exposure.py::test_asymmetric_slowdown_and_its_reversal PASSED [ 75%]
+r1/tests/test_local_83_exposure.py::test_kp_precedence_and_x_position_are_reported PASSED [100%]
+
+=============================== warnings summary ===============================
+../../card40-venv/venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+  .scratch/card40-venv/venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED r1/tests/test_local_83_exposure.py::test_trigger_is_prospective_and_reads_resource_fields_only
+PASSED r1/tests/test_local_83_exposure.py::test_tables_equal_speeds_roster_and_reversed_orders
+PASSED r1/tests/test_local_83_exposure.py::test_asymmetric_slowdown_and_its_reversal
+PASSED r1/tests/test_local_83_exposure.py::test_kp_precedence_and_x_position_are_reported
+========================= 4 passed, 1 warning in 0.74s =========================
+rc=0

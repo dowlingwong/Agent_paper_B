@@ -1,0 +1,34 @@
+#!/bin/zsh
+# Local -83 batch 3 runs on the 264ef1ad5 export plus the batch-3 files (Mac CPU only).
+# Usage: run_b3.sh export | sync | test <file> [-k expr]
+set -u
+W=/Users/wongdowling/Documents/agent_paper_B-workers/local
+D="$W/.scratch/local-83-b3"
+TIP="$D/tip"
+OUT="$D/out"
+PY="$W/.scratch/card40-venv/venv/bin/python"
+mkdir -p "$OUT" "$OUT/results"
+export AR_HARNESS_ROOT="$W/.scratch/local-83/h9"
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1
+export LOCAL83_RESULTS="$OUT/results"
+unset PYTHONPYCACHEPREFIX
+unset CUDA_VISIBLE_DEVICES
+case "${1:-}" in
+export)
+  mkdir -p "$TIP"
+  git -C "$W" archive 264ef1ad55fff879253d6b39a0e4f93757256b5c -- . ':(exclude).gitmodules' | tar -x -C "$TIP"
+  echo "export rc=$?"
+  ;;
+sync)
+  cp -R "$D/src/r1/." "$TIP/r1/"
+  echo "synced"
+  ;;
+test)
+  cd "$TIP"
+  shift
+  f="$1"; shift
+  "$PY" -B -m pytest -p no:cacheprovider -q -rA "r1/tests/$f.py" "$@" > "$OUT/$f.log" 2>&1
+  echo "rc=$?" >> "$OUT/$f.log"
+  grep -E '^(PASSED|FAILED|ERROR) |passed|failed' "$OUT/$f.log" | cut -c1-220
+  ;;
+esac
