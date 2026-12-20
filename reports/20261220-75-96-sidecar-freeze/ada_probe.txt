@@ -1,0 +1,23 @@
+Ada read-only probe, one contact, CPU-only, no GPU context, nothing written on Ada.
+Command (remote part only): hostname; date -u; id -u; command -v apptainer singularity podman docker enroot ch-run udocker crane skopeo umoci runc crun;
+  ls -d /opt/apptainer /usr/local/apptainer /usr/local/singularity; ls -l /var/run/docker.sock; timeout 10 docker images --digests;
+  find /data1/zli538 -maxdepth 4 -name "*.sif"; ls -d ~/.apptainer ~/.singularity;
+  nvidia-smi --query-gpu=driver_version --format=csv,noheader; nvidia-smi | grep -o "CUDA Version: [0-9.]*"
+Output (verbatim):
+ucrtasl
+2026-12-20T06:16:19Z
+1008
+TOOLS
+/usr/bin/docker
+/usr/bin/runc
+ls: cannot access '/opt/apptainer': No such file or directory
+ls: cannot access '/usr/local/apptainer': No such file or directory
+ls: cannot access '/usr/local/singularity': No such file or directory
+srw-rw---- 1 root docker 0 Oct  1 14:36 /var/run/docker.sock
+permission denied while trying to connect to the Docker daemon socket at unix:///var/run/docker.sock: Head "http://%2Fvar%2Frun%2Fdocker.sock/_ping": dial unix /var/run/docker.sock: connect: permission denied
+SIF
+ls: cannot access '/home/zli538/.apptainer': No such file or directory
+ls: cannot access '/home/zli538/.singularity': No such file or directory
+DRIVER
+545.23.08
+CUDA Version: 12.3
