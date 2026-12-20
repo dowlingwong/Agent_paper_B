@@ -1,0 +1,29 @@
+# blob ids: 1b code 1efe727b82b3366eb6df3a1fd2e83624a8431195 vs final guarded tip 32654d7d25cc2cf41ac1e4e5956bbc97ec08caab
+path                                                 1b           final        same
+r1/c3/b4f_containment.py                             607cc9180273 607cc9180273 yes
+r1/c3/b4f_lane.py                                    431b36b44b9b 431b36b44b9b yes
+r1/c3/b4f_lane_launch.py                             01e5f80db8f5 de9e18308a11 no
+r1/c3/b4f_busy.py                                    a3babe3fb704 a3babe3fb704 yes
+r1/c3/b4f_busy_probe.sh                              b9f0761342cf b9f0761342cf yes
+r1/c3/b4f_lane_services.py                           49be61e6b25b 49be61e6b25b yes
+r1/c3/b4f_reservation.py                             absent       be9e25fe0adb no
+r1/c3/b4f_occupancy.py                               absent       79525f2ec06b no
+tools/b4f_job_wrapper.py                             44ce0a4c295b a78e77b26562 no
+tools/b4f_lane_settle.py                             ebfd1c94d47d ebfd1c94d47d yes
+tools/b4f_lane_services_stop.py                      c7d77a7e54af c7d77a7e54af yes
+tools/b4f_containment_watchdog.py                    47531fae6427 47531fae6427 yes
+tools/b4f_injob_sentinel.py                          60c7d0a5da03 60c7d0a5da03 yes
+tools/b4f_proof_launch.py                            ed2893580448 14f4ddb17e6a no
+tools/b4f_proof_hold/b4f_proof_hold/__init__.py      381febc970ce 381febc970ce yes
+tools/b4f_proof_hold/b4f_proof_hold/__main__.py      fd7ae63f830c fd7ae63f830c yes
+r1/c3/b4f_guards.py                                  1a1588e3e037 1a1588e3e037 yes
+r1/c3/b4f_runner.py                                  7e4389520dd7 7e4389520dd7 yes
+ r1/c3/b4f_lane_launch.py             |  13 +-
+ r1/c3/b4f_occupancy.py               | 535 ++++++++++++++++++++++++++++++++++
+ r1/c3/b4f_reservation.py             | 331 +++++++++++++++++++++
+ r1/tests/test_b4f_occupancy.py       | 541 +++++++++++++++++++++++++++++++++++
+ r1/tests/test_b4f_reservation.py     | 404 ++++++++++++++++++++++++++
+ r1/tests/test_b4f_timing_fixtures.py | 487 +++++++++++++++++++++++++++++++
+ tools/b4f_job_wrapper.py             |  37 ++-
+ tools/b4f_proof_launch.py            |  24 +-
+ 8 files changed, 2366 insertions(+), 6 deletions(-)

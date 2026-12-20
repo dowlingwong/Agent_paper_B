@@ -1,0 +1,190 @@
+diff --git a/r1/c3/b4f_lane_launch.py b/r1/c3/b4f_lane_launch.py
+index 01e5f80db..de9e18308 100644
+--- a/r1/c3/b4f_lane_launch.py
++++ b/r1/c3/b4f_lane_launch.py
+@@ -287,19 +287,28 @@ class LaneSession:
+     def attempts_root(self) -> Path:
+         return self.binder.dir / ATTEMPTS_NAME
+ 
+-    def acquire(self, unit_id: str, acquire_card=None):
+-        """Bound UUID with the card acquired and journaled, or ``None`` (hold)."""
++    def acquire(self, unit_id: str, acquire_card=None, admission=None):
++        """Bound UUID with the card acquired and journaled, or ``None`` (hold).
++
++        Add. 122 B: ``admission`` (a ``b4f_reservation.AdmissionGuard``; ``None`` = inactive) checks the selected
++        UUID against the active reservation before the marker and the lease, and the actual worker binding after
++        ``acquire_card`` and before ``acquisition`` is journaled. Its ``ReservationStop`` propagates (STOP, not a
++        hold); after the lease exists the usual cleanup runs (services stopped, lease removed)."""
+         if self.uuid is not None:
+             _refuse("lane session already holds a card")
+         with self.binder.locked():
+             u = self.binder.entry(self.probe)
+             if u is None:
+                 return None
++            if admission is not None:
++                admission.before_lease(u)  # no marker, no lease for a non-reserved card
+             _append_marker(self.markers, self.binder.lane_id, u, unit_id)  # C8: before the lease
+             self.lease = _create_lease(self.registry, u, self.binder.lane_id, unit_id)
+             try:
+                 if acquire_card is not None:
+                     acquire_card(u)
++                if admission is not None:
++                    admission.after_binding(u, self.services)
+                 self.binder.note("acquisition", u, unit_id=unit_id, lease=self.lease.name)
+             except BaseException:
+                 if self.services is not None:
+diff --git a/tools/b4f_job_wrapper.py b/tools/b4f_job_wrapper.py
+index 44ce0a4c2..a78e77b26 100644
+--- a/tools/b4f_job_wrapper.py
++++ b/tools/b4f_job_wrapper.py
+@@ -50,6 +50,7 @@ from r1.c3 import b4f_containment as CT
+ from r1.c3 import b4f_guards as G
+ from r1.c3 import b4f_lane_launch as LL
+ from r1.c3 import b4f_lane_services as LS
++from r1.c3 import b4f_reservation as RES
+ from r1.c3 import b4f_runner as R
+ 
+ ADA_HOSTNAMES = frozenset({"ucrtasl"})  # Ada's own hostname (STATE 20 Dec 01:20); alias ada_server
+@@ -136,6 +137,26 @@ def _bind_visible_card(uuid: str) -> None:
+     os.environ["CUDA_VISIBLE_DEVICES"] = uuid
+ 
+ 
++def _reservation_config(launch_config: Mapping[str, Any]) -> dict[str, str] | None:
++    """Add. 122 B: the optional ``reservation`` binding = exactly {path (absolute), sha256}. Absent = inactive."""
++    if "reservation" not in launch_config:
++        return None
++    raw = launch_config["reservation"]
++    if (not isinstance(raw, Mapping) or set(raw) != {"path", "sha256"}
++            or not isinstance(raw["path"], str) or not os.path.isabs(raw["path"])
++            or not isinstance(raw["sha256"], str) or re.fullmatch(r"[0-9a-f]{64}", raw["sha256"]) is None):
++        raise B4FLaunchBindingError("reservation must be exactly {path (absolute), sha256 (hex)}")
++    return {"path": raw["path"], "sha256": raw["sha256"]}
++
++
++def _reservation_guard(binding: dict[str, str] | None, lane, containment: Mapping[str, Any]):
++    """The admission guard for this lane, protected through the span's hard end (F + tail = t0 + R)."""
++    if binding is None:
++        return None
++    return RES.AdmissionGuard(binding["path"], binding["sha256"], run_root=lane.binder.dir,
++                              need_until=float(containment["F"]) + CT.TAIL_S)
++
++
+ def services_record_path(run_root: Path, unit_id: str) -> Path:
+     """Add. 84 C10: the durable lane-service record of one unit, inside the lane run root."""
+     return Path(run_root) / "services" / f"{unit_id}.json"
+@@ -224,6 +245,9 @@ class B4FJobWrapper:
+                 raise B4FLaunchBindingError(f"an Ada launch must use placement ada_lane ({why})")
+             if "lane_services" in launch_config:
+                 raise B4FLaunchBindingError("lane_services needs placement ada_lane")
++            if "reservation" in launch_config:
++                raise B4FLaunchBindingError("reservation needs placement ada_lane")
++        self.reservation = _reservation_config(launch_config) if self.ada_lane else None
+         missing = [key for key in required if key not in launch_config]
+         if missing:
+             raise B4FLaunchBindingError(f"launch_config missing: {', '.join(missing)}")
+@@ -523,7 +547,8 @@ class B4FJobWrapper:
+                     record_path=services_record_path(lane.binder.dir, str(cfg["unit_id"])),
+                     production=True, unit_id=str(cfg["unit_id"]), **kw)
+             lane.services = self.lane_services
+-            card = lane.acquire(cfg["unit_id"], acquire_card=self._acquire_card)
++            card = lane.acquire(cfg["unit_id"], acquire_card=self._acquire_card,  # add. 122 B: STOP propagates
++                                admission=_reservation_guard(self.reservation, lane, self.containment))
+             if card is None:  # bound card busy now: hold this entry, never substitute
+                 self.terminal = {"status": "held", "reason": "bound card busy at entry",
+                                  "unit_id": cfg["unit_id"], "lane_id": cfg["lane_id"]}
+@@ -691,6 +716,7 @@ class B4FContainmentProofJob:
+             raise B4FLaunchBindingError("proof job: every plan on Linux (Ada) needs the lane cgroup "
+                                         "(add. 95/99 R13): plan lane_cgroup")
+         self.config, self.plan, self.clock = dict(launch_config), plan, clock
++        self.reservation = _reservation_config(launch_config)  # add. 122 B; None = inactive
+         self.alone = "in_job" if plan.disabled_path == "external" else "external"
+         self.containment = {"run_dir": run_dir, "plan_sha256": digest, "span": plan.span, "R": plan.R,
+                             "T": plan.T, "F": plan.F, "alone": self.alone,
+@@ -758,7 +784,14 @@ class B4FContainmentProofJob:
+                 record_path=services_record_path(lane.binder.dir, str(cfg["unit_id"])),
+                 production=True, unit_id=str(cfg["unit_id"]), **kw)
+         lane.services = self.lane_services
+-        uuid = lane.acquire(cfg["unit_id"], acquire_card=self._acquire_card)
++        try:
++            uuid = lane.acquire(cfg["unit_id"], acquire_card=self._acquire_card,
++                                admission=_reservation_guard(self.reservation, lane, self.containment))
++        except RES.ReservationStop as exc:  # add. 122 B: STOP, no substitution; nothing holds the card
++            self._write_record(status="reservation_stop", reason=str(exc), at=self.clock())
++            if deadman is not None:
++                deadman.disarm()
++            raise
+         if uuid is None:
+             self._write_record(status="held", reason="bound card busy at entry", at=self.clock())
+             if deadman is not None:
+diff --git a/tools/b4f_proof_launch.py b/tools/b4f_proof_launch.py
+index ed2893580..14f4ddb17 100644
+--- a/tools/b4f_proof_launch.py
++++ b/tools/b4f_proof_launch.py
+@@ -45,6 +45,7 @@ import argparse
+ import hashlib
+ import json
+ import os
++import re
+ import subprocess
+ import sys
+ import time
+@@ -93,6 +94,7 @@ def code_manifest(code_root: Path, paths: list[str]) -> dict[str, str]:
+ 
+ MANIFEST_PATHS = ("r1/c3/b4f_containment.py", "r1/c3/b4f_lane.py", "r1/c3/b4f_lane_launch.py",
+                   "r1/c3/b4f_busy.py", "r1/c3/b4f_busy_probe.sh", "r1/c3/b4f_lane_services.py",
++                  "r1/c3/b4f_reservation.py",  # add. 122 B: imported by the job wrapper
+                   "tools/b4f_job_wrapper.py", "tools/b4f_lane_settle.py", "tools/b4f_lane_services_stop.py",
+                   "tools/b4f_containment_watchdog.py", "tools/b4f_injob_sentinel.py", "tools/b4f_proof_launch.py",
+                   f"tools/{HOLD_PKG}/{HOLD_PKG}/__init__.py", f"tools/{HOLD_PKG}/{HOLD_PKG}/__main__.py")
+@@ -124,7 +126,17 @@ def hold_spec(*, venv: Path, hold_cwd: Path, record: Path, port: int = HOLD_PORT
+ 
+ 
+ def render(*, proof: int, span: str, alone: str, lane_id: str, unit_id: str, proof_root: Path, code_root: Path,
+-           wrapper_python: Path, venv: Path, expect_site_sha256: str | None = None) -> tuple[dict, str]:
++           wrapper_python: Path, venv: Path, expect_site_sha256: str | None = None,
++           reservation: dict | None = None) -> tuple[dict, str]:
++    """``reservation`` (add. 122 B) = {path, sha256} of the active reservation record; the file must exist with that
++    digest now. The job's admission guard re-reads and re-checks it (window, identity, binding) at acquisition."""
++    if reservation is not None:
++        if (type(reservation) is not dict or set(reservation) != {"path", "sha256"}
++                or not Path(reservation["path"]).is_absolute()
++                or re.fullmatch(r"[0-9a-f]{64}", str(reservation["sha256"])) is None):
++            raise ProofLaunchError("reservation must be exactly {path (absolute), sha256 (hex)}")
++        if _sha(Path(reservation["path"]).read_bytes()) != reservation["sha256"]:
++            raise ProofLaunchError("reservation record differs from the given digest")
+     if span not in C.PRICED_SPANS_R:
+         raise ProofLaunchError(f"span must be one of {sorted(C.PRICED_SPANS_R)}")
+     if alone not in OTHER:
+@@ -147,6 +159,8 @@ def render(*, proof: int, span: str, alone: str, lane_id: str, unit_id: str, pro
+     config = {"placement": "ada_lane", "unit_id": unit_id, "lane_id": lane_id,
+               "proof_root": str(proof_root / "job"), "lane_services": [spec],
+               "containment": {"run_dir": str(proof_root / "run"), "span": span}}
++    if reservation is not None:
++        config["reservation"] = {"path": str(reservation["path"]), "sha256": reservation["sha256"]}
+     plan = {"span": span, "R": C.PRICED_SPANS_R[span], "T": C.useful_seconds(C.PRICED_SPANS_R[span]),
+             "disabled_path": OTHER[alone], "lane_cgroup": True,
+             "job_argv": [py, "-B", str(code_root / "tools" / "b4f_job_wrapper.py"), "--launch-config",
+@@ -605,16 +619,22 @@ def main(argv: list[str] | None = None) -> int:
+     r.add_argument("--wrapper-python", required=True)
+     r.add_argument("--venv", required=True)
+     r.add_argument("--expect-site-sha256")
++    r.add_argument("--reservation-path")    # add. 122 B: both or neither
++    r.add_argument("--reservation-sha256")
+     r.add_argument("--out", required=True)
+     x = sub.add_parser("run")
+     x.add_argument("--template", required=True)
+     x.add_argument("--template-sha256", required=True)
+     a = ap.parse_args(argv)
+     if a.cmd == "render":
++        if (a.reservation_path is None) != (a.reservation_sha256 is None):
++            raise ProofLaunchError("--reservation-path and --reservation-sha256 go together")
++        res = (None if a.reservation_path is None
++               else {"path": a.reservation_path, "sha256": a.reservation_sha256})
+         doc, digest = render(proof=a.proof, span=a.span, alone=a.alone, lane_id=a.lane_id, unit_id=a.unit_id,
+                              proof_root=Path(a.proof_root), code_root=Path(a.code_root),
+                              wrapper_python=Path(a.wrapper_python), venv=Path(a.venv),
+-                             expect_site_sha256=a.expect_site_sha256)
++                             expect_site_sha256=a.expect_site_sha256, reservation=res)
+         C._write_excl(Path(a.out), json.dumps(doc, indent=1, sort_keys=True).encode(), 0o444)
+         print(json.dumps({"template_sha256": digest, "pin_timing_s": doc["pin_timing_s"]}, sort_keys=True))
+         return 0
