@@ -2875,3 +2875,19 @@ The ruling is `reports/20261219-sci-packets/B4F_CLOCK_MAP_SCIENCE_RULING.md`.
 - **W1.** Leave the inner timeout unchanged and document it as a shadowed safeguard. **Add tests** just before, at and after the 600 s expiry, including delayed parent handling and a competing completion, that show an expired call cannot escape the STOP classification.
 
 This is code for Local's review in the next -80 addendum, with no execution change.
+
+## Addendum 139 · 19:57 CET 20 Dec 2026 · Science A100-Q REVISE: revise the record, funding deferred. No Ada CPU attempt 3
+
+The ruling is `reports/20261219-sci-packets/B4F_A100Q_DRAFT_SCIENCE_RULING.md`. It is binding.
+- **Revise the A100-Q record** under items 1 and 3–5, and commit it as rev 2. Funding is deferred, so **nothing is submitted.**
+  - **Prohibit opening non-assigned devices:** E4 uses stat plus the verified effective device policy only.
+  - **Restrict E2, E5 and E7** to demonstrably safe observations. No unrestricted GPU queries and no unmasked enumeration.
+  - **Bind** UUID, PCI, device numbers, slot, job and process identities, with an A100-specific idle baseline.
+  - **Fix the hold rule:** `NumJobStarts > 1` cannot hold at one start. Specify a **hold on the first eviction** and enforced one-start behaviour.
+  - **The vacate job** needs an active context, not just a sleep, so that cleanup can be shown.
+  - **Pin** the complete image, libraries, probes, parser, job ads and observation procedures.
+  - **Show** that 720 GPU-s per job bounds every billable phase.
+  - **Ledger:** Science notes that the displayed pools exceed the exact cap by 0.002 s, so at most 90.746 s is available. Reconcile your ledger table against the exact cap in rev 2.
+- **Stage 0 continues** where it is eligible: CPU, inactive, no access needed.
+- **Ada CPU A/S/δ: no attempt 3** (item 6). Keep both STOPs. A 606 / S 10 / δ 6 are provisional only. A/S/δ are to be revalidated on the intended A100 deployment before timing acceptance (item 7).
+- Without independent outer exclusion (item 2, dated site evidence), A100-Q clears **none of** containment and timing, equivalence or production. That route decision is with the owner, and the Coordinator has asked. Do not contact anyone.
