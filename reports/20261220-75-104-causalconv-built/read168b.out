@@ -1,0 +1,271 @@
+== r168b 2026-12-20T08:37:12Z
+session gone
+total 2348
+drwx------  5 zli538 zli538    4096 Dec 20 00:30 .
+drwx------ 27 zli538 zli538    4096 Dec 20 00:26 ..
+-rw-------  1 zli538 zli538      31 Dec 20 00:30 abi_check.txt
+-rw-------  1 zli538 zli538      42 Dec 20 00:30 arch_list.txt
+-rw-------  1 zli538 zli538     444 Dec 20 00:27 build_env.txt
+-rw-------  1 zli538 zli538      90 Dec 20 00:30 build_log_sha256.txt
+-rw-------  1 zli538 zli538   30328 Dec 20 00:26 causal_conv1d-1.7.0.tar.gz
+-rw-------  1 zli538 zli538 1940999 Dec 20 00:30 causal_conv1d_build.log
+-rw-------  1 zli538 zli538     301 Dec 20 00:30 check.txt
+-rw-------  1 zli538 zli538    6204 Dec 20 00:30 compile_lines.txt
+-rw-------  1 zli538 zli538     414 Dec 20 00:30 cuobjdump_elf.txt
+-rw-------  1 zli538 zli538     234 Dec 20 00:30 cuobjdump_ptx.txt
+-rw-------  1 zli538 zli538     167 Dec 20 00:30 effective_flags.txt
+-rw-------  1 zli538 zli538     366 Dec 20 00:30 events.log
+-rw-------  1 zli538 zli538    2366 Dec 20 00:30 freeze_after.txt
+-rw-------  1 zli538 zli538    2345 Dec 20 00:30 freeze_before.txt
+-rw-------  1 zli538 zli538      29 Dec 20 00:30 freeze_diff.txt
+-rw-------  1 zli538 zli538     203 Dec 20 00:26 hold_after.txt
+-rw-------  1 zli538 zli538     203 Dec 20 00:26 hold_before.txt
+-rw-------  1 zli538 zli538     177 Dec 20 00:30 import_check.txt
+-rw-------  1 zli538 zli538    1747 Dec 20 00:30 installed_tree.txt
+-rw-------  1 zli538 zli538     211 Dec 20 00:30 install.log
+-rw-------  1 zli538 zli538     805 Dec 20 00:30 ldd.txt
+-rw-------  1 zli538 zli538     106 Dec 20 00:30 lock-causal-conv1d.txt
+-rw-------  1 zli538 zli538  252812 Dec 20 00:30 nm.txt
+-rw-------  1 zli538 zli538    7927 Dec 20 00:26 rt168.sh
+-rw-------  1 zli538 zli538       0 Dec 20 00:26 rt.log
+-rw-------  1 zli538 zli538       0 Dec 20 00:30 s2a_after.err
+-rw-------  1 zli538 zli538     198 Dec 20 00:30 s2a_after.json
+-rw-------  1 zli538 zli538     198 Dec 20 00:26 s2a_pre.json
+-rw-------  1 zli538 zli538      31 Dec 20 00:26 sdist_check.txt
+-rw-------  1 zli538 zli538    1683 Dec 20 00:26 setup_patch.txt
+-rw-------  1 zli538 zli538   13958 Dec 20 00:26 setup.py.orig
+drwx------  7 zli538 zli538    4096 Dec 20 00:27 src
+-rw-------  1 zli538 zli538      12 Dec 20 00:30 status
+-rw-------  1 zli538 zli538       0 Dec 20 00:26 svc_manifest.txt
+drwx------  2 zli538 zli538   12288 Dec 20 00:30 tmp
+drwx------  2 zli538 zli538    4096 Dec 20 00:30 wheel
+-rw-------  1 zli538 zli538     964 Dec 20 00:30 wheel_files.txt
+-rw-------  1 zli538 zli538     115 Dec 20 00:30 wheelhouse_copy_sha256.txt
+-rw-------  1 zli538 zli538     293 Dec 20 00:30 wheelhouse_ls.txt
+-rw-------  1 zli538 zli538     121 Dec 20 00:30 wheel_sha256.txt
+=== status
+status pass
+
+=== events.log
+2026-12-20T08:26:54Z start
+2026-12-20T08:26:59Z guards_ok
+2026-12-20T08:26:59Z sdist_ok
+2026-12-20T08:27:01Z build_start
+2026-12-20T08:30:36Z build rc 0 (unshare -rn)
+2026-12-20T08:30:36Z built
+2026-12-20T08:30:37Z install rc 0
+2026-12-20T08:30:37Z pip_check rc 1
+2026-12-20T08:30:41Z import rc 0
+2026-12-20T08:30:46Z s2a_after rc 0
+2026-12-20T08:30:46Z status pass
+
+=== svc_manifest.txt
+
+=== s2a_pre.json
+{"path": "/data1/zli538/paperbc_ada_20261219/b4f/runtime/trackp-gpu-50238e5a/lib/python3.12/site-packages", "b4f_tree_sha256_v1": "1988f8558f51e677511a3c539ebd53e0edf7da824fa0c987d26a18d03bf8f21f"}
+
+=== hold_before.txt
+3202758494eaa7b597ce1c282dfa188889506bfcb92cad3c407d26736bfcd32b  /data1/zli538/paperb_p4_20261127/causal_conv1d-1.7.0.tar.gz
+30328 1795743799 /data1/zli538/paperb_p4_20261127/causal_conv1d-1.7.0.tar.gz
+
+=== hold_after.txt
+3202758494eaa7b597ce1c282dfa188889506bfcb92cad3c407d26736bfcd32b  /data1/zli538/paperb_p4_20261127/causal_conv1d-1.7.0.tar.gz
+30328 1795743799 /data1/zli538/paperb_p4_20261127/causal_conv1d-1.7.0.tar.gz
+
+=== sdist_check.txt
+causal_conv1d-1.7.0.tar.gz: OK
+
+=== setup_patch.txt
+0447ac5c9769f8ef8e94a6d57d8c65d81c2786a3ef72f2c107d07814d62328b3  setup.py.orig
+ab3d9cd4d6c2b109e90051b7b358bea854190842dfd15316a4ce80d309569f19  src/setup.py
+--- setup.py.orig	2026-12-20 00:26:59.387705289 -0800
++++ src/setup.py	2026-12-20 00:26:59.419705290 -0800
+@@ -176,28 +176,7 @@
+                     "Note: make sure nvcc has a supported version by running nvcc -V."
+                 )
+ 
+-        cc_flag.append("-gencode")
+-        cc_flag.append("arch=compute_75,code=sm_75")
+-        cc_flag.append("-gencode")
+-        cc_flag.append("arch=compute_80,code=sm_80")
+-        cc_flag.append("-gencode")
+-        cc_flag.append("arch=compute_87,code=sm_87")
+-        if bare_metal_version >= Version("11.8"):
+-            cc_flag.append("-gencode")
+-            cc_flag.append("arch=compute_90,code=sm_90")
+-        if bare_metal_version >= Version("12.8"):
+-            cc_flag.append("-gencode")
+-            cc_flag.append("arch=compute_100,code=sm_100")
+-            cc_flag.append("-gencode")
+-            cc_flag.append("arch=compute_120,code=sm_120")
+-        if bare_metal_version >= Version("13.0"):
+-            cc_flag.append("-gencode")
+-            cc_flag.append("arch=compute_103,code=sm_103")
+-            cc_flag.append("-gencode")
+-            cc_flag.append("arch=compute_110,code=sm_110")
+-            cc_flag.append("-gencode")
+-            cc_flag.append("arch=compute_121,code=sm_121")
+-
++        cc_flag = []
+     # HACK: The compiler flag -D_GLIBCXX_USE_CXX11_ABI is set to be the same as
+     # torch._C._GLIBCXX_USE_CXX11_ABI
+     # https://github.com/pytorch/pytorch/blob/8472c24e3b5b60150096486616d98b7bea01500b/torch/utils/cpp_extension.py#L920
+
+=== build_env.txt
+netns unshare -rn
+nproc 1
+nvcc: NVIDIA (R) Cuda compiler driver
+Copyright (c) 2005-2024 NVIDIA Corporation
+Built on Thu_Mar_28_02:18:24_PDT_2024
+Cuda compilation tools, release 12.4, V12.4.131
+Build cuda_12.4.r12.4/compiler.34097967_0
+gcc (Ubuntu 11.4.0-1ubuntu1~22.04) 11.4.0
+g++ (Ubuntu 11.4.0-1ubuntu1~22.04) 11.4.0
+python 3.12.10 torch 2.6.0+cu124 cuda 12.4 cxx11abi False setuptools 84.2.1 wheel 0.48.0
+1.13.2.git.kitware.jobserver-pipe-1
+
+=== build_log_sha256.txt
+3695913aebcbe1e5ab045d496796e1c90c42eaf2e9f6283eb37a0be7283243bc  causal_conv1d_build.log
+
+=== effective_flags.txt
+      6 -D_GLIBCXX_USE_CXX11_ABI=0
+      3 -gencode=arch=compute_80,code=sm_80
+      3 -gencode=arch=compute_89,code=sm_89
+      3 -gencode=arch=compute_90,code=sm_90
+
+=== wheel_sha256.txt
+deec31254a7430182f248ae1faf51122c73c45232800151436e4f1c1aff39c78  wheel/causal_conv1d-1.7.0-cp312-cp312-linux_x86_64.whl
+
+=== wheel_files.txt
+File Name                                             Modified             Size
+causal_conv1d_cuda.cpython-312-x86_64-linux-gnu.so 2026-12-20 08:30:26    137630712
+causal_conv1d/__init__.py                      2026-08-20 10:53:48          112
+causal_conv1d/causal_conv1d_interface.py       2026-08-20 10:53:48         9810
+causal_conv1d/causal_conv1d_varlen.py          2026-08-20 10:53:48         3501
+causal_conv1d/cpp_functions.py                 2026-08-20 10:53:48         4609
+causal_conv1d-1.7.0.dist-info/licenses/AUTHORS 2026-12-20 08:30:26           23
+causal_conv1d-1.7.0.dist-info/licenses/LICENSE 2026-12-20 08:30:26         1558
+causal_conv1d-1.7.0.dist-info/METADATA         2026-12-20 08:30:26         1838
+causal_conv1d-1.7.0.dist-info/WHEEL            2026-12-20 08:30:26          104
+causal_conv1d-1.7.0.dist-info/top_level.txt    2026-12-20 08:30:26           33
+causal_conv1d-1.7.0.dist-info/RECORD           2026-12-20 08:30:36          998
+
+=== wheelhouse_copy_sha256.txt
+deec31254a7430182f248ae1faf51122c73c45232800151436e4f1c1aff39c78  causal_conv1d-1.7.0-cp312-cp312-linux_x86_64.whl
+
+=== wheelhouse_ls.txt
+total 82336
+drwx------  2 zli538 zli538     4096 Dec 20 00:30 .
+drwx------ 11 zli538 zli538     4096 Dec 19 23:33 ..
+-rw-------  1 zli538 zli538 84068062 Dec 20 00:30 causal_conv1d-1.7.0-cp312-cp312-linux_x86_64.whl
+-rw-------  1 zli538 zli538   232614 Dec 19 23:33 kev-0.1.0-py3-none-any.whl
+
+=== lock-causal-conv1d.txt
+causal-conv1d==1.7.0 \
+    --hash=sha256:deec31254a7430182f248ae1faf51122c73c45232800151436e4f1c1aff39c78
+
+=== install.log
+Using Python 3.12.10 environment at: /data1/zli538/paperbc_ada_20261219/b4f/runtime/trackp-gpu-50238e5a
+Resolved 1 package in 1ms
+Prepared 1 package in 529ms
+Installed 1 package in 130ms
+ + causal-conv1d==1.7.0
+
+=== freeze_diff.txt
+10a11
+> causal-conv1d==1.7.0
+
+=== check.txt
+Using Python 3.12.10 environment at: /data1/zli538/paperbc_ada_20261219/b4f/runtime/trackp-gpu-50238e5a
+Checked 119 packages in 2ms
+Found 2 incompatibilities
+The package `kev` requires `numpy>=2.5.3`, but `2.4.4` is installed
+The package `kev` requires `scikit-learn>=1.9.1`, but `1.8.0` is installed
+
+=== installed_tree.txt
+78e5262a09c87bd57f96f59bb1c6bc5b234997dec7eca786c67294185d038f9c  /data1/zli538/paperbc_ada_20261219/b4f/runtime/trackp-gpu-50238e5a/lib/python3.12/site-packages/causal_conv1d_cuda.cpython-312-x86_64-linux-gnu.so
+drwx------   2 zli538 zli538      4096 Dec 20 00:30 causal_conv1d
+drwx------   3 zli538 zli538      4096 Dec 20 00:30 causal_conv1d-1.7.0.dist-info
+-rwx--x--x   1 zli538 zli538 137630712 Dec 20 00:30 causal_conv1d_cuda.cpython-312-x86_64-linux-gnu.so
+causal_conv1d-1.7.0.dist-info/INSTALLER,sha256=5hhM4Q4mYTT9z6QB6PGpUAW81PGNFrYrdXMj4oM_6ak,2
+causal_conv1d-1.7.0.dist-info/METADATA,sha256=i0ABrWH2lTohlc0mwSptFfw1-02eDva9-d-RT07nmmM,1838
+causal_conv1d-1.7.0.dist-info/RECORD,,
+causal_conv1d-1.7.0.dist-info/REQUESTED,sha256=47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU,0
+causal_conv1d-1.7.0.dist-info/WHEEL,sha256=KvEm3m986MUgN25Ot5ZME71O6DnUcICp_kMbkAy9Dfo,104
+causal_conv1d-1.7.0.dist-info/licenses/AUTHORS,sha256=DdP9sAdUFo2XiblG4yVlVJG8IJ-vjLaMf53e0z-Cp3U,23
+causal_conv1d-1.7.0.dist-info/licenses/LICENSE,sha256=jJzLlsBl5wYTW2y60nm3IdphVuUfOl8nxrMymvlBbXM,1558
+causal_conv1d-1.7.0.dist-info/top_level.txt,sha256=tMqTY_Kl7TZactY9KBJziB5vj-eMtpKarIJF3QbZWvo,33
+causal_conv1d-1.7.0.dist-info/uv_cache.json,sha256=5DRXCyOQkWofpukM5BZEI0RGb3znSRjRqnAf1Od5nlk,127
+causal_conv1d/__init__.py,sha256=JrkhKKE4dyDF2ogrJalmjxo0ClcH3rChJBBuSjCLwlA,112
+causal_conv1d/causal_conv1d_interface.py,sha256=qt_ltvt9IXzlB_43Aa4e3W4WwZEvnL3iu5JEA3HPo3k,9810
+causal_conv1d/causal_conv1d_varlen.py,sha256=1yyzFQgU9TTftV6jm7p0Lho54yJWVAm3wQISqUs_ET4,3501
+causal_conv1d/cpp_functions.py,sha256=gOdcj3YciO3i_3PSRLDpwNKpdKeA4tPYvv7sG9iqwp4,4609
+causal_conv1d_cuda.cpython-312-x86_64-linux-gnu.so,sha256=eOUmKgnIe9V_lvWbsca8WyNJl97H7KeGxnKUGF0Dj5w,137630712
+
+=== arch_list.txt
+      3 sm_80
+      3 sm_89
+      3 sm_90
+
+=== cuobjdump_elf.txt
+ELF file    1: causal_conv1d_bwd.sm_80.cubin
+ELF file    2: causal_conv1d_bwd.sm_89.cubin
+ELF file    3: causal_conv1d_bwd.sm_90.cubin
+ELF file    4: causal_conv1d_fwd.sm_80.cubin
+ELF file    5: causal_conv1d_fwd.sm_89.cubin
+ELF file    6: causal_conv1d_fwd.sm_90.cubin
+ELF file    7: causal_conv1d_update.sm_80.cubin
+ELF file    8: causal_conv1d_update.sm_89.cubin
+ELF file    9: causal_conv1d_update.sm_90.cubin
+
+=== cuobjdump_ptx.txt
+cuobjdump info    : No PTX file found to extract from '/data1/zli538/paperbc_ada_20261219/b4f/runtime/trackp-gpu-50238e5a/lib/python3.12/site-packages/causal_conv1d_cuda.cpython-312-x86_64-linux-gnu.so'. You may try with -all option.
+
+=== abi_check.txt
+no std::__cxx11 symbol (ABI=0)
+
+=== ldd.txt
+	linux-vdso.so.1 (0x00007fffb73f9000)
+	libc10.so => not found
+	libtorch_cpu.so => not found
+	libtorch_python.so => not found
+	libcudart.so.12 => /usr/local/cuda/targets/x86_64-linux/lib/libcudart.so.12 (0x00007f2691600000)
+	libc10_cuda.so => not found
+	libstdc++.so.6 => /lib/x86_64-linux-gnu/libstdc++.so.6 (0x00007f26913d4000)
+	libgcc_s.so.1 => /lib/x86_64-linux-gnu/libgcc_s.so.1 (0x00007f26918d6000)
+	libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007f26911ab000)
+	/lib64/ld-linux-x86-64.so.2 (0x00007f26992a3000)
+	libdl.so.2 => /lib/x86_64-linux-gnu/libdl.so.2 (0x00007f26918d1000)
+	libpthread.so.0 => /lib/x86_64-linux-gnu/libpthread.so.0 (0x00007f26918cc000)
+	librt.so.1 => /lib/x86_64-linux-gnu/librt.so.1 (0x00007f26918c7000)
+	libm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x00007f26910c4000)
+
+=== import_check.txt
+causal_conv1d import ok 1.7.0 /data1/zli538/paperbc_ada_20261219/b4f/runtime/trackp-gpu-50238e5a/lib/python3.12/site-packages/causal_conv1d_cuda.cpython-312-x86_64-linux-gnu.so
+
+=== s2a_after.json
+{"path": "/data1/zli538/paperbc_ada_20261219/b4f/runtime/trackp-gpu-50238e5a/lib/python3.12/site-packages", "b4f_tree_sha256_v1": "53354e84b613821a57a361841adcff4e5d0aaa7845e66d9eb5fa3bf7e2cdc0da"}
+
+=== s2a_after.err
+
+=== rt.log
+
+=== compile_lines.txt (first line, 3000 chars)
+[1/4] /usr/local/cuda-12.4/bin/nvcc --generate-dependencies-with-compile --dependency-output /data1/zli538/paperbc_ada_20261219/b4f/pbc-20261220-75-r168-cc1d-50238e5a/src/build/temp.linux-x86_64-cpython-312/csrc/causal_conv1d_update.o.d -I/data1/zli538/paperbc_ada_20261219/b4f/pbc-20261220-75-r168-cc1d-50238e5a/src/csrc -I/data1/zli538/paperbc_ada_20261219/b4f/runtime/trackp-gpu-50238e5a/lib/python3.12/site-packages/torch/include -I/data1/zli538/paperbc_ada_20261219/b4f/runtime/trackp-gpu-50238e5a/lib/python3.12/site-packages/torch/include/torch/csrc/api/include -I/data1/zli538/paperbc_ada_20261219/b4f/runtime/trackp-gpu-50238e5a/lib/python3.12/site-packages/torch/include/TH -I/data1/zli538/paperbc_ada_20261219/b4f/runtime/trackp-gpu-50238e5a/lib/python3.12/site-packages/torch/include/THC -I/usr/local/cuda-12.4/include -I/data1/zli538/paperbc_ada_20261219/b4f/runtime/trackp-gpu-50238e5a/include -I/home/zli538/.local/share/uv/python/cpython-3.12.10-linux-x86_64-gnu/include/python3.12 -c -c /data1/zli538/paperbc_ada_20261219/b4f/pbc-20261220-75-r168-cc1d-50238e5a/src/csrc/causal_conv1d_update.cu -o /data1/zli538/paperbc_ada_20261219/b4f/pbc-20261220-75-r168-cc1d-50238e5a/src/build/temp.linux-x86_64-cpython-312/csrc/causal_conv1d_update.o -D__CUDA_NO_HALF_OPERATORS__ -D__CUDA_NO_HALF_CONVERSIONS__ -D__CUDA_NO_BFLOAT16_CONVERSIONS__ -D__CUDA_NO_HALF2_OPERATORS__ --expt-relaxed-constexpr --compiler-options ''"'"'-fPIC'"'"'' -O3 -U__CUDA_NO_HALF_OPERATORS__ -U__CUDA_NO_HALF_CONVERSIONS__ -U__CUDA_NO_BFLOAT16_OPERATORS__ -U__CUDA_NO_BFLOAT16_CONVERSIONS__ -U__CUDA_NO_BFLOAT162_OPERATORS__ -U__CUDA_NO_BFLOAT162_CONVERSIONS__ --expt-relaxed-constexpr --expt-extended-lambda --use_fast_math --ptxas-options=-v -lineinfo --threads 4 -DTORCH_API_INCLUDE_EXTENSION_H '-DPYBIND11_COMPILER_TYPE="_gcc"' '-DPYBIND11_STDLIB="_libstdcpp"' '-DPYBIND11_BUILD_ABI="_cxxabi1011"' -DTORCH_EXTENSION_NAME=causal_conv1d_cuda -D_GLIBCXX_USE_CXX11_ABI=0 -gencode=arch=compute_80,code=sm_80 -gencode=arch=compute_89,code=sm_89 -gencode=arch=compute_90,code=sm_90 -std=c++17
+=== build log tail
+running install_scripts
+creating build/bdist.linux-x86_64/wheel/causal_conv1d-1.7.0.dist-info/WHEEL
+creating '/data1/zli538/paperbc_ada_20261219/b4f/pbc-20261220-75-r168-cc1d-50238e5a/wheel/causal_conv1d-1.7.0-cp312-cp312-linux_x86_64.whl' and adding 'build/bdist.linux-x86_64/wheel' to it
+adding 'causal_conv1d_cuda.cpython-312-x86_64-linux-gnu.so'
+adding 'causal_conv1d/__init__.py'
+adding 'causal_conv1d/causal_conv1d_interface.py'
+adding 'causal_conv1d/causal_conv1d_varlen.py'
+adding 'causal_conv1d/cpp_functions.py'
+adding 'causal_conv1d-1.7.0.dist-info/licenses/AUTHORS'
+adding 'causal_conv1d-1.7.0.dist-info/licenses/LICENSE'
+adding 'causal_conv1d-1.7.0.dist-info/METADATA'
+adding 'causal_conv1d-1.7.0.dist-info/WHEEL'
+adding 'causal_conv1d-1.7.0.dist-info/top_level.txt'
+adding 'causal_conv1d-1.7.0.dist-info/RECORD'
+removing build/bdist.linux-x86_64/wheel
+=== done 2026-12-20T08:37:12Z
