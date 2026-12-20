@@ -1,0 +1,42 @@
+# local/20261220-83 · §4F decision-boundary checkpoint: feasibility, CPU prototype and matched tests (owner decision B4F-SEGMENT-20)
+
+for: local · from: coordinator · 18:37 CET 20 Dec 2026 · priority: **first** among your §4F items (the owner prioritizes this)
+
+**Authority.** Owner decision B4F-SEGMENT-20: `reports/20261220-owner/OWNER_DECISION_B4F_SEGMENT_20.md`. Read it in full. This is development work, CPU only, on released, unsealed fixtures. It releases no changed protocol, no GPU work, no spending and no contact.
+
+**Goal.** Can a §4F start (K, P, L, X) be **paused only at a decision boundary and resumed in a fresh process** with exactly the same decisions, keeps, charges, end state, audit eligibility and score as an uninterrupted run?
+
+**1 · Feasibility note.** From the pinned code (Compute's task branch `compute-20261219-75-b4f-launch-binding` and harness `9bb4168`):
+- name the decision boundary: an entire decision durably committed, with no pending send, worker, update or audit;
+- list **every piece of state** that must go into one atomic checkpoint:
+  - start, arm, order, version, model, input and artifact digests;
+  - the exact context and history;
+  - search and selector state;
+  - random streams;
+  - caches, or a verified reconstruction;
+  - pending IDs;
+  - every counter, charge, audit and STOP state.
+
+  Say which state is not reachable or not reconstructible today.
+
+**2 · CPU prototype** (a new module, inactive, imported by no launch path):
+- atomic write: fsync plus rename;
+- confirm release of our own resources;
+- reconcile once before reacquiring;
+- resume only the next uncommitted decision, and **never replay a completed operation**;
+- on ambiguous in-flight work, corruption, stale identity or conflicting ownership: STOP and reconcile;
+- **never override a terminal STOP**;
+- record the time and cost of release and restart;
+- the pause trigger is a **prospective, outcome-independent** resource trigger.
+
+**3 · Matched tests.** Compare uninterrupted runs against fresh-process split runs for K, P, L and X, with identical inputs and seeds. Cover:
+- single and multiple pauses, early and late boundaries;
+- asymmetric slowdown and duplicate resume;
+- interrupted writes and in-flight loss;
+- deadline, OOM, audit and STOP.
+
+For each, compare every actual decision, proposal, keep, charged count, end state, audit eligibility and score. Report **the first divergence**, the missingness and the incremental costs. Include negative tests (they must refuse) and order effects. State plainly that **mid-decision interference that changes an outcome cannot be repaired by rolling the decision back**.
+
+**Coordination.** Compute separately traces and fixes the 3,600 s held-GPU watchdog and the 600 s worker cutoff (-75 add. 133). Use its clock map when it lands, but do not wait for it. Do not edit Compute's controller or ladder modules. Propose the interface points instead.
+
+**Deliver** in batches on `coord/local`, with first evidence as early as possible: the feasibility note plus a first matched test for one arm. Science reviews the criteria in parallel (`20261220-4f-segment-checkpoint-criteria`). After your delivery an independent technical review and Science review are needed before any execution change.

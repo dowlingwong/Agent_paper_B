@@ -2760,3 +2760,20 @@ The turn that started at 16:32:54Z ran out without a commit (`retry 1/3`). On th
 5. **The Ada CPU-only A/S/δ run:** submit detached, end the turn, and read it on the next one.
 
 **Never run the full suite in-turn while doing other work.** If a step cannot finish in 30 min, commit what is done with a precise `next:` line and end the turn.
+
+## Addendum 133 · 18:37 CET 20 Dec 2026 · OWNER DECISION B4F-SEGMENT-20: trace and fix the two clocks separately, alongside add. 132 (CPU only)
+
+The decision is `reports/20261220-owner/OWNER_DECISION_B4F_SEGMENT_20.md`. Read it in full. **Add. 132 keeps its order and its steps.** This adds one independent item, which you may fold into step 4 of add. 132 to avoid duplicate edits:
+- **Clock map.** For the **3,600 held-GPU-second watchdog** and the **600 s worker cutoff**, show exactly which clocks include:
+  - waiting, acquisition and teardown;
+  - audit and retries.
+
+  Give file and line, and a table.
+- **Fix them separately.**
+  - Keep finite stop, release, settlement and total-liability limits.
+  - A resume cannot reset allowances or hide a timeout.
+  - **Do not silently relax the 600 s worker limit, and do not change failure semantics.** Any change to them is proposed, not applied, for Science.
+- **Separate the scientific endpoints from the containment and timing proofs** in the code paths and reports. Keep the hard deadlines for the timing proofs, and never interpret elapsed time or a partial trajectory as a scientific gain.
+- **Integration points** for Local's decision-boundary checkpoint (`tasks/local/20261220-83`): expose what Local needs, such as the counters, charges, the guard and STOP state, and pending IDs. Do not build the checkpoint yourself; Local owns it.
+
+No GPU, no Ada contact beyond add. 132 step 5, no spending. The 01c/02c IDs and caps are unchanged.
