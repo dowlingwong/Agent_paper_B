@@ -1,0 +1,706 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.12.8, pytest-9.2.0, pluggy-1.7.0 -- /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/card40-venv/venv/bin/python
+rootdir: /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/local-80-add24/tip-e81e64194911da34c1dd450bdf207a2d8476b0da
+configfile: pyproject.toml
+plugins: anyio-4.14.2, langsmith-0.8.3
+collecting ... collected 32 items
+
+r1/tests/test_local_80_add27_independent.py::test_closed_r8_dotted_lane_ids_are_refused_by_the_binder[b4f.L1] PASSED [  3%]
+r1/tests/test_local_80_add27_independent.py::test_closed_r8_dotted_lane_ids_are_refused_by_the_binder[a.b] PASSED [  6%]
+r1/tests/test_local_80_add27_independent.py::test_closed_r8_dotted_lane_ids_are_refused_by_the_binder[lane-1.] PASSED [  9%]
+r1/tests/test_local_80_add27_independent.py::test_closed_r8_durable_starts_compares_the_whole_suffix PASSED [ 12%]
+r1/tests/test_local_80_add27_independent.py::test_closed_r8_lane_with_its_own_lease_and_lost_journal_is_refused PASSED [ 15%]
+r1/tests/test_local_80_add27_independent.py::test_closed_r9_executing_host_ada_refuses_any_non_lane_config[ucrtasl] PASSED [ 18%]
+r1/tests/test_local_80_add27_independent.py::test_closed_r9_executing_host_ada_refuses_any_non_lane_config[UCRTASL] PASSED [ 21%]
+r1/tests/test_local_80_add27_independent.py::test_closed_r9_executing_host_ada_refuses_any_non_lane_config[ucrtasl.cs.example.edu] PASSED [ 25%]
+r1/tests/test_local_80_add27_independent.py::test_closed_r9_ada_root_present_refuses_any_non_lane_config PASSED [ 28%]
+r1/tests/test_local_80_add27_independent.py::test_ok_r9_non_ada_host_without_ada_root_keeps_its_configured_card PASSED [ 31%]
+r1/tests/test_local_80_add27_independent.py::test_closed_r9_lane_placement_on_ada_is_not_refused PASSED [ 34%]
+r1/tests/test_local_80_add27_independent.py::test_closed_c7_exactly_the_four_sklearn_files[openml_breast_w-15] PASSED [ 37%]
+r1/tests/test_local_80_add27_independent.py::test_closed_c7_exactly_the_four_sklearn_files[openml_climate-1467] PASSED [ 40%]
+r1/tests/test_local_80_add27_independent.py::test_closed_c7_exactly_the_four_sklearn_files[openml_credit_approval-29] PASSED [ 43%]
+r1/tests/test_local_80_add27_independent.py::test_closed_c7_exactly_the_four_sklearn_files[openml_ionosphere-59] PASSED [ 46%]
+r1/tests/test_local_80_add27_independent.py::test_closed_c7_exactly_the_four_sklearn_files[openml_sonar-40] PASSED [ 50%]
+r1/tests/test_local_80_add27_independent.py::test_closed_c7_mixed_ids_and_misplaced_paths_refuse PASSED [ 53%]
+r1/tests/test_local_80_add27_independent.py::test_NOTE_c7_gate_checks_shape_not_the_nodes_own_data_id PASSED [ 56%]
+r1/tests/test_local_80_add27_independent.py::test_closed_c7_map_digest_is_bound PASSED [ 59%]
+r1/tests/test_local_80_add27_independent.py::test_closed_c7_arm_and_audit_use_only_the_bound_map PASSED [ 62%]
+r1/tests/test_local_80_add27_independent.py::test_closed_c7_executor_pin_matches_the_module PASSED [ 65%]
+r1/tests/test_local_80_add27_independent.py::test_closed_c8_marker_exists_before_the_lease_and_survives_everything PASSED [ 68%]
+r1/tests/test_local_80_add27_independent.py::test_closed_c8_renamed_run_root_no_longer_reopens_first_k PASSED [ 71%]
+r1/tests/test_local_80_add27_independent.py::test_closed_c8_marker_is_exact_and_unreadable_counts PASSED [ 75%]
+r1/tests/test_local_80_add27_independent.py::test_closed_c8_production_markers_sit_beside_the_production_registry PASSED [ 78%]
+r1/tests/test_local_80_add27_independent.py::test_closed_c9_fake_harness_services_are_started_verified_and_stopped FAILED [ 81%]
+r1/tests/test_local_80_add27_independent.py::test_FINDING_c9_failed_acquisition_note_leaves_the_started_services_running_without_a_lease FAILED [ 84%]
+r1/tests/test_local_80_add27_independent.py::test_closed_c9_failed_note_with_an_unverified_stop_keeps_the_lease FAILED [ 87%]
+r1/tests/test_local_80_add27_independent.py::test_closed_c9_runner_build_failure_stops_services_and_releases FAILED [ 90%]
+r1/tests/test_local_80_add27_independent.py::test_RESIDUAL_c9_confirmed_release_precedes_the_service_stop_and_an_unconfirmed_one_never_stops_them FAILED [ 93%]
+r1/tests/test_local_80_add27_independent.py::test_NOTE_c9_readiness_does_not_tie_the_port_to_the_started_process PASSED [ 96%]
+r1/tests/test_local_80_add27_independent.py::test_NOTE_c9_ready_path_and_exe_pin_are_optional PASSED [100%]
+
+=================================== FAILURES ===================================
+____ test_closed_c9_fake_harness_services_are_started_verified_and_stopped _____
+
+self = <_b4f_lane_wrapper.B4FJobWrapper object at 0x1107fbd40>
+launch_config = {'executor_config': {'schema': 'paperb_b4f_executor_config/v1', 'proposer_manifest': {'proposer': {}}, 'audit_environm...cals>.<lambda> at 0x110d6fb00>}, 'placement': 'ada_lane', 'lane_id': 'lane-a', 'unit_id': 'digits_mlp__s11300001', ...}
+release_primary = <function <lambda> at 0x110de0680>
+release_fallback = <function <lambda> at 0x110de0720>
+arm_executor = <function test_closed_c9_fake_harness_services_are_started_verified_and_stopped.<locals>.arm at 0x110d6de40>
+audit_executor = <function <lambda> at 0x110de0860>, telemetry_probe = None
+clock = <r1.tests.test_b4f_lane_launch.Clock object at 0x1107f80e0>
+heartbeat_interval_s = 0.02, deadman_poll_interval_s = 1.0
+
+    def __init__(self, launch_config: Mapping[str, Any], *,
+                 release_primary: Callable[[str, str], Any] | None = None,
+                 release_fallback: Callable[[str, str], Any] | None = None,
+                 arm_executor: Callable[..., Any] | None = None,
+                 audit_executor: Callable[..., Any] | None = None,
+                 telemetry_probe: Callable[[], Mapping[str, Any]] | None = None,
+                 clock: Callable[[], float] | None = None,
+                 heartbeat_interval_s: float = 2.0,
+                 deadman_poll_interval_s: float = 1.0):
+        if not isinstance(launch_config, Mapping):
+            raise B4FLaunchBindingError("launch_config must be a mapping")
+        # add. 80 C1: on Ada the card is chosen only by the lane binder; a configured card is refused.
+        self.ada_lane = launch_config.get("placement") == "ada_lane"
+        required = [k for k in self.REQUIRED_CONFIG if not (self.ada_lane and k == "card")]
+        self.lane_services = None
+        if self.ada_lane:
+            required.append("lane_id")
+            if "card" in launch_config:
+                raise B4FLaunchBindingError("placement ada_lane: the card comes from the lane binder")
+            if LS.PLACEHOLDER in json.dumps(launch_config, sort_keys=True, default=repr):
+                raise B4FLaunchBindingError(  # add. 86 S1: mechanical, over the whole config
+                    f"launch_config carries unrendered {LS.PLACEHOLDER} text")
+            if launch_config.get("lane_services") is not None:  # add. 82 C9; add. 84 C11
+                try:
+>                   LS.validate_specs(launch_config["lane_services"], production=True)
+
+tools/b4f_job_wrapper.py:189: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+specs = [{'name': 'proposer', 'argv': ['/Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/card40-venv/venv/bin...gdowling/pytest-387/test_closed_c9_fake_harness_se0/svc', '41003', 'ok'], 'port': 41003, 'ready_path': '/health', ...}]
+production = True
+
+    def validate_specs(specs: Any, *, production: bool = False) -> list[dict]:
+        if not isinstance(specs, list) or not specs:
+            raise LaneServiceError("lane_services must be a non-empty list")
+        out, names, ports = [], set(), set()
+        for spec in specs:
+            if not isinstance(spec, Mapping) or not {"name", "argv", "port"} <= set(spec) \
+                    or not set(spec) <= SPEC_KEYS:
+                raise LaneServiceError(f"lane service spec keys must be {sorted(SPEC_KEYS)}")
+            name, argv, port = spec["name"], spec["argv"], spec["port"]
+            if production:
+                missing = [k for k in PRODUCTION_REQUIRED if spec.get(k) is None]
+                if missing:
+>                   raise LaneServiceError(f"{name!r}: production lane service needs {missing}")
+E                   r1.c3.b4f_lane_services.LaneServiceError: 'proposer': production lane service needs ['exe_sha256']
+
+r1/c3/b4f_lane_services.py:173: LaneServiceError
+
+The above exception was the direct cause of the following exception:
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-387/test_closed_c9_fake_harness_se0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x1107bd520>
+
+    def test_closed_c9_fake_harness_services_are_started_verified_and_stopped(tmp_path, monkeypatch):
+        svc = Svc(tmp_path, monkeypatch)
+        seen = []
+        specs = [svc.spec("proposer", 41001), svc.spec("sidecar_K", 41002), svc.spec("sidecar_P", 41003)]
+    
+        def arm(**k):
+            seen.append(all(svc.port_open(p) for p in (41001, 41002, 41003)))
+    
+>       _, w, session, registry = _wrapper(tmp_path, monkeypatch, svc, specs, arm_executor=arm)
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+r1/tests/test_local_80_add27_independent.py:345: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+r1/tests/test_local_80_add27_independent.py:330: in _wrapper
+    w = w_mod.B4FJobWrapper(_wrapper_config(tmp_path, session, lane_services=specs), clock=Clock(),
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <_b4f_lane_wrapper.B4FJobWrapper object at 0x1107fbd40>
+launch_config = {'executor_config': {'schema': 'paperb_b4f_executor_config/v1', 'proposer_manifest': {'proposer': {}}, 'audit_environm...cals>.<lambda> at 0x110d6fb00>}, 'placement': 'ada_lane', 'lane_id': 'lane-a', 'unit_id': 'digits_mlp__s11300001', ...}
+release_primary = <function <lambda> at 0x110de0680>
+release_fallback = <function <lambda> at 0x110de0720>
+arm_executor = <function test_closed_c9_fake_harness_services_are_started_verified_and_stopped.<locals>.arm at 0x110d6de40>
+audit_executor = <function <lambda> at 0x110de0860>, telemetry_probe = None
+clock = <r1.tests.test_b4f_lane_launch.Clock object at 0x1107f80e0>
+heartbeat_interval_s = 0.02, deadman_poll_interval_s = 1.0
+
+    def __init__(self, launch_config: Mapping[str, Any], *,
+                 release_primary: Callable[[str, str], Any] | None = None,
+                 release_fallback: Callable[[str, str], Any] | None = None,
+                 arm_executor: Callable[..., Any] | None = None,
+                 audit_executor: Callable[..., Any] | None = None,
+                 telemetry_probe: Callable[[], Mapping[str, Any]] | None = None,
+                 clock: Callable[[], float] | None = None,
+                 heartbeat_interval_s: float = 2.0,
+                 deadman_poll_interval_s: float = 1.0):
+        if not isinstance(launch_config, Mapping):
+            raise B4FLaunchBindingError("launch_config must be a mapping")
+        # add. 80 C1: on Ada the card is chosen only by the lane binder; a configured card is refused.
+        self.ada_lane = launch_config.get("placement") == "ada_lane"
+        required = [k for k in self.REQUIRED_CONFIG if not (self.ada_lane and k == "card")]
+        self.lane_services = None
+        if self.ada_lane:
+            required.append("lane_id")
+            if "card" in launch_config:
+                raise B4FLaunchBindingError("placement ada_lane: the card comes from the lane binder")
+            if LS.PLACEHOLDER in json.dumps(launch_config, sort_keys=True, default=repr):
+                raise B4FLaunchBindingError(  # add. 86 S1: mechanical, over the whole config
+                    f"launch_config carries unrendered {LS.PLACEHOLDER} text")
+            if launch_config.get("lane_services") is not None:  # add. 82 C9; add. 84 C11
+                try:
+                    LS.validate_specs(launch_config["lane_services"], production=True)
+                except LS.LaneServiceError as exc:
+>                   raise B4FLaunchBindingError(str(exc)) from exc
+E                   _b4f_lane_wrapper.B4FLaunchBindingError: 'proposer': production lane service needs ['exe_sha256']
+
+tools/b4f_job_wrapper.py:191: B4FLaunchBindingError
+_ test_FINDING_c9_failed_acquisition_note_leaves_the_started_services_running_without_a_lease _
+
+self = <_b4f_lane_wrapper.B4FJobWrapper object at 0x1107bd340>
+launch_config = {'executor_config': {'schema': 'paperb_b4f_executor_config/v1', 'proposer_manifest': {'proposer': {}}, 'audit_environm...cals>.<lambda> at 0x110b4e840>}, 'placement': 'ada_lane', 'lane_id': 'lane-a', 'unit_id': 'digits_mlp__s11300001', ...}
+release_primary = <function <lambda> at 0x110de0680>
+release_fallback = <function <lambda> at 0x110de0720>
+arm_executor = <function <lambda> at 0x110de07c0>
+audit_executor = <function <lambda> at 0x110de0860>, telemetry_probe = None
+clock = <r1.tests.test_b4f_lane_launch.Clock object at 0x1107bd070>
+heartbeat_interval_s = 0.02, deadman_poll_interval_s = 1.0
+
+    def __init__(self, launch_config: Mapping[str, Any], *,
+                 release_primary: Callable[[str, str], Any] | None = None,
+                 release_fallback: Callable[[str, str], Any] | None = None,
+                 arm_executor: Callable[..., Any] | None = None,
+                 audit_executor: Callable[..., Any] | None = None,
+                 telemetry_probe: Callable[[], Mapping[str, Any]] | None = None,
+                 clock: Callable[[], float] | None = None,
+                 heartbeat_interval_s: float = 2.0,
+                 deadman_poll_interval_s: float = 1.0):
+        if not isinstance(launch_config, Mapping):
+            raise B4FLaunchBindingError("launch_config must be a mapping")
+        # add. 80 C1: on Ada the card is chosen only by the lane binder; a configured card is refused.
+        self.ada_lane = launch_config.get("placement") == "ada_lane"
+        required = [k for k in self.REQUIRED_CONFIG if not (self.ada_lane and k == "card")]
+        self.lane_services = None
+        if self.ada_lane:
+            required.append("lane_id")
+            if "card" in launch_config:
+                raise B4FLaunchBindingError("placement ada_lane: the card comes from the lane binder")
+            if LS.PLACEHOLDER in json.dumps(launch_config, sort_keys=True, default=repr):
+                raise B4FLaunchBindingError(  # add. 86 S1: mechanical, over the whole config
+                    f"launch_config carries unrendered {LS.PLACEHOLDER} text")
+            if launch_config.get("lane_services") is not None:  # add. 82 C9; add. 84 C11
+                try:
+>                   LS.validate_specs(launch_config["lane_services"], production=True)
+
+tools/b4f_job_wrapper.py:189: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+specs = [{'name': 'proposer', 'argv': ['/Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/card40-venv/venv/bin...gdowling/pytest-387/test_FINDING_c9_failed_acquisi0/svc', '41012', 'ok'], 'port': 41012, 'ready_path': '/health', ...}]
+production = True
+
+    def validate_specs(specs: Any, *, production: bool = False) -> list[dict]:
+        if not isinstance(specs, list) or not specs:
+            raise LaneServiceError("lane_services must be a non-empty list")
+        out, names, ports = [], set(), set()
+        for spec in specs:
+            if not isinstance(spec, Mapping) or not {"name", "argv", "port"} <= set(spec) \
+                    or not set(spec) <= SPEC_KEYS:
+                raise LaneServiceError(f"lane service spec keys must be {sorted(SPEC_KEYS)}")
+            name, argv, port = spec["name"], spec["argv"], spec["port"]
+            if production:
+                missing = [k for k in PRODUCTION_REQUIRED if spec.get(k) is None]
+                if missing:
+>                   raise LaneServiceError(f"{name!r}: production lane service needs {missing}")
+E                   r1.c3.b4f_lane_services.LaneServiceError: 'proposer': production lane service needs ['exe_sha256']
+
+r1/c3/b4f_lane_services.py:173: LaneServiceError
+
+The above exception was the direct cause of the following exception:
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-387/test_FINDING_c9_failed_acquisi0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x1107bd400>
+
+    def test_FINDING_c9_failed_acquisition_note_leaves_the_started_services_running_without_a_lease(tmp_path, monkeypatch):
+        """acquire(): entry -> marker -> lease -> acquire_card (now STARTS the GPU services) -> note('acquisition').
+        If the note raises, the except branch unlinks the lease ('nothing was started on the card') and re-raises;
+        nothing stops the services. Result: GPU processes on the card with no lease, no journaled acquisition, and the
+        wrapper gone. Fix: in that branch stop session.services first and keep the lease unless the stop is verified."""
+        svc = Svc(tmp_path, monkeypatch)
+        specs = [svc.spec("proposer", 41011), svc.spec("sidecar_K", 41012)]
+>       _, w, session, registry = _wrapper(tmp_path, monkeypatch, svc, specs)
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+r1/tests/test_local_80_add27_independent.py:368: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+r1/tests/test_local_80_add27_independent.py:330: in _wrapper
+    w = w_mod.B4FJobWrapper(_wrapper_config(tmp_path, session, lane_services=specs), clock=Clock(),
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <_b4f_lane_wrapper.B4FJobWrapper object at 0x1107bd340>
+launch_config = {'executor_config': {'schema': 'paperb_b4f_executor_config/v1', 'proposer_manifest': {'proposer': {}}, 'audit_environm...cals>.<lambda> at 0x110b4e840>}, 'placement': 'ada_lane', 'lane_id': 'lane-a', 'unit_id': 'digits_mlp__s11300001', ...}
+release_primary = <function <lambda> at 0x110de0680>
+release_fallback = <function <lambda> at 0x110de0720>
+arm_executor = <function <lambda> at 0x110de07c0>
+audit_executor = <function <lambda> at 0x110de0860>, telemetry_probe = None
+clock = <r1.tests.test_b4f_lane_launch.Clock object at 0x1107bd070>
+heartbeat_interval_s = 0.02, deadman_poll_interval_s = 1.0
+
+    def __init__(self, launch_config: Mapping[str, Any], *,
+                 release_primary: Callable[[str, str], Any] | None = None,
+                 release_fallback: Callable[[str, str], Any] | None = None,
+                 arm_executor: Callable[..., Any] | None = None,
+                 audit_executor: Callable[..., Any] | None = None,
+                 telemetry_probe: Callable[[], Mapping[str, Any]] | None = None,
+                 clock: Callable[[], float] | None = None,
+                 heartbeat_interval_s: float = 2.0,
+                 deadman_poll_interval_s: float = 1.0):
+        if not isinstance(launch_config, Mapping):
+            raise B4FLaunchBindingError("launch_config must be a mapping")
+        # add. 80 C1: on Ada the card is chosen only by the lane binder; a configured card is refused.
+        self.ada_lane = launch_config.get("placement") == "ada_lane"
+        required = [k for k in self.REQUIRED_CONFIG if not (self.ada_lane and k == "card")]
+        self.lane_services = None
+        if self.ada_lane:
+            required.append("lane_id")
+            if "card" in launch_config:
+                raise B4FLaunchBindingError("placement ada_lane: the card comes from the lane binder")
+            if LS.PLACEHOLDER in json.dumps(launch_config, sort_keys=True, default=repr):
+                raise B4FLaunchBindingError(  # add. 86 S1: mechanical, over the whole config
+                    f"launch_config carries unrendered {LS.PLACEHOLDER} text")
+            if launch_config.get("lane_services") is not None:  # add. 82 C9; add. 84 C11
+                try:
+                    LS.validate_specs(launch_config["lane_services"], production=True)
+                except LS.LaneServiceError as exc:
+>                   raise B4FLaunchBindingError(str(exc)) from exc
+E                   _b4f_lane_wrapper.B4FLaunchBindingError: 'proposer': production lane service needs ['exe_sha256']
+
+tools/b4f_job_wrapper.py:191: B4FLaunchBindingError
+______ test_closed_c9_failed_note_with_an_unverified_stop_keeps_the_lease ______
+
+self = <_b4f_lane_wrapper.B4FJobWrapper object at 0x1107f8fe0>
+launch_config = {'executor_config': {'schema': 'paperb_b4f_executor_config/v1', 'proposer_manifest': {'proposer': {}}, 'audit_environm...cals>.<lambda> at 0x110bf0180>}, 'placement': 'ada_lane', 'lane_id': 'lane-a', 'unit_id': 'digits_mlp__s11300001', ...}
+release_primary = <function <lambda> at 0x110de0680>
+release_fallback = <function <lambda> at 0x110de0720>
+arm_executor = <function <lambda> at 0x110de07c0>
+audit_executor = <function <lambda> at 0x110de0860>, telemetry_probe = None
+clock = <r1.tests.test_b4f_lane_launch.Clock object at 0x1107f8740>
+heartbeat_interval_s = 0.02, deadman_poll_interval_s = 1.0
+
+    def __init__(self, launch_config: Mapping[str, Any], *,
+                 release_primary: Callable[[str, str], Any] | None = None,
+                 release_fallback: Callable[[str, str], Any] | None = None,
+                 arm_executor: Callable[..., Any] | None = None,
+                 audit_executor: Callable[..., Any] | None = None,
+                 telemetry_probe: Callable[[], Mapping[str, Any]] | None = None,
+                 clock: Callable[[], float] | None = None,
+                 heartbeat_interval_s: float = 2.0,
+                 deadman_poll_interval_s: float = 1.0):
+        if not isinstance(launch_config, Mapping):
+            raise B4FLaunchBindingError("launch_config must be a mapping")
+        # add. 80 C1: on Ada the card is chosen only by the lane binder; a configured card is refused.
+        self.ada_lane = launch_config.get("placement") == "ada_lane"
+        required = [k for k in self.REQUIRED_CONFIG if not (self.ada_lane and k == "card")]
+        self.lane_services = None
+        if self.ada_lane:
+            required.append("lane_id")
+            if "card" in launch_config:
+                raise B4FLaunchBindingError("placement ada_lane: the card comes from the lane binder")
+            if LS.PLACEHOLDER in json.dumps(launch_config, sort_keys=True, default=repr):
+                raise B4FLaunchBindingError(  # add. 86 S1: mechanical, over the whole config
+                    f"launch_config carries unrendered {LS.PLACEHOLDER} text")
+            if launch_config.get("lane_services") is not None:  # add. 82 C9; add. 84 C11
+                try:
+>                   LS.validate_specs(launch_config["lane_services"], production=True)
+
+tools/b4f_job_wrapper.py:189: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+specs = [{'name': 'proposer', 'argv': ['/Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/card40-venv/venv/bin...gdowling/pytest-387/test_closed_c9_failed_note_wit0/svc', '41051', 'ok'], 'port': 41051, 'ready_path': '/health', ...}]
+production = True
+
+    def validate_specs(specs: Any, *, production: bool = False) -> list[dict]:
+        if not isinstance(specs, list) or not specs:
+            raise LaneServiceError("lane_services must be a non-empty list")
+        out, names, ports = [], set(), set()
+        for spec in specs:
+            if not isinstance(spec, Mapping) or not {"name", "argv", "port"} <= set(spec) \
+                    or not set(spec) <= SPEC_KEYS:
+                raise LaneServiceError(f"lane service spec keys must be {sorted(SPEC_KEYS)}")
+            name, argv, port = spec["name"], spec["argv"], spec["port"]
+            if production:
+                missing = [k for k in PRODUCTION_REQUIRED if spec.get(k) is None]
+                if missing:
+>                   raise LaneServiceError(f"{name!r}: production lane service needs {missing}")
+E                   r1.c3.b4f_lane_services.LaneServiceError: 'proposer': production lane service needs ['exe_sha256']
+
+r1/c3/b4f_lane_services.py:173: LaneServiceError
+
+The above exception was the direct cause of the following exception:
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-387/test_closed_c9_failed_note_wit0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x1107fb290>
+
+    def test_closed_c9_failed_note_with_an_unverified_stop_keeps_the_lease(tmp_path, monkeypatch):
+        """After Compute's 3c67894da: a failed acquisition note stops the services; if that stop cannot be verified the
+        lease stays (card busy for every lane) and the error propagates."""
+        svc = Svc(tmp_path, monkeypatch)
+>       _, w, session, registry = _wrapper(tmp_path, monkeypatch, svc, [svc.spec("proposer", 41051)])
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+r1/tests/test_local_80_add27_independent.py:392: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+r1/tests/test_local_80_add27_independent.py:330: in _wrapper
+    w = w_mod.B4FJobWrapper(_wrapper_config(tmp_path, session, lane_services=specs), clock=Clock(),
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <_b4f_lane_wrapper.B4FJobWrapper object at 0x1107f8fe0>
+launch_config = {'executor_config': {'schema': 'paperb_b4f_executor_config/v1', 'proposer_manifest': {'proposer': {}}, 'audit_environm...cals>.<lambda> at 0x110bf0180>}, 'placement': 'ada_lane', 'lane_id': 'lane-a', 'unit_id': 'digits_mlp__s11300001', ...}
+release_primary = <function <lambda> at 0x110de0680>
+release_fallback = <function <lambda> at 0x110de0720>
+arm_executor = <function <lambda> at 0x110de07c0>
+audit_executor = <function <lambda> at 0x110de0860>, telemetry_probe = None
+clock = <r1.tests.test_b4f_lane_launch.Clock object at 0x1107f8740>
+heartbeat_interval_s = 0.02, deadman_poll_interval_s = 1.0
+
+    def __init__(self, launch_config: Mapping[str, Any], *,
+                 release_primary: Callable[[str, str], Any] | None = None,
+                 release_fallback: Callable[[str, str], Any] | None = None,
+                 arm_executor: Callable[..., Any] | None = None,
+                 audit_executor: Callable[..., Any] | None = None,
+                 telemetry_probe: Callable[[], Mapping[str, Any]] | None = None,
+                 clock: Callable[[], float] | None = None,
+                 heartbeat_interval_s: float = 2.0,
+                 deadman_poll_interval_s: float = 1.0):
+        if not isinstance(launch_config, Mapping):
+            raise B4FLaunchBindingError("launch_config must be a mapping")
+        # add. 80 C1: on Ada the card is chosen only by the lane binder; a configured card is refused.
+        self.ada_lane = launch_config.get("placement") == "ada_lane"
+        required = [k for k in self.REQUIRED_CONFIG if not (self.ada_lane and k == "card")]
+        self.lane_services = None
+        if self.ada_lane:
+            required.append("lane_id")
+            if "card" in launch_config:
+                raise B4FLaunchBindingError("placement ada_lane: the card comes from the lane binder")
+            if LS.PLACEHOLDER in json.dumps(launch_config, sort_keys=True, default=repr):
+                raise B4FLaunchBindingError(  # add. 86 S1: mechanical, over the whole config
+                    f"launch_config carries unrendered {LS.PLACEHOLDER} text")
+            if launch_config.get("lane_services") is not None:  # add. 82 C9; add. 84 C11
+                try:
+                    LS.validate_specs(launch_config["lane_services"], production=True)
+                except LS.LaneServiceError as exc:
+>                   raise B4FLaunchBindingError(str(exc)) from exc
+E                   _b4f_lane_wrapper.B4FLaunchBindingError: 'proposer': production lane service needs ['exe_sha256']
+
+tools/b4f_job_wrapper.py:191: B4FLaunchBindingError
+_______ test_closed_c9_runner_build_failure_stops_services_and_releases ________
+
+self = <_b4f_lane_wrapper.B4FJobWrapper object at 0x11061f860>
+launch_config = {'executor_config': {'schema': 'paperb_b4f_executor_config/v1', 'proposer_manifest': {'proposer': {}}, 'audit_environm...cals>.<lambda> at 0x110bf1800>}, 'placement': 'ada_lane', 'lane_id': 'lane-a', 'unit_id': 'digits_mlp__s11300001', ...}
+release_primary = <function <lambda> at 0x110de0680>
+release_fallback = <function <lambda> at 0x110de0720>
+arm_executor = <function <lambda> at 0x110de07c0>
+audit_executor = <function <lambda> at 0x110de0860>, telemetry_probe = None
+clock = <r1.tests.test_b4f_lane_launch.Clock object at 0x11061c7a0>
+heartbeat_interval_s = 0.02, deadman_poll_interval_s = 1.0
+
+    def __init__(self, launch_config: Mapping[str, Any], *,
+                 release_primary: Callable[[str, str], Any] | None = None,
+                 release_fallback: Callable[[str, str], Any] | None = None,
+                 arm_executor: Callable[..., Any] | None = None,
+                 audit_executor: Callable[..., Any] | None = None,
+                 telemetry_probe: Callable[[], Mapping[str, Any]] | None = None,
+                 clock: Callable[[], float] | None = None,
+                 heartbeat_interval_s: float = 2.0,
+                 deadman_poll_interval_s: float = 1.0):
+        if not isinstance(launch_config, Mapping):
+            raise B4FLaunchBindingError("launch_config must be a mapping")
+        # add. 80 C1: on Ada the card is chosen only by the lane binder; a configured card is refused.
+        self.ada_lane = launch_config.get("placement") == "ada_lane"
+        required = [k for k in self.REQUIRED_CONFIG if not (self.ada_lane and k == "card")]
+        self.lane_services = None
+        if self.ada_lane:
+            required.append("lane_id")
+            if "card" in launch_config:
+                raise B4FLaunchBindingError("placement ada_lane: the card comes from the lane binder")
+            if LS.PLACEHOLDER in json.dumps(launch_config, sort_keys=True, default=repr):
+                raise B4FLaunchBindingError(  # add. 86 S1: mechanical, over the whole config
+                    f"launch_config carries unrendered {LS.PLACEHOLDER} text")
+            if launch_config.get("lane_services") is not None:  # add. 82 C9; add. 84 C11
+                try:
+>                   LS.validate_specs(launch_config["lane_services"], production=True)
+
+tools/b4f_job_wrapper.py:189: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+specs = [{'name': 'proposer', 'argv': ['/Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/card40-venv/venv/bin...gdowling/pytest-387/test_closed_c9_runner_build_fa0/svc', '41021', 'ok'], 'port': 41021, 'ready_path': '/health', ...}]
+production = True
+
+    def validate_specs(specs: Any, *, production: bool = False) -> list[dict]:
+        if not isinstance(specs, list) or not specs:
+            raise LaneServiceError("lane_services must be a non-empty list")
+        out, names, ports = [], set(), set()
+        for spec in specs:
+            if not isinstance(spec, Mapping) or not {"name", "argv", "port"} <= set(spec) \
+                    or not set(spec) <= SPEC_KEYS:
+                raise LaneServiceError(f"lane service spec keys must be {sorted(SPEC_KEYS)}")
+            name, argv, port = spec["name"], spec["argv"], spec["port"]
+            if production:
+                missing = [k for k in PRODUCTION_REQUIRED if spec.get(k) is None]
+                if missing:
+>                   raise LaneServiceError(f"{name!r}: production lane service needs {missing}")
+E                   r1.c3.b4f_lane_services.LaneServiceError: 'proposer': production lane service needs ['exe_sha256']
+
+r1/c3/b4f_lane_services.py:173: LaneServiceError
+
+The above exception was the direct cause of the following exception:
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-387/test_closed_c9_runner_build_fa0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x1107fbfb0>
+
+    def test_closed_c9_runner_build_failure_stops_services_and_releases(tmp_path, monkeypatch):
+        svc = Svc(tmp_path, monkeypatch)
+        specs = [svc.spec("proposer", 41021)]
+>       w_mod, w, session, registry = _wrapper(tmp_path, monkeypatch, svc, specs)
+                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+r1/tests/test_local_80_add27_independent.py:416: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+r1/tests/test_local_80_add27_independent.py:330: in _wrapper
+    w = w_mod.B4FJobWrapper(_wrapper_config(tmp_path, session, lane_services=specs), clock=Clock(),
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <_b4f_lane_wrapper.B4FJobWrapper object at 0x11061f860>
+launch_config = {'executor_config': {'schema': 'paperb_b4f_executor_config/v1', 'proposer_manifest': {'proposer': {}}, 'audit_environm...cals>.<lambda> at 0x110bf1800>}, 'placement': 'ada_lane', 'lane_id': 'lane-a', 'unit_id': 'digits_mlp__s11300001', ...}
+release_primary = <function <lambda> at 0x110de0680>
+release_fallback = <function <lambda> at 0x110de0720>
+arm_executor = <function <lambda> at 0x110de07c0>
+audit_executor = <function <lambda> at 0x110de0860>, telemetry_probe = None
+clock = <r1.tests.test_b4f_lane_launch.Clock object at 0x11061c7a0>
+heartbeat_interval_s = 0.02, deadman_poll_interval_s = 1.0
+
+    def __init__(self, launch_config: Mapping[str, Any], *,
+                 release_primary: Callable[[str, str], Any] | None = None,
+                 release_fallback: Callable[[str, str], Any] | None = None,
+                 arm_executor: Callable[..., Any] | None = None,
+                 audit_executor: Callable[..., Any] | None = None,
+                 telemetry_probe: Callable[[], Mapping[str, Any]] | None = None,
+                 clock: Callable[[], float] | None = None,
+                 heartbeat_interval_s: float = 2.0,
+                 deadman_poll_interval_s: float = 1.0):
+        if not isinstance(launch_config, Mapping):
+            raise B4FLaunchBindingError("launch_config must be a mapping")
+        # add. 80 C1: on Ada the card is chosen only by the lane binder; a configured card is refused.
+        self.ada_lane = launch_config.get("placement") == "ada_lane"
+        required = [k for k in self.REQUIRED_CONFIG if not (self.ada_lane and k == "card")]
+        self.lane_services = None
+        if self.ada_lane:
+            required.append("lane_id")
+            if "card" in launch_config:
+                raise B4FLaunchBindingError("placement ada_lane: the card comes from the lane binder")
+            if LS.PLACEHOLDER in json.dumps(launch_config, sort_keys=True, default=repr):
+                raise B4FLaunchBindingError(  # add. 86 S1: mechanical, over the whole config
+                    f"launch_config carries unrendered {LS.PLACEHOLDER} text")
+            if launch_config.get("lane_services") is not None:  # add. 82 C9; add. 84 C11
+                try:
+                    LS.validate_specs(launch_config["lane_services"], production=True)
+                except LS.LaneServiceError as exc:
+>                   raise B4FLaunchBindingError(str(exc)) from exc
+E                   _b4f_lane_wrapper.B4FLaunchBindingError: 'proposer': production lane service needs ['exe_sha256']
+
+tools/b4f_job_wrapper.py:191: B4FLaunchBindingError
+_ test_RESIDUAL_c9_confirmed_release_precedes_the_service_stop_and_an_unconfirmed_one_never_stops_them _
+
+self = <_b4f_lane_wrapper.B4FJobWrapper object at 0x1107fff50>
+launch_config = {'executor_config': {'schema': 'paperb_b4f_executor_config/v1', 'proposer_manifest': {'proposer': {}}, 'audit_environm...cals>.<lambda> at 0x110b4df80>}, 'placement': 'ada_lane', 'lane_id': 'lane-a', 'unit_id': 'digits_mlp__s11300001', ...}
+release_primary = <function test_RESIDUAL_c9_confirmed_release_precedes_the_service_stop_and_an_unconfirmed_one_never_stops_them.<locals>.rel at 0x110b4fd80>
+release_fallback = <function <lambda> at 0x110de0720>
+arm_executor = <function test_RESIDUAL_c9_confirmed_release_precedes_the_service_stop_and_an_unconfirmed_one_never_stops_them.<locals>.arm at 0x110b4fc40>
+audit_executor = <function <lambda> at 0x110de0860>, telemetry_probe = None
+clock = <r1.tests.test_b4f_lane_launch.Clock object at 0x1107ffbc0>
+heartbeat_interval_s = 0.02, deadman_poll_interval_s = 1.0
+
+    def __init__(self, launch_config: Mapping[str, Any], *,
+                 release_primary: Callable[[str, str], Any] | None = None,
+                 release_fallback: Callable[[str, str], Any] | None = None,
+                 arm_executor: Callable[..., Any] | None = None,
+                 audit_executor: Callable[..., Any] | None = None,
+                 telemetry_probe: Callable[[], Mapping[str, Any]] | None = None,
+                 clock: Callable[[], float] | None = None,
+                 heartbeat_interval_s: float = 2.0,
+                 deadman_poll_interval_s: float = 1.0):
+        if not isinstance(launch_config, Mapping):
+            raise B4FLaunchBindingError("launch_config must be a mapping")
+        # add. 80 C1: on Ada the card is chosen only by the lane binder; a configured card is refused.
+        self.ada_lane = launch_config.get("placement") == "ada_lane"
+        required = [k for k in self.REQUIRED_CONFIG if not (self.ada_lane and k == "card")]
+        self.lane_services = None
+        if self.ada_lane:
+            required.append("lane_id")
+            if "card" in launch_config:
+                raise B4FLaunchBindingError("placement ada_lane: the card comes from the lane binder")
+            if LS.PLACEHOLDER in json.dumps(launch_config, sort_keys=True, default=repr):
+                raise B4FLaunchBindingError(  # add. 86 S1: mechanical, over the whole config
+                    f"launch_config carries unrendered {LS.PLACEHOLDER} text")
+            if launch_config.get("lane_services") is not None:  # add. 82 C9; add. 84 C11
+                try:
+>                   LS.validate_specs(launch_config["lane_services"], production=True)
+
+tools/b4f_job_wrapper.py:189: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+specs = [{'name': 'proposer', 'argv': ['/Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/card40-venv/venv/bin...gdowling/pytest-387/test_RESIDUAL_c9_confirmed_rel0/svc', '41031', 'ok'], 'port': 41031, 'ready_path': '/health', ...}]
+production = True
+
+    def validate_specs(specs: Any, *, production: bool = False) -> list[dict]:
+        if not isinstance(specs, list) or not specs:
+            raise LaneServiceError("lane_services must be a non-empty list")
+        out, names, ports = [], set(), set()
+        for spec in specs:
+            if not isinstance(spec, Mapping) or not {"name", "argv", "port"} <= set(spec) \
+                    or not set(spec) <= SPEC_KEYS:
+                raise LaneServiceError(f"lane service spec keys must be {sorted(SPEC_KEYS)}")
+            name, argv, port = spec["name"], spec["argv"], spec["port"]
+            if production:
+                missing = [k for k in PRODUCTION_REQUIRED if spec.get(k) is None]
+                if missing:
+>                   raise LaneServiceError(f"{name!r}: production lane service needs {missing}")
+E                   r1.c3.b4f_lane_services.LaneServiceError: 'proposer': production lane service needs ['exe_sha256']
+
+r1/c3/b4f_lane_services.py:173: LaneServiceError
+
+The above exception was the direct cause of the following exception:
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-387/test_RESIDUAL_c9_confirmed_rel0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x1107bce90>
+
+    def test_RESIDUAL_c9_confirmed_release_precedes_the_service_stop_and_an_unconfirmed_one_never_stops_them(
+            tmp_path, monkeypatch):
+        """The runner's release callbacks (release_primary, also the dead-man's) run while the services still hold the
+        card; LaneSession.release stops them only AFTER a confirmed release. With an unconfirmed release the services
+        keep running indefinitely (the lease is kept, fail-closed). The services have their own session, so a release
+        that signals the job's process group does not reach them, and their PIDs are on disk only in wrapper.json at
+        the very end. Launch condition C10 (see report): the Ada release_primary/fallback must stop the lane services
+        (or the runner stops them before calling the release callbacks), and the PIDs/pgids are recorded durably at
+        start."""
+        svc = Svc(tmp_path, monkeypatch)
+        specs = [svc.spec("proposer", 41031)]
+        alive_at_release = []
+        pid_on_disk = []
+    
+        def rel(u, r):
+            procs = list(w.lane_services.procs.values())
+            alive_at_release.append([p.poll() is None for p in procs])
+            return {"released": True}
+    
+        def arm(**k):
+            pid = str(next(iter(w.lane_services.procs.values())).pid)
+            hits = []
+            for root in (session.binder.dir, registry, LL.markers_dir(registry)):
+                for f in Path(root).rglob("*"):
+                    if f.is_file() and pid.encode() in f.read_bytes():
+                        hits.append(str(f))
+            pid_on_disk.append(hits)
+            assert os.getpgid(int(pid)) != os.getpgrp() and os.getsid(int(pid)) != os.getsid(0)
+    
+>       _, w, session, registry = _wrapper(tmp_path, monkeypatch, svc, specs, arm_executor=arm,
+                                           release_primary=rel)
+
+r1/tests/test_local_80_add27_independent.py:462: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+r1/tests/test_local_80_add27_independent.py:330: in _wrapper
+    w = w_mod.B4FJobWrapper(_wrapper_config(tmp_path, session, lane_services=specs), clock=Clock(),
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <_b4f_lane_wrapper.B4FJobWrapper object at 0x1107fff50>
+launch_config = {'executor_config': {'schema': 'paperb_b4f_executor_config/v1', 'proposer_manifest': {'proposer': {}}, 'audit_environm...cals>.<lambda> at 0x110b4df80>}, 'placement': 'ada_lane', 'lane_id': 'lane-a', 'unit_id': 'digits_mlp__s11300001', ...}
+release_primary = <function test_RESIDUAL_c9_confirmed_release_precedes_the_service_stop_and_an_unconfirmed_one_never_stops_them.<locals>.rel at 0x110b4fd80>
+release_fallback = <function <lambda> at 0x110de0720>
+arm_executor = <function test_RESIDUAL_c9_confirmed_release_precedes_the_service_stop_and_an_unconfirmed_one_never_stops_them.<locals>.arm at 0x110b4fc40>
+audit_executor = <function <lambda> at 0x110de0860>, telemetry_probe = None
+clock = <r1.tests.test_b4f_lane_launch.Clock object at 0x1107ffbc0>
+heartbeat_interval_s = 0.02, deadman_poll_interval_s = 1.0
+
+    def __init__(self, launch_config: Mapping[str, Any], *,
+                 release_primary: Callable[[str, str], Any] | None = None,
+                 release_fallback: Callable[[str, str], Any] | None = None,
+                 arm_executor: Callable[..., Any] | None = None,
+                 audit_executor: Callable[..., Any] | None = None,
+                 telemetry_probe: Callable[[], Mapping[str, Any]] | None = None,
+                 clock: Callable[[], float] | None = None,
+                 heartbeat_interval_s: float = 2.0,
+                 deadman_poll_interval_s: float = 1.0):
+        if not isinstance(launch_config, Mapping):
+            raise B4FLaunchBindingError("launch_config must be a mapping")
+        # add. 80 C1: on Ada the card is chosen only by the lane binder; a configured card is refused.
+        self.ada_lane = launch_config.get("placement") == "ada_lane"
+        required = [k for k in self.REQUIRED_CONFIG if not (self.ada_lane and k == "card")]
+        self.lane_services = None
+        if self.ada_lane:
+            required.append("lane_id")
+            if "card" in launch_config:
+                raise B4FLaunchBindingError("placement ada_lane: the card comes from the lane binder")
+            if LS.PLACEHOLDER in json.dumps(launch_config, sort_keys=True, default=repr):
+                raise B4FLaunchBindingError(  # add. 86 S1: mechanical, over the whole config
+                    f"launch_config carries unrendered {LS.PLACEHOLDER} text")
+            if launch_config.get("lane_services") is not None:  # add. 82 C9; add. 84 C11
+                try:
+                    LS.validate_specs(launch_config["lane_services"], production=True)
+                except LS.LaneServiceError as exc:
+>                   raise B4FLaunchBindingError(str(exc)) from exc
+E                   _b4f_lane_wrapper.B4FLaunchBindingError: 'proposer': production lane service needs ['exe_sha256']
+
+tools/b4f_job_wrapper.py:191: B4FLaunchBindingError
+=============================== warnings summary ===============================
+../../card40-venv/venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+  /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/card40-venv/venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED r1/tests/test_local_80_add27_independent.py::test_closed_r8_dotted_lane_ids_are_refused_by_the_binder[b4f.L1]
+PASSED r1/tests/test_local_80_add27_independent.py::test_closed_r8_dotted_lane_ids_are_refused_by_the_binder[a.b]
+PASSED r1/tests/test_local_80_add27_independent.py::test_closed_r8_dotted_lane_ids_are_refused_by_the_binder[lane-1.]
+PASSED r1/tests/test_local_80_add27_independent.py::test_closed_r8_durable_starts_compares_the_whole_suffix
+PASSED r1/tests/test_local_80_add27_independent.py::test_closed_r8_lane_with_its_own_lease_and_lost_journal_is_refused
+PASSED r1/tests/test_local_80_add27_independent.py::test_closed_r9_executing_host_ada_refuses_any_non_lane_config[ucrtasl]
+PASSED r1/tests/test_local_80_add27_independent.py::test_closed_r9_executing_host_ada_refuses_any_non_lane_config[UCRTASL]
+PASSED r1/tests/test_local_80_add27_independent.py::test_closed_r9_executing_host_ada_refuses_any_non_lane_config[ucrtasl.cs.example.edu]
+PASSED r1/tests/test_local_80_add27_independent.py::test_closed_r9_ada_root_present_refuses_any_non_lane_config
+PASSED r1/tests/test_local_80_add27_independent.py::test_ok_r9_non_ada_host_without_ada_root_keeps_its_configured_card
+PASSED r1/tests/test_local_80_add27_independent.py::test_closed_r9_lane_placement_on_ada_is_not_refused
+PASSED r1/tests/test_local_80_add27_independent.py::test_closed_c7_exactly_the_four_sklearn_files[openml_breast_w-15]
+PASSED r1/tests/test_local_80_add27_independent.py::test_closed_c7_exactly_the_four_sklearn_files[openml_climate-1467]
+PASSED r1/tests/test_local_80_add27_independent.py::test_closed_c7_exactly_the_four_sklearn_files[openml_credit_approval-29]
+PASSED r1/tests/test_local_80_add27_independent.py::test_closed_c7_exactly_the_four_sklearn_files[openml_ionosphere-59]
+PASSED r1/tests/test_local_80_add27_independent.py::test_closed_c7_exactly_the_four_sklearn_files[openml_sonar-40]
+PASSED r1/tests/test_local_80_add27_independent.py::test_closed_c7_mixed_ids_and_misplaced_paths_refuse
+PASSED r1/tests/test_local_80_add27_independent.py::test_NOTE_c7_gate_checks_shape_not_the_nodes_own_data_id
+PASSED r1/tests/test_local_80_add27_independent.py::test_closed_c7_map_digest_is_bound
+PASSED r1/tests/test_local_80_add27_independent.py::test_closed_c7_arm_and_audit_use_only_the_bound_map
+PASSED r1/tests/test_local_80_add27_independent.py::test_closed_c7_executor_pin_matches_the_module
+PASSED r1/tests/test_local_80_add27_independent.py::test_closed_c8_marker_exists_before_the_lease_and_survives_everything
+PASSED r1/tests/test_local_80_add27_independent.py::test_closed_c8_renamed_run_root_no_longer_reopens_first_k
+PASSED r1/tests/test_local_80_add27_independent.py::test_closed_c8_marker_is_exact_and_unreadable_counts
+PASSED r1/tests/test_local_80_add27_independent.py::test_closed_c8_production_markers_sit_beside_the_production_registry
+PASSED r1/tests/test_local_80_add27_independent.py::test_NOTE_c9_readiness_does_not_tie_the_port_to_the_started_process
+PASSED r1/tests/test_local_80_add27_independent.py::test_NOTE_c9_ready_path_and_exe_pin_are_optional
+FAILED r1/tests/test_local_80_add27_independent.py::test_closed_c9_fake_harness_services_are_started_verified_and_stopped
+FAILED r1/tests/test_local_80_add27_independent.py::test_FINDING_c9_failed_acquisition_note_leaves_the_started_services_running_without_a_lease
+FAILED r1/tests/test_local_80_add27_independent.py::test_closed_c9_failed_note_with_an_unverified_stop_keeps_the_lease
+FAILED r1/tests/test_local_80_add27_independent.py::test_closed_c9_runner_build_failure_stops_services_and_releases
+FAILED r1/tests/test_local_80_add27_independent.py::test_RESIDUAL_c9_confirmed_release_precedes_the_service_stop_and_an_unconfirmed_one_never_stops_them
+=================== 5 failed, 27 passed, 1 warning in 2.05s ====================
+rc=1
+post-run wt2 status:
+leftover children:
+sysmon request failed with error: sysmond service not found
+pgrep: Cannot get process list

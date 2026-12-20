@@ -1,0 +1,15 @@
+#!/bin/zsh
+# Per-test-id comparison of every unchanged Local attack file: OLD tip vs NEW tip. Usage: cmp_all.sh OLD NEW
+set -u
+S=/Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch
+O="$1"; N="$2"
+C="$S/local-80-add29/cmp.sh"
+echo "### adds 6-24"; zsh "$C" "$S/local-80-add24/out-$O/independent-tests.log" "$S/local-80-add24/out-$N/independent-tests.log"
+echo "### add26"; zsh "$C" "$S/local-80-add26/out-$O/add26-independent.log" "$S/local-80-add26/out-$N/add26-independent.log"
+echo "### add27"; zsh "$C" "$S/local-80-add27/out-$O/add27-independent.log" "$S/local-80-add27/out-$N/add27-independent.log"
+echo "### add28"; zsh "$C" "$S/local-80-add28/out-$O/add28-independent.log" "$S/local-80-add28/out-$N/add28-independent.log"
+echo "### b4f"
+grep -E '^(FAILED|ERROR) ' "$S/local-80-add24/out-$O/b4f-tests.log" | sed 's/ - .*//' | sort > "$TMPDIR/b4f_old.txt"
+grep -E '^(FAILED|ERROR) ' "$S/local-80-add24/out-$N/b4f-tests.log" | sed 's/ - .*//' | sort > "$TMPDIR/b4f_new.txt"
+diff "$TMPDIR/b4f_old.txt" "$TMPDIR/b4f_new.txt"; echo "b4f fail-set diff rc=$?"
+tail -2 "$S/local-80-add24/out-$O/b4f-tests.log" "$S/local-80-add24/out-$N/b4f-tests.log"

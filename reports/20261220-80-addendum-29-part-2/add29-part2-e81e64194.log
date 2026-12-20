@@ -1,0 +1,57 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.12.8, pytest-9.2.0, pluggy-1.7.0 -- /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/card40-venv/venv/bin/python
+rootdir: /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/local-80-add24/tip-e81e64194911da34c1dd450bdf207a2d8476b0da
+configfile: pyproject.toml
+plugins: anyio-4.14.2, langsmith-0.8.3
+collecting ... collected 18 items
+
+r1/tests/test_local_80_add29_part2.py::test_ok_s1_placeholder_refused_anywhere_in_a_spec[argv] PASSED [  5%]
+r1/tests/test_local_80_add29_part2.py::test_ok_s1_placeholder_refused_anywhere_in_a_spec[env] PASSED [ 11%]
+r1/tests/test_local_80_add29_part2.py::test_ok_s1_placeholder_refused_anywhere_in_a_spec[ready_path] PASSED [ 16%]
+r1/tests/test_local_80_add29_part2.py::test_ok_s3_bound_model_passes_and_unbound_model_refused PASSED [ 22%]
+r1/tests/test_local_80_add29_part2.py::test_GAP_s3_other_model_flags_pass_the_production_rule[extra0] PASSED [ 27%]
+r1/tests/test_local_80_add29_part2.py::test_GAP_s3_other_model_flags_pass_the_production_rule[extra1] PASSED [ 33%]
+r1/tests/test_local_80_add29_part2.py::test_GAP_s3_other_model_flags_pass_the_production_rule[extra2] PASSED [ 38%]
+r1/tests/test_local_80_add29_part2.py::test_GAP_s3_other_model_flags_pass_the_production_rule[extra3] PASSED [ 44%]
+r1/tests/test_local_80_add29_part2.py::test_GAP_s3_other_model_flags_pass_the_production_rule[extra4] PASSED [ 50%]
+r1/tests/test_local_80_add29_part2.py::test_ok_s2_compliant_python_spec_passes PASSED [ 55%]
+r1/tests/test_local_80_add29_part2.py::test_GAP_s2_one_subdirectory_of_site_packages_satisfies_the_venv_rule PASSED [ 61%]
+r1/tests/test_local_80_add29_part2.py::test_note_s2_interpreter_flags_before_m_are_not_restricted[flag0] PASSED [ 66%]
+r1/tests/test_local_80_add29_part2.py::test_note_s2_interpreter_flags_before_m_are_not_restricted[flag1] PASSED [ 72%]
+r1/tests/test_local_80_add29_part2.py::test_note_s2_interpreter_flags_before_m_are_not_restricted[flag2] PASSED [ 77%]
+r1/tests/test_local_80_add29_part2.py::test_GAP_s2_a_top_level_module_in_cwd_shadows_an_import_and_is_outside_every_bound_tree PASSED [ 83%]
+r1/tests/test_local_80_add29_part2.py::test_ok_s2_tree_digest_sees_pycache_and_mode PASSED [ 88%]
+r1/tests/test_local_80_add29_part2.py::test_note_s2_inherited_environment_is_not_filtered PASSED [ 94%]
+r1/tests/test_local_80_add29_part2.py::test_ok_n8_stop_bound_fits_the_primary_half PASSED [100%]
+
+=============================== warnings summary ===============================
+../../card40-venv/venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+  /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/card40-venv/venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED r1/tests/test_local_80_add29_part2.py::test_ok_s1_placeholder_refused_anywhere_in_a_spec[argv]
+PASSED r1/tests/test_local_80_add29_part2.py::test_ok_s1_placeholder_refused_anywhere_in_a_spec[env]
+PASSED r1/tests/test_local_80_add29_part2.py::test_ok_s1_placeholder_refused_anywhere_in_a_spec[ready_path]
+PASSED r1/tests/test_local_80_add29_part2.py::test_ok_s3_bound_model_passes_and_unbound_model_refused
+PASSED r1/tests/test_local_80_add29_part2.py::test_GAP_s3_other_model_flags_pass_the_production_rule[extra0]
+PASSED r1/tests/test_local_80_add29_part2.py::test_GAP_s3_other_model_flags_pass_the_production_rule[extra1]
+PASSED r1/tests/test_local_80_add29_part2.py::test_GAP_s3_other_model_flags_pass_the_production_rule[extra2]
+PASSED r1/tests/test_local_80_add29_part2.py::test_GAP_s3_other_model_flags_pass_the_production_rule[extra3]
+PASSED r1/tests/test_local_80_add29_part2.py::test_GAP_s3_other_model_flags_pass_the_production_rule[extra4]
+PASSED r1/tests/test_local_80_add29_part2.py::test_ok_s2_compliant_python_spec_passes
+PASSED r1/tests/test_local_80_add29_part2.py::test_GAP_s2_one_subdirectory_of_site_packages_satisfies_the_venv_rule
+PASSED r1/tests/test_local_80_add29_part2.py::test_note_s2_interpreter_flags_before_m_are_not_restricted[flag0]
+PASSED r1/tests/test_local_80_add29_part2.py::test_note_s2_interpreter_flags_before_m_are_not_restricted[flag1]
+PASSED r1/tests/test_local_80_add29_part2.py::test_note_s2_interpreter_flags_before_m_are_not_restricted[flag2]
+PASSED r1/tests/test_local_80_add29_part2.py::test_GAP_s2_a_top_level_module_in_cwd_shadows_an_import_and_is_outside_every_bound_tree
+PASSED r1/tests/test_local_80_add29_part2.py::test_ok_s2_tree_digest_sees_pycache_and_mode
+PASSED r1/tests/test_local_80_add29_part2.py::test_note_s2_inherited_environment_is_not_filtered
+PASSED r1/tests/test_local_80_add29_part2.py::test_ok_n8_stop_bound_fits_the_primary_half
+======================== 18 passed, 1 warning in 0.15s =========================
+rc=0

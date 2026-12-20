@@ -1,0 +1,123 @@
+"""Local -80 addendum 29, part 2: Compute add. 86 (R11, S1-S4, N8) at e81e64194. CPU only.
+
+Validation probes call the real ``validate_specs(production=True)``; the import probe spawns a real
+``python -B -m`` child the way ``LaneServices._start_one`` does (cwd, env), with no network.
+``test_GAP_*`` pass when they demonstrate a gap; ``test_ok_*`` pass when the rule holds.
+"""
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+from r1.c3 import b4f_lane_services as LS
+
+H = "a" * 64
+
+
+def llama(*extra, model="/m/proposer.gguf"):
+    return {"name": "proposer", "argv": ["/opt/llama/llama-server", "-m", model, *extra, "--port", "18097"],
+            "port": 18097, "ready_path": "/health", "exe_sha256": H, "files_sha256": {model: H}}
+
+
+def py(tmp_path, trees=None, argv_extra=()):
+    venv = tmp_path / "venv"
+    cwd = tmp_path / "tree"
+    return {"name": "sidecar_K", "argv": [str(venv / "bin" / "python"), "-B", *argv_extra, "-m", "r1.c3.serve"],
+            "port": 18098, "ready_path": "/ready", "exe_sha256": H, "cwd": str(cwd),
+            "env": {"PYTHONPATH": str(cwd), "PYTHONNOUSERSITE": "1"},
+            "trees_sha256": trees if trees is not None else {
+                str(cwd / "r1"): H, str(venv / "lib" / "python3.11" / "site-packages"): H}}
+
+
+# ---------------------------------------------------------------- S1
+@pytest.mark.parametrize("where", ["argv", "env", "ready_path"])
+def test_ok_s1_placeholder_refused_anywhere_in_a_spec(tmp_path, where):
+    spec = py(tmp_path)
+    if where == "argv":
+        spec["argv"].append("TO_BIND: flags")
+    elif where == "env":
+        spec["env"]["X"] = "TO_BIND"
+    else:
+        spec["ready_path"] = "/TO_BIND"
+    with pytest.raises(LS.LaneServiceError, match="TO_BIND"):
+        LS.validate_specs([spec], production=True)
+
+
+# ---------------------------------------------------------------- S3
+def test_ok_s3_bound_model_passes_and_unbound_model_refused():
+    LS.validate_specs([llama()], production=True)
+    spec = llama()
+    spec["files_sha256"] = {"/m/other.gguf": H}
+    with pytest.raises(LS.LaneServiceError, match="-m model"):
+        LS.validate_specs([spec], production=True)
+
+
+@pytest.mark.parametrize("extra", [
+    ("--model", "/m/unbound.gguf"),          # same option as -m in llama.cpp; the last one wins
+    ("-hf", "org/repo:Q4_K_M"),              # model fetched from a hub
+    ("-mu", "https://example.invalid/x.gguf"),
+    ("--lora", "/m/adapter.gguf"),           # extra weights applied to the bound model
+    ("-md", "/m/draft.gguf"),                # a second (draft) model
+])
+def test_GAP_s3_other_model_flags_pass_the_production_rule(extra):
+    out = LS.validate_specs([llama(*extra)], production=True)
+    assert out[0]["argv"][-4:-2] == list(extra)
+
+
+# ---------------------------------------------------------------- S2
+def test_ok_s2_compliant_python_spec_passes(tmp_path):
+    LS.validate_specs([py(tmp_path)], production=True)
+
+
+def test_GAP_s2_one_subdirectory_of_site_packages_satisfies_the_venv_rule(tmp_path):
+    venv, cwd = tmp_path / "venv", tmp_path / "tree"
+    trees = {str(cwd / "r1"): H, str(venv / "lib" / "python3.11" / "site-packages" / "six_only"): H}
+    LS.validate_specs([py(tmp_path, trees)], production=True)  # torch and the rest are unbound
+
+
+@pytest.mark.parametrize("flag", [("-E",), ("-X", "pycache_prefix=/tmp/x"), ("-W", "ignore")])
+def test_note_s2_interpreter_flags_before_m_are_not_restricted(tmp_path, flag):
+    LS.validate_specs([py(tmp_path, argv_extra=flag)], production=True)
+
+
+def test_GAP_s2_a_top_level_module_in_cwd_shadows_an_import_and_is_outside_every_bound_tree(tmp_path):
+    cwd = tmp_path / "tree"
+    pkg = cwd / "pkg"
+    pkg.mkdir(parents=True)
+    (pkg / "__init__.py").write_text("")
+    (pkg / "serve.py").write_text("import json\nprint(json.__file__)\n")
+    (cwd / "json.py").write_text("# stray top-level file, not under the bound package tree\n")
+    bound = LS.tree_sha256(pkg)
+    env = dict(os.environ, PYTHONPATH=str(cwd), PYTHONNOUSERSITE="1")
+    out = subprocess.run([sys.executable, "-B", "-m", "pkg.serve"], cwd=cwd, env=env,
+                         capture_output=True, text=True, timeout=60, check=True).stdout.strip()
+    assert Path(out) == cwd / "json.py"           # the stray file was imported
+    assert LS.tree_sha256(pkg) == bound           # and the bound tree still verifies
+
+
+def test_ok_s2_tree_digest_sees_pycache_and_mode(tmp_path):
+    pkg = tmp_path / "pkg"
+    (pkg / "__pycache__").mkdir(parents=True)
+    (pkg / "a.py").write_text("x = 1\n")
+    d0 = LS.tree_sha256(pkg)
+    (pkg / "__pycache__" / "a.cpython-311.pyc").write_bytes(b"stale")
+    d1 = LS.tree_sha256(pkg)
+    os.chmod(pkg / "a.py", 0o755)
+    assert len({d0, d1, LS.tree_sha256(pkg)}) == 3
+
+
+def test_note_s2_inherited_environment_is_not_filtered():
+    """``_start_one`` builds ``dict(os.environ, **spec env, CUDA_VISIBLE_DEVICES=uuid)``; the forbidden
+    names are refused only in the spec, so the wrapper's own PYTHONHOME/LD_PRELOAD would pass through."""
+    src = Path(LS.__file__).read_text()
+    assert 'env = dict(os.environ, **spec.get("env", {}), CUDA_VISIBLE_DEVICES=uuid)' in src
+
+
+# ---------------------------------------------------------------- N8 (constants)
+def test_ok_n8_stop_bound_fits_the_primary_half():
+    from r1.c3 import b4f_guards as G
+    half = G.RELEASE_CALL_BOUND_SECONDS / 2.0
+    assert LS.RELEASE_STOP_BOUND_S == LS.RELEASE_TERM_WAIT_S + LS.RELEASE_KILL_WAIT_S + 2.0 == 14.0
+    assert half - LS.RELEASE_STOP_BOUND_S == 13.0 and half == 27.0

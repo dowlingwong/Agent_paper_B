@@ -1,0 +1,709 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.12.8, pytest-9.2.0, pluggy-1.7.0 -- /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/card40-venv/venv/bin/python
+rootdir: /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/local-80-add24/tip-e81e64194911da34c1dd450bdf207a2d8476b0da
+configfile: pyproject.toml
+plugins: anyio-4.14.2, langsmith-0.8.3
+collecting ... collected 168 items
+
+r1/tests/test_local_80_addendum_19_lane_selection_independent.py::test_first_k_picks_first_idle_in_frozen_order PASSED [  0%]
+r1/tests/test_local_80_addendum_19_lane_selection_independent.py::test_each_busy_field_alone_skips_the_card[processes] PASSED [  1%]
+r1/tests/test_local_80_addendum_19_lane_selection_independent.py::test_each_busy_field_alone_skips_the_card[contexts] PASSED [  1%]
+r1/tests/test_local_80_addendum_19_lane_selection_independent.py::test_each_busy_field_alone_skips_the_card[excess_memory_bytes] PASSED [  2%]
+r1/tests/test_local_80_addendum_19_lane_selection_independent.py::test_each_busy_field_alone_skips_the_card[leases] PASSED [  2%]
+r1/tests/test_local_80_addendum_19_lane_selection_independent.py::test_each_busy_field_alone_skips_the_card[utilization] PASSED [  3%]
+r1/tests/test_local_80_addendum_19_lane_selection_independent.py::test_all_busy_holds_without_choosing PASSED [  4%]
+r1/tests/test_local_80_addendum_19_lane_selection_independent.py::test_bound_lane_never_switches PASSED [  4%]
+r1/tests/test_local_80_addendum_19_lane_selection_independent.py::test_binding_state_conflicts_refused[None-False] PASSED [  5%]
+r1/tests/test_local_80_addendum_19_lane_selection_independent.py::test_binding_state_conflicts_refused[GPU-abc00005-1111-2222-3333-000000000005-True] PASSED [  5%]
+r1/tests/test_local_80_addendum_19_lane_selection_independent.py::test_binding_state_conflicts_refused[GPU-not-frozen-False] PASSED [  6%]
+r1/tests/test_local_80_addendum_19_lane_selection_independent.py::test_binding_state_conflicts_refused[GPU-abc00005-1111-2222-3333-000000000005-None] PASSED [  7%]
+r1/tests/test_local_80_addendum_19_lane_selection_independent.py::test_binding_state_conflicts_refused[None-None] PASSED [  7%]
+r1/tests/test_local_80_addendum_19_lane_selection_independent.py::test_binding_state_conflicts_refused[None-1] PASSED [  8%]
+r1/tests/test_local_80_addendum_19_lane_selection_independent.py::test_frozen_set_shape_refused[order0] PASSED [  8%]
+r1/tests/test_local_80_addendum_19_lane_selection_independent.py::test_frozen_set_shape_refused[order1] PASSED [  9%]
+r1/tests/test_local_80_addendum_19_lane_selection_independent.py::test_frozen_set_shape_refused[order2] PASSED [ 10%]
+r1/tests/test_local_80_addendum_19_lane_selection_independent.py::test_frozen_set_shape_refused[order3] PASSED [ 10%]
+r1/tests/test_local_80_addendum_19_lane_selection_independent.py::test_frozen_set_shape_refused[order4] PASSED [ 11%]
+r1/tests/test_local_80_addendum_19_lane_selection_independent.py::test_frozen_set_shape_refused[order5] PASSED [ 11%]
+r1/tests/test_local_80_addendum_19_lane_selection_independent.py::test_frozen_set_shape_refused[order6] PASSED [ 12%]
+r1/tests/test_local_80_addendum_19_lane_selection_independent.py::test_bad_or_incomplete_probe_holds[<lambda>0] PASSED [ 13%]
+r1/tests/test_local_80_addendum_19_lane_selection_independent.py::test_bad_or_incomplete_probe_holds[<lambda>1] PASSED [ 13%]
+r1/tests/test_local_80_addendum_19_lane_selection_independent.py::test_bad_or_incomplete_probe_holds[<lambda>2] PASSED [ 14%]
+r1/tests/test_local_80_addendum_19_lane_selection_independent.py::test_bad_or_incomplete_probe_holds[<lambda>3] PASSED [ 14%]
+r1/tests/test_local_80_addendum_19_lane_selection_independent.py::test_bad_or_incomplete_probe_holds[<lambda>4] PASSED [ 15%]
+r1/tests/test_local_80_addendum_19_lane_selection_independent.py::test_bad_or_incomplete_probe_holds[<lambda>5] PASSED [ 16%]
+r1/tests/test_local_80_addendum_19_lane_selection_independent.py::test_bad_or_incomplete_probe_holds[<lambda>6] PASSED [ 16%]
+r1/tests/test_local_80_addendum_19_lane_selection_independent.py::test_bad_or_incomplete_probe_holds[<lambda>7] PASSED [ 17%]
+r1/tests/test_local_80_addendum_19_lane_selection_independent.py::test_missing_receipt_fails_closed PASSED [ 17%]
+r1/tests/test_local_80_addendum_19_lane_selection_independent.py::test_FINDING_stale_receipt_is_not_detectable_by_the_function PASSED [ 18%]
+r1/tests/test_local_80_addendum_19_lane_selection_independent.py::test_FINDING_once_only_binding_is_not_enforced_by_code PASSED [ 19%]
+r1/tests/test_local_80_addendum_19b_binder_guard_independent.py::test_first_entry_binds_first_idle_in_frozen_order FAILED [ 19%]
+r1/tests/test_local_80_addendum_19b_binder_guard_independent.py::test_choose_never_called_after_record FAILED [ 20%]
+r1/tests/test_local_80_addendum_19b_binder_guard_independent.py::test_all_busy_holds_without_record FAILED [ 20%]
+r1/tests/test_local_80_addendum_19b_binder_guard_independent.py::test_epoch_from_previous_lock_refused FAILED [ 21%]
+r1/tests/test_local_80_addendum_19b_binder_guard_independent.py::test_entry_outside_lock_refused FAILED [ 22%]
+r1/tests/test_local_80_addendum_19b_binder_guard_independent.py::test_probe_age_window[0.0-True] FAILED [ 22%]
+r1/tests/test_local_80_addendum_19b_binder_guard_independent.py::test_probe_age_window[60.0-True] FAILED [ 23%]
+r1/tests/test_local_80_addendum_19b_binder_guard_independent.py::test_probe_age_window[60.0001-False] FAILED [ 23%]
+r1/tests/test_local_80_addendum_19b_binder_guard_independent.py::test_probe_age_window[-0.001-False] FAILED [ 24%]
+r1/tests/test_local_80_addendum_19b_binder_guard_independent.py::test_probe_time_type_refused[1766000000] FAILED [ 25%]
+r1/tests/test_local_80_addendum_19b_binder_guard_independent.py::test_probe_time_type_refused[None] FAILED [ 25%]
+r1/tests/test_local_80_addendum_19b_binder_guard_independent.py::test_probe_time_type_refused[1] FAILED [ 26%]
+r1/tests/test_local_80_addendum_19b_binder_guard_independent.py::test_probe_time_type_refused[nan] FAILED [ 26%]
+r1/tests/test_local_80_addendum_19b_binder_guard_independent.py::test_probe_time_type_refused[inf] FAILED [ 27%]
+r1/tests/test_local_80_addendum_19b_binder_guard_independent.py::test_probe_time_type_refused[True] FAILED [ 27%]
+r1/tests/test_local_80_addendum_19b_binder_guard_independent.py::test_second_binder_same_dir_refused_while_locked FAILED [ 28%]
+r1/tests/test_local_80_addendum_19b_binder_guard_independent.py::test_lock_contention_from_other_thread FAILED [ 29%]
+r1/tests/test_local_80_addendum_19b_binder_guard_independent.py::test_record_from_other_frozen_set_refused FAILED [ 29%]
+r1/tests/test_local_80_addendum_19b_binder_guard_independent.py::test_tampered_record_refused FAILED [ 30%]
+r1/tests/test_local_80_addendum_19b_binder_guard_independent.py::test_duplicate_key_record_refused FAILED [ 30%]
+r1/tests/test_local_80_addendum_19b_binder_guard_independent.py::test_bound_alias_row_refused FAILED [ 31%]
+r1/tests/test_local_80_addendum_19b_binder_guard_independent.py::test_record_and_directory_fsynced_before_return FAILED [ 32%]
+r1/tests/test_local_80_addendum_19b_binder_guard_independent.py::test_FINDING_record_loss_reopens_selection FAILED [ 32%]
+r1/tests/test_local_80_addendum_19b_binder_guard_independent.py::test_FINDING_fresh_dir_restart_rebinds FAILED [ 33%]
+r1/tests/test_local_80_addendum_19b_binder_guard_independent.py::test_FINDING_self_consistent_replacement_record_accepted FAILED [ 33%]
+r1/tests/test_local_80_addendum_19b_binder_guard_independent.py::test_FINDING_probe_freshness_is_caller_attested FAILED [ 34%]
+r1/tests/test_local_80_addendum_19b_binder_guard_independent.py::test_guard_accepts_serialized_request PASSED [ 35%]
+r1/tests/test_local_80_addendum_19b_binder_guard_independent.py::test_guard_refuses[{"model":"m"}] PASSED [ 35%]
+r1/tests/test_local_80_addendum_19b_binder_guard_independent.py::test_guard_refuses[{"max_tokens":1025}] PASSED [ 36%]
+r1/tests/test_local_80_addendum_19b_binder_guard_independent.py::test_guard_refuses[{"max_tokens":1024.0}] PASSED [ 36%]
+r1/tests/test_local_80_addendum_19b_binder_guard_independent.py::test_guard_refuses[{"max_tokens":true}] PASSED [ 37%]
+r1/tests/test_local_80_addendum_19b_binder_guard_independent.py::test_guard_refuses[{"max_tokens":"1024"}] PASSED [ 38%]
+r1/tests/test_local_80_addendum_19b_binder_guard_independent.py::test_guard_refuses[{"max_tokens":-1}] PASSED [ 38%]
+r1/tests/test_local_80_addendum_19b_binder_guard_independent.py::test_guard_refuses[{"max_tokens":null}] PASSED [ 39%]
+r1/tests/test_local_80_addendum_19b_binder_guard_independent.py::test_guard_refuses[{"max_completion_tokens":1024}] PASSED [ 39%]
+r1/tests/test_local_80_addendum_19b_binder_guard_independent.py::test_guard_refuses[{"n_predict":1024}] PASSED [ 40%]
+r1/tests/test_local_80_addendum_19b_binder_guard_independent.py::test_guard_refuses[{"max_tokens":1024,"n_predict":1024}] PASSED [ 41%]
+r1/tests/test_local_80_addendum_19b_binder_guard_independent.py::test_guard_refuses[{"max_tokens":1024,"max_completion_tokens":1024}] PASSED [ 41%]
+r1/tests/test_local_80_addendum_19b_binder_guard_independent.py::test_guard_refuses[{"max_tokens":1024,"max_new_tokens":1024}] PASSED [ 42%]
+r1/tests/test_local_80_addendum_19b_binder_guard_independent.py::test_guard_refuses[{"max_tokens":1024,"max_tokens":99999}] PASSED [ 42%]
+r1/tests/test_local_80_addendum_19b_binder_guard_independent.py::test_guard_refuses[{"max_tokens":1024,"max\u005ftokens":99999}] PASSED [ 43%]
+r1/tests/test_local_80_addendum_19b_binder_guard_independent.py::test_guard_refuses[{"max_tokens":1024,"messages":[{"a":1,"a":2}]}] PASSED [ 44%]
+r1/tests/test_local_80_addendum_19b_binder_guard_independent.py::test_guard_refuses[{"max_tokens":1024,"x":NaN}] PASSED [ 44%]
+r1/tests/test_local_80_addendum_19b_binder_guard_independent.py::test_guard_refuses[[{"max_tokens":1024}]] PASSED [ 45%]
+r1/tests/test_local_80_addendum_19b_binder_guard_independent.py::test_guard_refuses[{"max_tokens":1024} {}] PASSED [ 45%]
+r1/tests/test_local_80_addendum_19b_binder_guard_independent.py::test_guard_refuses_str_and_foreign_limit PASSED [ 46%]
+r1/tests/test_local_80_addendum_19b_binder_guard_independent.py::test_guard_conformance_limit_128 PASSED [ 47%]
+r1/tests/test_local_80_addendum_19b_binder_guard_independent.py::test_NOTE_guard_limit_type_not_strict FAILED [ 47%]
+r1/tests/test_local_80_addendum_19b_live_client_b2.py::test_real_tap_seals_sent_and_received_bytes PASSED [ 48%]
+r1/tests/test_local_80_addendum_19b_live_client_b2.py::test_length_stop_blanked_and_sealed PASSED [ 48%]
+r1/tests/test_local_80_addendum_19b_live_client_b2.py::test_per_call_extra_body_dropping_cap_is_refused_before_send PASSED [ 49%]
+r1/tests/test_local_80_addendum_19b_live_client_b2.py::test_guard_refusal_is_not_retryable PASSED [ 50%]
+r1/tests/test_local_80_addendum_19b_live_client_b2.py::test_server_over_cap_raises PASSED [ 50%]
+r1/tests/test_local_80_addendum_19b_live_client_b2.py::test_5xx_stays_retryable_under_harness_policy PASSED [ 51%]
+r1/tests/test_local_80_addendum_19b_live_client_b2.py::test_harness_retry_after_5xx_then_success_records_one_call FAILED [ 51%]
+r1/tests/test_local_80_addendum_19b_live_client_b2.py::test_FINDING_failed_attempt_bytes_not_in_sealed_record FAILED [ 52%]
+r1/tests/test_local_80_addendum_19b_live_client_b2.py::test_content_not_compared_with_raw_bytes_NOTE PASSED [ 52%]
+r1/tests/test_local_80_addendum_19b_worker_accounting_independent.py::test_consistent_campaign_agrees FAILED [ 53%]
+r1/tests/test_local_80_addendum_19b_worker_accounting_independent.py::test_runs_vs_invocations_mismatch_stops PASSED [ 54%]
+r1/tests/test_local_80_addendum_19b_worker_accounting_independent.py::test_FINDING_real_run_without_event_still_agrees FAILED [ 54%]
+r1/tests/test_local_80_addendum_19b_worker_accounting_independent.py::test_FINDING_missing_event_stream_still_agrees FAILED [ 55%]
+r1/tests/test_local_80_addendum_19b_worker_accounting_independent.py::test_FINDING_synthetic_event_not_tied_to_an_invalid_proposal FAILED [ 55%]
+r1/tests/test_local_80_addendum_19b_worker_accounting_independent.py::test_FINDING_charged_sends_not_compared PASSED [ 56%]
+r1/tests/test_local_80_addendum_24_attacks_abcd.py::test_A_live_wire_is_admitted PASSED [ 57%]
+r1/tests/test_local_80_addendum_24_attacks_abcd.py::test_B_uncapped_body_refused_by_guard[<lambda>0] PASSED [ 57%]
+r1/tests/test_local_80_addendum_24_attacks_abcd.py::test_B_uncapped_body_refused_by_guard[<lambda>1] PASSED [ 58%]
+r1/tests/test_local_80_addendum_24_attacks_abcd.py::test_B_uncapped_body_refused_by_guard[<lambda>2] PASSED [ 58%]
+r1/tests/test_local_80_addendum_24_attacks_abcd.py::test_B_per_call_override_never_sent PASSED [ 59%]
+r1/tests/test_local_80_addendum_24_attacks_abcd.py::test_C_replay_binds_sent_bytes PASSED [ 60%]
+r1/tests/test_local_80_addendum_24_attacks_abcd.py::test_D_length_content_never_reaches_parser[{"edit": 1}] PASSED [ 60%]
+r1/tests/test_local_80_addendum_24_attacks_abcd.py::test_D_length_content_never_reaches_parser[{"edit": 1] PASSED [ 61%]
+r1/tests/test_local_80_addendum_24_proposals_ported.py::test_limit_constant_and_serialised_cap PASSED [ 61%]
+r1/tests/test_local_80_addendum_24_proposals_ported.py::test_serialise_refuses_non_frozen_templates[bad0] PASSED [ 62%]
+r1/tests/test_local_80_addendum_24_proposals_ported.py::test_serialise_refuses_non_frozen_templates[bad1] PASSED [ 63%]
+r1/tests/test_local_80_addendum_24_proposals_ported.py::test_serialise_refuses_non_frozen_templates[bad2] PASSED [ 63%]
+r1/tests/test_local_80_addendum_24_proposals_ported.py::test_serialise_refuses_non_frozen_templates[bad3] PASSED [ 64%]
+r1/tests/test_local_80_addendum_24_proposals_ported.py::test_serialise_refuses_non_frozen_templates[bad4] PASSED [ 64%]
+r1/tests/test_local_80_addendum_24_proposals_ported.py::test_serialise_refuses_non_frozen_templates[bad5] PASSED [ 65%]
+r1/tests/test_local_80_addendum_24_proposals_ported.py::test_serialise_refuses_non_frozen_templates[bad6] PASSED [ 66%]
+r1/tests/test_local_80_addendum_24_proposals_ported.py::test_serialise_refuses_non_frozen_templates[bad7] PASSED [ 66%]
+r1/tests/test_local_80_addendum_24_proposals_ported.py::test_serialise_refuses_non_frozen_templates[bad8] PASSED [ 67%]
+r1/tests/test_local_80_addendum_24_proposals_ported.py::test_serialise_refuses_non_frozen_templates[bad9] PASSED [ 67%]
+r1/tests/test_local_80_addendum_24_proposals_ported.py::test_serialise_refuses_non_frozen_templates[None] PASSED [ 68%]
+r1/tests/test_local_80_addendum_24_proposals_ported.py::test_serialise_does_not_mutate_template PASSED [ 69%]
+r1/tests/test_local_80_addendum_24_proposals_ported.py::test_admit_exact_bytes PASSED [ 69%]
+r1/tests/test_local_80_addendum_24_proposals_ported.py::test_admit_refuses_altered_wire[<lambda>0] PASSED [ 70%]
+r1/tests/test_local_80_addendum_24_proposals_ported.py::test_admit_refuses_altered_wire[<lambda>1] PASSED [ 70%]
+r1/tests/test_local_80_addendum_24_proposals_ported.py::test_admit_refuses_altered_wire[<lambda>2] PASSED [ 71%]
+r1/tests/test_local_80_addendum_24_proposals_ported.py::test_admit_refuses_altered_wire[<lambda>3] PASSED [ 72%]
+r1/tests/test_local_80_addendum_24_proposals_ported.py::test_admit_refuses_altered_wire[<lambda>4] PASSED [ 72%]
+r1/tests/test_local_80_addendum_24_proposals_ported.py::test_admit_refuses_altered_wire[<lambda>5] PASSED [ 73%]
+r1/tests/test_local_80_addendum_24_proposals_ported.py::test_admit_refuses_altered_wire[<lambda>6] PASSED [ 73%]
+r1/tests/test_local_80_addendum_24_proposals_ported.py::test_admit_refuses_altered_wire[<lambda>7] PASSED [ 74%]
+r1/tests/test_local_80_addendum_24_proposals_ported.py::test_admit_accepts_same_body_other_bytes_B2[<lambda>0] PASSED [ 75%]
+r1/tests/test_local_80_addendum_24_proposals_ported.py::test_admit_accepts_same_body_other_bytes_B2[<lambda>1] PASSED [ 75%]
+r1/tests/test_local_80_addendum_24_proposals_ported.py::test_consume_refuses_extra_response_field PASSED [ 76%]
+r1/tests/test_local_80_addendum_24_proposals_ported.py::test_admit_refuses_a_different_call PASSED [ 76%]
+r1/tests/test_local_80_addendum_24_proposals_ported.py::test_length_is_never_parsed[{"edit": 1}] PASSED [ 77%]
+r1/tests/test_local_80_addendum_24_proposals_ported.py::test_length_is_never_parsed[{"edit": 1] PASSED [ 77%]
+r1/tests/test_local_80_addendum_24_proposals_ported.py::test_length_is_never_parsed[] PASSED [ 78%]
+r1/tests/test_local_80_addendum_24_proposals_ported.py::test_length_is_never_parsed[not json] PASSED [ 79%]
+r1/tests/test_local_80_addendum_24_proposals_ported.py::test_length_below_limit_context_clamp_is_still_length PASSED [ 79%]
+r1/tests/test_local_80_addendum_24_proposals_ported.py::test_stop_is_parsed_exactly_once PASSED [ 80%]
+r1/tests/test_local_80_addendum_24_proposals_ported.py::test_consume_refuses_untrusted_responses[resp0] PASSED [ 80%]
+r1/tests/test_local_80_addendum_24_proposals_ported.py::test_consume_refuses_untrusted_responses[resp1] PASSED [ 81%]
+r1/tests/test_local_80_addendum_24_proposals_ported.py::test_consume_refuses_untrusted_responses[resp2] FAILED [ 82%]
+r1/tests/test_local_80_addendum_24_proposals_ported.py::test_consume_refuses_untrusted_responses[resp3] PASSED [ 82%]
+r1/tests/test_local_80_addendum_24_proposals_ported.py::test_consume_refuses_untrusted_responses[resp4] PASSED [ 83%]
+r1/tests/test_local_80_addendum_24_proposals_ported.py::test_consume_refuses_untrusted_responses[resp5] PASSED [ 83%]
+r1/tests/test_local_80_addendum_24_proposals_ported.py::test_consume_refuses_untrusted_responses[resp6] PASSED [ 84%]
+r1/tests/test_local_80_addendum_24_proposals_ported.py::test_consume_refuses_untrusted_responses[resp7] PASSED [ 85%]
+r1/tests/test_local_80_addendum_24_proposals_ported.py::test_consume_refuses_untrusted_responses[resp8] PASSED [ 85%]
+r1/tests/test_local_80_addendum_24_proposals_ported.py::test_consume_refuses_untrusted_responses[resp9] PASSED [ 86%]
+r1/tests/test_local_80_addendum_24_proposals_ported.py::test_consume_refuses_untrusted_responses[resp10] PASSED [ 86%]
+r1/tests/test_local_80_addendum_24_proposals_ported.py::test_consume_refuses_untrusted_responses[resp11] PASSED [ 87%]
+r1/tests/test_local_80_addendum_24_proposals_ported.py::test_consume_refuses_untrusted_responses[resp12] PASSED [ 88%]
+r1/tests/test_local_80_addendum_24_proposals_ported.py::test_consume_refuses_untrusted_responses[resp13] PASSED [ 88%]
+r1/tests/test_local_80_addendum_24_proposals_ported.py::test_consume_refuses_untrusted_responses[resp14] PASSED [ 89%]
+r1/tests/test_local_80_addendum_24_proposals_ported.py::test_consume_refuses_two_choices PASSED [ 89%]
+r1/tests/test_local_80_addendum_24_proposals_ported.py::test_consume_refuses_wire_not_matching_template PASSED [ 90%]
+r1/tests/test_local_80_addendum_24_proposals_ported.py::test_replay_counters_and_explicit_denominators FAILED [ 91%]
+r1/tests/test_local_80_addendum_24_proposals_ported.py::test_replay_does_not_parse_length_rows PASSED [ 91%]
+r1/tests/test_local_80_addendum_24_proposals_ported.py::test_replay_refuses_forbidden_rows_even_with_a_matching_seal[1-edit-value0] PASSED [ 92%]
+r1/tests/test_local_80_addendum_24_proposals_ported.py::test_replay_refuses_forbidden_rows_even_with_a_matching_seal[1-worker-True] PASSED [ 92%]
+r1/tests/test_local_80_addendum_24_proposals_ported.py::test_replay_refuses_forbidden_rows_even_with_a_matching_seal[2-worker-True] PASSED [ 93%]
+r1/tests/test_local_80_addendum_24_proposals_ported.py::test_replay_refuses_forbidden_rows_even_with_a_matching_seal[1-worker-0] PASSED [ 94%]
+r1/tests/test_local_80_addendum_24_proposals_ported.py::test_replay_refuses_forbidden_rows_even_with_a_matching_seal[0-edit-value4] PASSED [ 94%]
+r1/tests/test_local_80_addendum_24_proposals_ported.py::test_replay_refuses_forbidden_rows_even_with_a_matching_seal[3-index-4] PASSED [ 95%]
+r1/tests/test_local_80_addendum_24_proposals_ported.py::test_replay_refuses_tamper_reorder_drop_and_extra_calls PASSED [ 95%]
+r1/tests/test_local_80_addendum_24_proposals_ported.py::test_replay_call_cap_is_80 PASSED [ 96%]
+r1/tests/test_local_80_addendum_24_proposals_ported.py::test_replay_empty_campaign_rates_are_undefined PASSED [ 97%]
+r1/tests/test_local_80_addendum_24_proposals_ported.py::test_replay_refuses_bad_call_counts[-1] PASSED [ 97%]
+r1/tests/test_local_80_addendum_24_proposals_ported.py::test_replay_refuses_bad_call_counts[True] PASSED [ 98%]
+r1/tests/test_local_80_addendum_24_proposals_ported.py::test_replay_refuses_bad_call_counts[1.0] PASSED [ 98%]
+r1/tests/test_local_80_addendum_24_proposals_ported.py::test_replay_refuses_bad_call_counts[1] PASSED [ 99%]
+r1/tests/test_local_80_addendum_24_proposals_ported.py::test_replay_refuses_bad_call_counts[81] PASSED [100%]
+
+=================================== FAILURES ===================================
+______________ test_first_entry_binds_first_idle_in_frozen_order _______________
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-385/test_first_entry_binds_first_i0')
+
+    def test_first_entry_binds_first_idle_in_frozen_order(tmp_path):
+>       b = L.LaneBinder(tmp_path, IDS, clock=Clock(T0 + 1))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: LaneBinder.__init__() missing 2 required keyword-only arguments: 'lane_id' and 'probe_sha256'
+
+r1/tests/test_local_80_addendum_19b_binder_guard_independent.py:50: TypeError
+____________________ test_choose_never_called_after_record _____________________
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-385/test_choose_never_called_after0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10d0ed4c0>
+
+    def test_choose_never_called_after_record(tmp_path, monkeypatch):
+>       b = L.LaneBinder(tmp_path, IDS, clock=Clock(T0 + 1))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: LaneBinder.__init__() missing 2 required keyword-only arguments: 'lane_id' and 'probe_sha256'
+
+r1/tests/test_local_80_addendum_19b_binder_guard_independent.py:56: TypeError
+______________________ test_all_busy_holds_without_record ______________________
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-385/test_all_busy_holds_without_re0')
+
+    def test_all_busy_holds_without_record(tmp_path):
+>       b = L.LaneBinder(tmp_path, IDS, clock=Clock(T0 + 1))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: LaneBinder.__init__() missing 2 required keyword-only arguments: 'lane_id' and 'probe_sha256'
+
+r1/tests/test_local_80_addendum_19b_binder_guard_independent.py:65: TypeError
+____________________ test_epoch_from_previous_lock_refused _____________________
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-385/test_epoch_from_previous_lock_0')
+
+    def test_epoch_from_previous_lock_refused(tmp_path):
+>       b = L.LaneBinder(tmp_path, IDS, clock=Clock(T0 + 1))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: LaneBinder.__init__() missing 2 required keyword-only arguments: 'lane_id' and 'probe_sha256'
+
+r1/tests/test_local_80_addendum_19b_binder_guard_independent.py:71: TypeError
+_______________________ test_entry_outside_lock_refused ________________________
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-385/test_entry_outside_lock_refuse0')
+
+    def test_entry_outside_lock_refused(tmp_path):
+>       b = L.LaneBinder(tmp_path, IDS, clock=Clock(T0 + 1))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: LaneBinder.__init__() missing 2 required keyword-only arguments: 'lane_id' and 'probe_sha256'
+
+r1/tests/test_local_80_addendum_19b_binder_guard_independent.py:80: TypeError
+_______________________ test_probe_age_window[0.0-True] ________________________
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-385/test_probe_age_window_0_0_True0')
+age = 0.0, ok = True
+
+    @pytest.mark.parametrize("age, ok", [(0.0, True), (60.0, True), (60.0001, False), (-0.001, False)])
+    def test_probe_age_window(tmp_path, age, ok):
+>       b = L.LaneBinder(tmp_path, IDS, clock=Clock(T0 + age))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: LaneBinder.__init__() missing 2 required keyword-only arguments: 'lane_id' and 'probe_sha256'
+
+r1/tests/test_local_80_addendum_19b_binder_guard_independent.py:87: TypeError
+_______________________ test_probe_age_window[60.0-True] _______________________
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-385/test_probe_age_window_60_0_Tru0')
+age = 60.0, ok = True
+
+    @pytest.mark.parametrize("age, ok", [(0.0, True), (60.0, True), (60.0001, False), (-0.001, False)])
+    def test_probe_age_window(tmp_path, age, ok):
+>       b = L.LaneBinder(tmp_path, IDS, clock=Clock(T0 + age))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: LaneBinder.__init__() missing 2 required keyword-only arguments: 'lane_id' and 'probe_sha256'
+
+r1/tests/test_local_80_addendum_19b_binder_guard_independent.py:87: TypeError
+_____________________ test_probe_age_window[60.0001-False] _____________________
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-385/test_probe_age_window_60_0001_0')
+age = 60.0001, ok = False
+
+    @pytest.mark.parametrize("age, ok", [(0.0, True), (60.0, True), (60.0001, False), (-0.001, False)])
+    def test_probe_age_window(tmp_path, age, ok):
+>       b = L.LaneBinder(tmp_path, IDS, clock=Clock(T0 + age))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: LaneBinder.__init__() missing 2 required keyword-only arguments: 'lane_id' and 'probe_sha256'
+
+r1/tests/test_local_80_addendum_19b_binder_guard_independent.py:87: TypeError
+_____________________ test_probe_age_window[-0.001-False] ______________________
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-385/test_probe_age_window__0_001_F0')
+age = -0.001, ok = False
+
+    @pytest.mark.parametrize("age, ok", [(0.0, True), (60.0, True), (60.0001, False), (-0.001, False)])
+    def test_probe_age_window(tmp_path, age, ok):
+>       b = L.LaneBinder(tmp_path, IDS, clock=Clock(T0 + age))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: LaneBinder.__init__() missing 2 required keyword-only arguments: 'lane_id' and 'probe_sha256'
+
+r1/tests/test_local_80_addendum_19b_binder_guard_independent.py:87: TypeError
+___________________ test_probe_time_type_refused[1766000000] ___________________
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-385/test_probe_time_type_refused_10')
+at = 1766000000
+
+    @pytest.mark.parametrize("at", [int(T0), None, "1", float("nan"), float("inf"), True])
+    def test_probe_time_type_refused(tmp_path, at):
+>       b = L.LaneBinder(tmp_path, IDS, clock=Clock(T0))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: LaneBinder.__init__() missing 2 required keyword-only arguments: 'lane_id' and 'probe_sha256'
+
+r1/tests/test_local_80_addendum_19b_binder_guard_independent.py:97: TypeError
+______________________ test_probe_time_type_refused[None] ______________________
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-385/test_probe_time_type_refused_N0')
+at = None
+
+    @pytest.mark.parametrize("at", [int(T0), None, "1", float("nan"), float("inf"), True])
+    def test_probe_time_type_refused(tmp_path, at):
+>       b = L.LaneBinder(tmp_path, IDS, clock=Clock(T0))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: LaneBinder.__init__() missing 2 required keyword-only arguments: 'lane_id' and 'probe_sha256'
+
+r1/tests/test_local_80_addendum_19b_binder_guard_independent.py:97: TypeError
+_______________________ test_probe_time_type_refused[1] ________________________
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-385/test_probe_time_type_refused_11')
+at = '1'
+
+    @pytest.mark.parametrize("at", [int(T0), None, "1", float("nan"), float("inf"), True])
+    def test_probe_time_type_refused(tmp_path, at):
+>       b = L.LaneBinder(tmp_path, IDS, clock=Clock(T0))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: LaneBinder.__init__() missing 2 required keyword-only arguments: 'lane_id' and 'probe_sha256'
+
+r1/tests/test_local_80_addendum_19b_binder_guard_independent.py:97: TypeError
+______________________ test_probe_time_type_refused[nan] _______________________
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-385/test_probe_time_type_refused_n1')
+at = nan
+
+    @pytest.mark.parametrize("at", [int(T0), None, "1", float("nan"), float("inf"), True])
+    def test_probe_time_type_refused(tmp_path, at):
+>       b = L.LaneBinder(tmp_path, IDS, clock=Clock(T0))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: LaneBinder.__init__() missing 2 required keyword-only arguments: 'lane_id' and 'probe_sha256'
+
+r1/tests/test_local_80_addendum_19b_binder_guard_independent.py:97: TypeError
+______________________ test_probe_time_type_refused[inf] _______________________
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-385/test_probe_time_type_refused_i0')
+at = inf
+
+    @pytest.mark.parametrize("at", [int(T0), None, "1", float("nan"), float("inf"), True])
+    def test_probe_time_type_refused(tmp_path, at):
+>       b = L.LaneBinder(tmp_path, IDS, clock=Clock(T0))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: LaneBinder.__init__() missing 2 required keyword-only arguments: 'lane_id' and 'probe_sha256'
+
+r1/tests/test_local_80_addendum_19b_binder_guard_independent.py:97: TypeError
+______________________ test_probe_time_type_refused[True] ______________________
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-385/test_probe_time_type_refused_T0')
+at = True
+
+    @pytest.mark.parametrize("at", [int(T0), None, "1", float("nan"), float("inf"), True])
+    def test_probe_time_type_refused(tmp_path, at):
+>       b = L.LaneBinder(tmp_path, IDS, clock=Clock(T0))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: LaneBinder.__init__() missing 2 required keyword-only arguments: 'lane_id' and 'probe_sha256'
+
+r1/tests/test_local_80_addendum_19b_binder_guard_independent.py:97: TypeError
+_______________ test_second_binder_same_dir_refused_while_locked _______________
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-385/test_second_binder_same_dir_re0')
+
+    def test_second_binder_same_dir_refused_while_locked(tmp_path):
+>       a = L.LaneBinder(tmp_path, IDS, clock=Clock(T0))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: LaneBinder.__init__() missing 2 required keyword-only arguments: 'lane_id' and 'probe_sha256'
+
+r1/tests/test_local_80_addendum_19b_binder_guard_independent.py:103: TypeError
+____________________ test_lock_contention_from_other_thread ____________________
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-385/test_lock_contention_from_othe0')
+
+    def test_lock_contention_from_other_thread(tmp_path):
+>       a = L.LaneBinder(tmp_path, IDS, clock=Clock(T0))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: LaneBinder.__init__() missing 2 required keyword-only arguments: 'lane_id' and 'probe_sha256'
+
+r1/tests/test_local_80_addendum_19b_binder_guard_independent.py:112: TypeError
+__________________ test_record_from_other_frozen_set_refused ___________________
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-385/test_record_from_other_frozen_0')
+
+    def test_record_from_other_frozen_set_refused(tmp_path):
+        other = IDS[1:] + IDS[:1]
+>       bind(L.LaneBinder(tmp_path, other, clock=Clock(T0)))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: LaneBinder.__init__() missing 2 required keyword-only arguments: 'lane_id' and 'probe_sha256'
+
+r1/tests/test_local_80_addendum_19b_binder_guard_independent.py:131: TypeError
+_________________________ test_tampered_record_refused _________________________
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-385/test_tampered_record_refused0')
+
+    def test_tampered_record_refused(tmp_path):
+>       b = L.LaneBinder(tmp_path, IDS, clock=Clock(T0))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: LaneBinder.__init__() missing 2 required keyword-only arguments: 'lane_id' and 'probe_sha256'
+
+r1/tests/test_local_80_addendum_19b_binder_guard_independent.py:137: TypeError
+______________________ test_duplicate_key_record_refused _______________________
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-385/test_duplicate_key_record_refu0')
+
+    def test_duplicate_key_record_refused(tmp_path):
+>       b = L.LaneBinder(tmp_path, IDS, clock=Clock(T0))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: LaneBinder.__init__() missing 2 required keyword-only arguments: 'lane_id' and 'probe_sha256'
+
+r1/tests/test_local_80_addendum_19b_binder_guard_independent.py:148: TypeError
+_________________________ test_bound_alias_row_refused _________________________
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-385/test_bound_alias_row_refused0')
+
+    def test_bound_alias_row_refused(tmp_path):
+>       b = L.LaneBinder(tmp_path, IDS, clock=Clock(T0))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: LaneBinder.__init__() missing 2 required keyword-only arguments: 'lane_id' and 'probe_sha256'
+
+r1/tests/test_local_80_addendum_19b_binder_guard_independent.py:158: TypeError
+_______________ test_record_and_directory_fsynced_before_return ________________
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-385/test_record_and_directory_fsyn0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10d0ec8c0>
+
+    def test_record_and_directory_fsynced_before_return(tmp_path, monkeypatch):
+        calls = []
+        real = os.fsync
+        monkeypatch.setattr(L.os, "fsync", lambda fd: (calls.append(fd), real(fd))[1])
+>       b = L.LaneBinder(tmp_path, IDS, clock=Clock(T0))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: LaneBinder.__init__() missing 2 required keyword-only arguments: 'lane_id' and 'probe_sha256'
+
+r1/tests/test_local_80_addendum_19b_binder_guard_independent.py:171: TypeError
+__________________ test_FINDING_record_loss_reopens_selection __________________
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-385/test_FINDING_record_loss_reope0')
+
+    def test_FINDING_record_loss_reopens_selection(tmp_path):
+        """Deleting the record (or a restart pointed at another state_dir) silently re-binds:
+        first_k is derived only from the record's absence, with no second anchor."""
+>       b = L.LaneBinder(tmp_path, IDS, clock=Clock(T0))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: LaneBinder.__init__() missing 2 required keyword-only arguments: 'lane_id' and 'probe_sha256'
+
+r1/tests/test_local_80_addendum_19b_binder_guard_independent.py:181: TypeError
+____________________ test_FINDING_fresh_dir_restart_rebinds ____________________
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-385/test_FINDING_fresh_dir_restart0')
+
+    def test_FINDING_fresh_dir_restart_rebinds(tmp_path):
+        a, c = tmp_path / "a", tmp_path / "b"
+        a.mkdir()
+        c.mkdir()
+>       assert bind(L.LaneBinder(a, IDS, clock=Clock(T0))) == IDS[0]
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: LaneBinder.__init__() missing 2 required keyword-only arguments: 'lane_id' and 'probe_sha256'
+
+r1/tests/test_local_80_addendum_19b_binder_guard_independent.py:191: TypeError
+___________ test_FINDING_self_consistent_replacement_record_accepted ___________
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-385/test_FINDING_self_consistent_r0')
+
+    def test_FINDING_self_consistent_replacement_record_accepted(tmp_path):
+        """The record digest is self-computed: a rewritten record with a recomputed digest binds
+        another card, and no external anchor (journal, run ledger) detects it."""
+>       b = L.LaneBinder(tmp_path, IDS, clock=Clock(T0))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: LaneBinder.__init__() missing 2 required keyword-only arguments: 'lane_id' and 'probe_sha256'
+
+r1/tests/test_local_80_addendum_19b_binder_guard_independent.py:198: TypeError
+_______________ test_FINDING_probe_freshness_is_caller_attested ________________
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-385/test_FINDING_probe_freshness_i0')
+
+    def test_FINDING_probe_freshness_is_caller_attested(tmp_path):
+        """observed_at and lock_epoch are supplied by the caller: a stale receipt re-stamped with
+        the current epoch and the current clock passes. The binder never calls the probe itself."""
+>       b = L.LaneBinder(tmp_path, IDS, clock=Clock(T0 + 3600))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: LaneBinder.__init__() missing 2 required keyword-only arguments: 'lane_id' and 'probe_sha256'
+
+r1/tests/test_local_80_addendum_19b_binder_guard_independent.py:212: TypeError
+____________________ test_NOTE_guard_limit_type_not_strict _____________________
+
+    def test_NOTE_guard_limit_type_not_strict():
+        # harmless: 128.0 == 128, but the limit argument is not type-checked
+>       assert P.ingress_guard(b'{"max_tokens":128}', limit=128.0)["max_tokens"] == 128
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+r1/tests/test_local_80_addendum_19b_binder_guard_independent.py:268: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+r1/c3/b4f_proposals.py:118: in ingress_guard
+    check(type(wire) is bytes and type(limit) is int and limit in (LIMIT, 128))
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+ok = False
+
+    def check(ok):
+        if not ok:
+>           raise ValueError("invalid §4F proposal trace")
+E           ValueError: invalid §4F proposal trace
+
+r1/c3/b4f_proposals.py:40: ValueError
+__________ test_harness_retry_after_5xx_then_success_records_one_call __________
+
+    def test_harness_retry_after_5xx_then_success_records_one_call():
+        c, sink = chat()
+        calls = {"n": 0}
+    
+        def once():
+            calls["n"] += 1
+            MODE["status"] = 503 if calls["n"] == 1 else 200
+            return c.invoke([HumanMessage(content="hi")])
+    
+>       resp, attempts = invoke_with_retry(once, TransportRetryPolicy(max_attempts=3, backoff_seconds=(0, 0)),
+                                           sleep=lambda s: None)
+
+r1/tests/test_local_80_addendum_19b_live_client_b2.py:129: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../h9/src/autoresearch/llm/transport_retry.py:146: in invoke_with_retry
+    result = call()
+             ^^^^^^
+r1/tests/test_local_80_addendum_19b_live_client_b2.py:127: in once
+    return c.invoke([HumanMessage(content="hi")])
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+r1/c3/b4f_proposals.py:413: in invoke
+    self._reservation.reserve()  # BudgetStop before anything is sent when it does not fit
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <r1.c3.b4f_proposals.SendReservation object at 0x10de65d90>
+
+    def reserve(self):
+        if self.completed >= CALLS or self.spent_ns + WORST_SEND_NS * (CALLS - self.completed) > ARM_BUDGET_NS:
+            self.refusals += 1
+            from r1.c3.a4_campaign_runner import BudgetStop
+>           raise BudgetStop("proposal_send_reservation")
+E           r1.c3.a4_campaign_runner.BudgetStop: proposal_send_reservation
+
+r1/c3/b4f_proposals.py:67: BudgetStop
+----------------------------- Captured stderr call -----------------------------
+2026-12-20T04:40:21 [INFO] httpx: HTTP Request: POST http://127.0.0.1:9/v1/chat/completions "HTTP/1.1 503 Service Unavailable"
+------------------------------ Captured log call -------------------------------
+INFO     httpx:_client.py:1025 HTTP Request: POST http://127.0.0.1:9/v1/chat/completions "HTTP/1.1 503 Service Unavailable"
+____________ test_FINDING_failed_attempt_bytes_not_in_sealed_record ____________
+
+    def test_FINDING_failed_attempt_bytes_not_in_sealed_record():
+        """A 5xx or dropped attempt was sent (and may have generated tokens) but its bytes stay only in
+        the per-call WireTap, which is discarded; the sealed proposal record has the successful
+        exchange only."""
+        c, sink = chat()
+        calls = {"n": 0}
+    
+        def once():
+            calls["n"] += 1
+            MODE["drop"] = calls["n"] == 1
+            return c.invoke([HumanMessage(content="hi")])
+    
+>       invoke_with_retry(once, TransportRetryPolicy(max_attempts=3, backoff_seconds=(0, 0)), sleep=lambda s: None)
+
+r1/tests/test_local_80_addendum_19b_live_client_b2.py:147: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../h9/src/autoresearch/llm/transport_retry.py:146: in invoke_with_retry
+    result = call()
+             ^^^^^^
+r1/tests/test_local_80_addendum_19b_live_client_b2.py:145: in once
+    return c.invoke([HumanMessage(content="hi")])
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+r1/c3/b4f_proposals.py:413: in invoke
+    self._reservation.reserve()  # BudgetStop before anything is sent when it does not fit
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <r1.c3.b4f_proposals.SendReservation object at 0x10d0b2690>
+
+    def reserve(self):
+        if self.completed >= CALLS or self.spent_ns + WORST_SEND_NS * (CALLS - self.completed) > ARM_BUDGET_NS:
+            self.refusals += 1
+            from r1.c3.a4_campaign_runner import BudgetStop
+>           raise BudgetStop("proposal_send_reservation")
+E           r1.c3.a4_campaign_runner.BudgetStop: proposal_send_reservation
+
+r1/c3/b4f_proposals.py:67: BudgetStop
+_______________________ test_consistent_campaign_agrees ________________________
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-385/test_consistent_campaign_agree0')
+
+    def test_consistent_campaign_agrees(tmp_path):
+        out = E._worker_accounting(events(tmp_path, [0, 1, 2]), state(search(0, 2)), Limits(2))
+>       assert out["meters_agree"] is True
+E       assert False is True
+
+r1/tests/test_local_80_addendum_19b_worker_accounting_independent.py:36: AssertionError
+_______________ test_FINDING_real_run_without_event_still_agrees _______________
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-385/test_FINDING_real_run_without_0')
+
+    def test_FINDING_real_run_without_event_still_agrees(tmp_path):
+        """A charged search invocation with no worker_started event (unmatched) is not a STOP."""
+        out = E._worker_accounting(events(tmp_path, []), state(search(0, 1)), Limits(2))
+        assert out["unmatched_search_invocations"] == [0, 1]
+>       assert out["meters_agree"] is True
+E       assert False is True
+
+r1/tests/test_local_80_addendum_19b_worker_accounting_independent.py:50: AssertionError
+________________ test_FINDING_missing_event_stream_still_agrees ________________
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-385/test_FINDING_missing_event_str0')
+
+    def test_FINDING_missing_event_stream_still_agrees(tmp_path):
+        out = E._worker_accounting(tmp_path / "absent.jsonl", state(search(0, 1)), Limits(2))
+>       assert out["worker_started_events"] == 0 and out["meters_agree"] is True
+E       assert (None == 0)
+
+r1/tests/test_local_80_addendum_19b_worker_accounting_independent.py:55: AssertionError
+_________ test_FINDING_synthetic_event_not_tied_to_an_invalid_proposal _________
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-385/test_FINDING_synthetic_event_n0')
+
+    def test_FINDING_synthetic_event_not_tied_to_an_invalid_proposal(tmp_path):
+        """A worker_started event at a budget index with no meter invocation is classed synthetic
+        whatever the proposal record says; nothing checks it against proposal_calls[invalid_proposal]."""
+        out = E._worker_accounting(events(tmp_path, [0, 1, 2, 3]), state(search(0)), Limits(1))
+>       assert out["synthetic_worker_events"] == 3 and out["meters_agree"] is True
+E       assert (3 == 3 and False is True)
+
+r1/tests/test_local_80_addendum_19b_worker_accounting_independent.py:62: AssertionError
+_______________ test_consume_refuses_untrusted_responses[resp2] ________________
+
+resp = {'status': 200, 'raw': '7b2263686f69636573223a205b7b22696e646578223a20302c202266696e6973685f726561736f6e223a202273746f...c20227573616765223a207b2270726f6d70745f746f6b656e73223a20323030302c2022636f6d706c6574696f6e5f746f6b656e73223a20307d7d'}
+
+    @pytest.mark.parametrize("resp", [
+        response("stop", 1025),                        # server did not honour the cap
+        response("length", 4096),
+        response("stop", 0),
+        response("stop", 50, prompt=0),
+        response("stop", 50, prompt=32768 - 49),       # context overflow
+        response("stop", True),                        # bool token count
+        response("stop", 50.0),
+        response("stop", 50, usage_extra={"total_tokens": 1}),
+        response("content_filter"), response(None), response("tool_calls"),
+        response("stop", content=None),
+        response(status=500), response(body_truncated=True), response(body_truncated=None),
+    ])
+    def test_consume_refuses_untrusted_responses(resp):
+        v = Validator()
+>       with pytest.raises((ValueError, KeyError, TypeError)):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE any of (ValueError, KeyError, TypeError)
+
+r1/tests/test_local_80_addendum_24_proposals_ported.py:180: Failed
+________________ test_replay_counters_and_explicit_denominators ________________
+
+    def test_replay_counters_and_explicit_denominators():
+        rows = trace()
+        out = p.replay(rows, tmpl, Validator(), 5, chain(rows))
+>       assert out == {"calls": 5, "prompt": 4 * PROMPT + (32768 - 700),
+                       "generated": 40 + 1024 + 60 + 700 + 1024,
+                       "length": 2, "invalid": 3,
+                       "length_rate": 2 / 5, "invalid_rate": 3 / 5}
+E       AssertionError: assert {'prompt': 40...alid': 3, ...} == {'calls': 5, ...ngth': 2, ...}
+E         
+E         Omitting 7 identical items, use -vv to show
+E         Left contains 6 more items:
+E         {'arm_budget_ns': 5844163046400,
+E          'attempted_calls': 5,
+E          'failed_calls': 0,
+E          'retries': 0,...
+E         
+E         ...Full output truncated, use '-vv' to show
+
+r1/tests/test_local_80_addendum_24_proposals_ported.py:212: AssertionError
+=============================== warnings summary ===============================
+../../card40-venv/venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+  /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/card40-venv/venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED r1/tests/test_local_80_addendum_19b_binder_guard_independent.py::test_first_entry_binds_first_idle_in_frozen_order
+FAILED r1/tests/test_local_80_addendum_19b_binder_guard_independent.py::test_choose_never_called_after_record
+FAILED r1/tests/test_local_80_addendum_19b_binder_guard_independent.py::test_all_busy_holds_without_record
+FAILED r1/tests/test_local_80_addendum_19b_binder_guard_independent.py::test_epoch_from_previous_lock_refused
+FAILED r1/tests/test_local_80_addendum_19b_binder_guard_independent.py::test_entry_outside_lock_refused
+FAILED r1/tests/test_local_80_addendum_19b_binder_guard_independent.py::test_probe_age_window[0.0-True]
+FAILED r1/tests/test_local_80_addendum_19b_binder_guard_independent.py::test_probe_age_window[60.0-True]
+FAILED r1/tests/test_local_80_addendum_19b_binder_guard_independent.py::test_probe_age_window[60.0001-False]
+FAILED r1/tests/test_local_80_addendum_19b_binder_guard_independent.py::test_probe_age_window[-0.001-False]
+FAILED r1/tests/test_local_80_addendum_19b_binder_guard_independent.py::test_probe_time_type_refused[1766000000]
+FAILED r1/tests/test_local_80_addendum_19b_binder_guard_independent.py::test_probe_time_type_refused[None]
+FAILED r1/tests/test_local_80_addendum_19b_binder_guard_independent.py::test_probe_time_type_refused[1]
+FAILED r1/tests/test_local_80_addendum_19b_binder_guard_independent.py::test_probe_time_type_refused[nan]
+FAILED r1/tests/test_local_80_addendum_19b_binder_guard_independent.py::test_probe_time_type_refused[inf]
+FAILED r1/tests/test_local_80_addendum_19b_binder_guard_independent.py::test_probe_time_type_refused[True]
+FAILED r1/tests/test_local_80_addendum_19b_binder_guard_independent.py::test_second_binder_same_dir_refused_while_locked
+FAILED r1/tests/test_local_80_addendum_19b_binder_guard_independent.py::test_lock_contention_from_other_thread
+FAILED r1/tests/test_local_80_addendum_19b_binder_guard_independent.py::test_record_from_other_frozen_set_refused
+FAILED r1/tests/test_local_80_addendum_19b_binder_guard_independent.py::test_tampered_record_refused
+FAILED r1/tests/test_local_80_addendum_19b_binder_guard_independent.py::test_duplicate_key_record_refused
+FAILED r1/tests/test_local_80_addendum_19b_binder_guard_independent.py::test_bound_alias_row_refused
+FAILED r1/tests/test_local_80_addendum_19b_binder_guard_independent.py::test_record_and_directory_fsynced_before_return
+FAILED r1/tests/test_local_80_addendum_19b_binder_guard_independent.py::test_FINDING_record_loss_reopens_selection
+FAILED r1/tests/test_local_80_addendum_19b_binder_guard_independent.py::test_FINDING_fresh_dir_restart_rebinds
+FAILED r1/tests/test_local_80_addendum_19b_binder_guard_independent.py::test_FINDING_self_consistent_replacement_record_accepted
+FAILED r1/tests/test_local_80_addendum_19b_binder_guard_independent.py::test_FINDING_probe_freshness_is_caller_attested
+FAILED r1/tests/test_local_80_addendum_19b_binder_guard_independent.py::test_NOTE_guard_limit_type_not_strict
+FAILED r1/tests/test_local_80_addendum_19b_live_client_b2.py::test_harness_retry_after_5xx_then_success_records_one_call
+FAILED r1/tests/test_local_80_addendum_19b_live_client_b2.py::test_FINDING_failed_attempt_bytes_not_in_sealed_record
+FAILED r1/tests/test_local_80_addendum_19b_worker_accounting_independent.py::test_consistent_campaign_agrees
+FAILED r1/tests/test_local_80_addendum_19b_worker_accounting_independent.py::test_FINDING_real_run_without_event_still_agrees
+FAILED r1/tests/test_local_80_addendum_19b_worker_accounting_independent.py::test_FINDING_missing_event_stream_still_agrees
+FAILED r1/tests/test_local_80_addendum_19b_worker_accounting_independent.py::test_FINDING_synthetic_event_not_tied_to_an_invalid_proposal
+FAILED r1/tests/test_local_80_addendum_24_proposals_ported.py::test_consume_refuses_untrusted_responses[resp2]
+FAILED r1/tests/test_local_80_addendum_24_proposals_ported.py::test_replay_counters_and_explicit_denominators
+================== 35 failed, 133 passed, 1 warning in 2.58s ===================
+independent rc=1

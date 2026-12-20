@@ -1,0 +1,14 @@
+#!/bin/zsh
+# -80 add. 29: Compute b4f tests + every earlier Local attack file, unchanged, at one research SHA. CPU only.
+set -u
+SHA="$1"
+S=/Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch
+echo "== run_pre (b4f + adds 6-24) $SHA"
+zsh "$S/local-80-add24/run_pre.sh" "$SHA"
+echo "== add26"
+zsh "$S/local-80-add26/run_add26.sh" "$SHA"
+echo "== add27"
+zsh "$S/local-80-add27/run_add27.sh" "$SHA"
+echo "== add28"
+zsh "$S/local-80-add28/run_add28.sh" "$SHA"
+echo "== done $(date +%H:%M:%S)"
