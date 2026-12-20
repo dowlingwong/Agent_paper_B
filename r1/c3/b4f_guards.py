@@ -1006,7 +1006,8 @@ class B4FBudgetGuard:
 
     def recover_dead_unit(self, unit_id: str, *, cause: str,
                           release_confirmed_at: float | None = None,
-                          release_result: Mapping[str, Any] | None = None) -> dict[str, Any]:
+                          release_result: Mapping[str, Any] | None = None,
+                          accounting_version: str | None = None) -> dict[str, Any]:
         """add. 129 item 4: the surviving controller's recovery of a unit whose process died (or was cut)
         while its admission was still active in this durable state (interrupted, unsealed work included).
 
@@ -1044,6 +1045,26 @@ class B4FBudgetGuard:
         evidence.update(interrupted=True, scientific_outcome_assigned=False, recovered_by_controller=True,
                         recovery_cause=str(cause), release_confirmed_at=release_confirmed_at,
                         release_result=dict(release_result or {}))
+        # add. 140 F2: record the accounting version of this settlement. The admitted version (the runner put it
+        # in the durable admission evidence) governs; a caller's version is a fallback for an admission that
+        # predates add. 140; a disagreement is kept, never resolved silently; no version is recorded as None.
+        # The charge itself is unchanged: through the confirmed release, or the charge bound when unconfirmed.
+        admitted_version = (active.get("evidence") or {}).get("accounting_version")
+        passed_version = None if accounting_version is None else str(accounting_version)
+        if admitted_version is not None:
+            evidence["accounting_version"] = str(admitted_version)
+            evidence["accounting_version_source"] = "admission"
+            if passed_version is not None and passed_version != str(admitted_version):
+                evidence["accounting_version_conflict"] = {"admitted": str(admitted_version),
+                                                           "passed": passed_version}
+        elif passed_version is not None:
+            evidence["accounting_version"] = passed_version
+            evidence["accounting_version_source"] = "recovery_caller"
+        else:
+            evidence["accounting_version"] = None
+            evidence["accounting_version_source"] = "unrecorded"
+        evidence["recovery_charge_basis"] = ("through_confirmed_release" if actual is not None
+                                             else "charge_bound_release_unconfirmed")
         record = self.settle(unit_id, actual_card_seconds=actual, status="stopped", evidence=evidence)
         return {"recovered": True, "already_settled": False, "settlement": record}
 

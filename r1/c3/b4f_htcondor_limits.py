@@ -14,7 +14,9 @@ Clock alignment on HTCondor (one card per job, ``request_GPUs = 1``):
   (``<= hard_end``) only if input transfer <= ``hard_end - F - TAIL_S``; a larger declared bound is a violation;
 * layer 3, the schedd ``periodic_hold`` on ``time() - JobCurrentStartDate``, is evaluated only every
   ``PERIODIC_EXPR_INTERVAL``. Its threshold is ``hard_end - t_acq - interval`` so that the hold is raised by
-  ``hard_end``. The removal latency after a hold (vacate) is not known on TOpAS (G4): until it is read, a held
+  ``hard_end``, and it must be no earlier than ``F + TAIL_S - t_acq`` (add. 140 F1), so it never lands inside
+  layer 1's tail. With layer 2 this needs ``R - T >= LEAD_S + TAIL_S + max(interval, input transfer)``
+  (299 s at the r4 274 s transfer; 85 s at zero transfer). The removal latency after a hold (vacate) is not known on TOpAS (G4): until it is read, a held
   job is a unit STOP charged to the worst-case liability below, never to the ladder ceiling;
 * no restart: ``NumJobStarts > 1`` hold, ``Requirements`` with ``NumJobStarts == 0``, ``max_retries = 0``,
   eviction while idle-after-start held (the 19 Dec pattern, unchanged). An eviction is a unit STOP (G4);
@@ -64,9 +66,11 @@ def htcondor_limits(ladder: L.Ladder, *, transfer_in_bound_s: float, transfer_ou
     if allowed + x_in > hard_end - t_acq + 1e-9:
         violations.append(f"allowed_job_duration {allowed} + input transfer {x_in:g} exceeds hard_end - t_acq "
                           f"{hard_end - t_acq:g}")
-    if hold_after < F - t_acq:
-        violations.append(f"periodic_hold threshold {hold_after} precedes F - t_acq {F - t_acq:g} (would pre-empt "
-                          f"the in-job dead-man)")
+    # add. 140 F1: the hold must not land inside the in-job tail (termination, drain, confirm, settle), so it is
+    # checked against F + TAIL_S, the same end as layer 2. Minimum slack: R - T >= LEAD + TAIL + max(iv, X_in).
+    if hold_after < F + CT.TAIL_S - t_acq - 1e-9:
+        violations.append(f"periodic_hold threshold {hold_after} precedes F + TAIL_S - t_acq "
+                          f"{F + CT.TAIL_S - t_acq:g} (would pre-empt the in-job dead-man or its tail)")
     if stop + x_out > L.RELEASE_S + 1e-9:
         violations.append(f"in-job stop {stop:g} + output transfer {x_out:g} exceeds the release bound "
                           f"{L.RELEASE_S:g}")

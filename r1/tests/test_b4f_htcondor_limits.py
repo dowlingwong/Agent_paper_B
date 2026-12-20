@@ -35,6 +35,27 @@ def test_minimum_span_slack_on_htcondor_is_lead_plus_max_of_interval_and_tail_pl
     assert _limits(T, T + need - 1.0)["violations"] != []
 
 
+@pytest.mark.parametrize("x_in", [0.0, 10.0, 38.0, 39.0, 60.0, 274.0, 600.0])
+def test_minimum_slack_is_lead_plus_tail_plus_max_of_interval_and_transfer(x_in):
+    # add. 140 F1: layer 3 is checked against F + TAIL_S, so a small transfer no longer lets the minimum span put
+    # the hold inside the in-job tail. Exact at integer T and R: need passes, need - 1 fails.
+    T = 30579.0
+    need = CT.LEAD_S + CT.TAIL_S + max(H.DEFAULT_PERIODIC_EXPR_INTERVAL_S, x_in)
+    ok = _limits(T, T + need, transfer_in_bound_s=x_in)
+    assert ok["violations"] == []
+    assert ok["layer3_periodic_hold_after_claim_s"] >= ok["layer1_in_job"]["kill_at_claim_s"] + CT.TAIL_S
+    assert _limits(T, T + need - 1.0, transfer_in_bound_s=x_in)["violations"] != []
+
+
+def test_zero_transfer_old_minimum_span_now_flags_the_hold_inside_the_tail():
+    # Local -80 add. 47 probe P6: X_in = 0, R - T = LEAD + iv = 64 s put the hold at F - t_acq, inside (F, F + TAIL]
+    T = 30579.0
+    lim = _limits(T, T + CT.LEAD_S + H.DEFAULT_PERIODIC_EXPR_INTERVAL_S, transfer_in_bound_s=0.0)
+    assert lim["layer3_periodic_hold_after_claim_s"] == lim["layer1_in_job"]["kill_at_claim_s"]
+    assert len(lim["violations"]) == 1 and "or its tail" in lim["violations"][0]
+    assert _limits(T, T + 85.0, transfer_in_bound_s=0.0)["violations"] == []
+
+
 def test_layers_fire_in_order_and_within_the_span():
     T, R = 30579.0, 30579.0 + 400.0
     lad = L.make_ladder(0.0, T, R)
@@ -48,7 +69,7 @@ def test_layers_fire_in_order_and_within_the_span():
     # with the declared transfer bound it still ends inside the span
     assert allowed + R4_TRANSFER_IN_S <= lad.hard_end - lad.t_acq
     # layer 3 is raised after F and, with one evaluation interval of lateness, by hard_end
-    assert kill_claim <= hold and hold + H.DEFAULT_PERIODIC_EXPR_INTERVAL_S <= lad.hard_end - lad.t_acq
+    assert kill_claim + CT.TAIL_S <= hold and hold + H.DEFAULT_PERIODIC_EXPR_INTERVAL_S <= lad.hard_end - lad.t_acq
     assert lim["layer1_in_job"]["held_card_ceiling_s"] == pytest.approx(lad.held_card_ceiling_s)
     assert lim["worst_case_liability_card_s"] == pytest.approx(lad.hard_end - lad.t_acq + 60.0 + 60.0)
     expr = H.periodic_hold_expression(lim)

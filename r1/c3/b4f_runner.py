@@ -919,6 +919,7 @@ class B4FUnitRunner:
             bound = self.budget.mark_release_unconfirmed(self.unit_id, release)
             return {
                 "released": False, "settled": None,
+                "accounting_version": self.accounting_version,   # add. 140 F2
                 "release_result": release,
                 "charge_bound": bound,
                 "poller_alive": bool(self.budget.deadman is not None
@@ -928,6 +929,8 @@ class B4FUnitRunner:
         evidence: dict[str, Any] = {
             "admission_failed": True, "abort_reason": reason,
             "release_result": release,
+            # add. 140 F2: recorded in every settlement (the abort's charge is unchanged under either version)
+            "accounting_version": self.accounting_version,
         }
         if "admission_failed" in str(reason):
             evidence.update({
@@ -1059,7 +1062,10 @@ class B4FUnitRunner:
                           "card": self.card, "acquired_at": acquisition_now,
                           "job_started_at": acquisition_now,
                           "storage_base": base["event"],
-                          "storage_pre_attempt": pre["event"]})
+                          "storage_pre_attempt": pre["event"],
+                          # add. 140 F2: the version is in the durable admission, so a recovery by the
+                          # surviving controller (BudgetGuard.recover_dead_unit) records it without the runner.
+                          "accounting_version": self.accounting_version})
         except G.B4FBudgetStop as exc:
             self.admission_refusal = {"stage": "budget_admission", "reason": str(exc)}
             raise
