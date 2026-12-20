@@ -6,12 +6,16 @@ No device, lease or remote host is touched; the lanes parent and registry are te
 from __future__ import annotations
 
 import importlib.util
+import itertools
 import json
+import os
+import time
 from pathlib import Path
 
 import pytest
 
 from r1.c3 import b4f_busy as B
+from r1.c3 import b4f_containment as CT
 from r1.c3 import b4f_executor as E
 from r1.c3 import b4f_guards as G
 from r1.c3 import b4f_lane as L
@@ -234,14 +238,62 @@ def test_c2_journal_starts_on_the_submit_host(tmp_path):
 
 # ------------------------------------------------------------------------------- runner and wrapper
 
+class _WatchdogSpawnEnv:
+    """Test stand-in for the environment the external watchdog gives the job it spawns (add. 88).
+
+    A non-data descriptor: a test that sets ``wrapper.containment_environ`` overrides it per instance.
+    """
+
+    def __get__(self, wrapper, owner):
+        if wrapper is None or wrapper.containment is None:
+            return None
+        return _spawn_env(wrapper)
+
+
 def _load_wrapper():
     spec = importlib.util.spec_from_file_location("_b4f_lane_wrapper", REPO / "tools" / "b4f_job_wrapper.py")
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
+    module.B4FJobWrapper.containment_environ = _WatchdogSpawnEnv()
     return module
 
 
+_PLAN_IDS = itertools.count()
+
+
+def _sealed_plan(tmp_path, span, useful_s=None, *, disabled_path=None, admit=True):
+    """Add. 88 item 2: seal a real plan; admit it against an external record naming a live process."""
+    run_dir = tmp_path / f"containment-{next(_PLAN_IDS)}"
+    run_dir.mkdir()
+    plan = CT.make_plan(span, time.time(), job_argv=["b4f_job_wrapper"], release_argv=["true"],
+                        T=useful_s, disabled_path=disabled_path)
+    digest = CT.seal_plan(run_dir, plan)
+    if admit:
+        me = os.getpid()
+        CT._write_excl(run_dir / "armed.external.json",
+                       CT._canon({"path": "external", "pid": me, "start": CT.start_identity(me),
+                                  "plan_sha256": digest, "F": plan.F}), 0o444)
+        CT.admit(run_dir, digest, production=disabled_path is None)
+    return run_dir, digest
+
+
+def _spawn_env(wrapper):
+    """The environment the external watchdog gives the job it spawns."""
+    return {"B4F_CONTAINMENT_RUN_DIR": wrapper.containment["run_dir"],
+            "B4F_CONTAINMENT_PLAN_SHA256": wrapper.containment["plan_sha256"]}
+
+
 def _wrapper_config(tmp_path, session, **extra):
+    cont = extra.get("containment", {"span": "short_364"})
+    if (isinstance(cont, dict) and cont.get("span") in CT.PRICED_SPANS_R
+            and "plan_sha256" not in cont and "run_dir" not in cont):
+        try:
+            run_dir, digest = _sealed_plan(tmp_path, cont["span"], cont.get("useful_s"))
+        except CT.ContainmentError:
+            pass  # the wrapper refuses this span/T before it reads any plan
+        else:
+            cont = dict(cont, run_dir=str(run_dir), plan_sha256=digest)
+    extra = dict(extra, containment=cont)
     host = "ada_server"
     cfg = {
         "executor_config": {"schema": "paperb_b4f_executor_config/v1",
@@ -351,6 +403,105 @@ def test_add88_ada_lane_duration_is_the_span_T_not_3599(tmp_path):
     for bad in (None, {}, {"span": "row_3599"}):
         with pytest.raises(wrapper_mod.B4FLaunchBindingError, match="containment.span"):
             mk(containment=bad)
+
+
+def _kw():
+    return dict(release_primary=lambda u, r: {"released": True}, release_fallback=lambda u, r: {"released": True},
+                arm_executor=lambda **k: None, audit_executor=lambda **k: None)
+
+
+def test_add88_wrapper_binds_the_sealed_plan(tmp_path):
+    """Path 1 wiring: an ada_lane config names its sealed plan; span, T and digest must agree."""
+    wrapper_mod = _load_wrapper()
+    session, *_ = _lane(tmp_path, Feed())
+    mk = lambda cont: wrapper_mod.B4FJobWrapper(_wrapper_config(tmp_path, session, containment=cont), **_kw())
+    w = mk({"span": "short_526"})
+    assert w.containment["span"] == "short_526" and w.containment["T"] == 501.0
+    t0 = json.loads((Path(w.containment["run_dir"]) / "plan.json").read_bytes())["t0"]
+    assert w.containment["F"] == pytest.approx(t0 + CT.LEAD_S + 501.0, abs=1e-6)
+    run_dir, digest = _sealed_plan(tmp_path, "short_364")
+    for cont in ({"span": "short_364", "run_dir": str(run_dir)},                         # no digest
+                 {"span": "short_364", "plan_sha256": digest},                           # no run dir
+                 {"span": "short_364", "run_dir": "rel/dir", "plan_sha256": digest}):    # not absolute
+        with pytest.raises(wrapper_mod.B4FLaunchBindingError, match="containment.run_dir"):
+            mk(cont)
+    with pytest.raises(wrapper_mod.B4FLaunchBindingError, match="sealed plan refused"):
+        mk({"span": "short_364", "run_dir": str(run_dir), "plan_sha256": "0" * 64})       # digest mismatch
+    with pytest.raises(wrapper_mod.B4FLaunchBindingError, match="binds span short_364"):
+        mk({"span": "short_526", "run_dir": str(run_dir), "plan_sha256": digest})         # another span
+    with pytest.raises(wrapper_mod.B4FLaunchBindingError, match="binds span short_364"):
+        mk({"span": "short_364", "useful_s": 300, "run_dir": str(run_dir), "plan_sha256": digest})  # another T
+    proof_dir, proof_digest = _sealed_plan(tmp_path, "short_364", disabled_path="in_job")
+    with pytest.raises(wrapper_mod.B4FLaunchBindingError, match="proof-mode"):
+        mk({"span": "short_364", "run_dir": str(proof_dir), "plan_sha256": proof_digest})
+
+
+def test_add88_wrapper_arms_the_in_job_deadman_before_any_work(tmp_path, monkeypatch):
+    monkeypatch.delenv("CUDA_VISIBLE_DEVICES", raising=False)
+    wrapper_mod = _load_wrapper()
+    feed = Feed(output(used={5: 900}, apps=[(5, 11)], pids=[(5, 11, "C")]))
+    session, parent, registry = _lane(tmp_path, feed)
+    seen = []
+    w = wrapper_mod.B4FJobWrapper(_wrapper_config(tmp_path, session), clock=Clock(), heartbeat_interval_s=0.02,
+                                  **dict(_kw(), arm_executor=lambda **kw: seen.append(
+                                      (Path(w.containment["run_dir"]) / "armed.in_job.json").is_file())))
+    w.lane_session = session
+    armed_before_lane = []
+    real_acquire = session.acquire
+    monkeypatch.setattr(session, "acquire", lambda *a, **k: (
+        armed_before_lane.append((Path(w.containment["run_dir"]) / "armed.in_job.json").is_file()),
+        real_acquire(*a, **k))[1])
+    import threading
+    assert not any(t.name == "b4f-injob-deadman" for t in threading.enumerate())
+    assert w.run()["status"] == "complete"
+    assert armed_before_lane == [True] and seen == [True] * 4
+    armed = json.loads((Path(w.containment["run_dir"]) / "armed.in_job.json").read_bytes())
+    assert armed["plan_sha256"] == w.containment["plan_sha256"] and armed["F"] == w.containment["F"]
+    assert armed["pid"] == os.getpid()
+    receipt = json.loads((session.attempts_root / "digits_mlp__s11300001__a01" / "wrapper.json").read_text())
+    assert receipt["containment"]["plan_sha256"] == w.containment["plan_sha256"]
+    assert receipt["containment"]["in_job_armed"] == armed
+    deadline = time.time() + 2.0  # disarmed on exit: the dead-man thread ends at its next poll
+    while time.time() < deadline and any(t.name == "b4f-injob-deadman" and t.is_alive()
+                                         for t in threading.enumerate()):
+        time.sleep(0.05)
+    assert not any(t.name == "b4f-injob-deadman" and t.is_alive() for t in threading.enumerate())
+    assert not (Path(w.containment["run_dir"]) / "settled.in_job.json").exists()  # never fired
+
+
+def test_add88_wrapper_refuses_to_start_unarmed(tmp_path, monkeypatch):
+    """No spawn environment, no admission, a past deadline or a second arming: no lane, no card, no work."""
+    wrapper_mod = _load_wrapper()
+
+    def attempt(tmp, cont=None, env=None, prep=None):
+        tmp.mkdir()
+        session, _, registry = _lane(tmp, Feed(output()))
+        arms = []
+        w = wrapper_mod.B4FJobWrapper(
+            _wrapper_config(tmp, session, **({} if cont is None else {"containment": cont})),
+            **dict(_kw(), arm_executor=lambda **kw: arms.append(kw)))
+        w.lane_session = session
+        if env is not None:
+            w.containment_environ = env(w)
+        if prep is not None:
+            prep(w)
+        with pytest.raises(wrapper_mod.B4FLaunchBindingError) as info:
+            w.run()
+        assert arms == [] and w.runner is None and not session.binder.record_path.exists()
+        assert not list(registry.iterdir())
+        return str(info.value)
+
+    assert "not spawned" in attempt(tmp_path / "a", env=lambda w: {})
+    assert "not spawned" in attempt(tmp_path / "b", env=lambda w: dict(
+        _spawn_env(w), B4F_CONTAINMENT_PLAN_SHA256="f" * 64))
+    run_dir, digest = _sealed_plan(tmp_path, "short_364", admit=False)
+    assert "not admitted" in attempt(tmp_path / "c", cont={"span": "short_364", "run_dir": str(run_dir),
+                                                           "plan_sha256": digest})
+    assert "did not arm" in attempt(  # one job per plan: armed.in_job.json is O_EXCL
+        tmp_path / "d", prep=lambda w: (Path(w.containment["run_dir"]) / "armed.in_job.json").write_text("{}"))
+    assert "F has passed" in attempt(tmp_path / "e", prep=lambda w: monkeypatch.setattr(
+        wrapper_mod.time, "time", lambda: w.containment["F"] + 1.0))
+    monkeypatch.undo()
 
 
 def test_c1_wrapper_refuses_configured_card_and_ada_without_lane(tmp_path):

@@ -147,11 +147,39 @@ def _release_unstarted_lane(lane: Any, unit_id: str) -> None:
         lane.release(unit_id, {"released": True, "reason": "admission refused before any start"})
 
 
+def _bind_containment_plan(cont: Mapping[str, Any], span_T: float) -> dict[str, Any]:
+    """Add. 88 item 2: an ada_lane job is bound to its sealed containment plan (digest-verified).
+
+    The plan must name the same span and the same useful time T as the config, and a proof-mode plan
+    (one path disabled) is never admissible here.
+    """
+    run_dir, digest = cont.get("run_dir"), cont.get("plan_sha256")
+    if (not isinstance(run_dir, str) or not os.path.isabs(run_dir)
+            or not isinstance(digest, str) or re.fullmatch(r"[0-9a-f]{64}", digest) is None):
+        raise B4FLaunchBindingError(
+            "placement ada_lane: containment.run_dir (absolute) and containment.plan_sha256 "
+            "(the sealed plan) are required")
+    try:
+        plan = CT.load_plan(Path(run_dir), digest)
+    except (OSError, ValueError, KeyError, TypeError, CT.ContainmentError) as exc:
+        raise B4FLaunchBindingError(f"containment: sealed plan refused: {exc}") from exc
+    if plan.span != cont["span"] or abs(float(plan.T) - float(span_T)) > 1e-9:
+        raise B4FLaunchBindingError(
+            f"containment: the sealed plan binds span {plan.span} T={plan.T:g}, "
+            f"not the config's span {cont['span']} T={span_T:g}")
+    if plan.disabled_path is not None:
+        raise B4FLaunchBindingError("containment: a proof-mode plan (a path disabled) is not admissible "
+                                    "for a production launch")
+    return {"run_dir": run_dir, "plan_sha256": digest, "span": plan.span, "R": plan.R, "T": plan.T,
+            "F": plan.F}
+
+
 class B4FJobWrapper:
     """Bind launch config, release callbacks, runner, heartbeats and final receipt."""
 
     lane_session = None  # tests inject a LaneSession built on a temporary lanes parent
     environ_reader = None  # tests on hosts without /proc inject a process-environment reader
+    containment_environ = None  # tests inject the watchdog's spawn environment; production reads os.environ
 
     REQUIRED_CONFIG = (
         "unit_id", "attempt_id", "host", "card", "attempt_root", "heartbeat_path",
@@ -231,6 +259,8 @@ class B4FJobWrapper:
         # Addendum 88 item 2: the limit is per placement.  HTCondor keeps 3,599 s; an ada_lane job is bound
         # to its priced span's useful time T = R - 25 (b4f_containment), never to a value above it.
         self.containment_span = None
+        self.containment: dict[str, Any] | None = None
+        self.containment_armed: dict[str, Any] | None = None
         if self.ada_lane:
             cont = launch_config.get("containment")
             if not isinstance(cont, Mapping) or cont.get("span") not in CT.PRICED_SPANS_R:
@@ -242,6 +272,7 @@ class B4FJobWrapper:
             except CT.ContainmentError as exc:
                 raise B4FLaunchBindingError(f"containment: {exc}") from exc
             self.containment_span = str(cont["span"])
+            self.containment = _bind_containment_plan(cont, span_T)
             limit, why = span_T, f"<= T = {span_T:g} s of span {self.containment_span} (R - 25)"
             raw_sched_limit = launch_config.get("allowed_job_duration_s", span_T)
         else:
@@ -424,7 +455,50 @@ class B4FJobWrapper:
             self._heartbeat_thread.join(timeout=5.0)
             self._heartbeat_thread = None
 
+    def _arm_in_job_deadman(self) -> CT.InJobDeadman:
+        """Add. 88 item 2, path 1: arm before any work; refuse to start unarmed.
+
+        The job must have been spawned by the external watchdog for this plan (its spawn environment),
+        the plan must be admitted on the same digest, F must still be ahead, and the dead-man must arm.
+        """
+        c = self.containment
+        env = self.containment_environ if self.containment_environ is not None else os.environ
+        if (env.get("B4F_CONTAINMENT_RUN_DIR") != c["run_dir"]
+                or env.get("B4F_CONTAINMENT_PLAN_SHA256") != c["plan_sha256"]):
+            raise B4FLaunchBindingError("placement ada_lane: the job was not spawned by the external "
+                                        "containment watchdog for this plan")
+        run_dir = Path(c["run_dir"])
+        try:
+            admitted = json.loads((run_dir / "admitted.json").read_bytes())
+        except (OSError, ValueError) as exc:
+            raise B4FLaunchBindingError("containment: the plan is not admitted (admitted.json)") from exc
+        if (not isinstance(admitted, Mapping) or admitted.get("admitted") is not True
+                or admitted.get("plan_sha256") != c["plan_sha256"] or admitted.get("disabled_path") is not None):
+            raise B4FLaunchBindingError("containment: the admission record does not match this plan")
+        try:
+            deadman = CT.InJobDeadman(run_dir, c["plan_sha256"])
+        except (OSError, ValueError, KeyError, CT.ContainmentError) as exc:
+            raise B4FLaunchBindingError(f"containment: in-job dead-man refused: {exc}") from exc
+        if deadman.F != c["F"]:
+            raise B4FLaunchBindingError("containment: the plan deadline changed after binding")
+        if time.time() >= deadman.F:
+            raise B4FLaunchBindingError("containment: the deadline F has passed before any work")
+        try:
+            deadman.arm()
+        except (OSError, ValueError, CT.ContainmentError) as exc:
+            raise B4FLaunchBindingError(f"containment: the in-job dead-man did not arm: {exc}") from exc
+        self.containment_armed = json.loads((run_dir / "armed.in_job.json").read_bytes())
+        return deadman
+
     def run(self) -> dict[str, Any]:
+        deadman = self._arm_in_job_deadman() if self.ada_lane else None
+        try:
+            return self._run_unit()
+        finally:
+            if deadman is not None:
+                deadman.disarm()
+
+    def _run_unit(self) -> dict[str, Any]:
         cfg = self.config
         missing_storage = [k for k in self.REQUIRED_STORAGE_CONFIG if k not in cfg]
         if missing_storage:
@@ -528,6 +602,8 @@ class B4FJobWrapper:
             "unit_id": cfg["unit_id"], "attempt_id": cfg["attempt_id"],
             "allowed_job_duration_s": self.allowed_job_duration_s,
             "containment_span": self.containment_span,
+            "containment": None if self.containment is None else dict(
+                self.containment, in_job_armed=self.containment_armed),
             "scheduler_job_limit_s": G.SCHEDULER_JOB_LIMIT_S,
             "scheduler_hard_limit_s": G.SCHEDULER_HARD_LIMIT_S,
             "charge_bound_card_seconds": G.CHARGE_BOUND_CARD_SECONDS,
