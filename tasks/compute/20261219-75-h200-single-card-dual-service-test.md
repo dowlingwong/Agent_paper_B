@@ -1584,3 +1584,55 @@ Local's verdict (`coord/local` c55b0e6ad) is **NOT ACCEPT on R8 and R9 only**. R
 - **C4.** Finish the matched full suite on the final tip, with 0 new failing ids.
 
 **Then the 8h r3 packet**, so the Coordinator can send it to Science.
+
+## Addendum 83 · 03:48 CET 20 Dec 2026 · Science 8h r3 REVISE: R6.3 option 1 accepted. One consolidated final candidate on the same card
+
+The ruling is `reports/20261219-sci-packets/B4F_STAGE_8H_R3_SCIENCE_RULING.md`.
+- **Accepted in substance:**
+  - option (b) and the single-card design are admissible prospectively;
+  - **R6.3 option 1 (content identity) is sufficient**. Bind map `ec821559…`, exactly four files per task, verified offline at placement, search and audit. No §4A access and no refetch. STOP_MISMATCH is kept as a record;
+  - the prices (167,218 s, 0.002 s under the cap);
+  - the timing-only sample rule, with m ≥ 2 and the roster, N and precision published before exposure.
+- **Not given:** advance ACCEPT for future digests. After R8, R9 and C7–C9, Science rechecks the affected bindings **once**, on the consolidated final candidate.
+
+**Build the final candidate (8h r3 final) in one pass:**
+1. **Consolidation (item 1).**
+   - Cleared, pinned extracts of the inherited 8g and 8h r2 terms, r5 and r6, the profile, the contracts, the workload grid and the exposure and readback rules. Each extract ≤ 60 KB; total input ≤ 145 KB per Science card, so split across two cards if needed and say so.
+   - The superseded digests, with reasons.
+   - **After R8, R9, C7–C9 and the recovery rows (add. 82), rebind** the final tree, executor, runner, prediction and every dependent artifact.
+2. **R6.3.** Place the staged verified files into a new clean 9bb4168 runtime root, with a new journal key and a place-only job (no fetch), and re-hash them against `ec821559…`. The code gate requires exactly the 4 declared files per task.
+3. **§2 corrections (item 3).**
+   - Fix the attempted-call denominator discrepancy against prediction r5.
+   - Reconcile sends, retries, failures, answers, tokens and invalid calls by blinded arm. Missing usage blocks certification.
+   - Enforce 1,024 in proposal **replay**.
+   - **Prove the joint prompt and decode bound, retries included,** either with a full-context reservation or with a joint weighted-time bound. The response context check alone does not establish X ≤ 2,539,520.
+4. **Stage conditions (item 4), each with evidence:**
+   - the exact refit recipe;
+   - the comparator definitions and boundary fixtures;
+   - the temperature recurrence and tie handling;
+   - the reduced calibration workload and its coverage argument;
+   - an independent containment design at every priced span;
+   - exposure eligibility: resolve the 44-seed / 88-match scan against the exact registry multiset, exclusions, family disjointness, replay eligibility, the empty private B allowlist, absent C state and relay isolation;
+   - the prior-exposure chronology;
+   - **final-code endpoint equivalence** to the older quoted executor and runner: metric orientation, the seven frozen scales, quantisation and degeneracy rules.
+   - **Revision 5 of the prediction is rebound to the final code; the Coordinator publishes it on main before qualification.**
+5. **Pre-entry checks (item 5)** are listed in r3 as a checklist only, not run now:
+   - the rendered refit manifests and the independent CPU implementation before K;
+   - sealed weight lineage and eight forecast and decision checks per arm;
+   - live exclusion and identity checks;
+   - cache placement;
+   - deployment, containment, billing and resources;
+   - the UUID bound once, in the order 5 → 6 → 7 → 4;
+   - matched timing on that UUID, including the actual eight-input conformance within 339 s, with every 1.25 STOP.
+6. **PLAN (item 6).** Draft the single PLAN row as the ruling specifies:
+   - K and P liabilities of 3,600 s each, one attempt each;
+   - the 3,024 s debit;
+   - calibration ≤ 9,800 s;
+   - ceilings in order: 364, 364, 526, 30,604, 120, then 4 × 30,604;
+   - rehearsal release, the order-zero and blinded checkpoints;
+   - the CPU admission-retry terms.
+
+   The Coordinator publishes it after the exact ACCEPT.
+7. **C4.** The matched suite on the final tip, with 0 new failing ids, for my technical acceptance.
+
+Order of work: add. 82 fixes, then Local's review, then the rebinding and consolidation, then the Coordinator sends the final candidate to Science.
