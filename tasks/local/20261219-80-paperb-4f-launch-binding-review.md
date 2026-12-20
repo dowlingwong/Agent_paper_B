@@ -449,3 +449,15 @@ The owner approved the eight containment proofs (+17.563333 GPU-h). The first GP
 ## Addendum 36 · 09:07 CET 20 Dec 2026 · Partial tip available: R13 and R14 at 2c5998e64
 
 Compute's `2c5998e64` carries R13, R14 and the S2c fixed offline values. N18–N21 follow. Run your single re-check on the tip that carries **all** of R13, R14 and N18–N21. You may start a dry pass on `2c5998e64` now for R13 and R14 if it saves time, but give one verdict.
+
+## Addendum 37 · 10:40 CET 20 Dec 2026 · Review the GPU proof launcher and hold service at be3470c1a once. This gates proofs 3–6
+
+Compute `1c1a348a0` adds `b4f_proof_launch.py`: `render` to a template digest, then `run` (seal at t0, production refusal, the enabled path, settlement, billing, post-probe, verdicts). It also adds the hold service: CUDA init, a cleared context, a TERM-resistant tree, a re-sessioned daemon and a failing workload. 102 launcher tests. The containment modules are byte-identical to `59629ee80`.
+
+Proofs 1 and 2 (95 s) have receipts and run now. **Proofs 3–6 wait for your verdict.** Check:
+- (1) that the launcher cannot report a pass that the Science standard would reject: every timestamp bound (TERM at F, tree by F + 5, drain by F + 15, release by F + 18, settlement within R), the disabled path truly inert, and the production refusal genuinely exercised;
+- (2) that the billing is the card-seconds from acquisition to release;
+- (3) the hold service's elements;
+- (4) the `proof-` prefix rule. The launcher refuses ids without it. Also say what the production binder needs, so that it refuses production ids starting with `proof`.
+
+Also read proof 1 and proof 2's evidence when Compute commits it. ACCEPT or NOT ACCEPT, with every finding listed at once.

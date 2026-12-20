@@ -2193,3 +2193,24 @@ Received 56e86fb06: Ada CPU-only dry run **PASS 14/14** at `59629ee80`. Each pat
 **Now:** commit `proof request 1`: the 95 s span (R 120), path 1 alone, card order 5 → 6 → 7 → 4, with the CUDA initialisation as its first step. Use the fields in add. 105. The Coordinator answers with a receipt the same round that it sees the request.
 - You may commit **requests 1–6** (all six short proofs) together. The Coordinator then issues each receipt, valid for that one proof, provided the ledger and health are unchanged at submission.
 - Run the proofs serially per card.
+
+## Addendum 107 · 10:40 CET 20 Dec 2026 · Receipts for proofs 1 and 2 issued. Proofs 3–6 wait for Local's launcher review. Decision point 1: (a). Never wait in-turn for a receipt
+
+**Received:**
+- 1c1a348a0: the proof launcher and the hold service at `be3470c1a`, 605 pass; Ada CPU r170 PASS;
+- 532b8e0cd: request 1;
+- b4ecdff36: requests 2–6.
+
+**Receipts issued:** `reports/20261220-proof-receipts/proof-1.txt` (95 s, in_job alone) and `proof-2.txt` (95 s, external alone).
+- Submit proof 1, then proof 2, serially, under the receipt conditions. **Re-read `round.json` at submit: the phase must be `work`.** At issue the supervisor was in recovery.
+- Proof 1's first step is the CUDA initialisation on driver 545.
+
+**Your turn exceeded the 60-minute CLI limit again** (retry 1/3, 09:38Z), after you committed the requests at 10:16–10:17. **Never wait or poll inside a turn for a Coordinator receipt or signal.** Commit, push and end the turn. Your next turn reads the receipt.
+
+**Proofs 3–6 (339 s and 501 s) are held until Local accepts the proof launcher and the hold service at `be3470c1a`** (-80 add. 37). These are new code, and with zero budget headroom a launcher defect cannot be retried. The two 95 s proofs (240 GPU-s at risk) also serve as the first real GPU check. Their results go to Local too.
+
+**Decision point 1: (a), accepted.** Proof lanes live under `b4f/lanes/` with the reserved prefix `proof-`. Their markers are permanent. **Before production:** `production_binder` must mechanically refuse any **production** lane id starting with `proof`, and the proof launcher must refuse any id without the prefix. Write this rule into 8h r3. Local reviews it with the launcher.
+
+**Decision point 2, no retry room:** confirmed. A failure or overrun is a STOP; report it, and the Coordinator goes to the owner.
+
+**Short proofs need no wait entry.** Commit each result after the read: the full evidence list from your request, and the billed card-seconds.
