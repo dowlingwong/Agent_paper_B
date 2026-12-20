@@ -347,3 +347,20 @@ Compute delivered the following, on top of `a4d926a71`, with 345 b4f tests passi
 - Note any test that needs the lock-pinned httpx 0.28.1. Compute is moving the runtime to the 9bb4168 lock versions.
 
 ACCEPT or NOT ACCEPT, with every finding listed at once.
+
+## Addendum 26 · 02:58 CET 20 Dec 2026 · Review the add. 80 unit at 232e8b6f4, including the one-time C1 wiring review
+
+Compute's unit at `232e8b6f4` (`coord/compute` cf40f6039, `reports/20261220-75-80-unit.md`) answers your add. 25 R6, R7, N5 and C1–C3 and C6. Give one verdict. Re-run your earlier attack files unchanged, and check independently:
+- **R6.** An `openml_*` task refuses without declared files, and a non-null `data_cache_root` refuses. Check the audit stager's file-by-file equality and re-check after every seed. The L8 pilot fallback must be unreachable. Check Compute's `??` admission: only declared, digest-verified paths, with every other status entry still refused.
+- **R7, N5.**
+- **C1, the wiring (once).**
+  - `b4f_lane_launch.production_binder` and `production_probe`, with execute and parse bound by identity;
+  - the `LaneSession.acquire` order: entry → lease → acquire → note, with lease removal on failure;
+  - the wrapper's `ada_lane` placement and its refusals;
+  - `CUDA_VISIBLE_DEVICES` for every child;
+  - the runner's `campaign_start`, `release`, and the fail-closed `lane_release_error`.
+- **C2.** `durable_starts` (registry, attempts, moved roots, unreadable counted as evidence) and the lane-id prefix rule. Assess the recovery table and the roll-forward and stale-lease procedures as written for 8h r3.
+- **C3.** Re-derive the four-arm table from `reports/20261220-75-80/c3_arm.json` and its terminal digests.
+- **C6.** The environment-level bytecode rule.
+
+R6.3 (the source bytes) is a design binding that Science decides in r3; the Coordinator chose a fresh content-verified fetch on Ada. ACCEPT or NOT ACCEPT, with every finding listed at once.

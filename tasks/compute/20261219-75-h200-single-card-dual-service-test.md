@@ -1531,3 +1531,33 @@ It also carries:
 - the option-(b) prices within 46.449445 GPU-h;
 - the sample-size freeze procedure;
 - the B1 live evidence.
+
+## Addendum 81 · 02:58 CET 20 Dec 2026 · Add. 80 unit received (232e8b6f4). R6.3: Coordinator chooses a fresh content-verified fetch on Ada, with no §4A cache access. Then C4 and 8h r3
+
+**Received** (cf40f6039, `reports/20261220-75-80-unit.md`):
+- **R6:** declared OpenML caches only, with no network fetch. A non-null `data_cache_root` refuses. The audit uses `b4f_audit_cache_stager`, and `B4F_AUDIT_DATA_CACHE_ROOT` is removed.
+- **The `??` status blocker:** your fix admits only declared paths, each verified by digest. That is the right fix.
+- **R7, N5, C1:** `b4f_lane_launch`, `LaneSession` and the identity binding.
+- **C2:** `durable_starts`, plus the recovery table, the roll-forward procedure and stale-lease recovery.
+- **C6:** the bytecode rule in the environment, and the no-agent-cwd rule.
+- **C3 arm-terminal evidence:**
+  - 265 requests: 212 valid, 27 length stops, 26 unparseable;
+  - every arm `option_b` with `meters_agree` true;
+  - every synthetic index explained, and no worker at any synthetic index.
+
+Local reviews the unit and the C1 wiring once (-80 add. 26).
+
+**R6.3, Coordinator decision.** The standing owner constraint forbids opening §4A caches, ledgers or audits, so option (a), a per-file check on the §4A host, is **not** used. **Use (b): a fresh fetch on Ada, CPU only, into our private root.**
+- Fetch the five primary OpenML tasks with the pinned harness 9bb4168 fetch code (the same `fetch_openml` call and `data_id`s), into a staging directory under `/data1/zli538/paperbc_ada_20261219/b4f/`. Never into a harness checkout.
+- Verify every file's **decompressed-content SHA-256** against the published `cache_MANIFEST.json` (main `83fabec22`). The ARFF files must also match the manifest's file SHA-256 byte for byte, since their gzip mtime is 0.
+- Any mismatch is a STOP, reported with the file. Do not retry with other sources.
+- The R6 map is then the **new per-file SHA-256** of those verified files. Record the provenance in 8h r3: OpenML `data_id`s, fetch time, the manifest it matched, and the content-equality evidence.
+- Place the cache under the Ada runtime harness root as declared paths. The arm and the audit then copy the same bytes.
+- Keep the 5-minute Ada spacing and one loop. This is a network read of public data, staged privately; no §4A host, relay, storage or job is touched.
+
+**8h r3 must also state** that prediction r4 names no cache bytes, that the scale and noise inputs came from D.3 (E1 trees) and §4A (the 27 Nov rebuild), and that the bytes are content-equal and differ only in gzip framing. Science judges whether that is sufficient.
+
+**Next:**
+- C4, the matched full suite on the final tip (0 new failing ids);
+- the Ada fetch above;
+- **the 8h r3 packet**, as cleared extracts of at most 60 KB each. The Coordinator sends it to Science straight away.
