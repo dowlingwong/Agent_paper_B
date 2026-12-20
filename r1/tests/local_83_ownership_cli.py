@@ -25,11 +25,12 @@ def main(argv: list[str]) -> int:
     out = {"who": args["who"]}
     try:
         if args["op"] == "acquire":
-            reg = O.OwnershipRegistry(args["registry"], prebound_routes=args["prebound"])
+            reg = O.OwnershipRegistry(args["registry"], prebound_routes=args["prebound"],
+                                        authority_host=args["authority_host"])
             lease = reg.acquire(args["start_id"], route=args["route"], lane=args["lane"], owner=args["who"])
             out.update(ok=True, lease=O.lease_dict(lease))
         elif args["op"] == "reserve":
-            adm = O.AggregateAdmission(args["admission"], cap_s=args["cap_s"])
+            adm = O.AggregateAdmission(args["admission"], cap_s=args["cap_s"], authority_host=args["authority_host"])
             rec = adm.reserve(args["start_id"], lane=args["lane"], route=args["route"], generation=1,
                               components=args["components"])
             out.update(ok=True, reservation=rec)

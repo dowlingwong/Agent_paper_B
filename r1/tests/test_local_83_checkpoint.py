@@ -225,7 +225,7 @@ def test_stale_identity_refused(tmp_path):
 
 
 @pytest.mark.parametrize("fault,reason", [("before_rename", "checkpoint_missing"),
-                                          ("before_pointer", "checkpoint_missing")])
+                                          ("before_pointer", "checkpoint_unpointed")])  # add. 10 N1
 def test_interrupted_checkpoint_write_refused(tmp_path, fault, reason):
     ckpt = tmp_path / "ckpt"
     seg0 = drive(tmp_path, "s0", {"mode": "segment", "arm": "L", "root": str(tmp_path / "s0"),

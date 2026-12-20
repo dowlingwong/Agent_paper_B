@@ -70,6 +70,7 @@ REPLACED_PARTS = [
     "X supply=fixed fixture vector",
     "run_chunk chunk-level records not written (campaign finalisation reproduced)",
     "harness=I1 candidate (boundary_observer); not the pinned 9bb4168",
+    "reconcile: unknown_remote_jobs observed as [] by declaration (the CPU driver has no remote lane)",
 ]
 # Wall-clock fields only; each is listed in the report.  None feeds a decision in the pinned path.
 TIMING_KEYS = frozenset({"timestamp", "timestamp_start", "timestamp_end", "event_id", "elapsed_seconds",
@@ -725,6 +726,36 @@ def restore_files(doc, cdir: Path, *, phase: str) -> None:
                 p.unlink()
 
 
+# ----------------------------------------------------------------------------- live world (add. 10 M1)
+
+LIVE_SCHEMA = "local83_live_campaign/v0-proto"
+
+
+def write_live(ckpt_root: Path, cdir: Path, *, writer: str, checkpoint_sha256: str | None) -> None:
+    """Name the campaign directory that is live for this start, so the next resume can observe it on disk."""
+    CK.atomic_replace(Path(ckpt_root) / "LIVE", CK.canonical({
+        "schema": LIVE_SCHEMA, "cdir": str(cdir), "writer": writer, "pid": os.getpid(),
+        "after_checkpoint_sha256": checkpoint_sha256}) + b"\n")
+
+
+def observe_world(ckpt_root: Path, doc, claim) -> dict[str, Any]:
+    """Every reconcile observation, from disk.  What cannot be observed is left out (reconcile refuses)."""
+    obs: dict[str, Any] = dict(CK.observe_checkpoint_root(ckpt_root, doc, claim))
+    live_path = Path(ckpt_root) / "LIVE"
+    try:
+        live = json.loads(live_path.read_text(encoding="utf-8"))
+        live_cdir = Path(live["cdir"])
+    except (OSError, ValueError, KeyError, TypeError):
+        return obs  # the live campaign is unknown: ledger and guards unobserved
+    obs.update(CK.observe_ledger(live_cdir / "ledger.jsonl"))
+    if live_cdir.is_dir():
+        obs["pending_guards"] = sorted(str(p) for p in {HC._pending_guard_path(live_cdir / "ledger.jsonl"),
+                                                        *live_cdir.glob("*_pending.json")} if p.exists())
+    obs["unknown_remote_jobs"] = []  # replaced part: no remote lane exists in the CPU driver (REPLACED_PARTS)
+    obs["live_cdir"] = str(live_cdir)
+    return obs
+
+
 # ----------------------------------------------------------------------------- outcome
 
 # ``input_hash`` hashes the harness ControlView, whose budget block carries worker_seconds_used
@@ -844,6 +875,7 @@ def run(args: Mapping[str, Any]) -> dict[str, Any]:
     SKIP_RESTORE.update(args.get("skip_restore", []))
     ARGS_DROP_KINDS[:] = list(args.get("drop_kinds", []))
     reconciled = None
+    reconciled_rec = None
     KEEP_TIMING_DERIVED = bool(args.get("keep_timing_derived"))
     mode = args["mode"]
     root = Path(args["root"])
@@ -859,10 +891,19 @@ def run(args: Mapping[str, Any]) -> dict[str, Any]:
         guard_prior = doc["state"]["budget_guard"]
     comp = compose(args, cdir, unit_root, guard_prior=guard_prior)
     binding = _binding(comp)
+    if mode == "segment" and ckpt_root is not None:
+        ckpt_root.mkdir(parents=True, exist_ok=True)
+        write_live(ckpt_root, cdir, writer="segment", checkpoint_sha256=None)
     if mode == "resume":
         claim = CK.ResumeClaim(ckpt_root, doc, claimant=f"pid-{os.getpid()}:{args.get('claimant', 'resume')}",
                                expected_binding_sha256=CK.sha256_json(binding))
-        CK.reconcile_once(claim, observed=dict(args.get("observed") or {}))
+        # add. 10 M1/D7: reconcile against the world as it is on disk, never against nothing.
+        observed = observe_world(ckpt_root, doc, claim)
+        observed.update(args.get("observed") or {})  # a test may replace an observation, never add absence
+        for key in args.get("unobserve", []):
+            observed.pop(key, None)  # negative test: an observation that could not be made
+        reconciled_rec = CK.reconcile_once(claim, observed=observed)
+        write_live(ckpt_root, cdir, writer="resume", checkpoint_sha256=doc["checkpoint_sha256"])
         if not args.get("skip_paused_file_check"):
             CK.verify_paused_files(doc, CK.blob_bytes(doc, "ledger"), CK.blob_bytes(doc, "events"))
         restore_files(doc, cdir, phase="pre")
@@ -908,12 +949,16 @@ def run(args: Mapping[str, Any]) -> dict[str, Any]:
     pause_at = set(int(i) for i in args.get("pause_at", []))
     lose = args.get("lose_at")
     deadline = (time.monotonic() + float(args["deadline_s"])) if args.get("deadline_s") is not None else None
-    kwargs["event_store"] = LossStore(kwargs["event_store"],
-                                      lose_at=None if lose is None else (int(lose[0]), str(lose[1])))
+    unproxied = bool(args.get("unproxied"))  # add. 10 D8: the production path with no instrumentation at all
+    if unproxied and (mode != "full" or pause_at or lose is not None or deadline is not None):
+        raise CK.CheckpointStop("unproxied_misuse", "the unproxied control is an uninterrupted full run only")
+    if not unproxied:
+        kwargs["event_store"] = LossStore(kwargs["event_store"],
+                                          lose_at=None if lose is None else (int(lose[0]), str(lose[1])))
     trigger = CK.ProspectiveTrigger(pause_at=tuple(sorted(pause_at)))
     observer = CK.BoundaryObserver(trigger, pause_exc=HC.CampaignPause, deadline_monotonic=deadline,
                                    outstanding=_caller_outstanding(kwargs), stack_codec=_stack_entry)
-    if not args.get("no_observer"):
+    if not args.get("no_observer") and not unproxied:
         kwargs["boundary_observer"] = observer
     t_ready = time.monotonic_ns()
     status, paused, error = "complete", None, None
@@ -934,7 +979,10 @@ def run(args: Mapping[str, Any]) -> dict[str, Any]:
                            "observed_boundaries": {str(k): v for k, v in observer.observed.items()},
                            "segment_seconds": {"setup": (t_ready - t0) / 1e9, "run": (t_run - t_ready) / 1e9},
                            "restored_from": None if doc is None else doc["checkpoint_sha256"],
-                           "dropped_report": dropped_report, "reconciled": reconciled}
+                           "dropped_report": dropped_report, "reconciled": reconciled,
+                           "reconcile": reconciled_rec, "unproxied": unproxied,
+                           "instrumented": {"event_store": type(kwargs["event_store"]).__name__,
+                                            "boundary_observer": "boundary_observer" in kwargs}}
     roots = [str(root)] + [str(r) for r in args.get("prior_roots", [])]
     if status == "paused":
         files = campaign_files(cdir)

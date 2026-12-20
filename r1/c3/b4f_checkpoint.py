@@ -38,6 +38,7 @@ import hashlib
 import json
 import math
 import os
+import re
 import shutil
 import time
 from dataclasses import dataclass
@@ -440,11 +441,21 @@ def write_checkpoint(root: Path, *, segment: int, binding: Mapping[str, Any],
     return doc
 
 
+_CKPT_DIR = re.compile(r"^ckpt-(\d{3})$")
+
+
+def _checkpoint_dirs(root: Path) -> list[str]:
+    return sorted(p.name for p in Path(root).iterdir() if p.is_dir() and _CKPT_DIR.match(p.name))
+
+
 def load_checkpoint(root: Path) -> dict[str, Any]:
     """Load the checkpoint named by ``CURRENT`` and verify every digest; refuse anything else."""
     root = Path(root)
     pointer_path = root / "CURRENT"
     if not pointer_path.is_file():
+        published = _checkpoint_dirs(root) if root.is_dir() else []
+        if published:  # add. 10 N1: a crash after the rename, before the pointer
+            raise CheckpointStop("checkpoint_unpointed", f"published checkpoint(s) {published} but no CURRENT")
         raise CheckpointStop("checkpoint_missing", f"no CURRENT pointer under {root}")
     try:
         pointer = json.loads(pointer_path.read_text(encoding="utf-8"))
@@ -454,6 +465,10 @@ def load_checkpoint(root: Path) -> dict[str, Any]:
     stray = sorted(p.name for p in root.iterdir() if p.name.startswith(".ckpt-"))
     if stray:
         raise CheckpointStop("checkpoint_ambiguous", f"interrupted checkpoint write(s) present {stray}")
+    newer = [n for n in _checkpoint_dirs(root) if n > name]  # add. 10 N1
+    if newer:
+        raise CheckpointStop("checkpoint_unpointed",
+                             f"published checkpoint(s) {newer} newer than CURRENT {name!r}")
     path = root / name / "checkpoint.json"
     try:
         raw = path.read_bytes()
@@ -539,29 +554,83 @@ class ResumeClaim:
         self.reconciled = False
 
 
+# add. 10 M1: every observation is required.  A failed or ambiguous query never proves absence, so
+# a missing key (or ``None``) refuses as ``reconcile_incomplete``; it is never read as "clean".
+OBSERVATION_KEYS = ("ledger_sha256", "ledger_records", "pending_guards", "other_owner",
+                    "unknown_remote_jobs", "later_checkpoint")
+_SHA256 = re.compile(r"^[0-9a-f]{64}$")
+
+
+def _observation_problems(observed: Mapping[str, Any]) -> list[str]:
+    bad: list[str] = []
+    for key in OBSERVATION_KEYS:
+        if key not in observed or observed[key] is None:
+            bad.append(f"{key} not observed")
+    if bad:
+        return bad
+    if not isinstance(observed["ledger_sha256"], str) or not _SHA256.match(observed["ledger_sha256"]):
+        bad.append("ledger_sha256 is not a sha256 digest")
+    if isinstance(observed["ledger_records"], bool) or not isinstance(observed["ledger_records"], int):
+        bad.append("ledger_records is not an integer")
+    for key in ("pending_guards", "other_owner", "unknown_remote_jobs", "later_checkpoint"):
+        if not isinstance(observed[key], (list, tuple)):
+            bad.append(f"{key} is not an observed list (got {type(observed[key]).__name__})")
+    return bad
+
+
+def observe_checkpoint_root(root: Path, doc: Mapping[str, Any], claim: "ResumeClaim") -> dict[str, list[str]]:
+    """Disk observations of the checkpoint root: later checkpoints and other owners' claims."""
+    root = Path(root)
+    seg = int(doc["segment"])
+    later = [n for n in _checkpoint_dirs(root) if int(n[len("ckpt-"):]) > seg]
+    later += sorted(p.name for p in root.iterdir() if p.name.startswith(".ckpt-"))
+    others = sorted(p.name for p in root.glob("resume-*.claim")
+                    if p.resolve() != Path(claim.path).resolve() and int(p.name[7:10]) >= seg)
+    return {"later_checkpoint": later, "other_owner": others}
+
+
+def observe_ledger(path: Path) -> dict[str, Any]:
+    """The live ledger as it is on disk; an absent ledger is not an observation of an empty one."""
+    path = Path(path)
+    if not path.is_file():
+        return {}
+    data = path.read_bytes()
+    return {"ledger_sha256": sha256_bytes(data),
+            "ledger_records": sum(1 for line in data.splitlines() if line.strip())}
+
+
 def reconcile_once(claim: ResumeClaim, *, observed: Mapping[str, Any]) -> dict[str, Any]:
-    """Compare the observed world with the checkpoint once, before anything is reacquired."""
+    """Compare the observed world with the checkpoint once, before anything is reacquired.
+
+    Every key in ``OBSERVATION_KEYS`` must be observed (add. 10 M1); a missing one is a STOP.
+    """
     if claim.reconciled:
         raise CheckpointStop("reconcile_repeated", "reconciliation runs exactly once per claim")
     doc = claim.doc
+    incomplete = _observation_problems(observed)
     problems: list[str] = []
-    want_ledger = doc["files"].get("ledger", {}).get("sha256")
-    if observed.get("ledger_sha256") not in (None, want_ledger):
-        problems.append("live ledger differs from the checkpoint (completed or partial work after the pause)")
-    if int(observed.get("ledger_records", doc["boundary"]["ledger_records"])) != doc["boundary"]["ledger_records"]:
-        problems.append("ledger record count differs from the checkpoint boundary")
-    if observed.get("pending_guards"):
-        problems.append(f"pending guards present {observed['pending_guards']}")
-    if observed.get("other_owner"):
-        problems.append(f"conflicting ownership {observed['other_owner']}")
-    if observed.get("unknown_remote_jobs"):
-        problems.append(f"remote work of unknown state {observed['unknown_remote_jobs']}")
-    if observed.get("later_checkpoint"):
-        problems.append("a later checkpoint exists for this start")
+    if not incomplete:
+        want_ledger = doc["files"].get("ledger", {}).get("sha256")
+        if observed["ledger_sha256"] != want_ledger:
+            problems.append("live ledger differs from the checkpoint (completed or partial work after the pause)")
+        if int(observed["ledger_records"]) != int(doc["boundary"]["ledger_records"]):
+            problems.append("ledger record count differs from the checkpoint boundary")
+        if observed["pending_guards"]:
+            problems.append(f"pending guards present {list(observed['pending_guards'])}")
+        if observed["other_owner"]:
+            problems.append(f"conflicting ownership {list(observed['other_owner'])}")
+        if observed["unknown_remote_jobs"]:
+            problems.append(f"remote work of unknown state {list(observed['unknown_remote_jobs'])}")
+        if observed["later_checkpoint"]:
+            problems.append(f"a later checkpoint exists for this start {list(observed['later_checkpoint'])}")
     claim.reconciled = True
     rec = {"schema": RECONCILE_SCHEMA, "checkpoint_sha256": doc["checkpoint_sha256"],
-           "observed": dict(observed), "problems": problems, "reconciled_utc": _utc()}
-    atomic_replace(claim.root / f"reconcile-{int(doc['segment']):03d}.json", canonical(rec) + b"\n")
+           "observed": dict(observed), "incomplete": incomplete, "problems": problems,
+           "reconciled_utc": _utc()}
+    atomic_replace(claim.root / f"reconcile-{int(doc['segment']):03d}.json",
+                   canonical(json.loads(json.dumps(rec, default=str))) + b"\n")
+    if incomplete:
+        raise CheckpointStop("reconcile_incomplete", "; ".join(incomplete))
     if problems:
         raise CheckpointStop("reconcile_failed", "; ".join(problems))
     return rec
@@ -576,17 +645,30 @@ def resume_plan(doc: Mapping[str, Any]) -> dict[str, Any]:
 
 
 class NoReplayGuard:
-    """Refuse any operation whose decision index is already committed."""
+    """Refuse any operation whose decision index is already committed, or that skips a decision.
+
+    add. 10 M7: the first check after a resume must be exactly ``next_index`` (the next uncommitted
+    decision); every later check must be the current decision or the one after it.
+    """
 
     def __init__(self, next_index: int):
         self.next_index = int(next_index)
         self.seen: list[int] = []
 
     def check(self, budget_index: int, what: str) -> None:
-        if int(budget_index) < self.next_index:
+        index = int(budget_index)
+        if index < self.next_index:
             raise CheckpointStop("replay_refused",
-                                 f"{what} for committed decision {budget_index} (< {self.next_index})")
-        self.seen.append(int(budget_index))
+                                 f"{what} for committed decision {index} (< {self.next_index})")
+        current = self.seen[-1] if self.seen else None
+        if current is None and index != self.next_index:
+            raise CheckpointStop("skip_refused",
+                                 f"first operation after resume is for decision {index}, not {self.next_index}")
+        if current is not None and index < current:
+            raise CheckpointStop("replay_refused", f"{what} for decision {index} after decision {current}")
+        if current is not None and index > current + 1:
+            raise CheckpointStop("skip_refused", f"{what} for decision {index} skips past {current + 1}")
+        self.seen.append(index)
 
 
 def carry_allowances(doc: Mapping[str, Any], restored: Mapping[str, Mapping[str, Any]]) -> dict[str, Any]:
@@ -598,7 +680,14 @@ def carry_allowances(doc: Mapping[str, Any], restored: Mapping[str, Mapping[str,
         for key, value in _flat(saved).items():
             if isinstance(value, (int, float)) and not isinstance(value, bool):
                 got = _flat(new).get(key)
-                if got is None or float(got) < float(value):
+                # add. 10 M6: a NaN/inf compares False against anything, so it is refused outright.
+                if not math.isfinite(float(value)):
+                    raise CheckpointStop("allowance_nonfinite", f"{section}.{key}: saved value {value!r}")
+                if (got is None or isinstance(got, bool) or not isinstance(got, (int, float))
+                        or not math.isfinite(float(got))):
+                    raise CheckpointStop("allowance_nonfinite" if isinstance(got, float) else "allowance_reset",
+                                         f"{section}.{key}: {value} -> {got!r}")
+                if float(got) < float(value):
                     raise CheckpointStop("allowance_reset", f"{section}.{key}: {value} -> {got}")
                 out[f"{section}.{key}"] = got
     return out
@@ -617,4 +706,5 @@ __all__ = [
     "CheckpointStop", "NoReplayGuard", "ProspectiveTrigger", "ResumeClaim", "RESOURCE_FIELDS",
     "SCHEMA", "atomic_replace", "blob_bytes", "carry_allowances", "check_boundary",
     "load_checkpoint", "reconcile_once", "record_release", "resume_plan", "write_checkpoint",
+    "OBSERVATION_KEYS", "observe_checkpoint_root", "observe_ledger",
 ]

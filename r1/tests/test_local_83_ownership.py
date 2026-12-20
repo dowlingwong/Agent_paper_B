@@ -12,6 +12,7 @@ from __future__ import annotations
 import json
 import os
 import shutil
+import socket
 import subprocess
 import sys
 import time
@@ -30,6 +31,8 @@ ALLOWED = {"segment_markers", "final_sha256_raw", "snapshot_hashes"}
 START = "b4f-start-007"
 PREBOUND = {START: ["ada", "topas"], "b4f-start-008": ["topas", "ada"]}
 RECONCILED = {k: True for k in O.RECONCILE_KEYS}
+FENCE_RECONCILED = {k: True for k in O.FENCE_RECONCILE_KEYS}
+HOST = socket.gethostname()  # add. 10 M5: the single declared authority host of this test
 
 
 def _record(name: str, data) -> None:
@@ -57,7 +60,7 @@ def race(tmp: Path, jobs: list[dict]) -> list[dict]:
 # ----------------------------------------------------------------------------- ownership
 
 def test_concurrent_claimants_across_lanes_and_routes_one_winner(tmp_path):
-    jobs = [{"op": "acquire", "who": f"claimant-{i}", "registry": str(tmp_path / "reg"), "prebound": PREBOUND,
+    jobs = [{"op": "acquire", "who": f"claimant-{i}", "registry": str(tmp_path / "reg"), "prebound": PREBOUND, "authority_host": HOST,
              "start_id": START, "route": "ada" if i % 2 == 0 else "topas", "lane": f"lane-{i}"} for i in range(8)]
     out = race(tmp_path, jobs)
     winners = [o for o in out if o["ok"]]
@@ -65,12 +68,12 @@ def test_concurrent_claimants_across_lanes_and_routes_one_winner(tmp_path):
     assert len(winners) == 1, out
     assert winners[0]["lease"]["generation"] == 1 and winners[0]["lease"]["route"] == "ada"
     assert {o["reason"] for o in out if not o["ok"]} <= {"duplicate_claim", "route_not_prebound"}
-    reg = O.OwnershipRegistry(tmp_path / "reg", prebound_routes=PREBOUND)
+    reg = O.OwnershipRegistry(tmp_path / "reg", prebound_routes=PREBOUND, authority_host=HOST)
     assert reg.active_claim(START)["owner"] == winners[0]["who"]
 
 
 def test_fenced_generation_refuses_the_old_owner(tmp_path):
-    reg = O.OwnershipRegistry(tmp_path / "reg", prebound_routes=PREBOUND)
+    reg = O.OwnershipRegistry(tmp_path / "reg", prebound_routes=PREBOUND, authority_host=HOST)
     a = reg.acquire(START, route="ada", lane="ada-0", owner="A")
     log = tmp_path / "ledger.jsonl"
     reg.guarded_append(a, log, b'{"budget_index": 1}')
@@ -78,6 +81,7 @@ def test_fenced_generation_refuses_the_old_owner(tmp_path):
         reg.fence_out(START, evidence={"old_owner_terminated": False})
     assert live.value.reason == "cannot_fence_live_owner"
     reg.fence_out(START, evidence={"handback_verified": True})
+    reg.record_fence_reconciliation(START, reconciled=FENCE_RECONCILED)  # add. 10 M3
     b = reg.acquire(START, route="ada", lane="ada-1", owner="B")
     assert b.generation == 2
     for call in (lambda: reg.check(a), lambda: reg.guarded_append(a, log, b'{"late": true}')):
@@ -89,7 +93,7 @@ def test_fenced_generation_refuses_the_old_owner(tmp_path):
 
 
 def test_publication_crash_between_generation_and_claim(tmp_path):
-    reg = O.OwnershipRegistry(tmp_path / "reg", prebound_routes=PREBOUND)
+    reg = O.OwnershipRegistry(tmp_path / "reg", prebound_routes=PREBOUND, authority_host=HOST)
     with pytest.raises(CheckpointStop) as exc:
         reg.acquire(START, route="ada", lane="ada-0", owner="A", inject_fault="after_generation")
     assert exc.value.reason == "injected_fault"
@@ -108,7 +112,7 @@ def test_requeue_is_refused():
 
 
 def test_route_switch_needs_reconciliation_and_the_prebound_order(tmp_path):
-    reg = O.OwnershipRegistry(tmp_path / "reg", prebound_routes=PREBOUND)
+    reg = O.OwnershipRegistry(tmp_path / "reg", prebound_routes=PREBOUND, authority_host=HOST)
     with pytest.raises(CheckpointStop) as first:
         reg.acquire(START, route="topas", lane="t-0", owner="A")
     assert first.value.reason == "route_not_prebound"
@@ -131,7 +135,7 @@ def test_route_switch_needs_reconciliation_and_the_prebound_order(tmp_path):
 
 
 def test_terminal_release_is_final(tmp_path):
-    reg = O.OwnershipRegistry(tmp_path / "reg", prebound_routes=PREBOUND)
+    reg = O.OwnershipRegistry(tmp_path / "reg", prebound_routes=PREBOUND, authority_host=HOST)
     a = reg.acquire(START, route="ada", lane="ada-0", owner="A")
     reg.release(a, reconciled=RECONCILED, terminal=True)
     with pytest.raises(CheckpointStop) as exc:
@@ -157,7 +161,7 @@ def observed_from(root: Path, arm: str, **extra) -> dict:
     pending = [str(p) for p in cdir.glob("*_pending.json")]
     return {"ledger_records": len([x for x in data.splitlines() if x.strip()]),
             "ledger_sha256": CK.sha256_bytes(data), "pending_guards": pending,
-            "commit_events_after_boundary": 0, **extra}
+            "commit_events_after_boundary": 0, "late_completion": False, **extra}
 
 
 @pytest.fixture(scope="module")
@@ -172,12 +176,13 @@ def paused(tmp_path_factory):
 
 
 def test_eviction_between_decisions_at_the_checkpoint_is_a_pause_and_resumes_exactly(tmp_path, paused):
-    reg = O.OwnershipRegistry(tmp_path / "reg", prebound_routes=PREBOUND)
+    reg = O.OwnershipRegistry(tmp_path / "reg", prebound_routes=PREBOUND, authority_host=HOST)
     a = reg.acquire(START, route="ada", lane="ada-0", owner="segment-0")
     obs = observed_from(paused["tmp"] / "seg0", "K", handback_verified=True)
     verdict = O.classify_eviction(at="between", checkpoint=paused["doc"], observed=obs)
     assert verdict["classification"] == "pause", verdict
     reg.fence_out(START, evidence={"handback_verified": True})
+    reg.record_fence_reconciliation(START, reconciled=FENCE_RECONCILED)  # add. 10 M3
     b = reg.acquire(START, route="ada", lane="ada-1", owner="segment-1")
     ckpt = tmp_path / "ckpt"
     shutil.copytree(paused["tmp"] / "ckpt", ckpt)
@@ -242,13 +247,13 @@ COMPONENTS = {"queued": 100.0, "startup": 50.0, "pauses": 25.0, "restore": 25.0,
 
 
 def test_concurrent_lanes_never_overcommit_the_global_cap(tmp_path):
-    jobs = [{"op": "reserve", "who": f"lane-{i}", "admission": str(tmp_path / "adm.json"), "cap_s": 3500.0,
+    jobs = [{"op": "reserve", "who": f"lane-{i}", "admission": str(tmp_path / "adm.json"), "cap_s": 3500.0, "authority_host": HOST,
              "start_id": f"start-{i:02d}", "lane": f"lane-{i}", "route": "topas" if i % 2 else "ada",
              "components": COMPONENTS} for i in range(8)]
-    O.AggregateAdmission(tmp_path / "adm.json", cap_s=3500.0)
+    O.AggregateAdmission(tmp_path / "adm.json", cap_s=3500.0, authority_host=HOST)
     out = race(tmp_path, jobs)
     ok = [o for o in out if o["ok"]]
-    snap = O.AggregateAdmission(tmp_path / "adm.json", cap_s=3500.0).snapshot()
+    snap = O.AggregateAdmission(tmp_path / "adm.json", cap_s=3500.0, authority_host=HOST).snapshot()
     _record("admission-concurrent-lanes", {"results": out, "snapshot": snap})
     assert len(ok) == 3, out
     assert {o["reason"] for o in out if not o["ok"]} == {"insufficient_headroom"}
@@ -256,7 +261,7 @@ def test_concurrent_lanes_never_overcommit_the_global_cap(tmp_path):
 
 
 def test_one_reservation_per_start_and_charges_counted_once(tmp_path):
-    adm = O.AggregateAdmission(tmp_path / "adm.json", cap_s=5000.0)
+    adm = O.AggregateAdmission(tmp_path / "adm.json", cap_s=5000.0, authority_host=HOST)
     adm.reserve("s1", lane="ada-0", route="ada", generation=1, components=COMPONENTS)
     for lane, route in (("ada-1", "ada"), ("topas-0", "topas")):
         with pytest.raises(CheckpointStop) as dup:
@@ -280,7 +285,7 @@ def test_one_reservation_per_start_and_charges_counted_once(tmp_path):
         adm.reserve("s1", lane="ada-0", route="ada", generation=3, components=COMPONENTS)
     assert after.value.reason == "already_settled"
     adm.reserve("s3", lane="ada-0", route="ada", generation=1, components=COMPONENTS)
-    adm.cancel("s3", reason="not_run after campaign STOP")
+    adm.cancel("s3", generation=1, reason="not_run after campaign STOP")
     snap = adm.snapshot()
     _record("admission-once", snap)
     assert snap["charged_total_s"] == 400.0 and snap["reserved_total_s"] == 0.0
@@ -288,7 +293,7 @@ def test_one_reservation_per_start_and_charges_counted_once(tmp_path):
 
 
 def test_overrun_is_charged_in_full_and_flagged(tmp_path):
-    adm = O.AggregateAdmission(tmp_path / "adm.json", cap_s=2000.0)
+    adm = O.AggregateAdmission(tmp_path / "adm.json", cap_s=2000.0, authority_host=HOST)
     adm.reserve("s1", lane="ada-0", route="ada", generation=1, components=COMPONENTS)
     out = adm.settle("s1", generation=1, actual_s=1100.0)
     assert out["overrun"] is True and adm.snapshot()["charged_total_s"] == 1100.0

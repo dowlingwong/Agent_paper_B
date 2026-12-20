@@ -34,6 +34,15 @@ REFUSALS = {
     "conflicting_owner": "b2 ownership fence / concurrent claim",
     "eviction_mid_decision": "b2 classify_eviction mid-decision",
     "deadline_reset_unprotected": "b3 B1 (no carried allowance: must refuse, see I7)",
+    # add. 10 (Compute review M1-M7, N1): new fail-closed refusals, each a parent-level loss as well.
+    "reconcile_incomplete": "add10 M1 reconcile_once with an unobserved key",
+    "observation_incomplete": "add10 M2 classify_eviction with an unobserved field",
+    "fence_unreconciled": "add10 M3 acquire after fence_out without a logged reconciliation",
+    "executed_start_not_cancellable": "add10 M4 cancel of an executed or transferred start",
+    "not_authority_host": "add10 M5 registry/admission used from a non-authority host",
+    "allowance_nonfinite": "add10 M6 carry_allowances with a NaN/inf counter",
+    "skip_refused": "add10 M7 NoReplayGuard skip past the next decision",
+    "checkpoint_unpointed": "add10 N1 published checkpoint newer than CURRENT",
 }
 
 
