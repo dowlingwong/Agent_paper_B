@@ -1,0 +1,73 @@
+{
+ "ended": "2026-12-20T02:11:28.239204Z",
+ "python": "3.11.12 (main, Apr  9 2025, 04:04:00) [Clang 20.1.0 ]",
+ "sklearn": "1.8.0",
+ "started": "2026-12-20T02:10:50.328300Z",
+ "tasks": {
+  "openml_breast_w": {
+   "benchmark_sha256": "92c78bc5a47eb023e82915349b8e7626cf53635f6c36b641b046f494bfdcb54a",
+   "columns": 9,
+   "data_id": 15,
+   "dataset_json_sha256": "13fb2694c543c28fab916226f40ce898a9f03e6532979cfd7d1d9ccb2b243a87",
+   "dataset_name": "breast-w",
+   "fetch_end": "2026-12-20T02:10:58.028430Z",
+   "fetch_start": "2026-12-20T02:10:50.659583Z",
+   "node_name": "openml_breast_w",
+   "rows": 699,
+   "target": "Class",
+   "target_rows": 699
+  },
+  "openml_climate": {
+   "benchmark_sha256": "92c78bc5a47eb023e82915349b8e7626cf53635f6c36b641b046f494bfdcb54a",
+   "columns": 20,
+   "data_id": 1467,
+   "dataset_json_sha256": "517ad67363c88606a1ded5dad2486db77a2da9e650488b86804df08386edd267",
+   "dataset_name": "climate-model-simulation-crashes",
+   "fetch_end": "2026-12-20T02:11:06.336660Z",
+   "fetch_start": "2026-12-20T02:10:58.032789Z",
+   "node_name": "openml_climate",
+   "rows": 540,
+   "target": "Class",
+   "target_rows": 540
+  },
+  "openml_credit_approval": {
+   "benchmark_sha256": "92c78bc5a47eb023e82915349b8e7626cf53635f6c36b641b046f494bfdcb54a",
+   "columns": 15,
+   "data_id": 29,
+   "dataset_json_sha256": "e368f72b8aded70267f37053a68e0d927dd47675af846aa03db36bdc0a618a2a",
+   "dataset_name": "credit-approval",
+   "fetch_end": "2026-12-20T02:11:14.489267Z",
+   "fetch_start": "2026-12-20T02:11:06.339594Z",
+   "node_name": "openml_credit_approval",
+   "rows": 690,
+   "target": "class",
+   "target_rows": 690
+  },
+  "openml_ionosphere": {
+   "benchmark_sha256": "92c78bc5a47eb023e82915349b8e7626cf53635f6c36b641b046f494bfdcb54a",
+   "columns": 34,
+   "data_id": 59,
+   "dataset_json_sha256": "923ea8279431b0ee02e8cf61491db723af6c48c87bcf4649f53325fe30fffaa1",
+   "dataset_name": "ionosphere",
+   "fetch_end": "2026-12-20T02:11:20.801992Z",
+   "fetch_start": "2026-12-20T02:11:14.493340Z",
+   "node_name": "openml_ionosphere",
+   "rows": 351,
+   "target": "class",
+   "target_rows": 351
+  },
+  "openml_sonar": {
+   "benchmark_sha256": "92c78bc5a47eb023e82915349b8e7626cf53635f6c36b641b046f494bfdcb54a",
+   "columns": 60,
+   "data_id": 40,
+   "dataset_json_sha256": "1a3c9a6a55d0d185814299bcc4254570f846d1abdde8c1abdcfa24801536372d",
+   "dataset_name": "sonar",
+   "fetch_end": "2026-12-20T02:11:28.239089Z",
+   "fetch_start": "2026-12-20T02:11:20.804686Z",
+   "node_name": "openml_sonar",
+   "rows": 208,
+   "target": "Class",
+   "target_rows": 208
+  }
+ }
+}
