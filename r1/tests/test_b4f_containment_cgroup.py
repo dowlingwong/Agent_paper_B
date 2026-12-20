@@ -197,3 +197,42 @@ def test_dry_run_each_path_alone_in_the_lane_cgroup(tmp_path):
         for variant in ("deadline", "host_kill"):
             r = D.run_one(tmp_path / f"{alone}-{variant}", alone, variant)
             assert r["pass"], json.dumps(r, default=str)[:4000]
+
+
+def _dryrun_module():
+    sys.path.insert(0, str(REPO / "tools"))
+    import b4f_cgroup_dryrun as D
+    return D
+
+
+def test_add105_suite_covers_the_required_scenarios():
+    """add. 105: each path alone at the 95 s span with the N18-N21 scenarios, plus the N21 both-path pair."""
+    D = _dryrun_module()
+    suite = set(D.SUITE_ADD105)
+    for alone in ("in_job", "external"):
+        for variant in ("deadline", "host_kill", "fork_worker", "dead_claimant"):
+            assert (alone, variant) in suite
+    assert {("in_job", "disarm_live_tree"), ("in_job", "disarm_clean"), ("in_job", "nonleader_host"),
+            ("external", "leader_exit_live_tree"), ("both", "sh_true"), ("both", "sh_exec")} <= suite
+    assert C.useful_seconds(C.PRICED_SPANS_R["control_120"]) == 95.0
+
+
+@pytest.mark.skipif(C._LINUX, reason="Mac driver smoke (no lane cgroup); on Linux the suite runs in the cgroup")
+@pytest.mark.parametrize("alone,variant", [("in_job", "disarm_clean"), ("both", "sh_true")])
+def test_add105_driver_smoke_without_cgroup(tmp_path, alone, variant):
+    """The two add. 105 runs that need no subreaper pass end to end on the Mac (driver logic only)."""
+    D = _dryrun_module()
+    r = D.run_one(tmp_path / f"{alone}-{variant}", alone, variant, span="t27", cgroup=False)
+    assert r["pass"], json.dumps(r, default=str)[:4000]
+    if variant == "sh_true":
+        assert r["checks"]["n21_refused"] and r["checks"]["in_job_never_armed"]
+    else:
+        assert r["checks"]["disarmed"] and r["checks"]["nothing_fired"] and r["checks"]["no_release"]
+
+
+@pytest.mark.skipif(not _delegated_cgroup_writable(), reason="needs a delegated, writable cgroup v2 (Ada scope)")
+def test_add105_n18_n20_in_the_lane_cgroup(tmp_path):
+    D = _dryrun_module()
+    for alone, variant in (("in_job", "fork_worker"), ("in_job", "disarm_live_tree"), ("in_job", "dead_claimant")):
+        r = D.run_one(tmp_path / f"{alone}-{variant}", alone, variant)
+        assert r["pass"], json.dumps(r, default=str)[:4000]
