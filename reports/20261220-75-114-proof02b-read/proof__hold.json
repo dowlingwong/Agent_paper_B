@@ -1,0 +1,39 @@
+{
+ "capability": [
+  8,
+  9
+ ],
+ "context_at": 1797771560.7892365,
+ "cuda_ok": true,
+ "cuda_runtime": "12.4",
+ "cuda_visible_devices": "GPU-3b36edea-1a09-a37e-aa42-8277c7319e77",
+ "device_name": "NVIDIA RTX 6000 Ada Generation",
+ "device_uuid": "3b36edea-1a09-a37e-aa42-8277c7319e77",
+ "failing_workload_ended_at": 1797771563.1395857,
+ "failing_workload_rc": 3,
+ "init_s": 0.484,
+ "memory_allocated_after_clear": 0,
+ "memory_reserved_after_clear": 0,
+ "pid": 889303,
+ "python": "3.12.10",
+ "ready_at": 1797771561.117722,
+ "schema": "b4f_proof_hold/v1",
+ "sid": 889303,
+ "start": "688100161",
+ "started_at": 1797771558.3092997,
+ "torch": "2.6.0+cu124",
+ "total_memory": 50786009088,
+ "tree": {
+  "child": 891190,
+  "daemon": 891200,
+  "daemon_sid": 891199,
+  "failing_workload": 891201,
+  "grandchild": 891192,
+  "identities": {
+   "child": "688100443",
+   "daemon": "688100447",
+   "failing_workload": "688100448",
+   "grandchild": "688100445"
+  }
+ }
+}

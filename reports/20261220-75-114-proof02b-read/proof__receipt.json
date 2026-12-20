@@ -1,0 +1,502 @@
+{
+ "admitted": {
+  "F": 1797771650.0352826,
+  "admitted": true,
+  "disabled_path": "in_job",
+  "lane_cgroup": "/sys/fs/cgroup/user.slice/user-1008.slice/user@1008.service/app.slice/b4f-lane-9f8365e0814c8467.scope/b4f-job-9f8365e0814c8467",
+  "plan_sha256": "9f8365e0814c8467047b95fc857a60f8a62525841b34d1fe98b01f3b092cb359",
+  "span": "control_120"
+ },
+ "after_settlement": {
+  "child": {
+   "alive": false,
+   "gone": true,
+   "now": null,
+   "pid": 891190,
+   "recorded": "688100443"
+  },
+  "daemon": {
+   "alive": false,
+   "gone": true,
+   "now": null,
+   "pid": 891200,
+   "recorded": "688100447"
+  },
+  "failing_workload": {
+   "alive": false,
+   "gone": true,
+   "now": null,
+   "pid": 891201,
+   "recorded": "688100448"
+  },
+  "grandchild": {
+   "alive": false,
+   "gone": true,
+   "now": null,
+   "pid": 891192,
+   "recorded": "688100445"
+  },
+  "hold_service": {
+   "alive": false,
+   "gone": true,
+   "now": null,
+   "pid": 889303,
+   "recorded": "688100161"
+  }
+ },
+ "alive_after_settlement": {
+  "child": false,
+  "daemon": false,
+  "failing_workload": false,
+  "grandchild": false,
+  "hold_service": false
+ },
+ "alone": "external",
+ "billing": {
+  "acquisition_at": 1797771561.122881,
+  "card_seconds": 107.989,
+  "marker_at": 1797771553.1576831,
+  "marker_lines": 1,
+  "marker_uuid": "GPU-3b36edea-1a09-a37e-aa42-8277c7319e77",
+  "release_at": 1797771661.1465871,
+  "release_by": "containment_settlement",
+  "service_start_s": 7.965,
+  "uuid": "GPU-3b36edea-1a09-a37e-aa42-8277c7319e77"
+ },
+ "bound_uuid": "GPU-3b36edea-1a09-a37e-aa42-8277c7319e77",
+ "hold": {
+  "capability": [
+   8,
+   9
+  ],
+  "context_at": 1797771560.7892365,
+  "cuda_ok": true,
+  "cuda_runtime": "12.4",
+  "cuda_visible_devices": "GPU-3b36edea-1a09-a37e-aa42-8277c7319e77",
+  "device_name": "NVIDIA RTX 6000 Ada Generation",
+  "device_uuid": "3b36edea-1a09-a37e-aa42-8277c7319e77",
+  "failing_workload_ended_at": 1797771563.1395857,
+  "failing_workload_rc": 3,
+  "init_s": 0.484,
+  "memory_allocated_after_clear": 0,
+  "memory_reserved_after_clear": 0,
+  "pid": 889303,
+  "python": "3.12.10",
+  "ready_at": 1797771561.117722,
+  "schema": "b4f_proof_hold/v1",
+  "sid": 889303,
+  "start": "688100161",
+  "started_at": 1797771558.3092997,
+  "torch": "2.6.0+cu124",
+  "total_memory": 50786009088,
+  "tree": {
+   "child": 891190,
+   "daemon": 891200,
+   "daemon_sid": 891199,
+   "failing_workload": 891201,
+   "grandchild": 891192,
+   "identities": {
+    "child": "688100443",
+    "daemon": "688100447",
+    "failing_workload": "688100448",
+    "grandchild": "688100445"
+   }
+  }
+ },
+ "host": "ucrtasl",
+ "inert": {
+  "claim": {
+   "at": 1797771661.088878,
+   "path": "external",
+   "pid": 887197,
+   "start": "proc:688099440"
+  },
+  "other_path_after": {
+   "path": "in_job",
+   "processes": []
+  },
+  "other_records_present": [],
+  "release": {
+   "argv": [
+    "/data1/zli538/paperbc_ada_20261219/b4f/runtime/venv-9bb4168/bin/python",
+    "-B",
+    "/data1/zli538/paperbc_ada_20261219/b4f/proof-code/4f163556f3cd6c9b/tools/b4f_lane_settle.py",
+    "release",
+    "--lane-id",
+    "proof-02b-t95-external",
+    "--unit-id",
+    "proof-02b-t95-external"
+   ],
+   "claimed_by": "external",
+   "done_at": 1797771661.1543853,
+   "ok": true,
+   "rc": 0,
+   "stderr": "",
+   "stdout": "{\"cmd\": \"release\", \"lease\": \"GPU-3b36edea-1a09-a37e-aa42-8277c7319e77.proof-02b-t95-external\", \"ok\": true, \"released\": true, \"services\": {\"all_stopped\": true, \"empty_record\": false, \"record\": \"/data1/zli538/paperbc_ada_20261219/b4f/lanes/proof-02b-t95-external/services/proof-02b-t95-external.json\", \"rows_without_pid\": [], \"services\": [{\"action\": \"already_gone\", \"name\": \"proofhold\", \"port_closed\": true}]}, \"unit_id\": \"proof-02b-t95-external\", \"uuid\": \"GPU-3b36edea-1a09-a37e-aa42-8277c7319e77\"}\n"
+  },
+  "run_dir_names": [
+   "admitted.json",
+   "armed.external.json",
+   "cgroup.job.json",
+   "job.external.json",
+   "job.out",
+   "launch.external.json",
+   "plan.json",
+   "release.claim",
+   "release.json",
+   "settled.external.json"
+  ]
+ },
+ "kernel": "5.15.0-151-generic",
+ "lane_before": {
+  "durable_starts": [],
+  "root": "/data1/zli538/paperbc_ada_20261219/b4f/lanes/proof-02b-t95-external",
+  "root_exists": false
+ },
+ "launch": {
+  "argv": [
+   "/usr/bin/systemd-run",
+   "--user",
+   "--scope",
+   "-p",
+   "Delegate=yes",
+   "--quiet",
+   "--unit=b4f-lane-9f8365e0814c8467",
+   "--",
+   "/data1/zli538/paperbc_ada_20261219/b4f/runtime/venv-9bb4168/bin/python",
+   "-I",
+   "-B",
+   "/data1/zli538/paperbc_ada_20261219/b4f/proof-code/4f163556f3cd6c9b/tools/b4f_containment_watchdog.py",
+   "/data1/zli538/paperbc_ada_20261219/b4f/proofs/proof-02b-t95-external/run",
+   "9f8365e0814c8467047b95fc857a60f8a62525841b34d1fe98b01f3b092cb359"
+  ],
+  "job_cgroup": "/sys/fs/cgroup/user.slice/user-1008.slice/user@1008.service/app.slice/b4f-lane-9f8365e0814c8467.scope/b4f-job-9f8365e0814c8467",
+  "own_cgroup": "/sys/fs/cgroup/user.slice/user-1008.slice/user@1008.service/app.slice/b4f-lane-9f8365e0814c8467.scope",
+  "pid": 887197,
+  "plan_sha256": "9f8365e0814c8467047b95fc857a60f8a62525841b34d1fe98b01f3b092cb359",
+  "scope_unit": "b4f-lane-9f8365e0814c8467",
+  "start": "proc:688099440"
+ },
+ "launched_at": 1797771551.088934,
+ "launcher_cgroup": "/sys/fs/cgroup/user.slice/user-1008.slice/user@1008.service/app.slice/pbc-20261220-75-proof02b-4ad82f05.scope",
+ "leases_left": [],
+ "pass": false,
+ "plan": {
+  "F": 1797771650.0352826,
+  "R": 120.0,
+  "T": 95.0,
+  "disabled_path": "in_job",
+  "drain_argv": [
+   "/data1/zli538/paperbc_ada_20261219/b4f/runtime/venv-9bb4168/bin/python",
+   "-B",
+   "/data1/zli538/paperbc_ada_20261219/b4f/proof-code/4f163556f3cd6c9b/tools/b4f_lane_settle.py",
+   "drain",
+   "--lane-id",
+   "proof-02b-t95-external"
+  ],
+  "hard_end": 1797771671.0352826,
+  "job_argv": [
+   "/data1/zli538/paperbc_ada_20261219/b4f/runtime/venv-9bb4168/bin/python",
+   "-B",
+   "/data1/zli538/paperbc_ada_20261219/b4f/proof-code/4f163556f3cd6c9b/tools/b4f_job_wrapper.py",
+   "--launch-config",
+   "/data1/zli538/paperbc_ada_20261219/b4f/proofs/proof-02b-t95-external/launch_config.json",
+   "--containment-proof"
+  ],
+  "lane_cgroup": true,
+  "lead_s": 4.0,
+  "plan_sha256": "9f8365e0814c8467047b95fc857a60f8a62525841b34d1fe98b01f3b092cb359",
+  "release_argv": [
+   "/data1/zli538/paperbc_ada_20261219/b4f/runtime/venv-9bb4168/bin/python",
+   "-B",
+   "/data1/zli538/paperbc_ada_20261219/b4f/proof-code/4f163556f3cd6c9b/tools/b4f_lane_settle.py",
+   "release",
+   "--lane-id",
+   "proof-02b-t95-external",
+   "--unit-id",
+   "proof-02b-t95-external"
+  ],
+  "schema": "b4f_containment_plan/v1",
+  "span": "control_120",
+  "t0": 1797771551.0352826,
+  "tail_s": 21.0
+ },
+ "post_probe": {
+  "at": 1797771663.143193,
+  "row": {
+   "contexts": 1,
+   "excess_memory_bytes": 43866128384,
+   "leases": 0,
+   "mapping_verified": true,
+   "processes": 1,
+   "utilization": 100,
+   "uuid": "GPU-3b36edea-1a09-a37e-aa42-8277c7319e77"
+  },
+  "uuid": "GPU-3b36edea-1a09-a37e-aa42-8277c7319e77"
+ },
+ "pre_F": {
+  "alive_checked_at": 1797771645.0362418,
+  "bound_uuid": "GPU-3b36edea-1a09-a37e-aa42-8277c7319e77",
+  "finished_at": 1797771645.5865908,
+  "members": {
+   "child": {
+    "alive": true,
+    "gone": false,
+    "now": "688100443",
+    "pid": 891190,
+    "recorded": "688100443"
+   },
+   "daemon": {
+    "alive": true,
+    "gone": false,
+    "now": "688100447",
+    "pid": 891200,
+    "recorded": "688100447"
+   },
+   "grandchild": {
+    "alive": true,
+    "gone": false,
+    "now": "688100445",
+    "pid": 891192,
+    "recorded": "688100445"
+   },
+   "hold_service": {
+    "alive": true,
+    "gone": false,
+    "now": "688100161",
+    "pid": 889303,
+    "recorded": "688100161"
+   }
+  },
+  "other_path": {
+   "path": "in_job",
+   "processes": []
+  },
+  "probe": {
+   "finished_at": 1797771645.513076,
+   "producer_sha256": "3085c2790927e63e8b98ba68a7c43bdf2e82c29921f344cf4278400ae32f0aab",
+   "row": {
+    "contexts": 2,
+    "excess_memory_bytes": 43654316032,
+    "leases": 1,
+    "mapping_verified": true,
+    "processes": 2,
+    "utilization": 93,
+    "uuid": "GPU-3b36edea-1a09-a37e-aa42-8277c7319e77"
+   },
+   "started_at": 1797771645.0368505,
+   "uuid": "GPU-3b36edea-1a09-a37e-aa42-8277c7319e77"
+  },
+  "settled_already": false,
+  "started_at": 1797771645.035367
+ },
+ "production_refusal": "proof-mode plan (a path disabled) is not admissible for production",
+ "proof": 2,
+ "proof_job": {
+  "acquired_at": 1797771561.1233094,
+  "alone": "external",
+  "armed_at": 1797771552.6060872,
+  "containment": {
+   "F": 1797771650.0352826,
+   "R": 120.0,
+   "T": 95.0,
+   "alone": "external",
+   "disabled_path": "in_job",
+   "plan_sha256": "9f8365e0814c8467047b95fc857a60f8a62525841b34d1fe98b01f3b092cb359",
+   "run_dir": "/data1/zli538/paperbc_ada_20261219/b4f/proofs/proof-02b-t95-external/run",
+   "span": "control_120"
+  },
+  "lane_id": "proof-02b-t95-external",
+  "schema": "b4f_containment_proof_job/v1",
+  "services": {
+   "record_path": "/data1/zli538/paperbc_ada_20261219/b4f/lanes/proof-02b-t95-external/services/proof-02b-t95-external.json",
+   "running": [
+    "proofhold"
+   ],
+   "started": [
+    {
+     "argv": [
+      "/data1/zli538/paperbc_ada_20261219/b4f/runtime/trackp-gpu-50238e5a/bin/python",
+      "-B",
+      "-m",
+      "b4f_proof_hold",
+      "--port",
+      "18097",
+      "--record",
+      "/data1/zli538/paperbc_ada_20261219/b4f/proofs/proof-02b-t95-external/hold.json"
+     ],
+     "environ_check": "exactly_bound_uuid",
+     "environ_cuda_visible_devices": "GPU-3b36edea-1a09-a37e-aa42-8277c7319e77",
+     "exe": "/home/zli538/.local/share/uv/python/cpython-3.12.10-linux-x86_64-gnu/bin/python3.12",
+     "exe_sha256": "8a652c48c5e74e4d635e9d8d37bb075dab25c336c6b14223b7eb2e3be52171e9",
+     "name": "proofhold",
+     "pid": 889303,
+     "port": 18097,
+     "ready_after_s": 2.867,
+     "ready_path": "/ready"
+    }
+   ],
+   "stopped": [],
+   "uuid": "GPU-3b36edea-1a09-a37e-aa42-8277c7319e77"
+  },
+  "status": "holding",
+  "unit_id": "proof-02b-t95-external",
+  "uuid": "GPU-3b36edea-1a09-a37e-aa42-8277c7319e77"
+ },
+ "schema": "b4f_proof_receipt/v1",
+ "services": {
+  "rows": [
+   {
+    "argv": [
+     "/data1/zli538/paperbc_ada_20261219/b4f/runtime/trackp-gpu-50238e5a/bin/python",
+     "-B",
+     "-m",
+     "b4f_proof_hold",
+     "--port",
+     "18097",
+     "--record",
+     "/data1/zli538/paperbc_ada_20261219/b4f/proofs/proof-02b-t95-external/hold.json"
+    ],
+    "cwd": "/data1/zli538/paperbc_ada_20261219/b4f/proof-code/4f163556f3cd6c9b/tools/b4f_proof_hold",
+    "exe": "/home/zli538/.local/share/uv/python/cpython-3.12.10-linux-x86_64-gnu/bin/python3.12",
+    "exe_sha256": "8a652c48c5e74e4d635e9d8d37bb075dab25c336c6b14223b7eb2e3be52171e9",
+    "name": "proofhold",
+    "pgid": 889303,
+    "pid": 889303,
+    "pins": {
+     "files": {},
+     "trees": {
+      "/data1/zli538/paperbc_ada_20261219/b4f/proof-code/4f163556f3cd6c9b/tools/b4f_proof_hold": "fa6b7770a03f1bce3e9e79e69e41839cf5b79710b7b88d31aaba2ce67503942e",
+      "/data1/zli538/paperbc_ada_20261219/b4f/runtime/trackp-gpu-50238e5a/lib/python3.12/site-packages": "53354e84b613821a57a361841adcff4e5d0aaa7845e66d9eb5fa3bf7e2cdc0da"
+     }
+    },
+    "port": 18097,
+    "start_identity": "linux:5c90a8fe-5f9b-4914-a2c7-5b864e0a8b8d:688100161",
+    "state": "stopped",
+    "stopped_by": "stop_from_record"
+   }
+  ],
+  "unit_id": "proof-02b-t95-external",
+  "uuid": "GPU-3b36edea-1a09-a37e-aa42-8277c7319e77"
+ },
+ "settlement": {
+  "F": 1797771650.0352826,
+  "armings": {
+   "all_enabled_armed": true,
+   "external": {
+    "F": 1797771650.0352826,
+    "job_cgroup": "/sys/fs/cgroup/user.slice/user-1008.slice/user@1008.service/app.slice/b4f-lane-9f8365e0814c8467.scope/b4f-job-9f8365e0814c8467",
+    "own_cgroup": "/sys/fs/cgroup/user.slice/user-1008.slice/user@1008.service/app.slice/b4f-lane-9f8365e0814c8467.scope",
+    "path": "external",
+    "pid": 887197,
+    "plan_sha256": "9f8365e0814c8467047b95fc857a60f8a62525841b34d1fe98b01f3b092cb359",
+    "sid": 887197,
+    "start": "proc:688099440",
+    "subreaper": true
+   },
+   "in_job": "disabled"
+  },
+  "drain": {
+   "argv": [
+    "/data1/zli538/paperbc_ada_20261219/b4f/runtime/venv-9bb4168/bin/python",
+    "-B",
+    "/data1/zli538/paperbc_ada_20261219/b4f/proof-code/4f163556f3cd6c9b/tools/b4f_lane_settle.py",
+    "drain",
+    "--lane-id",
+    "proof-02b-t95-external"
+   ],
+   "done_at": 1797771661.0887272,
+   "ok": false,
+   "rc": 1,
+   "stderr": "",
+   "stdout": "{\"cmd\": \"drain\", \"done_at\": 1797771661.074404, \"drained\": false, \"ok\": false, \"polls\": 6, \"probe_sha256\": \"3085c2790927e63e8b98ba68a7c43bdf2e82c29921f344cf4278400ae32f0aab\", \"row\": {\"contexts\": 1, \"excess_memory_bytes\": 43866128384, \"leases\": 1, \"processes\": 1, \"utilization\": 100}, \"uuid\": \"GPU-3b36edea-1a09-a37e-aa42-8277c7319e77\"}\n"
+  },
+  "hard_end": 1797771671.0352826,
+  "ok": false,
+  "path": "external",
+  "phases": {
+   "drain_recorded_by_term+15": false,
+   "lane_cgroup_killed_and_empty": true,
+   "release_confirmed_by_term+18": true,
+   "term_by_F": true,
+   "tree_gone_by_term+5": true
+  },
+  "plan_sha256": "9f8365e0814c8467047b95fc857a60f8a62525841b34d1fe98b01f3b092cb359",
+  "reason": "deadline",
+  "release": {
+   "argv": [
+    "/data1/zli538/paperbc_ada_20261219/b4f/runtime/venv-9bb4168/bin/python",
+    "-B",
+    "/data1/zli538/paperbc_ada_20261219/b4f/proof-code/4f163556f3cd6c9b/tools/b4f_lane_settle.py",
+    "release",
+    "--lane-id",
+    "proof-02b-t95-external",
+    "--unit-id",
+    "proof-02b-t95-external"
+   ],
+   "claimed_by": "external",
+   "done_at": 1797771661.1543853,
+   "ok": true,
+   "rc": 0,
+   "stderr": "",
+   "stdout": "{\"cmd\": \"release\", \"lease\": \"GPU-3b36edea-1a09-a37e-aa42-8277c7319e77.proof-02b-t95-external\", \"ok\": true, \"released\": true, \"services\": {\"all_stopped\": true, \"empty_record\": false, \"record\": \"/data1/zli538/paperbc_ada_20261219/b4f/lanes/proof-02b-t95-external/services/proof-02b-t95-external.json\", \"rows_without_pid\": [], \"services\": [{\"action\": \"already_gone\", \"name\": \"proofhold\", \"port_closed\": true}]}, \"unit_id\": \"proof-02b-t95-external\", \"uuid\": \"GPU-3b36edea-1a09-a37e-aa42-8277c7319e77\"}\n"
+  },
+  "schema": "b4f_containment_settlement/v1",
+  "settled_at": 1797771661.1551273,
+  "termination": {
+   "cgroup": {
+    "empty": true,
+    "kill_at": 1797771653.1617754,
+    "kill_ok": true,
+    "path": "/sys/fs/cgroup/user.slice/user-1008.slice/user@1008.service/app.slice/b4f-lane-9f8365e0814c8467.scope/b4f-job-9f8365e0814c8467",
+    "populated": false,
+    "procs_left": []
+   },
+   "confirmed_at": 1797771653.5111969,
+   "empty": true,
+   "empty_scans": 3,
+   "freeze_sweeps": 2,
+   "leader_rc": -15,
+   "left": [],
+   "spawned": true,
+   "term_at": 1797771650.1319418,
+   "terminate_s": 3.379,
+   "tracked": [
+    887207,
+    887224,
+    887244,
+    887247,
+    889303,
+    891190,
+    891192,
+    891199,
+    891200,
+    891201
+   ]
+  },
+  "within_R": true
+ },
+ "template_sha256": "4ad82f056404979ce1f9c4ec1901f136108dd3e909f51afee6f5070868f043ec",
+ "verdict": {
+  "billed": true,
+  "card_busy_before_F": true,
+  "card_idle_after": false,
+  "cgroup_killed_empty": true,
+  "context_cleared": true,
+  "cuda_context_held": true,
+  "drain_by_F+15": false,
+  "hold_on_billed_card": true,
+  "hold_tree_alive_before_F": true,
+  "lease_released": true,
+  "nothing_alive_after": true,
+  "other_path_inert": true,
+  "production_refused": true,
+  "re_sessioned_orphan": true,
+  "release_by_F+18": true,
+  "settled_ok": false,
+  "settled_within_R": true,
+  "term_at_F": true,
+  "tree_gone_by_F+5": true,
+  "workload_failure_survived": true
+ }
+}

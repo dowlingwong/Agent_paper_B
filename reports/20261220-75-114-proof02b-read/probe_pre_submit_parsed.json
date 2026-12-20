@@ -1,0 +1,46 @@
+[
+ {
+  "index": 5,
+  "uuid": "GPU-5357dc5f-5d1d-af80-a3f4-3eb5aeb38f0d",
+  "mapping_verified": true,
+  "processes": 1,
+  "contexts": 1,
+  "excess_memory_bytes": 44491079680,
+  "leases": 0,
+  "utilization": 100,
+  "completely_idle": false
+ },
+ {
+  "index": 6,
+  "uuid": "GPU-3b36edea-1a09-a37e-aa42-8277c7319e77",
+  "mapping_verified": true,
+  "processes": 0,
+  "contexts": 0,
+  "excess_memory_bytes": 0,
+  "leases": 0,
+  "utilization": 0,
+  "completely_idle": true
+ },
+ {
+  "index": 7,
+  "uuid": "GPU-3719bd35-06de-4674-7c7a-e56136fed589",
+  "mapping_verified": true,
+  "processes": 1,
+  "contexts": 1,
+  "excess_memory_bytes": 21655191552,
+  "leases": 0,
+  "utilization": 100,
+  "completely_idle": false
+ },
+ {
+  "index": 4,
+  "uuid": "GPU-379470db-a02e-893a-57a0-71b119173890",
+  "mapping_verified": true,
+  "processes": 1,
+  "contexts": 1,
+  "excess_memory_bytes": 18505269248,
+  "leases": 0,
+  "utilization": 100,
+  "completely_idle": false
+ }
+]

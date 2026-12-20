@@ -1,0 +1,51 @@
+{
+  "acquired_at": 1797771561.1233094,
+  "alone": "external",
+  "armed_at": 1797771552.6060872,
+  "containment": {
+    "F": 1797771650.0352826,
+    "R": 120.0,
+    "T": 95.0,
+    "alone": "external",
+    "disabled_path": "in_job",
+    "plan_sha256": "9f8365e0814c8467047b95fc857a60f8a62525841b34d1fe98b01f3b092cb359",
+    "run_dir": "/data1/zli538/paperbc_ada_20261219/b4f/proofs/proof-02b-t95-external/run",
+    "span": "control_120"
+  },
+  "lane_id": "proof-02b-t95-external",
+  "schema": "b4f_containment_proof_job/v1",
+  "services": {
+    "record_path": "/data1/zli538/paperbc_ada_20261219/b4f/lanes/proof-02b-t95-external/services/proof-02b-t95-external.json",
+    "running": [
+      "proofhold"
+    ],
+    "started": [
+      {
+        "argv": [
+          "/data1/zli538/paperbc_ada_20261219/b4f/runtime/trackp-gpu-50238e5a/bin/python",
+          "-B",
+          "-m",
+          "b4f_proof_hold",
+          "--port",
+          "18097",
+          "--record",
+          "/data1/zli538/paperbc_ada_20261219/b4f/proofs/proof-02b-t95-external/hold.json"
+        ],
+        "environ_check": "exactly_bound_uuid",
+        "environ_cuda_visible_devices": "GPU-3b36edea-1a09-a37e-aa42-8277c7319e77",
+        "exe": "/home/zli538/.local/share/uv/python/cpython-3.12.10-linux-x86_64-gnu/bin/python3.12",
+        "exe_sha256": "8a652c48c5e74e4d635e9d8d37bb075dab25c336c6b14223b7eb2e3be52171e9",
+        "name": "proofhold",
+        "pid": 889303,
+        "port": 18097,
+        "ready_after_s": 2.867,
+        "ready_path": "/ready"
+      }
+    ],
+    "stopped": [],
+    "uuid": "GPU-3b36edea-1a09-a37e-aa42-8277c7319e77"
+  },
+  "status": "holding",
+  "unit_id": "proof-02b-t95-external",
+  "uuid": "GPU-3b36edea-1a09-a37e-aa42-8277c7319e77"
+}
