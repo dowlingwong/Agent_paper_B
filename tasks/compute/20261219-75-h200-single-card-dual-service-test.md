@@ -2479,3 +2479,41 @@ The ruling is `reports/20261219-sci-packets/B4F_ISOLATION_ROUTE_SCIENCE_RULING.m
 5. **Budget note:** the ledger charges our marker-to-release card-seconds only. State plainly whether reserved but unused hours would be billed or would count, so the owner can decide.
 
 No GPU and no submission. Keep 2c and 3b–6b held.
+
+## Addendum 122 · 15:10 CET 20 Dec 2026 · Science REVISE on the reservation draft. Make rev 2 now, plus the admission guard and the 1b portability comparison (CPU only)
+
+The ruling is `reports/20261219-sci-packets/B4F_ADA_RESERVATION_DRAFT_SCIENCE_RULING.md`. Keep index 5 (`GPU-5357dc5f…`, `0000:a1:00.0`, 195:7) and the dated W1/W2 table.
+
+**A. `ADA_RESERVATION_REQUEST_DRAFT.md` rev 2 (the request text):**
+1. **Windows.**
+   - Request **only two conditional windows, W1 and W2**. W3 is indicative only, and production is excluded. Ask the administrator to confirm exact revised dates before anything is committed.
+   - In W2, allow **at most 74 min 56 s** between the latest first settlement and the second start. Make the timetable consistent with this; it is currently 4 s over. A missed deadline means no start.
+   - **Delete the holiday restoration exception.** Agree bounded failure, expiry and delayed-hand-back arrangements that prevent early reassignment.
+2. **Scope of the exclusion.** The card is exclusive to **the identified reservation, account and authorized workload, including its two services**. That excludes:
+   - **unrelated jobs of the same account**;
+   - existing and future sessions, containers, alternate access paths and privileged workloads.
+
+   The other conditions are:
+   - **durable enforcement**, through node recreation;
+   - **the administrator verifies the restriction before our protected entry**;
+   - after enforcement, **no outstanding foreign handles**;
+   - Default mode, both services and the other cards are kept.
+3. **Evidence and protection.**
+   - **Dated deployed policy and controlled-denial evidence are required, not optional.** An existing matching denial record is enough.
+   - Protection runs from before the entry inspection through termination, drain by F+15, release by F+18, settlement within R, the post-release idle check and the **written** hand-back, independently of job release or failure.
+   - Document the restoration.
+   - **Ask the administrator to confirm all reservation charges and the payer before anything is committed.**
+4. **Our per-use checks:** keep §4 as it is, and add restoration evidence.
+
+**B. Admission guard (code, inactive until Local accepts):**
+- Keep the first-idle order, but require the **selected UUID to equal the active reservation UUID**, with a matching PCI address, device minor and actual worker binding (`CUDA_VISIBLE_DEVICES` / NVML) **before use**.
+- A missing, stale or mismatched identity is a STOP with no substitution.
+- Test both the matching path and the mismatch path.
+
+**C. 1b portability comparison (a report, no GPU):**
+- Use 1b's pinned scope, receipt and dependencies.
+- Show whether physical identity is interchangeable for the property proved, i.e. the same model, driver, compute mode, persistence, PCIe generation and width, and NUMA node for indices 5 and 6.
+- Show that the implementation, environment and service bindings are unchanged.
+- If you cannot show this, say so. The fallbacks are then to reserve index 6 (`GPU-3b36edea…`, 195:5), or the owner authorizes a fresh in-job proof.
+
+One commit, then end the turn. The Coordinator sends rev 2 to Science, B to Local and C to Science. No contact with anyone, no GPU.
