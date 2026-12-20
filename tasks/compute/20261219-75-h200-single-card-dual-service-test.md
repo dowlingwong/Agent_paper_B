@@ -3095,3 +3095,30 @@ The decision is `reports/20261220-owner/OWNER_DECISION_B4F_TOPAS_1350_20.md`; th
 5. **Rules:** qualification is not production approval; the Ada-bound identities and STOPs are preserved; no assumed portability or pooling; §4A has priority; never displace work.
 
 Order: 1 (ledger) → 2 and 3 in ≤ 30 min committed steps, interleaved with add. 149. Keep each commit small.
+
+## Addendum 152 · 22:04 CET 20 Dec 2026 · Science staged ruling: what A100-Q rev 3 must contain for stage acceptance
+
+The ruling is `reports/20261219-sci-packets/B4F_TOPAS_WHOLECARD_STAGED_SCIENCE_RULING.md`. It is binding, and it extends add. 151 item 2.
+- **S1, ads:** both final ads, the effective submitted and matched ads, keep:
+  - `RequestGPUs=1`, `+RemoteJob=True`, an explicit `+RequestWalltime`;
+  - no fractional request and no `RequestGPUMemoryMB`;
+  - the TOpAS **A100-PCIE-40GB** restriction, and `NVIDIA_VISIBLE_DEVICES` short UUID unchanged.
+
+  Resolve the UUID uniquely to one full physical card. Specify what scheduler evidence you can gather **read-only from our own job's records** (the match record and slot ad of our own claim) to show the claim removes the card from competing matches, and say plainly what remains unprovable without site records.
+- **S2, observations:** reconcile slot, job, UUID, PCI, device numbers and process identity **before loading any GPU library**. Device nodes by stat only. Effective device-policy evidence; unknown policy, an ambiguous mapping or unsafe enumeration means **HOLD**. Whole-card process, context and memory visibility, clean entry against a verified A100 baseline, positive ownership by start identity, namespace and cgroup. Memory deltas are not ownership. Verify cleanup independently.
+- **S3, eviction:**
+  - an effective one-start interlock before any rematch, and durable event and transfer records;
+  - an unexpected eviction consumes the attempt and stops progression;
+  - Q-02's deliberate vacate happens only **after verified live CUDA activity**, with timestamped signal, termination, drain, the first-eviction hold at exactly one start, verified release and settlement.
+- **S4, the record:**
+  - fresh single-use identities;
+  - pins for the image, libraries, driver compatibility, probe, parser, observation and transfer;
+  - G0 failure behaviour;
+  - **independently observable live heartbeats before the vacate**;
+  - active-context cleanup and end-to-end containment tests;
+  - Q-01 passes and settles before Q-02, with zero retries.
+
+  **Show an enforceable 720 GPU-s maximum per job across every billable phase**: startup, eviction, transfer and hand-back. Reconcile the 420/480/540 s layers and the requested walltime against their **actual clock origins**. Science notes that 540+120+30+30 already uses all 720, so give worst-case evaluation and transfer delays. Reserve aggregate liability atomically against the live ledger.
+- **G1, the route:** Science lists G1 as a dispatch gate. Under add. 151 the Coordinator submits your frozen payload through the existing authorized route. Write the literal submit-and-record script, and give the intent record format.
+
+Deliver rev 3 as **one record plus code** (inactive, with tests, rehearsed on CPU against the exact payload). Then Local checks it (-80 add. 50), and the Coordinator submits it to Science for stage acceptance. Keep the W2 (add. 149) and NEMO2 CPU work interleaved, in ≤ 30 min commits.
