@@ -1,0 +1,23 @@
+{
+ "name": "K-standin",
+ "base": "standin",
+ "files": {
+  "adapter": {
+   "path": "adapter.standin",
+   "sha256": "11f2e070c9bb8937a171f86534c0ac4a4ec3d4e6fe7c91cadfb8d603a62f8c84"
+  },
+  "head": {
+   "path": "head.standin",
+   "sha256": "11f2e070c9bb8937a171f86534c0ac4a4ec3d4e6fe7c91cadfb8d603a62f8c84"
+  },
+  "manifest": {
+   "path": "manifest.standin",
+   "sha256": "11f2e070c9bb8937a171f86534c0ac4a4ec3d4e6fe7c91cadfb8d603a62f8c84"
+  }
+ },
+ "model": {
+  "family": "kev",
+  "base_path": "STANDIN-kev-base-not-accessed",
+  "head_form": "softmax12"
+ }
+}
