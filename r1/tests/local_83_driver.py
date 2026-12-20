@@ -490,9 +490,70 @@ def capture_state(comp, kwargs, loop: Mapping[str, Any]) -> dict[str, Any]:
 SKIP_RESTORE: set[str] = set()
 
 
-def args_skip(name: str) -> bool:
-    """Negative tests drop one restored piece of state to show which comparison catches it."""
-    return name in SKIP_RESTORE
+def args_skip(name: str, field: str | None = None) -> bool:
+    """Negative tests drop restored state to show which comparison catches it: a whole group (``recorder``)
+    or one field (``recorder._written``, batch 2)."""
+    return name in SKIP_RESTORE or (field is not None and f"{name}.{field}" in SKIP_RESTORE)
+
+
+# Batch 2 (add. 4 item 4): every restored item, by the name the per-field drop test uses.
+RESTORED_FIELDS = (
+    [f"arm_object.{f}" for f in ARM_FIELDS] + [f"controller_inner.{f}" for f in CONTROLLER_FIELDS]
+    + ["prior.counters", "prior.inner_counters"]
+    + [f"recorder.{f}" for f in RECORDER_FIELDS] + ["recorder._trial", "recorder._last_budget"]
+    + ["limits.counts", "limits.audit_fits", "worker.runs", "worker.diverged", "invocations.all"]
+    + ["loop.current_best", "loop.incumbent_stack", "loop.seen_effective_hashes", "loop.seen_active_hashes",
+       "loop.compute_budget"]
+    + ["files.ledger", "files.events", "files.a4_ledger", "files.shadow", "files.snapshots", "files.node"])
+
+
+def _field_value(state: Mapping[str, Any], field: str) -> Any:
+    group, name = field.split(".", 1)
+    if group == "arm_object":
+        return state["controller"]["arm_object"].get(name)
+    if group == "controller_inner":
+        return state["controller"]["inner"].get(name)
+    if group == "prior":
+        return (state["controller"].get("prior") or {}).get(name)
+    if group == "recorder":
+        return state["recorder"].get(name)
+    if group == "limits":
+        return state["limits"].get(name)
+    if group == "worker":
+        return state["worker"].get(name)
+    if group == "invocations":
+        return state["worker"].get("invocations")
+    if group == "loop":
+        return state["loop"].get(name)
+    raise KeyError(field)
+
+
+def dropped_value_report(comp, kwargs, doc) -> dict[str, Any]:
+    """For each dropped item: does the value the checkpoint held differ from what this fresh process built?"""
+    out: dict[str, Any] = {}
+    fresh_loop = {"current_best": "<harness default>", "incumbent_stack": "<harness default>",
+                  "seen_effective_hashes": "<harness default>", "seen_active_hashes": "<harness default>",
+                  "compute_budget": _budget_dict(kwargs["compute_budget"])}
+    fresh = capture_state(comp, kwargs, fresh_loop)
+    for field in sorted(SKIP_RESTORE):
+        if "." not in field:
+            continue
+        group, name = field.split(".", 1)
+        if group == "files":
+            keys = [k for k in doc["files"] if k.split("/", 1)[0] == name]
+            nonempty = [k for k in keys if CK.blob_bytes(doc, k)]
+            out[field] = {"checkpoint_files": len(keys), "nonempty": len(nonempty)}
+            continue
+        lost = _field_value(doc["state"], field)
+        built = _field_value(fresh, field)
+        if group == "loop" and name != "compute_budget":
+            out[field] = {"lost": str(lost)[:200], "fresh": "harness default (not given to run_real_campaign)"}
+            continue
+        if group == "loop":
+            lost = {k: v for k, v in lost.items() if k != "worker_seconds"}
+            built = {k: v for k, v in built.items() if k != "worker_seconds"}
+        out[field] = {"lost_differs_from_fresh": lost != built, "lost": str(lost)[:200], "fresh": str(built)[:200]}
+    return out
 
 
 def restore_state(comp, kwargs, state: Mapping[str, Any]) -> None:
@@ -501,6 +562,8 @@ def restore_state(comp, kwargs, state: Mapping[str, Any]) -> None:
     for f, v in state["controller"]["arm_object"].items():
         if args_skip("arm_object"):
             break
+        if args_skip("arm_object", f):
+            continue
         value = _unjson(v)
         if f == "_meta_by_budget":
             value = {int(k): vv for k, vv in value.items()}
@@ -508,37 +571,46 @@ def restore_state(comp, kwargs, state: Mapping[str, Any]) -> None:
     for f, v in state["controller"]["inner"].items():
         if args_skip("controller_inner"):
             break
+        if args_skip("controller_inner", f):
+            continue
         value = _unjson(v)
         if f == "_plans":
             value = {int(k): _plan(p) for k, p in value.items()}
         setattr(inner, f, value)
     prior = getattr(arm_obj, "prior", None)
     if prior is not None and state["controller"]["prior"]:
-        for k, v in state["controller"]["prior"]["counters"].items():
-            setattr(prior, k, int(v))
+        if not args_skip("prior", "counters"):
+            for k, v in state["controller"]["prior"]["counters"].items():
+                setattr(prior, k, int(v))
         target = getattr(prior, "inner", None)
-        for k, v in state["controller"]["prior"]["inner_counters"].items():
-            setattr(target, k, int(v))
+        if not args_skip("prior", "inner_counters"):
+            for k, v in state["controller"]["prior"]["inner_counters"].items():
+                setattr(target, k, int(v))
     rec = comp["recorder"]
     rs = state["recorder"]
     for f in ([] if args_skip("recorder") else RECORDER_FIELDS):
+        if args_skip("recorder", f):
+            continue
         value = _unjson(rs[f])
         if f in ("_written", "_pre_written"):
             value = {int(k): v for k, v in value.items()}
         setattr(rec, f, value)
-    if args_skip("recorder"):
-        pass
-    else:
+    if not args_skip("recorder", "_trial") and not args_skip("recorder"):
         rec._trial = None if rs["_trial"] is None else S._TrialState(**_unjson(rs["_trial"]))
-    if rs["_last_budget"] is not None and not args_skip("recorder"):
+    if rs["_last_budget"] is not None and not args_skip("recorder") and not args_skip("recorder", "_last_budget"):
         rec._last_budget = S.ParityBudget(**rs["_last_budget"], recorder=rec)
     if not args_skip("limits"):
-        comp["limits"].counts = dict(state["limits"]["counts"])  # no restore API (interface point)
-        comp["limits"].audit_fits = int(state["limits"]["audit_fits"])
+        # no restore API (interface point)
+        if not args_skip("limits", "counts"):
+            comp["limits"].counts = dict(state["limits"]["counts"])
+        if not args_skip("limits", "audit_fits"):
+            comp["limits"].audit_fits = int(state["limits"]["audit_fits"])
     worker = _fixture_worker(kwargs)
-    worker.runs = int(state["worker"]["runs"])
-    worker.diverged = bool(state["worker"]["diverged"])
-    if not args_skip("invocations"):
+    if not args_skip("worker", "runs"):
+        worker.runs = int(state["worker"]["runs"])
+    if not args_skip("worker", "diverged"):
+        worker.diverged = bool(state["worker"]["diverged"])
+    if not args_skip("invocations") and not args_skip("invocations", "all"):
         # The independent worker meter (add. 68 item 2) lives only in memory.
         comp["runtime_state"]["limited_worker"].invocations = [dict(i) for i in state["worker"]["invocations"]]
 
@@ -563,6 +635,8 @@ def restore_files(doc, cdir: Path, *, phase: str) -> None:
             continue
         if phase == "node" and not key.startswith("node/"):
             continue
+        if args_skip("files", key.split("/", 1)[0]):
+            continue  # batch 2 negative test: this restored file family is dropped
         data = CK.blob_bytes(doc, key)
         target = cdir / key if "/" in key else cdir / {"ledger": "ledger.jsonl", "events": "events.jsonl",
                                                        "a4_ledger": "a4_ledger.jsonl",
@@ -573,7 +647,7 @@ def restore_files(doc, cdir: Path, *, phase: str) -> None:
             continue
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_bytes(data)
-    if phase == "node":
+    if phase == "node" and not args_skip("files", "node"):
         wanted = {k[len("node/"):] for k in doc["files"] if k.startswith("node/")}
         for p in sorted((cdir / "node").rglob("*")):
             if p.is_file() and "__pycache__" not in p.parts and p.relative_to(cdir / "node").as_posix() not in wanted:
@@ -717,21 +791,29 @@ def run(args: Mapping[str, Any]) -> dict[str, Any]:
         CK.reconcile_once(claim, observed=dict(args.get("observed") or {}))
         restore_files(doc, cdir, phase="pre")
     kwargs, _ = comp["factory"](comp["spec"], comp["seed"], cdir, comp["recorder"])
+    dropped_report = None
     if mode == "resume":
         restore_files(doc, cdir, phase="node")
+        if SKIP_RESTORE:
+            dropped_report = dropped_value_report(comp, kwargs, doc)
         restore_state(comp, kwargs, doc["state"])
         loop = doc["state"]["loop"]
         node_dir = cdir / "node"
-        kwargs["initial_current_best"] = loop["current_best"]
-        kwargs["initial_incumbent_stack"] = [
-            HC._IncumbentEntry(
-                snapshot=None if e["files"] is None else HC._EditableStateSnapshot(
-                    root=node_dir, contents={k: _ub(v) for k, v in e["files"].items()}),
-                current_best_before=e["current_best_before"], metric=e["metric"], verified=e["verified"])
-            for e in loop["incumbent_stack"]]
-        kwargs["initial_seen_effective_hashes"] = tuple(loop["seen_effective_hashes"])
-        kwargs["initial_seen_active_hashes"] = tuple(loop["seen_active_hashes"])
-        kwargs["compute_budget"] = S.ParityBudget(**loop["compute_budget"], recorder=comp["recorder"])
+        if not args_skip("loop", "current_best"):
+            kwargs["initial_current_best"] = loop["current_best"]
+        if not args_skip("loop", "incumbent_stack"):
+            kwargs["initial_incumbent_stack"] = [
+                HC._IncumbentEntry(
+                    snapshot=None if e["files"] is None else HC._EditableStateSnapshot(
+                        root=node_dir, contents={k: _ub(v) for k, v in e["files"].items()}),
+                    current_best_before=e["current_best_before"], metric=e["metric"], verified=e["verified"])
+                for e in loop["incumbent_stack"]]
+        if not args_skip("loop", "seen_effective_hashes"):
+            kwargs["initial_seen_effective_hashes"] = tuple(loop["seen_effective_hashes"])
+        if not args_skip("loop", "seen_active_hashes"):
+            kwargs["initial_seen_active_hashes"] = tuple(loop["seen_active_hashes"])
+        if not args_skip("loop", "compute_budget"):
+            kwargs["compute_budget"] = S.ParityBudget(**loop["compute_budget"], recorder=comp["recorder"])
         CK.carry_allowances(doc, {"limits": {"counts": dict(comp["limits"].counts),
                                              "audit_fits": comp["limits"].audit_fits},
                                   "budget_guard": {"charged_runs": comp["guard"].runs,
@@ -758,7 +840,8 @@ def run(args: Mapping[str, Any]) -> dict[str, Any]:
     out: dict[str, Any] = {"mode": mode, "status": status, "paused_at": paused, "error": error,
                            "observed_boundaries": {str(k): v for k, v in store.observed.items()},
                            "segment_seconds": {"setup": (t_ready - t0) / 1e9, "run": (t_run - t_ready) / 1e9},
-                           "restored_from": None if doc is None else doc["checkpoint_sha256"]}
+                           "restored_from": None if doc is None else doc["checkpoint_sha256"],
+                           "dropped_report": dropped_report}
     roots = [str(root)] + [str(r) for r in args.get("prior_roots", [])]
     if status == "paused":
         files = campaign_files(cdir)

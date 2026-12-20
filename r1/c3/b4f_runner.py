@@ -1364,6 +1364,17 @@ class B4FUnitRunner:
                 return record
             merged_evidence = dict(evidence if evidence is not None else {})
             merged_evidence["release_result"] = release
+            if self.exclusive_path and actual_card_seconds is not None:
+                # add. 133 (Science checkpoint criteria item 8): release is charged to the held-card clock.
+                # The caller's sample is taken before the release, so charge through the confirmed release.
+                # INACTIVE: the default path is unchanged (finding T1 in the add. 133 clock map).
+                started = G._as_finite_float((self.budget.state.get("active") or {}).get("started_at"))
+                if started is not None:
+                    through = G.HELD_CARDS * max(0.0, self._now(None) - started)
+                    if through > float(actual_card_seconds):
+                        merged_evidence["charged_through_release"] = {
+                            "sampled_card_seconds": float(actual_card_seconds), "through_release": through}
+                        actual_card_seconds = through
             record = self.budget.settle(
                 self.unit_id, actual_card_seconds=actual_card_seconds, status=status,
                 outcome=outcome, evidence=merged_evidence)
@@ -1443,6 +1454,44 @@ class B4FUnitRunner:
 
     def settle_audit_unit(self, *, status: str = "complete") -> dict[str, Any]:
         return self.audit_guard.settle_unit(self.attempt_id, status=status)
+
+    def clock_state(self) -> dict[str, Any]:
+        """add. 133 (owner B4F-SEGMENT-20 item 3): read-only integration point for Local's decision-boundary
+        checkpoint (tasks/local/20261220-83). Copies of the counters, charges, guard and STOP state, the
+        allowances already consumed and the pending IDs. Nothing is reset, written or recomputed here, so a
+        resume built on it cannot reset an allowance: the held-card clock keeps its admission instant and
+        the ladder keeps t0, t_acq, F, B and B - A."""
+        b = copy.deepcopy(self.budget.state)
+        a = copy.deepcopy(self.audit_guard.state)
+        active = b.get("active")
+        now = self._now(None)
+        held = None
+        if active is not None and G._as_finite_float(active.get("started_at")) is not None:
+            held = G.HELD_CARDS * max(0.0, now - float(active["started_at"]))
+        audit_unit = (a.get("units") or {}).get(self.attempt_id)
+        return {
+            "schema": "b4f_runner_clock_state/v1", "unit_id": self.unit_id, "attempt_id": self.attempt_id,
+            "now": now, "exclusive_path": self.exclusive_path,
+            "held_card": {"started_at": None if active is None else active.get("started_at"),
+                          "wall_held_card_seconds": held,
+                          "observed_card_seconds": None if active is None else active.get("observed_card_seconds"),
+                          "deadline_card_seconds": (None if active is None
+                                                    else G.B4FBudgetGuard._deadline_card_seconds(active)),
+                          "ladder": None if active is None else active.get("ladder"),
+                          "uncertain": None if active is None else bool(active.get("uncertain")),
+                          "release_unconfirmed": None if active is None else bool(active.get("release_unconfirmed"))},
+            "charges": {"spent_card_seconds": b.get("spent_card_seconds"),
+                        "actual_spent_card_seconds": b.get("actual_spent_card_seconds"),
+                        "unconfirmed_charge_card_seconds": b.get("unconfirmed_charge_card_seconds"),
+                        "outstanding_reserved_gpu_h": b.get("outstanding_reserved_gpu_h"),
+                        "audit_charged_cpu_h": a.get("charged_cpu_h"), "audit_actual_cpu_h": a.get("actual_cpu_h")},
+            "stop": {"budget_stopped": bool(b.get("stopped")), "budget_stop_reason": b.get("stop_reason"),
+                     "first_stop_reason": b.get("first_stop_reason"), "runner_stop_reason": self._stop_reason,
+                     "audit_stopped": bool(a.get("stopped")), "audit_stop_reason": a.get("stop_reason")},
+            "pending": {"active_unit_id": None if active is None else active.get("unit_id"),
+                        "audit_unit": audit_unit,
+                        "release_confirmed": bool(self._release_confirmed)},
+        }
 
     def snapshot(self) -> dict[str, Any]:
         return {"unit_id": self.unit_id, "attempt_id": self.attempt_id,
