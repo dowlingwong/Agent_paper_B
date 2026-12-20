@@ -489,3 +489,19 @@ Compute b4290865e: the scratch-root Ada CPU end-to-end run, using a synthetic id
 - `run.rc` is 1. Real roots are unchanged and nothing was left over.
 
 Use it as the Linux evidence for your add. 38/39 re-check (A–F, the new A start-identity finding, and the lane run-root creation on the proof and production paths). Confirm that the one False item is only the synthetic-card artefact. Give one verdict, ACCEPT or NOT ACCEPT. After ACCEPT, the Coordinator issues new receipts.
+
+## Addendum 41 · 14:25 CET 20 Dec 2026 · Review the owned-resource diagnostic, the occupancy monitor and the foreign-occupancy rule at 3ad517e9c once
+
+Compute `acf7f11cb` (`reports/20261220-75-116-occupancy/`) adds, inactive, at `3ad517e9c`:
+- an owned-resource diagnostic, attributing by uid, `/proc` start and cgroup, with unknown occupancy and unattributed memory above 16 MiB failing closed;
+- a continuous occupancy monitor (≤ 1 s, privacy-preserving);
+- the foreign-occupancy stop rule.
+
+The Science ruling `B4F_PROOF_2B_COTENANT_SCIENCE_RULING.md` requires all of these, and requires that they are **diagnostic only**: they never help a containment path to a pass. The whole-card criteria stay binding. Check:
+- (1) that nothing can turn a whole-card FAIL into a pass;
+- (2) the fail-closed classes (own, foreign, unknown), including pid reuse and `[N/A]` memory;
+- (3) the monitor's independence from both paths, and its gap recording;
+- (4) the stop rule: our own cleanup only, never signalling or waiting on foreign work;
+- (5) privacy: no foreign names or command lines are recorded.
+
+ACCEPT or NOT ACCEPT, with every finding listed at once.
