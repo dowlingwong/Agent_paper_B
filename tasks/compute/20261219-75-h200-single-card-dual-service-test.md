@@ -2617,3 +2617,29 @@ Also list in one table **every pre-receipt prerequisite** of ruling items 2–4,
 - the F6 tolerance.
 
 No GPU, no contact, no spending. Add. 124 item 1 (the full trace and fixtures) continues.
+
+## Addendum 127 · 16:31 CET 20 Dec 2026 · Science REVISE on the trace and fixtures. No shared GPU operation qualifies. Close items 1–3 (CPU only)
+
+The ruling is `reports/20261219-sci-packets/B4F_SHARE1_TRACE_FIXTURES_SCIENCE_RULING.md`.
+- **Every remaining GPU stage stays timing-sensitive, on route B.** Fixed-input post-hoc CPU analysis is insensitive in principle. CPU audits stay sensitive as placed.
+- Sharing-specific checks **need not delay an otherwise eligible exclusive stage**.
+
+**Close, in one report:**
+1. **The cutoff and the unit.** Reconcile the 3,600 held-card-second cutoff with the priced 24,489–30,604 s unit:
+   - the actual billing clocks, server limits, global containment, balance stops and audit interruption;
+   - durable terminal and seal persistence, or equivalent recovery, before completed endpoints are relied on.
+
+   Keep the existing limits until this is reconciled.
+2. **Accounting.**
+   - Reconcile the attempted-call reporting rule with the prior answered-call denominators and the frozen prediction. Keep both counts, and keep send failures, refusals and retries separate.
+   - State whether the quoted token totals are **hard limits or pricing assumptions**. Science notes that 80 × (32,000 prompt + 512 generated) exceeds the quoted 2,539,520 prompt total unless something else constrains it.
+   - Distinguish the reservation simulations from executable trajectories.
+   - **Explain the reported 80 sends**, given that the retry refusal at call 11 terminates the arm.
+3. **Records and boundary gaps.**
+   - Give matched per-arm records of sends, tokens and workers alongside the decision comparisons.
+   - Close the consequential boundary gaps: actual worker limits, global termination and interrupted audit.
+   - **Demonstrate** order-dependent losses, downstream paired omission, missing-primary suppression, incident retention and the first-invalid-span STOP.
+
+**Escalate these design findings in the report:** K and P alone face sidecar failures, and a worker OOM changed L's score. State plainly whether each is an existing 8h r3 design asymmetry. Science will rule on whether the frozen r5 design handles it.
+
+No GPU, no contact, no spending. Route B and every proof deadline are unchanged.
