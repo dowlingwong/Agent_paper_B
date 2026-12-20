@@ -21,6 +21,7 @@ from r1.c3 import b4f_lane_launch as LL
 from r1.c3 import b4f_lane_services as LS
 from r1.tests.test_b4f_busy import U, output
 from r1.tests.test_b4f_lane_launch import Clock, Feed, _lane, _load_wrapper, _wrapper_config
+from r1.tests.test_b4f_lane_launch import _in_process_path2_leader  # noqa: F401 (add. 99 N21, autouse)
 
 SERVER = r'''
 import http.server, os, signal, sys

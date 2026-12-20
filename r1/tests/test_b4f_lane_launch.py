@@ -23,6 +23,14 @@ from r1.c3 import b4f_lane_launch as LL
 from r1.c3 import b4f_runner as R
 from r1.tests.test_b4f_busy import U, output
 
+
+@pytest.fixture(autouse=True)
+def _in_process_path2_leader(monkeypatch):
+    """add. 99 N21: these wrapper tests play path 2 inside the pytest process (a fake armed.external.json
+    naming this pid), so the host cannot be a leader spawned by it. Only the leader check is stubbed here;
+    the real check is exercised in test_b4f_containment.py (test_n21_*) and by the watchdog-spawned tests."""
+    monkeypatch.setattr(CT, "check_host_is_leader", lambda run_dir, digest: None)
+
 REPO = Path(__file__).resolve().parents[2]
 
 

@@ -89,6 +89,11 @@ def main(argv: list[str]) -> int:
                 if not data:
                     reason = "host_exit"
                     break
+            # add. 99 N18: host death without relying on pipe EOF (a fork()ed worker may still hold the
+            # write end): the host's start identity is re-checked every poll (SENTINEL_POLL_S <= 1 s).
+            if C.start_identity(host_pid) != host_start or C._is_zombie(host_pid):
+                reason = "host_exit"
+                break
             tracker.snapshot()
     except BaseException as exc:  # noqa: BLE001 - recorded in the settlement
         reason, error = "sentinel_error", f"{type(exc).__name__}: {exc}"

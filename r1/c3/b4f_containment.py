@@ -707,6 +707,45 @@ def set_child_subreaper() -> bool:
         return False
 
 
+def check_host_is_leader(run_dir: Path, digest: str) -> None:
+    """add. 99 N21: with both paths enabled, the process that arms path 1 must be the job leader that path 2
+    spawned (path 2 honours the sentinel only for a host that is its leader; otherwise it would treat the
+    sentinel as a tree member and kill it). Path 2 starts the leader directly in a new session, so the
+    leader is its own session leader and a direct child of the armed watchdog. A wrapper started through a
+    shell or launcher without ``exec`` (e.g. ``sh -c '...; true'``) fails both and is refused here."""
+    try:
+        ext = json.loads((Path(run_dir) / "armed.external.json").read_bytes())
+    except (OSError, ValueError) as exc:
+        raise ContainmentError("N21: path external is not armed for this run") from exc
+    if not isinstance(ext, dict) or ext.get("plan_sha256") != digest:
+        raise ContainmentError("N21: path external is armed on another plan")
+    me = os.getpid()
+    if os.getsid(0) != me or os.getppid() != ext.get("pid"):
+        raise ContainmentError("N21: the arming host is not the job leader spawned by path 2 "
+                               f"(pid {me}, sid {os.getsid(0)}, ppid {os.getppid()}, watchdog {ext.get('pid')}); "
+                               "the deployed job_argv must exec the wrapper, never 'sh -c ...; true'")
+
+
+def _close_ctl_in_forked_children(deadman: "InJobDeadman") -> None:
+    """add. 99 N18: a worker fork()ed by the host (multiprocessing ``fork``, a DataLoader) must not keep
+    the control pipe's write end open, or the sentinel would see EOF only when that worker ends. The fd is
+    already O_CLOEXEC; this closes it in every fork()ed child while the deadman is armed (the sentinel's
+    start-identity watch covers a child created by any other means)."""
+    import weakref
+    ref = weakref.ref(deadman)
+
+    def _in_child() -> None:
+        d = ref()
+        if d is not None and d._ctl is not None:
+            try:
+                os.close(d._ctl)
+            except OSError:
+                pass
+            d._ctl = None
+
+    os.register_at_fork(after_in_child=_in_child)
+
+
 class InJobDeadman:
     """Path 1 (add. 93 F2/F3, add. 94 F10). ``arm`` starts ``tools/b4f_injob_sentinel.py``, an independent
     process in its own session with its own timer and its own tree membership, which outlives this host
@@ -730,6 +769,8 @@ class InJobDeadman:
         host_start = start_identity(me)
         if host_start is None:
             raise ContainmentError("no start identity for the host")
+        if self.plan.disabled_path is None:
+            check_host_is_leader(self.run_dir, self.digest)  # add. 99 N21
         self.subreaper = set_child_subreaper()  # before any workload: orphans stay in the host's tree
         rfd, wfd = os.pipe()  # non-inheritable; only the read end is passed to the sentinel
         script = Path(__file__).resolve().parents[2] / "tools" / "b4f_injob_sentinel.py"
@@ -743,7 +784,8 @@ class InJobDeadman:
             raise
         finally:
             os.close(rfd)
-        self._ctl = wfd
+        self._ctl = wfd  # O_CLOEXEC (os.pipe is non-inheritable): closed on exec
+        _close_ctl_in_forked_children(self)  # add. 99 N18: and closed in fork()ed children
         try:
             rec = wait_armed(self.run_dir, "in_job", timeout_s, proc=self.proc)
         except ContainmentError:

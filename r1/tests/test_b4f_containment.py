@@ -242,6 +242,16 @@ elif mode == "crash":
         "open(sys.argv[1], 'a').write(str(os.getpid()) + '\\n'); time.sleep(120)\n", out + ".kids"])
     time.sleep(0.5)
     os.kill(os.getpid(), signal.SIGKILL)
+elif mode in ("forkcrash", "forkcrash_dup"):
+    # add. 99 N18: a fork()ed worker outlives the host; with "_dup" it re-holds the control write end
+    # (a dup made before the fork survives the at-fork close), so only the identity watch can see the death
+    keep = os.dup(d._ctl) if mode == "forkcrash_dup" else None
+    if os.fork() == 0:
+        open(out + ".kids", "a").write(str(os.getpid()) + "\n")
+        time.sleep(120)
+        os._exit(0)
+    open(out + ".killed", "w").write(repr(time.time()))
+    os.kill(os.getpid(), signal.SIGKILL)
 elif mode == "killpg":
     os.killpg(0, signal.SIGKILL)          # the job kills its own group (= its session)
 elif mode == "disarm":
@@ -310,6 +320,78 @@ def test_path1_process_alone_survives_hostile_host(tmp_path, mode):
         assert job.wait(5) is not None
     finally:
         _kill_kids(tmp_path)
+
+
+@pytest.mark.parametrize("mode", ["forkcrash", "forkcrash_dup"])
+def test_n18_forked_worker_does_not_delay_host_death_detection(tmp_path, mode):
+    """add. 99 N18 (Local's forked-worker case): the host forks a worker that keeps running, then dies by
+    SIGKILL. Path 1 must settle host_exit at once, not at F."""
+    try:
+        run, digest, plan, marker, job, armed = _p1(tmp_path, mode)
+        assert job.wait(5) == -9
+        killed = float((tmp_path / "pids.killed").read_text())
+        rec = _wait(run / "settled.in_job.json", plan.F - time.time() + C.TAIL_S)
+        assert rec["reason"] == "host_exit", rec
+        assert rec["termination"]["term_at"] < plan.F, (killed, plan.F, rec["termination"])   # not at F
+        assert rec["termination"]["term_at"] - killed < 2.0, (killed, rec["termination"])
+        assert rec["ok"] and rec["termination"]["empty"], rec
+        assert marker.read_text() == "ok"
+        time.sleep(0.3)
+        assert _kids(tmp_path) and not any(_alive(p) for p in _kids(tmp_path))
+    finally:
+        _kill_kids(tmp_path)
+
+
+def test_n18_control_fd_is_cloexec_and_closed_in_forked_children(tmp_path):
+    plan = C.make_plan("t27", time.time(), job_argv=[sys.executable, "-c", "pass"], release_argv=["true"],
+                       drain_argv=["true"], disabled_path="external", spans=TEST_SPANS)
+    run = tmp_path / "run"
+    run.mkdir()
+    d = C.InJobDeadman(run, C.seal_plan(run, plan))
+    d.arm()
+    try:
+        assert not os.get_inheritable(d._ctl)
+        r, w = os.pipe()
+        pid = os.fork()
+        if pid == 0:
+            os.write(w, b"closed" if d._ctl is None else b"open")
+            os._exit(0)
+        os.close(w)
+        os.waitpid(pid, 0)
+        assert os.read(r, 16) == b"closed"
+        os.close(r)
+        assert d._ctl is not None                     # the host keeps its own end
+    finally:
+        d.disarm()
+    assert _wait(run / "disarmed.in_job.json", 5)
+
+
+@pytest.mark.parametrize("shape,ok", [("exec", True), ("sh_true", False), ("sh_exec", True)])
+def test_n21_arming_host_must_be_the_leader_path2_spawned(tmp_path, shape, ok):
+    """add. 99 N21: with both paths enabled, path 1 arms only in the job leader that path 2 spawned (own
+    session, direct child of the armed watchdog). This test process plays the armed watchdog."""
+    plan = C.make_plan("t27", time.time(), job_argv=[sys.executable, "-c", "pass"], release_argv=["true"],
+                       drain_argv=["true"], disabled_path=None, spans=TEST_SPANS)
+    run = tmp_path / "run"
+    run.mkdir()
+    digest = C.seal_plan(run, plan)
+    me = os.getpid()
+    C._write_excl(run / "armed.external.json",
+                  C._canon({"path": "external", "pid": me, "start": C.start_identity(me),
+                            "plan_sha256": digest, "F": plan.F}), 0o444)
+    probe = ("import sys; sys.path.insert(0, sys.argv[3]); from r1.c3 import b4f_containment as C\n"
+             "try:\n    C.check_host_is_leader(sys.argv[1], sys.argv[2]); print('armed')\n"
+             "except C.ContainmentError as e:\n    print('refused', e)\n")
+    py = [sys.executable, "-B", "-c", probe, str(run), digest, str(REPO)]
+    quoted = " ".join("'" + a.replace("'", "'\\''") + "'" for a in py)
+    argv = {"exec": py, "sh_true": ["/bin/sh", "-c", quoted + "; true"],
+            "sh_exec": ["/bin/sh", "-c", "exec " + quoted]}[shape]
+    out = subprocess.run(argv, start_new_session=True, capture_output=True, text=True, timeout=60).stdout
+    assert out.startswith("armed" if ok else "refused N21"), out
+    with pytest.raises(C.ContainmentError, match="N21"):  # pytest itself is not that leader
+        C.check_host_is_leader(run, digest)
+    with pytest.raises(C.ContainmentError, match="N21"):
+        C.check_host_is_leader(run, "cd" * 32)
 
 
 def test_path1_disarm_ends_sentinel_without_firing(tmp_path):
