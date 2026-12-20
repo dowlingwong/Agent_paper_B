@@ -1,0 +1,29 @@
+"""Local -80 add. 31/32: proof plans on Linux are admitted without the lane cgroup (Mac, no process).
+
+admit() and launch_contained() refuse a plan without ``lane_cgroup`` on Linux only when
+``production=True``.  The eight Ada GPU proofs are proof-mode plans (one path disabled, production=False),
+so a proof plan built without the lane cgroup is admitted and tests a configuration production refuses
+(F3 then rests on the host subreaper and the ppid walk again).  FINDING asserts the admission.
+"""
+from __future__ import annotations
+
+import sys
+import time
+
+from r1.c3 import b4f_containment as C
+
+SPANS = {"t27": 27.0}
+
+
+def test_FINDING_proof_plan_without_lane_cgroup_is_admitted_on_linux(tmp_path, monkeypatch):
+    monkeypatch.setattr(C, "_LINUX", True)
+    plan = C.make_plan("t27", time.time(), job_argv=["/usr/bin/true"], release_argv=[sys.executable, "-c", "pass"],
+                       drain_argv=[sys.executable, "-c", "pass"], disabled_path="external", spans=SPANS)
+    run = tmp_path / "run"
+    run.mkdir()
+    digest = C.seal_plan(run, plan)
+    assert plan.lane_cgroup is False
+    rec = C.admit(run, digest, production=False)                 # FINDING: no refusal on Linux
+    assert rec["admitted"] is True and rec["lane_cgroup"] is None
+    proc, launch = C.launch_contained(run, digest, production=False)
+    assert proc is None and launch == {"external": "disabled"}  # path 2 disabled; nothing checks the cgroup

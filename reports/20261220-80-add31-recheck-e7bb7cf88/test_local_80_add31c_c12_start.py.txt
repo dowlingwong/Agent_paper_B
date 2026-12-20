@@ -1,0 +1,38 @@
+"""Local -80 add. 31: the C12 llama-server cwd/library rule at start (Mac, no process is started).
+
+C12 (a) lists the build's bin/ libraries once, in validate_specs (LaneServices.__init__).  At start,
+verify_pins re-hashes only the files that were bound; bin/ is not listed again.  Because the RUNPATH's
+empty element makes the loader search cwd = bin/ first, a library added to bin/ after construction
+would be loaded unverified.  FINDING asserts the start reaches the spawn with such a library present.
+"""
+from __future__ import annotations
+
+import pytest
+
+from r1.c3 import b4f_lane_services as LS
+from r1.tests import test_b4f_lane_services as TLS
+from r1.tests.test_b4f_lane_services import _llama_build, bound_env  # noqa: F401  (fixture)
+
+
+class _Spawned(Exception):
+    pass
+
+
+def test_FINDING_C12_library_added_after_validation_is_not_checked_at_start(tmp_path, bound_env, monkeypatch):
+    monkeypatch.setattr(TLS, "_free_port", lambda: 18098)   # this sandbox refuses loopback bind; no socket needed
+    exe, model, spec = _llama_build(tmp_path)
+    s = LS.LaneServices([spec], production=True, log_dir=tmp_path / "logs")   # validation passes here
+    (exe.parent / "libcudart.so.12").write_bytes(b"not the system CUDA runtime")  # later, unbound
+    with pytest.raises(LS.LaneServiceError, match="libcudart"):
+        LS.validate_specs([spec], production=True)                          # validation would refuse it
+    calls = []
+
+    def fake_popen(argv, **kw):
+        calls.append((argv, kw.get("cwd")))
+        raise _Spawned()
+
+    monkeypatch.setattr(LS.subprocess, "Popen", fake_popen)
+    monkeypatch.setattr(LS, "_port_open", lambda port: False)
+    with pytest.raises(_Spawned):
+        s.start(bound_env)
+    assert calls and calls[0][1] == str(exe.parent)                          # FINDING: spawned with cwd = bin/

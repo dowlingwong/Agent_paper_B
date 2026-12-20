@@ -1,0 +1,31 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.12.8, pytest-9.2.0, pluggy-1.7.0 -- /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/card40-venv/venv/bin/python
+rootdir: /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/local-80-add24/tip-1b9f635373435308fba70834d6b6ab06d512603c
+configfile: pyproject.toml
+plugins: anyio-4.14.2, langsmith-0.8.3
+collecting ... collected 5 items
+
+r1/tests/test_local_80_add33_recheck.py::test_CONTRAST_N18_host_death_settles_at_once PASSED [ 20%]
+r1/tests/test_local_80_add33_recheck.py::test_NOTE_N18_a_forked_worker_holding_the_pipe_delays_host_death_detection_to_F PASSED [ 40%]
+r1/tests/test_local_80_add33_recheck.py::test_NOTE_N19_disarm_leaves_a_live_descendant_unguarded_by_path_1 PASSED [ 60%]
+r1/tests/test_local_80_add33_recheck.py::test_NOTE_N20_a_claimer_that_dies_before_release_json_leaves_no_release PASSED [ 80%]
+r1/tests/test_local_80_add33_recheck.py::test_FINDING_C12a_library_added_after_validation_passes_the_start_time_pin_check PASSED [100%]
+
+=============================== warnings summary ===============================
+../../card40-venv/venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+  /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/card40-venv/venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED r1/tests/test_local_80_add33_recheck.py::test_CONTRAST_N18_host_death_settles_at_once
+PASSED r1/tests/test_local_80_add33_recheck.py::test_NOTE_N18_a_forked_worker_holding_the_pipe_delays_host_death_detection_to_F
+PASSED r1/tests/test_local_80_add33_recheck.py::test_NOTE_N19_disarm_leaves_a_live_descendant_unguarded_by_path_1
+PASSED r1/tests/test_local_80_add33_recheck.py::test_NOTE_N20_a_claimer_that_dies_before_release_json_leaves_no_release
+PASSED r1/tests/test_local_80_add33_recheck.py::test_FINDING_C12a_library_added_after_validation_passes_the_start_time_pin_check
+======================== 5 passed, 1 warning in 58.64s =========================
+rc=0

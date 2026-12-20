@@ -1,0 +1,43 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.12.8, pytest-9.2.0, pluggy-1.7.0 -- /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/card40-venv/venv/bin/python
+rootdir: /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/local-80-add31/tip-e7bb7cf88
+configfile: pyproject.toml
+plugins: anyio-4.14.2, langsmith-0.8.3
+collecting ... collected 1 item
+
+r1/tests/test_local_80_add31b_drain_bound.py::test_CHECK_L4_in_job_path_alone_kills_the_double_fork_daemon L4CHECK {"daemons": [79610], "alive": [true], "ok": true, "phases": {"drain_recorded_by_term+15": true, "release_confirmed_by_term+18": true, "term_by_F": true, "tree_gone_by_term+5": true}}
+FAILED
+
+=================================== FAILURES ===================================
+_________ test_CHECK_L4_in_job_path_alone_kills_the_double_fork_daemon _________
+
+tmp = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-474/test_CHECK_L4_in_job_path_alon0')
+
+    def test_CHECK_L4_in_job_path_alone_kills_the_double_fork_daemon(tmp):
+        run, digest, plan, marker = _plan(tmp, "daemon", "external", arm=True)
+        job = B._start_injob(run, digest, plan)
+        C.wait_armed(run, "in_job")
+        rec = B._wait(run / "settled.in_job.json", plan.F - time.time() + C.TAIL_S)
+        time.sleep(0.5)
+        daemons = B._read_pids(tmp / "pids.daemon")
+        print("L4CHECK", json.dumps({"daemons": daemons, "alive": [B._alive(p) for p in daemons],
+                                     "ok": rec and rec["ok"], "phases": rec and rec["phases"]}))
+        assert rec is not None and rec["termination"]["empty"] and rec["ok"] and rec["within_R"]
+>       assert daemons and not any(B._alive(p) for p in daemons)
+E       assert ([79610] and not True)
+E        +  where True = any(<generator object test_CHECK_L4_in_job_path_alone_kills_the_double_fork_daemon.<locals>.<genexpr> at 0x10a135220>)
+
+r1/tests/test_local_80_add31b_drain_bound.py:80: AssertionError
+=============================== warnings summary ===============================
+../../card40-venv/venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+  /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/card40-venv/venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED r1/tests/test_local_80_add31b_drain_bound.py::test_CHECK_L4_in_job_path_alone_kills_the_double_fork_daemon
+========================= 1 failed, 1 warning in 6.77s =========================
+rc=1

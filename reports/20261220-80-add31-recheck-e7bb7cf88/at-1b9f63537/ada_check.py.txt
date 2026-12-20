@@ -1,0 +1,22 @@
+"""Read Compute's Ada add. 95 dry-run summary (from stdin) and print the facts the -80 re-check relies on."""
+import json
+import sys
+
+d = json.load(sys.stdin)
+print("host", d.get("host"), "kernel", d.get("kernel"), "python", d.get("python"), "pass", d.get("pass"))
+for r in d["runs"]:
+    s = r["settlement"]
+    term = s["termination"]
+    cg = term.get("cgroup", {})
+    tree = r["tree"]
+    print("---", r["alone"], r["variant"], "pass", r["pass"])
+    print("  checks false:", [k for k, v in r["checks"].items() if v is not True])
+    print("  reason", s["reason"], "ok", s["ok"], "within_R", s["within_R"], "phases", s["phases"])
+    print("  armings", {k: (v if isinstance(v, (str, bool)) or v is None else "rec") for k, v in s["armings"].items()})
+    print("  tree", {k: (v if not isinstance(v, dict) else {kk: v[kk] for kk in v if kk in ("pid", "sid", "ppid", "cgroup")}) for k, v in tree.items()})
+    print("  in job cgroup before F", r["tree_in_job_cgroup_before_F"])
+    print("  cgroup", {k: cg.get(k) for k in ("kill_ok", "empty", "procs_left", "populated")})
+    print("  recheck", r["driver_recheck"])
+    print("  timeline", r["timeline"])
+    print("  release", {k: s["release"].get(k) for k in ("ok", "claimed_by", "adopted_by", "rc")},
+          "drain", {k: s["drain"].get(k) for k in ("ok", "skipped", "argv")})

@@ -1,0 +1,22 @@
+#!/bin/zsh
+# -80 add. 31/32 re-check probes at a research SHA. CPU only, local processes.
+set -u
+SHA="$1"
+W=/Users/wongdowling/Documents/agent_paper_B-workers/local
+D="$W/.scratch/local-80-add31"
+TIP="$W/.scratch/local-80-add24/tip-$SHA"
+OUT="$D/out-$SHA"
+PY="$W/.scratch/card40-venv/venv/bin/python"
+mkdir -p "$OUT"
+test -d "$TIP/r1" || { echo "run run_pre.sh first"; exit 2; }
+cp "$D"/indep/*.py "$TIP/r1/tests/"
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1
+unset PYTHONPYCACHEPREFIX
+cd "$TIP"
+"$PY" -B -m pytest -p no:cacheprovider -v -rA r1/tests/test_local_80_add33_recheck.py > "$OUT/add33.log" 2>&1
+echo "rc=$?" >> "$OUT/add33.log"
+"$PY" -B -m pytest -p no:cacheprovider -v -rA -s r1/tests/test_local_80_add31d_drain_bound.py > "$OUT/add31d.log" 2>&1
+echo "rc=$?" >> "$OUT/add31d.log"
+grep -E '^(FAILED|ERROR|PASSED) |passed|failed' "$OUT/add31d.log" | cut -c1-200
+grep -o -E 'L[57]PROBE[^}]*\}' "$OUT/add31d.log"
+grep -E '^(FAILED|ERROR|PASSED) |passed|failed|^E ' "$OUT/add33.log" | cut -c1-260 | head -60

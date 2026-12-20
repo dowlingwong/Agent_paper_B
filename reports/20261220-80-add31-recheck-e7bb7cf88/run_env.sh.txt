@@ -1,0 +1,14 @@
+#!/bin/zsh
+# Local -80 add. 31: run pytest in the e7bb7cf88 export with harness 9bb4168 (h9), as run_pre.sh does.
+set -u
+D=/Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/local-80-add24
+T=/Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/local-80-add31/tip-e7bb7cf88
+PY=/Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/card40-venv/venv/bin/python
+LOG="$1"; shift
+export AR_HARNESS_ROOT="$D/h9"
+export PYTHONPATH="$D/h9/src"
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1
+cd "$T"
+"$PY" -B -m pytest -p no:cacheprovider "$@" > "$LOG" 2>&1
+echo "rc=$?" >> "$LOG"
+tail -3 "$LOG"

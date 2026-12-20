@@ -1,0 +1,167 @@
+"""Local -80 add. 31 supplement: the add. 31 attack shapes with a bound drain (add. 93 F9 makes a plan
+without drain settle not-ok and a production plan without drain inadmissible, so several unchanged tests
+flip on that rule alone).  Here every plan binds a trivial drain, so each re-check reaches its own claim.
+
+Mac, local processes only; same hostile tree and short span (R = 27 s) as test_local_80_add31_containment.
+CHECK tests assert the fixed behaviour; PROBE tests record what happens without asserting a verdict.
+"""
+from __future__ import annotations
+
+import json
+import os
+import signal
+import sys
+import time
+from pathlib import Path
+
+import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import test_local_80_add31_containment as B  # noqa: E402  (unchanged add. 31 file, sha 2243562d)
+
+from r1.c3 import b4f_containment as C  # noqa: E402
+
+DRAIN = (sys.executable, "-c", "pass")
+
+
+@pytest.fixture
+def tmp(tmp_path):
+    yield tmp_path
+    B._cleanup(tmp_path)
+    for p in B._read_pids(tmp_path / "sentinel"):
+        try:
+            os.kill(p, signal.SIGKILL)
+        except OSError:
+            pass
+
+
+def _plan(tmp, mode, disabled, *, arm, release_append=False, job_argv=None):
+    return B._plan(tmp, mode, disabled, arm=arm, release_append=release_append, drain=DRAIN, job_argv=job_argv)
+
+
+def _both(tmp, mode, job_argv=None):
+    run, digest, plan, marker = _plan(tmp, mode, None, arm=True, release_append=True, job_argv=job_argv)
+    wd = C.start_external_watchdog(run, digest)
+    C.wait_armed(run, "external")
+    C.admit(run, digest, production=True)
+    armed = C.wait_armed(run, "in_job", 15)
+    (tmp / "sentinel").write_text(str(armed["pid"]) + "\n")
+    a = B._wait(run / "settled.external.json", plan.F - time.time() + C.TAIL_S)
+    b = B._wait(run / "settled.in_job.json", 5)
+    releases = marker.read_text().count("ok") if marker.exists() else 0
+    wd.wait(10)
+    return run, plan, armed, a, b, releases
+
+
+# ------------------------------------------------------------------ L2 with drain
+def test_CHECK_L2_production_run_without_path1_arming_settles_not_ok(tmp):
+    run, digest, plan, marker = _plan(tmp, "noarm_hang", None, arm=False)
+    wd = C.start_external_watchdog(run, digest)
+    C.wait_armed(run, "external")
+    C.admit(run, digest, production=True)
+    rec = B._wait(run / "settled.external.json", plan.F - time.time() + C.TAIL_S)
+    assert rec is not None and rec["termination"]["empty"]
+    assert rec["armings"]["in_job"] is None and rec["armings"]["all_enabled_armed"] is False
+    assert rec["ok"] is False
+    wd.wait(5)
+
+
+# ------------------------------------------------------------------ L4 with drain (path 1 alone, daemon)
+def test_CHECK_L4_in_job_path_alone_kills_the_double_fork_daemon(tmp):
+    run, digest, plan, marker = _plan(tmp, "daemon", "external", arm=True)
+    job = B._start_injob(run, digest, plan)
+    C.wait_armed(run, "in_job")
+    rec = B._wait(run / "settled.in_job.json", plan.F - time.time() + C.TAIL_S)
+    time.sleep(0.5)
+    daemons = B._read_pids(tmp / "pids.daemon")
+    print("L4CHECK", json.dumps({"daemons": daemons, "alive": [B._alive(p) for p in daemons],
+                                 "ok": rec and rec["ok"], "phases": rec and rec["phases"]}))
+    assert rec is not None and rec["termination"]["empty"] and rec["ok"] and rec["within_R"]
+    assert daemons and not any(B._alive(p) for p in daemons)
+    job.wait(5)
+
+
+# ------------------------------------------------------------------ L3 / L10 contrasts with drain
+def test_CHECK_CONTRAST_L3_external_path_alone_kills_the_gil_holding_job(tmp):
+    run, digest, plan, marker = _plan(tmp, "gil", "in_job", arm=False)
+    wd = C.start_external_watchdog(run, digest)
+    C.wait_armed(run, "external")
+    C.admit(run, digest, production=False)
+    rec = B._wait(run / "settled.external.json", plan.F - time.time() + C.TAIL_S)
+    assert rec is not None and rec["ok"] and rec["termination"]["empty"] and rec["within_R"]
+    assert not any(B._alive(p) for p in B._read_pids(tmp / "pids"))
+    wd.wait(5)
+
+
+def test_CHECK_L3_in_job_path_alone_settles_the_gil_holding_job(tmp):
+    run, digest, plan, marker = _plan(tmp, "gil", "external", arm=True)
+    job = B._start_injob(run, digest, plan)
+    C.wait_armed(run, "in_job")
+    rec = B._wait(run / "settled.in_job.json", plan.F - time.time() + C.TAIL_S)
+    assert rec is not None and rec["reason"] == "deadline" and rec["ok"] and rec["within_R"]
+    assert marker.exists()
+    job.wait(5)
+
+
+def test_CHECK_L10_in_job_path_alone_settles_after_host_death(tmp):
+    run, digest, plan, marker = _plan(tmp, "crash", "external", arm=True)
+    job = B._start_injob(run, digest, plan)
+    C.wait_armed(run, "in_job")
+    assert job.wait(5) == -signal.SIGKILL
+    rec = B._wait(run / "settled.in_job.json", 15)
+    time.sleep(0.5)
+    assert rec is not None and rec["reason"] == "host_exit" and rec["ok"] and rec["termination"]["empty"]
+    assert marker.exists()
+    assert not any(B._alive(p) for p in B._read_pids(tmp / "pids.kids"))
+
+
+def test_CHECK_CONTRAST_L10_external_path_alone_settles_the_crashed_job(tmp):
+    run, digest, plan, marker = _plan(tmp, "crash", "in_job", arm=False)
+    wd = C.start_external_watchdog(run, digest)
+    C.wait_armed(run, "external")
+    C.admit(run, digest, production=False)
+    rec = B._wait(run / "settled.external.json", 15)
+    time.sleep(0.5)
+    assert rec is not None and rec["reason"] == "leader_exit" and rec["ok"] and rec["termination"]["empty"]
+    assert rec["termination"]["leader_rc"] == -signal.SIGKILL
+    assert not any(B._alive(p) for p in B._read_pids(tmp / "pids.kids"))
+    wd.wait(5)
+
+
+# ------------------------------------------------------------------ L7 with drain (both paths, production)
+def test_CHECK_L7_term_ignoring_job_exactly_one_release(tmp):
+    run, plan, armed, a, b, releases = _both(tmp, "hang_ign")
+    print("L7CHECK", json.dumps({"releases": releases, "a_ok": a and a["ok"], "b_ok": b and b["ok"],
+                                 "a_claimed": a and a["release"].get("claimed_by"),
+                                 "b_claimed": b and b["release"].get("claimed_by"),
+                                 "a_adopted": a and a["release"].get("adopted_by"),
+                                 "b_adopted": b and b["release"].get("adopted_by")}))
+    assert releases == 1
+    assert a is not None and b is not None and a["ok"] and b["ok"]
+
+
+def test_CHECK_L7_ordinary_job_path_1_survives_and_settles(tmp):
+    run, plan, armed, a, b, releases = _both(tmp, "hang")
+    print("L7CHECK-hang", json.dumps({"releases": releases, "a_ok": a and a["ok"], "b": b is not None,
+                                      "b_ok": b and b["ok"], "b_reason": b and b["reason"]}))
+    assert releases == 1
+    assert a is not None and a["ok"]
+    assert b is not None and b["ok"]                          # path 1 not killed by path 2 before settling
+    assert armed["pid"] not in a["termination"]["tracked"]
+
+
+# ------------------------------------------------------------------ new probe: host is not the job leader
+def test_PROBE_N_host_not_leader_path2_treats_the_sentinel_as_a_member(tmp):
+    """_exclude_sentinel honours only a record whose host_pid is the leader.  If the job argv does not
+    exec the arming process (a shell, a launcher script), the sentinel is a descendant of a member and
+    path 2's terminate_tree signals it (TERM ignored, then SIGSTOP and SIGKILL)."""
+    script = tmp / "hostile.py"
+    script.write_text(B.HOSTILE)
+    inner = f"{sys.executable} -B {script} hang {tmp / 'pids'} {B.REPO} arm; true"
+    run, plan, armed, a, b, releases = _both(tmp, "hang", job_argv=["/bin/sh", "-c", inner])
+    sentinel = armed["pid"]
+    print("NPROBE", json.dumps({"sentinel": sentinel, "host_pid": armed["host_pid"],
+                                "in_external_tracked": a is not None and sentinel in a["termination"]["tracked"],
+                                "in_job_settled": b is not None, "b_ok": b and b["ok"],
+                                "a_ok": a and a["ok"], "releases": releases,
+                                "sentinel_alive_after": B._alive(sentinel)}))

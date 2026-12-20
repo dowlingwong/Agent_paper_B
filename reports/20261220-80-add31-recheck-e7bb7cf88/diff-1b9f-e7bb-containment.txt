@@ -1,0 +1,84 @@
+diff --git a/r1/c3/b4f_containment.py b/r1/c3/b4f_containment.py
+index 9d9b32bdf..aec0e6a90 100644
+--- a/r1/c3/b4f_containment.py
++++ b/r1/c3/b4f_containment.py
+@@ -783,6 +783,79 @@ def start_external_watchdog(run_dir: Path, digest: str, python: str = sys.execut
+                             stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+ 
+ 
++SYSTEMD_RUN = "/usr/bin/systemd-run"
++LAUNCH_RECORD = "launch.external.json"
++
++
++def scope_unit(digest: str) -> str:
++    """The delegated user scope that carries path 2 and the job sub-cgroup, bound to the plan digest."""
++    return f"b4f-lane-{digest[:16]}"
++
++
++def watchdog_argv(run_dir: Path, digest: str, *, lane_cgroup: bool, python: str = sys.executable,
++                  systemd_run: str = SYSTEMD_RUN) -> list[str]:
++    """Path 2's start command. With the lane cgroup (add. 95 residual 4) it runs inside a delegated user
++    scope; ``systemd-run --scope`` execs the watchdog, so the started pid is the watchdog's."""
++    script = Path(__file__).resolve().parents[2] / "tools" / "b4f_containment_watchdog.py"
++    argv = [python, "-I", "-B", str(script), str(run_dir), digest]
++    if not lane_cgroup:
++        return argv
++    return [systemd_run, "--user", "--scope", "-p", "Delegate=yes", "--quiet",
++            f"--unit={scope_unit(digest)}", "--", *argv]
++
++
++def _launch_env() -> dict[str, str]:
++    """os.environ without any LD_* name (C12); the user bus for ``systemd-run --user``."""
++    env = {k: v for k, v in os.environ.items() if not k.startswith("LD_")}
++    env.setdefault("XDG_RUNTIME_DIR", f"/run/user/{os.getuid()}")
++    env.setdefault("DBUS_SESSION_BUS_ADDRESS", f"unix:path={env['XDG_RUNTIME_DIR']}/bus")
++    return env
++
++
++def check_armed_scope(armed: Mapping[str, Any], digest: str) -> None:
++    """With the lane cgroup, path 2 must have armed inside this plan's scope, with the job sub-cgroup as
++    its direct child."""
++    own, job = armed.get("own_cgroup"), armed.get("job_cgroup")
++    if not isinstance(own, str) or not isinstance(job, str):
++        raise ContainmentError("lane cgroup: path 2 armed without its own and job cgroups recorded")
++    if Path(own).name != f"{scope_unit(digest)}.scope":
++        raise ContainmentError(f"lane cgroup: path 2 armed in {own}, not in scope {scope_unit(digest)}")
++    if Path(job) != Path(own) / cgroup_names(digest)[0]:
++        raise ContainmentError(f"lane cgroup: the job sub-cgroup {job} is not a child of the scope {own}")
++
++
++def launch_contained(run_dir: Path, digest: str, *, production: bool = True, python: str = sys.executable,
++                     systemd_run: str = SYSTEMD_RUN, arm_timeout_s: float = 20.0
++                     ) -> tuple[subprocess.Popen | None, dict[str, Any]]:
++    """The deployed start of path 2 (add. 95 residual 4): sealed plan -> path 2 (in the delegated scope
++    when the plan binds the lane cgroup) -> armed on this digest. Admission stays a separate step
++    (``admit``). Refuses, starting nothing, when a production plan on Linux lacks the lane cgroup or
++    ``systemd-run`` is missing; a path 2 that refuses to arm raises ``ContainmentError``."""
++    run_dir = Path(run_dir)
++    plan = load_plan(run_dir, digest)
++    if plan.disabled_path == "external":
++        if production:
++            raise ContainmentError("admission refuses without both paths")
++        return None, {"external": "disabled"}
++    if production and _LINUX and not plan.lane_cgroup:
++        raise ContainmentError("production on Linux (Ada) needs the lane cgroup (add. 95): plan lane_cgroup")
++    if plan.lane_cgroup and not (os.path.isfile(systemd_run) and os.access(systemd_run, os.X_OK)):
++        raise ContainmentError(f"lane cgroup: {systemd_run} is not available for the delegated scope")
++    argv = watchdog_argv(run_dir, digest, lane_cgroup=plan.lane_cgroup, python=python, systemd_run=systemd_run)
++    proc = subprocess.Popen(argv, start_new_session=True, close_fds=True, env=_launch_env(),
++                            stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
++    armed = wait_armed(run_dir, "external", arm_timeout_s, proc=proc)
++    if armed.get("plan_sha256") != digest or armed.get("pid") != proc.pid:
++        raise ContainmentError("path 2 armed on another plan or as another process")
++    if plan.lane_cgroup:
++        check_armed_scope(armed, digest)
++    rec = {"argv": argv, "pid": proc.pid, "start": armed.get("start"), "plan_sha256": digest,
++           "scope_unit": scope_unit(digest) if plan.lane_cgroup else None,
++           "own_cgroup": armed.get("own_cgroup"), "job_cgroup": armed.get("job_cgroup")}
++    _write_excl(run_dir / LAUNCH_RECORD, _canon(rec), 0o444)
++    return proc, rec
++
++
+ def wait_armed(run_dir: Path, path: str, timeout_s: float = 10.0,
+                proc: subprocess.Popen | None = None) -> dict[str, Any]:
+     p = Path(run_dir) / f"armed.{path}.json"

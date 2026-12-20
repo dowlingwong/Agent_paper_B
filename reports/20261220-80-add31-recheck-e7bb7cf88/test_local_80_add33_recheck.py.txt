@@ -1,0 +1,185 @@
+"""Local -80 add. 31/32 re-check at 1b9f63537: probes of the new code (sentinel, release claim, C12 (a)).
+
+Mac, local processes only.  FINDING/NOTE tests assert the observed behaviour (they pass while it holds).
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import signal
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+import pytest
+
+from r1.c3 import b4f_containment as C
+from r1.c3 import b4f_lane_services as LS
+
+REPO = Path(__file__).resolve().parents[2]
+SPANS = {"t27": 27.0, "t45": 45.0}
+
+HOST = r'''
+import os, signal, subprocess, sys, time
+mode, out, repo = sys.argv[1], sys.argv[2], sys.argv[3]
+sys.path.insert(0, repo)
+from r1.c3 import b4f_containment as C
+d = C.InJobDeadman(os.environ["B4F_CONTAINMENT_RUN_DIR"], os.environ["B4F_CONTAINMENT_PLAN_SHA256"])
+d.arm()
+def rec(pid):
+    with open(out, "a") as fh:
+        fh.write(str(pid) + "\n")
+if mode == "fork_then_die":
+    # a fork()ed worker (multiprocessing 'fork', DataLoader, os.fork) inherits the control pipe's write end
+    pid = os.fork()
+    if pid == 0:
+        signal.signal(signal.SIGTERM, signal.SIG_IGN)
+        rec(os.getpid()); time.sleep(120); os._exit(0)
+    time.sleep(1.0)
+    os.kill(os.getpid(), signal.SIGKILL)
+elif mode == "die":
+    time.sleep(1.0)
+    os.kill(os.getpid(), signal.SIGKILL)
+elif mode == "child_then_disarm":
+    p = subprocess.Popen([sys.executable, "-c",
+        "import os,signal,sys,time\n"
+        "signal.signal(signal.SIGTERM, signal.SIG_IGN)\n"
+        "open(sys.argv[1], 'a').write(str(os.getpid()) + '\\n'); time.sleep(120)\n", out])
+    time.sleep(1.0)
+    d.disarm()          # e.g. run()'s finally after a workload exception
+    sys.exit(1)
+'''
+
+
+def _alive(pid: int) -> bool:
+    return C.start_identity(pid) is not None and not C._is_zombie(pid)
+
+
+def _pids(path: Path) -> list[int]:
+    return [int(x) for x in path.read_text().split()] if path.exists() else []
+
+
+@pytest.fixture
+def tmp(tmp_path):
+    yield tmp_path
+    for pid in _pids(tmp_path / "pids"):
+        try:
+            os.kill(pid, signal.SIGKILL)
+        except OSError:
+            pass
+
+
+def _plan(tmp: Path, mode: str, span="t27"):
+    (tmp / "host.py").write_text(HOST)
+    marker = tmp / "released"
+    argv = [sys.executable, "-B", str(tmp / "host.py"), mode, str(tmp / "pids"), str(REPO)]
+    plan = C.make_plan(span, time.time(), job_argv=argv, disabled_path="external", spans=SPANS,
+                       release_argv=[sys.executable, "-c", f"open({str(marker)!r}, 'a').write('ok\\n')"],
+                       drain_argv=[sys.executable, "-c", "pass"])
+    run = tmp / "run"
+    run.mkdir()
+    return run, C.seal_plan(run, plan), plan, marker
+
+
+def _start(run, digest, plan):
+    env = {**os.environ, "B4F_CONTAINMENT_RUN_DIR": str(run), "B4F_CONTAINMENT_PLAN_SHA256": digest}
+    return subprocess.Popen(list(plan.job_argv), start_new_session=True, env=env,
+                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+
+def _wait(path: Path, timeout: float):
+    end = time.time() + timeout
+    while time.time() < end:
+        if path.exists():
+            try:
+                return json.loads(path.read_bytes())
+            except ValueError:
+                pass
+        time.sleep(0.05)
+    return None
+
+
+# ------------------------------------------------------------------ N18 host-death detection
+def test_CONTRAST_N18_host_death_settles_at_once(tmp):
+    run, digest, plan, marker = _plan(tmp, "die", "t45")
+    job = _start(run, digest, plan)
+    assert job.wait(10) == -signal.SIGKILL
+    rec = _wait(run / "settled.in_job.json", 10)
+    assert rec is not None and rec["reason"] == "host_exit" and rec["settled_at"] < plan.F - 5
+
+
+def test_NOTE_N18_a_forked_worker_holding_the_pipe_delays_host_death_detection_to_F(tmp):
+    """The sentinel detects host death only by EOF on the control pipe.  A fork()ed child inherits the
+    write end (os.pipe fds are non-inheritable across exec, not across fork), so after the host dies the
+    sentinel sees no EOF and fires only at F: containment holds, but the card and the tree are held
+    for the rest of the span (up to ~30,579 s on the long rows) instead of being settled at once."""
+    run, digest, plan, marker = _plan(tmp, "fork_then_die", "t45")
+    job = _start(run, digest, plan)
+    assert job.wait(10) == -signal.SIGKILL
+    t_dead = time.time()
+    assert _wait(run / "settled.in_job.json", plan.F - t_dead - 2) is None   # not settled before F
+    rec = _wait(run / "settled.in_job.json", plan.F - time.time() + C.TAIL_S)
+    assert rec is not None and rec["reason"] == "deadline" and rec["settled_at"] >= plan.F
+    assert plan.F - t_dead > 10
+    assert not any(_alive(p) for p in _pids(tmp / "pids"))                  # the tree is still killed
+
+
+# ------------------------------------------------------------------ N19 disarm with a live tree
+def test_NOTE_N19_disarm_leaves_a_live_descendant_unguarded_by_path_1(tmp):
+    """disarm() ends the sentinel without checking the host's tree.  run()'s finally disarms on every
+    exit, including a workload exception; a descendant left alive is then path 2's alone."""
+    run, digest, plan, marker = _plan(tmp, "child_then_disarm")
+    job = _start(run, digest, plan)
+    assert job.wait(10) == 1
+    assert _wait(run / "disarmed.in_job.json", 5) is not None
+    time.sleep(plan.F - time.time() + C.TAIL_S)
+    assert not (run / "settled.in_job.json").exists()
+    kids = _pids(tmp / "pids")
+    assert kids and all(_alive(p) for p in kids)
+
+
+# ------------------------------------------------------------------ N20 release claim
+def test_NOTE_N20_a_claimer_that_dies_before_release_json_leaves_no_release(tmp):
+    """_release_once: the first path O_EXCL-claims release.claim; a later path only adopts release.json.
+    If the claimer dies between claim and record, the other path waits CONFIRM_S and runs no release."""
+    run, digest, plan, marker = _plan(tmp, "die")
+    dead = subprocess.Popen([sys.executable, "-c", "pass"])
+    dead.wait()
+    C._write_excl(run / "release.claim", C._canon({"path": "external", "pid": dead.pid, "at": time.time()}), 0o444)
+    rel = C._release_once(run, "in_job", plan, time.time)
+    assert rel["ok"] is False and "claimed by the other path" in rel["error"]
+    assert not marker.exists()                                   # nobody released
+
+
+# ------------------------------------------------------------------ C12 (a) at start
+def _llama_build(tmp: Path):
+    exe = tmp / "bin" / "llama-server"
+    exe.parent.mkdir()
+    exe.write_text("#!/bin/sh\nexit 3\n")
+    exe.chmod(0o755)
+    libs = ("libllama.so", "libggml.so", "libggml-base.so", "libggml-cuda.so")
+    for lib in libs:
+        (exe.parent / lib).write_bytes(lib.encode())
+    model = tmp / "model.gguf"
+    model.write_bytes(b"GGUF fixture bytes")
+    files = {str(model): LS.file_sha256(model)}
+    files.update({str(exe.parent / lib): LS.file_sha256(exe.parent / lib) for lib in libs})
+    spec = {"name": "proposer", "argv": [str(exe), "-m", str(model), "--port", "18097"], "port": 18097,
+            "ready_path": "/health", "exe_sha256": hashlib.sha256(exe.read_bytes()).hexdigest(),
+            "cwd": str(exe.parent), "files_sha256": files}
+    return exe, spec
+
+
+def test_FINDING_C12a_library_added_after_validation_passes_the_start_time_pin_check(tmp):
+    """The bin/ listing runs only in validate_specs (LaneServices.__init__, wrapper construction); at
+    start, verify_pins re-hashes only the bound files.  A library placed in bin/ (the RUNPATH cwd) between
+    validation and the in-lease start is loaded unbound.  The Python services avoid this by binding their
+    cwd as a whole tree (S2b), which verify_pins re-hashes at each start."""
+    exe, spec = _llama_build(tmp)
+    [checked] = LS.validate_specs([spec], production=True)
+    (exe.parent / "libcudart.so.12").write_bytes(b"planted")
+    LS.verify_pins(checked)                                      # FINDING: passes at start
+    with pytest.raises(LS.LaneServiceError, match="libcudart"):  # only a fresh validation refuses it
+        LS.validate_specs([spec], production=True)
