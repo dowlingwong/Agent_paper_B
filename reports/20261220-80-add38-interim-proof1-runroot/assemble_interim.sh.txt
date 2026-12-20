@@ -1,0 +1,34 @@
+#!/bin/zsh
+# Assemble the -80 add. 38 interim report onto origin/coord/local with a private index (worktree index untouched).
+set -eu
+W=/Users/wongdowling/Documents/agent_paper_B-workers/local
+D=/Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/local-80-add38
+PY=/Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/card40-venv/venv/bin/python
+NAME=20261220-80-add38-interim-proof1-runroot
+A="$D/art/dir"
+rm -rf "$A"; mkdir -p "$A"
+cp "$D/check_runroot.py" "$A/check_runroot.py.txt"
+"$PY" -B "$D/check_runroot.py" > "$A/check_runroot-be3470c1a.log" 2>&1
+cp "$D/assemble_interim.sh" "$A/assemble_interim.sh.txt"
+( cd "$D/proof1/reports/20261220-75-proof-1-stop" && shasum -a 256 -c SHA256SUMS ) > "$A/proof1-SHA256SUMS-check.txt" 2>&1
+( cd "$A" && find . -type f ! -name SHA256SUMS | sort | xargs shasum -a 256 ) > "$A/SHA256SUMS"
+cd "$W"
+BASE=$(git rev-parse origin/coord/local)
+export GIT_INDEX_FILE="$D/private.index"
+rm -f "$GIT_INDEX_FILE"
+git read-tree "$BASE"
+blob=$(git hash-object -w "$D/art/REPORT.md")
+git update-index --add --cacheinfo "100644,$blob,reports/$NAME.md"
+( cd "$A" && find . -type f | sort ) | while read -r rel; do
+  rel=${rel#./}
+  b=$(git hash-object -w "$A/$rel")
+  git update-index --add --cacheinfo "100644,$b,reports/$NAME/$rel"
+done
+tree=$(git write-tree)
+c=$(git commit-tree "$tree" -p "$BASE" -F "$D/commit-msg.txt")
+unset GIT_INDEX_FILE
+echo "$c" > "$D/commit.txt"
+echo "base $BASE"
+echo "commit $c"
+git diff --stat "$BASE" "$c" | tail -2
+cat "$A/check_runroot-be3470c1a.log"

@@ -1,0 +1,40 @@
+"""Local -80 add. 38 side check at be3470c1a (Mac CPU, temp dirs only): the lane run-root gap behind proof 1's STOP,
+and whether creating an empty run root before the binder is C2-safe (does not by itself refuse first_k)."""
+import sys
+import tempfile
+from pathlib import Path
+
+TIP = Path("/Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/local-80-add37/tip")
+sys.path.insert(0, str(TIP))
+from r1.c3 import b4f_lane as L  # noqa: E402
+from r1.c3 import b4f_lane_launch as LL  # noqa: E402
+
+with tempfile.TemporaryDirectory() as t:
+    t = Path(t)
+    lanes, reg, mk = t / "lanes", t / "leases", t / "markers"
+    lanes.mkdir(); reg.mkdir()
+    lid = "proof-01b-t95-injob"
+    b = LL.production_binder(lid, lanes_parent=lanes, registry=reg)
+    # 1. production_binder on a missing root: locked() refuses (the proof 1 STOP)
+    try:
+        with b.locked():
+            print("1 missing root: lock taken (UNEXPECTED)")
+    except ValueError as e:
+        print("1 missing root:", e)
+    # 2. root created empty (0700) -> durable_starts empty -> first_k not refused by C2
+    (lanes / lid).mkdir(mode=0o700)
+    print("2 empty root durable_starts:", LL.durable_starts(lid, lanes_parent=lanes, registry=reg, markers=mk))
+    with b.locked() as ep:
+        print("2 lock taken on empty root: epoch", bool(ep))
+    # 3. root with attempts/ -> evidence (crash after a start is still seen)
+    (lanes / lid / LL.ATTEMPTS_NAME).mkdir()
+    (lanes / lid / LL.ATTEMPTS_NAME / "a1").mkdir()
+    print("3 root with an attempt:", LL.durable_starts(lid, lanes_parent=lanes, registry=reg, markers=mk))
+    # 4. a renamed root (moved aside) + recreated empty root: only the prefix sibling / C8 marker still show it
+    (lanes / lid).rename(lanes / (lid + ".old"))
+    (lanes / lid).mkdir(mode=0o700)
+    print("4 renamed + recreated:", LL.durable_starts(lid, lanes_parent=lanes, registry=reg, markers=mk))
+    # 5. the retry tag naming rule: an old proof root whose name starts with the new id is evidence for it
+    (lanes / "proof-02-t95-external-x").mkdir()
+    print("5 prefix sibling for 'proof-02-t95-external':",
+          LL.durable_starts("proof-02-t95-external", lanes_parent=lanes, registry=reg, markers=mk))

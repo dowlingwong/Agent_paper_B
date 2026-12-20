@@ -1,0 +1,6 @@
+1 missing root: §4F lane binder: lane run root missing
+2 empty root durable_starts: []
+2 lock taken on empty root: epoch True
+3 root with an attempt: ['attempt:a1']
+4 renamed + recreated: ['lanes_parent:proof-01b-t95-injob.old']
+5 prefix sibling for 'proof-02-t95-external': ['lanes_parent:proof-02-t95-external-x']
