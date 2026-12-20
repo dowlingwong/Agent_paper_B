@@ -32,6 +32,8 @@ This section and the section "Queue 16 Dec" supersede every order, hold and sign
 Priorities: P0 = Paper B evidence, L1, M1, LeadingOnes, §4A, manuscript. P1 = outer-selection follow-up, M2, M3 pilot, Paper C low-cost CPU. P2 = D.3c and other extensions. If one large new experiment fits, it is §4A.
 All cards dated before 16 Dec are historical unless named above.
 
+**20 Dec 19:39 — Compute 7f379138c (add. 138: T1 accounting version v1 default / v2-t1 exclusive, W1 race tests, code f53db9877, inactive) and ce4f0157c (G5 ladder→HTCondor limits module 847790dee, inactive; finding: an A100 span needs R−T ≥ 299 s, so Ada (t0,T,R) plans do not carry over) → Local -80 add. 47 after -83 batch 2. Ada CPU attempt 2 still to be read.** Handled tips: compute ce4f0157c, local b6cb8aae4, writer aada4fbad, infra 2178fc281.
+
 **20 Dec 19:25 — Compute b1e5a3322: Ada CPU-only A/S/δ attempt 2 submitted once (tmux pbc-20261220-75-r178-ladder-a2-01e23e4cc); health clear; read next turn; no attempt 3.** Handled tips: compute b1e5a3322, local b6cb8aae4, writer aada4fbad, infra 2178fc281.
 
 **20 Dec 19:24 — Local b6cb8aae4 -80 add. 46: ACCEPT Compute's add. 45 fixes + add. 129 code at 01e23e4cc (11/11; no regression; 3 new non-passes loopback-only; checkpoint interfaces I1/I3/I5 noted) → Local next -83 batch 2. Compute 5d13c652c: add. 137 condition 1 met (probe proved with AR_HARNESS_ROOT unset; attempt-2 payload built); health 'Unresolved submit >5min' = attempt 2 in flight awaiting its read (reconcile, never replay).** Handled tips: compute 5d13c652c, local b6cb8aae4, writer aada4fbad, infra 2178fc281.

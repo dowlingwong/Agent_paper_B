@@ -569,3 +569,20 @@ Compute `ba957f79a` fixes your add. 45 findings (L1, L2, C1–C7, G1, D1) togeth
 **Order:** B4F-SEGMENT-20 puts the checkpoint first. Deliver the first -83 evidence batch (the feasibility note plus a first matched test), **then** do this re-check.
 
 Check your 11 FINDING tests, and that no other behaviour changed. Give one verdict, ACCEPT or NOT ACCEPT, listing everything at once. Note any interface that the checkpoint (-83) needs from the controller.
+
+## Addendum 47 · 19:39 CET 20 Dec 2026 · Review the T1/W1 code (f53db9877) and the G5 HTCondor limits module (847790dee) **after -83 batch 2**
+
+Order: -83 batch 2 first (owner priority), then this.
+1. **`f53db9877`** (Compute `7f379138c`; Science `B4F_CLOCK_MAP_SCIENCE_RULING.md`). Check:
+   - **T1 as accounting version:** v1 is the default (behaviour unchanged); v2-t1 is the only version on the exclusive path; v1 or an unknown version there is refused;
+   - **charging:** v2-t1 can only raise a charge, and the 3,600 deadline is not extended;
+   - **records:** the version is recorded in every settlement and in `clock_state()`;
+   - **no rewrite:** no existing ledger, receipt or charge is rewritten;
+   - **W1:** the race tests just before, at and after expiry, including delayed parent handling and a competing completion, show that an expired call cannot escape STOP.
+2. **`847790dee`** (Compute `ce4f0157c`, inactive and imported by nothing). Check:
+   - **layer order:** the in-job dead-man fires first, `allowed_job_duration` never comes before it, and `periodic_hold` comes after F and by `hard_end`;
+   - **no restart:** the rules hold;
+   - **reserve:** the reserve covers `hard_end − t_acq` + interval + vacate;
+   - **slack:** the 299 s minimum slack derivation, `R − T = LEAD + max(interval, TAIL + X_in)` at the measured 274 s transfer.
+
+One verdict, listing everything at once.
