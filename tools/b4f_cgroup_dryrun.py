@@ -21,7 +21,9 @@ and each variant, the job tree is hostile:
 Each run checks: settlement ok, termination through ``cgroup.kill`` (kill_ok), ``cgroup.procs`` of the
 job subtree empty and unpopulated on fresh reads, every recorded pid gone, exactly one release, and for
 ``deadline`` the timeline (TERM at F, tree gone by F + 5, release by F + 18, within R). The driver re-reads
-the job sub-cgroup itself after settlement. Writes ``OUT_DIR/summary.json``; exit 0 only if every run passes.
+the job sub-cgroup itself after settlement (with ``--launch`` a job + scope cgroup that systemd already
+removed counts as empty only when the settlement recorded kill_ok, empty and no procs left).
+Writes ``OUT_DIR/summary.json``; exit 0 only if every run passes.
 """
 from __future__ import annotations
 
@@ -172,6 +174,19 @@ def run_one(work: Path, alone: str, variant: str, launch: bool = False) -> dict:
         time.sleep(0.3)
         after = {"procs": C.cgroup_tree_procs(job_cg), "populated": C.cgroup_populated(job_cg),
                  "alive": {role: _alive(pid) for role, pid in tree.items()}, "read_at": time.time()}
+        # --launch: path 2 is the scope's only process; once it exits after settlement, systemd stops the
+        # empty scope and removes its cgroup (job sub-cgroup included). The kernel refuses rmdir of a
+        # populated cgroup, so a vanished job + scope cgroup proves they were empty when removed. It counts
+        # as empty on recheck only with a settlement that itself recorded kill_ok, empty and no procs left.
+        settle_cg = (rec["termination"].get("cgroup") or {}) if rec else {}
+        after["job_cgroup_exists"] = job_cg.exists()
+        after["scope_cgroup_exists"] = job_cg.parent.exists()
+        after["removed_after_settle"] = bool(
+            launch and after["procs"] is None and after["populated"] is None
+            and not after["job_cgroup_exists"] and not after["scope_cgroup_exists"]
+            and job_cg.parent.name == f"{C.scope_unit(digest)}.scope"
+            and settle_cg.get("kill_ok") is True and settle_cg.get("empty") is True
+            and settle_cg.get("procs_left") == [] and settle_cg.get("path") == str(job_cg))
         res["driver_recheck"] = after
         checks = {
             "settled_ok": bool(rec and rec.get("ok")),
@@ -182,7 +197,8 @@ def run_one(work: Path, alone: str, variant: str, launch: bool = False) -> dict:
                 not C._under(Path(res[k]), job_cg) for k in ("sentinel_cgroup", "watchdog_cgroup") if k in res),
             "cgroup_kill_ok": bool(rec and (rec["termination"].get("cgroup") or {}).get("kill_ok")),
             "cgroup_empty_at_settle": bool(rec and (rec["termination"].get("cgroup") or {}).get("empty") is True),
-            "cgroup_empty_on_recheck": after["procs"] == [] and after["populated"] is False,
+            "cgroup_empty_on_recheck": (after["procs"] == [] and after["populated"] is False)
+                                       or after["removed_after_settle"],
             "all_pids_gone": not any(after["alive"].values()),
             "one_release": marker.exists() and marker.read_text() == "ok",
             "other_path_untouched": not (run / f"armed.{disabled}.json").exists(),
