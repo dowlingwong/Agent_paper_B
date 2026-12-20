@@ -625,3 +625,15 @@ When Compute's A100-Q rev 3 lands (-75 add. 151 item 2), check it independently 
 - the rendered ads (no `+RequestGPUMemoryMB`; `+RequestWalltime` against the G5 layers; site pin; short UUID unchanged).
 
 The order after -83 is unchanged, but this review goes **before** the W2 deployment check (add. 49) if both are waiting.
+
+### Add. 50 note · 22:16 CET · A100-Q rev 3 has landed. Review it now (before add. 49), and decide one design question
+
+The record is Compute `02e528457`, `reports/20261220-75-150-a100q-rev3/A100Q_RECORD_REV3.md`, code `1723b966e`, 35 tests, CPU rehearsal against the frozen payload. Check everything in add. 50, plus Science's S1–S4 (`B4F_TOPAS_WHOLECARD_STAGED_SCIENCE_RULING.md`). Also review:
+- **Gate G0 on cgroup v2.** E4 records the policy as **UNKNOWN** on cgroup v2, and G0 returns **HOLD** on an unknown policy. If the TOpAS nodes run cgroup v2, a100q-01-entry will HOLD at G0 by design and consume its single-use identity, with no GPU library loaded and a small charge. Assess before any submission:
+  - What device-policy evidence is observable without privileges inside the container universe? For example: the container's `/dev` listing showing **only** the assigned `/dev/nvidiaN`, the container runtime's device list if exposed, `/proc/self/cgroup`, and `/proc/self/mountinfo` for `/dev`.
+  - Would that meet Science's "effective device-policy evidence and absence of non-assigned nodes"?
+  - Propose the change, or confirm that HOLD is correct. **Do not edit Compute's files.**
+- **The Q-02 heartbeat chain.** Check `condor_chirp` to the schedd job ad, two advancing heartbeats before our own vacate, and no vacate if chirp is absent.
+- **The submit script.** It must refuse without `SCIENCE_ACCEPT_A100Q.txt` and with the ROUTE line unfilled. Check the intent JSON and that an ambiguous submit is reconciled by `+PbcKey`, never resubmitted.
+
+One verdict, listing everything at once. After it, the Coordinator sends rev 3 to Science for stage acceptance.
