@@ -1,0 +1,81 @@
+Sun Dec 20 10:18:14 UTC 2026
+F..FF.....F                                                              [100%]
+=================================== FAILURES ===================================
+____________________ test_control_base_receipt_passes_today ____________________
+
+    def test_control_base_receipt_passes_today():
+        """Control: the unmutated receipt passes the current verdict, so each failure below is its mutation."""
+        rec, plan = _passing_rec()
+>       assert all(P.verdict(rec, plan).values())
+E       AssertionError: assert False
+E        +  where False = all(dict_values([True, True, True, True, True, True, True, True, False, True, True, True, True, False, False, False, False, True, True, False]))
+E        +    where dict_values([True, True, True, True, True, True, True, True, False, True, True, True, True, False, False, False, False, True, True, False]) = <built-in method values of dict object at 0x107831900>()
+E        +      where <built-in method values of dict object at 0x107831900> = {'production_refused': True, 'settled_ok': True, 'term_at_F': True, 'tree_gone_by_F+5': True, ...}.values
+E        +        where {'production_refused': True, 'settled_ok': True, 'term_at_F': True, 'tree_gone_by_F+5': True, ...} = <function verdict at 0x107351620>({'alone': 'in_job', 'production_refusal': 'proof-mode plan (a path disabled) is not admissible for production', 'settl...}, 'hold': {'cuda_ok': True, 'ready_at': 950.0, 'memory_allocated_after_clear': 0, 'failing_workload_rc': 3, ...}, ...}, namespace(F=1000.0))
+E        +          where <function verdict at 0x107351620> = P.verdict
+
+r1/tests/test_local_80_add37_launcher.py:56: AssertionError
+______ test_B_other_path_untouched_is_computed_from_the_plan_not_observed ______
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-519/test_B_other_path_untouched_is0')
+
+    def test_B_other_path_untouched_is_computed_from_the_plan_not_observed(tmp_path):
+        """``other_path_untouched`` reads settlement.armings[other] == 'disabled'. ``C.armings`` writes
+        'disabled' from plan.disabled_path without looking (b4f_containment.py:623-625). A disabled path that did
+        arm (armed.external.json on this digest) and even settled is still reported 'disabled'."""
+        run_dir = tmp_path / "run"
+        run_dir.mkdir()
+        plan = C.make_plan("control_120", time.time(), job_argv=["true"], release_argv=["true"],
+                           drain_argv=["true"], disabled_path="external", lane_cgroup=False)
+        digest = C.seal_plan(run_dir, plan)
+        (run_dir / "armed.external.json").write_text(json.dumps({"plan_sha256": digest, "F": plan.F, "pid": 1}))
+        (run_dir / "settled.external.json").write_text(json.dumps({"path": "external", "ok": True}))
+        arms = C.armings(run_dir, plan, digest)
+>       assert arms["external"] != "disabled", \
+            "the disabled path armed and settled on this digest, yet armings() reports it 'disabled'"
+E       AssertionError: the disabled path armed and settled on this digest, yet armings() reports it 'disabled'
+E       assert 'disabled' != 'disabled'
+
+r1/tests/test_local_80_add37_launcher.py:146: AssertionError
+________ test_B2_verdict_checks_the_run_dir_for_disabled_path_activity _________
+
+    def test_B2_verdict_checks_the_run_dir_for_disabled_path_activity():
+        import re
+        src = inspect.getsource(P.verdict) + inspect.getsource(P.run)
+        pat = r"(armed|settled)\.\{(OTHER|other)|launch\.external|LAUNCH_RECORD|release\.takeover|claimed_by|adopted_by"
+>       assert re.search(pat, src), \
+            "neither run() nor verdict() looks for the disabled path's armed/settled/launch records or its release"
+E       AssertionError: neither run() nor verdict() looks for the disabled path's armed/settled/launch records or its release
+E       assert None
+E        +  where None = <function search at 0x105dded40>('(armed|settled)\\.\\{(OTHER|other)|launch\\.external|LAUNCH_RECORD|release\\.takeover|claimed_by|adopted_by', 'def verdict(rec: dict, plan) -> dict:\n    s = rec.get("settlement") or {}\n    term = s.get("termination") or {}\n  ...plan)\n    rec["pass"] = all(rec["verdict"].values())\n    _atomic(proof_root / "receipt.json", rec)\n    return rec\n')
+E        +    where <function search at 0x105dded40> = <module 're' from '/opt/homebrew/Cellar/python@3.12/3.12.8/Frameworks/Python.framework/Versions/3.12/lib/python3.12/re/__init__.py'>.search
+
+r1/tests/test_local_80_add37_launcher.py:154: AssertionError
+_________ test_F2_production_lane_ids_cannot_collide_with_proof_roots __________
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-519/test_F2_production_lane_ids_ca0')
+
+    def test_F2_production_lane_ids_cannot_collide_with_proof_roots(tmp_path):
+        """durable_starts counts any lanes-parent entry that starts with the lane id (b4f_lane_launch.py:98). A
+        production id that is a prefix of 'proof-' (e.g. 'p', 'proof') sees every proof root as its own start
+        evidence; a production id starting with 'proof' is not refused anywhere."""
+        lanes, reg = tmp_path / "lanes", tmp_path / "leases"
+        lanes.mkdir()
+        reg.mkdir()
+        (lanes / "proof-01-t95-injob").mkdir()
+        accepted = {}
+        for lid in ("p", "proof", "proof-lane5"):
+            try:
+                LL.run_root(lid, lanes)  # the lane id rule the launcher itself uses
+            except Exception:  # noqa: BLE001 - a refusal is the wanted behaviour
+                continue
+            accepted[lid] = LL.durable_starts(lid, lanes_parent=lanes, registry=reg, markers=tmp_path / "m")
+>       assert not accepted, \
+            f"lane ids colliding with the reserved proof- space pass the lane id rule (with their start evidence): {accepted}"
+E       AssertionError: lane ids colliding with the reserved proof- space pass the lane id rule (with their start evidence): {'p': ['lanes_parent:proof-01-t95-injob'], 'proof': ['lanes_parent:proof-01-t95-injob'], 'proof-lane5': []}
+E       assert not {'p': ['lanes_parent:proof-01-t95-injob'], 'proof': ['lanes_parent:proof-01-t95-injob'], 'proof-lane5': []}
+
+r1/tests/test_local_80_add37_launcher.py:223: AssertionError
+4 failed, 7 passed in 3.02s
+exit 1
+Sun Dec 20 10:18:17 UTC 2026

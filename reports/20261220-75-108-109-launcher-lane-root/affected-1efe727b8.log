@@ -1,0 +1,12 @@
+Sun Dec 20 10:17:42 UTC 2026
+...................................................s...s................ [ 33%]
+..............s...s..................................................... [ 66%]
+.......................................................................  [100%]
+=========================== short test summary info ============================
+SKIPPED [1] r1/tests/test_b4f_proof_launch.py:351: Linux /proc format check (Ada)
+SKIPPED [1] r1/tests/test_b4f_proof_launch.py:442: ps refused in this sandbox; /proc scan runs on Ada
+SKIPPED [1] r1/tests/test_b4f_containment_cgroup.py:192: needs a delegated, writable cgroup v2 (Ada scope)
+SKIPPED [1] r1/tests/test_b4f_containment_cgroup.py:233: needs a delegated, writable cgroup v2 (Ada scope)
+211 passed, 4 skipped in 15.96s
+exit 0
+Sun Dec 20 10:17:58 UTC 2026

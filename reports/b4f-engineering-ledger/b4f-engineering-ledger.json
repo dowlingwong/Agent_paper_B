@@ -1,8 +1,8 @@
 {
  "schema": "b4f_engineering_ledger/v1",
  "task": "compute/20261219-75",
- "addendum": "107 (proof 1 STOP)",
- "as_of_utc": "2026-12-20T09:56:55Z",
+ "addendum": "109 (proof 1 debit released)",
+ "as_of_utc": "2026-12-20T10:00:18Z",
  "unit": "GPU-seconds (summed actual card-seconds); GPU-h = GPU-s / 3600",
  "cap_history": [
   {
@@ -123,8 +123,8 @@
   "proof_increment": {
    "allowance_gpu_s": 63228,
    "allowance_gpu_h": 17.563333,
-   "debited_gpu_s": 120,
-   "remaining_gpu_s": 63108,
+   "debited_gpu_s": 0,
+   "remaining_gpu_s": 63228,
    "planned": [
     {
      "proof": "short path in_job T95",
@@ -162,7 +162,7 @@
    "planned_sum_R_s": 63228,
    "retry_room_s": 0,
    "rule": "each proof debits R at admission, actual card-seconds recorded at settlement; a failed proof is not retried without a new Coordinator receipt; a retry that would exceed 64.012778 GPU-h is a STOP",
-   "note_proof1": "R debited at admission per the rule; actual card-seconds 0. Whether the 120 s returns to the increment is a Coordinator/owner decision; until then the remaining increment is 63,108 s and retry room stays 0."
+   "note_proof1": "120 s debited at proof 1 admission, released by add. 109 (actual 0 card-seconds)."
   }
  },
  "proof_debits": [
@@ -174,7 +174,13 @@
    "plan_sha256": "76971e8e812c67e09a68a8217bfee72d5391fcfb5844e62d2f7320cd084f2050",
    "debit_R_s": 120,
    "actual_gpu_s": 0,
-   "outcome": "FAIL before acquisition: proof job raised 'lane run root missing' (b4f/lanes/proof-01-t95-injob absent); no lease, no card, no lane marker, no billing journal; settled host_exit 1.8 s after launch"
+   "outcome": "FAIL before acquisition: proof job raised 'lane run root missing' (b4f/lanes/proof-01-t95-injob absent); no lease, no card, no lane marker, no billing journal; settled host_exit 1.8 s after launch",
+   "debit_released": {
+    "released_s": 120,
+    "source": "coord/coordinator fef5d767c, task compute/20261219-75 add. 109 ruling 1: the admission debit was a reservation; actual card time 0",
+    "reattempt": "proof 1 re-runs under the new tag proof-01b-t95-injob after the fixes, Local ACCEPT and a new receipt (not a GPU retry); proofs/proof-01-t95-injob/ stays as evidence"
+   },
+   "net_debit_s": 0
   }
  ]
 }

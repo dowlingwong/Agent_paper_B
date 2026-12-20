@@ -1,0 +1,16 @@
+§4F proof launcher: create the proof lane run root (proof-1 STOP option (a); for the Coordinator's choice)
+
+Stacked on 9dd29dc5a (A-F). tools/b4f_proof_launch.py only. Proof 1 (add. 107) failed with "lane run
+root missing": nothing on the proof path created b4f/lanes/<lane_id>. Option (a), proof path only:
+- lane_root_precheck before any write: no C2/C8 start evidence for the lane (marker, lease, attempts,
+  prefix-colliding lanes entry), no existing root, lanes parent present (frozen; never created here);
+- make_lane_root after the proof root and run dir: os.mkdir(root, 0o700) exclusive, fsync lanes parent;
+  receipt records path, mode and durable_starts after creation (must be []: the root's own name is not
+  start evidence, so first_k stays admissible).
+The production path has the same gap and is not changed here (production lane-id rule F2 and its
+run-root creation are one design decision for the Coordinator / 8h r3).
+
+Tests: +5 cases (proof-1 failure reproduced, then the binder locks; refusals on marker / lease / prefix
+evidence and on a missing lanes parent); affected suite 87 pass 4 skip.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>

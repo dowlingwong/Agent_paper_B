@@ -1,0 +1,27 @@
+§4F lane run root created by production_binder in first_k only (compute -75 add. 109); launcher-side creation withdrawn
+
+Coordinator add. 109 ruling 3 supersedes 0a43ad8b3 (launcher-side option (a)):
+- r1/c3/b4f_lane_launch.py: ensure_run_root(lane_id) under the lanes-parent lock (flock on the lanes-parent
+  directory itself: no entry is added; bounded 10 s wait, then refuse). Existing root: never recreated,
+  returned as is (journal/record govern). Missing root: exclusive mkdir 0700 + fsync of lanes/ only when
+  durable_starts(lane_id) is empty (no marker, lease, attempts or prefix-colliding entry = first_k);
+  missing root with any start evidence: refused (C2/C8 unchanged). Lanes parent missing: refused, never
+  created. production_binder(..., create_root=False): True runs ensure_run_root first.
+- Add. 107/108 F (Local F2), enforced at acquisition in ensure_run_root: lane_space_check refuses a
+  production lane id that starts with "proof" or is a prefix of "proof-" (p ... proof); a proof lane
+  (proof=True) must start with "proof-".
+- tools/b4f_job_wrapper.py: the two acquiring paths call production_binder(lane_id, create_root=True)
+  (B4FJobWrapper ada_lane) and production_binder(lane_id, create_root=True, proof=True)
+  (B4FContainmentProofJob). Read-only users (b4f_lane_settle drain/release, the proof launcher's
+  observations) never create a root and are unchanged.
+- tools/b4f_proof_launch.py: lane_root_precheck/make_lane_root removed; lane_before() reads freshness
+  (root exists? durable_starts) before any write and refuses a used lane; recorded in the receipt.
+Tests: new r1/tests/test_b4f_lane_root.py (proof-1 failure reproduced then fixed; root not start evidence;
+never recreated; refusal with marker / lease / prefix evidence; missing lanes parent; lock held elsewhere;
+six concurrent creators -> one creates; an existing root does not let first_k re-select (binding governs,
+record removed -> refused, root removed after a start -> refused); production refuses the proof space
+(p, pr, proof, proof-, proof-lane5, proofx, proof-01b...), the proof job accepts only proof-; wrappers
+create, settle/launcher do not). Affected: 211 pass 4 skip (Linux-only / sandbox ps).
+8h r3 recovery table text: in the report (docs change is the Coordinator's publication).
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>

@@ -1,0 +1,25 @@
+§4F proof launcher: Local -80 add. 37 findings A-F (compute -75 add. 108)
+
+tools/b4f_proof_launch.py only (containment, lane, settle, services, wrapper and hold modules unchanged):
+A  pre-F observation at F - 5 s: start identity of hold service, child, grandchild and daemon, each alive;
+   one pinned busy-probe row of the bound card (processes >= 1, contexts >= 1), started before F and
+   finished before the cgroup kill. Verdict items hold_tree_alive_before_F, card_busy_before_F.
+   Also fixed: the hold records raw /proc starttime, C.start_identity returns "proc:<starttime>", so the
+   old _alive() on hold pids was always False on Linux and nothing_alive_after was vacuous; the launcher
+   now compares in the hold's format (_member_state: alive / gone, fail closed without an identity).
+B  other_path_inert replaces other_path_untouched: run dir has no armed/settled/disarmed.<other>.json,
+   release.takeover (in-job: launch.external.json); release.json claimed_by = alone, no adopted_by or
+   taken_over_from; release.claim path = alone; settlement path = alone, release not adopted; no live
+   process of the other path for this digest at F - 5 s and after settlement; in-job proofs: the
+   b4f-lane-<digest16>.scope ActiveState inactive (systemctl --user show, rc 0).
+C  production_refused needs the exact proof-mode refusal text.
+D  hold_on_billed_card: hold cuda_visible_devices = device_uuid (GPU- prefix normalised) = billing uuid =
+   marker uuid = post-probe uuid = pre-F probe uuid = binder.bound() = services record uuid; hold pid and
+   start identity are the unit's proofhold service row.
+E  billing from this unit's C8 marker at (one marker line) to the journal release; t0 <= marker <=
+   release <= hard_end, 0 < card_seconds <= R (service_start_s recorded).
+F  run() re-checks the proof- prefix and the lane id rule before any write; alone vs disabled path checked.
+
+Tests: test_b4f_proof_launch.py 58 cases (mutation per item); affected suite 82 pass 4 skip (Linux-only).
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
