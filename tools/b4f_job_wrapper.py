@@ -50,6 +50,7 @@ from r1.c3 import b4f_containment as CT
 from r1.c3 import b4f_guards as G
 from r1.c3 import b4f_lane_launch as LL
 from r1.c3 import b4f_lane_services as LS
+from r1.c3 import b4f_reservation as RES
 from r1.c3 import b4f_runner as R
 
 ADA_HOSTNAMES = frozenset({"ucrtasl"})  # Ada's own hostname (STATE 20 Dec 01:20); alias ada_server
@@ -134,6 +135,26 @@ def load_callable(spec: str | None, *, what: str,
 def _bind_visible_card(uuid: str) -> None:
     """The acquisition on an Ada lane: every child sees only the bound card (by UUID)."""
     os.environ["CUDA_VISIBLE_DEVICES"] = uuid
+
+
+def _reservation_config(launch_config: Mapping[str, Any]) -> dict[str, str] | None:
+    """Add. 122 B: the optional ``reservation`` binding = exactly {path (absolute), sha256}. Absent = inactive."""
+    if "reservation" not in launch_config:
+        return None
+    raw = launch_config["reservation"]
+    if (not isinstance(raw, Mapping) or set(raw) != {"path", "sha256"}
+            or not isinstance(raw["path"], str) or not os.path.isabs(raw["path"])
+            or not isinstance(raw["sha256"], str) or re.fullmatch(r"[0-9a-f]{64}", raw["sha256"]) is None):
+        raise B4FLaunchBindingError("reservation must be exactly {path (absolute), sha256 (hex)}")
+    return {"path": raw["path"], "sha256": raw["sha256"]}
+
+
+def _reservation_guard(binding: dict[str, str] | None, lane, containment: Mapping[str, Any]):
+    """The admission guard for this lane, protected through the span's hard end (F + tail = t0 + R)."""
+    if binding is None:
+        return None
+    return RES.AdmissionGuard(binding["path"], binding["sha256"], run_root=lane.binder.dir,
+                              need_until=float(containment["F"]) + CT.TAIL_S)
 
 
 def services_record_path(run_root: Path, unit_id: str) -> Path:
@@ -224,6 +245,9 @@ class B4FJobWrapper:
                 raise B4FLaunchBindingError(f"an Ada launch must use placement ada_lane ({why})")
             if "lane_services" in launch_config:
                 raise B4FLaunchBindingError("lane_services needs placement ada_lane")
+            if "reservation" in launch_config:
+                raise B4FLaunchBindingError("reservation needs placement ada_lane")
+        self.reservation = _reservation_config(launch_config) if self.ada_lane else None
         missing = [key for key in required if key not in launch_config]
         if missing:
             raise B4FLaunchBindingError(f"launch_config missing: {', '.join(missing)}")
@@ -523,7 +547,8 @@ class B4FJobWrapper:
                     record_path=services_record_path(lane.binder.dir, str(cfg["unit_id"])),
                     production=True, unit_id=str(cfg["unit_id"]), **kw)
             lane.services = self.lane_services
-            card = lane.acquire(cfg["unit_id"], acquire_card=self._acquire_card)
+            card = lane.acquire(cfg["unit_id"], acquire_card=self._acquire_card,  # add. 122 B: STOP propagates
+                                admission=_reservation_guard(self.reservation, lane, self.containment))
             if card is None:  # bound card busy now: hold this entry, never substitute
                 self.terminal = {"status": "held", "reason": "bound card busy at entry",
                                  "unit_id": cfg["unit_id"], "lane_id": cfg["lane_id"]}
@@ -691,6 +716,7 @@ class B4FContainmentProofJob:
             raise B4FLaunchBindingError("proof job: every plan on Linux (Ada) needs the lane cgroup "
                                         "(add. 95/99 R13): plan lane_cgroup")
         self.config, self.plan, self.clock = dict(launch_config), plan, clock
+        self.reservation = _reservation_config(launch_config)  # add. 122 B; None = inactive
         self.alone = "in_job" if plan.disabled_path == "external" else "external"
         self.containment = {"run_dir": run_dir, "plan_sha256": digest, "span": plan.span, "R": plan.R,
                             "T": plan.T, "F": plan.F, "alone": self.alone,
@@ -758,7 +784,14 @@ class B4FContainmentProofJob:
                 record_path=services_record_path(lane.binder.dir, str(cfg["unit_id"])),
                 production=True, unit_id=str(cfg["unit_id"]), **kw)
         lane.services = self.lane_services
-        uuid = lane.acquire(cfg["unit_id"], acquire_card=self._acquire_card)
+        try:
+            uuid = lane.acquire(cfg["unit_id"], acquire_card=self._acquire_card,
+                                admission=_reservation_guard(self.reservation, lane, self.containment))
+        except RES.ReservationStop as exc:  # add. 122 B: STOP, no substitution; nothing holds the card
+            self._write_record(status="reservation_stop", reason=str(exc), at=self.clock())
+            if deadman is not None:
+                deadman.disarm()
+            raise
         if uuid is None:
             self._write_record(status="held", reason="bound card busy at entry", at=self.clock())
             if deadman is not None:

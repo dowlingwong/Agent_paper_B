@@ -287,19 +287,28 @@ class LaneSession:
     def attempts_root(self) -> Path:
         return self.binder.dir / ATTEMPTS_NAME
 
-    def acquire(self, unit_id: str, acquire_card=None):
-        """Bound UUID with the card acquired and journaled, or ``None`` (hold)."""
+    def acquire(self, unit_id: str, acquire_card=None, admission=None):
+        """Bound UUID with the card acquired and journaled, or ``None`` (hold).
+
+        Add. 122 B: ``admission`` (a ``b4f_reservation.AdmissionGuard``; ``None`` = inactive) checks the selected
+        UUID against the active reservation before the marker and the lease, and the actual worker binding after
+        ``acquire_card`` and before ``acquisition`` is journaled. Its ``ReservationStop`` propagates (STOP, not a
+        hold); after the lease exists the usual cleanup runs (services stopped, lease removed)."""
         if self.uuid is not None:
             _refuse("lane session already holds a card")
         with self.binder.locked():
             u = self.binder.entry(self.probe)
             if u is None:
                 return None
+            if admission is not None:
+                admission.before_lease(u)  # no marker, no lease for a non-reserved card
             _append_marker(self.markers, self.binder.lane_id, u, unit_id)  # C8: before the lease
             self.lease = _create_lease(self.registry, u, self.binder.lane_id, unit_id)
             try:
                 if acquire_card is not None:
                     acquire_card(u)
+                if admission is not None:
+                    admission.after_binding(u, self.services)
                 self.binder.note("acquisition", u, unit_id=unit_id, lease=self.lease.name)
             except BaseException:
                 if self.services is not None:

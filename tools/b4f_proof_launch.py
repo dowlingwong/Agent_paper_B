@@ -45,6 +45,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 import subprocess
 import sys
 import time
@@ -93,6 +94,7 @@ def code_manifest(code_root: Path, paths: list[str]) -> dict[str, str]:
 
 MANIFEST_PATHS = ("r1/c3/b4f_containment.py", "r1/c3/b4f_lane.py", "r1/c3/b4f_lane_launch.py",
                   "r1/c3/b4f_busy.py", "r1/c3/b4f_busy_probe.sh", "r1/c3/b4f_lane_services.py",
+                  "r1/c3/b4f_reservation.py",  # add. 122 B: imported by the job wrapper
                   "tools/b4f_job_wrapper.py", "tools/b4f_lane_settle.py", "tools/b4f_lane_services_stop.py",
                   "tools/b4f_containment_watchdog.py", "tools/b4f_injob_sentinel.py", "tools/b4f_proof_launch.py",
                   f"tools/{HOLD_PKG}/{HOLD_PKG}/__init__.py", f"tools/{HOLD_PKG}/{HOLD_PKG}/__main__.py")
@@ -124,7 +126,17 @@ def hold_spec(*, venv: Path, hold_cwd: Path, record: Path, port: int = HOLD_PORT
 
 
 def render(*, proof: int, span: str, alone: str, lane_id: str, unit_id: str, proof_root: Path, code_root: Path,
-           wrapper_python: Path, venv: Path, expect_site_sha256: str | None = None) -> tuple[dict, str]:
+           wrapper_python: Path, venv: Path, expect_site_sha256: str | None = None,
+           reservation: dict | None = None) -> tuple[dict, str]:
+    """``reservation`` (add. 122 B) = {path, sha256} of the active reservation record; the file must exist with that
+    digest now. The job's admission guard re-reads and re-checks it (window, identity, binding) at acquisition."""
+    if reservation is not None:
+        if (type(reservation) is not dict or set(reservation) != {"path", "sha256"}
+                or not Path(reservation["path"]).is_absolute()
+                or re.fullmatch(r"[0-9a-f]{64}", str(reservation["sha256"])) is None):
+            raise ProofLaunchError("reservation must be exactly {path (absolute), sha256 (hex)}")
+        if _sha(Path(reservation["path"]).read_bytes()) != reservation["sha256"]:
+            raise ProofLaunchError("reservation record differs from the given digest")
     if span not in C.PRICED_SPANS_R:
         raise ProofLaunchError(f"span must be one of {sorted(C.PRICED_SPANS_R)}")
     if alone not in OTHER:
@@ -147,6 +159,8 @@ def render(*, proof: int, span: str, alone: str, lane_id: str, unit_id: str, pro
     config = {"placement": "ada_lane", "unit_id": unit_id, "lane_id": lane_id,
               "proof_root": str(proof_root / "job"), "lane_services": [spec],
               "containment": {"run_dir": str(proof_root / "run"), "span": span}}
+    if reservation is not None:
+        config["reservation"] = {"path": str(reservation["path"]), "sha256": reservation["sha256"]}
     plan = {"span": span, "R": C.PRICED_SPANS_R[span], "T": C.useful_seconds(C.PRICED_SPANS_R[span]),
             "disabled_path": OTHER[alone], "lane_cgroup": True,
             "job_argv": [py, "-B", str(code_root / "tools" / "b4f_job_wrapper.py"), "--launch-config",
@@ -605,16 +619,22 @@ def main(argv: list[str] | None = None) -> int:
     r.add_argument("--wrapper-python", required=True)
     r.add_argument("--venv", required=True)
     r.add_argument("--expect-site-sha256")
+    r.add_argument("--reservation-path")    # add. 122 B: both or neither
+    r.add_argument("--reservation-sha256")
     r.add_argument("--out", required=True)
     x = sub.add_parser("run")
     x.add_argument("--template", required=True)
     x.add_argument("--template-sha256", required=True)
     a = ap.parse_args(argv)
     if a.cmd == "render":
+        if (a.reservation_path is None) != (a.reservation_sha256 is None):
+            raise ProofLaunchError("--reservation-path and --reservation-sha256 go together")
+        res = (None if a.reservation_path is None
+               else {"path": a.reservation_path, "sha256": a.reservation_sha256})
         doc, digest = render(proof=a.proof, span=a.span, alone=a.alone, lane_id=a.lane_id, unit_id=a.unit_id,
                              proof_root=Path(a.proof_root), code_root=Path(a.code_root),
                              wrapper_python=Path(a.wrapper_python), venv=Path(a.venv),
-                             expect_site_sha256=a.expect_site_sha256)
+                             expect_site_sha256=a.expect_site_sha256, reservation=res)
         C._write_excl(Path(a.out), json.dumps(doc, indent=1, sort_keys=True).encode(), 0o444)
         print(json.dumps({"template_sha256": digest, "pin_timing_s": doc["pin_timing_s"]}, sort_keys=True))
         return 0
