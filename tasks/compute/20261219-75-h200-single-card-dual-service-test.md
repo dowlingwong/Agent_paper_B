@@ -3070,3 +3070,28 @@ The evidence is `reports/20261220-isolation/ETP_HTCONDOR_RULES_AND_SLOTS_2156_20
 6. **Keep three things separate** in the record and verdict: scheduler allocation (whole card by default, sharing opt-in), **enforceable isolation** (unchanged, not established), and **continuity** (preemption, reassignment, lease through settlement).
 
 `GPUMemoryMB` is undefined on the A100 slots; note it, and assume nothing from it. No HTCondor query, contact or submission. Commit within 30 min, then continue add. 149.
+
+## Addendum 151 · 22:00 CET 20 Dec 2026 · OWNER DECISION B4F-TOPAS-1350-20: TOpAS primary, +1,350 GPU-s once for A100-Q, NEMO2 CPU preparation
+
+The decision is `reports/20261220-owner/OWNER_DECISION_B4F_TOPAS_1350_20.md`; the allowance is `reports/20261220-allowance/B4F_TOPAS_1350_ALLOWANCE.md`. TOpAS A100 is now the **primary §4F route**, and Ada is retained. This supersedes the A100-Q funding deferral and the blanket no-submission hold, **for the cleared stages only**. No administrator contact.
+1. **Ledger line, once, first** (own commit). Cap 230,746 → **232,096**. Increment +1,350. Free before 90.746, after 1,440.746. Earmark `a100q-01-entry` 720 and `a100q-02-vacate` 720, single-use and stage-ordered. Free after: 0.746. Reconcile all intents, actuals and reserves first. If anything differs from the allowance file, report the exact gap and stop.
+2. **Finalize A100-Q** as rev 3, extending add. 150. Cover:
+   - both ads and their final transforms, with `+RequestWalltime` and the site and model pin;
+   - full device assignment and the short UUID unchanged;
+   - no `+RequestGPUMemoryMB`;
+   - eviction and hold on the first eviction, release, accounting from the job record, and the end-to-end containment checks;
+   - Science's A100-Q REVISE items, including the prohibition on opening non-assigned devices.
+
+   Rehearse every part against the exact payload on CPU first. **Submission happens only on Science's acceptance of A100-Q** (`20261220-4f-topas-wholecard-staged` decides stage by stage), plus the technical, PLAN, unique-identity, isolation, budget and live-capacity checks.
+   - **Route:** your sandbox has no DeepThought route (G1). **The Coordinator submits** your exact frozen payload through the existing authorized submit route, as with the TASL-7 read. Prepare a single literal submit-and-record script for that, and journal the intent before submission.
+3. **NEMO2 L40S and H200, CPU-only preparation, in parallel:**
+   - compatible images (sm_89 for L40S, sm_90 for H200; the pinned Track P v2.2 image declares 70/80/89/90);
+   - the pinned runtime and packaging;
+   - **no `/ceph/srv` dependency**;
+   - site-specific requirements, transfer and checks.
+
+   No GPU tests and no A100-Q funds. NEMO2 is not yet a §4F host.
+4. **W2 CPU** (add. 149) and the checkpoint continue now. Do not wait for A100. **Both long GPU proofs stay binding.**
+5. **Rules:** qualification is not production approval; the Ada-bound identities and STOPs are preserved; no assumed portability or pooling; §4A has priority; never displace work.
+
+Order: 1 (ledger) → 2 and 3 in ≤ 30 min committed steps, interleaved with add. 149. Keep each commit small.

@@ -614,3 +614,14 @@ The ruling is `reports/20261219-sci-packets/B4F_ISOLATION_REASSESSMENT_R2_SCIENC
 - the signal-evidence contract.
 
 One verdict, before the T 95 rehearsal is authorized. The checkpoint (-83) stays first.
+
+## Addendum 50 · 22:00 CET 20 Dec 2026 · Independent A100-Q checks (A100 ruling item 3) for Compute's rev 3
+
+When Compute's A100-Q rev 3 lands (-75 add. 151 item 2), check it independently and give one verdict before any submission:
+- identity reconciliation;
+- the observation record;
+- accounting (the job record against the ledger; the 720 s earmark reserved atomically and debited once);
+- the failure rules;
+- the rendered ads (no `+RequestGPUMemoryMB`; `+RequestWalltime` against the G5 layers; site pin; short UUID unchanged).
+
+The order after -83 is unchanged, but this review goes **before** the W2 deployment check (add. 49) if both are waiting.

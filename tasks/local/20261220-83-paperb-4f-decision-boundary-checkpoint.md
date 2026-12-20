@@ -174,3 +174,7 @@ The review is Compute `fb3558f5e`, at `ce5cfafdc`. Fix these inside the add. 7 i
 - **M7:** `NoReplayGuard` does not refuse a skip.
 
 All must **fail closed**. Compute's Q3–Q7 runner and guard part is at `81cb94493` (steps 1–2). Cross-review it when step 3 lands.
+
+## Addendum 11 · 22:00 CET 20 Dec 2026 · OWNER DECISION B4F-TOPAS-1350-20: the checkpoint continues now, without waiting for A100
+
+The decision is `reports/20261220-owner/OWNER_DECISION_B4F_TOPAS_1350_20.md`, item 5. Continue the integration (add. 7 and 10), the fault tests, and the cross-review of Compute's Q3–Q7 at `c5f968ba5`. TOpAS is now primary, so make sure the eviction and cross-route ownership tests cover an HTCondor eviction on TOpAS, using item 9 of the A100 ruling.
