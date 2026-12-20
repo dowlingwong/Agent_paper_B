@@ -99,3 +99,22 @@ The independent technical review and the Science review follow the complete matr
 The ruling is `reports/20261219-sci-packets/B4F_CLOCK_MAP_SCIENCE_RULING.md`, item K. Trace `worker_seconds_used` and `input_hash` **through the real K controller**, including indirect effects on prompts, caching, randomness, selection and eligibility. Keep the raw differences.
 
 Run repeated uninterrupted, zero-pause and fresh-process split comparisons **under controlled timing perturbations**. Clock variation may be excluded from the scientific comparison only after noninterference is demonstrated. A decision-effective value must match exactly at every corresponding decision. **If it does not, equivalence is blocked**: report it, and any deterministic replacement goes to Science prospectively. Physical accounting and deadlines stay live.
+
+## Addendum 6 · 20:05 CET 20 Dec 2026 · Batch 2 received (debfbedd5, tip 264ef1ad5). Finish the matrix, then -80 add. 47
+
+Received; first evidence, not yet accepted. Results:
+- the clock fields are not decision-effective: 0 such differences in 16 perturbed comparisons, and the planted control was caught;
+- the dropped-field matrix names the silent losses. The checkpoint must restore every item and assert the silent ones directly;
+- the fenced ownership, eviction and aggregate admission prototype is inactive. 98 tests pass.
+
+**Next, in order:**
+1. **Finish the matrix** (your "Next"):
+   - option-(b) LLM-call and token accounting across a pause;
+   - deadline, OOM and STOP through audit and settlement with a pause;
+   - missingness;
+   - exposure and order tables.
+
+   Then write one consolidated review packet, under `reports/`, ≤ 100 KB. Include the I1 harness pin change and the I3/I5 interface proposals as explicit design questions.
+2. **Then -80 add. 47:** the T1/W1 and G5 code at `4e0aa53a7`.
+
+The Coordinator then routes the complete matrix to an independent technical review and to Science together, with I1 as a design question.
