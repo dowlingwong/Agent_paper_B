@@ -1,0 +1,191 @@
+{
+ "schema": "b4f_ladder_measurement/v1",
+ "host": {
+  "hostname": "Wongs-Mac-mini.local",
+  "platform": "macOS-27.2.1-arm64-arm-64bit",
+  "python": "3.12.8",
+  "executable": "/Users/wongdowling/Documents/agent_paper_B-workers/compute/.venv/bin/python",
+  "cpu_count": 8,
+  "loadavg": [
+   2.1650390625,
+   2.40673828125,
+   2.66455078125
+  ],
+  "time_utc": "2026-12-20T18:46:27Z"
+ },
+ "S": {
+  "max_s": 0.262131,
+  "write_set_s": {
+   "max": 0.004033,
+   "median": 0.002875,
+   "min": 0.001758,
+   "n": 100,
+   "p95": 0.003797
+  },
+  "controller_S_s": {
+   "max": 0.262131,
+   "median": 0.250497,
+   "min": 0.23057,
+   "n": 5,
+   "p95": 0.262131
+  }
+ },
+ "delta": {
+  "max_s": 3.092298,
+  "stats": {
+   "max": 3.092298,
+   "median": 3.06763,
+   "min": 0.073017,
+   "n": 15,
+   "p95": 3.092298
+  },
+  "all_groups_empty_and_released_once": true
+ },
+ "A": {
+  "worst_start_elapsed_s": 65.286182,
+  "worst_task": "digits_mlp",
+  "max_fit_wall_s": 2.09486,
+  "tasks_complete": [
+   "digits_mlp",
+   "tabular_mlp"
+  ],
+  "tasks_incomplete": []
+ },
+ "bounds": {
+  "A_s": 82.0,
+  "S_s": 1.0,
+  "delta_s": 4.0
+ },
+ "ladder_table": {
+  "x1.00": {
+   "ladder": {
+    "schema": "b4f_deadline_ladder/v1",
+    "t0": 0.0,
+    "T": 24464.0,
+    "R": 24489.0,
+    "t_acq": 4.0,
+    "bounds": {
+     "A_s": 82.0,
+     "S_s": 1.0,
+     "delta_s": 4.0
+    },
+    "release_s": 60.0,
+    "lead_s": 4.0,
+    "tail_s": 21.0,
+    "deadlines": {
+     "search_deadline": {
+      "span_s": 24321.0,
+      "acquisition_s": 24317.0,
+      "held_card_s": 24317.0
+     },
+     "audit_deadline": {
+      "span_s": 24403.0,
+      "acquisition_s": 24399.0,
+      "held_card_s": 24399.0
+     },
+     "release_start": {
+      "span_s": 24408.0,
+      "acquisition_s": 24404.0,
+      "held_card_s": 24404.0
+     },
+     "release_by": {
+      "span_s": 24468.0,
+      "acquisition_s": 24464.0,
+      "held_card_s": 24464.0
+     },
+     "settle_cut": {
+      "span_s": 24464.0,
+      "acquisition_s": 24460.0,
+      "held_card_s": 24460.0
+     },
+     "F": {
+      "span_s": 24468.0,
+      "acquisition_s": 24464.0,
+      "held_card_s": 24464.0
+     },
+     "hard_end": {
+      "span_s": 24489.0,
+      "acquisition_s": 24485.0,
+      "held_card_s": 24485.0
+     }
+    },
+    "admission_reserve_gpu_s": 28149.0,
+    "held_card_ceiling_s": 24404.0,
+    "charge_bound_card_s": 24464.0
+   },
+   "headroom": {
+    "1.0": {
+     "pace": 1.0,
+     "search_s": 23376.652186,
+     "available_search_s": 24317.0,
+     "headroom_s": 940.347814,
+     "feasible": true,
+     "startup_s": 0.0,
+     "audit_reserve_s": 82.0
+    },
+    "1.25": {
+     "pace": 1.25,
+     "search_s": 29220.815232,
+     "available_search_s": 24317.0,
+     "headroom_s": -4903.815232,
+     "feasible": false,
+     "startup_s": 0.0,
+     "audit_reserve_s": 82.0
+    },
+    "1.5": {
+     "pace": 1.5,
+     "search_s": 35064.978278,
+     "available_search_s": 24317.0,
+     "headroom_s": -10747.978278,
+     "feasible": false,
+     "startup_s": 0.0,
+     "audit_reserve_s": 82.0
+    }
+   }
+  },
+  "x1.25": {
+   "ladder": {
+    "schema": "b4f_deadline_ladder/v1",
+    "t0": 0.0,
+    "T": 30579.0,
+    "R": 30604.0,
+    "t_acq": 4.0,
+    "bounds": {
+     "A_s": 82.0,
+     "S_s": 1.0,
+     "delta_s": 4.0
+    },
+    "release_s": 60.0,
+    "lead_s": 4.0,
+    "tail_s": 21.0,
+    "deadlines": {
+     "search_deadline": {
+      "span_s": 30436.0,
+      "acquisition_s": 30432.0,
+      "held_card_s": 30432.0
+     },
+     "audit_deadline": {
+      "span_s": 30518.0,
+      "acquisition_s": 30514.0,
+      "held_card_s": 30514.0
+     },
+     "release_start": {
+      "span_s": 30523.0,
+      "acquisition_s": 30519.0,
+      "held_card_s": 30519.0
+     },
+     "release_by": {
+      "span_s": 30583.0,
+      "acquisition_s": 30579.0,
+      "held_card_s": 30579.0
+     },
+     "settle_cut": {
+      "span_s": 30579.0,
+      "acquisition_s": 30575.0,
+      "held_card_s": 30575.0
+     },
+     "F": {
+      "span_s": 30583.0,
+      "acquisition_s": 30579.0,
+      "held_card_s": 30579.0
+ 

@@ -1,0 +1,34 @@
+== exact: rc per part
+settle rc 1
+delta rc 1
+audit rc 1
+summary rc 0
+== exact: settle.log tail
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/work-rbc-75-a2read/rehearse-exact/code/r1/c3/d3c_namespaces.py", line 105, in _load_json
+    raise D3CNamespaceError(f"cannot read seed registry {path}") from exc
+r1.c3.d3c_namespaces.D3CNamespaceError: cannot read seed registry /Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/work-rbc-75-a2read/rehearse-exact/code/paperC/seeds/registry_v1.json
+== seeds: rc per part
+settle rc 0
+delta rc 0
+audit rc 0
+summary rc 0
+== seeds: added files
+code/paperC/seeds/digits_e2_fork_manifest_20261205.json
+code/paperC/seeds/registry_e2_extension_v1.json
+code/paperC/seeds/registry_v1.json
+== seeds: code manifest
+ok
+== harness head
+9bb416805175149eb87b71f28d77530572aa4bce
+== seeds: stamps
+started 2026-12-20T18:43:06Z 1797792186.886227
+settle_begin 2026-12-20T18:43:07Z 1797792187.476154
+settle_end 2026-12-20T18:43:13Z 1797792193.7151701
+delta_begin 2026-12-20T18:43:13Z 1797792193.741078
+delta_end 2026-12-20T18:44:16Z 1797792256.061186
+audit_begin 2026-12-20T18:44:16Z 1797792256.084992
+audit_end 2026-12-20T18:46:26Z 1797792386.9757912
+summary_begin 2026-12-20T18:46:26Z 1797792386.999613
+summary_end 2026-12-20T18:46:27Z 1797792387.821226
+finished 2026-12-20T18:46:27Z 1797792387.845658

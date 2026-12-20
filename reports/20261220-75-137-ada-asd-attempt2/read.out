@@ -1,0 +1,288 @@
+== host ucrtasl now 2026-12-20T18:42:27Z
+== tmux
+session absent
+== procs
+(end)
+== ls out
+total 104
+drwx------ 3 zli538 zli538 4096 Dec 20 10:26 .
+drwx------ 6 zli538 zli538 4096 Dec 20 10:25 ..
+-rw------- 1 zli538 zli538 2932 Dec 20 10:26 audit.log
+-rw------- 1 zli538 zli538    2 Dec 20 10:26 audit.rc
+-rw------- 1 zli538 zli538    2 Dec 20 10:26 cache_map.json
+-rw------- 1 zli538 zli538    0 Dec 20 10:26 cache_map.json.tasks
+-rw------- 1 zli538 zli538    3 Dec 20 10:25 code_manifest_ok.txt
+-rw------- 1 zli538 zli538 3067 Dec 20 10:26 delta.log
+-rw------- 1 zli538 zli538    2 Dec 20 10:26 delta.rc
+-rw------- 1 zli538 zli538    0 Dec 20 10:25 harness_checkout.err
+-rw------- 1 zli538 zli538   41 Dec 20 10:25 harness_head.txt
+-rw------- 1 zli538 zli538  471 Dec 20 10:25 host.txt
+-rw------- 1 zli538 zli538   89 Dec 20 10:26 job_bytes.txt
+-rw------- 1 zli538 zli538    0 Dec 20 10:26 leftover_cmdlines.txt
+drwx------ 5 zli538 zli538 4096 Dec 20 10:26 m
+-rw------- 1 zli538 zli538   52 Dec 20 10:25 outer_cgroup.txt
+-rw------- 1 zli538 zli538 5602 Dec 20 10:26 roots_after.txt
+-rw------- 1 zli538 zli538 5602 Dec 20 10:25 roots_before.txt
+-rw------- 1 zli538 zli538   21 Dec 20 10:26 roots_cmp.txt
+-rw------- 1 zli538 zli538    0 Dec 20 10:25 runtime_probe.txt
+-rw------- 1 zli538 zli538  266 Dec 20 10:25 runtime.txt
+-rw------- 1 zli538 zli538    0 Dec 20 10:26 scopes_after.txt
+-rw------- 1 zli538 zli538 2773 Dec 20 10:26 settle.log
+-rw------- 1 zli538 zli538    2 Dec 20 10:26 settle.rc
+-rw------- 1 zli538 zli538  643 Dec 20 10:26 stage_caches.txt
+-rw------- 1 zli538 zli538  889 Dec 20 10:26 stamps.txt
+-rw------- 1 zli538 zli538  835 Dec 20 10:26 summary.log
+-rw------- 1 zli538 zli538    2 Dec 20 10:26 summary.rc
+-rw------- 1 zli538 zli538   23 Dec 20 10:26 tasks.txt
+== stamps
+started 2026-12-20T18:25:01.136846777Z 1797791101.138972807
+staging_begin 2026-12-20T18:25:01.219954478Z 1797791101.221678375
+staging_end 2026-12-20T18:25:01.585352390Z 1797791101.586950738
+caches_begin 2026-12-20T18:25:05.741063081Z 1797791105.742148931
+caches_end 2026-12-20T18:26:01.703650507Z 1797791161.705731160
+settle_begin 2026-12-20T18:26:01.710552655Z 1797791161.712111495
+settle_end 2026-12-20T18:26:03.939184565Z 1797791163.940821752
+delta_begin 2026-12-20T18:26:03.942955254Z 1797791163.945144810
+delta_end 2026-12-20T18:26:05.306481469Z 1797791165.308212357
+audit_begin 2026-12-20T18:26:05.310785839Z 1797791165.312930928
+audit_end 2026-12-20T18:26:07.024813971Z 1797791167.026688324
+summary_begin 2026-12-20T18:26:07.028857249Z 1797791167.030689288
+summary_end 2026-12-20T18:26:08.346795980Z 1797791168.347888630
+finished 2026-12-20T18:26:08.450512710Z 1797791168.452944610
+== code_manifest_ok
+ok
+== harness_head
+9bb416805175149eb87b71f28d77530572aa4bce
+== runtime_probe
+== runtime
+/data1/zli538/paperbc_ada_20261219/b4f/runtime/venv-9bb4168/bin/python
+3.11.12 (main, Apr  9 2025, 04:04:00) [Clang 20.1.0 ]
+/data1/zli538/paperbc_ada_20261219/b4f/runtime/venv-9bb4168 /home/zli538/.local/share/uv/python/cpython-3.11.12-linux-x86_64-gnu
+1.8.0 2.4.4
+== tasks
+digits_mlp,tabular_mlp
+== stage_caches
+{
+ "declared_files": 0,
+ "report": {
+  "openml_breast_w": {
+   "data_id": 15,
+   "found_kinds": [
+    "data",
+    "download"
+   ],
+   "unstaged": true
+  },
+  "openml_climate": {
+   "data_id": 1467,
+   "found_kinds": [
+    "data",
+    "download"
+   ],
+   "unstaged": true
+  },
+  "openml_credit_approval": {
+   "data_id": 29,
+   "found_kinds": [
+    "data",
+    "download"
+   ],
+   "unstaged": true
+  },
+  "openml_ionosphere": {
+   "data_id": 59,
+   "found_kinds": [
+    "data",
+    "download"
+   ],
+   "unstaged": true
+  },
+  "openml_sonar": {
+   "data_id": 40,
+   "found_kinds": [
+    "data",
+    "download"
+   ],
+   "unstaged": true
+  }
+ }
+}
+== rc settle: 1
+== log settle (tail)
+Traceback (most recent call last):
+  File "/data1/zli538/paperbc_ada_20261219/b4f/pbc-20261220-75-r178-ladder-a2-01e23e4cc/code/r1/c3/d3c_namespaces.py", line 103, in _load_json
+    data = json.loads(path.read_text())
+                      ^^^^^^^^^^^^^^^^
+  File "/home/zli538/.local/share/uv/python/cpython-3.11.12-linux-x86_64-gnu/lib/python3.11/pathlib.py", line 1058, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/zli538/.local/share/uv/python/cpython-3.11.12-linux-x86_64-gnu/lib/python3.11/pathlib.py", line 1044, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/data1/zli538/paperbc_ada_20261219/b4f/pbc-20261220-75-r178-ladder-a2-01e23e4cc/code/paperC/seeds/registry_v1.json'
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/data1/zli538/paperbc_ada_20261219/b4f/pbc-20261220-75-r178-ladder-a2-01e23e4cc/code/tools/b4f_ladder_measure.py", line 398, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/data1/zli538/paperbc_ada_20261219/b4f/pbc-20261220-75-r178-ladder-a2-01e23e4cc/code/tools/b4f_ladder_measure.py", line 384, in main
+    res = cmd_settle(out, a.n, a.units)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data1/zli538/paperbc_ada_20261219/b4f/pbc-20261220-75-r178-ladder-a2-01e23e4cc/code/tools/b4f_ladder_measure.py", line 101, in cmd_settle
+    roster = R.build_roster(n=14)
+             ^^^^^^^^^^^^^^^^^^^^
+  File "/data1/zli538/paperbc_ada_20261219/b4f/pbc-20261220-75-r178-ladder-a2-01e23e4cc/code/r1/c3/b4f_roster.py", line 519, in build_roster
+    collision_check(start_seeds, audit_seeds)
+  File "/data1/zli538/paperbc_ada_20261219/b4f/pbc-20261220-75-r178-ladder-a2-01e23e4cc/code/r1/c3/b4f_roster.py", line 186, in collision_check
+    entries = RS._registry_entries()
+              ^^^^^^^^^^^^^^^^^^^^^^
+  File "/data1/zli538/paperbc_ada_20261219/b4f/pbc-20261220-75-r178-ladder-a2-01e23e4cc/code/r1/c3/a4_seed_roster.py", line 88, in _registry_entries
+    registry = D3C._load_json(D3C.REGISTRY_PATH, D3C.REGISTRY_SCHEMA)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data1/zli538/paperbc_ada_20261219/b4f/pbc-20261220-75-r178-ladder-a2-01e23e4cc/code/r1/c3/d3c_namespaces.py", line 105, in _load_json
+    raise D3CNamespaceError(f"cannot read seed registry {path}") from exc
+r1.c3.d3c_namespaces.D3CNamespaceError: cannot read seed registry /data1/zli538/paperbc_ada_20261219/b4f/pbc-20261220-75-r178-ladder-a2-01e23e4cc/code/paperC/seeds/registry_v1.json
+== rc delta: 1
+== log delta (tail)
+Traceback (most recent call last):
+  File "/data1/zli538/paperbc_ada_20261219/b4f/pbc-20261220-75-r178-ladder-a2-01e23e4cc/code/r1/c3/d3c_namespaces.py", line 103, in _load_json
+    data = json.loads(path.read_text())
+                      ^^^^^^^^^^^^^^^^
+  File "/home/zli538/.local/share/uv/python/cpython-3.11.12-linux-x86_64-gnu/lib/python3.11/pathlib.py", line 1058, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/zli538/.local/share/uv/python/cpython-3.11.12-linux-x86_64-gnu/lib/python3.11/pathlib.py", line 1044, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/data1/zli538/paperbc_ada_20261219/b4f/pbc-20261220-75-r178-ladder-a2-01e23e4cc/code/paperC/seeds/registry_v1.json'
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/data1/zli538/paperbc_ada_20261219/b4f/pbc-20261220-75-r178-ladder-a2-01e23e4cc/code/tools/b4f_ladder_measure.py", line 398, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/data1/zli538/paperbc_ada_20261219/b4f/pbc-20261220-75-r178-ladder-a2-01e23e4cc/code/tools/b4f_ladder_measure.py", line 386, in main
+    res = cmd_delta(out, a.n, a.child)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data1/zli538/paperbc_ada_20261219/b4f/pbc-20261220-75-r178-ladder-a2-01e23e4cc/code/tools/b4f_ladder_measure.py", line 193, in cmd_delta
+    runs.append(_delta_once(d / f"hung-{k}", "hung_request", server.port))
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data1/zli538/paperbc_ada_20261219/b4f/pbc-20261220-75-r178-ladder-a2-01e23e4cc/code/tools/b4f_ladder_measure.py", line 156, in _delta_once
+    roster = R.build_roster(n=14)
+             ^^^^^^^^^^^^^^^^^^^^
+  File "/data1/zli538/paperbc_ada_20261219/b4f/pbc-20261220-75-r178-ladder-a2-01e23e4cc/code/r1/c3/b4f_roster.py", line 519, in build_roster
+    collision_check(start_seeds, audit_seeds)
+  File "/data1/zli538/paperbc_ada_20261219/b4f/pbc-20261220-75-r178-ladder-a2-01e23e4cc/code/r1/c3/b4f_roster.py", line 186, in collision_check
+    entries = RS._registry_entries()
+              ^^^^^^^^^^^^^^^^^^^^^^
+  File "/data1/zli538/paperbc_ada_20261219/b4f/pbc-20261220-75-r178-ladder-a2-01e23e4cc/code/r1/c3/a4_seed_roster.py", line 88, in _registry_entries
+    registry = D3C._load_json(D3C.REGISTRY_PATH, D3C.REGISTRY_SCHEMA)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data1/zli538/paperbc_ada_20261219/b4f/pbc-20261220-75-r178-ladder-a2-01e23e4cc/code/r1/c3/d3c_namespaces.py", line 105, in _load_json
+    raise D3CNamespaceError(f"cannot read seed registry {path}") from exc
+r1.c3.d3c_namespaces.D3CNamespaceError: cannot read seed registry /data1/zli538/paperbc_ada_20261219/b4f/pbc-20261220-75-r178-ladder-a2-01e23e4cc/code/paperC/seeds/registry_v1.json
+== rc audit: 1
+== log audit (tail)
+Traceback (most recent call last):
+  File "/data1/zli538/paperbc_ada_20261219/b4f/pbc-20261220-75-r178-ladder-a2-01e23e4cc/code/r1/c3/d3c_namespaces.py", line 103, in _load_json
+    data = json.loads(path.read_text())
+                      ^^^^^^^^^^^^^^^^
+  File "/home/zli538/.local/share/uv/python/cpython-3.11.12-linux-x86_64-gnu/lib/python3.11/pathlib.py", line 1058, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/zli538/.local/share/uv/python/cpython-3.11.12-linux-x86_64-gnu/lib/python3.11/pathlib.py", line 1044, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/data1/zli538/paperbc_ada_20261219/b4f/pbc-20261220-75-r178-ladder-a2-01e23e4cc/code/paperC/seeds/registry_v1.json'
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/data1/zli538/paperbc_ada_20261219/b4f/pbc-20261220-75-r178-ladder-a2-01e23e4cc/code/tools/b4f_ladder_measure.py", line 398, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/data1/zli538/paperbc_ada_20261219/b4f/pbc-20261220-75-r178-ladder-a2-01e23e4cc/code/tools/b4f_ladder_measure.py", line 388, in main
+    res = cmd_audit(out, Path(a.harness), [t for t in a.tasks.split(",") if t], a.reps,
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data1/zli538/paperbc_ada_20261219/b4f/pbc-20261220-75-r178-ladder-a2-01e23e4cc/code/tools/b4f_ladder_measure.py", line 277, in cmd_audit
+    roster = R.build_roster(n=28, order_rule=R.ORDER_RULE_PAIRED)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data1/zli538/paperbc_ada_20261219/b4f/pbc-20261220-75-r178-ladder-a2-01e23e4cc/code/r1/c3/b4f_roster.py", line 519, in build_roster
+    collision_check(start_seeds, audit_seeds)
+  File "/data1/zli538/paperbc_ada_20261219/b4f/pbc-20261220-75-r178-ladder-a2-01e23e4cc/code/r1/c3/b4f_roster.py", line 186, in collision_check
+    entries = RS._registry_entries()
+              ^^^^^^^^^^^^^^^^^^^^^^
+  File "/data1/zli538/paperbc_ada_20261219/b4f/pbc-20261220-75-r178-ladder-a2-01e23e4cc/code/r1/c3/a4_seed_roster.py", line 88, in _registry_entries
+    registry = D3C._load_json(D3C.REGISTRY_PATH, D3C.REGISTRY_SCHEMA)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data1/zli538/paperbc_ada_20261219/b4f/pbc-20261220-75-r178-ladder-a2-01e23e4cc/code/r1/c3/d3c_namespaces.py", line 105, in _load_json
+    raise D3CNamespaceError(f"cannot read seed registry {path}") from exc
+r1.c3.d3c_namespaces.D3CNamespaceError: cannot read seed registry /data1/zli538/paperbc_ada_20261219/b4f/pbc-20261220-75-r178-ladder-a2-01e23e4cc/code/paperC/seeds/registry_v1.json
+== rc summary: 0
+== log summary (tail)
+{
+ "schema": "b4f_ladder_measurement/v1",
+ "host": {
+  "hostname": "ucrtasl",
+  "platform": "Linux-5.15.0-151-generic-x86_64-with-glibc2.35",
+  "python": "3.11.12",
+  "executable": "/data1/zli538/paperbc_ada_20261219/b4f/runtime/venv-9bb4168/bin/python",
+  "cpu_count": 96,
+  "loadavg": [
+   11.49609375,
+   10.62646484375,
+   10.40771484375
+  ],
+  "time_utc": "2026-12-20T18:26:08Z"
+ },
+ "S": {
+  "max_s": null,
+  "write_set_s": null,
+  "controller_S_s": null
+ },
+ "delta": {
+  "max_s": null,
+  "stats": null,
+  "all_groups_empty_and_released_once": null
+ },
+ "A": {
+  "worst_start_elapsed_s": null,
+  "worst_task": null,
+  "max_fit_wall_s": null,
+  "tasks_complete": null,
+  "tasks_incomplete": null
+ },
+ "bounds": null,
+ "bounds_error": "measurement incomplete: float() argument must be a string or a real number, not 'NoneType'"
+}
+== m dir
+drwx------ 4096 out/m
+drwx------ 4096 out/m/audit
+drwx------ 4096 out/m/audit/scratch
+drwx------ 4096 out/m/delta
+-rw------- 893 out/m/measurement.json
+drwx------ 4096 out/m/settle
+-rw------- 25064 out/m/settle/budget_state.json
+-rw------- 45770 out/m/settle/j.jsonl
+-rw------- 20426 out/m/settle/settlement.json
+-rw------- 20426 out/m/settle/terminal.json
+== roots_cmp
+real roots unchanged
+== leftover_cmdlines
+== scopes_after
+== job_bytes
+50703617	/data1/zli538/paperbc_ada_20261219/b4f/pbc-20261220-75-r178-ladder-a2-01e23e4cc
+== host.txt
+Linux ucrtasl 5.15.0-151-generic #161-Ubuntu SMP Tue Jul 22 14:25:40 UTC 2025 x86_64 x86_64 x86_64 GNU/Linux
+1
+10.94 10.34 10.31 15/7807 3229530
+Filesystem         1B-blocks          Used    Available Use% Mounted on
+/dev/sda1      7619772022784 6814605291520 421074968576  95% /data1
+Filesystem        Inodes    IUsed     IFree IUse% Mounted on
+/dev/sda1      234422272 25361819 209060453   11% /data1
+TARGET SOURCE    FSTYPE OPTIONS
+/data1 /dev/sda1 ext4   rw,relatime
+== end
