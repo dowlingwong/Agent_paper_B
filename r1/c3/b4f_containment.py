@@ -194,6 +194,18 @@ def _darwin_info(pid: int) -> tuple[int, int, str, int] | None:
     return ppid, pgid, f"darwin:{sec}.{usec:06d}", status
 
 
+def _darwin_uniq(pid: int) -> tuple[int, int] | None:
+    """(unique id, parent unique id) from PROC_PIDT_BSDINFOWITHUNIQID. The parent unique id is fixed at
+    fork and survives re-parenting, so a double-fork/setsid orphan stays linked (development backend)."""
+    import ctypes
+    import struct
+    buf = ctypes.create_string_buffer(192)
+    n = _darwin_lib().proc_pidinfo(int(pid), 18, ctypes.c_uint64(0), buf, 192)
+    if n != 192:
+        return None
+    return struct.unpack_from("<QQ", buf.raw, 136 + 16)
+
+
 def _linux_stat(pid: int) -> list[str] | None:
     try:
         with open(f"/proc/{pid}/stat", "rb") as fh:
@@ -256,6 +268,7 @@ class TreeTracker:
         self.root_pid, self.sid, self.reaper_pid = root_pid, sid, reaper_pid
         self.seen: dict[int, str] = {}
         self.exclude = {os.getpid()}
+        self.uniq_seen: set[int] = set()  # Darwin: unique ids of members ever seen
 
     def _same(self, pid: int) -> bool:
         """add. 93 F7: a tracked pid counts only while its current start identity is the recorded one."""
@@ -283,6 +296,18 @@ class TreeTracker:
                 continue
             if pgid == self.sid or _sid(pid) == self.sid:
                 members.add(pid)
+        if not _HAVE_PROC:  # Darwin development backend: follow parent unique ids to a fixpoint (F3)
+            uniq = {pid: _darwin_uniq(pid) for pid, _, _ in rows if pid not in self.exclude}
+            known = self.uniq_seen | {uniq[p][0] for p in members if uniq.get(p)}
+            grown = True
+            while grown:
+                grown = False
+                for pid, u in uniq.items():
+                    if u and pid not in members and u[1] in known and self._same(pid):
+                        members.add(pid)
+                        known.add(u[0])
+                        grown = True
+            self.uniq_seen = known
         for pid in members:
             if pid in self.seen:
                 continue
@@ -511,45 +536,85 @@ def settle(run_dir: Path, path: str, plan: Plan, digest: str, reason: str, term:
 
 # ---------------------------------------------------------------- path 1: in-job dead-man
 
+SENTINEL_POLL_S = 0.05  # path 1 membership snapshot interval (a separate process; no GIL sharing)
+PR_SET_CHILD_SUBREAPER = 36
+
+
+def set_child_subreaper() -> bool:
+    """Linux: make the calling process a child subreaper (orphans of its tree re-parent to it)."""
+    if not sys.platform.startswith("linux"):
+        return False
+    try:
+        import ctypes
+        return ctypes.CDLL(None, use_errno=True).prctl(PR_SET_CHILD_SUBREAPER, 1, 0, 0, 0) == 0
+    except (OSError, AttributeError):
+        return False
+
+
 class InJobDeadman:
-    """Path 1. Armed inside the job before work starts; fires at the sealed F."""
+    """Path 1 (add. 93 F2/F3, add. 94 F10). ``arm`` starts ``tools/b4f_injob_sentinel.py``, an independent
+    process in its own session with its own timer and its own tree membership, which outlives this host
+    and settles through the bound commands at F, or at once if the host dies without disarming."""
 
     def __init__(self, run_dir: Path, digest: str, *, clock: Callable[[], float] = time.time):
-        import threading
         self.run_dir, self.digest, self.clock = Path(run_dir), digest, clock
         self.plan = load_plan(self.run_dir, digest)
         if self.plan.disabled_path == "in_job":
             raise ContainmentError("path in_job is disabled in this (proof) plan")
         self.F = self.plan.F  # immutable copy
-        self._stop = threading.Event()
-        self._thread = threading.Thread(target=self._run, name="b4f-injob-deadman", daemon=True)
+        self.proc: subprocess.Popen | None = None
+        self._ctl: int | None = None
+        self.subreaper = False
         self.fired: dict[str, Any] | None = None
 
-    def arm(self) -> None:
-        sid = os.getsid(0)
-        _write_excl(self.run_dir / "armed.in_job.json",
-                    _canon({"path": "in_job", "pid": os.getpid(), "start": start_identity(os.getpid()),
-                            "sid": sid, "plan_sha256": self.digest, "F": self.F}), 0o444)
-        self.tracker = TreeTracker(os.getpid(), sid)
-        self.tracker.exclude = set()
-        self._thread.start()
+    def arm(self, python: str = sys.executable, timeout_s: float = 10.0) -> dict[str, Any]:
+        if self.proc is not None:
+            raise ContainmentError("path in_job is already armed")
+        me = os.getpid()
+        host_start = start_identity(me)
+        if host_start is None:
+            raise ContainmentError("no start identity for the host")
+        self.subreaper = set_child_subreaper()  # before any workload: orphans stay in the host's tree
+        rfd, wfd = os.pipe()  # non-inheritable; only the read end is passed to the sentinel
+        script = Path(__file__).resolve().parents[2] / "tools" / "b4f_injob_sentinel.py"
+        try:
+            self.proc = subprocess.Popen(
+                [python, "-I", "-B", str(script), str(self.run_dir), self.digest, str(me), host_start, str(rfd)],
+                start_new_session=True, close_fds=True, pass_fds=(rfd,),
+                stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        except BaseException:
+            os.close(wfd)
+            raise
+        finally:
+            os.close(rfd)
+        self._ctl = wfd
+        try:
+            rec = wait_armed(self.run_dir, "in_job", timeout_s)
+        except ContainmentError:
+            self.proc.kill()
+            raise
+        if rec.get("pid") != self.proc.pid or rec.get("host_pid") != me or rec.get("plan_sha256") != self.digest \
+                or rec.get("F") != self.F:
+            self.proc.kill()
+            raise ContainmentError("path in_job armed with a foreign record")
+        return rec
 
     def disarm(self) -> None:
-        self._stop.set()
-
-    def _run(self) -> None:
-        while not self._stop.is_set():
-            if self.clock() >= self.F:
-                break
-            self.tracker.snapshot()
-            self._stop.wait(min(POLL_S, max(0.0, self.F - self.clock())))
-        if self._stop.is_set():
+        """Normal end of the host's work: the sentinel exits without firing (records disarmed.in_job.json)."""
+        if self._ctl is None:
             return
-        me = os.getpid()
-        self.tracker.exclude = {me}
-        term = terminate_tree(self.tracker, self.clock)
-        self.fired = settle(self.run_dir, "in_job", self.plan, self.digest, "deadline", term, self.clock)
-        os.kill(me, signal.SIGKILL)
+        try:
+            os.write(self._ctl, b"D")
+        except OSError:
+            pass
+        finally:
+            os.close(self._ctl)
+            self._ctl = None
+        if self.proc is not None:
+            try:
+                self.proc.wait(5)
+            except subprocess.TimeoutExpired:
+                pass
 
 
 # ---------------------------------------------------------------- admission

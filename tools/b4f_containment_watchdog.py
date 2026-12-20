@@ -38,6 +38,22 @@ def _subreaper() -> bool:
         return False
 
 
+def _exclude_sentinel(run_dir: Path, tracker: C.TreeTracker, leader_pid: int, leader_start: str | None) -> None:
+    """add. 93 F8 / add. 94: never kill the path 1 sentinel (its own session) before it settles. Only a
+    record naming this leader as host, with the sentinel's live start identity, is honoured."""
+    try:
+        rec = json.loads((run_dir / "armed.in_job.json").read_bytes())
+    except (OSError, ValueError):
+        return
+    if not isinstance(rec, dict) or not rec.get("process") or rec.get("host_pid") != leader_pid \
+            or rec.get("host_start") != leader_start:
+        return
+    pid = rec.get("pid")
+    if isinstance(pid, int) and C.start_identity(pid) == rec.get("start") and C._sid(pid) == pid:
+        tracker.exclude.add(pid)
+        tracker.seen.pop(pid, None)
+
+
 def main(argv: list[str]) -> int:
     run_dir, digest = Path(argv[1]), argv[2]
     plan = C.load_plan(run_dir, digest)
@@ -74,6 +90,7 @@ def main(argv: list[str]) -> int:
         C._write_excl(run_dir / "job.external.json",
                       C._canon({"leader_pid": job.pid, "leader_start": leader_start, "sid": job.pid}), 0o444)
         while time.time() < F:
+            _exclude_sentinel(run_dir, tracker, job.pid, leader_start)
             tracker.snapshot()
             if C.child_status(job.pid) is not None:  # F6: never Popen.poll after a waitpid(-1)
                 reason = "leader_exit"
@@ -87,6 +104,7 @@ def main(argv: list[str]) -> int:
         reason, error = "watchdog_error", f"{type(exc).__name__}: {exc}"
     finally:
         if tracker is not None:
+            _exclude_sentinel(run_dir, tracker, job.pid, leader_start)
             term = C.terminate_tree(tracker)
         else:
             now = time.time()

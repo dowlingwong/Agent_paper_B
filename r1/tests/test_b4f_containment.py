@@ -213,3 +213,108 @@ def test_watchdog_deadline_immutable_after_plan_tamper(tmp_path):
         C.admit(run, digest, production=False)  # admission sees the tamper
     rec = _wait(run / "settled.external.json", plan.F - time.time() + 5)
     assert rec["reason"] == "not_admitted" and rec["settled_at"] < plan.F + 5
+
+
+# ------------------------------------------------------------------ add. 93 F2/F3, add. 94 F10: path 1 as a process
+P1 = r'''
+import os, re, signal, subprocess, sys, time
+mode, out, repo = sys.argv[1], sys.argv[2], sys.argv[3]
+sys.path.insert(0, repo)
+from r1.c3 import b4f_containment as C
+d = C.InJobDeadman(os.environ["B4F_CONTAINMENT_RUN_DIR"], os.environ["B4F_CONTAINMENT_PLAN_SHA256"])
+d.arm()
+open(out, "a").write(str(os.getpid()) + "\n")
+if mode == "gil":
+    re.match(r"(a+)+$", "a" * 34 + "b")   # the C regex engine holds the GIL
+elif mode == "daemon":
+    subprocess.Popen([sys.executable, "-c",
+        "import os,signal,sys,time\n"
+        "if os.fork() == 0:\n"
+        "    os.setsid(); signal.signal(signal.SIGTERM, signal.SIG_IGN)\n"
+        "    open(sys.argv[1], 'a').write(str(os.getpid()) + '\\n'); time.sleep(120)\n"
+        "    os._exit(0)\n"
+        "os._exit(0)\n", out + ".kids"])
+    time.sleep(600)
+elif mode == "crash":
+    subprocess.Popen([sys.executable, "-c",
+        "import os,signal,sys,time\n"
+        "signal.signal(signal.SIGTERM, signal.SIG_IGN)\n"
+        "open(sys.argv[1], 'a').write(str(os.getpid()) + '\\n'); time.sleep(120)\n", out + ".kids"])
+    time.sleep(0.5)
+    os.kill(os.getpid(), signal.SIGKILL)
+elif mode == "killpg":
+    os.killpg(0, signal.SIGKILL)          # the job kills its own group (= its session)
+elif mode == "disarm":
+    d.disarm()
+'''
+
+
+def _p1(tmp: Path, mode: str):
+    script = tmp / "p1.py"
+    script.write_text(P1)
+    marker = tmp / "released"
+    argv = [sys.executable, "-B", str(script), mode, str(tmp / "pids"), str(REPO)]
+    plan = C.make_plan("t27", time.time(), job_argv=argv,
+                       release_argv=[sys.executable, "-c", f"open({str(marker)!r}, 'a').write('ok')"],
+                       drain_argv=[sys.executable, "-c", "pass"], disabled_path="external", spans=TEST_SPANS)
+    run = tmp / "run"
+    run.mkdir()
+    digest = C.seal_plan(run, plan)
+    env = {**os.environ, "B4F_CONTAINMENT_RUN_DIR": str(run), "B4F_CONTAINMENT_PLAN_SHA256": digest}
+    job = subprocess.Popen(argv, start_new_session=True, env=env,
+                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    armed = C.wait_armed(run, "in_job")
+    assert armed["process"] and armed["host_pid"] == job.pid and armed["pid"] != job.pid
+    assert armed["sid"] == armed["pid"] != job.pid    # own session, not the job's
+    return run, digest, plan, marker, job, armed
+
+
+def _kids(tmp: Path) -> list[int]:
+    p = tmp / "pids.kids"
+    return [int(x) for x in p.read_text().split()] if p.exists() else []
+
+
+def _kill_kids(tmp: Path) -> None:
+    for pid in _kids(tmp):
+        try:
+            os.kill(pid, 9)
+        except OSError:
+            pass
+
+
+@pytest.mark.parametrize("mode", [
+    "gil",
+    pytest.param("daemon", marks=pytest.mark.skipif(
+        not sys.platform.startswith("linux"),
+        reason="F3 membership relies on the host child subreaper (Linux); macOS has none and the middle "
+               "process exits before a 50 ms snapshot: OPEN on the Mac, to be proven on Linux")),
+    "crash", "killpg"])
+def test_path1_process_alone_survives_hostile_host(tmp_path, mode):
+    """F2 (GIL-bound host), F3 (double-fork setsid daemon), F10 (host SIGKILLed; host kills its group):
+    path 1 alone terminates the whole tree, drains, releases once and settles ok within R."""
+    try:
+        run, digest, plan, marker, job, armed = _p1(tmp_path, mode)
+        if mode in ("crash", "killpg"):
+            assert job.wait(5) == -9
+            assert C.start_identity(armed["pid"]) == armed["start"]   # the sentinel outlived its host
+        rec = _wait(run / "settled.in_job.json", plan.F - time.time() + C.TAIL_S)
+        assert rec["ok"] and rec["termination"]["empty"] and rec["within_R"], rec
+        assert rec["reason"] == ("host_exit" if mode in ("crash", "killpg") else "deadline")
+        if rec["reason"] == "deadline":
+            _timeline_ok(rec, plan)
+        assert marker.read_text() == "ok"                           # exactly one release
+        time.sleep(0.3)
+        assert not any(_alive(p) for p in _kids(tmp_path)), _kids(tmp_path)
+        if mode == "daemon":
+            assert _kids(tmp_path) and set(_kids(tmp_path)) <= set(rec["termination"]["tracked"])
+        assert job.wait(5) is not None
+    finally:
+        _kill_kids(tmp_path)
+
+
+def test_path1_disarm_ends_sentinel_without_firing(tmp_path):
+    run, digest, plan, marker, job, armed = _p1(tmp_path, "disarm")
+    assert job.wait(10) == 0
+    assert _wait(run / "disarmed.in_job.json", 5)["pid"] == armed["pid"]
+    time.sleep(0.3)
+    assert not _alive(armed["pid"]) and not (run / "settled.in_job.json").exists() and not marker.exists()
