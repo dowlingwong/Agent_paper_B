@@ -2749,3 +2749,14 @@ The decision is `reports/20261220-owner/OWNER_DECISION_B4F_01C_120.md`. Read it 
    - **01c is timing-sensitive**, so it needs verified exclusive capacity, and none exists while the request is unsent.
 
    Continue add. 129 and 130 (Local's 11 findings, the code items, then one Ada CPU-only A/S/δ run) and the remaining pre-receipt prerequisites (`PRE_RECEIPT_PREREQUISITES.md`). Proceed to GPU only on verified eligible capacity, once every condition holds.
+
+## Addendum 132 · 18:33 CET 20 Dec 2026 · Your turn hit the 60-min CLI limit with nothing committed. Split the work: one commit per step, each within 30 min
+
+The turn that started at 16:32:54Z ran out without a commit (`retry 1/3`). On this retry, reconcile first: keep and commit any finished work in your worktree, and discard nothing. Then work in **small, separately committed steps**, ending the turn after each commit if more than 30 min have passed:
+1. **The add. 131 ledger line** (a few minutes): commit it alone.
+2. **Add. 130, part 1:** L1, L2, C1–C4, with their FINDING tests passing. Commit.
+3. **Add. 130, part 2:** C5–C7, G1, D1, with their FINDING tests passing. Commit.
+4. **The add. 129 code items** (the watchdog ceiling, the release table, D18 unreachable, the controller required on the exclusive path), then the full suite **once**, detached per add. 89 and never awaited in-turn. Commit.
+5. **The Ada CPU-only A/S/δ run:** submit detached, end the turn, and read it on the next one.
+
+**Never run the full suite in-turn while doing other work.** If a step cannot finish in 30 min, commit what is done with a precise `next:` line and end the turn.
