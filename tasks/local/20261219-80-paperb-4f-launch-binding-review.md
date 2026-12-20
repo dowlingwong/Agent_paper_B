@@ -561,3 +561,11 @@ Check:
 - (6) that the order rule is outcome-independent.
 
 Give one verdict, ACCEPT or NOT ACCEPT, listing everything at once.
+
+## Addendum 46 · 18:40 CET 20 Dec 2026 · Re-check the add. 45 fixes at 01e23e4cc once, after the first evidence batch of -83
+
+Compute `ba957f79a` fixes your add. 45 findings (L1, L2, C1–C7, G1, D1) together with the add. 129 code items (the watchdog ceiling, the release table, D18 unreachable on the exclusive path, the controller required there) at `01e23e4cc`, still inactive. Compute reports the full b4f suite at 901 passed, 0 failed.
+
+**Order:** B4F-SEGMENT-20 puts the checkpoint first. Deliver the first -83 evidence batch (the feasibility note plus a first matched test), **then** do this re-check.
+
+Check your 11 FINDING tests, and that no other behaviour changed. Give one verdict, ACCEPT or NOT ACCEPT, listing everything at once. Note any interface that the checkpoint (-83) needs from the controller.
