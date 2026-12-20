@@ -1,0 +1,55 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.12.8, pytest-9.2.0, pluggy-1.7.0 -- .scratch/card40-venv/venv/bin/python
+rootdir: .scratch/local-83-a7/at-85b7a465ee65ecd8aff9ef4137919b1bff11ab9d
+configfile: pyproject.toml
+plugins: anyio-4.14.2, langsmith-0.8.3
+collecting ... collected 17 items
+
+r1/tests/test_local_83_optionb.py::test_uninterrupted_control_is_stable_and_exercises_the_accounting PASSED [  5%]
+r1/tests/test_local_83_optionb.py::test_split_equals_uninterrupted[early] PASSED [ 11%]
+r1/tests/test_local_83_optionb.py::test_split_equals_uninterrupted[at_retry] PASSED [ 17%]
+r1/tests/test_local_83_optionb.py::test_split_equals_uninterrupted[middle] PASSED [ 23%]
+r1/tests/test_local_83_optionb.py::test_split_equals_uninterrupted[last] PASSED [ 29%]
+r1/tests/test_local_83_optionb.py::test_split_equals_uninterrupted[multiple] PASSED [ 35%]
+r1/tests/test_local_83_optionb.py::test_worst_case_refused_retry_is_preserved_across_a_pause PASSED [ 41%]
+r1/tests/test_local_83_optionb.py::test_exhausted_transport_failure_record_survives_a_pause PASSED [ 47%]
+r1/tests/test_local_83_optionb.py::test_dropping_an_option_b_item_is_classified[option_b.proposal_calls] PASSED [ 52%]
+r1/tests/test_local_83_optionb.py::test_dropping_an_option_b_item_is_classified[option_b.option_b_responses] PASSED [ 58%]
+r1/tests/test_local_83_optionb.py::test_dropping_an_option_b_item_is_classified[reservation] PASSED [ 64%]
+r1/tests/test_local_83_optionb.py::test_dropping_an_option_b_item_is_classified[meter] PASSED [ 70%]
+r1/tests/test_local_83_optionb.py::test_dropping_an_option_b_item_is_classified[limits] PASSED [ 76%]
+r1/tests/test_local_83_optionb.py::test_dropping_an_option_b_item_is_classified[guard] PASSED [ 82%]
+r1/tests/test_local_83_optionb.py::test_dropping_the_reservation_changes_the_arm_ending PASSED [ 88%]
+r1/tests/test_local_83_optionb.py::test_checkpoint_refused_inside_a_call PASSED [ 94%]
+r1/tests/test_local_83_optionb.py::test_tampered_or_misplaced_checkpoint_refused PASSED [100%]
+
+=============================== warnings summary ===============================
+../../card40-venv/venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+  .scratch/card40-venv/venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED r1/tests/test_local_83_optionb.py::test_uninterrupted_control_is_stable_and_exercises_the_accounting
+PASSED r1/tests/test_local_83_optionb.py::test_split_equals_uninterrupted[early]
+PASSED r1/tests/test_local_83_optionb.py::test_split_equals_uninterrupted[at_retry]
+PASSED r1/tests/test_local_83_optionb.py::test_split_equals_uninterrupted[middle]
+PASSED r1/tests/test_local_83_optionb.py::test_split_equals_uninterrupted[last]
+PASSED r1/tests/test_local_83_optionb.py::test_split_equals_uninterrupted[multiple]
+PASSED r1/tests/test_local_83_optionb.py::test_worst_case_refused_retry_is_preserved_across_a_pause
+PASSED r1/tests/test_local_83_optionb.py::test_exhausted_transport_failure_record_survives_a_pause
+PASSED r1/tests/test_local_83_optionb.py::test_dropping_an_option_b_item_is_classified[option_b.proposal_calls]
+PASSED r1/tests/test_local_83_optionb.py::test_dropping_an_option_b_item_is_classified[option_b.option_b_responses]
+PASSED r1/tests/test_local_83_optionb.py::test_dropping_an_option_b_item_is_classified[reservation]
+PASSED r1/tests/test_local_83_optionb.py::test_dropping_an_option_b_item_is_classified[meter]
+PASSED r1/tests/test_local_83_optionb.py::test_dropping_an_option_b_item_is_classified[limits]
+PASSED r1/tests/test_local_83_optionb.py::test_dropping_an_option_b_item_is_classified[guard]
+PASSED r1/tests/test_local_83_optionb.py::test_dropping_the_reservation_changes_the_arm_ending
+PASSED r1/tests/test_local_83_optionb.py::test_checkpoint_refused_inside_a_call
+PASSED r1/tests/test_local_83_optionb.py::test_tampered_or_misplaced_checkpoint_refused
+======================== 17 passed, 1 warning in 43.56s ========================
+rc=0

@@ -1,0 +1,16 @@
+#!/bin/zsh
+# Local -83 add. 7: run r1 test files on a tree with a given harness tree (CPU only).
+# Usage: run_r1.sh <tree> <harness-tree> <out-dir> <test-file-stem>...
+set -u
+PY=/Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/card40-venv/venv/bin/python
+T="$1"; HT="$2"; OUT="$3"; shift 3
+mkdir -p "$OUT"
+export AR_HARNESS_ROOT="$HT"
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1
+unset PYTHONPYCACHEPREFIX CUDA_VISIBLE_DEVICES
+cd "$T"
+for f in "$@"; do
+  LOCAL83_RESULTS="$OUT/results/$f" "$PY" -B -m pytest -p no:cacheprovider -v -rA "r1/tests/$f.py" > "$OUT/$f.log" 2>&1
+  echo "rc=$?" >> "$OUT/$f.log"
+  echo "### $f: $(tail -2 "$OUT/$f.log" | head -1)"
+done

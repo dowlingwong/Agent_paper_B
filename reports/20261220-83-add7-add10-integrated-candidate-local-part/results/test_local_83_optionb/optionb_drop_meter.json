@@ -1,0 +1,40 @@
+{
+ "class": "loud_at_terminal",
+ "decisions_same": true,
+ "first_divergence": {
+  "field": "meter_sent",
+  "split": "11",
+  "uninterrupted": "24"
+ },
+ "g1_call_records_same": true,
+ "meter_covers_answered": false,
+ "split_guard": 24,
+ "split_limits": {
+  "forecasts": 0,
+  "manager_calls": 23,
+  "runs": 0
+ },
+ "split_meter": 11,
+ "split_reservation": {
+  "arm_budget_ns": 5844163046400,
+  "completed": 23,
+  "last_refusal": null,
+  "open_sends": 0,
+  "refusals": 0,
+  "refused_retries": 0,
+  "sends": 24,
+  "spent_ns": 247720339170,
+  "within_budget": true,
+  "worst_send_ns": 73052038080
+ },
+ "split_summary": {
+  "answered_calls": 23,
+  "attempted_calls": 23,
+  "generated_tokens": 4442,
+  "invalid_proposals": 6,
+  "prompt_tokens": 28855,
+  "sends": 24
+ },
+ "summary_error": null,
+ "summary_same": true
+}

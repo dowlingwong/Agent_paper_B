@@ -1,0 +1,52 @@
+import re
+import sys
+from pathlib import Path
+
+tip = Path(sys.argv[1])
+
+
+def edit(rel, pairs):
+    p = tip / rel
+    s = p.read_text()
+    for old, new, count in pairs:
+        n = s.count(old)
+        if n != count:
+            raise SystemExit(f"{rel}: expected {count} of {old[:70]!r}, found {n}")
+        s = s.replace(old, new)
+    p.write_text(s)
+
+
+edit("r1/tests/local_83_ownership_cli.py", [
+    ('O.OwnershipRegistry(args["registry"], prebound_routes=args["prebound"])',
+     'O.OwnershipRegistry(args["registry"], prebound_routes=args["prebound"],\n'
+     '                                        authority_host=args["authority_host"])', 1),
+    ('O.AggregateAdmission(args["admission"], cap_s=args["cap_s"])',
+     'O.AggregateAdmission(args["admission"], cap_s=args["cap_s"], authority_host=args["authority_host"])', 1),
+])
+
+edit("r1/tests/test_local_83_ownership.py", [
+    ("import shutil\nimport subprocess\n", "import shutil\nimport socket\nimport subprocess\n", 1),
+    ("RECONCILED = {k: True for k in O.RECONCILE_KEYS}\n",
+     "RECONCILED = {k: True for k in O.RECONCILE_KEYS}\n"
+     "FENCE_RECONCILED = {k: True for k in O.FENCE_RECONCILE_KEYS}\n"
+     "HOST = socket.gethostname()  # add. 10 M5: the single declared authority host of this test\n", 1),
+    ("prebound_routes=PREBOUND)", "prebound_routes=PREBOUND, authority_host=HOST)", 6),
+    ('"prebound": PREBOUND,', '"prebound": PREBOUND, "authority_host": HOST,', 1),
+    ('"cap_s": 3500.0,\n', '"cap_s": 3500.0, "authority_host": HOST,\n', 1),
+    ("cap_s=3500.0)", "cap_s=3500.0, authority_host=HOST)", 2),
+    ("cap_s=5000.0)", "cap_s=5000.0, authority_host=HOST)", 1),
+    ("cap_s=2000.0)", "cap_s=2000.0, authority_host=HOST)", 1),
+    ('    reg.fence_out(START, evidence={"handback_verified": True})\n    b = reg.acquire(START, route="ada", lane="ada-1", owner="B")\n',
+     '    reg.fence_out(START, evidence={"handback_verified": True})\n'
+     '    reg.record_fence_reconciliation(START, reconciled=FENCE_RECONCILED)  # add. 10 M3\n'
+     '    b = reg.acquire(START, route="ada", lane="ada-1", owner="B")\n', 1),
+    ('    reg.fence_out(START, evidence={"handback_verified": True})\n    b = reg.acquire(START, route="ada", lane="ada-1", owner="segment-1")\n',
+     '    reg.fence_out(START, evidence={"handback_verified": True})\n'
+     '    reg.record_fence_reconciliation(START, reconciled=FENCE_RECONCILED)  # add. 10 M3\n'
+     '    b = reg.acquire(START, route="ada", lane="ada-1", owner="segment-1")\n', 1),
+    ('            "commit_events_after_boundary": 0, **extra}',
+     '            "commit_events_after_boundary": 0, "late_completion": False, **extra}', 1),
+    ('adm.cancel("s3", reason="not_run after campaign STOP")',
+     'adm.cancel("s3", generation=1, reason="not_run after campaign STOP")', 1),
+])
+print("ok")

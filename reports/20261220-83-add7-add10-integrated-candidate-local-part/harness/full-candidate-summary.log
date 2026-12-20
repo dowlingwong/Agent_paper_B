@@ -1,0 +1,44 @@
+_______ TestManagerRetry.test_campaign_logs_a_failed_call_before_raising _______
+self = <stage2.test_r1_transport_retry.TestManagerRetry testMethod=test_campaign_logs_a_failed_call_before_raising>
+    def test_campaign_logs_a_failed_call_before_raising(self):
+                raise AssertionError("worker must not run after a failed LLM call")
+E       AssertionError: '100.0%' not found in 'Checking kdd_main_5trial ... ERROR — Ledger not found: .scratch/local-83-a7/hsrc/experiments/ledgers/kdd_main_5trial_trials.jsonl\nChecking ablation_none ... ERROR — Ledger not found: .scratch/local-83-a7/hsrc/experiments/ledgers/ablation_none_trials.jsonl\nChecking ablation_append_only_summary ... ERROR — Ledger not found: .scratch/local-83-a7/hsrc/experiments/ledgers/ablation_append_only_summary_trials.jsonl\nChecking ablation_append_only_summary_with_rationale ... ERROR — Ledger not found: .scratch/local-83-a7/hsrc/experiments/ledgers/ablation_append_only_summary_with_rationale_trials.jsonl\nChecking kdd_stress_scope ... ERROR — Ledger not found: .scratch/local-83-a7/hsrc/experiments/ledgers/kdd_stress_scope_trials.jsonl\nChecking kdd_stress_noop ... ERROR — Ledger not found: .scratch/local-83-a7/hsrc/experiments/ledgers/kdd_stress_noop_trials.jsonl\n\nReport written to: .scratch/local-83-a7/hsrc/paper/tables/artifact_completeness_report.txt\n========================================================================\nKDD AAE 2026 — Artifact Completeness Report\n========================================================================\n\nOverall: 0/0 checks passed (0.0%)\n\n------------------------------------------------------------------------\nCampaign: kdd_main_5trial\n  Ledger : .scratch/local-83-a7/hsrc/experiments/ledgers/kdd_main_5trial_trials.jsonl\n  ERROR  : Ledger not found: .scratch/local-83-a7/hsrc/experiments/ledgers/kdd_main_5trial_trials.jsonl\n\n------------------------------------------------------------------------\nCampaign: ablation_none\n  Ledger : .scratch/local-83-a7/hsrc/experiments/ledgers/ablation_none_trials.jsonl\n  ERROR  : Ledger not found: .scratch/local-83-a7/hsrc/experiments/ledgers/ablation_none_trials.jsonl\n\n------------------------------------------------------------------------\nCampaign: ablation_append_only_summary\n  Ledger : .scratch/local-83-a7/hsrc/experiments/ledgers/ablation_append_only_summary_trials.jsonl\n  ERROR  : Ledger not found: .scratch/local-83-a7/hsrc/experiments/ledgers/ablation_append_only_summary_trials.jsonl\n\n------------------------------------------------------------------------\nCampaign: ablation_append_only_summary_with_rationale\n  Ledger : .scratch/local-83-a7/hsrc/experiments/ledgers/ablation_append_only_summary_with_rationale_trials.jsonl\n  ERROR  : Ledger not found: .scratch/local-83-a7/hsrc/experiments/ledgers/ablation_append_only_summary_with_rationale_trials.jsonl\n\n------------------------------------------------------------------------\nCampaign: kdd_stress_scope\n  Ledger : .scratch/local-83-a7/hsrc/experiments/ledgers/kdd_stress_scope_trials.jsonl\n  ERROR  : Ledger not found: .scratch/local-83-a7/hsrc/experiments/ledgers/kdd_stress_scope_trials.jsonl\n\n------------------------------------------------------------------------\nCampaign: kdd_stress_noop\n  Ledger : .scratch/local-83-a7/hsrc/experiments/ledgers/kdd_stress_noop_trials.jsonl\n  ERROR  : Ledger not found: .scratch/local-83-a7/hsrc/experiments/ledgers/kdd_stress_noop_trials.jsonl\n\n========================================================================\nNotes\n------------------------------------------------------------------------\n  dry-run/synthetic: DryRunWorker produces placeholder artifact paths that\n    do not exist on disk. These are counted as PASS because they are\n    intentional — dry-run campaigns are for governance/smoke testing only.\n  Any real-run gaps should be investigated and documented in Limitations.\n========================================================================\n'
+FAILED tests/stage2/test_exam_proposal_schema.py::test_schema_request_is_structure_only_rationale_first_and_records_usage
+FAILED tests/stage2/test_exam_proposal_schema.py::test_malformed_schema_reply_is_recorded_never_heuristic_replaced
+FAILED tests/stage2/test_exam_proposal_schema.py::test_free_generation_keeps_request_and_historical_fallback
+FAILED tests/stage2/test_exam_proposal_schema.py::test_schema_does_not_validate_or_enumerate_parameter_values
+FAILED tests/stage2/test_exam_proposal_schema.py::test_empty_but_structural_strings_are_not_replaced_by_heuristics
+FAILED tests/stage2/test_r1_cache_prompt.py::TestCachePromptOnEveryRequestPath::test_env_override_reaches_the_request_and_the_record
+FAILED tests/stage2/test_r1_cache_prompt.py::TestCachePromptOnEveryRequestPath::test_manager_proposal_carries_cache_prompt_false
+FAILED tests/stage2/test_r1_cache_prompt.py::TestCachePromptOnEveryRequestPath::test_manager_proposal_schema_variant_carries_it_on_the_wire
+FAILED tests/stage2/test_r1_cache_prompt.py::TestCachePromptOnEveryRequestPath::test_side_query_backend_carries_it
+FAILED tests/stage2/test_r1_cache_prompt.py::TestCachePromptOnEveryRequestPath::test_transport_retry_attempts_all_carry_it
+FAILED tests/stage2/test_r1_d26_seed.py::TestD26SeedIsPassedAndLogged::test_pinned_ollama_backend_receives_the_seed_at_construction
+FAILED tests/stage2/test_r1_l7_commit_fix.py::TestResumedE1AndMask::test_forced_verify_without_budget_falls_back_to_continue
+FAILED tests/stage2/test_r1_l8.py::TestMLAgentBenchSeed::test_seed_env_reaches_node
+FAILED tests/stage2/test_r1_l8b.py::TestNoisyNodes::test_same_seeds_reproduce_and_each_seed_moves_the_metric
+FAILED tests/stage2/test_r1_l8b.py::TestNoisyNodes::test_worker_edit_changes_config
+FAILED tests/stage2/test_r1_llamacpp_provider.py::TestLlamaCppManagerRequests::test_connection_refused_is_a_transport_error
+FAILED tests/stage2/test_r1_llamacpp_provider.py::TestLlamaCppManagerRequests::test_dropped_request_is_retried_once_with_the_same_seed
+FAILED tests/stage2/test_r1_llamacpp_provider.py::TestLlamaCppManagerRequests::test_seed_reaches_the_request_and_the_llm_call_record
+FAILED tests/stage2/test_r1_llamacpp_provider.py::TestLlamaCppManagerRequests::test_server_5xx_is_a_transport_error
+FAILED tests/stage2/test_r1_transport_retry.py::TestClassification::test_non_transport_errors_are_not_retryable
+FAILED tests/stage2/test_r1_transport_retry.py::TestClassification::test_transport_errors
+FAILED tests/stage2/test_r1_transport_retry.py::TestManagerRetry::test_campaign_logs_a_failed_call_before_raising
+FAILED tests/stage2/test_r1_transport_retry.py::TestManagerRetry::test_legacy_policy_is_the_historical_behaviour
+FAILED tests/stage2/test_r1_transport_retry.py::TestManagerRetry::test_permanent_failure_raises_after_three_attempts
+FAILED tests/stage2/test_r1_transport_retry.py::TestManagerRetry::test_retry_succeeds_with_the_same_seed_and_logs_every_attempt
+FAILED tests/stage2/test_stage2_control_plane.py::TestClawWorkerExtraction::test_claw_worker_deterministic_constant_patch_runs_without_llm
+FAILED tests/test_artifact_completeness_and_manifest.py::TestCompletenessCLI::test_checked_in_report_contains_all_plan_campaigns
+FAILED tests/test_artifact_completeness_and_manifest.py::TestCompletenessCLI::test_cli_passes_on_real_campaigns
+FAILED tests/test_artifact_completeness_and_manifest.py::TestBuildManifest::test_all_referenced_files_exist
+FAILED tests/test_artifact_completeness_and_manifest.py::TestGenerateManifestCLI::test_cli_reports_all_files_exist
+FAILED tests/test_kdd_paper_sections.py::test_chunk_4_1_related_work_acceptance
+FAILED tests/test_kdd_paper_sections.py::test_chunk_4_2_system_design_acceptance
+FAILED tests/test_kdd_paper_sections.py::test_chunk_4_3_experiments_acceptance
+FAILED tests/test_kdd_paper_sections.py::test_chunk_4_4_results_order_and_artifact_links
+FAILED tests/test_kdd_paper_sections.py::test_chunk_4_5_discussion_acceptance
+ERROR tests/test_legacy_noop_skip.py
+ERROR tests/stage2/test_r1_l7_commit_fix.py::TestResumedCommitSemantics::test_continue_commits_like_the_live_loop
+ERROR tests/stage2/test_r1_l7_commit_fix.py::TestResumedCommitSemantics::test_verify_records_evidence_and_charges_runs
+37 failed, 464 passed, 1 skipped, 18 warnings, 3 errors, 46 subtests passed in 23.10s

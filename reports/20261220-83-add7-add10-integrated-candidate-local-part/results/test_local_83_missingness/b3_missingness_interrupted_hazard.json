@@ -1,0 +1,47 @@
+{
+ "arm_order": [
+  "K",
+  "P",
+  "L",
+  "X"
+ ],
+ "cut_start": "digits_mlp__s11300001",
+ "records": [
+  {
+   "arm": "K",
+   "campaign_id": "digits_mlp__s11300001",
+   "cause": "invalid_or_missing_endpoint",
+   "scope": "arm",
+   "start_seed": 11300001,
+   "status": "COMPLETE",
+   "task": "digits_mlp"
+  },
+  {
+   "arm": "P",
+   "campaign_id": "digits_mlp__s11300001",
+   "cause": "invalid_or_missing_endpoint",
+   "scope": "arm",
+   "start_seed": 11300001,
+   "status": "COMPLETE",
+   "task": "digits_mlp"
+  },
+  {
+   "arm": "L",
+   "campaign_id": "digits_mlp__s11300001",
+   "cause": "not_run_after_cut",
+   "scope": "arm",
+   "start_seed": 11300001,
+   "status": "MISSING",
+   "task": "digits_mlp"
+  },
+  {
+   "arm": "X",
+   "campaign_id": "digits_mlp__s11300001",
+   "cause": "not_run_after_cut",
+   "scope": "arm",
+   "start_seed": 11300001,
+   "status": "MISSING",
+   "task": "digits_mlp"
+  }
+ ]
+}

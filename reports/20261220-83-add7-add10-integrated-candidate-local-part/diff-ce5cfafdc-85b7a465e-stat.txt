@@ -1,0 +1,12 @@
+ ...ALLOCATION_ANALYSIS_AMENDMENT_DRAFT_20261220.md | 145 +++++
+ r1/c3/b4f_checkpoint.py                            | 293 +++++++++-
+ r1/c3/b4f_ownership.py                             | 158 +++++-
+ r1/c3/b4f_state.py                                 | 590 +++++++++++++++++++++
+ r1/tests/local_83_driver.py                        | 244 +++++++--
+ r1/tests/local_83_ownership_cli.py                 |   5 +-
+ r1/tests/test_local_83_checkpoint.py               |  14 +-
+ r1/tests/test_local_83_missingness.py              |   9 +
+ r1/tests/test_local_83_ownership.py                |  33 +-
+ r1/tests/test_local_83_review_minors.py            | 419 +++++++++++++++
+ r1/tests/test_local_83_state.py                    | 376 +++++++++++++
+ 11 files changed, 2176 insertions(+), 110 deletions(-)

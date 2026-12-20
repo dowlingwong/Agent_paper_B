@@ -1,0 +1,25 @@
+{
+ "first_divergence": {
+  "10": null,
+  "11": null,
+  "5_11": null
+ },
+ "full_ended": {
+  "detail": "proposal_send_reservation refused a retry after a transport loss",
+  "index": 11,
+  "position": 11,
+  "type": "RefusedRetry"
+ },
+ "reservation": {
+  "arm_budget_ns": 5844163046400,
+  "completed": 12,
+  "last_refusal": "retry",
+  "open_sends": 0,
+  "refusals": 1,
+  "refused_retries": 1,
+  "sends": 12,
+  "spent_ns": 876624456960,
+  "within_budget": true,
+  "worst_send_ns": 73052038080
+ }
+}

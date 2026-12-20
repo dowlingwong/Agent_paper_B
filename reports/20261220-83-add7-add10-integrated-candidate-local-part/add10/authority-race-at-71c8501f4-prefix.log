@@ -1,0 +1,45 @@
+..F                                                                      [100%]
+=================================== FAILURES ===================================
+_______ test_m5_concurrent_first_use_never_reads_a_partial_authority[2] ________
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-765/test_m5_concurrent_first_use_n2')
+round_ = 2
+
+    @pytest.mark.parametrize("round_", range(3))
+    def test_m5_concurrent_first_use_never_reads_a_partial_authority(tmp_path, round_):
+        """Tier 2 found it: racing first users of a fresh registry / ledger read a half-written AUTHORITY file."""
+        from r1.tests.test_local_83_ownership import race
+        starts = [f"s{i:02d}" for i in range(12)]
+        prebound = {s: ["ada", "topas"] for s in starts}
+        jobs = []
+        for i, s in enumerate(starts):
+            if i % 2:
+                jobs.append({"op": "reserve", "who": f"r{i}", "admission": str(tmp_path / "adm.json"), "cap_s": 1e6,
+                             "authority_host": HOST, "start_id": s, "lane": f"l{i}", "route": "ada",
+                             "components": COMPONENTS})
+            else:
+                jobs.append({"op": "acquire", "who": f"a{i}", "registry": str(tmp_path / "reg"), "prebound": prebound,
+                             "authority_host": HOST, "start_id": s, "route": "ada", "lane": f"l{i}"})
+        out = race(tmp_path, jobs)
+>       assert all(o["ok"] for o in out), [o for o in out if not o["ok"]]
+E       AssertionError: [{'detail': '/private/tmp/claude-501/pytest-of-wongdowling/pytest-765/test_m5_concurrent_first_use_n2/adm.json.AUTHORITY: JSONDecodeError', 'ok': False, 'reason': 'authority_unreadable', 'who': 'r5'}]
+E       assert False
+E        +  where False = all(<generator object test_m5_concurrent_first_use_never_reads_a_partial_authority.<locals>.<genexpr> at 0x109fb2a80>)
+
+r1/tests/test_local_83_review_minors.py:318: AssertionError
+=============================== warnings summary ===============================
+../../card40-venv/venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+  .scratch/card40-venv/venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED r1/tests/test_local_83_review_minors.py::test_m5_concurrent_first_use_never_reads_a_partial_authority[0]
+PASSED r1/tests/test_local_83_review_minors.py::test_m5_concurrent_first_use_never_reads_a_partial_authority[1]
+FAILED r1/tests/test_local_83_review_minors.py::test_m5_concurrent_first_use_never_reads_a_partial_authority[2]
+1 failed, 2 passed, 58 deselected, 1 warning in 3.59s
+rc=1

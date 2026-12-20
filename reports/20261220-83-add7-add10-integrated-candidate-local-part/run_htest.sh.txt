@@ -1,0 +1,12 @@
+#!/bin/zsh
+# Local -83 add. 7: run harness tests on a source tree (CPU only). Usage: run_htest.sh <src-dir> <out-log> [pytest args...]
+set -u
+PY=/Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/card40-venv/venv/bin/python
+SRC="$1"; OUT="$2"; shift 2
+export PYTHONPATH="$SRC:$SRC/src"
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1
+unset PYTHONPYCACHEPREFIX CUDA_VISIBLE_DEVICES
+cd "$SRC"
+"$PY" -B -m pytest -p no:cacheprovider -q -rfE --continue-on-collection-errors "$@" > "$OUT" 2>&1
+echo "rc=$?" >> "$OUT"
+tail -15 "$OUT"

@@ -1,0 +1,143 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.12.8, pytest-9.2.0, pluggy-1.7.0 -- .scratch/card40-venv/venv/bin/python
+rootdir: .scratch/local-83-a7/at-85b7a465ee65ecd8aff9ef4137919b1bff11ab9d
+configfile: pyproject.toml
+plugins: anyio-4.14.2, langsmith-0.8.3
+collecting ... collected 61 items
+
+r1/tests/test_local_83_review_minors.py::test_required_observation_sets_are_pinned PASSED [  1%]
+r1/tests/test_local_83_review_minors.py::test_m1_reconcile_with_nothing_observed_is_incomplete PASSED [  3%]
+r1/tests/test_local_83_review_minors.py::test_m1_each_missing_observation_is_incomplete[absent-ledger_sha256] PASSED [  4%]
+r1/tests/test_local_83_review_minors.py::test_m1_each_missing_observation_is_incomplete[absent-ledger_records] PASSED [  6%]
+r1/tests/test_local_83_review_minors.py::test_m1_each_missing_observation_is_incomplete[absent-pending_guards] PASSED [  8%]
+r1/tests/test_local_83_review_minors.py::test_m1_each_missing_observation_is_incomplete[absent-other_owner] PASSED [  9%]
+r1/tests/test_local_83_review_minors.py::test_m1_each_missing_observation_is_incomplete[absent-unknown_remote_jobs] PASSED [ 11%]
+r1/tests/test_local_83_review_minors.py::test_m1_each_missing_observation_is_incomplete[absent-later_checkpoint] PASSED [ 13%]
+r1/tests/test_local_83_review_minors.py::test_m1_each_missing_observation_is_incomplete[none-ledger_sha256] PASSED [ 14%]
+r1/tests/test_local_83_review_minors.py::test_m1_each_missing_observation_is_incomplete[none-ledger_records] PASSED [ 16%]
+r1/tests/test_local_83_review_minors.py::test_m1_each_missing_observation_is_incomplete[none-pending_guards] PASSED [ 18%]
+r1/tests/test_local_83_review_minors.py::test_m1_each_missing_observation_is_incomplete[none-other_owner] PASSED [ 19%]
+r1/tests/test_local_83_review_minors.py::test_m1_each_missing_observation_is_incomplete[none-unknown_remote_jobs] PASSED [ 21%]
+r1/tests/test_local_83_review_minors.py::test_m1_each_missing_observation_is_incomplete[none-later_checkpoint] PASSED [ 22%]
+r1/tests/test_local_83_review_minors.py::test_m1_an_ill_typed_observation_is_incomplete[pending_guards-False] PASSED [ 24%]
+r1/tests/test_local_83_review_minors.py::test_m1_an_ill_typed_observation_is_incomplete[other_owner-] PASSED [ 26%]
+r1/tests/test_local_83_review_minors.py::test_m1_an_ill_typed_observation_is_incomplete[later_checkpoint-0] PASSED [ 27%]
+r1/tests/test_local_83_review_minors.py::test_m1_an_ill_typed_observation_is_incomplete[ledger_records-1] PASSED [ 29%]
+r1/tests/test_local_83_review_minors.py::test_m1_an_ill_typed_observation_is_incomplete[ledger_sha256-x] PASSED [ 31%]
+r1/tests/test_local_83_review_minors.py::test_m1_complete_clean_observations_reconcile PASSED [ 32%]
+r1/tests/test_local_83_review_minors.py::test_m1_driver_reconciles_against_the_disk PASSED [ 34%]
+r1/tests/test_local_83_review_minors.py::test_m1_driver_refuses_an_unobserved_key[pending_guards] PASSED [ 36%]
+r1/tests/test_local_83_review_minors.py::test_m1_driver_refuses_an_unobserved_key[ledger_sha256] PASSED [ 37%]
+r1/tests/test_local_83_review_minors.py::test_m1_driver_refuses_an_unobserved_key[later_checkpoint] PASSED [ 39%]
+r1/tests/test_local_83_review_minors.py::test_m1_driver_refuses_when_the_live_campaign_is_unknown PASSED [ 40%]
+r1/tests/test_local_83_review_minors.py::test_m1_in_flight_loss_is_refused_from_disk_alone PASSED [ 42%]
+r1/tests/test_local_83_review_minors.py::test_m2_complete_observations_classify_as_pause PASSED [ 44%]
+r1/tests/test_local_83_review_minors.py::test_m2_each_absent_field_stops[ledger_records] PASSED [ 45%]
+r1/tests/test_local_83_review_minors.py::test_m2_each_absent_field_stops[ledger_sha256] PASSED [ 47%]
+r1/tests/test_local_83_review_minors.py::test_m2_each_absent_field_stops[pending_guards] PASSED [ 49%]
+r1/tests/test_local_83_review_minors.py::test_m2_each_absent_field_stops[commit_events_after_boundary] PASSED [ 50%]
+r1/tests/test_local_83_review_minors.py::test_m2_each_absent_field_stops[late_completion] PASSED [ 52%]
+r1/tests/test_local_83_review_minors.py::test_m2_each_absent_field_stops[handback_verified] PASSED [ 54%]
+r1/tests/test_local_83_review_minors.py::test_m2_ill_typed_field_stops[late_completion-no] PASSED [ 55%]
+r1/tests/test_local_83_review_minors.py::test_m2_ill_typed_field_stops[commit_events_after_boundary-False] PASSED [ 57%]
+r1/tests/test_local_83_review_minors.py::test_m2_ill_typed_field_stops[pending_guards-0] PASSED [ 59%]
+r1/tests/test_local_83_review_minors.py::test_m2_ill_typed_field_stops[handback_verified-1] PASSED [ 60%]
+r1/tests/test_local_83_review_minors.py::test_m3_reacquire_after_fence_needs_a_logged_reconciliation PASSED [ 62%]
+r1/tests/test_local_83_review_minors.py::test_m3_a_reconciliation_of_an_earlier_fence_does_not_cover_a_later_one PASSED [ 63%]
+r1/tests/test_local_83_review_minors.py::test_m4_cancel_is_generation_fenced_and_refuses_a_transferred_start PASSED [ 65%]
+r1/tests/test_local_83_review_minors.py::test_m4_cancel_refuses_a_start_with_a_recorded_execution PASSED [ 67%]
+r1/tests/test_local_83_review_minors.py::test_m5_registry_refuses_a_non_authority_host PASSED [ 68%]
+r1/tests/test_local_83_review_minors.py::test_m5_every_operation_rechecks_the_authority PASSED [ 70%]
+r1/tests/test_local_83_review_minors.py::test_m5_admission_refuses_a_non_authority_host PASSED [ 72%]
+r1/tests/test_local_83_review_minors.py::test_m5_concurrent_first_use_never_reads_a_partial_authority[0] PASSED [ 73%]
+r1/tests/test_local_83_review_minors.py::test_m5_concurrent_first_use_never_reads_a_partial_authority[1] PASSED [ 75%]
+r1/tests/test_local_83_review_minors.py::test_m5_concurrent_first_use_never_reads_a_partial_authority[2] PASSED [ 77%]
+r1/tests/test_local_83_review_minors.py::test_m6_nonfinite_restored_counter_is_refused[nan] PASSED [ 78%]
+r1/tests/test_local_83_review_minors.py::test_m6_nonfinite_restored_counter_is_refused[inf] PASSED [ 80%]
+r1/tests/test_local_83_review_minors.py::test_m6_nonfinite_restored_counter_is_refused[-inf] PASSED [ 81%]
+r1/tests/test_local_83_review_minors.py::test_m6_nonfinite_saved_counter_and_bool_are_refused PASSED [ 83%]
+r1/tests/test_local_83_review_minors.py::test_m7_first_check_after_resume_must_be_next_index PASSED [ 85%]
+r1/tests/test_local_83_review_minors.py::test_m7_later_checks_are_monotone_without_skips PASSED [ 86%]
+r1/tests/test_local_83_review_minors.py::test_n1_crash_before_pointer_is_named_unpointed PASSED [ 88%]
+r1/tests/test_local_83_review_minors.py::test_n1_first_checkpoint_without_pointer_is_unpointed PASSED [ 90%]
+r1/tests/test_local_83_review_minors.py::test_n1_driver_second_segment_crash_before_pointer PASSED [ 91%]
+r1/tests/test_local_83_review_minors.py::test_d8_instrumentation_is_inert_against_the_unproxied_production_path[K] PASSED [ 93%]
+r1/tests/test_local_83_review_minors.py::test_d8_instrumentation_is_inert_against_the_unproxied_production_path[P] PASSED [ 95%]
+r1/tests/test_local_83_review_minors.py::test_d8_instrumentation_is_inert_against_the_unproxied_production_path[L] PASSED [ 96%]
+r1/tests/test_local_83_review_minors.py::test_d8_instrumentation_is_inert_against_the_unproxied_production_path[X] PASSED [ 98%]
+r1/tests/test_local_83_review_minors.py::test_d8_unproxied_is_only_an_uninterrupted_full_run PASSED [100%]
+
+=============================== warnings summary ===============================
+../../card40-venv/venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+  .scratch/card40-venv/venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED r1/tests/test_local_83_review_minors.py::test_required_observation_sets_are_pinned
+PASSED r1/tests/test_local_83_review_minors.py::test_m1_reconcile_with_nothing_observed_is_incomplete
+PASSED r1/tests/test_local_83_review_minors.py::test_m1_each_missing_observation_is_incomplete[absent-ledger_sha256]
+PASSED r1/tests/test_local_83_review_minors.py::test_m1_each_missing_observation_is_incomplete[absent-ledger_records]
+PASSED r1/tests/test_local_83_review_minors.py::test_m1_each_missing_observation_is_incomplete[absent-pending_guards]
+PASSED r1/tests/test_local_83_review_minors.py::test_m1_each_missing_observation_is_incomplete[absent-other_owner]
+PASSED r1/tests/test_local_83_review_minors.py::test_m1_each_missing_observation_is_incomplete[absent-unknown_remote_jobs]
+PASSED r1/tests/test_local_83_review_minors.py::test_m1_each_missing_observation_is_incomplete[absent-later_checkpoint]
+PASSED r1/tests/test_local_83_review_minors.py::test_m1_each_missing_observation_is_incomplete[none-ledger_sha256]
+PASSED r1/tests/test_local_83_review_minors.py::test_m1_each_missing_observation_is_incomplete[none-ledger_records]
+PASSED r1/tests/test_local_83_review_minors.py::test_m1_each_missing_observation_is_incomplete[none-pending_guards]
+PASSED r1/tests/test_local_83_review_minors.py::test_m1_each_missing_observation_is_incomplete[none-other_owner]
+PASSED r1/tests/test_local_83_review_minors.py::test_m1_each_missing_observation_is_incomplete[none-unknown_remote_jobs]
+PASSED r1/tests/test_local_83_review_minors.py::test_m1_each_missing_observation_is_incomplete[none-later_checkpoint]
+PASSED r1/tests/test_local_83_review_minors.py::test_m1_an_ill_typed_observation_is_incomplete[pending_guards-False]
+PASSED r1/tests/test_local_83_review_minors.py::test_m1_an_ill_typed_observation_is_incomplete[other_owner-]
+PASSED r1/tests/test_local_83_review_minors.py::test_m1_an_ill_typed_observation_is_incomplete[later_checkpoint-0]
+PASSED r1/tests/test_local_83_review_minors.py::test_m1_an_ill_typed_observation_is_incomplete[ledger_records-1]
+PASSED r1/tests/test_local_83_review_minors.py::test_m1_an_ill_typed_observation_is_incomplete[ledger_sha256-x]
+PASSED r1/tests/test_local_83_review_minors.py::test_m1_complete_clean_observations_reconcile
+PASSED r1/tests/test_local_83_review_minors.py::test_m1_driver_reconciles_against_the_disk
+PASSED r1/tests/test_local_83_review_minors.py::test_m1_driver_refuses_an_unobserved_key[pending_guards]
+PASSED r1/tests/test_local_83_review_minors.py::test_m1_driver_refuses_an_unobserved_key[ledger_sha256]
+PASSED r1/tests/test_local_83_review_minors.py::test_m1_driver_refuses_an_unobserved_key[later_checkpoint]
+PASSED r1/tests/test_local_83_review_minors.py::test_m1_driver_refuses_when_the_live_campaign_is_unknown
+PASSED r1/tests/test_local_83_review_minors.py::test_m1_in_flight_loss_is_refused_from_disk_alone
+PASSED r1/tests/test_local_83_review_minors.py::test_m2_complete_observations_classify_as_pause
+PASSED r1/tests/test_local_83_review_minors.py::test_m2_each_absent_field_stops[ledger_records]
+PASSED r1/tests/test_local_83_review_minors.py::test_m2_each_absent_field_stops[ledger_sha256]
+PASSED r1/tests/test_local_83_review_minors.py::test_m2_each_absent_field_stops[pending_guards]
+PASSED r1/tests/test_local_83_review_minors.py::test_m2_each_absent_field_stops[commit_events_after_boundary]
+PASSED r1/tests/test_local_83_review_minors.py::test_m2_each_absent_field_stops[late_completion]
+PASSED r1/tests/test_local_83_review_minors.py::test_m2_each_absent_field_stops[handback_verified]
+PASSED r1/tests/test_local_83_review_minors.py::test_m2_ill_typed_field_stops[late_completion-no]
+PASSED r1/tests/test_local_83_review_minors.py::test_m2_ill_typed_field_stops[commit_events_after_boundary-False]
+PASSED r1/tests/test_local_83_review_minors.py::test_m2_ill_typed_field_stops[pending_guards-0]
+PASSED r1/tests/test_local_83_review_minors.py::test_m2_ill_typed_field_stops[handback_verified-1]
+PASSED r1/tests/test_local_83_review_minors.py::test_m3_reacquire_after_fence_needs_a_logged_reconciliation
+PASSED r1/tests/test_local_83_review_minors.py::test_m3_a_reconciliation_of_an_earlier_fence_does_not_cover_a_later_one
+PASSED r1/tests/test_local_83_review_minors.py::test_m4_cancel_is_generation_fenced_and_refuses_a_transferred_start
+PASSED r1/tests/test_local_83_review_minors.py::test_m4_cancel_refuses_a_start_with_a_recorded_execution
+PASSED r1/tests/test_local_83_review_minors.py::test_m5_registry_refuses_a_non_authority_host
+PASSED r1/tests/test_local_83_review_minors.py::test_m5_every_operation_rechecks_the_authority
+PASSED r1/tests/test_local_83_review_minors.py::test_m5_admission_refuses_a_non_authority_host
+PASSED r1/tests/test_local_83_review_minors.py::test_m5_concurrent_first_use_never_reads_a_partial_authority[0]
+PASSED r1/tests/test_local_83_review_minors.py::test_m5_concurrent_first_use_never_reads_a_partial_authority[1]
+PASSED r1/tests/test_local_83_review_minors.py::test_m5_concurrent_first_use_never_reads_a_partial_authority[2]
+PASSED r1/tests/test_local_83_review_minors.py::test_m6_nonfinite_restored_counter_is_refused[nan]
+PASSED r1/tests/test_local_83_review_minors.py::test_m6_nonfinite_restored_counter_is_refused[inf]
+PASSED r1/tests/test_local_83_review_minors.py::test_m6_nonfinite_restored_counter_is_refused[-inf]
+PASSED r1/tests/test_local_83_review_minors.py::test_m6_nonfinite_saved_counter_and_bool_are_refused
+PASSED r1/tests/test_local_83_review_minors.py::test_m7_first_check_after_resume_must_be_next_index
+PASSED r1/tests/test_local_83_review_minors.py::test_m7_later_checks_are_monotone_without_skips
+PASSED r1/tests/test_local_83_review_minors.py::test_n1_crash_before_pointer_is_named_unpointed
+PASSED r1/tests/test_local_83_review_minors.py::test_n1_first_checkpoint_without_pointer_is_unpointed
+PASSED r1/tests/test_local_83_review_minors.py::test_n1_driver_second_segment_crash_before_pointer
+PASSED r1/tests/test_local_83_review_minors.py::test_d8_instrumentation_is_inert_against_the_unproxied_production_path[K]
+PASSED r1/tests/test_local_83_review_minors.py::test_d8_instrumentation_is_inert_against_the_unproxied_production_path[P]
+PASSED r1/tests/test_local_83_review_minors.py::test_d8_instrumentation_is_inert_against_the_unproxied_production_path[L]
+PASSED r1/tests/test_local_83_review_minors.py::test_d8_instrumentation_is_inert_against_the_unproxied_production_path[X]
+PASSED r1/tests/test_local_83_review_minors.py::test_d8_unproxied_is_only_an_uninterrupted_full_run
+======================== 61 passed, 1 warning in 31.02s ========================
+rc=0

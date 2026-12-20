@@ -1,0 +1,25 @@
+{
+ "label": "negative-K-controller_inner",
+ "first_divergence": {
+  "controller_state": {
+   "path": "controller_state.log[0].V",
+   "uninterrupted": "<absent>",
+   "split": 0.002214563244156862
+  },
+  "controller_state_sha256": {
+   "path": "controller_state_sha256",
+   "uninterrupted": "7ac3281924d692c727c16ba2d24c3b99345cbf91cffc823654d9b93347fda677",
+   "split": "0a30c7cd0bda175ad1f41b5133734b152f29a7fa0557dee8559f3f1ca34e591d"
+  },
+  "final": {
+   "path": "final.controller_state_sha256",
+   "uninterrupted": "7771380872f1502cef77f954ff5fccaa70d8646701fa73776bd0edda14739ff5",
+   "split": "a72ba6a03945b7f9731b7853b06c93ef3a2fb2f2adb0a43b328452de2f14f2bd"
+  },
+  "snapshots": {
+   "path": "snapshots.final.json.controller_state_sha256",
+   "uninterrupted": "7771380872f1502cef77f954ff5fccaa70d8646701fa73776bd0edda14739ff5",
+   "split": "a72ba6a03945b7f9731b7853b06c93ef3a2fb2f2adb0a43b328452de2f14f2bd"
+  }
+ }
+}

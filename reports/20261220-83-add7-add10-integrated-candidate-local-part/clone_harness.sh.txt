@@ -1,0 +1,13 @@
+#!/bin/zsh
+# Local -83 add. 7: clone the harness at the §4F pin into TMPDIR (the sandbox keeps .git/config under the worktree read-only).
+set -eu
+H=/tmp/claude-501/h83a7
+rm -rf "$H"
+git clone -q --no-checkout /Users/wongdowling/Documents/autoresearch_harness "$H"
+git -C "$H" checkout -q --detach 9bb416805175149eb87b71f28d77530572aa4bce
+git -C "$H" log -1 --format=%H
+# Mirror the source tree into .scratch so it can be read and edited with the file tools.
+M=/Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/local-83-a7/hsrc
+rm -rf "$M"; mkdir -p "$M"
+git -C "$H" archive HEAD | tar -x -C "$M"
+find "$M" -name campaign.py | grep -v node_modules

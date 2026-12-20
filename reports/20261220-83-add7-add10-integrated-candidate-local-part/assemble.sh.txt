@@ -1,0 +1,60 @@
+#!/bin/zsh
+# Assemble the -83 add. 7 delivery onto origin/coord/local with a private index (worktree index untouched).
+set -eu
+W=/Users/wongdowling/Documents/agent_paper_B-workers/local
+D="$W/.scratch/local-83-a7"
+SHA=$(tail -1 "$D/code-commits.txt")
+F="$D/final-$SHA"
+NAME=20261220-83-add7-add10-integrated-candidate-local-part
+A="$D/art/dir"
+rm -rf "$A"; mkdir -p "$A/results" "$A/harness"
+for f in test_local_83_checkpoint test_local_83_ktrace test_local_83_ownership test_local_83_dropped_fields \
+         test_local_83_optionb test_local_83_unit_pause test_local_83_missingness test_local_83_exposure \
+         test_local_83_state test_local_83_review_minors; do
+  sed -E "s#$W/##g" "$F/$f.log" > "$A/$f-${SHA:0:9}.log"
+done
+for l in release-base-ce5cfafdc release-final-${SHA:0:9}; do
+  grep -E "^(FAILED|ERROR) |passed|failed" "$F/$l.log" | sed -E "s#$W/##g" > "$A/$l-summary.log"
+  cp "$F/$l.log.failing" "$A/$l.failing.txt"
+done
+cp -R "$F/results/." "$A/results/"
+mkdir -p "$A/add10"
+sed -E "s#$W/##g" "$D/pre10-minors.log" > "$A/add10/review-minors-at-f654c4c49-prefix.log"
+sed -E "s#$W/##g" "$D/probe10.log" > "$A/add10/compute-141-probes-at-71c8501f4.log"
+sed -E "s#$W/##g" "$D/pre5-race.log" > "$A/add10/authority-race-at-71c8501f4-prefix.log"
+for f in test_local_83_checkpoint test_local_83_ownership; do
+  sed -E "s#$W/##g" "$D/final-71c8501f49c671c3705f1a9babe72a651fccc7fc/$f.log" > "$A/add10/step4-$f-71c8501f4.log"
+done
+cp "$F/importers.txt" "$F/SHA256SUMS-code" "$F/SHA256SUMS-harness" "$F/versions.txt" "$A/"
+for l in base-9bb4168 candidate; do
+  grep -E "^(FAILED|ERROR) |passed|failed" "$D/hfull/$l.log" | sed -E "s#$W/##g" > "$A/harness/full-$l-summary.log"
+done
+cp "$D/hfull/base-failing.txt" "$A/harness/full-base-9bb4168.failing.txt"
+cp "$D/hfull/candidate-failing.txt" "$A/harness/full-candidate-37dfc8f35.failing.txt"
+sed -E "s#$W/##g" "$D/htest-obs.log" > "$A/harness/test_r1_boundary_observer-dev.log"
+git -C /tmp/claude-501/h83a7 diff 9bb416805175149eb87b71f28d77530572aa4bce "$(cat "$D/harness-commit.txt")" > "$A/harness/candidate-37dfc8f35.diff"
+for s in clone_harness.sh hcommit.sh run_htest.sh run_hfull.sh run_r1.sh run_final.sh commit_step.sh assemble.sh edit_driver.py fill_report.py run_pre10.sh run_probe.sh run_pre5.sh edit_own.py edit_owntests.py; do
+  cp "$D/$s" "$A/$s.txt"
+done
+git -C "$W" diff --stat ce5cfafdc15ead02fd99a5a03d34f3e8ee9e680f "$SHA" > "$A/diff-ce5cfafdc-${SHA:0:9}-stat.txt"
+( cd "$A" && find . -type f ! -name SHA256SUMS | sort | xargs shasum -a 256 ) > "$A/SHA256SUMS"
+BASE=$(git -C "$W" rev-parse origin/coord/local)
+export GIT_INDEX_FILE="$D/report.index"
+rm -f "$GIT_INDEX_FILE"
+git -C "$W" read-tree "$BASE"
+blob=$(git -C "$W" hash-object -w "$D/art/REPORT.md")
+git -C "$W" update-index --add --cacheinfo "100644,$blob,reports/$NAME.md"
+( cd "$A" && find . -type f | sort ) | while read -r rel; do
+  rel=${rel#./}
+  b=$(git -C "$W" hash-object -w "$A/$rel")
+  git -C "$W" update-index --add --cacheinfo "100644,$b,reports/$NAME/$rel"
+done
+tree=$(git -C "$W" write-tree)
+c=$(git -C "$W" commit-tree "$tree" -p "$BASE" -F "$D/report-msg.txt")
+unset GIT_INDEX_FILE
+echo "$c" > "$D/report-commit.txt"
+echo "base $BASE"
+echo "commit $c"
+git -C "$W" diff --stat "$BASE" "$c" | tail -2
+wc -c "$D/art/REPORT.md"
+du -sh "$A"

@@ -1,0 +1,725 @@
+{
+ "<control: nothing dropped>": {
+  "class": [
+   "none"
+  ],
+  "dropped_report": null,
+  "example": {},
+  "first_paths": {}
+ },
+ "arm_object._decision_events": {
+  "class": [
+   "none"
+  ],
+  "dropped_report": {
+   "arm_object._decision_events": {
+    "fresh": "[]",
+    "lost": "[{'action': 'continue', 'budget_index': 1, 'epoch': 'E0', 'ledger_seq': 1}, {'action': 'continue', 'budget_index': 1, 'epoch': 'E1', 'ledger_seq': 2}, {'action': 'continue', 'budget_index': 1, 'epoch'",
+    "lost_differs_from_fresh": true
+   }
+  },
+  "example": {},
+  "first_paths": {}
+ },
+ "arm_object._meta_by_budget": {
+  "class": [
+   "none"
+  ],
+  "dropped_report": {
+   "arm_object._meta_by_budget": {
+    "fresh": "{}",
+    "lost": "{'2': {'bin0': 0.1, 'digest': 'cbab99128070c67ae46f6d6bb0c44a50b265db1062e59c1e49aadd4db2d0bf1d', 'donor_id': 'none', 'draws': [], 'fallback': None, 'kind': 'X', 'matching_cell': [], 'original_vector'",
+    "lost_differs_from_fresh": true
+   }
+  },
+  "example": {},
+  "first_paths": {}
+ },
+ "arm_object._pending_e2": {
+  "class": [
+   "none"
+  ],
+  "dropped_report": {
+   "arm_object._pending_e2": {
+    "fresh": "None",
+    "lost": "None",
+    "lost_differs_from_fresh": false
+   }
+  },
+  "example": {},
+  "first_paths": {}
+ },
+ "arm_object.decide_calls": {
+  "class": [
+   "none"
+  ],
+  "dropped_report": {
+   "arm_object.decide_calls": {
+    "fresh": "0",
+    "lost": "12",
+    "lost_differs_from_fresh": true
+   }
+  },
+  "example": {},
+  "first_paths": {}
+ },
+ "arm_object.ledger_seals": {
+  "class": [
+   "none"
+  ],
+  "dropped_report": {
+   "arm_object.ledger_seals": {
+    "fresh": "0",
+    "lost": "12",
+    "lost_differs_from_fresh": true
+   }
+  },
+  "example": {},
+  "first_paths": {}
+ },
+ "arm_object.shadow_records": {
+  "class": [
+   "none"
+  ],
+  "dropped_report": {
+   "arm_object.shadow_records": {
+    "fresh": "[]",
+    "lost": "[]",
+    "lost_differs_from_fresh": false
+   }
+  },
+  "example": {},
+  "first_paths": {}
+ },
+ "controller_inner._pending": {
+  "class": [
+   "none"
+  ],
+  "dropped_report": {
+   "controller_inner._pending": {
+    "fresh": "{'events': [], 'llm_calls': 0, 'detail': {}}",
+    "lost": "{'detail': {}, 'events': [], 'llm_calls': 0}",
+    "lost_differs_from_fresh": false
+   }
+  },
+  "example": {},
+  "first_paths": {}
+ },
+ "controller_inner._plans": {
+  "class": [
+   "g1",
+   "decisions"
+  ],
+  "dropped_report": {
+   "controller_inner._plans": {
+    "fresh": "{}",
+    "lost": "{'1': {'__dc__': '_Plan', 'features_hash': None, 'forecast': None, 'key': '9e68244ef4e2799c3583a28a108021b71399f2c9d7879235b58698452cc7af2b', 'kind': 'local', 'mu': None, 'pi': None, 'sigma': None, 't",
+    "lost_differs_from_fresh": true
+   }
+  },
+  "example": {
+   "controller_state": [
+    "{'features_hash': None, 'key': '9e68244ef4e2799c3583a28a108021b71399f2c9d7879235b58698452cc7af2b', 'kind': 'local', 'mu': None, 'pi': None, 'sigma': None, 'tau'",
+    "<absent>"
+   ],
+   "controller_state_sha256": [
+    "2148b702931a165be820ce31630fe54aad53219cbccd9f92020efbe91bb79b92",
+    "01c4ddbf7feaa288a703278f375bba422958bfbed3c20e7800ab1abc85e6caed"
+   ],
+   "final": [
+    "7b431d0551b62a63e7b0b3016e23afda75225d2cde6f23d4974c10c83d049bf0",
+    "f634bc46eace09effe0955db4b00ce4373ae8006ab8da4e602113d2e714b8af8"
+   ]
+  },
+  "first_paths": {
+   "controller_state": "controller_state.plans.1",
+   "controller_state_sha256": "controller_state_sha256",
+   "final": "final.controller_state_sha256",
+   "snapshots": "snapshots.final.json.controller_state_sha256"
+  }
+ },
+ "controller_inner.log": {
+  "class": [
+   "g1",
+   "decisions"
+  ],
+  "dropped_report": {
+   "controller_inner.log": {
+    "fresh": "[]",
+    "lost": "[{'budget_index': 1, 'controller': 'rule_controller/v1[X/context/v1]', 'featurizer': 'c3_features/v3', 'reason': 'no_features'}, {'V': 0.0022367088765984306, 'action': 'continue', 'budget_index': 2, '",
+    "lost_differs_from_fresh": true
+   }
+  },
+  "example": {
+   "controller_state": [
+    "<absent>",
+    "0.0022367088765984306"
+   ],
+   "controller_state_sha256": [
+    "2148b702931a165be820ce31630fe54aad53219cbccd9f92020efbe91bb79b92",
+    "b40204a795016bf50d17080fd13f8b6d773a06f746955adb8a5d930e659a4ebd"
+   ],
+   "final": [
+    "7b431d0551b62a63e7b0b3016e23afda75225d2cde6f23d4974c10c83d049bf0",
+    "0fc4f6283b2769bc46b73862ca84f3e9a3c06ac1c245e14068a53dc1497da616"
+   ]
+  },
+  "first_paths": {
+   "controller_state": "controller_state.log[0].V",
+   "controller_state_sha256": "controller_state_sha256",
+   "final": "final.controller_state_sha256",
+   "snapshots": "snapshots.final.json.controller_state_sha256"
+  }
+ },
+ "controller_inner.revisions_requested": {
+  "class": [
+   "none"
+  ],
+  "dropped_report": {
+   "controller_inner.revisions_requested": {
+    "fresh": "0",
+    "lost": "0",
+    "lost_differs_from_fresh": false
+   }
+  },
+  "example": {},
+  "first_paths": {}
+ },
+ "files.a4_ledger": {
+  "class": [
+   "decisions"
+  ],
+  "dropped_report": {
+   "files.a4_ledger": {
+    "checkpoint_files": 1,
+    "nonempty": 1
+   }
+  },
+  "example": {
+   "forecast_ledger": [
+    "38e6bc7618b2357048ffb47cb9142a0feff1742c9f51e66de083ca3a8fb12696",
+    "065c9a033382084f0b0da29fadd30f6b1fa79123cc23009b72503cdf45736211"
+   ]
+  },
+  "first_paths": {
+   "forecast_ledger": "forecast_ledger[0].hash"
+  }
+ },
+ "files.events": {
+  "class": [
+   "decisions",
+   "accounting"
+  ],
+  "dropped_report": {
+   "files.events": {
+    "checkpoint_files": 1,
+    "nonempty": 1
+   }
+  },
+  "example": {
+   "decision_events": [
+    "1",
+    "5"
+   ],
+   "worker_accounting": [
+    "0",
+    "1"
+   ]
+  },
+  "first_paths": {
+   "decision_events": "decision_events[0].payload.budget_index",
+   "worker_accounting": "worker_accounting.disagreements.len"
+  }
+ },
+ "files.ledger": {
+  "class": [
+   "g1",
+   "decisions",
+   "accounting",
+   "other"
+  ],
+  "dropped_report": {
+   "files.ledger": {
+    "checkpoint_files": 1,
+    "nonempty": 1
+   }
+  },
+  "example": {
+   "decisions": [
+    "kept",
+    "discarded"
+   ],
+   "forecast_ledger": [
+    "ac3c5f5ce032ef5909b8334c7ebb5828587bc1d35caf690e5772426e1f416f4b",
+    "58477cb90b51aac69298490025ba24983cbfdbe23c3d17cb0dc10387fcf38a7d"
+   ],
+   "ledger": [
+    "None",
+    "0.908333"
+   ]
+  },
+  "first_paths": {
+   "controller_state": "controller_state.log[4].V",
+   "controller_state_sha256": "controller_state_sha256",
+   "decision_events": "decision_events[60].payload.budget_index",
+   "decisions": "decisions[0].decision",
+   "final": "final.config_sha256",
+   "forecast_ledger": "forecast_ledger[12].hash",
+   "history": "history[0].decision",
+   "ledger": "ledger[0].current_best_before",
+   "limits": "limits.manager_calls",
+   "score": "score.gains[0]",
+   "snapshots": "snapshots.final.json.config_sha256",
+   "trial_configs_sha256": "trial_configs_sha256",
+   "worker_accounting": "worker_accounting.manager_calls"
+  }
+ },
+ "files.node": {
+  "class": [
+   "g1",
+   "decisions",
+   "accounting",
+   "other"
+  ],
+  "dropped_report": {
+   "files.node": {
+    "checkpoint_files": 2,
+    "nonempty": 2
+   }
+  },
+  "example": {
+   "decisions": [
+    "0.903333",
+    "0.905"
+   ],
+   "forecast_ledger": [
+    "75d3bba22df1f0b056db33cfaf85ac7a77d83339e6c75730e43971c4204a09b0",
+    "ffb918ee91645cf59ef5327ca2353465a05ebadd8b98f5d54d9c57c879afb74d"
+   ],
+   "ledger": [
+    "Bayes threshold discard: delta -0.005000 does not exceed t*=-0.001333 (maximize).",
+    "Bayes threshold discard: delta -0.003333 does not exceed t*=-0.000000 (maximize)."
+   ]
+  },
+  "first_paths": {
+   "controller_state": "controller_state.log[4].V",
+   "controller_state_sha256": "controller_state_sha256",
+   "decision_events": "decision_events[63].payload.summary",
+   "decisions": "decisions[4].metrics.val_score",
+   "final": "final.config_sha256",
+   "forecast_ledger": "forecast_ledger[13].hash",
+   "history": "history[4].final_outcome.value",
+   "ledger": "ledger[4].decision_rationale",
+   "limits": "limits.manager_calls",
+   "score": "score.gains[0]",
+   "snapshots": "snapshots.final.json.config_sha256",
+   "trial_configs_sha256": "trial_configs_sha256",
+   "worker_accounting": "worker_accounting.manager_calls"
+  }
+ },
+ "files.shadow": {
+  "class": [
+   "none"
+  ],
+  "dropped_report": {
+   "files.shadow": {
+    "checkpoint_files": 1,
+    "nonempty": 0
+   }
+  },
+  "example": {},
+  "first_paths": {}
+ },
+ "files.snapshots": {
+  "class": [
+   "none"
+  ],
+  "dropped_report": {
+   "files.snapshots": {
+    "checkpoint_files": 0,
+    "nonempty": 0
+   }
+  },
+  "example": {},
+  "first_paths": {}
+ },
+ "invocations.all": {
+  "class": [
+   "accounting"
+  ],
+  "dropped_report": {
+   "invocations.all": {
+    "fresh": "[]",
+    "lost": "[{'budget_index': 1, 'kind': 'search'}, {'budget_index': 2, 'kind': 'search'}, {'budget_index': 3, 'kind': 'search'}, {'budget_index': 4, 'kind': 'search'}]",
+    "lost_differs_from_fresh": true
+   }
+  },
+  "example": {
+   "worker_accounting": [
+    "0",
+    "2"
+   ]
+  },
+  "first_paths": {
+   "worker_accounting": "worker_accounting.disagreements.len"
+  }
+ },
+ "limits.audit_fits": {
+  "class": [
+   "none"
+  ],
+  "dropped_report": {
+   "limits.audit_fits": {
+    "fresh": "0",
+    "lost": "0",
+    "lost_differs_from_fresh": false
+   }
+  },
+  "example": {},
+  "first_paths": {}
+ },
+ "limits.counts": {
+  "class": [
+   "refused"
+  ],
+  "dropped_report": null,
+  "reason": "allowance_reset",
+  "status": "refused"
+ },
+ "loop.compute_budget": {
+  "class": [
+   "error"
+  ],
+  "dropped_report": {
+   "loop.compute_budget": {
+    "fresh": "{'max_worker_runs': 20, 'max_worker_seconds': None, 'max_llm_calls': 80, 'worker_runs': 0, 'llm_calls': 0}",
+    "lost": "{'llm_calls': 0, 'max_llm_calls': 80, 'max_worker_runs': 20, 'max_worker_seconds': None, 'worker_runs': 4}",
+    "lost_differs_from_fresh": true
+   }
+  },
+  "reason": "SnapshotParityStop: charged-run parity failure at hook E0: G1 wrapper counted 4, ComputeBudget.worker_runs is 0; a block charge or an untracked run would make the snapshot invalid",
+  "status": "error"
+ },
+ "loop.current_best": {
+  "class": [
+   "none"
+  ],
+  "dropped_report": {
+   "loop.current_best": {
+    "fresh": "harness default (not given to run_real_campaign)",
+    "lost": "0.908333"
+   }
+  },
+  "example": {},
+  "first_paths": {}
+ },
+ "loop.incumbent_stack": {
+  "class": [
+   "decisions"
+  ],
+  "dropped_report": {
+   "loop.incumbent_stack": {
+    "fresh": "harness default (not given to run_real_campaign)",
+    "lost": "[{'current_best_before': None, 'files': {'train.py': 'IyEvdXNyL2Jpbi9lbnYgcHl0aG9uMwoiIiJkaWdpdHNfbWxwOiBlZGl0YWJsZSBoeXBlcnBhcmFtZXRlcnMgZm9yIGEgZnJvemVuIHNrbGVhcm4gTUxQIGJlbmNobWFyayAoUjEgTDhiKS4KCk"
+   }
+  },
+  "example": {
+   "decision_events": [
+    "True",
+    "False"
+   ]
+  },
+  "first_paths": {
+   "decision_events": "decision_events[61].payload.mask.demote"
+  }
+ },
+ "loop.seen_active_hashes": {
+  "class": [
+   "none"
+  ],
+  "dropped_report": {
+   "loop.seen_active_hashes": {
+    "fresh": "harness default (not given to run_real_campaign)",
+    "lost": "['3e936c72757b5551b10c25b9cecd945ad53f103ae83167440bbc543d6a789750', '6d652f0ad95ee081d0dde0b72d38f5101fe5ffbf8c8e7aa2f1a4f3e5092c655f', 'd0f2ec2d3a1b6096804a666bfd9fe252496e6ca26edfaba7a44fa6af2aeff6"
+   }
+  },
+  "example": {},
+  "first_paths": {}
+ },
+ "loop.seen_effective_hashes": {
+  "class": [
+   "none"
+  ],
+  "dropped_report": {
+   "loop.seen_effective_hashes": {
+    "fresh": "harness default (not given to run_real_campaign)",
+    "lost": "['3e936c72757b5551b10c25b9cecd945ad53f103ae83167440bbc543d6a789750', '6d652f0ad95ee081d0dde0b72d38f5101fe5ffbf8c8e7aa2f1a4f3e5092c655f', 'd0f2ec2d3a1b6096804a666bfd9fe252496e6ca26edfaba7a44fa6af2aeff6"
+   }
+  },
+  "example": {},
+  "first_paths": {}
+ },
+ "prior.counters": {
+  "class": [
+   "none"
+  ],
+  "dropped_report": {
+   "prior.counters": {
+    "fresh": "{'forecast_calls': 0}",
+    "lost": "{'forecast_calls': 3}",
+    "lost_differs_from_fresh": true
+   }
+  },
+  "example": {},
+  "first_paths": {}
+ },
+ "prior.inner_counters": {
+  "class": [
+   "none"
+  ],
+  "dropped_report": {
+   "prior.inner_counters": {
+    "fresh": "{}",
+    "lost": "{}",
+    "lost_differs_from_fresh": false
+   }
+  },
+  "example": {},
+  "first_paths": {}
+ },
+ "recorder._controller_calls": {
+  "class": [
+   "none"
+  ],
+  "dropped_report": {
+   "recorder._controller_calls": {
+    "fresh": "0",
+    "lost": "12",
+    "lost_differs_from_fresh": true
+   }
+  },
+  "example": {},
+  "first_paths": {}
+ },
+ "recorder._controller_state_at_hook": {
+  "class": [
+   "none"
+  ],
+  "dropped_report": {
+   "recorder._controller_state_at_hook": {
+    "fresh": "",
+    "lost": "b156bb35a460f7b4e9f37e42eba77fdb5a7ec13783d24b33090fbe24c47b94f2",
+    "lost_differs_from_fresh": true
+   }
+  },
+  "example": {},
+  "first_paths": {}
+ },
+ "recorder._final_written": {
+  "class": [
+   "none"
+  ],
+  "dropped_report": {
+   "recorder._final_written": {
+    "fresh": "False",
+    "lost": "False",
+    "lost_differs_from_fresh": false
+   }
+  },
+  "example": {},
+  "first_paths": {}
+ },
+ "recorder._last_budget": {
+  "class": [
+   "none"
+  ],
+  "dropped_report": {
+   "recorder._last_budget": {
+    "fresh": "None",
+    "lost": "{'llm_calls': 0, 'max_llm_calls': 80, 'max_worker_runs': 20, 'max_worker_seconds': None, 'worker_runs': 4, 'worker_seconds': 0.038345626555383205}",
+    "lost_differs_from_fresh": true
+   }
+  },
+  "example": {},
+  "first_paths": {}
+ },
+ "recorder._pending": {
+  "class": [
+   "none"
+  ],
+  "dropped_report": {
+   "recorder._pending": {
+    "fresh": "None",
+    "lost": "None",
+    "lost_differs_from_fresh": false
+   }
+  },
+  "example": {},
+  "first_paths": {}
+ },
+ "recorder._post_decision_state": {
+  "class": [
+   "none"
+  ],
+  "dropped_report": {
+   "recorder._post_decision_state": {
+    "fresh": "None",
+    "lost": "4e3a7c83376226347da629c84a7b4dfea4ee3cc4e581637089c93dbc12b4c425",
+    "lost_differs_from_fresh": true
+   }
+  },
+  "example": {},
+  "first_paths": {}
+ },
+ "recorder._pre_written": {
+  "class": [
+   "none"
+  ],
+  "dropped_report": {
+   "recorder._pre_written": {
+    "fresh": "{}",
+    "lost": "{}",
+    "lost_differs_from_fresh": false
+   }
+  },
+  "example": {},
+  "first_paths": {}
+ },
+ "recorder._trial": {
+  "class": [
+   "none"
+  ],
+  "dropped_report": {
+   "recorder._trial": {
+    "fresh": "None",
+    "lost": "{'__dc__': '_TrialState', 'config_sha256': 'e42a86d9c582bf1bbaa15eee8029753a0fdaff30148ddcf11609ab3261e5f413', 'controller_calls_at_e1': 10, 'controller_state_sha256': 'b156bb35a460f7b4e9f37e42eba77fd",
+    "lost_differs_from_fresh": true
+   }
+  },
+  "example": {},
+  "first_paths": {}
+ },
+ "recorder._trial_configs": {
+  "class": [
+   "g1"
+  ],
+  "dropped_report": {
+   "recorder._trial_configs": {
+    "fresh": "[]",
+    "lost": "[{'budget_index': 1, 'config_sha256': '867dc6ced63e9acc33abd1aefa3ac413e88ba0cbef6cd677df786ac37a105951', 'decision': 'kept', 'files': {'train.py': '#!/usr/bin/env python3\\n\"\"\"digits_mlp: editable hyp",
+    "lost_differs_from_fresh": true
+   }
+  },
+  "example": {
+   "trial_configs_sha256": [
+    "b08d4b2a728cbe166d674f98d1063a4c928af7d4e28f9397e304e83e1703ba1c",
+    "acc127d0d158ad57f2b6c3e65cee168551a518758879ee44ba2188531bd76f3d"
+   ]
+  },
+  "first_paths": {
+   "trial_configs_sha256": "trial_configs_sha256"
+  }
+ },
+ "recorder._written": {
+  "class": [
+   "none"
+  ],
+  "dropped_report": {
+   "recorder._written": {
+    "fresh": "{}",
+    "lost": "{}",
+    "lost_differs_from_fresh": false
+   }
+  },
+  "example": {},
+  "first_paths": {}
+ },
+ "recorder.controller_stopped": {
+  "class": [
+   "none"
+  ],
+  "dropped_report": {
+   "recorder.controller_stopped": {
+    "fresh": "False",
+    "lost": "False",
+    "lost_differs_from_fresh": false
+   }
+  },
+  "example": {},
+  "first_paths": {}
+ },
+ "recorder.count": {
+  "class": [
+   "error"
+  ],
+  "dropped_report": {
+   "recorder.count": {
+    "fresh": "0",
+    "lost": "4",
+    "lost_differs_from_fresh": true
+   }
+  },
+  "reason": "SnapshotParityStop: charged-run parity failure at hook E0: G1 wrapper counted 0, ComputeBudget.worker_runs is 4; a block charge or an untracked run would make the snapshot invalid",
+  "status": "error"
+ },
+ "recorder.start_config": {
+  "class": [
+   "g1",
+   "other"
+  ],
+  "dropped_report": {
+   "recorder.start_config": {
+    "fresh": "None",
+    "lost": "{'train.py': '#!/usr/bin/env python3\\n\"\"\"digits_mlp: editable hyperparameters for a frozen sklearn MLP benchmark (R1 L8b).\\n\\nOnly the constants below are editable. Output:\\n    val_score: 0.XXXXXX   ",
+    "lost_differs_from_fresh": true
+   }
+  },
+  "example": {
+   "final": [
+    "#!/usr/bin/env python3\n\"\"\"digits_mlp: editable hyperparameters for a frozen sklearn MLP benchmark (R1 L8b).\n\nOnly the constants below are editable. Output:\n    ",
+    "#!/usr/bin/env python3\n\"\"\"digits_mlp: editable hyperparameters for a frozen sklearn MLP benchmark (R1 L8b).\n\nOnly the constants below are editable. Output:\n    "
+   ],
+   "score": [
+    "-0.005959999999999965",
+    "0.0008099999999999774"
+   ],
+   "snapshots": [
+    "#!/usr/bin/env python3\n\"\"\"digits_mlp: editable hyperparameters for a frozen sklearn MLP benchmark (R1 L8b).\n\nOnly the constants below are editable. Output:\n    ",
+    "#!/usr/bin/env python3\n\"\"\"digits_mlp: editable hyperparameters for a frozen sklearn MLP benchmark (R1 L8b).\n\nOnly the constants below are editable. Output:\n    "
+   ]
+  },
+  "first_paths": {
+   "final": "final.start_config.train.py",
+   "score": "score.gains[0]",
+   "snapshots": "snapshots.final.json.start_config.train.py"
+  }
+ },
+ "worker.diverged": {
+  "class": [
+   "none"
+  ],
+  "dropped_report": {
+   "worker.diverged": {
+    "fresh": "False",
+    "lost": "False",
+    "lost_differs_from_fresh": false
+   }
+  },
+  "example": {},
+  "first_paths": {}
+ },
+ "worker.runs": {
+  "class": [
+   "none"
+  ],
+  "dropped_report": {
+   "worker.runs": {
+    "fresh": "0",
+    "lost": "4",
+    "lost_differs_from_fresh": true
+   }
+  },
+  "example": {},
+  "first_paths": {}
+ }
+}

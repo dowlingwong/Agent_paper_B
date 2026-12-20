@@ -1,0 +1,14 @@
+{
+ "second_segment": {
+  "action": "budget_stop",
+  "card_seconds": 600.0,
+  "deadline_card_seconds": 600.0,
+  "interrupted": true,
+  "reason": "held_card_seconds_deadline",
+  "remaining_after_count_gpu_h": 259.0,
+  "scientific_outcome_assigned": false,
+  "stop_hook_result": {},
+  "uncertain": false,
+  "unit_id": "digits_mlp__s11300001"
+ }
+}

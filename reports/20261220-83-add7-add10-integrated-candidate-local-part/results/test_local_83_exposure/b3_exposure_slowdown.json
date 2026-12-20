@@ -1,0 +1,746 @@
+{
+ "equal": {
+  "base": {
+   "K": 10.0,
+   "L": 10.0,
+   "P": 10.0,
+   "X": 10.0
+  },
+  "by_arm": {
+   "K": {
+    "opportunities": 266,
+    "pauses": 7,
+    "rate": 0.0263
+   },
+   "L": {
+    "opportunities": 266,
+    "pauses": 14,
+    "rate": 0.0526
+   },
+   "P": {
+    "opportunities": 266,
+    "pauses": 7,
+    "rate": 0.0263
+   },
+   "X": {
+    "opportunities": 182,
+    "pauses": 14,
+    "rate": 0.0769
+   }
+  },
+  "by_index_quartile": {
+   "0": {
+    "opportunities": 224,
+    "pauses": 0,
+    "rate": 0.0
+   },
+   "1": {
+    "opportunities": 280,
+    "pauses": 28,
+    "rate": 0.1
+   },
+   "2": {
+    "opportunities": 266,
+    "pauses": 14,
+    "rate": 0.0526
+   },
+   "3": {
+    "opportunities": 210,
+    "pauses": 0,
+    "rate": 0.0
+   }
+  },
+  "by_kp_precedence": {
+   "K|K_first": {
+    "opportunities": 133,
+    "pauses": 0,
+    "rate": 0.0
+   },
+   "K|P_first": {
+    "opportunities": 133,
+    "pauses": 7,
+    "rate": 0.0526
+   },
+   "P|K_first": {
+    "opportunities": 133,
+    "pauses": 7,
+    "rate": 0.0526
+   },
+   "P|P_first": {
+    "opportunities": 133,
+    "pauses": 0,
+    "rate": 0.0
+   }
+  },
+  "by_position": {
+   "0": {
+    "opportunities": 266,
+    "pauses": 0,
+    "rate": 0.0
+   },
+   "1": {
+    "opportunities": 266,
+    "pauses": 14,
+    "rate": 0.0526
+   },
+   "2": {
+    "opportunities": 266,
+    "pauses": 14,
+    "rate": 0.0526
+   },
+   "3": {
+    "opportunities": 182,
+    "pauses": 14,
+    "rate": 0.0769
+   }
+  },
+  "by_task_arm": {
+   "digits_mlp|K": {
+    "opportunities": 38,
+    "pauses": 1,
+    "rate": 0.0263
+   },
+   "digits_mlp|L": {
+    "opportunities": 38,
+    "pauses": 2,
+    "rate": 0.0526
+   },
+   "digits_mlp|P": {
+    "opportunities": 38,
+    "pauses": 1,
+    "rate": 0.0263
+   },
+   "digits_mlp|X": {
+    "opportunities": 26,
+    "pauses": 2,
+    "rate": 0.0769
+   },
+   "openml_breast_w|K": {
+    "opportunities": 38,
+    "pauses": 1,
+    "rate": 0.0263
+   },
+   "openml_breast_w|L": {
+    "opportunities": 38,
+    "pauses": 2,
+    "rate": 0.0526
+   },
+   "openml_breast_w|P": {
+    "opportunities": 38,
+    "pauses": 1,
+    "rate": 0.0263
+   },
+   "openml_breast_w|X": {
+    "opportunities": 26,
+    "pauses": 2,
+    "rate": 0.0769
+   },
+   "openml_climate|K": {
+    "opportunities": 38,
+    "pauses": 1,
+    "rate": 0.0263
+   },
+   "openml_climate|L": {
+    "opportunities": 38,
+    "pauses": 2,
+    "rate": 0.0526
+   },
+   "openml_climate|P": {
+    "opportunities": 38,
+    "pauses": 1,
+    "rate": 0.0263
+   },
+   "openml_climate|X": {
+    "opportunities": 26,
+    "pauses": 2,
+    "rate": 0.0769
+   },
+   "openml_credit_approval|K": {
+    "opportunities": 38,
+    "pauses": 1,
+    "rate": 0.0263
+   },
+   "openml_credit_approval|L": {
+    "opportunities": 38,
+    "pauses": 2,
+    "rate": 0.0526
+   },
+   "openml_credit_approval|P": {
+    "opportunities": 38,
+    "pauses": 1,
+    "rate": 0.0263
+   },
+   "openml_credit_approval|X": {
+    "opportunities": 26,
+    "pauses": 2,
+    "rate": 0.0769
+   },
+   "openml_ionosphere|K": {
+    "opportunities": 38,
+    "pauses": 1,
+    "rate": 0.0263
+   },
+   "openml_ionosphere|L": {
+    "opportunities": 38,
+    "pauses": 2,
+    "rate": 0.0526
+   },
+   "openml_ionosphere|P": {
+    "opportunities": 38,
+    "pauses": 1,
+    "rate": 0.0263
+   },
+   "openml_ionosphere|X": {
+    "opportunities": 26,
+    "pauses": 2,
+    "rate": 0.0769
+   },
+   "openml_sonar|K": {
+    "opportunities": 38,
+    "pauses": 1,
+    "rate": 0.0263
+   },
+   "openml_sonar|L": {
+    "opportunities": 38,
+    "pauses": 2,
+    "rate": 0.0526
+   },
+   "openml_sonar|P": {
+    "opportunities": 38,
+    "pauses": 1,
+    "rate": 0.0263
+   },
+   "openml_sonar|X": {
+    "opportunities": 26,
+    "pauses": 2,
+    "rate": 0.0769
+   },
+   "tabular_mlp|K": {
+    "opportunities": 38,
+    "pauses": 1,
+    "rate": 0.0263
+   },
+   "tabular_mlp|L": {
+    "opportunities": 38,
+    "pauses": 2,
+    "rate": 0.0526
+   },
+   "tabular_mlp|P": {
+    "opportunities": 38,
+    "pauses": 1,
+    "rate": 0.0263
+   },
+   "tabular_mlp|X": {
+    "opportunities": 26,
+    "pauses": 2,
+    "rate": 0.0769
+   }
+  },
+  "ceiling_card_s": 300.0,
+  "growth": 0.5,
+  "k_first_starts": 7,
+  "max_pauses_per_start": 3,
+  "model": "declared durations, not measured",
+  "reverse_orders": false,
+  "starts": 14,
+  "x_position_counts": {
+   "3": 14
+  }
+ },
+ "slow_K": {
+  "base": {
+   "K": 15.0,
+   "L": 10.0,
+   "P": 10.0,
+   "X": 10.0
+  },
+  "by_arm": {
+   "K": {
+    "opportunities": 266,
+    "pauses": 14,
+    "rate": 0.0526
+   },
+   "L": {
+    "opportunities": 266,
+    "pauses": 7,
+    "rate": 0.0263
+   },
+   "P": {
+    "opportunities": 266,
+    "pauses": 7,
+    "rate": 0.0263
+   },
+   "X": {
+    "opportunities": 70,
+    "pauses": 14,
+    "rate": 0.2
+   }
+  },
+  "by_index_quartile": {
+   "0": {
+    "opportunities": 224,
+    "pauses": 21,
+    "rate": 0.0938
+   },
+   "1": {
+    "opportunities": 224,
+    "pauses": 7,
+    "rate": 0.0312
+   },
+   "2": {
+    "opportunities": 210,
+    "pauses": 0,
+    "rate": 0.0
+   },
+   "3": {
+    "opportunities": 210,
+    "pauses": 14,
+    "rate": 0.0667
+   }
+  },
+  "by_kp_precedence": {
+   "K|K_first": {
+    "opportunities": 133,
+    "pauses": 7,
+    "rate": 0.0526
+   },
+   "K|P_first": {
+    "opportunities": 133,
+    "pauses": 7,
+    "rate": 0.0526
+   },
+   "P|K_first": {
+    "opportunities": 133,
+    "pauses": 7,
+    "rate": 0.0526
+   },
+   "P|P_first": {
+    "opportunities": 133,
+    "pauses": 0,
+    "rate": 0.0
+   }
+  },
+  "by_position": {
+   "0": {
+    "opportunities": 266,
+    "pauses": 7,
+    "rate": 0.0263
+   },
+   "1": {
+    "opportunities": 266,
+    "pauses": 14,
+    "rate": 0.0526
+   },
+   "2": {
+    "opportunities": 266,
+    "pauses": 7,
+    "rate": 0.0263
+   },
+   "3": {
+    "opportunities": 70,
+    "pauses": 14,
+    "rate": 0.2
+   }
+  },
+  "by_task_arm": {
+   "digits_mlp|K": {
+    "opportunities": 38,
+    "pauses": 2,
+    "rate": 0.0526
+   },
+   "digits_mlp|L": {
+    "opportunities": 38,
+    "pauses": 1,
+    "rate": 0.0263
+   },
+   "digits_mlp|P": {
+    "opportunities": 38,
+    "pauses": 1,
+    "rate": 0.0263
+   },
+   "digits_mlp|X": {
+    "opportunities": 10,
+    "pauses": 2,
+    "rate": 0.2
+   },
+   "openml_breast_w|K": {
+    "opportunities": 38,
+    "pauses": 2,
+    "rate": 0.0526
+   },
+   "openml_breast_w|L": {
+    "opportunities": 38,
+    "pauses": 1,
+    "rate": 0.0263
+   },
+   "openml_breast_w|P": {
+    "opportunities": 38,
+    "pauses": 1,
+    "rate": 0.0263
+   },
+   "openml_breast_w|X": {
+    "opportunities": 10,
+    "pauses": 2,
+    "rate": 0.2
+   },
+   "openml_climate|K": {
+    "opportunities": 38,
+    "pauses": 2,
+    "rate": 0.0526
+   },
+   "openml_climate|L": {
+    "opportunities": 38,
+    "pauses": 1,
+    "rate": 0.0263
+   },
+   "openml_climate|P": {
+    "opportunities": 38,
+    "pauses": 1,
+    "rate": 0.0263
+   },
+   "openml_climate|X": {
+    "opportunities": 10,
+    "pauses": 2,
+    "rate": 0.2
+   },
+   "openml_credit_approval|K": {
+    "opportunities": 38,
+    "pauses": 2,
+    "rate": 0.0526
+   },
+   "openml_credit_approval|L": {
+    "opportunities": 38,
+    "pauses": 1,
+    "rate": 0.0263
+   },
+   "openml_credit_approval|P": {
+    "opportunities": 38,
+    "pauses": 1,
+    "rate": 0.0263
+   },
+   "openml_credit_approval|X": {
+    "opportunities": 10,
+    "pauses": 2,
+    "rate": 0.2
+   },
+   "openml_ionosphere|K": {
+    "opportunities": 38,
+    "pauses": 2,
+    "rate": 0.0526
+   },
+   "openml_ionosphere|L": {
+    "opportunities": 38,
+    "pauses": 1,
+    "rate": 0.0263
+   },
+   "openml_ionosphere|P": {
+    "opportunities": 38,
+    "pauses": 1,
+    "rate": 0.0263
+   },
+   "openml_ionosphere|X": {
+    "opportunities": 10,
+    "pauses": 2,
+    "rate": 0.2
+   },
+   "openml_sonar|K": {
+    "opportunities": 38,
+    "pauses": 2,
+    "rate": 0.0526
+   },
+   "openml_sonar|L": {
+    "opportunities": 38,
+    "pauses": 1,
+    "rate": 0.0263
+   },
+   "openml_sonar|P": {
+    "opportunities": 38,
+    "pauses": 1,
+    "rate": 0.0263
+   },
+   "openml_sonar|X": {
+    "opportunities": 10,
+    "pauses": 2,
+    "rate": 0.2
+   },
+   "tabular_mlp|K": {
+    "opportunities": 38,
+    "pauses": 2,
+    "rate": 0.0526
+   },
+   "tabular_mlp|L": {
+    "opportunities": 38,
+    "pauses": 1,
+    "rate": 0.0263
+   },
+   "tabular_mlp|P": {
+    "opportunities": 38,
+    "pauses": 1,
+    "rate": 0.0263
+   },
+   "tabular_mlp|X": {
+    "opportunities": 10,
+    "pauses": 2,
+    "rate": 0.2
+   }
+  },
+  "ceiling_card_s": 300.0,
+  "growth": 0.5,
+  "k_first_starts": 7,
+  "max_pauses_per_start": 3,
+  "model": "declared durations, not measured",
+  "reverse_orders": false,
+  "starts": 14,
+  "x_position_counts": {
+   "3": 14
+  }
+ },
+ "slow_P": {
+  "base": {
+   "K": 10.0,
+   "L": 10.0,
+   "P": 15.0,
+   "X": 10.0
+  },
+  "by_arm": {
+   "K": {
+    "opportunities": 266,
+    "pauses": 7,
+    "rate": 0.0263
+   },
+   "L": {
+    "opportunities": 266,
+    "pauses": 7,
+    "rate": 0.0263
+   },
+   "P": {
+    "opportunities": 266,
+    "pauses": 14,
+    "rate": 0.0526
+   },
+   "X": {
+    "opportunities": 70,
+    "pauses": 14,
+    "rate": 0.2
+   }
+  },
+  "by_index_quartile": {
+   "0": {
+    "opportunities": 224,
+    "pauses": 21,
+    "rate": 0.0938
+   },
+   "1": {
+    "opportunities": 224,
+    "pauses": 7,
+    "rate": 0.0312
+   },
+   "2": {
+    "opportunities": 210,
+    "pauses": 0,
+    "rate": 0.0
+   },
+   "3": {
+    "opportunities": 210,
+    "pauses": 14,
+    "rate": 0.0667
+   }
+  },
+  "by_kp_precedence": {
+   "K|K_first": {
+    "opportunities": 133,
+    "pauses": 0,
+    "rate": 0.0
+   },
+   "K|P_first": {
+    "opportunities": 133,
+    "pauses": 7,
+    "rate": 0.0526
+   },
+   "P|K_first": {
+    "opportunities": 133,
+    "pauses": 7,
+    "rate": 0.0526
+   },
+   "P|P_first": {
+    "opportunities": 133,
+    "pauses": 7,
+    "rate": 0.0526
+   }
+  },
+  "by_position": {
+   "0": {
+    "opportunities": 266,
+    "pauses": 7,
+    "rate": 0.0263
+   },
+   "1": {
+    "opportunities": 266,
+    "pauses": 14,
+    "rate": 0.0526
+   },
+   "2": {
+    "opportunities": 266,
+    "pauses": 7,
+    "rate": 0.0263
+   },
+   "3": {
+    "opportunities": 70,
+    "pauses": 14,
+    "rate": 0.2
+   }
+  },
+  "by_task_arm": {
+   "digits_mlp|K": {
+    "opportunities": 38,
+    "pauses": 1,
+    "rate": 0.0263
+   },
+   "digits_mlp|L": {
+    "opportunities": 38,
+    "pauses": 1,
+    "rate": 0.0263
+   },
+   "digits_mlp|P": {
+    "opportunities": 38,
+    "pauses": 2,
+    "rate": 0.0526
+   },
+   "digits_mlp|X": {
+    "opportunities": 10,
+    "pauses": 2,
+    "rate": 0.2
+   },
+   "openml_breast_w|K": {
+    "opportunities": 38,
+    "pauses": 1,
+    "rate": 0.0263
+   },
+   "openml_breast_w|L": {
+    "opportunities": 38,
+    "pauses": 1,
+    "rate": 0.0263
+   },
+   "openml_breast_w|P": {
+    "opportunities": 38,
+    "pauses": 2,
+    "rate": 0.0526
+   },
+   "openml_breast_w|X": {
+    "opportunities": 10,
+    "pauses": 2,
+    "rate": 0.2
+   },
+   "openml_climate|K": {
+    "opportunities": 38,
+    "pauses": 1,
+    "rate": 0.0263
+   },
+   "openml_climate|L": {
+    "opportunities": 38,
+    "pauses": 1,
+    "rate": 0.0263
+   },
+   "openml_climate|P": {
+    "opportunities": 38,
+    "pauses": 2,
+    "rate": 0.0526
+   },
+   "openml_climate|X": {
+    "opportunities": 10,
+    "pauses": 2,
+    "rate": 0.2
+   },
+   "openml_credit_approval|K": {
+    "opportunities": 38,
+    "pauses": 1,
+    "rate": 0.0263
+   },
+   "openml_credit_approval|L": {
+    "opportunities": 38,
+    "pauses": 1,
+    "rate": 0.0263
+   },
+   "openml_credit_approval|P": {
+    "opportunities": 38,
+    "pauses": 2,
+    "rate": 0.0526
+   },
+   "openml_credit_approval|X": {
+    "opportunities": 10,
+    "pauses": 2,
+    "rate": 0.2
+   },
+   "openml_ionosphere|K": {
+    "opportunities": 38,
+    "pauses": 1,
+    "rate": 0.0263
+   },
+   "openml_ionosphere|L": {
+    "opportunities": 38,
+    "pauses": 1,
+    "rate": 0.0263
+   },
+   "openml_ionosphere|P": {
+    "opportunities": 38,
+    "pauses": 2,
+    "rate": 0.0526
+   },
+   "openml_ionosphere|X": {
+    "opportunities": 10,
+    "pauses": 2,
+    "rate": 0.2
+   },
+   "openml_sonar|K": {
+    "opportunities": 38,
+    "pauses": 1,
+    "rate": 0.0263
+   },
+   "openml_sonar|L": {
+    "opportunities": 38,
+    "pauses": 1,
+    "rate": 0.0263
+   },
+   "openml_sonar|P": {
+    "opportunities": 38,
+    "pauses": 2,
+    "rate": 0.0526
+   },
+   "openml_sonar|X": {
+    "opportunities": 10,
+    "pauses": 2,
+    "rate": 0.2
+   },
+   "tabular_mlp|K": {
+    "opportunities": 38,
+    "pauses": 1,
+    "rate": 0.0263
+   },
+   "tabular_mlp|L": {
+    "opportunities": 38,
+    "pauses": 1,
+    "rate": 0.0263
+   },
+   "tabular_mlp|P": {
+    "opportunities": 38,
+    "pauses": 2,
+    "rate": 0.0526
+   },
+   "tabular_mlp|X": {
+    "opportunities": 10,
+    "pauses": 2,
+    "rate": 0.2
+   }
+  },
+  "ceiling_card_s": 300.0,
+  "growth": 0.5,
+  "k_first_starts": 7,
+  "max_pauses_per_start": 3,
+  "model": "declared durations, not measured",
+  "reverse_orders": false,
+  "starts": 14,
+  "x_position_counts": {
+   "3": 14
+  }
+ }
+}

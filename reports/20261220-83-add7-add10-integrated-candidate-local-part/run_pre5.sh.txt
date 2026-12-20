@@ -1,0 +1,15 @@
+#!/bin/zsh
+# Local -83 add. 10 step 5: the AUTHORITY first-use race test against the step-4 tree 71c8501f4 (expected to fail there).
+set -u
+A=/Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/local-83-a7
+PY=/Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/card40-venv/venv/bin/python
+export AR_HARNESS_ROOT="$A/hcand" PYTHONDONTWRITEBYTECODE=1
+W=/Users/wongdowling/Documents/agent_paper_B-workers/local
+rm -rf "$A/pre5"; mkdir -p "$A/pre5"
+git -C "$W" archive 71c8501f49c671c3705f1a9babe72a651fccc7fc -- r1 tools pyproject.toml | tar -x -C "$A/pre5"
+/bin/cp "$A/tip/r1/tests/test_local_83_review_minors.py" "$A/pre5/r1/tests/test_local_83_review_minors.py"
+cd "$A/pre5"
+"$PY" -B -m pytest -p no:cacheprovider -q -rA r1/tests/test_local_83_review_minors.py -k concurrent_first_use > "$A/pre5-race.log" 2>&1
+echo "rc=$?" >> "$A/pre5-race.log"
+grep -E "^(PASSED|FAILED) |authority_unreadable" "$A/pre5-race.log" | cut -c1-200 | head
+tail -2 "$A/pre5-race.log"

@@ -1,0 +1,49 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.12.8, pytest-9.2.0, pluggy-1.7.0 -- .scratch/card40-venv/venv/bin/python
+rootdir: .scratch/local-83-a7/at-85b7a465ee65ecd8aff9ef4137919b1bff11ab9d
+configfile: pyproject.toml
+plugins: anyio-4.14.2, langsmith-0.8.3
+collecting ... collected 14 items
+
+r1/tests/test_local_83_unit_pause.py::test_oom_is_a_charged_failed_run_in_the_uninterrupted_control[K] PASSED [  7%]
+r1/tests/test_local_83_unit_pause.py::test_oom_is_a_charged_failed_run_in_the_uninterrupted_control[L] PASSED [ 14%]
+r1/tests/test_local_83_unit_pause.py::test_oom_split_equals_uninterrupted[before_oom-K] PASSED [ 21%]
+r1/tests/test_local_83_unit_pause.py::test_oom_split_equals_uninterrupted[before_oom-L] PASSED [ 28%]
+r1/tests/test_local_83_unit_pause.py::test_oom_split_equals_uninterrupted[after_oom-K] PASSED [ 35%]
+r1/tests/test_local_83_unit_pause.py::test_oom_split_equals_uninterrupted[after_oom-L] PASSED [ 42%]
+r1/tests/test_local_83_unit_pause.py::test_oom_split_equals_uninterrupted[around_oom-K] PASSED [ 50%]
+r1/tests/test_local_83_unit_pause.py::test_oom_split_equals_uninterrupted[around_oom-L] PASSED [ 57%]
+r1/tests/test_local_83_unit_pause.py::test_b1_deadline_does_not_fire_across_a_pause_without_a_carried_allowance PASSED [ 64%]
+r1/tests/test_local_83_unit_pause.py::test_b2_a_carried_remainder_through_the_ladder_ceiling_restores_the_deadline PASSED [ 71%]
+r1/tests/test_local_83_unit_pause.py::test_b3_a_pause_cannot_use_a_stop_status PASSED [ 78%]
+r1/tests/test_local_83_unit_pause.py::test_b4_a_stop_before_the_pause_is_never_overridden_by_the_resume PASSED [ 85%]
+r1/tests/test_local_83_unit_pause.py::test_b5_settlement_of_a_split_start_is_two_records_charged_once_each PASSED [ 92%]
+r1/tests/test_local_83_unit_pause.py::test_b6_audit_is_single_use_across_a_pause PASSED [100%]
+
+=============================== warnings summary ===============================
+../../card40-venv/venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+  .scratch/card40-venv/venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED r1/tests/test_local_83_unit_pause.py::test_oom_is_a_charged_failed_run_in_the_uninterrupted_control[K]
+PASSED r1/tests/test_local_83_unit_pause.py::test_oom_is_a_charged_failed_run_in_the_uninterrupted_control[L]
+PASSED r1/tests/test_local_83_unit_pause.py::test_oom_split_equals_uninterrupted[before_oom-K]
+PASSED r1/tests/test_local_83_unit_pause.py::test_oom_split_equals_uninterrupted[before_oom-L]
+PASSED r1/tests/test_local_83_unit_pause.py::test_oom_split_equals_uninterrupted[after_oom-K]
+PASSED r1/tests/test_local_83_unit_pause.py::test_oom_split_equals_uninterrupted[after_oom-L]
+PASSED r1/tests/test_local_83_unit_pause.py::test_oom_split_equals_uninterrupted[around_oom-K]
+PASSED r1/tests/test_local_83_unit_pause.py::test_oom_split_equals_uninterrupted[around_oom-L]
+PASSED r1/tests/test_local_83_unit_pause.py::test_b1_deadline_does_not_fire_across_a_pause_without_a_carried_allowance
+PASSED r1/tests/test_local_83_unit_pause.py::test_b2_a_carried_remainder_through_the_ladder_ceiling_restores_the_deadline
+PASSED r1/tests/test_local_83_unit_pause.py::test_b3_a_pause_cannot_use_a_stop_status
+PASSED r1/tests/test_local_83_unit_pause.py::test_b4_a_stop_before_the_pause_is_never_overridden_by_the_resume
+PASSED r1/tests/test_local_83_unit_pause.py::test_b5_settlement_of_a_split_start_is_two_records_charged_once_each
+PASSED r1/tests/test_local_83_unit_pause.py::test_b6_audit_is_single_use_across_a_pause
+======================== 14 passed, 1 warning in 20.66s ========================
+rc=0

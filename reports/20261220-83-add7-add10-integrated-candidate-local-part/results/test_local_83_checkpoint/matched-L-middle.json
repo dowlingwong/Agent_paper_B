@@ -1,0 +1,37 @@
+{
+ "allowed_differences": {
+  "final_sha256_raw": "final_sha256_raw",
+  "segment_markers": "segment_markers[1]",
+  "snapshot_hashes": "snapshot_hashes.w10.json"
+ },
+ "checkpoint_bytes": [
+  116418
+ ],
+ "checkpoint_seconds": [
+  0.002942041
+ ],
+ "decisions": 20,
+ "ended_on": "worker_runs",
+ "first_divergence": null,
+ "full_process_wall_s": 1.5178315839730203,
+ "full_run_seconds": 0.388701375,
+ "label": "matched-L-middle",
+ "llm_calls": 0,
+ "pauses": [
+  10
+ ],
+ "score": -0.0017259999999999832,
+ "segment_setup_seconds": [
+  0.029108292,
+  0.051941167
+ ],
+ "split_process_wall_s": [
+  1.3032747907564044,
+  1.8614765419624746
+ ],
+ "split_run_seconds": [
+  0.156116083,
+  0.273331875
+ ],
+ "w_final": 20
+}

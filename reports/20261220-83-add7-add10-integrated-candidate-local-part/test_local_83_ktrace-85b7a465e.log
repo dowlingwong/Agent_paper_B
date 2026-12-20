@@ -1,0 +1,51 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.12.8, pytest-9.2.0, pluggy-1.7.0 -- .scratch/card40-venv/venv/bin/python
+rootdir: .scratch/local-83-a7/at-85b7a465ee65ecd8aff9ef4137919b1bff11ab9d
+configfile: pyproject.toml
+plugins: anyio-4.14.2, langsmith-0.8.3
+collecting ... collected 15 items
+
+r1/tests/test_local_83_ktrace.py::test_k_repeated_uninterrupted_control_without_perturbation PASSED [  6%]
+r1/tests/test_local_83_ktrace.py::test_k_uninterrupted_under_timing_perturbation[skew] PASSED [ 13%]
+r1/tests/test_local_83_ktrace.py::test_k_uninterrupted_under_timing_perturbation[jitter] PASSED [ 20%]
+r1/tests/test_local_83_ktrace.py::test_k_uninterrupted_under_timing_perturbation[slow] PASSED [ 26%]
+r1/tests/test_local_83_ktrace.py::test_k_zero_pause_under_perturbation PASSED [ 33%]
+r1/tests/test_local_83_ktrace.py::test_k_fresh_process_split_under_perturbation[pauses0-perts0] PASSED [ 40%]
+r1/tests/test_local_83_ktrace.py::test_k_fresh_process_split_under_perturbation[pauses1-perts1] PASSED [ 46%]
+r1/tests/test_local_83_ktrace.py::test_k_fresh_process_split_under_perturbation[pauses2-perts2] PASSED [ 53%]
+r1/tests/test_local_83_ktrace.py::test_other_arm_under_timing_perturbation[P] PASSED [ 60%]
+r1/tests/test_local_83_ktrace.py::test_other_arm_under_timing_perturbation[L] PASSED [ 66%]
+r1/tests/test_local_83_ktrace.py::test_other_arm_under_timing_perturbation[X] PASSED [ 73%]
+r1/tests/test_local_83_ktrace.py::test_other_arm_split_under_perturbation[P] PASSED [ 80%]
+r1/tests/test_local_83_ktrace.py::test_other_arm_split_under_perturbation[L] PASSED [ 86%]
+r1/tests/test_local_83_ktrace.py::test_other_arm_split_under_perturbation[X] PASSED [ 93%]
+r1/tests/test_local_83_ktrace.py::test_instrument_detects_a_planted_clock_dependency PASSED [100%]
+
+=============================== warnings summary ===============================
+../../card40-venv/venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+  .scratch/card40-venv/venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED r1/tests/test_local_83_ktrace.py::test_k_repeated_uninterrupted_control_without_perturbation
+PASSED r1/tests/test_local_83_ktrace.py::test_k_uninterrupted_under_timing_perturbation[skew]
+PASSED r1/tests/test_local_83_ktrace.py::test_k_uninterrupted_under_timing_perturbation[jitter]
+PASSED r1/tests/test_local_83_ktrace.py::test_k_uninterrupted_under_timing_perturbation[slow]
+PASSED r1/tests/test_local_83_ktrace.py::test_k_zero_pause_under_perturbation
+PASSED r1/tests/test_local_83_ktrace.py::test_k_fresh_process_split_under_perturbation[pauses0-perts0]
+PASSED r1/tests/test_local_83_ktrace.py::test_k_fresh_process_split_under_perturbation[pauses1-perts1]
+PASSED r1/tests/test_local_83_ktrace.py::test_k_fresh_process_split_under_perturbation[pauses2-perts2]
+PASSED r1/tests/test_local_83_ktrace.py::test_other_arm_under_timing_perturbation[P]
+PASSED r1/tests/test_local_83_ktrace.py::test_other_arm_under_timing_perturbation[L]
+PASSED r1/tests/test_local_83_ktrace.py::test_other_arm_under_timing_perturbation[X]
+PASSED r1/tests/test_local_83_ktrace.py::test_other_arm_split_under_perturbation[P]
+PASSED r1/tests/test_local_83_ktrace.py::test_other_arm_split_under_perturbation[L]
+PASSED r1/tests/test_local_83_ktrace.py::test_other_arm_split_under_perturbation[X]
+PASSED r1/tests/test_local_83_ktrace.py::test_instrument_detects_a_planted_clock_dependency
+======================== 15 passed, 1 warning in 46.03s ========================
+rc=0

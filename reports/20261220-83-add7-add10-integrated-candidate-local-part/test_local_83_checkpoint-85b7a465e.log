@@ -1,0 +1,139 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.12.8, pytest-9.2.0, pluggy-1.7.0 -- .scratch/card40-venv/venv/bin/python
+rootdir: .scratch/local-83-a7/at-85b7a465ee65ecd8aff9ef4137919b1bff11ab9d
+configfile: pyproject.toml
+plugins: anyio-4.14.2, langsmith-0.8.3
+collecting ... collected 59 items
+
+r1/tests/test_local_83_checkpoint.py::test_uninterrupted_control_is_stable[K] PASSED [  1%]
+r1/tests/test_local_83_checkpoint.py::test_uninterrupted_control_is_stable[P] PASSED [  3%]
+r1/tests/test_local_83_checkpoint.py::test_uninterrupted_control_is_stable[L] PASSED [  5%]
+r1/tests/test_local_83_checkpoint.py::test_uninterrupted_control_is_stable[X] PASSED [  6%]
+r1/tests/test_local_83_checkpoint.py::test_checkpoint_enabled_zero_pause_control[K] PASSED [  8%]
+r1/tests/test_local_83_checkpoint.py::test_checkpoint_enabled_zero_pause_control[P] PASSED [ 10%]
+r1/tests/test_local_83_checkpoint.py::test_checkpoint_enabled_zero_pause_control[L] PASSED [ 11%]
+r1/tests/test_local_83_checkpoint.py::test_checkpoint_enabled_zero_pause_control[X] PASSED [ 13%]
+r1/tests/test_local_83_checkpoint.py::test_matched_split_equals_uninterrupted[early-K] PASSED [ 15%]
+r1/tests/test_local_83_checkpoint.py::test_matched_split_equals_uninterrupted[early-P] PASSED [ 16%]
+r1/tests/test_local_83_checkpoint.py::test_matched_split_equals_uninterrupted[early-L] PASSED [ 18%]
+r1/tests/test_local_83_checkpoint.py::test_matched_split_equals_uninterrupted[early-X] PASSED [ 20%]
+r1/tests/test_local_83_checkpoint.py::test_matched_split_equals_uninterrupted[middle-K] PASSED [ 22%]
+r1/tests/test_local_83_checkpoint.py::test_matched_split_equals_uninterrupted[middle-P] PASSED [ 23%]
+r1/tests/test_local_83_checkpoint.py::test_matched_split_equals_uninterrupted[middle-L] PASSED [ 25%]
+r1/tests/test_local_83_checkpoint.py::test_matched_split_equals_uninterrupted[middle-X] PASSED [ 27%]
+r1/tests/test_local_83_checkpoint.py::test_matched_split_equals_uninterrupted[late-K] PASSED [ 28%]
+r1/tests/test_local_83_checkpoint.py::test_matched_split_equals_uninterrupted[late-P] PASSED [ 30%]
+r1/tests/test_local_83_checkpoint.py::test_matched_split_equals_uninterrupted[late-L] PASSED [ 32%]
+r1/tests/test_local_83_checkpoint.py::test_matched_split_equals_uninterrupted[late-X] PASSED [ 33%]
+r1/tests/test_local_83_checkpoint.py::test_matched_split_equals_uninterrupted[last-K] PASSED [ 35%]
+r1/tests/test_local_83_checkpoint.py::test_matched_split_equals_uninterrupted[last-P] PASSED [ 37%]
+r1/tests/test_local_83_checkpoint.py::test_matched_split_equals_uninterrupted[last-L] PASSED [ 38%]
+r1/tests/test_local_83_checkpoint.py::test_matched_split_equals_uninterrupted[last-X] PASSED [ 40%]
+r1/tests/test_local_83_checkpoint.py::test_matched_split_equals_uninterrupted[multiple-K] PASSED [ 42%]
+r1/tests/test_local_83_checkpoint.py::test_matched_split_equals_uninterrupted[multiple-P] PASSED [ 44%]
+r1/tests/test_local_83_checkpoint.py::test_matched_split_equals_uninterrupted[multiple-L] PASSED [ 45%]
+r1/tests/test_local_83_checkpoint.py::test_matched_split_equals_uninterrupted[multiple-X] PASSED [ 47%]
+r1/tests/test_local_83_checkpoint.py::test_checkpoint_state_equals_true_loop_state[K] PASSED [ 49%]
+r1/tests/test_local_83_checkpoint.py::test_checkpoint_state_equals_true_loop_state[P] PASSED [ 50%]
+r1/tests/test_local_83_checkpoint.py::test_checkpoint_state_equals_true_loop_state[L] PASSED [ 52%]
+r1/tests/test_local_83_checkpoint.py::test_checkpoint_state_equals_true_loop_state[X] PASSED [ 54%]
+r1/tests/test_local_83_checkpoint.py::test_asymmetric_slowdown_with_resource_trigger PASSED [ 55%]
+r1/tests/test_local_83_checkpoint.py::test_control_two_uninterrupted_runs_differ_only_in_timing_derived_hash PASSED [ 57%]
+r1/tests/test_local_83_checkpoint.py::test_duplicate_resume_refused PASSED [ 59%]
+r1/tests/test_local_83_checkpoint.py::test_terminal_stop_never_overridden PASSED [ 61%]
+r1/tests/test_local_83_checkpoint.py::test_stale_identity_refused PASSED [ 62%]
+r1/tests/test_local_83_checkpoint.py::test_interrupted_checkpoint_write_refused[before_rename-checkpoint_missing] PASSED [ 64%]
+r1/tests/test_local_83_checkpoint.py::test_interrupted_checkpoint_write_refused[before_pointer-checkpoint_unpointed] PASSED [ 66%]
+r1/tests/test_local_83_checkpoint.py::test_interrupted_write_after_valid_checkpoint_is_ambiguous PASSED [ 67%]
+r1/tests/test_local_83_checkpoint.py::test_corrupt_checkpoint_refused PASSED [ 69%]
+r1/tests/test_local_83_checkpoint.py::test_in_flight_loss_stops_and_is_not_rolled_back PASSED [ 71%]
+r1/tests/test_local_83_checkpoint.py::test_dropping_state_is_detected[L-invocations-worker_accounting] PASSED [ 72%]
+r1/tests/test_local_83_checkpoint.py::test_dropping_state_is_detected[K-controller_inner-controller_state] PASSED [ 74%]
+r1/tests/test_local_83_checkpoint.py::test_dropping_state_is_detected[L-arm_object-None] PASSED [ 76%]
+r1/tests/test_local_83_checkpoint.py::test_dropping_state_is_detected[K-recorder-None] PASSED [ 77%]
+r1/tests/test_local_83_checkpoint.py::test_dropping_limits_is_refused_as_allowance_reset PASSED [ 79%]
+r1/tests/test_local_83_checkpoint.py::test_trigger_refuses_outcome_fields PASSED [ 81%]
+r1/tests/test_local_83_checkpoint.py::test_trigger_resource_ceiling PASSED [ 83%]
+r1/tests/test_local_83_checkpoint.py::test_boundary_refusals[change0-proposer send] PASSED [ 84%]
+r1/tests/test_local_83_checkpoint.py::test_boundary_refusals[change1-worker child] PASSED [ 86%]
+r1/tests/test_local_83_checkpoint.py::test_boundary_refusals[change2-audit is in progress] PASSED [ 88%]
+r1/tests/test_local_83_checkpoint.py::test_boundary_refusals[change3-already started] PASSED [ 89%]
+r1/tests/test_local_83_checkpoint.py::test_boundary_refusals[change4-pending_guard_released] PASSED [ 91%]
+r1/tests/test_local_83_checkpoint.py::test_boundary_refusals[change5-not 1..3] PASSED [ 93%]
+r1/tests/test_local_83_checkpoint.py::test_boundary_refuses_pending_guard PASSED [ 94%]
+r1/tests/test_local_83_checkpoint.py::test_release_must_be_confirmed PASSED [ 96%]
+r1/tests/test_local_83_checkpoint.py::test_no_replay_guard PASSED        [ 98%]
+r1/tests/test_local_83_checkpoint.py::test_checkpoint_never_overwritten PASSED [100%]
+
+=============================== warnings summary ===============================
+../../card40-venv/venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+  .scratch/card40-venv/venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED r1/tests/test_local_83_checkpoint.py::test_uninterrupted_control_is_stable[K]
+PASSED r1/tests/test_local_83_checkpoint.py::test_uninterrupted_control_is_stable[P]
+PASSED r1/tests/test_local_83_checkpoint.py::test_uninterrupted_control_is_stable[L]
+PASSED r1/tests/test_local_83_checkpoint.py::test_uninterrupted_control_is_stable[X]
+PASSED r1/tests/test_local_83_checkpoint.py::test_checkpoint_enabled_zero_pause_control[K]
+PASSED r1/tests/test_local_83_checkpoint.py::test_checkpoint_enabled_zero_pause_control[P]
+PASSED r1/tests/test_local_83_checkpoint.py::test_checkpoint_enabled_zero_pause_control[L]
+PASSED r1/tests/test_local_83_checkpoint.py::test_checkpoint_enabled_zero_pause_control[X]
+PASSED r1/tests/test_local_83_checkpoint.py::test_matched_split_equals_uninterrupted[early-K]
+PASSED r1/tests/test_local_83_checkpoint.py::test_matched_split_equals_uninterrupted[early-P]
+PASSED r1/tests/test_local_83_checkpoint.py::test_matched_split_equals_uninterrupted[early-L]
+PASSED r1/tests/test_local_83_checkpoint.py::test_matched_split_equals_uninterrupted[early-X]
+PASSED r1/tests/test_local_83_checkpoint.py::test_matched_split_equals_uninterrupted[middle-K]
+PASSED r1/tests/test_local_83_checkpoint.py::test_matched_split_equals_uninterrupted[middle-P]
+PASSED r1/tests/test_local_83_checkpoint.py::test_matched_split_equals_uninterrupted[middle-L]
+PASSED r1/tests/test_local_83_checkpoint.py::test_matched_split_equals_uninterrupted[middle-X]
+PASSED r1/tests/test_local_83_checkpoint.py::test_matched_split_equals_uninterrupted[late-K]
+PASSED r1/tests/test_local_83_checkpoint.py::test_matched_split_equals_uninterrupted[late-P]
+PASSED r1/tests/test_local_83_checkpoint.py::test_matched_split_equals_uninterrupted[late-L]
+PASSED r1/tests/test_local_83_checkpoint.py::test_matched_split_equals_uninterrupted[late-X]
+PASSED r1/tests/test_local_83_checkpoint.py::test_matched_split_equals_uninterrupted[last-K]
+PASSED r1/tests/test_local_83_checkpoint.py::test_matched_split_equals_uninterrupted[last-P]
+PASSED r1/tests/test_local_83_checkpoint.py::test_matched_split_equals_uninterrupted[last-L]
+PASSED r1/tests/test_local_83_checkpoint.py::test_matched_split_equals_uninterrupted[last-X]
+PASSED r1/tests/test_local_83_checkpoint.py::test_matched_split_equals_uninterrupted[multiple-K]
+PASSED r1/tests/test_local_83_checkpoint.py::test_matched_split_equals_uninterrupted[multiple-P]
+PASSED r1/tests/test_local_83_checkpoint.py::test_matched_split_equals_uninterrupted[multiple-L]
+PASSED r1/tests/test_local_83_checkpoint.py::test_matched_split_equals_uninterrupted[multiple-X]
+PASSED r1/tests/test_local_83_checkpoint.py::test_checkpoint_state_equals_true_loop_state[K]
+PASSED r1/tests/test_local_83_checkpoint.py::test_checkpoint_state_equals_true_loop_state[P]
+PASSED r1/tests/test_local_83_checkpoint.py::test_checkpoint_state_equals_true_loop_state[L]
+PASSED r1/tests/test_local_83_checkpoint.py::test_checkpoint_state_equals_true_loop_state[X]
+PASSED r1/tests/test_local_83_checkpoint.py::test_asymmetric_slowdown_with_resource_trigger
+PASSED r1/tests/test_local_83_checkpoint.py::test_control_two_uninterrupted_runs_differ_only_in_timing_derived_hash
+PASSED r1/tests/test_local_83_checkpoint.py::test_duplicate_resume_refused
+PASSED r1/tests/test_local_83_checkpoint.py::test_terminal_stop_never_overridden
+PASSED r1/tests/test_local_83_checkpoint.py::test_stale_identity_refused
+PASSED r1/tests/test_local_83_checkpoint.py::test_interrupted_checkpoint_write_refused[before_rename-checkpoint_missing]
+PASSED r1/tests/test_local_83_checkpoint.py::test_interrupted_checkpoint_write_refused[before_pointer-checkpoint_unpointed]
+PASSED r1/tests/test_local_83_checkpoint.py::test_interrupted_write_after_valid_checkpoint_is_ambiguous
+PASSED r1/tests/test_local_83_checkpoint.py::test_corrupt_checkpoint_refused
+PASSED r1/tests/test_local_83_checkpoint.py::test_in_flight_loss_stops_and_is_not_rolled_back
+PASSED r1/tests/test_local_83_checkpoint.py::test_dropping_state_is_detected[L-invocations-worker_accounting]
+PASSED r1/tests/test_local_83_checkpoint.py::test_dropping_state_is_detected[K-controller_inner-controller_state]
+PASSED r1/tests/test_local_83_checkpoint.py::test_dropping_state_is_detected[L-arm_object-None]
+PASSED r1/tests/test_local_83_checkpoint.py::test_dropping_state_is_detected[K-recorder-None]
+PASSED r1/tests/test_local_83_checkpoint.py::test_dropping_limits_is_refused_as_allowance_reset
+PASSED r1/tests/test_local_83_checkpoint.py::test_trigger_refuses_outcome_fields
+PASSED r1/tests/test_local_83_checkpoint.py::test_trigger_resource_ceiling
+PASSED r1/tests/test_local_83_checkpoint.py::test_boundary_refusals[change0-proposer send]
+PASSED r1/tests/test_local_83_checkpoint.py::test_boundary_refusals[change1-worker child]
+PASSED r1/tests/test_local_83_checkpoint.py::test_boundary_refusals[change2-audit is in progress]
+PASSED r1/tests/test_local_83_checkpoint.py::test_boundary_refusals[change3-already started]
+PASSED r1/tests/test_local_83_checkpoint.py::test_boundary_refusals[change4-pending_guard_released]
+PASSED r1/tests/test_local_83_checkpoint.py::test_boundary_refusals[change5-not 1..3]
+PASSED r1/tests/test_local_83_checkpoint.py::test_boundary_refuses_pending_guard
+PASSED r1/tests/test_local_83_checkpoint.py::test_release_must_be_confirmed
+PASSED r1/tests/test_local_83_checkpoint.py::test_no_replay_guard
+PASSED r1/tests/test_local_83_checkpoint.py::test_checkpoint_never_overwritten
+================== 59 passed, 1 warning in 162.51s (0:02:42) ===================
+rc=0

@@ -1,0 +1,26 @@
+.F.........                                                              [100%]
+=================================== FAILURES ===================================
+_ TestBoundaryObserver.test_campaign_pause_outside_the_observer_is_not_a_pause _
+
+self = <stage2.test_r1_boundary_observer.TestBoundaryObserver testMethod=test_campaign_pause_outside_the_observer_is_not_a_pause>
+
+    def test_campaign_pause_outside_the_observer_is_not_a_pause(self) -> None:
+        d = self._dir("worker-raise")
+>       with self.assertRaises(CampaignPause):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: CampaignPause not raised
+
+tests/stage2/test_r1_boundary_observer.py:223: AssertionError
+=============================== warnings summary ===============================
+../../card40-venv/venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+  .scratch/card40-venv/venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/stage2/test_r1_boundary_observer.py::TestBoundaryObserver::test_campaign_pause_outside_the_observer_is_not_a_pause
+1 failed, 10 passed, 1 warning in 0.23s
+rc=1

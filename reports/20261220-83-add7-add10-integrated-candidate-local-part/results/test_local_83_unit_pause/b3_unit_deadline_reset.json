@@ -1,0 +1,22 @@
+{
+ "held_total_card_s": 6590.0,
+ "split_second_segment": {
+  "action": "continue",
+  "card_seconds": 3590.0,
+  "deadline_card_seconds": 3600.0,
+  "remaining_after_count_gpu_h": 258.1694444444444,
+  "uncertain": false
+ },
+ "uninterrupted": {
+  "action": "budget_stop",
+  "card_seconds": 3600.0,
+  "deadline_card_seconds": 3600.0,
+  "interrupted": true,
+  "reason": "held_card_seconds_deadline",
+  "remaining_after_count_gpu_h": 259.0,
+  "scientific_outcome_assigned": false,
+  "stop_hook_result": {},
+  "uncertain": false,
+  "unit_id": "digits_mlp__s11300001"
+ }
+}

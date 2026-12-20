@@ -1,0 +1,17 @@
+#!/bin/zsh
+# Local -83 add. 7: commit the I1 harness candidate on 9bb4168 in the TMPDIR clone (detached), export its tree.
+set -eu
+A=/Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/local-83-a7
+H=/tmp/claude-501/h83a7
+git -C "$H" checkout -q --detach 9bb416805175149eb87b71f28d77530572aa4bce
+cp "$A/hsrc/src/autoresearch/control_plane/campaign.py" "$H/src/autoresearch/control_plane/campaign.py"
+cp "$A/hsrc/tests/stage2/test_r1_boundary_observer.py" "$H/tests/stage2/test_r1_boundary_observer.py"
+git -C "$H" add src/autoresearch/control_plane/campaign.py tests/stage2/test_r1_boundary_observer.py
+git -C "$H" -c user.name="Paper B Compute" -c user.email="compute@paperb.local" commit -q -F "$A/hmsg.txt"
+c=$(git -C "$H" rev-parse HEAD)
+echo "$c" > "$A/harness-commit.txt"
+echo "harness candidate $c"
+git -C "$H" diff --stat 9bb416805175149eb87b71f28d77530572aa4bce "$c"
+rm -rf "$A/hcand"; mkdir -p "$A/hcand"
+git -C "$H" archive "$c" -- . ':(exclude).gitmodules' | tar -x -C "$A/hcand"
+diff -rq "$A/hsrc/src" "$A/hcand/src" && echo "export matches mirror"

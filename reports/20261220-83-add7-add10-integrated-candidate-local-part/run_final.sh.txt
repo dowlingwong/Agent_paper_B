@@ -1,0 +1,42 @@
+#!/bin/zsh
+# Local -83 add. 7 Tier 2: every -83 file once at the final code (candidate harness), and the b4f release
+# tests at base ce5cfafdc (pinned harness 9bb4168) vs final (candidate harness 37dfc8f35). CPU only.
+set -u
+W=/Users/wongdowling/Documents/agent_paper_B-workers/local
+A="$W/.scratch/local-83-a7"
+SHA=$(tail -1 "$A/code-commits.txt")
+BASE=ce5cfafdc15ead02fd99a5a03d34f3e8ee9e680f
+PY="$W/.scratch/card40-venv/venv/bin/python"
+F="$A/final-$SHA"; TF="$A/at-$SHA"; TB="$A/at-base"
+rm -rf "$F" "$TF" "$TB"; mkdir -p "$F" "$TF" "$TB"
+git -C "$W" archive "$SHA" -- . ':(exclude).gitmodules' | tar -x -C "$TF"
+git -C "$W" archive "$BASE" -- . ':(exclude).gitmodules' | tar -x -C "$TB"
+echo "final $SHA base $BASE harness-candidate $(cat "$A/harness-commit.txt")" > "$F/versions.txt"
+grep -rlnE "b4f_checkpoint|b4f_ownership|b4f_state|local_83_" "$TF/r1" "$TF/tools" | sed "s#$TF/##" | sort > "$F/importers.txt"
+shasum -a 256 "$TF"/r1/c3/b4f_checkpoint.py "$TF"/r1/c3/b4f_state.py "$TF"/r1/c3/b4f_ownership.py "$TF"/r1/tests/local_83_*.py "$TF"/r1/tests/test_local_83_*.py | sed "s#$TF/##" > "$F/SHA256SUMS-code"
+shasum -a 256 "$A/hcand/src/autoresearch/control_plane/campaign.py" "$A/hcand/tests/stage2/test_r1_boundary_observer.py" | sed "s#$A/hcand/##" > "$F/SHA256SUMS-harness"
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1
+unset PYTHONPYCACHEPREFIX CUDA_VISIBLE_DEVICES
+release() {  # <tree> <harness> <log>
+  ( cd "$1" && AR_HARNESS_ROOT="$2" "$PY" -B -m pytest -p no:cacheprovider -q -rfE r1/tests/test_b4f_*.py > "$3" 2>&1; echo "rc=$?" >> "$3" )
+}
+release "$TB" "$A/hbase" "$F/release-base-ce5cfafdc.log" &
+release "$TF" "$A/hcand" "$F/release-final-${SHA:0:9}.log" &
+(
+  cd "$TF"
+  for f in test_local_83_checkpoint test_local_83_ktrace test_local_83_ownership test_local_83_dropped_fields \
+           test_local_83_optionb test_local_83_unit_pause test_local_83_missingness test_local_83_exposure \
+           test_local_83_state test_local_83_review_minors; do
+    AR_HARNESS_ROOT="$A/hcand" LOCAL83_RESULTS="$F/results/$f" "$PY" -B -m pytest -p no:cacheprovider -v -rA "r1/tests/$f.py" > "$F/$f.log" 2>&1
+    echo "rc=$?" >> "$F/$f.log"
+    echo "### $f: $(tail -2 "$F/$f.log" | head -1)"
+  done
+) &
+wait
+for l in "$F/release-base-ce5cfafdc.log" "$F/release-final-${SHA:0:9}.log"; do
+  grep -E "^(FAILED|ERROR) " "$l" | sed -E 's/ - .*//' | sort > "$l.failing"
+  echo "$(basename "$l"): $(tail -2 "$l" | head -1) | failing $(wc -l < "$l.failing")"
+done
+echo "new failing IDs in final:"
+comm -13 "$F/release-base-ce5cfafdc.log.failing" "$F/release-final-${SHA:0:9}.log.failing"
+cat "$F/importers.txt"

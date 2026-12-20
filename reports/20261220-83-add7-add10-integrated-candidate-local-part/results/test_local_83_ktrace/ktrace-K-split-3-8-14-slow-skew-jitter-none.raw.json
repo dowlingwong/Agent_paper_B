@@ -1,0 +1,602 @@
+[
+[
+"controller[2](E2 b1).payload.budget.worker_seconds_used",
+"0.012282374780625105",
+"0.060895165894180536"
+],
+[
+"controller[2](E2 b1).input_hash",
+"3a9bc3e16836e9a179a45c5ab0c3d00a477ac831fc2e33a94c3e2ae56d015178",
+"b8ddd2816a5cd563091936437a5ee45dbc6f08e8a09ebdcaa7b3cece740730c3"
+],
+[
+"controller[3](E0 b2).payload.budget.worker_seconds_used",
+"0.012282374780625105",
+"0.060895165894180536"
+],
+[
+"controller[3](E0 b2).input_hash",
+"98e3c5c2624e4dc3376e9c961527ce0f89a1f6d495f28398b58706c82267ca8d",
+"404b6f9b66ad63ef3a67c1a12132a52c829f9320d3659a3d730fb1809a074d87"
+],
+[
+"controller[4](E1 b2).payload.budget.worker_seconds_used",
+"0.012282374780625105",
+"0.060895165894180536"
+],
+[
+"controller[4](E1 b2).input_hash",
+"3acd25804fb9bcf7b0bb9aa516fc4317615a444056e1b0862a53fdcecbb1b7c5",
+"c0d48b1942a379394fbee31184fa1ee96fe37633742dcaf3727430ecb61a3a40"
+],
+[
+"controller[5](E2 b2).payload.budget.worker_seconds_used",
+"0.022424290888011456",
+"0.11987654073163867"
+],
+[
+"controller[5](E2 b2).input_hash",
+"e7488e29abe663be623a1f8f3317cb51dd76f7691969455ddbe7a7351648fb47",
+"20efe4362cdf747e09bf228ae6d4f12e67326fb8dc69484f2ba95d7145867677"
+],
+[
+"controller[6](E0 b3).payload.budget.worker_seconds_used",
+"0.022424290888011456",
+"0.11987654073163867"
+],
+[
+"controller[6](E0 b3).input_hash",
+"4ebb5ed32a99edf72ad1cbe49b9a363490f9bdb6ad0d6603898dd93f26c6aa16",
+"475c2a3f31055253dff88144ce5e7cf17eeecfda5eecbfb6887f0094943e5784"
+],
+[
+"controller[7](E1 b3).payload.budget.worker_seconds_used",
+"0.022424290888011456",
+"0.11987654073163867"
+],
+[
+"controller[7](E1 b3).input_hash",
+"76908032b278ba1aca3f765357ff28b6609741c1837afb67a89901dca387f18e",
+"abfc060928702729e145c34cc3126b9504524798443c9e7767e310eaf0aed8d4"
+],
+[
+"controller[8](E2 b3).payload.budget.worker_seconds_used",
+"0.03235791577026248",
+"12.519902862142771"
+],
+[
+"controller[8](E2 b3).input_hash",
+"71d49590e829c89c3b8a6d0b1debf4e40df63b5f378dff789bd79d4dbb3d4b9e",
+"17dd7fa94e910028f4bd5be00efa74072852615aa756c33586ba7b98769ab0dd"
+],
+[
+"controller[9](E0 b4).payload.budget.worker_seconds_used",
+"0.03235791577026248",
+"12.519902862142771"
+],
+[
+"controller[9](E0 b4).input_hash",
+"ee084945cb7c862caf860ce9ff99b374d86a7e4d0d7bfe894bed3992f76daac5",
+"d4c5f4d724f76b5e3fecf8cace82f3b2e77ac91c0ab077663b53d85f6cd62692"
+],
+[
+"controller[10](E1 b4).payload.budget.worker_seconds_used",
+"0.03235791577026248",
+"12.519902862142771"
+],
+[
+"controller[10](E1 b4).input_hash",
+"6e079bd4b0a92befc6415279b65773c51b482573923e39ff5e6091f2b4f2d937",
+"7c46f54f457296a1daa9c75a54503d289dcc62c25d6931b196f13e28c9d1ae8e"
+],
+[
+"controller[11](E2 b4).payload.budget.worker_seconds_used",
+"0.04302720772102475",
+"22.37278763158247"
+],
+[
+"controller[11](E2 b4).input_hash",
+"232eb33eab65dc0912fdeec03d7aa31614ffd747614b2e29dd164385a577bc80",
+"30e285df6cb6d25ba0ff328f64bce74ebc825eaaa5f309fe660cc55a480e9931"
+],
+[
+"controller[12](E0 b5).payload.budget.worker_seconds_used",
+"0.04302720772102475",
+"22.37278763158247"
+],
+[
+"controller[12](E0 b5).input_hash",
+"828ddcb288a7b282d1a64607e85a4aa661231b50b1c118758aa46e5067dbdce0",
+"8e2dbbe64edfc87ccb461d3a519602ec7710f54d74065db21bc95ad792b1b168"
+],
+[
+"controller[13](E1 b5).payload.budget.worker_seconds_used",
+"0.04302720772102475",
+"22.37278763158247"
+],
+[
+"controller[13](E1 b5).input_hash",
+"168f64808736b9c1ec5af0c94001b2ea5574ad60b8b0ed41d6b5a38218b1a85b",
+"f4e1fd84c8b85e684a7807b8d9230a931e5ba3ba23d568b77e71395904579181"
+],
+[
+"controller[14](E2 b5).payload.budget.worker_seconds_used",
+"0.05376170761883259",
+"33.72807375295088"
+],
+[
+"controller[14](E2 b5).input_hash",
+"07ad470c29a4cb578db12edf7bbf73521ba60b0e92386e744b3fab9c7a4f3a4b",
+"7bb1e7bad14726a453817624d64da277aca3b99fcdcfe0a29a2b4388607243de"
+],
+[
+"controller[15](E0 b6).payload.budget.worker_seconds_used",
+"0.05376170761883259",
+"33.72807375295088"
+],
+[
+"controller[15](E0 b6).input_hash",
+"0cfee5137cd35b16356e8af8dc381eb94ecbd1ca62b568155aa66f00208e329e",
+"1ced05350c2b18bf51e05129d1993dd2d7ab6921386a671e9836763f579aef22"
+],
+[
+"controller[16](E1 b6).payload.budget.worker_seconds_used",
+"0.05376170761883259",
+"33.72807375295088"
+],
+[
+"controller[16](E1 b6).input_hash",
+"f5b3d7cefb28db31242573eee34ed70dd1e5e6ea723da00189ac40f660c7687a",
+"8002552b229511533f5dc763c1e1d012dc728a4a72b86338528850528ee9e8af"
+],
+[
+"controller[17](E2 b6).payload.budget.worker_seconds_used",
+"0.06282724952325225",
+"43.715925849508494"
+],
+[
+"controller[17](E2 b6).input_hash",
+"12ec12c33d582c155ff86edeb044fd7b83bddf6a19927ec765f514e4e168d66e",
+"391c14079946074a1ab33b92b0f8f4f43c846cb22270023d165470c775fba078"
+],
+[
+"controller[18](E0 b7).payload.budget.worker_seconds_used",
+"0.06282724952325225",
+"43.715925849508494"
+],
+[
+"controller[18](E0 b7).input_hash",
+"a16a1af40732572e1c1609fe0f2f22bb85d31e3552422305bbdc330c42895d4b",
+"fbf312f856313ca811e2322559535a799853371e6f1b1dcac4c58f9fe2e57527"
+],
+[
+"controller[19](E1 b7).payload.budget.worker_seconds_used",
+"0.06282724952325225",
+"43.715925849508494"
+],
+[
+"controller[19](E1 b7).input_hash",
+"5b129a47bd7140d49f2185e20324274161438ca9c25a0897b34b286ee264c86a",
+"35f97c3c56813df19459b8ccb0d3e26e52e9dd7e1c595715fc49e48ca7ad7951"
+],
+[
+"controller[20](E2 b7).payload.budget.worker_seconds_used",
+"0.07396049983799458",
+"53.58238760335371"
+],
+[
+"controller[20](E2 b7).input_hash",
+"b799d58684732764ef31c73f5ed76966db6cf2fd37bc9a0936ff19f9c038b666",
+"3d51ec7db75290cf0c21dfc2fe6d69a87dc854ae74f8b897817353975f473020"
+],
+[
+"controller[21](E0 b8).payload.budget.worker_seconds_used",
+"0.07396049983799458",
+"53.58238760335371"
+],
+[
+"controller[21](E0 b8).input_hash",
+"35333ceb9752e55f4bfd33f8ac92faa24c07b8ce94c8cda3dd8714df8312c86c",
+"9157c6a0170eb7b31e9e9950736b18176e4d6dd7bb7a68ee2ce4586832f49001"
+],
+[
+"controller[22](E1 b8).payload.budget.worker_seconds_used",
+"0.07396049983799458",
+"53.58238760335371"
+],
+[
+"controller[22](E1 b8).input_hash",
+"ee236d0ad100da70470d189b4e9b03f19bd143ed97d0f632f96d31a72d0dd79e",
+"2077986fa5204d261bdd29b5378195afae466164dacc1361ddb658b69421bc99"
+],
+[
+"controller[23](E2 b8).payload.budget.worker_seconds_used",
+"0.08384949946776032",
+"54.823226584121585"
+],
+[
+"controller[23](E2 b8).input_hash",
+"6a2ea41c5e024de10d44a5fa171ef351cb02795ebbd4541788b6de6f6a54f591",
+"19323129d352ed9a9f38290fc435416e660433ba185272165be0f5570697acce"
+],
+[
+"controller[24](E0 b9).payload.budget.worker_seconds_used",
+"0.08384949946776032",
+"54.823226584121585"
+],
+[
+"controller[24](E0 b9).input_hash",
+"1ea7fddc073d4c88930588532127f8d13f3ece75970fdb59f953606d9aac8cbf",
+"47776a60eafc5ee16d9d1f55f097faddbb78cf256c3b718ac663f361cfda544e"
+],
+[
+"controller[25](E1 b9).payload.budget.worker_seconds_used",
+"0.08384949946776032",
+"54.823226584121585"
+],
+[
+"controller[25](E1 b9).input_hash",
+"8762c76d469e04e8f03539303f65549516990a7223dcb73a73ee2ef4de31ebbb",
+"b3aa968fd8dcda7cc4bdbee2fc57c248d538d7f027981c686950843412cabd1b"
+],
+[
+"controller[26](E2 b9).payload.budget.worker_seconds_used",
+"0.09398070722818375",
+"55.29425950348377"
+],
+[
+"controller[26](E2 b9).input_hash",
+"add80055520aced075f1aa2a88a57782384def88715caf2521581585baf9c6d2",
+"b3601701a2ae7e833a0eae7bb63c0b4baf25464410841bf40ae4f079b2deb207"
+],
+[
+"controller[27](E0 b10).payload.budget.worker_seconds_used",
+"0.09398070722818375",
+"55.29425950348377"
+],
+[
+"controller[27](E0 b10).input_hash",
+"0b02d125974a4a311dc0adacfce4e276d1f5583ce28b4176731b1e2a8301dadb",
+"17dac68581026c3ff753c6c70e57811a624838da91e7f0a3779be6dbeab0c8a8"
+],
+[
+"controller[28](E1 b10).payload.budget.worker_seconds_used",
+"0.09398070722818375",
+"55.29425950348377"
+],
+[
+"controller[28](E1 b10).input_hash",
+"10e5a2485d67123e89416f08fae57580d21925c5af96983520e9f8fa26eb40d8",
+"dc908def609b68f7724ab0f0598a68b937979673ceebbd4ba1aa92b25aaa5dee"
+],
+[
+"controller[29](E2 b10).payload.budget.worker_seconds_used",
+"0.10442829132080078",
+"56.99556657066569"
+],
+[
+"controller[29](E2 b10).input_hash",
+"545d384109a89fbedcae977341b9c42ddb1db21a30405db08f4172a489456fc2",
+"0ade24a89cba95cb5a8bdab7d134b05066f15a0c3cf6966e0d5932b409d72d2b"
+],
+[
+"controller[30](E0 b11).payload.budget.worker_seconds_used",
+"0.10442829132080078",
+"56.99556657066569"
+],
+[
+"controller[30](E0 b11).input_hash",
+"4f54d6d8b2acf7317da3c5d9aefa020ad4bd007033231d5e208c1f7f189e49f1",
+"9a261814537bf3fc2121de227f14d4459fc8cbd124b3dd5102eb772be95c5c48"
+],
+[
+"controller[31](E1 b11).payload.budget.worker_seconds_used",
+"0.10442829132080078",
+"56.99556657066569"
+],
+[
+"controller[31](E1 b11).input_hash",
+"2fcac73d7b124f4a60261621a359c85a787c5d59bf954325f74af310b77fa666",
+"217f836efbb2afdfe2e6becee0254f96db546717504b6a163e3083275ccbaac5"
+],
+[
+"controller[32](E2 b11).payload.budget.worker_seconds_used",
+"0.11414266610518098",
+"57.92842261865735"
+],
+[
+"controller[32](E2 b11).input_hash",
+"b4293bb1fb878bbcb2c4231e8ae6407c9e42315433278e12bf83ca0bb92833a3",
+"1d91d7fdef7fbdd77a031e71767aa093246cdc2bafd9f97691589332221ccf8c"
+],
+[
+"controller[33](E0 b12).payload.budget.worker_seconds_used",
+"0.11414266610518098",
+"57.92842261865735"
+],
+[
+"controller[33](E0 b12).input_hash",
+"5a0cc86d47c469497138444a80eadcd6aacb66e6b91a923175c48fc33278e273",
+"3524d90ce64d426f657536d99adce2104363a6e3ecc4a5de5f00f5dc22dd5341"
+],
+[
+"controller[34](E1 b12).payload.budget.worker_seconds_used",
+"0.11414266610518098",
+"57.92842261865735"
+],
+[
+"controller[34](E1 b12).input_hash",
+"740e64f5473f55b5d98d9812cd808168de7e6cd814b9a8ef8f396b3db9aa0e3a",
+"81d4d16c2dfecaa90272ae55b502ea9ba0c49092f1468c83b4dbf7f660e578e0"
+],
+[
+"controller[35](E0 b13).payload.budget.worker_seconds_used",
+"0.11414266610518098",
+"57.92842261865735"
+],
+[
+"controller[35](E0 b13).input_hash",
+"86d7adcda975a78455e625dff13791a0576a693a19e1d7f7dcdef9a0121fe343",
+"81a58d085bb770172a8fb6b6d1e71c7786404ec261abfd2c95d789f1438497d8"
+],
+[
+"controller[36](E1 b13).payload.budget.worker_seconds_used",
+"0.11414266610518098",
+"57.92842261865735"
+],
+[
+"controller[36](E1 b13).input_hash",
+"f84b0672bc57e2d65622a1a537e7e2ae77650b14f14568d83bb40c5aed9a5496",
+"487a4315a0a6606a23ca47cd06968b027e37263ed046a6049af500e1e45c9d6c"
+],
+[
+"controller[37](E2 b13).payload.budget.worker_seconds_used",
+"0.12406087387353182",
+"58.399662705138326"
+],
+[
+"controller[37](E2 b13).input_hash",
+"ea5f63e6a9cc997458dcab760e7c0520a9ffda45df89e1275f2c6de37e63768b",
+"f8d46871cd446bb78bb0d72958ffd15965d284b1c413251d8d3ffd91d1bf49a8"
+],
+[
+"controller[38](E0 b14).payload.budget.worker_seconds_used",
+"0.12406087387353182",
+"58.399662705138326"
+],
+[
+"controller[38](E0 b14).input_hash",
+"0091fe9906f48a232caa622122e3099fbf032466162d6554eb90b631b3235208",
+"66bece5b4b98fc4268159b4a507a942b658868a2b8a5200df1c39cf987df85de"
+],
+[
+"controller[39](E1 b14).payload.budget.worker_seconds_used",
+"0.12406087387353182",
+"58.399662705138326"
+],
+[
+"controller[39](E1 b14).input_hash",
+"01b9bba781e0b1832ad9a2af9a3fd230385e81651a9a0b1b0f742f81c3a9a284",
+"4e030085bad11133b03dc821ab966183d5bcff9b5d36e81a0bc729a1f6da07dc"
+],
+[
+"controller[40](E2 b14).payload.budget.worker_seconds_used",
+"0.13389537390321493",
+"58.41094474680722"
+],
+[
+"controller[40](E2 b14).input_hash",
+"1e169a7f98c6f897b2707cbed32430a3318dad9d3e5fd968c1b726e941079ba9",
+"bbd8c1477e03fb2baf8ecab4b7ef6779bb0efd85a94c5c674d9f9121a93964f1"
+],
+[
+"controller[41](E0 b15).payload.budget.worker_seconds_used",
+"0.13389537390321493",
+"58.41094474680722"
+],
+[
+"controller[41](E0 b15).input_hash",
+"fee6a0fe234ef5b9c749dc89bf5190a455dce7df2c7924589d49a85a641e83e2",
+"acf6bc98b5e1554dde32ea980a13805a80a38bdd5f7cca979251861232b3358d"
+],
+[
+"controller[42](E1 b15).payload.budget.worker_seconds_used",
+"0.13389537390321493",
+"58.41094474680722"
+],
+[
+"controller[42](E1 b15).input_hash",
+"ed71e58a1cb3b086ba64349497346e69ecf0a48e70b8901c1862e77be8ae83b9",
+"2ef76f71af5ee4167c468416a2d5b76537b01b69fdfc7ad43a38a54d5202321c"
+],
+[
+"controller[43](E2 b15).payload.budget.worker_seconds_used",
+"0.143713581841439",
+"58.42091483063996"
+],
+[
+"controller[43](E2 b15).input_hash",
+"7e25e941a8ae3fca382c0a664b0ad9e097a5af21ff48c2323c9946dd699da187",
+"3e9f2e02cb9b10338b58880d2543c758f78bccec1e732631fae1532b392b8540"
+],
+[
+"controller[44](E0 b16).payload.budget.worker_seconds_used",
+"0.143713581841439",
+"58.42091483063996"
+],
+[
+"controller[44](E0 b16).input_hash",
+"fd5082ad463200cf076ae1aaeb35c6927a3deebea4e7459392bcde2daa97e4c5",
+"32e06abc49b627550b3ddfdbaa562328e10f75b772b624bf123518c97689fc55"
+],
+[
+"controller[45](E1 b16).payload.budget.worker_seconds_used",
+"0.143713581841439",
+"58.42091483063996"
+],
+[
+"controller[45](E1 b16).input_hash",
+"ef1338d4ee9a95920de1740cbbf91cdc892eaf4c9e25caf1962490ac075158ee",
+"18a8cdff7498461fc8222f6fae10db7041053985d641adb45c6d6005b3f5d019"
+],
+[
+"controller[46](E2 b16).payload.budget.worker_seconds_used",
+"0.15416291449218988",
+"58.43123883055523"
+],
+[
+"controller[46](E2 b16).input_hash",
+"a0bd70e0b1fe9d7253247bc1c6429f2ad4472886bfe74c93f6f1c9a51fc49672",
+"057f9623ff04cc5fb3a2621880fd541a878eff2dc68c381df46df56712a687d5"
+],
+[
+"controller[47](E0 b17).payload.budget.worker_seconds_used",
+"0.15416291449218988",
+"58.43123883055523"
+],
+[
+"controller[47](E0 b17).input_hash",
+"2fd0dc33528a524d87648a1fde5a31eb2b5a2ca7b93a3a91965f328e8e299056",
+"811cfa2c497e2cf5de32323533c2e2570ddf29b29c05b465006cc6d45a3d7757"
+],
+[
+"controller[48](E1 b17).payload.budget.worker_seconds_used",
+"0.15416291449218988",
+"58.43123883055523"
+],
+[
+"controller[48](E1 b17).input_hash",
+"089fe73c3cd24e786f10d85640b5f1cb6c17c7874922b1c6f70d9c18b4a422f3",
+"84cd434c53c1df9aa2fea2b61ae9be61c1f857cdb82ba066b46a22f3f737ed2d"
+],
+[
+"controller[49](E2 b17).payload.budget.worker_seconds_used",
+"0.1641412489116192",
+"58.44096362218261"
+],
+[
+"controller[49](E2 b17).input_hash",
+"e97ae142efe79ba1482846c27720a5d5cc58f5a6b8b0f081e8085e1e4c20af60",
+"b5f98db64b6adda0fe2c264a0bae01cff4daa53949516c507093375fa4197685"
+],
+[
+"controller[50](E0 b18).payload.budget.worker_seconds_used",
+"0.1641412489116192",
+"58.44096362218261"
+],
+[
+"controller[50](E0 b18).input_hash",
+"d2c9ec7159186704805fa3cd912f205fcd1257e1b5436bf7292a6951808b0833",
+"a1786f6be7cc27578d684a609cbe6eb0b84a74ce437d09d19a232688e8fb280e"
+],
+[
+"controller[51](E1 b18).payload.budget.worker_seconds_used",
+"0.1641412489116192",
+"58.44096362218261"
+],
+[
+"controller[51](E1 b18).input_hash",
+"5bd961d0bf62a5f8a3bf773c0cb9c7cde6a8b829e5898afc3813c2415013dd5d",
+"9b7b85990396e5c5404cf30769f728e2808acbb9b7d4c4a28c4c4c0407b33bf6"
+],
+[
+"controller[52](E2 b18).payload.budget.worker_seconds_used",
+"0.1739287069067359",
+"58.45069487206638"
+],
+[
+"controller[52](E2 b18).input_hash",
+"dbd9cc939f847be6f06f032f6859cb43a4974993eea12f147a4f3849ded602d7",
+"025e19ee326f1f6fab2f9d44dfa4a04370e35d62afd1828ea55fd94e2a1c8717"
+],
+[
+"controller[53](E0 b19).payload.budget.worker_seconds_used",
+"0.1739287069067359",
+"58.45069487206638"
+],
+[
+"controller[53](E0 b19).input_hash",
+"6fbe6d0b571525dab85d23edd42769d77f7afe3c452f4922a16fcdc9d0303467",
+"06b97bce072644d1aee4880be875d3f1f9eb8768734ad761ac6765b4fa7e64d5"
+],
+[
+"controller[54](E1 b19).payload.budget.worker_seconds_used",
+"0.1739287069067359",
+"58.45069487206638"
+],
+[
+"controller[54](E1 b19).input_hash",
+"e9c4066ad0b704a8b52c7773cad0f24d20d5e59db525c0cf0fb7a433e621fbf2",
+"03fcf6ce73c43e289908f53a8db0d31e61b78aebc50d8a02a54799b24802d54c"
+],
+[
+"controller[55](E2 b19).payload.budget.worker_seconds_used",
+"0.18381279101595283",
+"58.460432164371014"
+],
+[
+"controller[55](E2 b19).input_hash",
+"b226fa987c8b5fe0468878a02eca142a2a0ededf0b918c0122e9e258b0bef923",
+"baf2377bc2f0e0ba515585fff927a9d74af3536b308e814dcdf3d0375f920615"
+],
+[
+"controller[56](E0 b20).payload.budget.worker_seconds_used",
+"0.18381279101595283",
+"58.460432164371014"
+],
+[
+"controller[56](E0 b20).input_hash",
+"56882ff038e6fc48926c6e7ea0ecc8867010d874c23712d24ea7c4bf3e27093a",
+"7029e12717996ea355914cc6dfacf51705ecd230bb30dab0426e37d8c4f8156e"
+],
+[
+"controller[57](E1 b20).payload.budget.worker_seconds_used",
+"0.18381279101595283",
+"58.460432164371014"
+],
+[
+"controller[57](E1 b20).input_hash",
+"e16fe1ceecf673f8c84c49740a41db251068532a66ed5d7cf1d4f17ce5a78c75",
+"b98452df322c1075d9218f70df1ca6de4e570f063af593216719db8b553ad1e2"
+],
+[
+"controller[58](E2 b20).payload.budget.worker_seconds_used",
+"0.1936994157731533",
+"58.46946945646778"
+],
+[
+"controller[58](E2 b20).input_hash",
+"940a0343b6b8488ebf9c31ea3ad1046fbf3a4ca363f7efad0a8c57f178a9f78d",
+"5fbf584441d591811dac4d530ee5d5c6ac7142c3e14067f668910f59ccb1486b"
+],
+[
+"controller[59](E0 b21).payload.budget.worker_seconds_used",
+"0.1936994157731533",
+"58.46946945646778"
+],
+[
+"controller[59](E0 b21).input_hash",
+"04072234015c0303e04fac835426cba1199c971f05324c873dcd52da22c3bd0d",
+"8d118d15d3171c692b43103ab4f90e84e0f7a31b20f7b4480627b0dccc23c788"
+],
+[
+"controller[60](E1 b21).payload.budget.worker_seconds_used",
+"0.1936994157731533",
+"58.46946945646778"
+],
+[
+"controller[60](E1 b21).input_hash",
+"61a0d71c4c949ef4cfca013e0d6ff54423aaf72007931a47699c6d4511c69504",
+"e64f3c82770ee8e07794f1d37da3b59c38ccd508beeac4e014ccf18737b97442"
+],
+[
+"controller[61](E2 b21).payload.budget.worker_seconds_used",
+"0.2052221237681806",
+"58.480050581507385"
+],
+[
+"controller[61](E2 b21).input_hash",
+"2f0b1cbd05e70246570f7b5cc8120c22cff336348cb11d69dfa81c972ef51c9d",
+"37cfd812f314b24baf38ac5b03e4a2552b1aff23a857daaf478522ee1c833348"
+]
+]

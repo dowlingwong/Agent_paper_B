@@ -1,0 +1,13 @@
+#!/bin/zsh
+# Local -83 add. 10: run the review-minor tests against the pre-fix tree f654c4c49 (each must fail there).
+set -u
+A=/Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/local-83-a7
+PY=/Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/card40-venv/venv/bin/python
+export AR_HARNESS_ROOT="$A/hcand"
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1
+unset PYTHONPYCACHEPREFIX CUDA_VISIBLE_DEVICES
+cd "$A/pre10"
+"$PY" -B -m pytest -p no:cacheprovider -q -rA r1/tests/test_local_83_review_minors.py > "$A/pre10-minors.log" 2>&1
+echo "rc=$?" >> "$A/pre10-minors.log"
+grep -E "^(PASSED|FAILED|ERROR) " "$A/pre10-minors.log" | sort | uniq -c | sort -rn | head -80
+tail -3 "$A/pre10-minors.log"

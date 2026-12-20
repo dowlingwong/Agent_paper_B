@@ -1,0 +1,10 @@
+{
+ "failed_calls": 1,
+ "first_divergence": null,
+ "full_ended": {
+  "detail": "connection reset after send",
+  "index": 13,
+  "position": 15,
+  "type": "TransportError"
+ }
+}

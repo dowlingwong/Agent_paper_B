@@ -1,0 +1,60 @@
+{
+ "guard_requests": 24,
+ "limits_counts": {
+  "forecasts": 0,
+  "manager_calls": 23,
+  "runs": 0
+ },
+ "meter_sent": 24,
+ "reservation": {
+  "arm_budget_ns": 5844163046400,
+  "completed": 23,
+  "last_refusal": null,
+  "open_sends": 0,
+  "refusals": 0,
+  "refused_retries": 0,
+  "sends": 24,
+  "spent_ns": 247720339170,
+  "within_budget": true,
+  "worst_send_ns": 73052038080
+ },
+ "summary": {
+  "answered_calls": 23,
+  "attempted_calls": 23,
+  "calls": 23,
+  "denominator": "attempted proposal calls (answered + failed); prediction r5 \u00a72",
+  "dropped_sends": 1,
+  "failed_call_rate": 0.0,
+  "failed_call_sends": 0,
+  "failed_calls": 0,
+  "failed_records_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  "generated_tokens": 4442,
+  "http_error_sends": 0,
+  "invalid": 3,
+  "invalid_proposal_rate": 0.2608695652173913,
+  "invalid_proposals": 6,
+  "invalid_rate": 0.13043478260869565,
+  "length": 3,
+  "length_rate": 0.13043478260869565,
+  "limit": 1024,
+  "prompt_tokens": 28855,
+  "refused_before_send": 0,
+  "refused_retries": 0,
+  "reservation": {
+   "arm_budget_ns": 5844163046400,
+   "completed": 23,
+   "last_refusal": null,
+   "open_sends": 0,
+   "refusals": 0,
+   "refused_retries": 0,
+   "sends": 24,
+   "spent_ns": 247720339170,
+   "within_budget": true,
+   "worst_send_ns": 73052038080
+  },
+  "retries": 1,
+  "revisions": 3,
+  "sends": 24,
+  "usage_complete": true
+ }
+}

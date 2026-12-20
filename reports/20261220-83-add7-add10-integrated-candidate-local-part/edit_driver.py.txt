@@ -1,0 +1,115 @@
+"""Local -83 add. 7: switch local_83_driver.py from frame inspection to the I1 boundary observer."""
+import sys
+from pathlib import Path
+
+p = Path(sys.argv[1])
+t = p.read_text()
+
+
+def rep(a, b, n=1):
+    global t
+    assert t.count(a) == n, (t.count(a), a[:80])
+    t = t.replace(a, b)
+
+
+rep('''* the pause is taken at the harness ``trial_started`` event of the next decision (before any
+  controller call); the loop state at that instant is read from the ``run_real_campaign`` frame
+  because the harness exposes no boundary hook (an interface point, see the note).
+''', '''* the pause is taken through the I1 harness candidate's ``boundary_observer`` (add. 7): after
+  the whole decision is durably committed and before any work of the next one, verified by the
+  harness and again by ``b4f_checkpoint.BoundaryObserver``.  No frame is read (batches 1-3 read
+  the ``run_real_campaign`` frame at ``trial_started``; that is removed).
+''')
+rep('''    "pause read from the run_real_campaign frame at trial_started (no harness boundary hook)",
+]''', '''    "harness=I1 candidate (boundary_observer); not the pinned 9bb4168",
+]''')
+rep('''class BoundaryPause(BaseException):
+    """Raised at the next decision's ``trial_started``; BaseException so no harness handler eats it."""
+
+
+''', '')
+start = t.index("class BoundaryStore:")
+end = t.index("def _b(data: bytes | None)")
+t = t[:start] + '''class LossStore:
+    """Event store proxy used only to inject an in-flight loss (it never pauses and reads no frame)."""
+
+    def __init__(self, inner, *, lose_at: tuple[int, str] | None):
+        self.inner = inner
+        self.path = inner.path
+        self.lose_at = lose_at
+
+    def append(self, event):
+        if (self.lose_at is not None and event.event_type == self.lose_at[1]
+                and str(event.trial_id or "").endswith(f"-trial-{self.lose_at[0]:03d}")):
+            self.inner.append(event)
+            raise InjectedLoss(f"process lost after {self.lose_at[1]} of decision {self.lose_at[0]}")
+        return self.inner.append(event)
+
+    def read_all(self):
+        return self.inner.read_all()
+
+
+def _caller_outstanding(kwargs):
+    """Caller-side effects that must be closed at a boundary (I1 'no effects outstanding')."""
+    def check(_state):
+        problems = []
+        mgr = kwargs.get("proposal_backend")
+        for obj in (_inner_chain(mgr) if mgr is not None else []):
+            res = getattr(obj, "send_reservation", None)
+            if res is not None and int(getattr(res, "open_sends", 0) or 0):
+                problems.append(f"{res.open_sends} open proposer send(s)")
+        return problems
+    return check
+
+
+''' + t[end:]
+rep('''    markers = [e["event_type"] for e in events if e["event_type"] in ("campaign_started", "campaign_completed")]
+    decision_events = [_norm({k: e[k] for k in ("trial_id", "event_type", "payload")}, roots)
+                       for e in events if e["event_type"] not in ("campaign_started", "campaign_completed")]''',
+    '''    segment_kinds = ("campaign_started", "campaign_completed", "campaign_paused")
+    markers = [e["event_type"] for e in events if e["event_type"] in segment_kinds]
+    decision_events = [_norm({k: e[k] for k in ("trial_id", "event_type", "payload")}, roots)
+                       for e in events if e["event_type"] not in segment_kinds]''')
+rep('''        CK.reconcile_once(claim, observed=dict(args.get("observed") or {}))
+        restore_files(doc, cdir, phase="pre")''', '''        CK.reconcile_once(claim, observed=dict(args.get("observed") or {}))
+        if not args.get("skip_paused_file_check"):
+            CK.verify_paused_files(doc, CK.blob_bytes(doc, "ledger"), CK.blob_bytes(doc, "events"))
+        restore_files(doc, cdir, phase="pre")''')
+rep('''    store = BoundaryStore(kwargs["event_store"], pause_at=pause_at,
+                          lose_at=None if lose is None else (int(lose[0]), str(lose[1])), deadline=deadline)
+    kwargs["event_store"] = store
+    t_ready = time.monotonic_ns()
+    status, paused, error = "complete", None, None
+    try:
+        HC.run_real_campaign(**kwargs)
+    except BoundaryPause as exc:
+        status, paused = "paused", int(exc.args[0])
+    except InjectedLoss as exc:''', '''    kwargs["event_store"] = LossStore(kwargs["event_store"],
+                                      lose_at=None if lose is None else (int(lose[0]), str(lose[1])))
+    trigger = CK.ProspectiveTrigger(pause_at=tuple(sorted(pause_at)))
+    observer = CK.BoundaryObserver(trigger, pause_exc=HC.CampaignPause, deadline_monotonic=deadline,
+                                   outstanding=_caller_outstanding(kwargs))
+    if not args.get("no_observer"):
+        kwargs["boundary_observer"] = observer
+    t_ready = time.monotonic_ns()
+    status, paused, error = "complete", None, None
+    try:
+        result = HC.run_real_campaign(**kwargs)
+        if result.paused:
+            status, paused = "paused", int(result.pause["next_budget_index"])
+            if observer.paused is None or observer.paused[0] != paused:
+                raise CK.CheckpointStop("pause_mismatch", "harness pause is not the observer's request")
+    except InjectedLoss as exc:''')
+rep('''    except Exception as exc:  # noqa: BLE001 - recorded, compared as an outcome
+        status, error = "error", f"{type(exc).__name__}: {exc}"''', '''    except CK.CheckpointStop:
+        raise
+    except Exception as exc:  # noqa: BLE001 - recorded, compared as an outcome
+        status, error = "error", f"{type(exc).__name__}: {exc}"''')
+rep('''"observed_boundaries": {str(k): v for k, v in store.observed.items()},''',
+    '''"observed_boundaries": {str(k): v for k, v in observer.observed.items()},''')
+rep('''        state = capture_state(comp, kwargs, store.paused_state)''',
+    '''        state = capture_state(comp, kwargs, observer.observed[paused])''')
+rep('''        trigger = CK.ProspectiveTrigger(pause_at=tuple(sorted(pause_at)))
+        segment = 0''', '''        segment = 0''')
+p.write_text(t)
+print("ok")

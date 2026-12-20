@@ -1,0 +1,41 @@
+{
+ "class": "loud_at_terminal",
+ "decisions_same": true,
+ "first_divergence": {
+  "field": "proposals",
+  "position": 12,
+  "split": "{'extra': {'context_sha256': 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855', 'deterministic_patch': True, 'llm_call': {'attempts': [{'dropped': False, 'raw': '7b2263686f69636573223a205b7b22696e646578223a20302c202266696e6973685f726561736f6e223a202273746f70222c20226d657373616765223",
+  "uninterrupted": "{'extra': {'context_sha256': 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855', 'deterministic_patch': True, 'llm_call': {'attempts': [{'dropped': False, 'raw': '7b2263686f69636573223a205b7b22696e646578223a20302c202266696e6973685f726561736f6e223a202273746f70222c20226d657373616765223"
+ },
+ "g1_call_records_same": false,
+ "meter_covers_answered": true,
+ "split_guard": 24,
+ "split_limits": {
+  "forecasts": 0,
+  "manager_calls": 23,
+  "runs": 0
+ },
+ "split_meter": 24,
+ "split_reservation": {
+  "arm_budget_ns": 5844163046400,
+  "completed": 11,
+  "last_refusal": null,
+  "open_sends": 0,
+  "refusals": 0,
+  "refused_retries": 0,
+  "sends": 11,
+  "spent_ns": 78577465920,
+  "within_budget": true,
+  "worst_send_ns": 73052038080
+ },
+ "split_summary": {
+  "answered_calls": null,
+  "attempted_calls": null,
+  "generated_tokens": null,
+  "invalid_proposals": null,
+  "prompt_tokens": null,
+  "sends": null
+ },
+ "summary_error": "ValueError: invalid \u00a74F proposal trace",
+ "summary_same": false
+}

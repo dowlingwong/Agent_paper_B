@@ -1,0 +1,114 @@
+{
+ "pauses": [
+  6,
+  13
+ ],
+ "reconciled": [
+  {
+   "checks": {
+    "guard.runs == limits.runs": {
+     "kind": "pair",
+     "left": 5,
+     "ok": true,
+     "right": 5
+    },
+    "invocations == harness worker_runs": {
+     "kind": "durable",
+     "left": 5,
+     "ok": true,
+     "right": 5
+    },
+    "limits.manager_calls == proposal events": {
+     "kind": "durable",
+     "left": 5,
+     "ok": true,
+     "right": 5
+    },
+    "limits.runs == invocations": {
+     "kind": "pair",
+     "left": 5,
+     "ok": true,
+     "right": 5
+    },
+    "meter.sent == guard.requests": {
+     "kind": "pair",
+     "left": 0,
+     "ok": true,
+     "right": 0
+    },
+    "search invocations == worker_started - synthetic": {
+     "kind": "durable",
+     "left": 5,
+     "ok": true,
+     "right": 5
+    },
+    "verify invocations == ledger verify runs": {
+     "kind": "durable",
+     "left": 0,
+     "ok": true,
+     "right": 0
+    }
+   },
+   "durable": {
+    "control_llm_calls": 0,
+    "ledger_records": 5,
+    "proposal_events": 5,
+    "verify_runs": 0,
+    "worker_started_events": 5
+   }
+  },
+  {
+   "checks": {
+    "guard.runs == limits.runs": {
+     "kind": "pair",
+     "left": 11,
+     "ok": true,
+     "right": 11
+    },
+    "invocations == harness worker_runs": {
+     "kind": "durable",
+     "left": 11,
+     "ok": true,
+     "right": 11
+    },
+    "limits.manager_calls == proposal events": {
+     "kind": "durable",
+     "left": 12,
+     "ok": true,
+     "right": 12
+    },
+    "limits.runs == invocations": {
+     "kind": "pair",
+     "left": 11,
+     "ok": true,
+     "right": 11
+    },
+    "meter.sent == guard.requests": {
+     "kind": "pair",
+     "left": 0,
+     "ok": true,
+     "right": 0
+    },
+    "search invocations == worker_started - synthetic": {
+     "kind": "durable",
+     "left": 11,
+     "ok": true,
+     "right": 11
+    },
+    "verify invocations == ledger verify runs": {
+     "kind": "durable",
+     "left": 0,
+     "ok": true,
+     "right": 0
+    }
+   },
+   "durable": {
+    "control_llm_calls": 0,
+    "ledger_records": 12,
+    "proposal_events": 12,
+    "verify_runs": 0,
+    "worker_started_events": 11
+   }
+  }
+ ]
+}

@@ -1,0 +1,1073 @@
+FFFFFFFFFFFFFFFFFFFFFFFFFF.FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF               [100%]
+=================================== FAILURES ===================================
+__________________ test_required_observation_sets_are_pinned ___________________
+
+    def test_required_observation_sets_are_pinned():
+>       assert tuple(CK.OBSERVATION_KEYS) == RECONCILE_OBS
+                     ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'r1.c3.b4f_checkpoint' has no attribute 'OBSERVATION_KEYS'
+
+r1/tests/test_local_83_review_minors.py:36: AttributeError
+____________ test_m1_reconcile_with_nothing_observed_is_incomplete _____________
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-746/test_m1_reconcile_with_nothing0')
+
+    def test_m1_reconcile_with_nothing_observed_is_incomplete(tmp_path):
+        root = tmp_path / "ck"
+        _ckpt(root)
+        claim = _claim(root)
+>       with pytest.raises(CheckpointStop) as exc:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE CheckpointStop
+
+r1/tests/test_local_83_review_minors.py:66: Failed
+_____ test_m1_each_missing_observation_is_incomplete[absent-ledger_sha256] _____
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-746/test_m1_each_missing_observati0')
+key = 'ledger_sha256', how = 'absent'
+
+    @pytest.mark.parametrize("key", RECONCILE_OBS)
+    @pytest.mark.parametrize("how", ["absent", "none"])
+    def test_m1_each_missing_observation_is_incomplete(tmp_path, key, how):
+        root = tmp_path / "ck"
+        doc = _ckpt(root)
+        obs = _clean(doc)
+        if how == "absent":
+            del obs[key]
+        else:
+            obs[key] = None
+>       with pytest.raises(CheckpointStop) as exc:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE CheckpointStop
+
+r1/tests/test_local_83_review_minors.py:83: Failed
+____ test_m1_each_missing_observation_is_incomplete[absent-ledger_records] _____
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-746/test_m1_each_missing_observati1')
+key = 'ledger_records', how = 'absent'
+
+    @pytest.mark.parametrize("key", RECONCILE_OBS)
+    @pytest.mark.parametrize("how", ["absent", "none"])
+    def test_m1_each_missing_observation_is_incomplete(tmp_path, key, how):
+        root = tmp_path / "ck"
+        doc = _ckpt(root)
+        obs = _clean(doc)
+        if how == "absent":
+            del obs[key]
+        else:
+            obs[key] = None
+>       with pytest.raises(CheckpointStop) as exc:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE CheckpointStop
+
+r1/tests/test_local_83_review_minors.py:83: Failed
+____ test_m1_each_missing_observation_is_incomplete[absent-pending_guards] _____
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-746/test_m1_each_missing_observati2')
+key = 'pending_guards', how = 'absent'
+
+    @pytest.mark.parametrize("key", RECONCILE_OBS)
+    @pytest.mark.parametrize("how", ["absent", "none"])
+    def test_m1_each_missing_observation_is_incomplete(tmp_path, key, how):
+        root = tmp_path / "ck"
+        doc = _ckpt(root)
+        obs = _clean(doc)
+        if how == "absent":
+            del obs[key]
+        else:
+            obs[key] = None
+>       with pytest.raises(CheckpointStop) as exc:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE CheckpointStop
+
+r1/tests/test_local_83_review_minors.py:83: Failed
+______ test_m1_each_missing_observation_is_incomplete[absent-other_owner] ______
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-746/test_m1_each_missing_observati3')
+key = 'other_owner', how = 'absent'
+
+    @pytest.mark.parametrize("key", RECONCILE_OBS)
+    @pytest.mark.parametrize("how", ["absent", "none"])
+    def test_m1_each_missing_observation_is_incomplete(tmp_path, key, how):
+        root = tmp_path / "ck"
+        doc = _ckpt(root)
+        obs = _clean(doc)
+        if how == "absent":
+            del obs[key]
+        else:
+            obs[key] = None
+>       with pytest.raises(CheckpointStop) as exc:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE CheckpointStop
+
+r1/tests/test_local_83_review_minors.py:83: Failed
+__ test_m1_each_missing_observation_is_incomplete[absent-unknown_remote_jobs] __
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-746/test_m1_each_missing_observati4')
+key = 'unknown_remote_jobs', how = 'absent'
+
+    @pytest.mark.parametrize("key", RECONCILE_OBS)
+    @pytest.mark.parametrize("how", ["absent", "none"])
+    def test_m1_each_missing_observation_is_incomplete(tmp_path, key, how):
+        root = tmp_path / "ck"
+        doc = _ckpt(root)
+        obs = _clean(doc)
+        if how == "absent":
+            del obs[key]
+        else:
+            obs[key] = None
+>       with pytest.raises(CheckpointStop) as exc:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE CheckpointStop
+
+r1/tests/test_local_83_review_minors.py:83: Failed
+___ test_m1_each_missing_observation_is_incomplete[absent-later_checkpoint] ____
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-746/test_m1_each_missing_observati5')
+key = 'later_checkpoint', how = 'absent'
+
+    @pytest.mark.parametrize("key", RECONCILE_OBS)
+    @pytest.mark.parametrize("how", ["absent", "none"])
+    def test_m1_each_missing_observation_is_incomplete(tmp_path, key, how):
+        root = tmp_path / "ck"
+        doc = _ckpt(root)
+        obs = _clean(doc)
+        if how == "absent":
+            del obs[key]
+        else:
+            obs[key] = None
+>       with pytest.raises(CheckpointStop) as exc:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE CheckpointStop
+
+r1/tests/test_local_83_review_minors.py:83: Failed
+______ test_m1_each_missing_observation_is_incomplete[none-ledger_sha256] ______
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-746/test_m1_each_missing_observati6')
+key = 'ledger_sha256', how = 'none'
+
+    @pytest.mark.parametrize("key", RECONCILE_OBS)
+    @pytest.mark.parametrize("how", ["absent", "none"])
+    def test_m1_each_missing_observation_is_incomplete(tmp_path, key, how):
+        root = tmp_path / "ck"
+        doc = _ckpt(root)
+        obs = _clean(doc)
+        if how == "absent":
+            del obs[key]
+        else:
+            obs[key] = None
+>       with pytest.raises(CheckpointStop) as exc:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE CheckpointStop
+
+r1/tests/test_local_83_review_minors.py:83: Failed
+_____ test_m1_each_missing_observation_is_incomplete[none-ledger_records] ______
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-746/test_m1_each_missing_observati7')
+key = 'ledger_records', how = 'none'
+
+    @pytest.mark.parametrize("key", RECONCILE_OBS)
+    @pytest.mark.parametrize("how", ["absent", "none"])
+    def test_m1_each_missing_observation_is_incomplete(tmp_path, key, how):
+        root = tmp_path / "ck"
+        doc = _ckpt(root)
+        obs = _clean(doc)
+        if how == "absent":
+            del obs[key]
+        else:
+            obs[key] = None
+        with pytest.raises(CheckpointStop) as exc:
+>           CK.reconcile_once(_claim(root), observed=obs)
+
+r1/tests/test_local_83_review_minors.py:84: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+claim = <r1.c3.b4f_checkpoint.ResumeClaim object at 0x107e0c470>
+observed = {'ledger_sha256': '101a580b2d0d1ef2438f7905aeb85255cbf444e69bf82e790996af3fc842b8bb', 'ledger_records': None, 'pending_guards': [], 'other_owner': [], ...}
+
+    def reconcile_once(claim: ResumeClaim, *, observed: Mapping[str, Any]) -> dict[str, Any]:
+        """Compare the observed world with the checkpoint once, before anything is reacquired."""
+        if claim.reconciled:
+            raise CheckpointStop("reconcile_repeated", "reconciliation runs exactly once per claim")
+        doc = claim.doc
+        problems: list[str] = []
+        want_ledger = doc["files"].get("ledger", {}).get("sha256")
+        if observed.get("ledger_sha256") not in (None, want_ledger):
+            problems.append("live ledger differs from the checkpoint (completed or partial work after the pause)")
+>       if int(observed.get("ledger_records", doc["boundary"]["ledger_records"])) != doc["boundary"]["ledger_records"]:
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: int() argument must be a string, a bytes-like object or a real number, not 'NoneType'
+
+r1/c3/b4f_checkpoint.py:551: TypeError
+_____ test_m1_each_missing_observation_is_incomplete[none-pending_guards] ______
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-746/test_m1_each_missing_observati8')
+key = 'pending_guards', how = 'none'
+
+    @pytest.mark.parametrize("key", RECONCILE_OBS)
+    @pytest.mark.parametrize("how", ["absent", "none"])
+    def test_m1_each_missing_observation_is_incomplete(tmp_path, key, how):
+        root = tmp_path / "ck"
+        doc = _ckpt(root)
+        obs = _clean(doc)
+        if how == "absent":
+            del obs[key]
+        else:
+            obs[key] = None
+>       with pytest.raises(CheckpointStop) as exc:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE CheckpointStop
+
+r1/tests/test_local_83_review_minors.py:83: Failed
+_______ test_m1_each_missing_observation_is_incomplete[none-other_owner] _______
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-746/test_m1_each_missing_observati9')
+key = 'other_owner', how = 'none'
+
+    @pytest.mark.parametrize("key", RECONCILE_OBS)
+    @pytest.mark.parametrize("how", ["absent", "none"])
+    def test_m1_each_missing_observation_is_incomplete(tmp_path, key, how):
+        root = tmp_path / "ck"
+        doc = _ckpt(root)
+        obs = _clean(doc)
+        if how == "absent":
+            del obs[key]
+        else:
+            obs[key] = None
+>       with pytest.raises(CheckpointStop) as exc:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE CheckpointStop
+
+r1/tests/test_local_83_review_minors.py:83: Failed
+___ test_m1_each_missing_observation_is_incomplete[none-unknown_remote_jobs] ___
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-746/test_m1_each_missing_observati10')
+key = 'unknown_remote_jobs', how = 'none'
+
+    @pytest.mark.parametrize("key", RECONCILE_OBS)
+    @pytest.mark.parametrize("how", ["absent", "none"])
+    def test_m1_each_missing_observation_is_incomplete(tmp_path, key, how):
+        root = tmp_path / "ck"
+        doc = _ckpt(root)
+        obs = _clean(doc)
+        if how == "absent":
+            del obs[key]
+        else:
+            obs[key] = None
+>       with pytest.raises(CheckpointStop) as exc:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE CheckpointStop
+
+r1/tests/test_local_83_review_minors.py:83: Failed
+____ test_m1_each_missing_observation_is_incomplete[none-later_checkpoint] _____
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-746/test_m1_each_missing_observati11')
+key = 'later_checkpoint', how = 'none'
+
+    @pytest.mark.parametrize("key", RECONCILE_OBS)
+    @pytest.mark.parametrize("how", ["absent", "none"])
+    def test_m1_each_missing_observation_is_incomplete(tmp_path, key, how):
+        root = tmp_path / "ck"
+        doc = _ckpt(root)
+        obs = _clean(doc)
+        if how == "absent":
+            del obs[key]
+        else:
+            obs[key] = None
+>       with pytest.raises(CheckpointStop) as exc:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE CheckpointStop
+
+r1/tests/test_local_83_review_minors.py:83: Failed
+_____ test_m1_an_ill_typed_observation_is_incomplete[pending_guards-False] _____
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-746/test_m1_an_ill_typed_observati0')
+key = 'pending_guards', value = False
+
+    @pytest.mark.parametrize("key,value", [("pending_guards", False), ("other_owner", ""), ("later_checkpoint", 0),
+                                           ("ledger_records", "1"), ("ledger_sha256", "x")])
+    def test_m1_an_ill_typed_observation_is_incomplete(tmp_path, key, value):
+        root = tmp_path / "ck"
+        doc = _ckpt(root)
+>       with pytest.raises(CheckpointStop) as exc:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE CheckpointStop
+
+r1/tests/test_local_83_review_minors.py:93: Failed
+_________ test_m1_an_ill_typed_observation_is_incomplete[other_owner-] _________
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-746/test_m1_an_ill_typed_observati1')
+key = 'other_owner', value = ''
+
+    @pytest.mark.parametrize("key,value", [("pending_guards", False), ("other_owner", ""), ("later_checkpoint", 0),
+                                           ("ledger_records", "1"), ("ledger_sha256", "x")])
+    def test_m1_an_ill_typed_observation_is_incomplete(tmp_path, key, value):
+        root = tmp_path / "ck"
+        doc = _ckpt(root)
+>       with pytest.raises(CheckpointStop) as exc:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE CheckpointStop
+
+r1/tests/test_local_83_review_minors.py:93: Failed
+______ test_m1_an_ill_typed_observation_is_incomplete[later_checkpoint-0] ______
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-746/test_m1_an_ill_typed_observati2')
+key = 'later_checkpoint', value = 0
+
+    @pytest.mark.parametrize("key,value", [("pending_guards", False), ("other_owner", ""), ("later_checkpoint", 0),
+                                           ("ledger_records", "1"), ("ledger_sha256", "x")])
+    def test_m1_an_ill_typed_observation_is_incomplete(tmp_path, key, value):
+        root = tmp_path / "ck"
+        doc = _ckpt(root)
+>       with pytest.raises(CheckpointStop) as exc:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE CheckpointStop
+
+r1/tests/test_local_83_review_minors.py:93: Failed
+_______ test_m1_an_ill_typed_observation_is_incomplete[ledger_records-1] _______
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-746/test_m1_an_ill_typed_observati3')
+key = 'ledger_records', value = '1'
+
+    @pytest.mark.parametrize("key,value", [("pending_guards", False), ("other_owner", ""), ("later_checkpoint", 0),
+                                           ("ledger_records", "1"), ("ledger_sha256", "x")])
+    def test_m1_an_ill_typed_observation_is_incomplete(tmp_path, key, value):
+        root = tmp_path / "ck"
+        doc = _ckpt(root)
+>       with pytest.raises(CheckpointStop) as exc:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE CheckpointStop
+
+r1/tests/test_local_83_review_minors.py:93: Failed
+_______ test_m1_an_ill_typed_observation_is_incomplete[ledger_sha256-x] ________
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-746/test_m1_an_ill_typed_observati4')
+key = 'ledger_sha256', value = 'x'
+
+    @pytest.mark.parametrize("key,value", [("pending_guards", False), ("other_owner", ""), ("later_checkpoint", 0),
+                                           ("ledger_records", "1"), ("ledger_sha256", "x")])
+    def test_m1_an_ill_typed_observation_is_incomplete(tmp_path, key, value):
+        root = tmp_path / "ck"
+        doc = _ckpt(root)
+        with pytest.raises(CheckpointStop) as exc:
+            CK.reconcile_once(_claim(root), observed={**_clean(doc), key: value})
+>       assert exc.value.reason == "reconcile_incomplete"
+E       AssertionError: assert 'reconcile_failed' == 'reconcile_incomplete'
+E         
+E         - reconcile_incomplete
+E         + reconcile_failed
+
+r1/tests/test_local_83_review_minors.py:95: AssertionError
+________________ test_m1_complete_clean_observations_reconcile _________________
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-746/test_m1_complete_clean_observa0')
+
+    def test_m1_complete_clean_observations_reconcile(tmp_path):
+        root = tmp_path / "ck"
+        doc = _ckpt(root)
+        rec = CK.reconcile_once(_claim(root), observed=_clean(doc))
+>       assert rec["problems"] == [] and rec["incomplete"] == []
+                                         ^^^^^^^^^^^^^^^^^
+E       KeyError: 'incomplete'
+
+r1/tests/test_local_83_review_minors.py:102: KeyError
+__________________ test_m1_driver_reconciles_against_the_disk __________________
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-746/test_m1_driver_reconciles_agai0')
+
+    def test_m1_driver_reconciles_against_the_disk(tmp_path):
+        ckpt = tmp_path / "ckpt"
+        seg0 = drive(tmp_path, "s0", {"mode": "segment", "arm": "L", "root": str(tmp_path / "s0"),
+                                      "ckpt_root": str(ckpt), "pause_at": [4]})
+        assert seg0["status"] == "paused"
+        out = drive(tmp_path, "r1", {"mode": "resume", "arm": "L", "root": str(tmp_path / "r1"),
+                                     "ckpt_root": str(ckpt), "prior_roots": [str(tmp_path / "s0")]})
+        assert out["status"] == "complete", out
+>       obs = out["reconcile"]["observed"]
+              ^^^^^^^^^^^^^^^^
+E       KeyError: 'reconcile'
+
+r1/tests/test_local_83_review_minors.py:113: KeyError
+___________ test_m1_driver_refuses_an_unobserved_key[pending_guards] ___________
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-746/test_m1_driver_refuses_an_unob0')
+key = 'pending_guards'
+
+    @pytest.mark.parametrize("key", ["pending_guards", "ledger_sha256", "later_checkpoint"])
+    def test_m1_driver_refuses_an_unobserved_key(tmp_path, key):
+        ckpt = tmp_path / "ckpt"
+        drive(tmp_path, "s0", {"mode": "segment", "arm": "L", "root": str(tmp_path / "s0"),
+                               "ckpt_root": str(ckpt), "pause_at": [4]})
+        out = drive(tmp_path, "r1", {"mode": "resume", "arm": "L", "root": str(tmp_path / "r1"),
+                                     "ckpt_root": str(ckpt), "unobserve": [key]})
+>       assert out["status"] == "refused" and out["reason"] == "reconcile_incomplete", out
+E       AssertionError: {'dropped_report': None, 'error': None, 'mode': 'resume', 'observed_boundaries': {'10': {'budget_total': 80, 'compute_...es': 35751, 'ledger_sha256': 'ae4b84423b48b9d8ee2348ea0966d3b6a276890e70673f5084bec8e6591301c1', ...}, ...}, ...}, ...}
+E       assert ('complete' == 'refused'
+E         
+E         - refused
+E         + complete)
+
+r1/tests/test_local_83_review_minors.py:129: AssertionError
+___________ test_m1_driver_refuses_an_unobserved_key[ledger_sha256] ____________
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-746/test_m1_driver_refuses_an_unob1')
+key = 'ledger_sha256'
+
+    @pytest.mark.parametrize("key", ["pending_guards", "ledger_sha256", "later_checkpoint"])
+    def test_m1_driver_refuses_an_unobserved_key(tmp_path, key):
+        ckpt = tmp_path / "ckpt"
+        drive(tmp_path, "s0", {"mode": "segment", "arm": "L", "root": str(tmp_path / "s0"),
+                               "ckpt_root": str(ckpt), "pause_at": [4]})
+        out = drive(tmp_path, "r1", {"mode": "resume", "arm": "L", "root": str(tmp_path / "r1"),
+                                     "ckpt_root": str(ckpt), "unobserve": [key]})
+>       assert out["status"] == "refused" and out["reason"] == "reconcile_incomplete", out
+E       AssertionError: {'dropped_report': None, 'error': None, 'mode': 'resume', 'observed_boundaries': {'10': {'budget_total': 80, 'compute_...es': 35751, 'ledger_sha256': '4c6cb428220cd5c7b20c320d864f09d6dbdc59c585b3daa03427ea7049e1eb5b', ...}, ...}, ...}, ...}
+E       assert ('complete' == 'refused'
+E         
+E         - refused
+E         + complete)
+
+r1/tests/test_local_83_review_minors.py:129: AssertionError
+__________ test_m1_driver_refuses_an_unobserved_key[later_checkpoint] __________
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-746/test_m1_driver_refuses_an_unob2')
+key = 'later_checkpoint'
+
+    @pytest.mark.parametrize("key", ["pending_guards", "ledger_sha256", "later_checkpoint"])
+    def test_m1_driver_refuses_an_unobserved_key(tmp_path, key):
+        ckpt = tmp_path / "ckpt"
+        drive(tmp_path, "s0", {"mode": "segment", "arm": "L", "root": str(tmp_path / "s0"),
+                               "ckpt_root": str(ckpt), "pause_at": [4]})
+        out = drive(tmp_path, "r1", {"mode": "resume", "arm": "L", "root": str(tmp_path / "r1"),
+                                     "ckpt_root": str(ckpt), "unobserve": [key]})
+>       assert out["status"] == "refused" and out["reason"] == "reconcile_incomplete", out
+E       AssertionError: {'dropped_report': None, 'error': None, 'mode': 'resume', 'observed_boundaries': {'10': {'budget_total': 80, 'compute_...es': 35751, 'ledger_sha256': '3bacc3e656c15a1543d2ed26ed7bb8fedc87641727a9a5540128d2159fb7fd53', ...}, ...}, ...}, ...}
+E       assert ('complete' == 'refused'
+E         
+E         - refused
+E         + complete)
+
+r1/tests/test_local_83_review_minors.py:129: AssertionError
+___________ test_m1_driver_refuses_when_the_live_campaign_is_unknown ___________
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-746/test_m1_driver_refuses_when_th0')
+
+    def test_m1_driver_refuses_when_the_live_campaign_is_unknown(tmp_path):
+        ckpt = tmp_path / "ckpt"
+        drive(tmp_path, "s0", {"mode": "segment", "arm": "L", "root": str(tmp_path / "s0"),
+                               "ckpt_root": str(ckpt), "pause_at": [4]})
+>       (ckpt / "LIVE").unlink()
+
+r1/tests/test_local_83_review_minors.py:136: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-746/test_m1_driver_refuses_when_th0/ckpt/LIVE')
+missing_ok = False
+
+    def unlink(self, missing_ok=False):
+        """
+        Remove this file or link.
+        If the path is a directory, use rmdir() instead.
+        """
+        try:
+>           os.unlink(self)
+E           FileNotFoundError: [Errno 2] No such file or directory: '/private/tmp/claude-501/pytest-of-wongdowling/pytest-746/test_m1_driver_refuses_when_th0/ckpt/LIVE'
+
+/opt/homebrew/Cellar/python@3.12/3.12.8/Frameworks/Python.framework/Versions/3.12/lib/python3.12/pathlib.py:1342: FileNotFoundError
+______________ test_m1_in_flight_loss_is_refused_from_disk_alone _______________
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-746/test_m1_in_flight_loss_is_refu0')
+
+    def test_m1_in_flight_loss_is_refused_from_disk_alone(tmp_path):
+        """No injected observation: the resume itself sees decisions 4..6 and the open guard of 7 on disk."""
+        ckpt = tmp_path / "ckpt"
+        drive(tmp_path, "s0", {"mode": "segment", "arm": "L", "root": str(tmp_path / "s0"),
+                               "ckpt_root": str(ckpt), "pause_at": [4]})
+        lost = drive(tmp_path, "s1", {"mode": "resume", "arm": "L", "root": str(tmp_path / "s1"),
+                                      "ckpt_root": str(ckpt), "lose_at": [7, "worker_started"]})
+        assert lost["status"] == "lost"
+        (ckpt / "resume-000.claim").unlink()  # even a fresh claim, with no earlier claimant
+        (ckpt / "reconcile-000.json").unlink()
+        out = drive(tmp_path, "s2", {"mode": "resume", "arm": "L", "root": str(tmp_path / "s2"),
+                                     "ckpt_root": str(ckpt)})
+>       assert out["status"] == "refused" and out["reason"] == "reconcile_failed", out
+E       AssertionError: {'dropped_report': None, 'error': None, 'mode': 'resume', 'observed_boundaries': {'10': {'budget_total': 80, 'compute_...es': 35751, 'ledger_sha256': '49aa0595a8616668d0e2426a0218471aef722d3fbccdc93b9024830f790332ee', ...}, ...}, ...}, ...}
+E       assert ('complete' == 'refused'
+E         
+E         - refused
+E         + complete)
+
+r1/tests/test_local_83_review_minors.py:154: AssertionError
+_______________ test_m2_each_absent_field_stops[ledger_records] ________________
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-746/test_m2_each_absent_field_stop0')
+key = 'ledger_records'
+
+    @pytest.mark.parametrize("key", EVICTION_OBS)
+    def test_m2_each_absent_field_stops(tmp_path, key):
+        doc = _ckpt(tmp_path / "ck")
+        obs = _evict_obs(doc)
+        del obs[key]
+        out = O.classify_eviction(at="between", checkpoint=doc, observed=obs)
+>       assert out["classification"] == "stop" and out["reason"] == "observation_incomplete", out
+E       AssertionError: {'classification': 'stop', 'reason': 'subsequent_effects', 'detail': 'ledger None records vs checkpoint 1'}
+E       assert ('stop' == 'stop'
+E         
+E           stop and 'subsequent_effects' == 'observation_incomplete'
+E         
+E         - observation_incomplete
+E         + subsequent_effects)
+
+r1/tests/test_local_83_review_minors.py:178: AssertionError
+________________ test_m2_each_absent_field_stops[ledger_sha256] ________________
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-746/test_m2_each_absent_field_stop1')
+key = 'ledger_sha256'
+
+    @pytest.mark.parametrize("key", EVICTION_OBS)
+    def test_m2_each_absent_field_stops(tmp_path, key):
+        doc = _ckpt(tmp_path / "ck")
+        obs = _evict_obs(doc)
+        del obs[key]
+        out = O.classify_eviction(at="between", checkpoint=doc, observed=obs)
+>       assert out["classification"] == "stop" and out["reason"] == "observation_incomplete", out
+E       AssertionError: {'classification': 'stop', 'reason': 'subsequent_effects', 'detail': 'ledger 1 records vs checkpoint 1'}
+E       assert ('stop' == 'stop'
+E         
+E           stop and 'subsequent_effects' == 'observation_incomplete'
+E         
+E         - observation_incomplete
+E         + subsequent_effects)
+
+r1/tests/test_local_83_review_minors.py:178: AssertionError
+_______________ test_m2_each_absent_field_stops[pending_guards] ________________
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-746/test_m2_each_absent_field_stop2')
+key = 'pending_guards'
+
+    @pytest.mark.parametrize("key", EVICTION_OBS)
+    def test_m2_each_absent_field_stops(tmp_path, key):
+        doc = _ckpt(tmp_path / "ck")
+        obs = _evict_obs(doc)
+        del obs[key]
+        out = O.classify_eviction(at="between", checkpoint=doc, observed=obs)
+>       assert out["classification"] == "stop" and out["reason"] == "observation_incomplete", out
+E       AssertionError: {'classification': 'pause', 'reason': 'clean_boundary', 'checkpoint_sha256': '491f773afbe770a614bce753da879260cfc03e2d38abcec857d5b91a4bce0cd6'}
+E       assert ('pause' == 'stop'
+E         
+E         - stop
+E         + pause)
+
+r1/tests/test_local_83_review_minors.py:178: AssertionError
+________ test_m2_each_absent_field_stops[commit_events_after_boundary] _________
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-746/test_m2_each_absent_field_stop3')
+key = 'commit_events_after_boundary'
+
+    @pytest.mark.parametrize("key", EVICTION_OBS)
+    def test_m2_each_absent_field_stops(tmp_path, key):
+        doc = _ckpt(tmp_path / "ck")
+        obs = _evict_obs(doc)
+        del obs[key]
+        out = O.classify_eviction(at="between", checkpoint=doc, observed=obs)
+>       assert out["classification"] == "stop" and out["reason"] == "observation_incomplete", out
+E       AssertionError: {'classification': 'pause', 'reason': 'clean_boundary', 'checkpoint_sha256': '491f773afbe770a614bce753da879260cfc03e2d38abcec857d5b91a4bce0cd6'}
+E       assert ('pause' == 'stop'
+E         
+E         - stop
+E         + pause)
+
+r1/tests/test_local_83_review_minors.py:178: AssertionError
+_______________ test_m2_each_absent_field_stops[late_completion] _______________
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-746/test_m2_each_absent_field_stop4')
+key = 'late_completion'
+
+    @pytest.mark.parametrize("key", EVICTION_OBS)
+    def test_m2_each_absent_field_stops(tmp_path, key):
+        doc = _ckpt(tmp_path / "ck")
+        obs = _evict_obs(doc)
+        del obs[key]
+        out = O.classify_eviction(at="between", checkpoint=doc, observed=obs)
+>       assert out["classification"] == "stop" and out["reason"] == "observation_incomplete", out
+E       AssertionError: {'classification': 'pause', 'reason': 'clean_boundary', 'checkpoint_sha256': '491f773afbe770a614bce753da879260cfc03e2d38abcec857d5b91a4bce0cd6'}
+E       assert ('pause' == 'stop'
+E         
+E         - stop
+E         + pause)
+
+r1/tests/test_local_83_review_minors.py:178: AssertionError
+______________ test_m2_each_absent_field_stops[handback_verified] ______________
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-746/test_m2_each_absent_field_stop5')
+key = 'handback_verified'
+
+    @pytest.mark.parametrize("key", EVICTION_OBS)
+    def test_m2_each_absent_field_stops(tmp_path, key):
+        doc = _ckpt(tmp_path / "ck")
+        obs = _evict_obs(doc)
+        del obs[key]
+        out = O.classify_eviction(at="between", checkpoint=doc, observed=obs)
+>       assert out["classification"] == "stop" and out["reason"] == "observation_incomplete", out
+E       AssertionError: {'classification': 'stop', 'reason': 'handback_unverified', 'detail': ''}
+E       assert ('stop' == 'stop'
+E         
+E           stop and 'handback_unverified' == 'observation_incomplete'
+E         
+E         - observation_incomplete
+E         + handback_unverified)
+
+r1/tests/test_local_83_review_minors.py:178: AssertionError
+______________ test_m2_ill_typed_field_stops[late_completion-no] _______________
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-746/test_m2_ill_typed_field_stops_0')
+key = 'late_completion', value = 'no'
+
+    @pytest.mark.parametrize("key,value", [("late_completion", "no"), ("commit_events_after_boundary", False),
+                                           ("pending_guards", 0), ("handback_verified", 1)])
+    def test_m2_ill_typed_field_stops(tmp_path, key, value):
+        doc = _ckpt(tmp_path / "ck")
+        out = O.classify_eviction(at="between", checkpoint=doc, observed={**_evict_obs(doc), key: value})
+>       assert out["classification"] == "stop" and out["reason"] == "observation_incomplete", out
+E       AssertionError: {'classification': 'stop', 'reason': 'late_completion', 'detail': ''}
+E       assert ('stop' == 'stop'
+E         
+E           stop and 'late_completion' == 'observation_incomplete'
+E         
+E         - observation_incomplete
+E         + late_completion)
+
+r1/tests/test_local_83_review_minors.py:186: AssertionError
+______ test_m2_ill_typed_field_stops[commit_events_after_boundary-False] _______
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-746/test_m2_ill_typed_field_stops_1')
+key = 'commit_events_after_boundary', value = False
+
+    @pytest.mark.parametrize("key,value", [("late_completion", "no"), ("commit_events_after_boundary", False),
+                                           ("pending_guards", 0), ("handback_verified", 1)])
+    def test_m2_ill_typed_field_stops(tmp_path, key, value):
+        doc = _ckpt(tmp_path / "ck")
+        out = O.classify_eviction(at="between", checkpoint=doc, observed={**_evict_obs(doc), key: value})
+>       assert out["classification"] == "stop" and out["reason"] == "observation_incomplete", out
+E       AssertionError: {'classification': 'pause', 'reason': 'clean_boundary', 'checkpoint_sha256': '491f773afbe770a614bce753da879260cfc03e2d38abcec857d5b91a4bce0cd6'}
+E       assert ('pause' == 'stop'
+E         
+E         - stop
+E         + pause)
+
+r1/tests/test_local_83_review_minors.py:186: AssertionError
+_______________ test_m2_ill_typed_field_stops[pending_guards-0] ________________
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-746/test_m2_ill_typed_field_stops_2')
+key = 'pending_guards', value = 0
+
+    @pytest.mark.parametrize("key,value", [("late_completion", "no"), ("commit_events_after_boundary", False),
+                                           ("pending_guards", 0), ("handback_verified", 1)])
+    def test_m2_ill_typed_field_stops(tmp_path, key, value):
+        doc = _ckpt(tmp_path / "ck")
+        out = O.classify_eviction(at="between", checkpoint=doc, observed={**_evict_obs(doc), key: value})
+>       assert out["classification"] == "stop" and out["reason"] == "observation_incomplete", out
+E       AssertionError: {'classification': 'pause', 'reason': 'clean_boundary', 'checkpoint_sha256': '491f773afbe770a614bce753da879260cfc03e2d38abcec857d5b91a4bce0cd6'}
+E       assert ('pause' == 'stop'
+E         
+E         - stop
+E         + pause)
+
+r1/tests/test_local_83_review_minors.py:186: AssertionError
+______________ test_m2_ill_typed_field_stops[handback_verified-1] ______________
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-746/test_m2_ill_typed_field_stops_3')
+key = 'handback_verified', value = 1
+
+    @pytest.mark.parametrize("key,value", [("late_completion", "no"), ("commit_events_after_boundary", False),
+                                           ("pending_guards", 0), ("handback_verified", 1)])
+    def test_m2_ill_typed_field_stops(tmp_path, key, value):
+        doc = _ckpt(tmp_path / "ck")
+        out = O.classify_eviction(at="between", checkpoint=doc, observed={**_evict_obs(doc), key: value})
+>       assert out["classification"] == "stop" and out["reason"] == "observation_incomplete", out
+E       AssertionError: {'classification': 'stop', 'reason': 'handback_unverified', 'detail': ''}
+E       assert ('stop' == 'stop'
+E         
+E           stop and 'handback_unverified' == 'observation_incomplete'
+E         
+E         - observation_incomplete
+E         + handback_unverified)
+
+r1/tests/test_local_83_review_minors.py:186: AssertionError
+_________ test_m3_reacquire_after_fence_needs_a_logged_reconciliation __________
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-746/test_m3_reacquire_after_fence_0')
+
+    def test_m3_reacquire_after_fence_needs_a_logged_reconciliation(tmp_path):
+>       reg = O.OwnershipRegistry(tmp_path / "reg", prebound_routes=PREBOUND, authority_host=HOST)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: OwnershipRegistry.__init__() got an unexpected keyword argument 'authority_host'
+
+r1/tests/test_local_83_review_minors.py:192: TypeError
+___ test_m3_a_reconciliation_of_an_earlier_fence_does_not_cover_a_later_one ____
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-746/test_m3_a_reconciliation_of_an0')
+
+    def test_m3_a_reconciliation_of_an_earlier_fence_does_not_cover_a_later_one(tmp_path):
+>       reg = O.OwnershipRegistry(tmp_path / "reg", prebound_routes=PREBOUND, authority_host=HOST)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: OwnershipRegistry.__init__() got an unexpected keyword argument 'authority_host'
+
+r1/tests/test_local_83_review_minors.py:217: TypeError
+_____ test_m4_cancel_is_generation_fenced_and_refuses_a_transferred_start ______
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-746/test_m4_cancel_is_generation_f0')
+
+    def test_m4_cancel_is_generation_fenced_and_refuses_a_transferred_start(tmp_path):
+>       adm = O.AggregateAdmission(tmp_path / "adm.json", cap_s=100.0, authority_host=HOST)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: AggregateAdmission.__init__() got an unexpected keyword argument 'authority_host'
+
+r1/tests/test_local_83_review_minors.py:232: TypeError
+___________ test_m4_cancel_refuses_a_start_with_a_recorded_execution ___________
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-746/test_m4_cancel_refuses_a_start0')
+
+    def test_m4_cancel_refuses_a_start_with_a_recorded_execution(tmp_path):
+>       adm = O.AggregateAdmission(tmp_path / "adm.json", cap_s=200.0, authority_host=HOST)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: AggregateAdmission.__init__() got an unexpected keyword argument 'authority_host'
+
+r1/tests/test_local_83_review_minors.py:248: TypeError
+________________ test_m5_registry_refuses_a_non_authority_host _________________
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-746/test_m5_registry_refuses_a_non0')
+
+    def test_m5_registry_refuses_a_non_authority_host(tmp_path):
+        with pytest.raises(CheckpointStop) as other:
+>           O.OwnershipRegistry(tmp_path / "reg", prebound_routes=PREBOUND, authority_host=HOST, this_host="topas-node")
+E           TypeError: OwnershipRegistry.__init__() got an unexpected keyword argument 'authority_host'
+
+r1/tests/test_local_83_review_minors.py:266: TypeError
+________________ test_m5_every_operation_rechecks_the_authority ________________
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-746/test_m5_every_operation_rechec0')
+
+    def test_m5_every_operation_rechecks_the_authority(tmp_path):
+>       reg = O.OwnershipRegistry(tmp_path / "reg", prebound_routes=PREBOUND, authority_host=HOST)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: OwnershipRegistry.__init__() got an unexpected keyword argument 'authority_host'
+
+r1/tests/test_local_83_review_minors.py:279: TypeError
+________________ test_m5_admission_refuses_a_non_authority_host ________________
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-746/test_m5_admission_refuses_a_no0')
+
+    def test_m5_admission_refuses_a_non_authority_host(tmp_path):
+        with pytest.raises(CheckpointStop) as other:
+>           O.AggregateAdmission(tmp_path / "adm.json", cap_s=100.0, authority_host=HOST, this_host="ada-node")
+E           TypeError: AggregateAdmission.__init__() got an unexpected keyword argument 'authority_host'
+
+r1/tests/test_local_83_review_minors.py:293: TypeError
+______________ test_m6_nonfinite_restored_counter_is_refused[nan] ______________
+
+bad = nan
+
+    @pytest.mark.parametrize("bad", [float("nan"), float("inf"), -math.inf])
+    def test_m6_nonfinite_restored_counter_is_refused(bad):
+        doc = {"state": {"limits": {"counts": {"manager_calls": 11}}, "budget_guard": {}, "charges": {}}}
+>       with pytest.raises(CheckpointStop) as exc:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE CheckpointStop
+
+r1/tests/test_local_83_review_minors.py:307: Failed
+______________ test_m6_nonfinite_restored_counter_is_refused[inf] ______________
+
+bad = inf
+
+    @pytest.mark.parametrize("bad", [float("nan"), float("inf"), -math.inf])
+    def test_m6_nonfinite_restored_counter_is_refused(bad):
+        doc = {"state": {"limits": {"counts": {"manager_calls": 11}}, "budget_guard": {}, "charges": {}}}
+>       with pytest.raises(CheckpointStop) as exc:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE CheckpointStop
+
+r1/tests/test_local_83_review_minors.py:307: Failed
+_____________ test_m6_nonfinite_restored_counter_is_refused[-inf] ______________
+
+bad = -inf
+
+    @pytest.mark.parametrize("bad", [float("nan"), float("inf"), -math.inf])
+    def test_m6_nonfinite_restored_counter_is_refused(bad):
+        doc = {"state": {"limits": {"counts": {"manager_calls": 11}}, "budget_guard": {}, "charges": {}}}
+        with pytest.raises(CheckpointStop) as exc:
+            CK.carry_allowances(doc, {"limits": {"counts": {"manager_calls": bad}}})
+>       assert exc.value.reason == "allowance_nonfinite"
+E       AssertionError: assert 'allowance_reset' == 'allowance_nonfinite'
+E         
+E         - allowance_nonfinite
+E         + allowance_reset
+
+r1/tests/test_local_83_review_minors.py:309: AssertionError
+_____________ test_m6_nonfinite_saved_counter_and_bool_are_refused _____________
+
+    def test_m6_nonfinite_saved_counter_and_bool_are_refused():
+        doc = {"state": {"limits": {"counts": {"manager_calls": float("nan")}}, "budget_guard": {}, "charges": {}}}
+>       with pytest.raises(CheckpointStop) as saved:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE CheckpointStop
+
+r1/tests/test_local_83_review_minors.py:314: Failed
+_____________ test_m7_first_check_after_resume_must_be_next_index ______________
+
+    def test_m7_first_check_after_resume_must_be_next_index():
+>       with pytest.raises(CheckpointStop) as exc:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE CheckpointStop
+
+r1/tests/test_local_83_review_minors.py:327: Failed
+_______________ test_m7_later_checks_are_monotone_without_skips ________________
+
+    def test_m7_later_checks_are_monotone_without_skips():
+        g = CK.NoReplayGuard(5)
+        for i in (5, 5, 6, 6, 7):  # several operations of one decision, then the next decision
+            g.check(i, "op")
+>       with pytest.raises(CheckpointStop) as skip:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE CheckpointStop
+
+r1/tests/test_local_83_review_minors.py:336: Failed
+_______________ test_n1_crash_before_pointer_is_named_unpointed ________________
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-746/test_n1_crash_before_pointer_i0')
+
+    def test_n1_crash_before_pointer_is_named_unpointed(tmp_path):
+        root = tmp_path / "ck"
+        d0 = _ckpt(root, 0)
+        _claim(root)
+        with pytest.raises(CheckpointStop):
+            _ckpt(root, 1, previous=d0["checkpoint_sha256"], fault="before_pointer")
+>       with pytest.raises(CheckpointStop) as exc:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE CheckpointStop
+
+r1/tests/test_local_83_review_minors.py:353: Failed
+____________ test_n1_first_checkpoint_without_pointer_is_unpointed _____________
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-746/test_n1_first_checkpoint_witho0')
+
+    def test_n1_first_checkpoint_without_pointer_is_unpointed(tmp_path):
+        root = tmp_path / "ck"
+        with pytest.raises(CheckpointStop):
+            _ckpt(root, 0, fault="before_pointer")
+        with pytest.raises(CheckpointStop) as exc:
+            CK.load_checkpoint(root)
+>       assert exc.value.reason == "checkpoint_unpointed"
+E       AssertionError: assert 'checkpoint_missing' == 'checkpoint_unpointed'
+E         
+E         - checkpoint_unpointed
+E         + checkpoint_missing
+
+r1/tests/test_local_83_review_minors.py:364: AssertionError
+______________ test_n1_driver_second_segment_crash_before_pointer ______________
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-746/test_n1_driver_second_segment_0')
+
+    def test_n1_driver_second_segment_crash_before_pointer(tmp_path):
+        ckpt = tmp_path / "ckpt"
+        drive(tmp_path, "s0", {"mode": "segment", "arm": "L", "root": str(tmp_path / "s0"),
+                               "ckpt_root": str(ckpt), "pause_at": [4]})
+        s1 = drive(tmp_path, "s1", {"mode": "resume", "arm": "L", "root": str(tmp_path / "s1"),
+                                    "ckpt_root": str(ckpt), "pause_at": [7], "inject_fault": "before_pointer"})
+        assert s1["status"] == "refused" and s1["reason"] == "injected_fault"
+        out = drive(tmp_path, "s2", {"mode": "resume", "arm": "L", "root": str(tmp_path / "s2"),
+                                     "ckpt_root": str(ckpt)})
+>       assert out["status"] == "refused" and out["reason"] == "checkpoint_unpointed", out
+E       AssertionError: {'detail': 'already claimed: {"checkpoint_sha256":"55d921dd65c1a112bed1e823c9a4f668176219ed42e906d44ebe4264b4c82243","...d":4642,"schema":"b4f_checkpoint_resume_cla', 'mode': 'resume', 'reason': 'duplicate_resume', 'status': 'refused', ...}
+E       assert ('refused' == 'refused'
+E         
+E           refused and 'duplicate_resume' == 'checkpoint_unpointed'
+E         
+E         - checkpoint_unpointed
+E         + duplicate_resume)
+
+r1/tests/test_local_83_review_minors.py:376: AssertionError
+__ test_d8_instrumentation_is_inert_against_the_unproxied_production_path[K] ___
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-746/test_d8_instrumentation_is_ine0')
+arm = 'K'
+
+    @pytest.mark.parametrize("arm", ("K", "P", "L", "X"))
+    def test_d8_instrumentation_is_inert_against_the_unproxied_production_path(tmp_path, arm):
+        """The observed full run (LossStore + boundary observer) equals a run with neither, decision for decision."""
+        bare = drive(tmp_path, "bare", {"mode": "full", "arm": arm, "root": str(tmp_path / "bare"), "unproxied": True})
+        seen = drive(tmp_path, "seen", {"mode": "full", "arm": arm, "root": str(tmp_path / "seen")})
+        assert bare["status"] == seen["status"] == "complete", (bare, seen)
+>       assert bare["instrumented"]["boundary_observer"] is False and bare["instrumented"]["event_store"] != "LossStore"
+               ^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'instrumented'
+
+r1/tests/test_local_83_review_minors.py:387: KeyError
+__ test_d8_instrumentation_is_inert_against_the_unproxied_production_path[P] ___
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-746/test_d8_instrumentation_is_ine1')
+arm = 'P'
+
+    @pytest.mark.parametrize("arm", ("K", "P", "L", "X"))
+    def test_d8_instrumentation_is_inert_against_the_unproxied_production_path(tmp_path, arm):
+        """The observed full run (LossStore + boundary observer) equals a run with neither, decision for decision."""
+        bare = drive(tmp_path, "bare", {"mode": "full", "arm": arm, "root": str(tmp_path / "bare"), "unproxied": True})
+        seen = drive(tmp_path, "seen", {"mode": "full", "arm": arm, "root": str(tmp_path / "seen")})
+        assert bare["status"] == seen["status"] == "complete", (bare, seen)
+>       assert bare["instrumented"]["boundary_observer"] is False and bare["instrumented"]["event_store"] != "LossStore"
+               ^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'instrumented'
+
+r1/tests/test_local_83_review_minors.py:387: KeyError
+__ test_d8_instrumentation_is_inert_against_the_unproxied_production_path[L] ___
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-746/test_d8_instrumentation_is_ine2')
+arm = 'L'
+
+    @pytest.mark.parametrize("arm", ("K", "P", "L", "X"))
+    def test_d8_instrumentation_is_inert_against_the_unproxied_production_path(tmp_path, arm):
+        """The observed full run (LossStore + boundary observer) equals a run with neither, decision for decision."""
+        bare = drive(tmp_path, "bare", {"mode": "full", "arm": arm, "root": str(tmp_path / "bare"), "unproxied": True})
+        seen = drive(tmp_path, "seen", {"mode": "full", "arm": arm, "root": str(tmp_path / "seen")})
+        assert bare["status"] == seen["status"] == "complete", (bare, seen)
+>       assert bare["instrumented"]["boundary_observer"] is False and bare["instrumented"]["event_store"] != "LossStore"
+               ^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'instrumented'
+
+r1/tests/test_local_83_review_minors.py:387: KeyError
+__ test_d8_instrumentation_is_inert_against_the_unproxied_production_path[X] ___
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-746/test_d8_instrumentation_is_ine3')
+arm = 'X'
+
+    @pytest.mark.parametrize("arm", ("K", "P", "L", "X"))
+    def test_d8_instrumentation_is_inert_against_the_unproxied_production_path(tmp_path, arm):
+        """The observed full run (LossStore + boundary observer) equals a run with neither, decision for decision."""
+        bare = drive(tmp_path, "bare", {"mode": "full", "arm": arm, "root": str(tmp_path / "bare"), "unproxied": True})
+        seen = drive(tmp_path, "seen", {"mode": "full", "arm": arm, "root": str(tmp_path / "seen")})
+        assert bare["status"] == seen["status"] == "complete", (bare, seen)
+>       assert bare["instrumented"]["boundary_observer"] is False and bare["instrumented"]["event_store"] != "LossStore"
+               ^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'instrumented'
+
+r1/tests/test_local_83_review_minors.py:387: KeyError
+_____________ test_d8_unproxied_is_only_an_uninterrupted_full_run ______________
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-746/test_d8_unproxied_is_only_an_u0')
+
+    def test_d8_unproxied_is_only_an_uninterrupted_full_run(tmp_path):
+>       out = drive(tmp_path, "bad", {"mode": "full", "arm": "L", "root": str(tmp_path / "bad"), "unproxied": True,
+                                      "pause_at": [3]})
+
+r1/tests/test_local_83_review_minors.py:397: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+tmp = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-746/test_d8_unproxied_is_only_an_u0')
+name = 'bad'
+args = {'mode': 'full', 'arm': 'L', 'root': '/private/tmp/claude-501/pytest-of-wongdowling/pytest-746/test_d8_unproxied_is_only_an_u0/bad', 'unproxied': True, ...}
+
+    def drive(tmp: Path, name: str, args: dict) -> dict:
+        args = dict(args, out=str(tmp / f"{name}.out.json"))
+        path = tmp / f"{name}.args.json"
+        path.write_text(json.dumps(args))
+        started = time.monotonic()
+        proc = subprocess.run([sys.executable, "-B", "-m", "r1.tests.local_83_driver", str(path)],
+                              cwd=REPO, capture_output=True, text=True, env=dict(os.environ), timeout=600)
+        wall = time.monotonic() - started
+>       assert proc.returncode == 0, proc.stderr[-4000:]
+E       AssertionError: Traceback (most recent call last):
+E           File "<frozen runpy>", line 198, in _run_module_as_main
+E           File "<frozen runpy>", line 88, in _run_code
+E           File ".scratch/local-83-a7/pre10/r1/tests/local_83_driver.py", line 982, in <module>
+E             sys.exit(main(sys.argv))
+E                      ^^^^^^^^^^^^^^
+E           File ".scratch/local-83-a7/pre10/r1/tests/local_83_driver.py", line 974, in main
+E             out = run(args)
+E                   ^^^^^^^^^
+E           File ".scratch/local-83-a7/pre10/r1/tests/local_83_driver.py", line 953, in run
+E             new = CK.write_checkpoint(ckpt_root, segment=segment, binding=binding, state=state, files=files,
+E                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           File ".scratch/local-83-a7/pre10/r1/c3/b4f_checkpoint.py", line 400, in write_checkpoint
+E             root = Path(root)
+E                    ^^^^^^^^^^
+E           File "/opt/homebrew/Cellar/python@3.12/3.12.8/Frameworks/Python.framework/Versions/3.12/lib/python3.12/pathlib.py", line 1162, in __init__
+E             super().__init__(*args)
+E           File "/opt/homebrew/Cellar/python@3.12/3.12.8/Frameworks/Python.framework/Versions/3.12/lib/python3.12/pathlib.py", line 373, in __init__
+E             raise TypeError(
+E         TypeError: argument should be a str or an os.PathLike object where __fspath__ returns a str, not 'NoneType'
+E         
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['.scratch/card40-venv/venv/bin/python'...ror(\nTypeError: argument should be a str or an os.PathLike object where __fspath__ returns a str, not \'NoneType\'\n').returncode
+
+r1/tests/test_local_83_checkpoint.py:36: AssertionError
+=============================== warnings summary ===============================
+../../card40-venv/venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+  .scratch/card40-venv/venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED r1/tests/test_local_83_review_minors.py::test_m2_complete_observations_classify_as_pause
+FAILED r1/tests/test_local_83_review_minors.py::test_required_observation_sets_are_pinned
+FAILED r1/tests/test_local_83_review_minors.py::test_m1_reconcile_with_nothing_observed_is_incomplete
+FAILED r1/tests/test_local_83_review_minors.py::test_m1_each_missing_observation_is_incomplete[absent-ledger_sha256]
+FAILED r1/tests/test_local_83_review_minors.py::test_m1_each_missing_observation_is_incomplete[absent-ledger_records]
+FAILED r1/tests/test_local_83_review_minors.py::test_m1_each_missing_observation_is_incomplete[absent-pending_guards]
+FAILED r1/tests/test_local_83_review_minors.py::test_m1_each_missing_observation_is_incomplete[absent-other_owner]
+FAILED r1/tests/test_local_83_review_minors.py::test_m1_each_missing_observation_is_incomplete[absent-unknown_remote_jobs]
+FAILED r1/tests/test_local_83_review_minors.py::test_m1_each_missing_observation_is_incomplete[absent-later_checkpoint]
+FAILED r1/tests/test_local_83_review_minors.py::test_m1_each_missing_observation_is_incomplete[none-ledger_sha256]
+FAILED r1/tests/test_local_83_review_minors.py::test_m1_each_missing_observation_is_incomplete[none-ledger_records]
+FAILED r1/tests/test_local_83_review_minors.py::test_m1_each_missing_observation_is_incomplete[none-pending_guards]
+FAILED r1/tests/test_local_83_review_minors.py::test_m1_each_missing_observation_is_incomplete[none-other_owner]
+FAILED r1/tests/test_local_83_review_minors.py::test_m1_each_missing_observation_is_incomplete[none-unknown_remote_jobs]
+FAILED r1/tests/test_local_83_review_minors.py::test_m1_each_missing_observation_is_incomplete[none-later_checkpoint]
+FAILED r1/tests/test_local_83_review_minors.py::test_m1_an_ill_typed_observation_is_incomplete[pending_guards-False]
+FAILED r1/tests/test_local_83_review_minors.py::test_m1_an_ill_typed_observation_is_incomplete[other_owner-]
+FAILED r1/tests/test_local_83_review_minors.py::test_m1_an_ill_typed_observation_is_incomplete[later_checkpoint-0]
+FAILED r1/tests/test_local_83_review_minors.py::test_m1_an_ill_typed_observation_is_incomplete[ledger_records-1]
+FAILED r1/tests/test_local_83_review_minors.py::test_m1_an_ill_typed_observation_is_incomplete[ledger_sha256-x]
+FAILED r1/tests/test_local_83_review_minors.py::test_m1_complete_clean_observations_reconcile
+FAILED r1/tests/test_local_83_review_minors.py::test_m1_driver_reconciles_against_the_disk
+FAILED r1/tests/test_local_83_review_minors.py::test_m1_driver_refuses_an_unobserved_key[pending_guards]
+FAILED r1/tests/test_local_83_review_minors.py::test_m1_driver_refuses_an_unobserved_key[ledger_sha256]
+FAILED r1/tests/test_local_83_review_minors.py::test_m1_driver_refuses_an_unobserved_key[later_checkpoint]
+FAILED r1/tests/test_local_83_review_minors.py::test_m1_driver_refuses_when_the_live_campaign_is_unknown
+FAILED r1/tests/test_local_83_review_minors.py::test_m1_in_flight_loss_is_refused_from_disk_alone
+FAILED r1/tests/test_local_83_review_minors.py::test_m2_each_absent_field_stops[ledger_records]
+FAILED r1/tests/test_local_83_review_minors.py::test_m2_each_absent_field_stops[ledger_sha256]
+FAILED r1/tests/test_local_83_review_minors.py::test_m2_each_absent_field_stops[pending_guards]
+FAILED r1/tests/test_local_83_review_minors.py::test_m2_each_absent_field_stops[commit_events_after_boundary]
+FAILED r1/tests/test_local_83_review_minors.py::test_m2_each_absent_field_stops[late_completion]
+FAILED r1/tests/test_local_83_review_minors.py::test_m2_each_absent_field_stops[handback_verified]
+FAILED r1/tests/test_local_83_review_minors.py::test_m2_ill_typed_field_stops[late_completion-no]
+FAILED r1/tests/test_local_83_review_minors.py::test_m2_ill_typed_field_stops[commit_events_after_boundary-False]
+FAILED r1/tests/test_local_83_review_minors.py::test_m2_ill_typed_field_stops[pending_guards-0]
+FAILED r1/tests/test_local_83_review_minors.py::test_m2_ill_typed_field_stops[handback_verified-1]
+FAILED r1/tests/test_local_83_review_minors.py::test_m3_reacquire_after_fence_needs_a_logged_reconciliation
+FAILED r1/tests/test_local_83_review_minors.py::test_m3_a_reconciliation_of_an_earlier_fence_does_not_cover_a_later_one
+FAILED r1/tests/test_local_83_review_minors.py::test_m4_cancel_is_generation_fenced_and_refuses_a_transferred_start
+FAILED r1/tests/test_local_83_review_minors.py::test_m4_cancel_refuses_a_start_with_a_recorded_execution
+FAILED r1/tests/test_local_83_review_minors.py::test_m5_registry_refuses_a_non_authority_host
+FAILED r1/tests/test_local_83_review_minors.py::test_m5_every_operation_rechecks_the_authority
+FAILED r1/tests/test_local_83_review_minors.py::test_m5_admission_refuses_a_non_authority_host
+FAILED r1/tests/test_local_83_review_minors.py::test_m6_nonfinite_restored_counter_is_refused[nan]
+FAILED r1/tests/test_local_83_review_minors.py::test_m6_nonfinite_restored_counter_is_refused[inf]
+FAILED r1/tests/test_local_83_review_minors.py::test_m6_nonfinite_restored_counter_is_refused[-inf]
+FAILED r1/tests/test_local_83_review_minors.py::test_m6_nonfinite_saved_counter_and_bool_are_refused
+FAILED r1/tests/test_local_83_review_minors.py::test_m7_first_check_after_resume_must_be_next_index
+FAILED r1/tests/test_local_83_review_minors.py::test_m7_later_checks_are_monotone_without_skips
+FAILED r1/tests/test_local_83_review_minors.py::test_n1_crash_before_pointer_is_named_unpointed
+FAILED r1/tests/test_local_83_review_minors.py::test_n1_first_checkpoint_without_pointer_is_unpointed
+FAILED r1/tests/test_local_83_review_minors.py::test_n1_driver_second_segment_crash_before_pointer
+FAILED r1/tests/test_local_83_review_minors.py::test_d8_instrumentation_is_inert_against_the_unproxied_production_path[K]
+FAILED r1/tests/test_local_83_review_minors.py::test_d8_instrumentation_is_inert_against_the_unproxied_production_path[P]
+FAILED r1/tests/test_local_83_review_minors.py::test_d8_instrumentation_is_inert_against_the_unproxied_production_path[L]
+FAILED r1/tests/test_local_83_review_minors.py::test_d8_instrumentation_is_inert_against_the_unproxied_production_path[X]
+FAILED r1/tests/test_local_83_review_minors.py::test_d8_unproxied_is_only_an_uninterrupted_full_run
+57 failed, 1 passed, 1 warning in 30.65s
+rc=1

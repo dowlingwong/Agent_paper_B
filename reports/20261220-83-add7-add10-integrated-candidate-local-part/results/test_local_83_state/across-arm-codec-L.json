@@ -1,0 +1,44 @@
+{
+ "K": [
+  [
+   "campaign_limits",
+   "state_inconsistent"
+  ],
+  [
+   "snapshot_recorder",
+   "state_inconsistent"
+  ],
+  [
+   "arm_controller",
+   "state_inconsistent"
+  ]
+ ],
+ "P": [
+  [
+   "campaign_limits",
+   "state_inconsistent"
+  ],
+  [
+   "snapshot_recorder",
+   "state_inconsistent"
+  ],
+  [
+   "arm_controller",
+   "state_inconsistent"
+  ]
+ ],
+ "X": [
+  [
+   "campaign_limits",
+   "state_inconsistent"
+  ],
+  [
+   "snapshot_recorder",
+   "state_inconsistent"
+  ],
+  [
+   "arm_controller",
+   "state_inconsistent"
+  ]
+ ]
+}

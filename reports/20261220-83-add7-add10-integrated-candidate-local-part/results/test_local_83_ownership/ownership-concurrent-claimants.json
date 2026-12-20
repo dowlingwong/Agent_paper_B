@@ -1,0 +1,55 @@
+[
+ {
+  "lease": {
+   "generation": 1,
+   "lane": "lane-0",
+   "owner": "claimant-0",
+   "route": "ada",
+   "start_id": "b4f-start-007"
+  },
+  "ok": true,
+  "who": "claimant-0"
+ },
+ {
+  "detail": "b4f-start-007 is held: {'generation': 1, 'lane': 'lane-0', 'owner': 'claimant-0', 'pid': 45563, 'route': 'ada', 'schema': 'b4f_start_claim/v0-proto', 'start_id': 'b4f-start-007'}",
+  "ok": false,
+  "reason": "duplicate_claim",
+  "who": "claimant-1"
+ },
+ {
+  "detail": "b4f-start-007 is held: {'generation': 1, 'lane': 'lane-0', 'owner': 'claimant-0', 'pid': 45563, 'route': 'ada', 'schema': 'b4f_start_claim/v0-proto', 'start_id': 'b4f-start-007'}",
+  "ok": false,
+  "reason": "duplicate_claim",
+  "who": "claimant-2"
+ },
+ {
+  "detail": "b4f-start-007 is held: {'generation': 1, 'lane': 'lane-0', 'owner': 'claimant-0', 'pid': 45563, 'route': 'ada', 'schema': 'b4f_start_claim/v0-proto', 'start_id': 'b4f-start-007'}",
+  "ok": false,
+  "reason": "duplicate_claim",
+  "who": "claimant-3"
+ },
+ {
+  "detail": "b4f-start-007 is held: {'generation': 1, 'lane': 'lane-0', 'owner': 'claimant-0', 'pid': 45563, 'route': 'ada', 'schema': 'b4f_start_claim/v0-proto', 'start_id': 'b4f-start-007'}",
+  "ok": false,
+  "reason": "duplicate_claim",
+  "who": "claimant-4"
+ },
+ {
+  "detail": "b4f-start-007 is held: {'generation': 1, 'lane': 'lane-0', 'owner': 'claimant-0', 'pid': 45563, 'route': 'ada', 'schema': 'b4f_start_claim/v0-proto', 'start_id': 'b4f-start-007'}",
+  "ok": false,
+  "reason": "duplicate_claim",
+  "who": "claimant-5"
+ },
+ {
+  "detail": "b4f-start-007 is held: {'generation': 1, 'lane': 'lane-0', 'owner': 'claimant-0', 'pid': 45563, 'route': 'ada', 'schema': 'b4f_start_claim/v0-proto', 'start_id': 'b4f-start-007'}",
+  "ok": false,
+  "reason": "duplicate_claim",
+  "who": "claimant-6"
+ },
+ {
+  "detail": "b4f-start-007 is held: {'generation': 1, 'lane': 'lane-0', 'owner': 'claimant-0', 'pid': 45563, 'route': 'ada', 'schema': 'b4f_start_claim/v0-proto', 'start_id': 'b4f-start-007'}",
+  "ok": false,
+  "reason": "duplicate_claim",
+  "who": "claimant-7"
+ }
+]

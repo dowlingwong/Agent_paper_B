@@ -1,0 +1,13 @@
+#!/bin/zsh
+# Local -83 add. 10: run Compute's -75 add. 141 probes (fb3558f5e) against the fixed tip; each P1-P7 should now fail.
+set -u
+A=/Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/local-83-a7
+PY=/Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/card40-venv/venv/bin/python
+export AR_HARNESS_ROOT="$A/hcand" PYTHONDONTWRITEBYTECODE=1
+cd "$A/tip"
+git -C /Users/wongdowling/Documents/agent_paper_B show fb3558f5e:reports/20261220-75-add141-review-83/test_compute_141_probe.py.txt > r1/tests/test_compute_141_probe_tmp.py
+"$PY" -B -m pytest -p no:cacheprovider -q -rA r1/tests/test_compute_141_probe_tmp.py > "$A/probe10.log" 2>&1
+echo "rc=$?" >> "$A/probe10.log"
+rm -f r1/tests/test_compute_141_probe_tmp.py
+grep -E "^(PASSED|FAILED) " "$A/probe10.log" | cut -c1-160
+tail -2 "$A/probe10.log"

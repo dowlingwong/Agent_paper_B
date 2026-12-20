@@ -1,0 +1,17 @@
+#!/bin/zsh
+# Local -83 add. 7: full harness suite, baseline 9bb4168 export vs candidate mirror (CPU only).
+set -u
+A=/Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/local-83-a7
+H=/tmp/claude-501/h83a7
+mkdir -p "$A/hbase" "$A/hfull"
+rm -rf "$A/hbase"/*
+git -C "$H" archive 9bb416805175149eb87b71f28d77530572aa4bce -- . ':(exclude).gitmodules' | tar -x -C "$A/hbase"
+zsh "$A/run_htest.sh" "$A/hbase" "$A/hfull/base-9bb4168.log" tests -p no:randomly &
+zsh "$A/run_htest.sh" "$A/hsrc" "$A/hfull/candidate.log" tests -p no:randomly &
+wait
+grep -E "^(FAILED|ERROR) " "$A/hfull/base-9bb4168.log" | sed -E 's/ - .*//' | sort > "$A/hfull/base-failing.txt"
+grep -E "^(FAILED|ERROR) " "$A/hfull/candidate.log" | sed -E 's/ - .*//' | sort > "$A/hfull/candidate-failing.txt"
+echo "base failing: $(wc -l < "$A/hfull/base-failing.txt")  candidate failing: $(wc -l < "$A/hfull/candidate-failing.txt")"
+echo "new failing in candidate:"
+comm -13 "$A/hfull/base-failing.txt" "$A/hfull/candidate-failing.txt"
+tail -2 "$A/hfull/base-9bb4168.log" "$A/hfull/candidate.log"

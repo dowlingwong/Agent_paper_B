@@ -1,0 +1,10 @@
+{
+ "checkpoints": [
+  "69c3538bd59bc6d3aae1d329edbe680295c56a6c4f0bfba0abeb4151c02af87e",
+  "f8f4643c5b845093ad21a2f15834af1a3d660bd151d28d60cc7f711bba4e4e3c",
+  "52d69ab4edb69a187d548e78f7cb6d48022c57dfee7a8823bbe7d29b823bb245",
+  "6b7561dbce5599036632324f8add34f9865a328a163ec57446a8bded2d8a548c"
+ ],
+ "first_divergence": null,
+ "segments": 5
+}

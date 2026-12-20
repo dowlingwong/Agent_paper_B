@@ -1,0 +1,23 @@
+"""Fill the Tier 2 numbers into the add. 7 report (exact strings from the final logs)."""
+import sys
+from pathlib import Path
+
+p = Path(sys.argv[1])
+t = p.read_text()
+rep = {
+    "| test_local_83_dropped_fields | DROPPED |": "| test_local_83_dropped_fields | 8 passed |",
+    "| test_local_83_optionb | OPTIONB |": "| test_local_83_optionb | 17 passed |",
+    "| test_local_83_unit_pause | UNITPAUSE |": "| test_local_83_unit_pause | 14 passed |",
+    "| test_local_83_missingness | MISSING |": "| test_local_83_missingness | 18 passed |",
+    "| test_local_83_exposure | EXPOSURE |": "| test_local_83_exposure | 4 passed |",
+    "| **test_local_83_state (new)** | STATE |": "| **test_local_83_state (new)** | **35 passed** |\n| **total** | **186 passed, 0 skipped, 0 failed** |",
+    "| base | RELBASE |": "| base | 76 failed, 752 passed, 10 skipped, 61 errors |",
+    "| final | RELFINAL |": "| final | 76 failed, 752 passed, 10 skipped, 61 errors |",
+    "**New failing IDs: NEWFAIL.**": "**New failing IDs: none** (`comm` of the two sorted sets of 137 non-pass IDs is empty).",
+}
+for a, b in rep.items():
+    assert t.count(a) == 1, a
+    t = t.replace(a, b)
+assert "DROPPED" not in t and "NEWFAIL" not in t
+p.write_text(t)
+print("filled")
