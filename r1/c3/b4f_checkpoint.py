@@ -210,6 +210,167 @@ def _utc() -> str:
     return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
 
 
+# ----------------------------------------------------------------------------- I1 observer (add. 7)
+
+# The candidate harness's BoundaryState schema (``campaign.BOUNDARY_SCHEMA``, I1 harness candidate).
+HARNESS_BOUNDARY_SCHEMA = "campaign_boundary/v1"
+OBSERVER_SCHEMA = "b4f_boundary_observer/v1-proto"
+
+
+def harness_state_sha256(state: Any) -> str:
+    """Recompute the harness ``BoundaryState.state_sha256`` independently of the harness."""
+    return sha256_json(state.digest_fields())
+
+
+def _file_sha256(path: Path) -> str:
+    return sha256_bytes(Path(path).read_bytes())
+
+
+class BoundaryObserver:
+    """The Q1/I1 observer: called by the harness only after a decision is durably committed.
+
+    It replaces reading the ``run_real_campaign`` frame (batches 1–3, test-only).  At each
+    boundary it verifies, independently of the harness:
+
+    * the schema and the cursor (``records_on_disk == next_budget_index - 1``, the last event is
+      this decision's guard release);
+    * the complete state digest (``state_sha256`` recomputed from the shown fields);
+    * the ledger and event digests (both files re-hashed from disk);
+    * that the caller has no outstanding effect (``outstanding`` returns problems: open sends,
+      live worker children, a running audit) and no terminal cause (``terminal_cause``).
+
+    Any failure is a ``CheckpointStop`` (stop and reconcile; nothing pauses).  Only then may the
+    prospective trigger (resource fields only) request a pause, by raising ``pause_exc`` (the
+    harness ``CampaignPause``, passed in so this module imports no harness code).  A pause at a
+    terminal boundary is never requested.
+    """
+
+    def __init__(self, trigger: ProspectiveTrigger, *, pause_exc: type[BaseException],
+                 resource_view: Any = None, outstanding: Any = None, terminal_cause: Any = None,
+                 deadline_monotonic: float | None = None, stack_codec: Any = None):
+        self.stack_codec = stack_codec
+        self.trigger = trigger
+        self.pause_exc = pause_exc
+        self.resource_view = resource_view
+        self.outstanding = outstanding
+        self.terminal_cause = terminal_cause
+        self.deadline = deadline_monotonic
+        self.started = time.monotonic()
+        self.observed: dict[int, dict[str, Any]] = {}
+        self.paused: tuple[int, Any] | None = None
+
+    def verify(self, state: Any) -> dict[str, Any]:
+        problems: list[str] = []
+        if getattr(state, "schema", None) != HARNESS_BOUNDARY_SCHEMA:
+            raise CheckpointStop("not_at_decision_boundary", f"boundary schema {getattr(state, 'schema', None)!r}")
+        if harness_state_sha256(state) != state.state_sha256:
+            problems.append("boundary state digest does not match its fields")
+        nxt = int(state.next_budget_index)
+        if int(state.records_on_disk) != nxt - 1 or int(state.consumed_trials) != nxt - 1:
+            problems.append(f"cursor {nxt} does not follow {state.records_on_disk} durable records")
+        if int(state.budget_index) != nxt - 1:
+            problems.append(f"boundary of decision {state.budget_index} reports next index {nxt}")
+        if Path(state.records_path).is_file():
+            if _file_sha256(Path(state.records_path)) != state.ledger_sha256:
+                problems.append("ledger on disk differs from the boundary digest")
+        else:
+            problems.append("ledger missing at the boundary")
+        if state.events_path is None:
+            problems.append("no event stream at the boundary (the §4F path always has one)")
+        elif _file_sha256(Path(state.events_path)) != state.events_sha256:
+            problems.append("event stream on disk differs from the boundary digest")
+        if state.last_event_type != COMMIT_EVENTS[-1]:
+            problems.append(f"last event {state.last_event_type!r} is not {COMMIT_EVENTS[-1]}")
+        if self.outstanding is not None:
+            problems.extend(str(p) for p in (self.outstanding(state) or ()))
+        if problems:
+            raise CheckpointStop("not_at_decision_boundary", "; ".join(problems))
+        cause = self.terminal_cause(state) if self.terminal_cause is not None else None
+        return {"next_index": nxt, "terminal": bool(state.terminal) or cause is not None,
+                "terminal_cause": cause}
+
+    def __call__(self, state: Any) -> None:
+        checked = self.verify(state)
+        nxt = checked["next_index"]
+        self.observed[nxt] = boundary_loop(state, self.stack_codec)
+        if checked["terminal"]:
+            return
+        view: dict[str, Any] = {"next_index": nxt,
+                                "worker_runs_used": int(state.compute_budget.get("worker_runs", 0)),
+                                "llm_calls_used": int(state.compute_budget.get("llm_calls", 0)),
+                                "wall_s_since_segment_start": time.monotonic() - self.started}
+        if self.resource_view is not None:
+            view.update(self.resource_view(state))
+        due = self.trigger.should_pause(view)
+        if not due and self.deadline is not None and time.monotonic() >= self.deadline:
+            due = True  # resource trigger: the segment's wall-clock allowance is used up
+        if due:
+            self.paused = (nxt, state)
+            raise self.pause_exc(f"{TRIGGER_SCHEMA}:{self.trigger.digest()}")
+
+
+def boundary_loop(state: Any, stack_codec: Any = None) -> dict[str, Any]:
+    """The checkpoint ``loop`` section from a harness ``BoundaryState`` (no frame access).
+
+    ``stack_codec`` serialises one incumbent entry with its file contents (needed to resume);
+    the harness per-file digests are kept beside it and checked on restore
+    (``verify_stack_contents``)."""
+    return {
+        "next_index": int(state.next_budget_index),
+        "budget_total": int(state.total_trials),
+        "current_best": state.current_best,
+        "incumbent_stack": ([stack_codec(e) for e in state.incumbent_stack] if stack_codec is not None
+                            else [dict(e) for e in state.incumbent_stack_digest]),
+        "incumbent_stack_digest": [dict(e) for e in state.incumbent_stack_digest],
+        "seen_effective_hashes": list(state.seen_effective_hashes),
+        "seen_active_hashes": list(state.seen_active_hashes),
+        "compute_budget": {k: v for k, v in state.compute_budget.items() if k != "exhausted"},
+        "incumbent_effective_sha256": state.incumbent_effective_sha256,
+        "pending_unknown_marker": bool(state.pending_unknown_marker),
+        "records_in_memory": int(state.records_in_memory),
+        "harness_boundary": {"state_sha256": state.state_sha256, "ledger_sha256": state.ledger_sha256,
+                             "ledger_bytes": int(state.ledger_bytes), "events_sha256": state.events_sha256,
+                             "events_count": state.events_count, "trial_id": state.trial_id},
+    }
+
+
+def verify_stack_contents(loop: Mapping[str, Any], decoded: list[Mapping[str, bytes | None] | None]) -> None:
+    """Refuse a restored incumbent stack whose file contents do not hash to the boundary digests."""
+    want = loop.get("incumbent_stack_digest")
+    if want is None:
+        raise CheckpointStop("checkpoint_incomplete", "no incumbent stack digests (pre-I1 checkpoint)")
+    if len(want) != len(decoded):
+        raise CheckpointStop("state_inconsistent", "incumbent stack depth differs from the boundary")
+    for i, (meta, files) in enumerate(zip(want, decoded)):
+        got = None if files is None else {k: (None if v is None else sha256_bytes(v))
+                                          for k, v in sorted(files.items())}
+        if got != meta.get("files"):
+            raise CheckpointStop("state_inconsistent", f"incumbent entry {i} contents differ from the boundary")
+
+
+def verify_paused_files(doc: Mapping[str, Any], ledger: bytes | None, events: bytes | None) -> None:
+    """On resume: the restored ledger is the boundary ledger and the events are the boundary events
+    plus exactly one ``campaign_paused`` naming this boundary.  Anything else refuses."""
+    hb = (doc.get("state", {}).get("loop") or {}).get("harness_boundary")
+    if not hb:
+        raise CheckpointStop("checkpoint_incomplete", "no harness boundary digests (pre-I1 checkpoint)")
+    if ledger is None or sha256_bytes(ledger) != hb["ledger_sha256"]:
+        raise CheckpointStop("reconcile_failed", "restored ledger differs from the boundary ledger")
+    lines = (events or b"").splitlines(keepends=True)
+    count = hb["events_count"]
+    if count is None or len(lines) != int(count) + 1:
+        raise CheckpointStop("reconcile_failed", "event stream is not the boundary events plus one pause")
+    if sha256_bytes(b"".join(lines[:-1])) != hb["events_sha256"]:
+        raise CheckpointStop("reconcile_failed", "restored events differ from the boundary events")
+    try:
+        last = json.loads(lines[-1])
+    except ValueError as exc:
+        raise CheckpointStop("checkpoint_corrupt", "pause event unreadable") from exc
+    if last.get("event_type") != "campaign_paused" or \
+            (last.get("payload") or {}).get("state_sha256") != hb["state_sha256"]:
+        raise CheckpointStop("reconcile_failed", "the last event is not the pause of this boundary")
+
+
 # ----------------------------------------------------------------------------- checkpoint
 
 def _require_binding(binding: Mapping[str, Any]) -> None:

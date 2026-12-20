@@ -100,8 +100,12 @@ def assert_matched(full: dict, split: dict, label: str) -> dict:
 
 
 def _boundary_equal(true: dict, captured: dict) -> bool:
-    strip = lambda d: {**d, "compute_budget": {k: v for k, v in d["compute_budget"].items()  # noqa: E731
-                                               if k != "worker_seconds"}}
+    # add. 7: ``harness_boundary`` holds the raw ledger/event/state digests of each run; they differ
+    # between two runs only through wall-clock fields (timestamps, worker_seconds), like the raw
+    # snapshot hashes, so they are compared within a run (verify_paused_files), not across runs.
+    strip = lambda d: {**{k: v for k, v in d.items() if k != "harness_boundary"},  # noqa: E731
+                       "compute_budget": {k: v for k, v in d["compute_budget"].items()
+                                          if k != "worker_seconds"}}
     return strip(true) == strip(captured)
 
 

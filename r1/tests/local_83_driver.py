@@ -13,9 +13,10 @@ recording controller, G1 recorder) and run by the pinned harness ``run_real_camp
 * consumer path policy: the runner default (attempt root only);
 * ``run_chunk``'s chunk-level records are not written; the run_chunk finalisation of the campaign
   (ended_on, parity, ``write_final_live``) is reproduced verbatim;
-* the pause is taken at the harness ``trial_started`` event of the next decision (before any
-  controller call); the loop state at that instant is read from the ``run_real_campaign`` frame
-  because the harness exposes no boundary hook (an interface point, see the note).
+* the pause is taken through the I1 harness candidate's ``boundary_observer`` (add. 7): after
+  the whole decision is durably committed and before any work of the next one, verified by the
+  harness and again by ``b4f_checkpoint.BoundaryObserver``.  No frame is read (batches 1-3 read
+  the ``run_real_campaign`` frame at ``trial_started``; that is removed).
 """
 from __future__ import annotations
 
@@ -67,7 +68,7 @@ REPLACED_PARTS = [
     "K/P sidecar=in-process deterministic prior (no sockets in the sandbox)",
     "X supply=fixed fixture vector",
     "run_chunk chunk-level records not written (campaign finalisation reproduced)",
-    "pause read from the run_real_campaign frame at trial_started (no harness boundary hook)",
+    "harness=I1 candidate (boundary_observer); not the pinned 9bb4168",
 ]
 # Wall-clock fields only; each is listed in the report.  None feeds a decision in the pinned path.
 TIMING_KEYS = frozenset({"timestamp", "timestamp_start", "timestamp_end", "event_id", "elapsed_seconds",
@@ -228,65 +229,40 @@ def _worker_factory_for(arm: str, slow: float, oom_at: int | None = None):
 
 # ----------------------------------------------------------------------------- composition
 
-class BoundaryPause(BaseException):
-    """Raised at the next decision's ``trial_started``; BaseException so no harness handler eats it."""
-
-
 class InjectedLoss(BaseException):
     """Simulated process death inside a decision (in-flight loss)."""
 
 
-class BoundaryStore:
-    """Event store proxy: observes the loop state at each decision boundary and pauses on demand."""
+class LossStore:
+    """Event store proxy used only to inject an in-flight loss (it never pauses and reads no frame)."""
 
-    def __init__(self, inner, *, pause_at: set[int], lose_at: tuple[int, str] | None,
-                 deadline: float | None):
+    def __init__(self, inner, *, lose_at: tuple[int, str] | None):
         self.inner = inner
         self.path = inner.path
-        self.pause_at = set(pause_at)
         self.lose_at = lose_at
-        self.deadline = deadline
-        self.observed: dict[int, dict[str, Any]] = {}
-        self.paused_state: dict[str, Any] | None = None
 
     def append(self, event):
         if (self.lose_at is not None and event.event_type == self.lose_at[1]
                 and str(event.trial_id or "").endswith(f"-trial-{self.lose_at[0]:03d}")):
             self.inner.append(event)
             raise InjectedLoss(f"process lost after {self.lose_at[1]} of decision {self.lose_at[0]}")
-        if event.event_type == "trial_started":
-            index = int(event.payload["budget_index"])
-            state = _loop_state()
-            self.observed[index] = state
-            if index in self.pause_at or (self.deadline is not None and time.monotonic() >= self.deadline):
-                self.paused_state = state
-                raise BoundaryPause(index)
         return self.inner.append(event)
 
     def read_all(self):
         return self.inner.read_all()
 
 
-def _loop_state() -> dict[str, Any]:
-    frame = sys._getframe()
-    while frame is not None and frame.f_code is not HC.run_real_campaign.__code__:
-        frame = frame.f_back
-    if frame is None:
-        raise RuntimeError("run_real_campaign frame not found")
-    f = frame.f_locals
-    budget = f["compute_budget"]
-    return {
-        "next_index": int(f["budget_state"].next_budget_index),
-        "budget_total": int(f["budget_state"].total_trials),
-        "current_best": f["current_best"],
-        "incumbent_stack": [_stack_entry(e) for e in f["incumbent_stack"]],
-        "seen_effective_hashes": sorted(f["seen_effective_hashes"]),
-        "seen_active_hashes": sorted(f["seen_active_hashes"]),
-        "compute_budget": _budget_dict(budget),
-        "incumbent_effective_sha256": CK.sha256_json(f["incumbent_effective"]),
-        "pending_unknown_marker": bool(f["pending_unknown_marker"]),
-        "records_in_memory": len(f["existing_records"]) + len(f["records"]),
-    }
+def _caller_outstanding(kwargs):
+    """Caller-side effects that must be closed at a boundary (I1 'no effects outstanding')."""
+    def check(_state):
+        problems = []
+        mgr = kwargs.get("proposal_backend")
+        for obj in (_inner_chain(mgr) if mgr is not None else []):
+            res = getattr(obj, "send_reservation", None)
+            if res is not None and int(getattr(res, "open_sends", 0) or 0):
+                problems.append(f"{res.open_sends} open proposer send(s)")
+        return problems
+    return check
 
 
 def _b(data: bytes | None) -> str | None:
@@ -716,9 +692,10 @@ def finalize(comp, kwargs, roots: list[str]) -> dict[str, Any]:
                                      node_spec=kwargs["node_spec"], ledger_path=kwargs["records_path"])
     final = json.loads((cdir / "snapshots" / "final.json").read_text())
     events = _jsonl(cdir / "events.jsonl")
-    markers = [e["event_type"] for e in events if e["event_type"] in ("campaign_started", "campaign_completed")]
+    segment_kinds = ("campaign_started", "campaign_completed", "campaign_paused")
+    markers = [e["event_type"] for e in events if e["event_type"] in segment_kinds]
     decision_events = [_norm({k: e[k] for k in ("trial_id", "event_type", "payload")}, roots)
-                       for e in events if e["event_type"] not in ("campaign_started", "campaign_completed")]
+                       for e in events if e["event_type"] not in segment_kinds]
     metric_name = E._task_metric_name(comp["task"], comp["harness"])
     history = E._arm_terminal_entries(cdir / "ledger.jsonl", campaign_id=comp["campaign_id"],
                                       attempt_id=comp["attempt_id"], metric_name=metric_name)
@@ -799,6 +776,8 @@ def run(args: Mapping[str, Any]) -> dict[str, Any]:
         claim = CK.ResumeClaim(ckpt_root, doc, claimant=f"pid-{os.getpid()}:{args.get('claimant', 'resume')}",
                                expected_binding_sha256=CK.sha256_json(binding))
         CK.reconcile_once(claim, observed=dict(args.get("observed") or {}))
+        if not args.get("skip_paused_file_check"):
+            CK.verify_paused_files(doc, CK.blob_bytes(doc, "ledger"), CK.blob_bytes(doc, "events"))
         restore_files(doc, cdir, phase="pre")
     kwargs, _ = comp["factory"](comp["spec"], comp["seed"], cdir, comp["recorder"])
     dropped_report = None
@@ -812,6 +791,9 @@ def run(args: Mapping[str, Any]) -> dict[str, Any]:
         if not args_skip("loop", "current_best"):
             kwargs["initial_current_best"] = loop["current_best"]
         if not args_skip("loop", "incumbent_stack"):
+            CK.verify_stack_contents(loop, [None if e["files"] is None else
+                                            {k: _ub(v) for k, v in e["files"].items()}
+                                            for e in loop["incumbent_stack"]])
             kwargs["initial_incumbent_stack"] = [
                 HC._IncumbentEntry(
                     snapshot=None if e["files"] is None else HC._EditableStateSnapshot(
@@ -833,22 +815,30 @@ def run(args: Mapping[str, Any]) -> dict[str, Any]:
     pause_at = set(int(i) for i in args.get("pause_at", []))
     lose = args.get("lose_at")
     deadline = (time.monotonic() + float(args["deadline_s"])) if args.get("deadline_s") is not None else None
-    store = BoundaryStore(kwargs["event_store"], pause_at=pause_at,
-                          lose_at=None if lose is None else (int(lose[0]), str(lose[1])), deadline=deadline)
-    kwargs["event_store"] = store
+    kwargs["event_store"] = LossStore(kwargs["event_store"],
+                                      lose_at=None if lose is None else (int(lose[0]), str(lose[1])))
+    trigger = CK.ProspectiveTrigger(pause_at=tuple(sorted(pause_at)))
+    observer = CK.BoundaryObserver(trigger, pause_exc=HC.CampaignPause, deadline_monotonic=deadline,
+                                   outstanding=_caller_outstanding(kwargs), stack_codec=_stack_entry)
+    if not args.get("no_observer"):
+        kwargs["boundary_observer"] = observer
     t_ready = time.monotonic_ns()
     status, paused, error = "complete", None, None
     try:
-        HC.run_real_campaign(**kwargs)
-    except BoundaryPause as exc:
-        status, paused = "paused", int(exc.args[0])
+        result = HC.run_real_campaign(**kwargs)
+        if result.paused:
+            status, paused = "paused", int(result.pause["next_budget_index"])
+            if observer.paused is None or observer.paused[0] != paused:
+                raise CK.CheckpointStop("pause_mismatch", "harness pause is not the observer's request")
     except InjectedLoss as exc:
         status, error = "lost", str(exc)
+    except CK.CheckpointStop:
+        raise
     except Exception as exc:  # noqa: BLE001 - recorded, compared as an outcome
         status, error = "error", f"{type(exc).__name__}: {exc}"
     t_run = time.monotonic_ns()
     out: dict[str, Any] = {"mode": mode, "status": status, "paused_at": paused, "error": error,
-                           "observed_boundaries": {str(k): v for k, v in store.observed.items()},
+                           "observed_boundaries": {str(k): v for k, v in observer.observed.items()},
                            "segment_seconds": {"setup": (t_ready - t0) / 1e9, "run": (t_run - t_ready) / 1e9},
                            "restored_from": None if doc is None else doc["checkpoint_sha256"],
                            "dropped_report": dropped_report}
@@ -862,10 +852,9 @@ def run(args: Mapping[str, Any]) -> dict[str, Any]:
             pending_guard_paths=[HC._pending_guard_path(Path(kwargs["records_path"]))],
             in_flight_sends=0, live_worker_children=0, audit_in_progress=False,
             forecast_ledger_count=_arm_obj(kwargs).ledger.count)
-        state = capture_state(comp, kwargs, store.paused_state)
+        state = capture_state(comp, kwargs, observer.observed[paused])
         if args.get("mark_terminal_stop"):
             state["stop"] = {"terminal": True, "reason": "fixture terminal STOP (e.g. digest_or_pin_drift)"}
-        trigger = CK.ProspectiveTrigger(pause_at=tuple(sorted(pause_at)))
         segment = 0 if doc is None else int(doc["segment"]) + 1
         t_ck = time.monotonic_ns()
         new = CK.write_checkpoint(ckpt_root, segment=segment, binding=binding, state=state, files=files,
