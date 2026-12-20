@@ -2948,3 +2948,19 @@ The decision is `reports/20261220-owner/OWNER_DECISION_B4F_NOCONTACT_20.md`.
   A100-Q rev 2 (`23fb34ffc`) stays a draft. The caps and long-proof reserves are unchanged.
 - **Continue immediately, in order:** add. 140 (F1/F2), add. 141 (the review), add. 142. Add. 142 covers the owner's list: controller re-entry, cumulative 3,600 s enforcement, settlement and fault tests. Everything stays inactive and goes in separately as proposed changes. **No frozen pin changes.**
 - **Permitted non-contact isolation evidence, a short item after add. 141.** From **existing attributable records only** (our published receipts and job records, e.g. the 19 Dec r4 job ad and history, and the Ada 1b/2b receipts), list everything that bears on enforceable isolation on each route, with its source, and what each item cannot establish. **Idle cards, slot assignment and CPU tests cannot establish isolation.** Keep raw network details out. No new host query, no web access needed. The Coordinator checks published site rules separately. Record the remaining gaps.
+
+## Addendum 144 · 21:01 CET 20 Dec 2026 · OWNER DIRECTIVE B4F-ISOLATION-REVIEW-20: feasibility review (records only, CPU, short)
+
+The directive is `reports/20261220-owner/OWNER_DIRECTIVE_B4F_ISOLATION_REVIEW_20.md`. Science reviews it in parallel: `20261220-4f-isolation-reassessment`. **Order:** finish the step in progress (add. 140), then **do this as the next short item (≤ 30 min, one commit)**, then add. 141 and 142. The checkpoint work keeps moving.
+
+**No TASL-7 polling.** The owner is checking its live inventory read-only, so do not poll it. Use existing records only: published receipts, the TASL-7 entries in past reports such as `preflight_TASL-7.json` and the D.3c TASL-7 rerun, and job records. No deployment, GPU probe, contact or spending. Report:
+1. **TASL-7 RTX 4090 fit.**
+   - **VRAM:** 24 GB against the measured co-resident peak of 30,709 MiB (Gemma 31B Q4_K_M plus the sidecar), and against each service alone (21,583 / 9,119 MiB). Does any pinned §4F configuration fit one 4090? If none does, say so plainly.
+   - **Runtime:** the sm_89 build is in the pinned image; the driver; CPU, RAM and disk.
+   - **Workload conflicts:** §4A, D.3c, other users.
+   - **Isolation:** what existing records show about exclusivity on TASL-7, and what they cannot show.
+   - **Transferability:** which test results could carry over to Ada or A100, and which need target-host checks.
+2. **W1 inputs.** Six short slots compressed with automated serial checks, settlement and hand-back. Give the held time and the reservation window separately, from the existing ladder r4 / rev 3a numbers.
+3. **W2 inputs.** For each safety property (lease continuity, clock drift, eviction, process-tree cleanup, release, billing), say which existing CPU tests or receipts cover it, and what a full-duration CPU test of **both** watchdogs plus a short real GPU test would cost.
+
+Give **held GPU-seconds and reservation windows separately**, against the target of 1–2 h exclusive on one card. That target is not a waiver or a new cap.
