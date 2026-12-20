@@ -1,0 +1,59 @@
+{
+ "controller_calls": [
+  60,
+  60
+ ],
+ "decision_effective_difference_count": 0,
+ "decision_effective_differences": [],
+ "input_hash_differs_at": 58,
+ "label": "ktrace-L-full-skew",
+ "prior_calls": [
+  0,
+  0
+ ],
+ "proposer_calls": [
+  20,
+  20
+ ],
+ "raw_difference_count": 116,
+ "raw_difference_paths": [
+  ".budget.worker_seconds_used",
+  "input_hash"
+ ],
+ "raw_examples": [
+  [
+   "controller[2](E2 b1).payload.budget.worker_seconds_used",
+   "0.013028708286583424",
+   "12.587358474731445"
+  ],
+  [
+   "controller[2](E2 b1).input_hash",
+   "295ea6de9e7e46cf4b59ebfb29af2742e137c43b194dbe65e5f1168792490adb",
+   "e8584d35a91671fd61e16a07bfd2ba3dc52d68d09f1d0c3be3d35d0b8f37af8c"
+  ],
+  [
+   "controller[3](E0 b2).payload.budget.worker_seconds_used",
+   "0.013028708286583424",
+   "12.587358474731445"
+  ],
+  [
+   "controller[3](E0 b2).input_hash",
+   "1190f77680cb6ebac324cecc5f46425947c78b685fb48c111837c0cdb73e8985",
+   "e77178cf3cc90ddcd1645a9aa186f446fa3fd3997e2484ba49916fe1af523f94"
+  ],
+  [
+   "controller[4](E1 b2).payload.budget.worker_seconds_used",
+   "0.013028708286583424",
+   "12.587358474731445"
+  ],
+  [
+   "controller[4](E1 b2).input_hash",
+   "8a16aa011b738ffcc94ad5ac8b87a349c0782467685d0eaae7aa84eac1926921",
+   "19259ffd7544f6ae6fcd5f6104e4911863bf76e3b68816314e16a8b66266d2e1"
+  ]
+ ],
+ "worker_seconds_used_last": [
+  0.21214108169078827,
+  214.89226245880127
+ ]
+}

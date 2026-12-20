@@ -1,0 +1,30 @@
+"""Print dropped-field matrices: field -> class per arm/boundary."""
+import glob
+import json
+import os
+import sys
+
+d = sys.argv[1]
+files = sorted(glob.glob(os.path.join(d, "dropped-fields-*.json")))
+cols = [os.path.basename(f)[len("dropped-fields-"):-5] for f in files]
+data = [json.load(open(f)) for f in files]
+fields = list(data[0]) if data else []
+print("field".ljust(40), " | ".join(c.ljust(22) for c in cols))
+for f in fields:
+    cells = []
+    for m in data:
+        c = m.get(f, {})
+        s = "+".join(c.get("class", ["?"]))
+        if c.get("reason"):
+            s += ":" + str(c["reason"])[:10]
+        rep = (c.get("dropped_report") or {}).get(f)
+        if isinstance(rep, dict) and "lost_differs_from_fresh" in rep:
+            s += " Δ" if rep["lost_differs_from_fresh"] else " ="
+        elif isinstance(rep, dict) and "nonempty" in rep:
+            s += f" f{rep['nonempty']}"
+        cells.append(s.ljust(22)[:22])
+    print(f.ljust(40), " | ".join(cells))
+if len(sys.argv) > 2:
+    for m, c in zip(data, cols):
+        v = m.get(sys.argv[2])
+        print(c, json.dumps(v, default=str)[:1500])

@@ -1,0 +1,24 @@
+#!/bin/zsh
+# Local -83 batch 2: run every -83 test file on an archive export of the committed tree (CPU only).
+set -u
+W=/Users/wongdowling/Documents/agent_paper_B-workers/local
+D="$W/.scratch/local-83-b2"
+SHA=$(cat "$D/code-commit.txt")
+T="$D/at-$SHA"
+OUT="$D/final-$SHA"
+PY="$W/.scratch/card40-venv/venv/bin/python"
+mkdir -p "$T" "$OUT"
+git -C "$W" archive "$SHA" -- . ':(exclude).gitmodules' | tar -x -C "$T"
+echo "tree export rc=$?"
+grep -rlnE "b4f_checkpoint|b4f_ownership" "$T/r1" "$T/tools" | sed "s#$T/##" | sort > "$OUT/importers.txt"
+shasum -a 256 "$T"/r1/c3/b4f_checkpoint.py "$T"/r1/c3/b4f_ownership.py "$T"/r1/tests/local_83_*.py "$T"/r1/tests/test_local_83_*.py | sed "s#$T/##" > "$OUT/SHA256SUMS-code"
+export AR_HARNESS_ROOT="$W/.scratch/local-83/h9"
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1
+unset PYTHONPYCACHEPREFIX
+cd "$T"
+for f in test_local_83_checkpoint test_local_83_ktrace test_local_83_ownership test_local_83_dropped_fields; do
+  LOCAL83_RESULTS="$OUT/results/$f" "$PY" -B -m pytest -p no:cacheprovider -v -rA "r1/tests/$f.py" > "$OUT/$f.log" 2>&1
+  echo "rc=$?" >> "$OUT/$f.log"
+  echo "### $f: $(tail -2 "$OUT/$f.log" | head -1)"
+done
+cat "$OUT/importers.txt"

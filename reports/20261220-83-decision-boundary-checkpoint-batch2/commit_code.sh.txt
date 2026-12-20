@@ -1,0 +1,29 @@
+#!/bin/zsh
+# Local -83 batch 2: code commit = Compute 1b9ba6e89 tree + the -83 files, parents 34e1bb37b (batch 1) and
+# 1b9ba6e89 (Compute add. 133). Private index; the worktree index is untouched.
+set -eu
+W=/Users/wongdowling/Documents/agent_paper_B-workers/local
+D="$W/.scratch/local-83-b2"
+T="$D/tip"
+B1=34e1bb37ba7de198455e14d41455f5b0cb1161a7
+BASE=1b9ba6e89
+export GIT_INDEX_FILE="$D/code.index"
+rm -f "$GIT_INDEX_FILE"
+git -C "$W" read-tree "$BASE"
+for rel in r1/c3/b4f_checkpoint.py r1/c3/b4f_ownership.py \
+           r1/tests/local_83_driver.py r1/tests/local_83_compare.py r1/tests/test_local_83_checkpoint.py \
+           r1/tests/local_83_ktrace.py r1/tests/test_local_83_ktrace.py r1/tests/test_local_83_dropped_fields.py \
+           r1/tests/local_83_ownership_cli.py r1/tests/test_local_83_ownership.py \
+           docs/r1/proposals/B4F_DECISION_BOUNDARY_CHECKPOINT_FEASIBILITY_20261220.md \
+           docs/r1/proposals/B4F_DECISION_BOUNDARY_CHECKPOINT_BATCH2_20261220.md; do
+  b=$(git -C "$W" hash-object -w "$T/$rel")
+  git -C "$W" update-index --add --cacheinfo "100644,$b,$rel"
+done
+tree=$(git -C "$W" write-tree)
+c=$(git -C "$W" commit-tree "$tree" -p "$B1" -p "$(git -C "$W" rev-parse "$BASE")" -F "$D/code-msg.txt")
+unset GIT_INDEX_FILE
+echo "$c" > "$D/code-commit.txt"
+echo "commit $c"
+git -C "$W" diff --stat "$BASE" "$c"
+echo "--- vs batch 1"
+git -C "$W" diff --stat "$B1" "$c" -- r1/tests r1/c3/b4f_checkpoint.py r1/c3/b4f_ownership.py docs/r1/proposals/B4F_DECISION_BOUNDARY_CHECKPOINT_BATCH2_20261220.md

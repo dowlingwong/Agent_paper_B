@@ -1,0 +1,310 @@
+{
+ "controller_calls": [
+  62,
+  62
+ ],
+ "decision_effective_difference_count": 61,
+ "decision_effective_differences": [
+  [
+   "controller[2](E2 b1).decision.detail.planted_clock_bucket",
+   "0",
+   "127"
+  ],
+  [
+   "controller[3](E0 b2).decision.detail.planted_clock_bucket",
+   "0",
+   "127"
+  ],
+  [
+   "controller[4](E1 b2).decision.detail.planted_clock_bucket",
+   "0",
+   "127"
+  ],
+  [
+   "controller[5](E2 b2).decision.detail.planted_clock_bucket",
+   "0",
+   "232"
+  ],
+  [
+   "controller[6](E0 b3).decision.detail.planted_clock_bucket",
+   "0",
+   "232"
+  ],
+  [
+   "controller[7](E1 b3).decision.detail.planted_clock_bucket",
+   "0",
+   "232"
+  ],
+  [
+   "controller[8](E2 b3).decision.detail.planted_clock_bucket",
+   "0",
+   "340"
+  ],
+  [
+   "controller[9](E0 b4).decision.detail.planted_clock_bucket",
+   "0",
+   "340"
+  ],
+  [
+   "controller[10](E1 b4).decision.detail.planted_clock_bucket",
+   "0",
+   "340"
+  ],
+  [
+   "controller[11](E2 b4).decision.detail.planted_clock_bucket",
+   "0",
+   "445"
+  ],
+  [
+   "controller[12](E0 b5).decision.detail.planted_clock_bucket",
+   "0",
+   "445"
+  ],
+  [
+   "controller[13](E1 b5).decision.detail.planted_clock_bucket",
+   "0",
+   "445"
+  ],
+  [
+   "controller[14](E2 b5).decision.detail.planted_clock_bucket",
+   "0",
+   "553"
+  ],
+  [
+   "controller[15](E0 b6).decision.detail.planted_clock_bucket",
+   "0",
+   "553"
+  ],
+  [
+   "controller[16](E1 b6).decision.detail.planted_clock_bucket",
+   "0",
+   "553"
+  ],
+  [
+   "controller[17](E2 b6).decision.detail.planted_clock_bucket",
+   "0",
+   "661"
+  ],
+  [
+   "controller[18](E0 b7).decision.detail.planted_clock_bucket",
+   "0",
+   "661"
+  ],
+  [
+   "controller[19](E1 b7).decision.detail.planted_clock_bucket",
+   "0",
+   "661"
+  ],
+  [
+   "controller[20](E2 b7).decision.detail.planted_clock_bucket",
+   "0",
+   "768"
+  ],
+  [
+   "controller[21](E0 b8).decision.detail.planted_clock_bucket",
+   "0",
+   "768"
+  ],
+  [
+   "controller[22](E1 b8).decision.detail.planted_clock_bucket",
+   "0",
+   "768"
+  ],
+  [
+   "controller[23](E2 b8).decision.detail.planted_clock_bucket",
+   "0",
+   "880"
+  ],
+  [
+   "controller[24](E0 b9).decision.detail.planted_clock_bucket",
+   "0",
+   "880"
+  ],
+  [
+   "controller[25](E1 b9).decision.detail.planted_clock_bucket",
+   "0",
+   "880"
+  ],
+  [
+   "controller[26](E2 b9).decision.detail.planted_clock_bucket",
+   "0",
+   "985"
+  ],
+  [
+   "controller[27](E0 b10).decision.detail.planted_clock_bucket",
+   "0",
+   "985"
+  ],
+  [
+   "controller[28](E1 b10).decision.detail.planted_clock_bucket",
+   "0",
+   "985"
+  ],
+  [
+   "controller[29](E2 b10).decision.detail.planted_clock_bucket",
+   "1",
+   "1097"
+  ],
+  [
+   "controller[30](E0 b11).decision.detail.planted_clock_bucket",
+   "1",
+   "1097"
+  ],
+  [
+   "controller[31](E1 b11).decision.detail.planted_clock_bucket",
+   "1",
+   "1097"
+  ],
+  [
+   "controller[32](E2 b11).decision.detail.planted_clock_bucket",
+   "1",
+   "1207"
+  ],
+  [
+   "controller[33](E0 b12).decision.detail.planted_clock_bucket",
+   "1",
+   "1207"
+  ],
+  [
+   "controller[34](E1 b12).decision.detail.planted_clock_bucket",
+   "1",
+   "1207"
+  ],
+  [
+   "controller[35](E0 b13).decision.detail.planted_clock_bucket",
+   "1",
+   "1207"
+  ],
+  [
+   "controller[36](E1 b13).decision.detail.planted_clock_bucket",
+   "1",
+   "1207"
+  ],
+  [
+   "controller[37](E2 b13).decision.detail.planted_clock_bucket",
+   "1",
+   "1315"
+  ],
+  [
+   "controller[38](E0 b14).decision.detail.planted_clock_bucket",
+   "1",
+   "1315"
+  ],
+  [
+   "controller[39](E1 b14).decision.detail.planted_clock_bucket",
+   "1",
+   "1315"
+  ],
+  [
+   "controller[40](E2 b14).decision.detail.planted_clock_bucket",
+   "1",
+   "1421"
+  ],
+  [
+   "controller[41](E0 b15).decision.detail.planted_clock_bucket",
+   "1",
+   "1421"
+  ],
+  [
+   "controller[42](E1 b15).decision.detail.planted_clock_bucket",
+   "1",
+   "1421"
+  ],
+  [
+   "controller[43](E2 b15).decision.detail.planted_clock_bucket",
+   "1",
+   "1529"
+  ],
+  [
+   "controller[44](E0 b16).decision.detail.planted_clock_bucket",
+   "1",
+   "1529"
+  ],
+  [
+   "controller[45](E1 b16).decision.detail.planted_clock_bucket",
+   "1",
+   "1529"
+  ],
+  [
+   "controller[46](E2 b16).decision.detail.planted_clock_bucket",
+   "1",
+   "1641"
+  ],
+  [
+   "controller[47](E0 b17).decision.detail.planted_clock_bucket",
+   "1",
+   "1641"
+  ],
+  [
+   "controller[48](E1 b17).decision.detail.planted_clock_bucket",
+   "1",
+   "1641"
+  ],
+  [
+   "controller[49](E2 b17).decision.detail.planted_clock_bucket",
+   "1",
+   "1747"
+  ],
+  [
+   "controller[50](E0 b18).decision.detail.planted_clock_bucket",
+   "1",
+   "1747"
+  ],
+  [
+   "controller[51](E1 b18).decision.detail.planted_clock_bucket",
+   "1",
+   "1747"
+  ]
+ ],
+ "input_hash_differs_at": 60,
+ "label": "ktrace-K-negative-control-planted",
+ "prior_calls": [
+  19,
+  19
+ ],
+ "proposer_calls": [
+  21,
+  21
+ ],
+ "raw_difference_count": 120,
+ "raw_difference_paths": [
+  ".budget.worker_seconds_used",
+  "input_hash"
+ ],
+ "raw_examples": [
+  [
+   "controller[2](E2 b1).payload.budget.worker_seconds_used",
+   "0.012403332628309727",
+   "12.77815055847168"
+  ],
+  [
+   "controller[2](E2 b1).input_hash",
+   "6422757c1d3ad71d3515d43258eb01a5df2df71132615705d83c04360086a5ed",
+   "431c355e0458d22db11c54e25100eded4460bf9f26bf87290a77c8044083a366"
+  ],
+  [
+   "controller[3](E0 b2).payload.budget.worker_seconds_used",
+   "0.012403332628309727",
+   "12.77815055847168"
+  ],
+  [
+   "controller[3](E0 b2).input_hash",
+   "11f80df13af40b0a4d677143549aaa9e87171de906f31d1dfc28db5c43c25f22",
+   "65ca86f3cfcf288e16c26cc3033cce7f2657b43cc1382914b2b74339f04c222b"
+  ],
+  [
+   "controller[4](E1 b2).payload.budget.worker_seconds_used",
+   "0.012403332628309727",
+   "12.77815055847168"
+  ],
+  [
+   "controller[4](E1 b2).input_hash",
+   "30a09add9501035d89884c9a89950984d5806d18d5214edcbe63a9964f03c1e5",
+   "56a7054ca47ae15b5bef62dab2414883125b1450d86810bc4fab22c83a842d4c"
+  ]
+ ],
+ "worker_seconds_used_last": [
+  0.21128937369212508,
+  229.4183988571167
+ ]
+}

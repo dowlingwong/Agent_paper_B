@@ -1,0 +1,5 @@
+{
+ "classification": "stop",
+ "detail": "in-flight work is ambiguous; never rolled back",
+ "reason": "eviction_mid_decision"
+}

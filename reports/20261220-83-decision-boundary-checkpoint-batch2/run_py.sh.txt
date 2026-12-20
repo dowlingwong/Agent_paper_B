@@ -1,0 +1,9 @@
+#!/bin/zsh
+# Run one python module in the batch-2 export: run_py.sh <module> <args...>
+set -u
+W=/Users/wongdowling/Documents/agent_paper_B-workers/local
+export AR_HARNESS_ROOT="$W/.scratch/local-83/h9"
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1
+unset PYTHONPYCACHEPREFIX
+cd "$W/.scratch/local-83-b2/tip"
+"$W/.scratch/card40-venv/venv/bin/python" -B -m "$@"

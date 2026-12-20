@@ -1,0 +1,22 @@
+#!/bin/zsh
+# Local -83 batch 2: run -83 tests on the export of 1b9ba6e89 + -83 files (CPU only, Mac sandbox).
+# Usage: run_b2.sh <test-file-basename> [pytest -k expr]
+set -u
+W=/Users/wongdowling/Documents/agent_paper_B-workers/local
+D="$W/.scratch/local-83-b2"
+T="$D/tip"
+OUT="$D/out"
+PY="$W/.scratch/card40-venv/venv/bin/python"
+mkdir -p "$OUT"
+export AR_HARNESS_ROOT="$W/.scratch/local-83/h9"
+export LOCAL83_RESULTS="$OUT/results-$1"
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1
+unset PYTHONPYCACHEPREFIX
+cd "$T"
+if [ -n "${2:-}" ]; then
+  "$PY" -B -m pytest -p no:cacheprovider -v -rA "r1/tests/$1.py" -k "$2" > "$OUT/$1.log" 2>&1
+else
+  "$PY" -B -m pytest -p no:cacheprovider -v -rA "r1/tests/$1.py" > "$OUT/$1.log" 2>&1
+fi
+echo "rc=$?" >> "$OUT/$1.log"
+tail -3 "$OUT/$1.log"
