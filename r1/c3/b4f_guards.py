@@ -21,6 +21,7 @@ accept injectable clocks, release hooks and state paths for synthetic tests.
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import math
 import os
@@ -391,16 +392,26 @@ class B4FBudgetGuard:
         unit admitted after ``t_acq`` gets the remainder, so the watchdog fires at the same instant."""
         lad = (active or {}).get("ladder")
         if not lad:
-            return UNIT_DEADLINE_CARD_SECONDS
-        late = max(0.0, float(active["started_at"]) - float(lad["t_acq"]))
-        return max(0.0, float(lad["ceiling_card_s"]) - HELD_CARDS * late)
+            base = UNIT_DEADLINE_CARD_SECONDS
+        else:
+            late = max(0.0, float(active["started_at"]) - float(lad["t_acq"]))
+            base = max(0.0, float(lad["ceiling_card_s"]) - HELD_CARDS * late)
+        carried = (active or {}).get("carried")
+        if carried:
+            # add. 142 Q4 (INACTIVE: only admit_segment sets it): the 3,600 card-s unit allowance is carried
+            # across segments of one start, never renewed; the tighter ladder remainder still applies.
+            base = min(base, max(0.0, UNIT_DEADLINE_CARD_SECONDS - float(carried["held_card_s"])))
+        return base
 
     @staticmethod
     def _charge_bound_card_seconds(active: Mapping[str, Any] | None) -> float:
         lad = (active or {}).get("ladder")
-        if not lad:
-            return CHARGE_BOUND_CARD_SECONDS
-        return float(lad["charge_bound_card_s"])
+        base = CHARGE_BOUND_CARD_SECONDS if not lad else float(lad["charge_bound_card_s"])
+        carried = (active or {}).get("carried")
+        if carried:
+            # add. 142 Q4: ONE original liability allowance per start (3,600 + 60 s), no renewed 60 s margin
+            base = min(base, max(0.0, CHARGE_BOUND_CARD_SECONDS - float(carried["charged_card_s"])))
+        return base
 
     def __init__(self, state_path: str | Path | None = None, *, cap_gpu_h: float = CAP_GPU_H,
                  deadman_primary_release: Callable[[str, str], Any] | None = None,
@@ -657,7 +668,14 @@ class B4FBudgetGuard:
     def admit(self, unit_id: str, held_cards: list[str], now: float, *,
               projected_gpu_h: float = U_MAX_GPU_H,
               evidence: Mapping[str, Any] | None = None,
-              ladder: LadderCeiling | None = None) -> dict[str, Any]:
+              ladder: LadderCeiling | None = None,
+              _segment: Mapping[str, Any] | None = None) -> dict[str, Any]:
+        # add. 142 Q4/Q5: a start with paused segments is re-admitted only through admit_segment (carried
+        # allowance); a start whose segments were closed by a terminal settlement is never admitted again.
+        if _segment is None and str(unit_id) in (self.state.get("open_starts") or {}):
+            raise B4FBudgetStop(f"cannot admit {unit_id}: start has paused segments (admit_segment only)")
+        if str(unit_id) in (self.state.get("closed_starts") or {}):
+            raise B4FBudgetStop(f"cannot admit {unit_id}: segmented start already has its terminal settlement")
         if ladder is not None and projected_gpu_h == U_MAX_GPU_H:
             projected_gpu_h = ladder.ceiling_gpu_h
         decision = self.require_admissible(unit_id, projected_gpu_h, ladder=ladder)
@@ -676,12 +694,18 @@ class B4FBudgetGuard:
         if ladder is not None:
             # add. 129 item 2: the ladder's held-card ceiling replaces U_max = 3,600 card-s for this unit.
             active["ladder"] = ladder.to_json()
+        if _segment is not None:
+            active["segment"] = dict(_segment)
+            active["carried"] = {"held_card_s": float(_segment["carried_card_s"]),
+                                 "charged_card_s": float(_segment["carried_card_s"])}
         # add. 129 item 4: the wall-clock instant of ``now`` (the guard clock may be monotonic), so the
         # surviving controller can charge to its wall-clock release confirmation.
         active["started_at_wall"] = time.time() - (self.clock() - float(now))
         self.state["active"] = active
         self.state["outstanding_reserved_gpu_h"] = (ladder.ceiling_gpu_h if ladder is not None
                                                     else U_MAX_GPU_H)
+        if _segment is not None:
+            self.state["outstanding_reserved_gpu_h"] = float(_segment["remaining_card_s"]) / 3600.0
         # One reconciliation is consumed by one admission (addendum 15 item 2);
         # the next admission needs a fresh reconciliation in this process.
         self._reconciled_this_process = False
@@ -715,6 +739,60 @@ class B4FBudgetGuard:
                     deadline_card_seconds=self._deadline_card_seconds(active),
                     acquired_at=now_float, deadman_started=True)
         return dict(active)
+
+    def admit_segment(self, unit_id: str, held_cards: list[str], now: float, *, generation: int,
+                      checkpoint_sha256: str, completion_need_card_s: float,
+                      carried_check_card_s: float | None = None, ladder: LadderCeiling | None = None,
+                      evidence: Mapping[str, Any] | None = None) -> dict[str, Any]:
+        """add. 142 Q3/Q4 (Science checkpoint ruling; INACTIVE: no launch path calls it). Re-admit the next
+        segment of a start whose previous segment settled ``paused``.
+
+        The carried allowance is derived from this guard's OWN durable segment records (never from the
+        caller or the checkpoint; ``carried_check_card_s`` is only cross-checked). The segment is admitted
+        against ``3,600 - carried`` and any tighter ladder remainder (the runner passes the ladder ceiling of
+        the ORIGINAL span re-based to now, so waiting consumes absolute slack and F is unchanged), with one
+        liability allowance per start and no renewed 60 s margin. It refuses a non-next generation, another
+        card, a changed ladder F, a missing checkpoint digest and too little time for completion and hand-back.
+        A guard-wide STOP still refuses (admit -> require_admissible)."""
+        open_starts = self.state.get("open_starts") or {}
+        entry = open_starts.get(str(unit_id))
+        if entry is None:
+            raise B4FBudgetStop(f"cannot admit a segment of {unit_id}: no paused segment")
+        if self.state["active"] is not None:
+            raise B4FBudgetStop("another unit is active")
+        if type(generation) is not int or generation != int(entry["generation"]) + 1:
+            raise B4FBudgetStop(f"segment generation {generation!r} is not {int(entry['generation']) + 1}")
+        if list(held_cards) != list(entry["held_cards"]):
+            raise B4FBudgetStop("a segment resumes on the original card only")
+        if not isinstance(checkpoint_sha256, str) or len(checkpoint_sha256) != 64:
+            raise B4FBudgetStop("a segment admission binds the checkpoint digest")
+        segs = [u for u in self.state.get("units") or []
+                if u.get("unit_id") == unit_id and u.get("kind") == "segment" and u.get("status") == "paused"]
+        if len(segs) != int(entry["generation"]):
+            raise B4FBudgetStop("segment records do not match the open start (refuse and reconcile)")
+        carried = float(sum(float(u["charged_card_seconds"]) for u in segs))
+        if abs(carried - float(entry["carried_card_s"])) > 1e-6:
+            raise B4FBudgetStop("carried allowance inconsistent with the segment records")
+        if carried_check_card_s is not None and abs(float(carried_check_card_s) - carried) > 1e-6:
+            raise B4FBudgetStop(f"carried allowance mismatch: checkpoint {carried_check_card_s} vs guard {carried}")
+        if (entry.get("ladder_F") is None) != (ladder is None) or (
+                ladder is not None and abs(float(ladder.F) - float(entry["ladder_F"])) > 1e-6):
+            raise B4FBudgetStop("a segment keeps the original ladder span (F)")
+        need = _as_finite_float(completion_need_card_s)
+        if need is None or need <= 0.0:
+            raise B4FBudgetStop("completion_need_card_s must be finite and > 0")
+        remaining = UNIT_DEADLINE_CARD_SECONDS - carried
+        if ladder is not None:
+            remaining = min(remaining, float(ladder.ceiling_card_s))
+        if remaining <= 0.0 or remaining + 1e-9 < need:
+            raise B4FBudgetStop(f"insufficient remaining allowance {remaining:g} card-s for need {need:g}")
+        seg = {"generation": int(generation), "checkpoint_sha256": checkpoint_sha256,
+               "carried_card_s": carried, "remaining_card_s": remaining, "completion_need_card_s": need}
+        active = self.admit(unit_id, held_cards, now, projected_gpu_h=remaining / 3600.0, evidence=evidence,
+                            ladder=ladder, _segment=seg)
+        self._event("segment_admitted", unit_id=unit_id, generation=int(generation),
+                    carried_card_s=carried, remaining_card_s=remaining)
+        return active
 
     def mark_release_unconfirmed(self, unit_id: str, release_result: Mapping[str, Any] | None = None) -> dict[str, Any]:
         """Charge the active unit up to the callback-independent hard bound.
@@ -945,6 +1023,17 @@ class B4FBudgetGuard:
         active = self.state["active"]
         if active is None or active["unit_id"] != unit_id:
             raise ValueError("unit is not active")
+        if status == "paused":
+            # add. 142 Q5 (INACTIVE): a nonterminal disposition. Only a clean pause qualifies: no STOP, no
+            # deadline or uncertain count, a confirmed release and a finite through-release charge within the
+            # balance. Anything else is refused here and must settle ``stopped``. No outcome, no endpoint.
+            paused_actual = _as_finite_float(actual_card_seconds) if actual_card_seconds is not None else None
+            if (self.state["stopped"] or active.get("deadline_triggered") or active.get("uncertain")
+                    or active.get("release_unconfirmed") or paused_actual is None or paused_actual < 0.0
+                    or outcome is not None):
+                raise B4FBudgetStop("a pause needs a clean confirmed release, no STOP and no outcome")
+            if paused_actual > max(0.0, (self.cap_gpu_h - self.spent_gpu_h) * 3600.0) + 1e-6:
+                raise B4FBudgetStop("a pause charge above the balance is an overrun (settle stopped)")
         actual = _as_finite_float(actual_card_seconds) if actual_card_seconds is not None else None
         base_uncertain = (bool(active.get("deadline_triggered")) or bool(active.get("uncertain"))
                           or bool(active.get("release_unconfirmed"))
@@ -994,6 +1083,7 @@ class B4FBudgetGuard:
         record["actual_card_seconds"] = requested_card_seconds
         record["actual_gpu_h"] = requested_card_seconds / 3600.0
         record["actual_spent_gpu_h"] = self.actual_spent_gpu_h
+        self._segment_bookkeeping(unit_id, active, record, status)
         self.state["units"].append(record)
         self._event("settled", unit_id=unit_id, status=status,
                     charged_gpu_h=record["charged_gpu_h"],
@@ -1003,6 +1093,45 @@ class B4FBudgetGuard:
                     balance_gpu_h=self.balance_gpu_h, overrun_clamped=bool(overrun),
                     scientific_outcome_assigned=record["scientific_outcome_assigned"])
         return dict(record)
+
+    def _segment_bookkeeping(self, unit_id: str, active: Mapping[str, Any], record: dict[str, Any],
+                             status: str) -> None:
+        """add. 142 Q5: immutable segment records, aggregated exactly once per start. A ``paused`` record is
+        a segment (kind ``segment``) and opens or extends the start; the next settlement of any other status
+        of a segmented start is its ONE terminal disposition, carrying every segment by digest and the start
+        total. Unsegmented units are unchanged (no extra key)."""
+        open_starts = self.state.setdefault("open_starts", {})
+        seg = active.get("segment") or {}
+        generation = int(seg.get("generation", 1))
+        if status == "paused":
+            record["kind"] = "segment"
+            record["generation"] = generation
+            record["outcome"] = None
+            record["scientific_outcome_assigned"] = False
+            record["uncertain"] = False
+            record["segment_sha256"] = hashlib.sha256(json.dumps(
+                {k: record[k] for k in ("unit_id", "status", "charged_card_seconds", "generation")},
+                sort_keys=True).encode()).hexdigest()
+            entry = open_starts.get(str(unit_id))
+            if entry is None:
+                lad = active.get("ladder") or {}
+                entry = {"generation": 0, "held_cards": list(active["held_cards"]), "carried_card_s": 0.0,
+                         "ladder_F": lad.get("F"), "segments": []}
+            entry["generation"] = generation
+            entry["carried_card_s"] = float(entry["carried_card_s"]) + float(record["charged_card_seconds"])
+            entry["segments"] = list(entry["segments"]) + [record["segment_sha256"]]
+            open_starts[str(unit_id)] = entry
+            return
+        entry = open_starts.pop(str(unit_id), None)
+        if entry is None:
+            return
+        record["kind"] = "start_terminal"
+        record["generation"] = generation
+        record["start_segments"] = list(entry["segments"])
+        record["start_charged_card_seconds"] = float(entry["carried_card_s"]) + float(record["charged_card_seconds"])
+        self.state.setdefault("closed_starts", {})[str(unit_id)] = {
+            "status": status, "segments": list(entry["segments"]),
+            "start_charged_card_seconds": record["start_charged_card_seconds"]}
 
     def recover_dead_unit(self, unit_id: str, *, cause: str,
                           release_confirmed_at: float | None = None,
@@ -1065,6 +1194,9 @@ class B4FBudgetGuard:
             evidence["accounting_version_source"] = "unrecorded"
         evidence["recovery_charge_basis"] = ("through_confirmed_release" if actual is not None
                                              else "charge_bound_release_unconfirmed")
+        # add. 142 Q7: the failed recovery is a unit stop with the FIRST cause recorded in the settlement
+        # evidence (the reporting reader can prefer it under a reviewed analysis pin); never ``interrupted``.
+        evidence.setdefault("unit_stop", str(self.state.get("first_stop_reason") or stop_reason))
         record = self.settle(unit_id, actual_card_seconds=actual, status="stopped", evidence=evidence)
         return {"recovered": True, "already_settled": False, "settlement": record}
 
