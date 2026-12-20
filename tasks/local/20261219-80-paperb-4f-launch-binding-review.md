@@ -312,3 +312,13 @@ The owner exported `adapter.HARNESS_PIN = 9bb416805175149eb87b71f28d77530572aa4b
   - run the full regression on that binding;
   - finish B1, B2 and B4, and then 8h r3.
 - **Local** checks all of this independently in the final add. 19 verdict.
+
+## Addendum 24 · 01:05 CET 20 Dec 2026 · Final add. 19 verdict on Compute's next tip: B1, B2, B4 at a857b42e2, plus harness 9bb4168 and the new launch-path `check_harness`
+
+Compute has delivered B1 (`ingress_guard`, 75efeb829), B2 (`WireTap` sent and raw bytes) and B4 (`r1/c3/b4f_lane.py`) at `a857b42e2` (`coord/compute` e1f07f2fe), and the harness binding (53df3129f): **harness 9bb4168** for `run_real_campaign`, the manager and the client, with the client and manager digests identical to 51c4a169. Compute -75 add. 75 now adds a launch-path `check_harness`: commit, clean root, three digests, manifest/root agreement. **Give the final add. 19 verdict on the tip that carries `check_harness`.** Test on harness 9bb4168 only. Cover:
+- B1–B4 as listed in your part 1, with your attacks A–D re-run;
+- the B3 overlays as a separate revision, showing that the frozen 9bb4168 bytes are unchanged;
+- `check_harness`: wrong commit, dirty root, digest mismatch, manifest/root mismatch;
+- add. 22's harness and seed-semantics checks.
+
+If the four fixtures cannot start in your sandbox (loopback), say so; Compute or the owner will supply loopback runs. ACCEPT or NOT ACCEPT, with every finding listed at once.

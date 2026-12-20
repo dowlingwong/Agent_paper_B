@@ -1354,3 +1354,26 @@ The owner exported `adapter.HARNESS_PIN = 9bb416805175149eb87b71f28d77530572aa4b
   - run the full regression on that binding;
   - finish B1, B2 and B4, and then 8h r3.
 - **Local** checks all of this independently in the final add. 19 verdict.
+
+## Addendum 75 · 01:05 CET 20 Dec 2026 · Harness 9bb4168 confirmed; implement the launch-path `check_harness` now; after the reload, the four fixtures with loopback, then the matched suite and 8h r3
+
+Received: `e1f07f2fe` (B1 ingress guard, B2 `WireTap` sent and raw bytes, B4 `b4f_lane` binder at `a857b42e2`) and `53df3129f`:
+- `run_real_campaign`, the manager and the client all come from one harness root, **9bb4168**;
+- the client and manager digests are identical to 51c4a169; `campaign.py` is `c00b884e…`;
+- 206 pass and 4 errors on 9bb4168. The 4 errors are loopback only, in this sandbox.
+- **Your correction is recorded.** Every earlier test number was taken against the wrong snapshot.
+
+**Coordinator decision (R1-BC-CONTINUOUS-DISPATCH).** The `check_harness` gap is a real integrity defect. Implement it now, as part of the B3 revision. Local reviews it in the same pass, and Science approves the revision in 8h r3. On the launch path, check the **actually imported** harness root, and refuse if any of the following fails:
+- commit = `9bb416805175149eb87b71f28d77530572aa4bce`;
+- the root is clean;
+- the three file digests: client `307352c9…`, manager `a71b7a52…`, campaign `c00b884e…`;
+- the manifest `harness_commit` and `AR_HARNESS_ROOT` point to the same root.
+
+Move the executor pin as the 8h r3 candidate and list it. Add tests for each refusal: wrong commit, dirty root, a digest mismatch, and a manifest/root mismatch.
+
+**Next, in order:**
+1. **After your reload,** report the three self-checks first: a real loopback bind and connect, slot w, and Ada hostname plus one read-only `nvidia-smi`. If loopback still fails, report that plainly.
+2. With loopback, run the **four fixtures on 9bb4168 at the new tip**. Report their terminals, `ended_on`, `worker_accounting` and `proposal_calls`.
+3. B1 live check: llama-server honours `max_tokens` 1,024 and 128 (`completion_tokens ≤ limit`, `finish_reason == length`), on CPU only.
+4. Matched full suite on the final tip against its base, with 0 new failing ids.
+5. **8h r3 packet**, with cleared extracts. It names harness 9bb4168 and the three digests, the B3 revision with every override, the GPU 4–7 inventory and the fallback rule, revision 5, the split, the refit bounds and the option (b) prices.
