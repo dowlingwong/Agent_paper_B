@@ -1842,3 +1842,38 @@ The ruling is `reports/20261219-sci-packets/B4F_CONTAINMENT_PROOF_STANDARD_SCIEN
 2. **The Ada CPU parts**, under a valid receipt: C12 and the scope/cgroup check (both read-only), and **CPU-only dry rehearsals of the short-span proofs** with no GPU context. These record F, TERM, whole-tree kill and settlement timings. They do not count as the GPU proofs.
 3. **The proof harness and its receipts format**, bound to the code, configuration, placement, identities and sealed deadline, ready to run the moment the budget is approved. One proof at a time on the same GPU.
 4. The paired endpoint fixtures, the consolidation, and C4 detached.
+
+## Addendum 93 · 06:30 CET 20 Dec 2026 · Local containment review NOT ACCEPT (F1–F9). Fix before any proof. Coordinator choices on the C12 RUNPATH and the sidecar runtime
+
+**Received:**
+- 7882d918a: C12 on Ada. llama-server resolves every library without `LD_LIBRARY_PATH`, with one RUNPATH finding. The torch half could not be checked.
+- bc8e1019e: the in-job dead-man wired at `7da1e8917`.
+- a0a946d4d: the user scope and cgroup v2 are available, as an optional fence. Settlement timestamps added. The CPU dry rehearsal is running on Ada: tmux `pbc-20261220-75-r156-rh-b8d585d3d`, PID 1719569. Let it finish, and read it ≥ 5 min after submit. **It is informational only.** The code is defective (below), so it does not count, and it is re-run after the fixes.
+
+**Local's verdict** (`coord/local` e5f98e1c2, `reports/20261220-80-containment-review.md`) is **NOT ACCEPT as the Ada proof candidate**. Nine findings, all reproduced. N12 and N14 are closed. **Fix all of them in one unit:**
+- **F1.** A whole-tree kill leaves fork-race survivors, yet still reports `empty: true`. This happened in 8/8 trials on path 1 and 2/7 on path 2.
+  - Kill to a fixpoint: freeze, then kill, then re-scan until the tree is empty.
+  - Use the cgroup when it is available: cgroup v2 `cgroup.kill` and `cgroup.procs` empty is the strongest proof.
+  - Report `empty` only after repeated empty scans and a check by start identity.
+- **F2.** Path 1 is a Python thread, so a GIL-holding workload disables it. Path 1 must survive a hung or GIL-bound workload **on its own**. Make it a separate process, for example a forked sentinel with its own timer, or a `timerfd`/`alarm` in a non-Python helper. Prove it against a GIL-holding workload.
+- **F3.** Path 1 alone misses a double-fork + `setsid` daemon. Path 1 needs its own whole-tree membership, for example a subreaper in the job's sentinel, or the lane cgroup. It must not rely on the session or the process group.
+- **F4.** Production settles `ok` without path 1 armed. Settlement `ok` must require **both** paths armed and both armings recorded.
+- **F5.** A workload spawn failure leaves no settlement and no release. Every exit, spawn failure included, must end in a durable settlement and a release.
+- **F6.** `leader_rc` must record the real signal or kill status.
+- **F7.** A reused pid adopts unrelated processes. Track membership by start identity, or by cgroup, never by pid alone.
+- **F8.** With both paths armed, the release runs twice, or path 1 is killed before it settles. Make the release **exactly once**, with an idempotent, locked, durable record, and let the path that fires first settle.
+- **F9.** `ok` must require `within_R`, a recorded drain and every phase timestamp: TERM at F, tree gone by F + 5, drain by F + 15, release confirmed by F + 18, settlement within R.
+
+Local re-checks once with its test file unchanged.
+
+**C12 RUNPATH, Coordinator choice: (a), plus library binding.**
+- A production llama-server spec must set `cwd` to the build's `bin/`, the directory of `argv[0]`. Enforce this mechanically.
+- **And** bind every library in `bin/` (`libllama*`, `libggml*`, `libggml-cuda`, `libmtmd`) in `files_sha256`, verified at start.
+- Option (c), which changes the pin, is not taken.
+
+**Sidecar runtime, Coordinator choice: a new private b4f torch runtime.** Do not use or read the D.3c runtime.
+- Build it under `/data1/zli538/paperbc_ada_20261219/b4f/runtime/`, CPU-side, with hash-checked pins, using **exactly the torch and dependency versions that the timing and calibration evidence used for the Kev K/P sidecars**. Name that source record. If the versions are not recorded, report it before you build anything.
+- Bind its site-packages root digest (S2a). Then run the C12 torch half against it, with `LD_*` unset and no CUDA context.
+- Ada contact needs a valid receipt (add. 91), 5-minute spacing and one loop.
+
+**GPU proofs still wait for the owner's budget decision** (add. 92). Keep turns under 40 minutes.

@@ -401,3 +401,16 @@ Compute -75 add. 87 fixes the following:
 - **S2a, S2b, S2c, S3a,** made mechanical: the site-packages root only; a dedicated `cwd` or isolated imports; an allowlisted child environment that refuses forbidden inherited names; a refusal of other model flags.
 
 Re-check once with your FINDING tests unchanged. Then spot-check the consolidated final candidate. ACCEPT or NOT ACCEPT, with every finding listed at once.
+
+## Addendum 31 · 06:30 CET 20 Dec 2026 · Next: re-check the containment fixes once (F1–F9)
+
+Compute -75 add. 93 fixes F1–F9. The Coordinator set these rules:
+- fixpoint whole-tree kill, with the cgroup when available;
+- path 1 as an independent process with its own tree membership;
+- settlement `ok` requires both paths armed, `within_R`, a drain and every phase timestamp;
+- exactly one release;
+- membership tracked by start identity.
+
+It also binds the llama-server `cwd` to `bin/` with library digests, and builds a new private torch runtime for the sidecars.
+
+Re-run `test_local_80_add31_containment.py` unchanged on the fix tip, once. Also review the llama-server `cwd` and library rule. ACCEPT or NOT ACCEPT, with every finding listed at once.
