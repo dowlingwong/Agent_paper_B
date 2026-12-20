@@ -467,10 +467,15 @@ def test_coded_clocks_and_persistence_facts():
     assert facts["unit_deadline_card_s"] == 3600.0 and facts["charge_bound_card_s"] == 3660.0
     assert facts["release_bound_s"] == 60.0 and facts["scheduler_job_limit_s"] == 3599.0
     assert facts["search_run_limit_s"] == 600.0 and (CT.LEAD_S, CT.TAIL_S) == (4.0, 21.0)
-    # no write path used for terminals, seals, settlements or guard state calls fsync
-    for per_file in facts["writers"].values():
-        for calls in per_file.values():
-            assert "fsync" not in calls
+    # r3 recorded that no write path for terminals, seals, settlements or guard state called fsync.
+    # add. 129 item 4 made the guard-state and runner writers durable (fsync, rename, fsync the directory).
+    # The executor writer is unchanged: the file is pinned by the stage-record production identity, and the
+    # arm terminal it writes is bound by the fsynced controller seal journal (a lost terminal is a cut).
+    guards = facts["writers"]["r1/c3/b4f_guards.py"]
+    assert "fsync" in guards["_atomic_json"] and "_atomic_json" in guards["_atomic_json_durable"]
+    assert "_atomic_json" in facts["writers"]["r1/c3/b4f_runner.py"]["_atomic_json"]
+    assert "G._atomic_json(" in (REPO / "r1/c3/b4f_runner.py").read_text()
+    assert "fsync" not in facts["writers"]["r1/c3/b4f_executor.py"]["_atomic_json"]
     # the arm seals exist only in memory until the unit settlement writes them
     src = (REPO / "r1/c3/b4f_runner.py").read_text()
     assert "self.consumers.terminal_seals[arm] = analysis.terminal_digest(term)" in src

@@ -63,6 +63,11 @@ def atomic_json_durable(path: str | Path, data: Mapping[str, Any]) -> str:
     return sha256_doc(data)
 
 
+def _refuse_constant(name: str) -> Any:
+    """add. 130 D1: NaN and +/-Infinity are not JSON; a journal or record holding one is damaged."""
+    raise DurabilityError(f"non-JSON constant {name}")
+
+
 def read_json_strict(path: str | Path) -> Any:
     def no_dups(pairs):
         out = {}
@@ -72,7 +77,8 @@ def read_json_strict(path: str | Path) -> Any:
             out[key] = value
         return out
     try:
-        return json.loads(Path(path).read_text(), object_pairs_hook=no_dups)
+        return json.loads(Path(path).read_text(), object_pairs_hook=no_dups,
+                          parse_constant=_refuse_constant)
     except DurabilityError:
         raise
     except Exception as exc:  # noqa: BLE001
@@ -102,7 +108,7 @@ class DurableLog:
         prev = GENESIS
         for index, line in enumerate(body):
             try:
-                rec = json.loads(line)
+                rec = json.loads(line, parse_constant=_refuse_constant)
             except Exception as exc:  # noqa: BLE001
                 raise DurabilityError(f"{self.path}: line {index + 1} unreadable: {exc}") from exc
             if not isinstance(rec, dict) or rec.get("schema") != LOG_SCHEMA or rec.get("log") != self.name:
@@ -110,7 +116,12 @@ class DurableLog:
             if rec.get("seq") != index or rec.get("prev") != prev:
                 raise DurabilityError(f"{self.path}: chain broken at line {index + 1}")
             body_doc = {k: v for k, v in rec.items() if k != "digest"}
-            if rec.get("digest") != sha256_doc(body_doc):
+            try:
+                # add. 130 D1: any digest failure is damage, never a crash of the reader.
+                digest = sha256_doc(body_doc)
+            except Exception as exc:  # noqa: BLE001
+                raise DurabilityError(f"{self.path}: line {index + 1} not digestible: {exc}") from exc
+            if rec.get("digest") != digest:
                 raise DurabilityError(f"{self.path}: digest mismatch at line {index + 1}")
             prev = rec["digest"]
             records.append(rec)

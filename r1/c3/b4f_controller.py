@@ -36,6 +36,7 @@ No experiment, launch, contact or spending is performed here.
 """
 from __future__ import annotations
 
+import math
 import os
 import signal
 import subprocess
@@ -61,20 +62,48 @@ UNIT_CAUSES = ("search_deadline", "audit_deadline", "settlement_deadline", "cont
                "invalid_or_untrusted_telemetry", "independent_deadman_release", "independent_deadman_lease_expiry",
                "budget_stop_overrun_attempt", "parent_loss", "isolation_compromised", "unit_error",
                "absent_audit", "absent_settlement", "settlement_mismatch", "audit_environment_refusal",
-               "pre_campaign_weight_gate_stop", "unit_stopped", "pin_drift")
-SPAN_CAUSES = ("shared_impact", "uncertain_impact", "occupancy_invalid", "co_tenant_on_bound_card")
+               "pre_campaign_weight_gate_stop", "unit_stopped", "pin_drift",
+               # add. 129: the spellings scope_of() sees after stripping "budget_stop_" (before add. 129
+               # "budget_stop_overrun_attempt" fell through to span scope), and the settle-path statuses.
+               "overrun_attempt", "interrupted", "stopped",
+               # add. 130 C6: the audit guard's own CPU-cap STOP inside the audit (per-unit cap, like the
+               # held-card deadline; Science may reclassify).
+               "audit_stop_cap_overrun")
+# add. 130 C3: a group that could not be confirmed empty may still act on the card: span scope (STOP).
+SPAN_CAUSES = ("shared_impact", "uncertain_impact", "occupancy_invalid", "co_tenant_on_bound_card",
+               "kill_unconfirmed")
 CAUSE_SCOPE = {**{c: "arm" for c in ARM_CAUSES}, **{c: "unit" for c in UNIT_CAUSES},
                **{c: "span" for c in SPAN_CAUSES}}
 
 
-def scope_of(cause: str) -> str:
-    """Scope of a cause; prefixes such as ``budget_stop_`` and ``ladder_`` are stripped; unknown = span."""
+# add. 129 item 6 (D19): the arm services (proposer, sidecar) share the bound card across arms. A service
+# loss is arm scope only when the incident demonstrates service isolation across arms; shared or
+# uncertain damage is span scope, so the span is invalidated.
+SERVICE_CAUSES = ("sidecar_lost", "proposer_transport_loss", "proposer_service_lost")
+SERVICE_ISOLATION_KEY = "service_isolation_verified"
+
+
+def _base_cause(cause: str) -> str:
     base = str(cause)
     for prefix in ("unit_stop: ", "budget_stop_", "ladder_"):
         if base.startswith(prefix):
             base = base[len(prefix):]
-    base = base.split(":")[0].strip()
-    return CAUSE_SCOPE.get(base, "span")
+    return base.split(":")[0].strip()
+
+
+def scope_of(cause: str) -> str:
+    """Scope of a cause; prefixes such as ``budget_stop_`` and ``ladder_`` are stripped; unknown = span."""
+    return CAUSE_SCOPE.get(_base_cause(cause), "span")
+
+
+def incident_scope(cause: str, detail: Mapping[str, Any] | None = None) -> str:
+    """Scope of one incident (D19): a service loss without ``service_isolation_verified is True`` in its
+    detail is span scope; every other cause follows ``scope_of``."""
+    scope = scope_of(cause)
+    if scope == "arm" and _base_cause(cause) in SERVICE_CAUSES:
+        if not (isinstance(detail, Mapping) and detail.get(SERVICE_ISOLATION_KEY) is True):
+            return "span"
+    return scope
 
 
 class ControllerError(RuntimeError):
@@ -117,7 +146,8 @@ class UnitLink:
                      stop_class=stop_class, eligible=bool(eligible))
 
     def arm_incident(self, arm: str, cause: str, **detail: Any) -> None:
-        self._append("incident", arm=str(arm), cause=str(cause), scope=scope_of(cause), detail=detail)
+        self._append("incident", arm=str(arm), cause=str(cause), scope=incident_scope(cause, detail),
+                     detail=detail)
 
     def audit_begin(self) -> None:
         self._append("audit_begin")
@@ -165,6 +195,35 @@ class UnitLink:
 
 
 # ====================================================================== controller side
+
+def _proc_identity(pid: int) -> str | None:
+    """add. 130 C1: pid plus start time, so a restarted controller signals only its own unit. None when no
+    such process exists; "unknown" when it exists but its start time cannot be read (never matches)."""
+    stat = Path(f"/proc/{int(pid)}/stat")
+    if Path("/proc/self/stat").is_file():
+        try:
+            text = stat.read_text()
+        except FileNotFoundError:
+            return None
+        except OSError:
+            return "unknown"
+        fields = text[text.rfind(")") + 2:].split()
+        if fields and fields[0] == "Z":
+            return None
+        return f"{int(pid)}:{fields[19]}" if len(fields) > 19 else "unknown"
+    try:
+        res = subprocess.run(["ps", "-o", "lstart=,stat=", "-p", str(int(pid))], capture_output=True,
+                             text=True, timeout=10)
+    except (OSError, subprocess.SubprocessError):
+        return "unknown"
+    line = res.stdout.strip()
+    if res.returncode != 0 or not line:
+        return None
+    parts = line.split()
+    if parts[-1].startswith("Z"):
+        return None
+    return f"{int(pid)}:{' '.join(parts[:-1])}"
+
 
 def _missing_record(row: Mapping[str, Any], attempt_id: str, cause: str, scope: str) -> dict[str, Any]:
     return {"campaign_id": row["campaign_id"], "task": row["task"], "start_seed": row["start_seed"],
@@ -234,8 +293,8 @@ class Controller:
                  span: int | None = None, detail: Mapping[str, Any] | None = None) -> dict[str, Any]:
         if span is None and cid is not None:
             span = self.span_of[cid]
-        return self._append("incident", cause=str(cause), scope=scope_of(cause), campaign_id=cid, arm=arm,
-                            span=span, detail=dict(detail or {}))
+        return self._append("incident", cause=str(cause), scope=incident_scope(cause, detail),
+                            campaign_id=cid, arm=arm, span=span, detail=dict(detail or {}))
 
     # ---- spans ----
     def begin_span(self, span: int) -> None:
@@ -249,52 +308,168 @@ class Controller:
     # ---- supervising one unit process ----
     def supervise(self, cid: str, argv: Sequence[str], ladder: L.Ladder, *,
                   env: Mapping[str, str] | None = None, poll_s: float = L.CONTROLLER_POLL_S,
-                  release: Callable[[str, str], Mapping[str, Any]] | None = None) -> dict[str, Any]:
+                  release: Callable[[str, str], Mapping[str, Any]] | None = None,
+                  guard_state_path: str | Path | None = None) -> dict[str, Any]:
         """Run the unit in its own session, enforce the ladder against its journal, kill its whole process
-        group on a cut (a hung request is never awaited), call ``release`` and finalize the start."""
+        group on a cut (a hung request is never awaited), call ``release`` and finalize the start.
+
+        ``guard_state_path`` (add. 129 item 4): the unit's durable ``B4FBudgetGuard`` state. After a cut or a
+        unit death that left the admission active, the controller persists the STOP and settles the charge
+        there (``recover_dead_unit``), so no held card-second is lost with the unit process."""
         if self._has("cut", campaign_id=cid) or self._has("start_settled", campaign_id=cid):
+            if guard_state_path is not None:
+                self.recover_guard(cid, guard_state_path)
             return self.finalize_start(cid)
+        self._require_runnable(cid)
+        spawned = self._has("unit_spawned", campaign_id=cid)
+        if spawned is not None and not self._has("unit_exited", campaign_id=cid):
+            # add. 130 C1: the controller died while this unit ran. Never re-spawn (no replacement): kill and
+            # confirm the journaled group, then cut the start as a parent loss.
+            out = self._recover_interrupted(cid, spawned, release=release)
+            if guard_state_path is not None:
+                out["guard"] = self.recover_guard(cid, guard_state_path)
+            return out
+        if spawned is not None:
+            # unit_exited is journaled but the decision is not (crash between the two): decide now.
+            out = {"campaign_id": cid, "recovered": "decision_after_exit", "finalize": self.finalize_start(cid)}
+            if guard_state_path is not None:
+                out["guard"] = self.recover_guard(cid, guard_state_path)
+            return out
         link = UnitLink(self.start_root(cid), unit_id=cid, attempt_id=self.attempt_of(cid))
         self.start_root(cid).mkdir(parents=True, exist_ok=True)
         proc = subprocess.Popen(list(argv), start_new_session=True,
                                 env=dict(os.environ, **dict(env or {})))
-        self._append("unit_spawned", campaign_id=cid, pid=proc.pid, ladder=ladder.to_json())
+        self._append("unit_spawned", campaign_id=cid, pid=proc.pid, identity=_proc_identity(proc.pid),
+                     ladder=ladder.to_json())
         verdict: dict[str, Any] | None = None
-        crossed = killed = confirmed = None
+        crossed = killed = confirmed = kill = None
+        cleanup = None
         while True:
             rc = proc.poll()
             if rc is not None:
                 break
             now = float(self.clock())
             phase = self._unit_phase(link)
+            if phase == "settled":
+                # add. 130 L2: the durable settlement governs. A process still alive after the settle cut is
+                # exit cleanup (release is already confirmed by the settlement), never a cause of the start.
+                if now >= min(ladder.settle_cut, ladder.F):
+                    cleanup = {"at": now, "kill": self._kill_group(proc)}
+                    rc = proc.returncode
+                    self._append("exit_cleanup", campaign_id=cid, returncode=rc, kill=cleanup["kill"])
+                    break
+                time.sleep(poll_s)
+                continue
             v = L.decide(ladder, now, phase)
             if v["action"] != "continue":
                 verdict, crossed = v, now
                 cause = ("containment_F" if v["action"] == "hard_kill" else v["reason"])
                 self.incident(cause, cid=cid, detail={"phase": phase, "late_s": v.get("late_s")})
                 killed = float(self.clock())
-                self._kill_group(proc)
+                kill = self._kill_group(proc)
                 confirmed = float(self.clock())
                 rc = proc.returncode
-                if release is not None:
+                if not kill.get("group_empty_confirmed"):
+                    # add. 130 C3: never release while a group member may live; record and STOP (span scope:
+                    # the surviving member is containment's job at F), never raise.
+                    self.incident("kill_unconfirmed", cid=cid, detail={"kill": kill})
+                    self._append("release", campaign_id=cid, cause=cause, result={"released": False,
+                                 "skipped": "group not confirmed empty"}, confirmed_at=None)
+                elif release is not None:
                     result = dict(release(cid, cause) or {})
-                    self._append("release", campaign_id=cid, cause=cause, result=result)
+                    self._append("release", campaign_id=cid, cause=cause, result=result,
+                                 confirmed_at=float(self.clock()) if result.get("released") else None)
                 break
             time.sleep(poll_s)
         out = {"campaign_id": cid, "returncode": rc, "verdict": verdict,
                "deadline_crossed_at": crossed, "kill_started_at": killed, "exit_confirmed_at": confirmed}
+        if cleanup is not None:
+            out["exit_cleanup"] = cleanup
         if crossed is not None:
+            out["kill"] = kill
             deadline = (ladder.search_deadline if verdict["reason"] == "search_deadline" else
-                        ladder.audit_deadline if verdict["reason"] == "audit_deadline" else ladder.F)
+                        ladder.audit_deadline if verdict["reason"] == "audit_deadline" else
+                        ladder.settle_cut if verdict["reason"] == "settlement_deadline" else ladder.F)
             out["delta_measured_s"] = round(confirmed - deadline, 6)
         self._append("unit_exited", campaign_id=cid, returncode=rc,
-                     killed_by_controller=crossed is not None,
+                     killed_by_controller=crossed is not None, exit_cleanup=cleanup is not None,
+                     group_empty_confirmed=(kill or {}).get("group_empty_confirmed") if crossed else None,
                      delta_measured_s=out.get("delta_measured_s"))
-        if crossed is None and rc not in (0, None):
+        if crossed is None and cleanup is None and rc not in (0, None):
             if not (self.start_root(cid) / SETTLEMENT_NAME).is_file():
                 self.incident("parent_loss" if rc < 0 else "unit_error", cid=cid, detail={"returncode": rc})
         out["finalize"] = self.finalize_start(cid)
+        if guard_state_path is not None:
+            out["guard"] = self.recover_guard(cid, guard_state_path)
         return out
+
+    # ---- add. 130 C2: no start after the campaign STOP, outside the open span, or recorded not_run ----
+    def _require_runnable(self, cid: str) -> None:
+        if cid not in self.span_of:
+            raise ControllerError(f"{cid}: not a roster start")
+        if self._has("campaign_stop"):
+            raise CampaignStopped(f"campaign stopped: {self.state()['first_cause']}; {cid} is not run")
+        if self._has("not_run", campaign_id=cid):
+            raise ControllerError(f"{cid} is recorded not_run")
+        span = self.span_of[cid]
+        if not self._has("span_begin", span=span) or self._has("span_closed", span=span):
+            raise ControllerError(f"{cid}: its span {span} is not the open span")
+
+    # ---- add. 130 C1: a unit whose controller died while it ran ----
+    def _recover_interrupted(self, cid: str, spawned: Mapping[str, Any], *,
+                             release: Callable[[str, str], Mapping[str, Any]] | None) -> dict[str, Any]:
+        pid = int(spawned["pid"])
+        journaled = spawned.get("identity")
+        live = _proc_identity(pid)
+        if live is None:
+            # The leader is gone. While any member of its group lives, the pgid cannot be reused, so a live
+            # group with this pgid is ours: kill and confirm it.
+            kill = {"pgid": pid, "leader_gone": True, "group_empty_confirmed": not self._group_alive(pid)}
+            if not kill["group_empty_confirmed"]:
+                kill = dict(kill, **self._kill_pgid(pid))
+        elif journaled not in (None, "unknown") and live == journaled:
+            kill = self._kill_pgid(pid)
+        else:
+            # The pid is alive but is not (provably) our unit: never signal it. Containment F covers a
+            # survivor; the start is cut and the span cannot be shown clean.
+            kill = {"pgid": pid, "identity_mismatch": True, "journaled": journaled, "live": live,
+                    "group_empty_confirmed": False}
+        cause = "parent_loss"
+        self.incident(cause, cid=cid, detail={"controller_restart": True, "kill": kill})
+        if not kill.get("group_empty_confirmed"):
+            self.incident("kill_unconfirmed", cid=cid, detail={"kill": kill})
+            self._append("release", campaign_id=cid, cause=cause,
+                         result={"released": False, "skipped": "group not confirmed empty"}, confirmed_at=None)
+        elif release is not None:
+            result = dict(release(cid, cause) or {})
+            self._append("release", campaign_id=cid, cause=cause, result=result,
+                         confirmed_at=float(self.clock()) if result.get("released") else None)
+        self._append("unit_exited", campaign_id=cid, returncode=None, killed_by_controller=True,
+                     recovered_after_restart=True, group_empty_confirmed=kill.get("group_empty_confirmed"))
+        return {"campaign_id": cid, "recovered": "interrupted", "kill": kill, "finalize": self.finalize_start(cid)}
+
+    # ---- add. 129 item 4: durable recovery of the guard state and charge of a dead or cut unit ----
+    def recover_guard(self, cid: str, guard_state_path: str | Path) -> dict[str, Any]:
+        """Idempotent: settle a still-active admission of ``cid`` in the durable guard state (STOP first,
+        charge to the controller-confirmed release or the charge bound) and journal it once."""
+        done = self._has("guard_recovered", campaign_id=cid)
+        if done:
+            return done
+        from r1.c3 import b4f_guards as G  # noqa: PLC0415 - the guards never import the controller
+        guard = G.B4FBudgetGuard(guard_state_path)
+        cut = self._has("cut", campaign_id=cid)
+        rel = self._has("release", campaign_id=cid)
+        cause = cut["first_cause"] if cut else "unit_exited_with_active_admission"
+        res = guard.recover_dead_unit(cid, cause=cause,
+                                      release_confirmed_at=(rel or {}).get("confirmed_at"),
+                                      release_result=(rel or {}).get("result"))
+        if not res["recovered"] and not res.get("already_settled"):
+            return {"campaign_id": cid, "recovered": False, "reason": res.get("reason")}
+        settlement = res["settlement"]
+        return self._append("guard_recovered", campaign_id=cid, recovered_now=bool(res["recovered"]),
+                            cause=cause, charged_card_seconds=settlement.get("charged_card_seconds"),
+                            status=settlement.get("status"), uncertain=settlement.get("uncertain"),
+                            guard_first_stop_reason=guard.state.get("first_stop_reason"))
 
     @staticmethod
     def _unit_phase(link: UnitLink) -> str:
@@ -304,7 +479,7 @@ class Controller:
             return "search"
         events = [r["event"] for r in recs]
         if "settlement" in events:
-            return "settle"
+            return "settled"  # add. 130 L2: the controller treats a journaled settlement as final
         if "audit_complete" in events:
             return "settle"
         if "audit_begin" in events:
@@ -312,21 +487,103 @@ class Controller:
         return "search"
 
     @staticmethod
-    def _kill_group(proc: subprocess.Popen) -> None:
+    def _group_members(pgid: int) -> list[int] | None:
+        """Live (non-zombie) members of process group ``pgid``; None if they cannot be listed."""
+        proc = Path("/proc")
+        if proc.is_dir() and (proc / "self" / "stat").is_file():
+            out = []
+            for d in proc.iterdir():
+                if not d.name.isdigit():
+                    continue
+                try:
+                    stat = (d / "stat").read_text()
+                except OSError:
+                    continue
+                fields = stat[stat.rfind(")") + 2:].split()
+                if len(fields) > 2 and int(fields[2]) == pgid and fields[0] != "Z":
+                    out.append(int(d.name))
+            return out
         try:
-            os.killpg(proc.pid, signal.SIGTERM)
+            res = subprocess.run(["ps", "-A", "-o", "pid=,pgid=,stat="], capture_output=True, text=True,
+                                 timeout=10)
+        except (OSError, subprocess.SubprocessError):
+            return None
+        if res.returncode != 0:
+            return None
+        out = []
+        for line in res.stdout.splitlines():
+            parts = line.split()
+            if len(parts) >= 3 and parts[1].isdigit() and int(parts[1]) == pgid and not parts[2].startswith("Z"):
+                out.append(int(parts[0]))
+        return out
+
+    @classmethod
+    def _group_alive(cls, pgid: int) -> bool:
+        try:
+            os.killpg(pgid, 0)
         except ProcessLookupError:
+            return False
+        except PermissionError:
             pass
+        members = cls._group_members(pgid)
+        return True if members is None else bool(members)
+
+    @classmethod
+    def _sigkill_group(cls, pgid: int) -> None:
         try:
-            proc.wait(timeout=CT.GRACE_S)
-            return
-        except subprocess.TimeoutExpired:
-            pass
+            os.killpg(pgid, signal.SIGKILL)
+        except (ProcessLookupError, PermissionError):
+            for pid in cls._group_members(pgid) or []:
+                try:
+                    os.kill(pid, signal.SIGKILL)
+                except (ProcessLookupError, PermissionError):
+                    pass
+
+    @classmethod
+    def _kill_pgid(cls, pgid: int, leader: subprocess.Popen | None = None) -> dict[str, Any]:
+        """TERM the whole process group; as soon as the leader has exited (or after GRACE_S) SIGKILL the
+        group anyway (add. 130 C3: a TERM-ignoring member must not outlive the leader), then confirm the
+        group empty within ESCALATION_S. Bounded by GRACE_S + ESCALATION_S (< delta). Never raises: an
+        unconfirmed group is returned as such and the caller records it and STOPs."""
+        out: dict[str, Any] = {"pgid": pgid, "escalated": False}
         try:
-            os.killpg(proc.pid, signal.SIGKILL)
-        except ProcessLookupError:
+            os.killpg(pgid, signal.SIGTERM)
+        except (ProcessLookupError, PermissionError):
             pass
-        proc.wait(timeout=CT.ESCALATION_S + 30.0)
+
+        def leader_done() -> bool:
+            if leader is None:
+                return _proc_identity(pgid) is None
+            leader.poll()
+            return leader.returncode is not None
+
+        deadline = time.monotonic() + CT.GRACE_S
+        while time.monotonic() < deadline and not leader_done():
+            time.sleep(0.02)
+        out["leader_exited_on_term"] = leader_done()
+        if cls._group_alive(pgid):
+            out["escalated"] = True
+            cls._sigkill_group(pgid)
+            deadline = time.monotonic() + CT.ESCALATION_S
+            while time.monotonic() < deadline:
+                if leader is not None:
+                    leader.poll()
+                if not cls._group_alive(pgid) and (leader is None or leader.returncode is not None):
+                    break
+                cls._sigkill_group(pgid)
+                time.sleep(0.02)
+        if leader is not None and leader.returncode is None:
+            try:
+                leader.wait(timeout=0.2)
+            except subprocess.TimeoutExpired:
+                pass
+        out["group_empty_confirmed"] = (not cls._group_alive(pgid)
+                                        and (leader is None or leader.returncode is not None))
+        return out
+
+    @classmethod
+    def _kill_group(cls, proc: subprocess.Popen) -> dict[str, Any]:
+        return cls._kill_pgid(proc.pid, proc)
 
     # ---- per-start decision (idempotent) ----
     def _unit_view(self, cid: str) -> dict[str, Any]:
@@ -379,6 +636,12 @@ class Controller:
             stopped = A.unit_stop_through_settlement(settlement)
             if stopped is not None:
                 causes.append((event["t"], stopped, "unit" if scope_of(stopped) != "span" else "span"))
+            # add. 130 C5: a unit error recorded in the settlement (e.g. after audit_complete) is a unit-scope
+            # cause; the frozen analysis is unchanged, the controller never finalizes such a start.
+            evidence = settlement.get("evidence") if isinstance(settlement.get("evidence"), Mapping) else {}
+            error = settlement.get("error") or evidence.get("error")
+            if error:
+                causes.append((event["t"], "unit_error", "unit"))
         causes.sort(key=lambda c: c[0])
         return causes
 
@@ -394,6 +657,8 @@ class Controller:
             first = causes[0]
             return self._append(
                 "cut", campaign_id=cid, attempt_id=self.attempt_of(cid), first_cause=first[1], scope=first[2],
+                # add. 130 C4: the time of the first cause orders the span's first cause (None: no time).
+                first_cause_t=first[0] if math.isfinite(first[0]) else None,
                 causes=[c[1] for c in causes],
                 arm_seals={a: s.get("terminal_sha256") for a, s in view["seals"].items()},
                 audit_fits=view["audit_fits"],
@@ -412,6 +677,8 @@ class Controller:
         done = self._has("span_closed", span=span)
         if done:
             return done
+        if not self._has("span_begin", span=span):
+            raise ControllerError(f"span {span} was never begun")  # add. 130 C2
         starts = self.spans[span]
         for cid in starts:
             if not (self._has("cut", campaign_id=cid) or self._has("start_settled", campaign_id=cid)):
@@ -419,7 +686,8 @@ class Controller:
         span_incidents = [r for r in self.log.events("incident")
                           if r.get("span") == span and r["scope"] == "span"]
         cuts = [self._has("cut", campaign_id=cid) for cid in starts]
-        cut_causes = [(c["t"], c["first_cause"]) for c in cuts if c]
+        cut_causes = [(c["first_cause_t"] if c.get("first_cause_t") is not None else c["t"], c["first_cause"])
+                      for c in cuts if c]
         span_causes = [(r["t"], r["cause"]) for r in span_incidents]
         all_causes = sorted(cut_causes + span_causes)
         valid = not all_causes
@@ -453,13 +721,60 @@ class Controller:
                     self._append("finalized", campaign_id=cid, finalization=fin)
         return self._append("span_closed", span=span, valid=valid)
 
+    # ---- add. 129 item 4: a span found invalid after it closed valid ----
+    def late_span_invalidation(self, span: int, cause: str, *, onset_t: float,
+                               detail: Mapping[str, Any] | None = None) -> dict[str, Any]:
+        """A span-scope cause whose onset lies inside an already closed (valid) span, e.g. late occupancy
+        evidence (missing-data rule r3 item 4: needs independent onset evidence; a clean poll is not enough).
+
+        Idempotent. Writes, in order: the incident; ``finalization_revoked`` and a ``cut`` (all-missing
+        record, ``span_invalidated_late``) for every start of that span; ``span_invalid``; the campaign
+        STOP (if none yet); a ``not_run`` record for every later roster start not yet started. Starts of
+        later spans that already closed keep their own verdicts. Revoked finalizations are never scored."""
+        closed = self._has("span_closed", span=span)
+        if not closed:
+            raise ControllerError(f"span {span} is not closed; use incident() and close_span()")
+        if scope_of(cause) != "span":
+            raise ControllerError(f"late invalidation needs a span-scope cause, got {cause!r}")
+        begun = self._has("span_begin", span=span)
+        if onset_t is None or not (begun["t"] <= float(onset_t) <= closed["t"]):
+            raise ControllerError("late invalidation needs onset evidence inside the span")
+        if not self._has("incident", span=span, cause=str(cause), late=True):
+            self._append("incident", cause=str(cause), scope="span", campaign_id=None, arm=None, span=span,
+                         late=True, onset_t=float(onset_t), detail=dict(detail or {}))
+        why = f"span_invalidated_late: {cause}"
+        for cid in self.spans[span]:
+            if self._has("finalized", campaign_id=cid) and not self._has("finalization_revoked", campaign_id=cid):
+                self._append("finalization_revoked", campaign_id=cid, cause=why)
+            if not self._has("cut", campaign_id=cid):
+                self._append("cut", campaign_id=cid, attempt_id=self.attempt_of(cid), first_cause=why,
+                             scope="span", causes=[why], late=True,
+                             record=_missing_record(self.rows[cid], self.attempt_of(cid), why, "span"))
+        rec = self._has("span_invalid", span=span) or self._append("span_invalid", span=span, first_cause=why,
+                                                                   causes=[why], late=True)
+        if not self._has("campaign_stop"):
+            self._append("campaign_stop", first_cause=why, span=span)
+        for later in self.spans[span + 1:]:
+            for cid in later:
+                started = (self._has("unit_spawned", campaign_id=cid) or self._has("cut", campaign_id=cid)
+                           or self._has("start_settled", campaign_id=cid))
+                if not started and not self._has("not_run", campaign_id=cid):
+                    c = f"campaign_stop: {why}"
+                    self._append("not_run", campaign_id=cid, first_cause=c,
+                                 record=_missing_record(self.rows[cid], self.attempt_of(cid), c, "campaign"))
+        return rec
+
     # ---- outputs for the frozen analysis ----
+    def _revoked(self) -> set[str]:
+        return {r["campaign_id"] for r in self.log.events("finalization_revoked")}
+
     def finalizations(self) -> dict[str, Any]:
-        return {cid: rec["finalization"] for cid, rec in self.state()["finalized"].items()}
+        revoked = self._revoked()
+        return {cid: rec["finalization"] for cid, rec in self.state()["finalized"].items() if cid not in revoked}
 
     def settlements(self) -> dict[str, Any]:
         out = {}
-        for cid in self.state()["finalized"]:
+        for cid in self.finalizations():
             out[cid] = D.read_json_strict(self.start_root(cid) / SETTLEMENT_NAME)
         return out
 
@@ -469,9 +784,16 @@ class Controller:
         (campaign incomplete) refuses: the analysis never runs on an open campaign."""
         st = self.state()
         out = []
+        revoked = self._revoked()
         for row in sorted(self.roster["starts"], key=lambda r: r["order"]):
             cid = row["campaign_id"]
-            if cid in st["finalized"]:
+            live_final = cid in st["finalized"] and cid not in revoked
+            # add. 130 C2: contradictory records are a controller error, never resolved by precedence.
+            if live_final and (cid in st["not_run"] or cid in st["cut"]):
+                raise ControllerError(f"{cid}: finalized and also {'not_run' if cid in st['not_run'] else 'cut'}")
+            if cid in st["cut"] and cid in st["not_run"]:
+                raise ControllerError(f"{cid}: both cut and not_run")
+            if live_final:
                 if cid not in audit_records:
                     raise ControllerError(f"{cid}: finalized but no audit record supplied")
                 out.append(dict(audit_records[cid]))
@@ -482,6 +804,18 @@ class Controller:
             else:
                 raise ControllerError(f"{cid}: campaign not closed (no finalization, cut or not-run record)")
         return out
+
+
+def analyze_exclusive(ctl: Controller, audit_records: Mapping[str, Mapping[str, Any]],
+                      scoring_config: Mapping[str, Any], task_scales: Mapping[str, Any]) -> dict[str, Any]:
+    """add. 129 item 4: the ONLY analysis entry on the exclusive path. It always passes the controller's
+    settlements and authenticated finalizations (revoked ones excluded), so no start scores without them;
+    cut, late-invalidated and not-run starts enter as the controller's all-missing records. The frozen
+    ``b4f_analysis`` (digest unchanged by add. 129) does the scoring."""
+    starts = ctl.audit_records(audit_records)
+    audits = {"schema": A.AUDITS_SCHEMA, "starts": starts}
+    return A.analyze(audits, ctl.roster, scoring_config, task_scales,
+                     settlements=ctl.settlements(), finalizations=ctl.finalizations())
 
 
 def counts(records: Iterable[Mapping[str, Any]]) -> dict[str, int]:

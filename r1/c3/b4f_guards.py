@@ -23,9 +23,11 @@ from __future__ import annotations
 
 import json
 import math
+import os
 import re
 import threading
 import time
+from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Callable, Mapping
@@ -138,10 +140,20 @@ def _as_finite_float(value: Any) -> float | None:
 
 
 def _atomic_json(path: Path, data: Mapping[str, Any]) -> None:
+    """Write, fsync, rename, fsync the directory (add. 129 item 4: guard state, stops and charges survive a
+    crash or power loss; before add. 129 the file was renamed without fsync)."""
     path = Path(path)
     tmp = path.with_suffix(path.suffix + ".tmp")
-    tmp.write_text(json.dumps(data, indent=2, sort_keys=True, allow_nan=False) + "\n")
+    with open(tmp, "w", encoding="utf-8") as fh:
+        fh.write(json.dumps(data, indent=2, sort_keys=True, allow_nan=False) + "\n")
+        fh.flush()
+        os.fsync(fh.fileno())
     tmp.replace(path)
+    dfd = os.open(str(path.parent), os.O_RDONLY)
+    try:
+        os.fsync(dfd)
+    finally:
+        os.close(dfd)
 
 
 # The release/dead-man implementation lives in the canonical
@@ -323,8 +335,72 @@ def _uncapped_actual_refusal(entries: Any) -> str | None:
     return None
 
 
+@dataclass(frozen=True)
+class LadderCeiling:
+    """add. 129 item 2: the per-span held-card ceiling of a ladder span (``b4f_ladder.Ladder``), wired into
+    the admission, the watchdog, the reservation and the unconfirmed-release charge of ONE unit.
+
+    ``ceiling_card_s`` is the held card-seconds from the journaled acquisition ``t_acq`` at the latest
+    release start (F - 60 s); the watchdog's own release bound (60 s) then ends at F. ``charge_bound_card_s``
+    (= ceiling + 60 s = F - t_acq) is charged while a release is unconfirmed. Without a LadderCeiling every
+    path keeps U_max = 3,600 card-s exactly as before."""
+    t_acq: float
+    ceiling_card_s: float
+    charge_bound_card_s: float
+    admission_reserve_gpu_s: float
+    F: float
+
+    def __post_init__(self) -> None:
+        for name in ("t_acq", "ceiling_card_s", "charge_bound_card_s", "admission_reserve_gpu_s", "F"):
+            v = getattr(self, name)
+            if isinstance(v, bool) or not isinstance(v, (int, float)) or not math.isfinite(v):
+                raise ValueError(f"LadderCeiling.{name} must be finite")
+        if not (0.0 < self.ceiling_card_s < self.charge_bound_card_s <= self.admission_reserve_gpu_s):
+            raise ValueError("LadderCeiling needs 0 < ceiling < charge bound <= admission reserve")
+        if abs(self.charge_bound_card_s - self.ceiling_card_s - RELEASE_RESERVE_CARD_SECONDS) > 1e-6:
+            raise ValueError("LadderCeiling charge bound must be the ceiling plus the 60 s release bound")
+
+    @classmethod
+    def from_ladder(cls, ladder: Any) -> "LadderCeiling":
+        return cls(t_acq=float(ladder.t_acq), ceiling_card_s=float(ladder.held_card_ceiling_s),
+                   charge_bound_card_s=float(ladder.charge_bound_card_s),
+                   admission_reserve_gpu_s=float(ladder.to_json()["admission_reserve_gpu_s"]),
+                   F=float(ladder.F))
+
+    @property
+    def ceiling_gpu_h(self) -> float:
+        return self.ceiling_card_s / 3600.0
+
+    @property
+    def admission_reserve_gpu_h(self) -> float:
+        return self.admission_reserve_gpu_s / 3600.0
+
+    def to_json(self) -> dict[str, Any]:
+        return {"t_acq": self.t_acq, "ceiling_card_s": self.ceiling_card_s,
+                "charge_bound_card_s": self.charge_bound_card_s,
+                "admission_reserve_gpu_s": self.admission_reserve_gpu_s, "F": self.F}
+
+
 class B4FBudgetGuard:
     """§4F hard 260 GPU-h admission guard and held-card-second watchdog."""
+
+    # ---- add. 129 item 2: per-unit deadline and charge bound (ladder span or the U_max default) ----
+    @staticmethod
+    def _deadline_card_seconds(active: Mapping[str, Any] | None) -> float:
+        """The held-card deadline of the active unit, counted from its ``started_at`` (admission). A ladder
+        unit admitted after ``t_acq`` gets the remainder, so the watchdog fires at the same instant."""
+        lad = (active or {}).get("ladder")
+        if not lad:
+            return UNIT_DEADLINE_CARD_SECONDS
+        late = max(0.0, float(active["started_at"]) - float(lad["t_acq"]))
+        return max(0.0, float(lad["ceiling_card_s"]) - HELD_CARDS * late)
+
+    @staticmethod
+    def _charge_bound_card_seconds(active: Mapping[str, Any] | None) -> float:
+        lad = (active or {}).get("ladder")
+        if not lad:
+            return CHARGE_BOUND_CARD_SECONDS
+        return float(lad["charge_bound_card_s"])
 
     def __init__(self, state_path: str | Path | None = None, *, cap_gpu_h: float = CAP_GPU_H,
                  deadman_primary_release: Callable[[str, str], Any] | None = None,
@@ -536,8 +612,9 @@ class B4FBudgetGuard:
         return {"stopped": True, "stop_reason": self.state["stop_reason"],
                 "persisted_before_release": True}
 
-    def require_admissible(self, unit_id: str, projected_gpu_h: float = U_MAX_GPU_H) -> dict[str, Any]:
-        decision = self.can_admit(projected_gpu_h)
+    def require_admissible(self, unit_id: str, projected_gpu_h: float = U_MAX_GPU_H, *,
+                           ladder: LadderCeiling | None = None) -> dict[str, Any]:
+        decision = self.can_admit(projected_gpu_h, ladder=ladder)
         if not decision["admit"]:
             if not self.state["stopped"] and decision["reason"] == "insufficient_balance_for_U_max_R_H":
                 self.state["stopped"] = True
@@ -545,16 +622,22 @@ class B4FBudgetGuard:
                 self._note_stop(self.state["stop_reason"])
                 self._event("budget_stop_before_admission",
                             balance_gpu_h=self.admission_balance_gpu_h,
-                            required_gpu_h=ADMIT_RESERVE_GPU_H, candidate_unit=unit_id)
+                            required_gpu_h=(ladder.admission_reserve_gpu_h if ladder else ADMIT_RESERVE_GPU_H),
+                            candidate_unit=unit_id)
             raise B4FBudgetStop(f"cannot admit {unit_id}: {decision['reason']}")
         return decision
 
-    def can_admit(self, projected_gpu_h: float = U_MAX_GPU_H) -> dict[str, Any]:
+    def can_admit(self, projected_gpu_h: float = U_MAX_GPU_H, *,
+                  ladder: LadderCeiling | None = None) -> dict[str, Any]:
+        """add. 129: with ``ladder`` (a ladder span) U_max is the span's held-card ceiling and the reserve
+        is the ladder's admission reserve (span R + R_GPU_H + H_GPU_H); without it nothing changes."""
         detail = (self.state.get("ledger_reconciliation") or {}).get("reason")
+        u_max_gpu_h = ladder.ceiling_gpu_h if ladder is not None else U_MAX_GPU_H
+        reserve_gpu_h = ladder.admission_reserve_gpu_h if ladder is not None else ADMIT_RESERVE_GPU_H
         decision = BG.admission_decision(
-            projected_gpu_h=projected_gpu_h, u_max_gpu_h=U_MAX_GPU_H,
+            projected_gpu_h=projected_gpu_h, u_max_gpu_h=u_max_gpu_h,
             balance_gpu_h=self.admission_balance_gpu_h,
-            reserve_gpu_h=ADMIT_RESERVE_GPU_H,
+            reserve_gpu_h=reserve_gpu_h,
             stopped=bool(self.state["stopped"]),
             stop_reason=self.state.get("stop_reason"),
             ledger_reconciled=(
@@ -573,8 +656,11 @@ class B4FBudgetGuard:
 
     def admit(self, unit_id: str, held_cards: list[str], now: float, *,
               projected_gpu_h: float = U_MAX_GPU_H,
-              evidence: Mapping[str, Any] | None = None) -> dict[str, Any]:
-        decision = self.require_admissible(unit_id, projected_gpu_h)
+              evidence: Mapping[str, Any] | None = None,
+              ladder: LadderCeiling | None = None) -> dict[str, Any]:
+        if ladder is not None and projected_gpu_h == U_MAX_GPU_H:
+            projected_gpu_h = ladder.ceiling_gpu_h
+        decision = self.require_admissible(unit_id, projected_gpu_h, ladder=ladder)
         if self.state["active"] is not None:
             raise B4FBudgetStop("another unit is active")
         if not unit_id or not held_cards:
@@ -587,8 +673,15 @@ class B4FBudgetGuard:
             "last_telemetry_at": None, "observed_card_seconds": 0.0, "uncertain": False,
             "evidence": dict(evidence or {}), "deadline_triggered": False, "stop_hook_called": False,
         }
+        if ladder is not None:
+            # add. 129 item 2: the ladder's held-card ceiling replaces U_max = 3,600 card-s for this unit.
+            active["ladder"] = ladder.to_json()
+        # add. 129 item 4: the wall-clock instant of ``now`` (the guard clock may be monotonic), so the
+        # surviving controller can charge to its wall-clock release confirmation.
+        active["started_at_wall"] = time.time() - (self.clock() - float(now))
         self.state["active"] = active
-        self.state["outstanding_reserved_gpu_h"] = U_MAX_GPU_H
+        self.state["outstanding_reserved_gpu_h"] = (ladder.ceiling_gpu_h if ladder is not None
+                                                    else U_MAX_GPU_H)
         # One reconciliation is consumed by one admission (addendum 15 item 2);
         # the next admission needs a fresh reconciliation in this process.
         self._reconciled_this_process = False
@@ -618,7 +711,8 @@ class B4FBudgetGuard:
         self.deadman.start()
         self._event("admitted", unit_id=unit_id,
                     balance_before_gpu_h=decision["balance_gpu_h"],
-                    reserved_gpu_h=U_MAX_GPU_H, held_cards=list(held_cards),
+                    reserved_gpu_h=self.state["outstanding_reserved_gpu_h"], held_cards=list(held_cards),
+                    deadline_card_seconds=self._deadline_card_seconds(active),
                     acquired_at=now_float, deadman_started=True)
         return dict(active)
 
@@ -629,8 +723,8 @@ class B4FBudgetGuard:
         scheduler limit), not only up to the last poll.  The poller and active
         state stay alive; no scientific outcome is assigned.
         """
-        bound = float(CHARGE_BOUND_CARD_SECONDS)
         active = self.state.get("active")
+        bound = float(self._charge_bound_card_seconds(active))
         if active is None or str(active.get("unit_id")) != str(unit_id):
             raise ValueError(
                 f"no active unit matches {unit_id!r}; refusing to charge an unconfirmed release")
@@ -725,7 +819,7 @@ class B4FBudgetGuard:
         if started is None or now_val is None:
             invalid = True
             uncertain = True
-            counted = UNIT_DEADLINE_CARD_SECONDS + RELEASE_RESERVE_CARD_SECONDS
+            counted = self._charge_bound_card_seconds(active)
         else:
             elapsed_wall = max(0.0, now_val - started)
             held_card_wall = cards * elapsed_wall
@@ -765,7 +859,7 @@ class B4FBudgetGuard:
             if not math.isfinite(counted):
                 invalid = True
                 active["telemetry_invalid"] = True
-                counted = UNIT_DEADLINE_CARD_SECONDS + RELEASE_RESERVE_CARD_SECONDS
+                counted = self._charge_bound_card_seconds(active)
                 uncertain = True
         active["uncertain"] = bool(active.get("uncertain") or uncertain)
         return {"card_seconds": counted, "observed_card_seconds": observed,
@@ -783,18 +877,19 @@ class B4FBudgetGuard:
         counted = self.counted_card_seconds(now, observed_card_seconds=observed_card_seconds,
                                             last_telemetry_at=last_telemetry_at)
         card_seconds = counted["card_seconds"]
+        deadline = self._deadline_card_seconds(active)
         result = {"action": "continue", "card_seconds": card_seconds,
                   "uncertain": counted["uncertain"],
-                  "deadline_card_seconds": UNIT_DEADLINE_CARD_SECONDS,
+                  "deadline_card_seconds": deadline,
                   "remaining_after_count_gpu_h": self.cap_gpu_h - (self.spent_gpu_h + card_seconds / 3600.0)}
         if counted["uncertain"]:
             self.state["uncertain_card_seconds"] = max(self.state["uncertain_card_seconds"], card_seconds)
-        trigger = card_seconds + 1e-9 >= UNIT_DEADLINE_CARD_SECONDS or bool(counted.get("invalid_telemetry"))
+        trigger = card_seconds + 1e-9 >= deadline or bool(counted.get("invalid_telemetry"))
         if self.cap_gpu_h - (self.spent_gpu_h + card_seconds / 3600.0) < R_GPU_H + H_GPU_H - 1e-9:
             trigger = True
         if trigger and not active["deadline_triggered"]:
             active["deadline_triggered"] = True
-            if card_seconds + 1e-9 >= UNIT_DEADLINE_CARD_SECONDS:
+            if card_seconds + 1e-9 >= deadline:
                 reason = "held_card_seconds_deadline"
             elif counted.get("invalid_telemetry") or active.get("telemetry_invalid"):
                 reason = "invalid_or_untrusted_telemetry"
@@ -855,11 +950,11 @@ class B4FBudgetGuard:
                           or bool(active.get("release_unconfirmed"))
                           or actual is None or actual < 0.0)
         if base_uncertain:
-            charged = max(float(active["observed_card_seconds"]), CHARGE_BOUND_CARD_SECONDS)
+            charged = max(float(active["observed_card_seconds"]), self._charge_bound_card_seconds(active))
         else:
             charged = actual
         if not math.isfinite(charged) or charged < 0.0:
-            charged = CHARGE_BOUND_CARD_SECONDS
+            charged = self._charge_bound_card_seconds(active)
             base_uncertain = True
         available_card_seconds = max(0.0, (self.cap_gpu_h - self.spent_gpu_h) * 3600.0)
         overrun = charged > available_card_seconds + 1e-6
@@ -908,6 +1003,49 @@ class B4FBudgetGuard:
                     balance_gpu_h=self.balance_gpu_h, overrun_clamped=bool(overrun),
                     scientific_outcome_assigned=record["scientific_outcome_assigned"])
         return dict(record)
+
+    def recover_dead_unit(self, unit_id: str, *, cause: str,
+                          release_confirmed_at: float | None = None,
+                          release_result: Mapping[str, Any] | None = None) -> dict[str, Any]:
+        """add. 129 item 4: the surviving controller's recovery of a unit whose process died (or was cut)
+        while its admission was still active in this durable state (interrupted, unsealed work included).
+
+        Reloads nothing from the dead process: ``self.state`` is this durable file. The STOP is persisted
+        first (cause kept as an incident if a stop exists), then the unit is settled ``stopped``: charged its
+        held card-seconds up to the controller's confirmed release (never below the observed count), or the
+        callback-independent charge bound when the release is unconfirmed. No outcome is assigned.
+        Idempotent: a second call finds no active unit and returns the earlier settlement."""
+        active = self.state.get("active")
+        if active is None:
+            for rec in reversed(self.state.get("units") or []):
+                if rec.get("unit_id") == unit_id:
+                    return {"recovered": False, "already_settled": True, "settlement": dict(rec)}
+            return {"recovered": False, "already_settled": False, "reason": "no_active_unit"}
+        if str(active.get("unit_id")) != str(unit_id):
+            raise ValueError(f"active unit {active.get('unit_id')!r} is not {unit_id!r}")
+        stop_reason = "budget_stop_" + str(cause)
+        if not self.state.get("stopped"):
+            self.state["stopped"] = True
+            self.state["stop_reason"] = stop_reason
+        self._note_stop(stop_reason)
+        self._event("dead_unit_stop_persisted", unit_id=unit_id, cause=str(cause),
+                    first_stop_reason=self.state.get("first_stop_reason"))
+        actual: float | None = None
+        if release_confirmed_at is not None:
+            # the controller confirms on the wall clock: compare with the admission's wall-clock instant
+            started = _as_finite_float(active.get("started_at_wall", active.get("started_at")))
+            confirmed = _as_finite_float(release_confirmed_at)
+            if started is not None and confirmed is not None and confirmed >= started:
+                actual = max(float(active.get("observed_card_seconds") or 0.0),
+                             len(active["held_cards"]) * (confirmed - started))
+        if actual is None:
+            active["release_unconfirmed"] = True
+        evidence = dict(active.get("evidence") or {})
+        evidence.update(interrupted=True, scientific_outcome_assigned=False, recovered_by_controller=True,
+                        recovery_cause=str(cause), release_confirmed_at=release_confirmed_at,
+                        release_result=dict(release_result or {}))
+        record = self.settle(unit_id, actual_card_seconds=actual, status="stopped", evidence=evidence)
+        return {"recovered": True, "already_settled": False, "settlement": record}
 
     def snapshot(self) -> dict[str, Any]:
         return {
@@ -1492,10 +1630,28 @@ class B4FAuditGuard:
         rec["label_read"] = bool(label_read)
         _atomic_json_durable(cp, rec)
 
+    def _record_fit(self, unit_id: str, unit: dict[str, Any], seconds: float, charged_s: float,
+                    overrun: bool) -> dict[str, Any]:
+        """Charge one fit that ran (actual CPU always recorded; the charge is clamped at the cap)."""
+        self.state["charged_cpu_h"] = float(self.state["charged_cpu_h"]) + charged_s / 3600.0
+        self.state["actual_cpu_h"] = float(self.state["actual_cpu_h"]) + seconds / 3600.0
+        self.state["fits_used"] = int(self.state["fits_used"]) + 1
+        fit = {"fit_index": len(unit["fits"]), "cpu_seconds": seconds,
+               "charged_cpu_seconds": charged_s, "overrun_clamped": bool(overrun)}
+        unit["fits"].append(fit)
+        self._save()
+        self._update_consumption_record(
+            unit_id, fits_charged=int(self.state["fits_used"]), label_read=True)
+        return fit
+
     def charge_fit(self, unit_id: str, *, cpu_seconds: float) -> dict[str, Any]:
         unit = self.state["units"].get(unit_id)
         if not unit or unit.get("status") != "active":
             raise B4FBudgetStop(f"audit unit {unit_id} is not active")
+        if self.state.get("stopped"):
+            # add. 130 C6: after any audit STOP (e.g. the CPU-cap overrun) no later fit is admitted or
+            # charged; before add. 130 later fits were charged min(seconds, 0) = 0 (an undercount).
+            raise B4FBudgetStop(f"audit guard stopped ({self.state.get('stop_reason')}); fit refused")
         if self._start_fits(unit_id) >= AUDIT_FITS_PER_START:
             self.state["stopped"] = True
             self.state["stop_reason"] = "audit_stop_fit_count_cap"
@@ -1518,15 +1674,11 @@ class B4FAuditGuard:
         if overrun:
             self.state["stopped"] = True
             self.state["stop_reason"] = "audit_stop_cap_overrun"
-        self.state["charged_cpu_h"] = float(self.state["charged_cpu_h"]) + charged_s / 3600.0
-        self.state["actual_cpu_h"] = float(self.state["actual_cpu_h"]) + seconds / 3600.0
-        self.state["fits_used"] = int(self.state["fits_used"]) + 1
-        fit = {"fit_index": len(unit["fits"]), "cpu_seconds": seconds,
-               "charged_cpu_seconds": charged_s, "overrun_clamped": bool(overrun)}
-        unit["fits"].append(fit)
-        self._save()
-        self._update_consumption_record(
-            unit_id, fits_charged=int(self.state["fits_used"]), label_read=True)
+            # add. 130 C6: the fit that crossed the cap is recorded (actual CPU kept, charge clamped), the
+            # STOP is durable, and the caller is stopped at once: the audit ends here.
+            self._record_fit(unit_id, unit, seconds, charged_s, True)
+            raise B4FBudgetStop("audit CPU cap overrun; audit stopped")
+        fit = self._record_fit(unit_id, unit, seconds, charged_s, False)
         return {**fit, "charged_cpu_h_total": self.state["charged_cpu_h"],
                 "actual_cpu_h_total": self.state["actual_cpu_h"],
                 "fits_used": self.state["fits_used"],

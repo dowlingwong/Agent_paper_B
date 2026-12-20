@@ -571,10 +571,9 @@ def bind_launch_config(launch_config: Mapping[str, Any], *, strict: bool = True,
 
 
 def _atomic_json(path: Path, data: Mapping[str, Any]) -> None:
-    path = Path(path)
-    tmp = path.with_suffix(path.suffix + ".tmp")
-    tmp.write_text(json.dumps(data, indent=2, sort_keys=True, allow_nan=False) + "\n")
-    tmp.replace(path)
+    """Terminals, seals and settlements: the guard's durable writer (write, fsync, rename, fsync the
+    directory; add. 129 item 4). The bytes are unchanged."""
+    G._atomic_json(Path(path), data)
 
 
 class B4FUnitRunner:
@@ -603,7 +602,7 @@ class B4FUnitRunner:
                  weight_gate_state_path: str | Path | None = None,
                  weight_gate_inputs: Mapping[str, Any] | None = None,
                  executor_config: Mapping[str, Any] | str | Path | None = None,
-                 lane: Any = None, controller_link: Any = None):
+                 lane: Any = None, controller_link: Any = None, exclusive_path: bool = False):
         if not unit_id or not attempt_id or not host or not card:
             raise B4FRunnerError("unit_id, attempt_id, host and card are required")
         # add. 80 C1: on an Ada lane the card is the binder's, already acquired and journaled;
@@ -696,6 +695,29 @@ class B4FUnitRunner:
             if type(controller_link) is not BC.UnitLink or controller_link.unit_id != self.unit_id \
                     or controller_link.attempt_id != self.attempt_id:
                 raise B4FRunnerError("controller_link must be the UnitLink of this unit and attempt")
+        # add. 129 item 4 (INACTIVE: False on every existing path). The exclusive path REQUIRES the independent
+        # controller (its UnitLink with the span's ladder): admission takes the ladder's held-card ceiling
+        # instead of U_max = 3,600 card-s; the default settle path's budget STOP for isolated arm failures
+        # (D18) cannot run because the controller path decides; scoring needs the authenticated finalization.
+        self.exclusive_path = bool(exclusive_path)
+        if self.exclusive_path and (controller_link is None or getattr(controller_link, "ladder", None) is None):
+            raise B4FRunnerError("the exclusive path requires the controller link with the span's ladder")
+
+    def ladder_ceiling(self, acquisition_now: float) -> Any:
+        """The ladder ceiling of this unit on the runner's clock (add. 129 item 2). The ladder is on the span
+        (wall) clock; the remainder after the wall-clock delay since ``t_acq`` is carried to the runner clock,
+        so the watchdog fires at the same instant on either clock."""
+        if not self.exclusive_path:
+            return None
+        lad = self.controller_link.ladder
+        late = max(0.0, float(self.controller_link.clock()) - float(lad.t_acq))
+        ceiling = float(lad.held_card_ceiling_s) - G.HELD_CARDS * late
+        if ceiling <= 0.0:
+            raise G.B4FBudgetStop("ladder held-card ceiling already reached before admission")
+        return G.LadderCeiling(t_acq=float(acquisition_now), ceiling_card_s=ceiling,
+                               charge_bound_card_s=ceiling + G.RELEASE_RESERVE_CARD_SECONDS,
+                               admission_reserve_gpu_s=float(lad.to_json()["admission_reserve_gpu_s"]),
+                               F=float(lad.F))
 
     # ---- add. 128 controller path (inactive unless controller_link is given) ----
     def _link_stop(self, reason: str) -> None:
@@ -704,6 +726,15 @@ class B4FUnitRunner:
         self._stop_event.set()
         if self.controller_link is not None:
             self.controller_link.unit_stop(str(reason))
+
+    def _stop_cause(self) -> str:
+        """add. 129: one canonical cause for the unit journal. The watchdog persists ``budget_stop_<reason>``
+        before ``heartbeat`` sets ``_stop_reason = <reason>``; a fit or settle racing between the two used to
+        journal the prefixed form (the controller then cut with a differently spelled first cause)."""
+        if self._stop_reason:
+            return self._stop_reason
+        raw = str(self.budget.state.get("stop_reason") or "unit_stopped")
+        return raw[len("budget_stop_"):] if raw.startswith("budget_stop_") else raw
 
     def _link_check(self, phase: str) -> bool:
         """True when the ladder cuts the start at ``phase`` (the stop is recorded first)."""
@@ -722,7 +753,7 @@ class B4FUnitRunner:
         def audit_fit(*, cpu_seconds: float) -> dict[str, Any]:
             # A unit stop from any source (watchdog, dead-man, ladder) ends the audit before the next fit.
             if self._stop_event.is_set() or self.budget.state.get("stopped"):
-                self._link_stop(self._stop_reason or str(self.budget.state.get("stop_reason") or "unit_stopped"))
+                self._link_stop(self._stop_cause())
                 raise B4FUnitStop("unit stopped before an audit fit")
             if self._link_check("audit"):
                 raise B4FUnitStop("audit deadline")
@@ -996,9 +1027,12 @@ class B4FUnitRunner:
         # Call site 2: budget admission; this starts the independent dead-man timer
         # with the job/acquisition start time (staging included in U_max).
         try:
+            ladder_ceiling = self.ladder_ceiling(acquisition_now)
+            if ladder_ceiling is not None and projected_gpu_h == G.U_MAX_GPU_H:
+                projected_gpu_h = ladder_ceiling.ceiling_gpu_h
             active = self.budget.admit(
                 self.unit_id, [self.card], acquisition_now,
-                projected_gpu_h=projected_gpu_h,
+                projected_gpu_h=projected_gpu_h, ladder=ladder_ceiling,
                 evidence={"attempt_id": self.attempt_id, "host": self.host,
                           "card": self.card, "acquired_at": acquisition_now,
                           "job_started_at": acquisition_now,
@@ -1150,6 +1184,7 @@ class B4FUnitRunner:
         audit_result = None
         audit_settled = False
         link = self.controller_link
+        self._invalid_arm_scopes = []
         if link is not None:
             link.begin(self.arm_order)
             if self._stop_reason is not None:
@@ -1185,8 +1220,19 @@ class B4FUnitRunner:
                         link.arm_seal(arm, analysis.terminal_digest(term), status=term.get("status"),
                                       stop_class=term.get("stop_class"), eligible=bool(eligible))
                         if not eligible:
-                            link.arm_incident(arm, _arm_cause(term), status=term.get("status"),
-                                              stop_class=term.get("stop_class"))
+                            # D19: a service loss stays arm scope only with demonstrated isolation.
+                            from r1.c3 import b4f_controller as BCX  # noqa: PLC0415 - no import cycle
+                            cause = _arm_cause(term)
+                            detail = {"status": term.get("status"), "stop_class": term.get("stop_class"),
+                                      "service_isolation_verified":
+                                          term.get("service_isolation_verified") is True}
+                            link.arm_incident(arm, cause, **detail)
+                            scope = BCX.incident_scope(cause, detail)
+                            self._invalid_arm_scopes.append(scope)
+                            if scope != "arm":
+                                # add. 130 C7: a unit- or span-scope arm cause stops the unit at once (STOP
+                                # persisted before release; no further arm or audit on a start that is cut).
+                                self._link_stop(cause)
                     if not eligible:
                         invalid_arms.append(campaign_id)
                         continue
@@ -1213,8 +1259,7 @@ class B4FUnitRunner:
                         # A stop that fired during or after the last fit is still a unit stop: the
                         # settlement records it and the start is not scored (no early exit needed here).
                         if self._stop_event.is_set() or self.budget.state.get("stopped"):
-                            self._link_stop(self._stop_reason
-                                            or str(self.budget.state.get("stop_reason") or "unit_stopped"))
+                            self._link_stop(self._stop_cause())
                         elif not (isinstance(audit_result, Mapping)
                                   and audit_result.get("status") == "environment_refusal"):
                             link.audit_complete(audit_result.get("audit_start_sha256")
@@ -1250,8 +1295,11 @@ class B4FUnitRunner:
         if invalid_arms and status == "complete":
             status = "interrupted"
         if link is not None and stopped:
-            link.unit_stop(self._stop_reason or str(self.budget.state.get("stop_reason") or "unit_stopped"))
-        self._isolated_only = bool(invalid_arms and error is None and not stopped)
+            link.unit_stop(self._stop_cause())
+        # add. 130 C7: the isolated-failure exemption covers only arm-scope causes (every ineligible arm).
+        self._isolated_only = bool(invalid_arms and error is None and not stopped
+                                   and len(self._invalid_arm_scopes) == len(invalid_arms)
+                                   and all(s == "arm" for s in self._invalid_arm_scopes))
         sample = self._telemetry()
         started = (self.budget.state.get("active") or {}).get("started_at")
         observed = sample.get("observed_card_seconds")
@@ -1384,7 +1432,14 @@ class B4FUnitRunner:
         return self.audit_guard.admit_unit(self.attempt_id, self._now(now), seeds=seeds)
 
     def charge_audit_fit(self, *, cpu_seconds: float) -> dict[str, Any]:
-        return self.audit_guard.charge_fit(self.attempt_id, cpu_seconds=cpu_seconds)
+        try:
+            return self.audit_guard.charge_fit(self.attempt_id, cpu_seconds=cpu_seconds)
+        except G.B4FBudgetStop:
+            # add. 130 C6: the audit guard's own STOP (cap overrun, fit caps, per-fit ceiling) is a unit
+            # stop through settlement: recorded first (and journaled on the controller path), then raised.
+            if self.audit_guard.state.get("stopped"):
+                self._link_stop(str(self.audit_guard.state.get("stop_reason") or "audit_stop"))
+            raise
 
     def settle_audit_unit(self, *, status: str = "complete") -> dict[str, Any]:
         return self.audit_guard.settle_unit(self.attempt_id, status=status)

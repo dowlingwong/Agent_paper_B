@@ -44,9 +44,36 @@ def main(argv: list[str]) -> int:
     attempt = cid + "__a01"
     link = BC.UnitLink(root / "starts" / cid, unit_id=cid, attempt_id=attempt)
     link.begin(list(ARMS))
+    if mode == "guard_hung":
+        # add. 129: a live unit holding a real durable B4FBudgetGuard admission (heartbeating its dead-man)
+        # that hangs ignoring SIGTERM; the controller must cut, kill, release and settle the guard.
+        import threading
+        from r1.c3 import b4f_guards as G
+        guard = G.B4FBudgetGuard(argv[3], deadman_primary_release=lambda u, r: {"released": True},
+                                 deadman_fallback_release=lambda u, r: {"released": True})
+        guard.admit(cid, ["GPU-stub"], time.monotonic())
+
+        def beat():
+            while True:
+                guard.deadman.heartbeat()
+                time.sleep(0.5)
+        threading.Thread(target=beat, daemon=True).start()
+        signal.signal(signal.SIGTERM, signal.SIG_IGN)
+        while True:
+            time.sleep(0.2)
     seals = {}
     invalid = []
     for i, arm in enumerate(ARMS):
+        if mode == "term_ignoring_child" and i == 1:
+            # add. 129: the leader dies on SIGTERM (default), its child in the same process group ignores it
+            # (e.g. a training subprocess); only a confirmed-empty group with KILL escalation ends the child.
+            import subprocess
+            child = subprocess.Popen([sys.executable, "-c",
+                                      "import signal, time\nsignal.signal(signal.SIGTERM, signal.SIG_IGN)\n"
+                                      "while True:\n    time.sleep(0.2)\n"])
+            (root / "child.pid").write_text(str(child.pid))
+            while True:
+                time.sleep(0.2)
         if mode == "hung_request" and i == 1:
             # A proposer request to a loopback server that accepts and never answers; SIGTERM is ignored,
             # so only the controller's SIGKILL of the process group ends it.

@@ -103,18 +103,49 @@ class Ladder:
         # One held card (b4f_guards.HELD_CARDS): held card-seconds equal acquisition-clock seconds.
         return (t - self.t_acq) * G.HELD_CARDS
 
+    # ---- add. 129 item 1/2: release table and the held-card ceiling wired into the watchdog ----
+    @property
+    def release_start(self) -> float:
+        """Latest start of the release after an orderly stop at B: B + delta + S = F - RELEASE_S."""
+        return self.audit_deadline + self.bounds.delta_s + self.bounds.S_s
+
+    @property
+    def release_by(self) -> float:
+        """Worst-case release end with full delta: release_start + RELEASE_S = F (Science ladder r4 item 1;
+        add. 128 listed F - delta, 6 s early)."""
+        return self.release_start + RELEASE_S
+
+    @property
+    def settle_cut(self) -> float:
+        """add. 130 L1: the settle-phase cut, B + RELEASE_S + S (= F - delta). The runner releases the card
+        before it writes the settlement, so an orderly start may settle up to here; a cut here is confirmed
+        (group empty) by F."""
+        return self.audit_deadline + RELEASE_S + self.bounds.S_s
+
+    @property
+    def held_card_ceiling_s(self) -> float:
+        """The watchdog's held-card ceiling for this span (replaces U_max = 3,600 card-s on ladder spans):
+        held card-seconds at the latest release start, so the watchdog's own 60 s release bound ends at F."""
+        return self.on_held_card_clock(self.release_start)
+
+    @property
+    def charge_bound_card_s(self) -> float:
+        """Callback-independent charge while a release is unconfirmed: ceiling + release bound = F - t_acq."""
+        return self.held_card_ceiling_s + RELEASE_S * G.HELD_CARDS
+
     def to_json(self) -> dict[str, Any]:
         rows = {}
         for name, t in (("search_deadline", self.search_deadline), ("audit_deadline", self.audit_deadline),
-                        ("release_by", self.F - self.bounds.delta_s),
-                        ("F", self.F), ("hard_end", self.hard_end)):
+                        ("release_start", self.release_start), ("release_by", self.release_by),
+                        ("settle_cut", self.settle_cut), ("F", self.F), ("hard_end", self.hard_end)):
             rows[name] = {"span_s": round(t - self.t0, 6), "acquisition_s": round(t - self.t_acq, 6),
                           "held_card_s": round(self.on_held_card_clock(t), 6)}
         return {"schema": SCHEMA, "t0": self.t0, "T": self.T, "R": self.R, "t_acq": self.t_acq,
                 "bounds": asdict(self.bounds), "release_s": RELEASE_S,
                 "lead_s": CT.LEAD_S, "tail_s": CT.TAIL_S, "deadlines": rows,
                 "admission_reserve_gpu_s": admission_reserve_gpu_s(self),
-                "held_card_ceiling_s": round(self.F - self.t_acq, 6)}
+                "held_card_ceiling_s": round(self.held_card_ceiling_s, 6),
+                "charge_bound_card_s": round(self.charge_bound_card_s, 6)}
 
 
 def make_ladder(t0: float, T: float, R: float, *, t_acq: float | None = None,
@@ -169,9 +200,13 @@ def decide(ladder: Ladder, now: float, phase: str) -> dict[str, Any]:
     if phase == "audit" and now >= ladder.audit_deadline:
         return {"action": "cut", "reason": "audit_deadline", "phase": phase,
                 "late_s": round(now - ladder.audit_deadline, 6)}
-    if phase == "settle" and now >= ladder.audit_deadline + ladder.bounds.S_s:
+    # add. 130 L1: the runner releases the card (<= RELEASE_S) BEFORE it writes the settlement, so the
+    # settle phase ends at B + RELEASE_S + S (= F - delta); a cut there is confirmed by F. The guard's
+    # held-card ceiling (F - 60 on the held-card clock) still bounds the worst-case release at F.
+    settle_cut = ladder.settle_cut
+    if phase == "settle" and now >= settle_cut:
         return {"action": "cut", "reason": "settlement_deadline", "phase": phase,
-                "late_s": round(now - ladder.audit_deadline - ladder.bounds.S_s, 6)}
+                "late_s": round(now - settle_cut, 6)}
     return {"action": "continue", "phase": phase}
 
 
@@ -198,3 +233,63 @@ def ladder_table(plans: Mapping[str, tuple[float, float]], paces=(1.0, 1.25, 1.5
         out[name] = {"ladder": lad.to_json(),
                      "headroom": {str(p): headroom(lad, pace=p, startup_s=startup_s) for p in paces}}
     return out
+
+
+# ---- add. 129: measured bounds, start-up fit and the affordable N ----
+MEASUREMENT_SCHEMA = "b4f_ladder_measurement/v1"
+
+
+def bounds_from_measurement(doc: Mapping[str, Any], *, audit_slowdown: float = AUDIT_TOLERATED_SLOWDOWN
+                            ) -> Bounds:
+    """Bounds from one Ada measurement document (``tools/b4f_ladder_measure.py``): A is the worst measured
+    per-start audit (50 fits, staging and per-seed cache checks included) times the tolerated slowdown; S
+    and delta are the worst measured values, rounded up to whole seconds. Nothing is taken from the Mac."""
+    if doc.get("schema") != MEASUREMENT_SCHEMA:
+        raise LadderError("not a ladder measurement document")
+    try:
+        a = float(doc["A"]["worst_start_elapsed_s"]) * float(audit_slowdown)
+        s = float(doc["S"]["max_s"])
+        d = float(doc["delta"]["max_s"])
+    except (KeyError, TypeError, ValueError) as exc:
+        raise LadderError(f"measurement incomplete: {exc}") from exc
+    out = Bounds(A_s=float(math.ceil(a)), S_s=float(math.ceil(s)), delta_s=float(math.ceil(d)))
+    out.check()
+    return out
+
+
+def startup_fit(ladder: Ladder, *, pace: float, acquisition_delay_s: float, startup_s: float,
+                arm_envelope_s: float = ARM_ENVELOPE_S, arms: int = ARMS_PER_UNIT) -> dict[str, Any]:
+    """Does acquisition delay plus lane service start-up fit the search margin at ``pace``?
+
+    ``acquisition_delay_s`` is measured from t0 to the journaled acquisition (the ladder assumes LEAD_S);
+    any excess over LEAD_S shortens the search window. ``startup_s`` is service start-up on the acquisition
+    clock before the first arm."""
+    base = headroom(ladder, pace=pace)
+    excess = max(0.0, float(acquisition_delay_s) - CT.LEAD_S)
+    margin = base["headroom_s"]
+    left = margin - excess - float(startup_s)
+    return {"pace": pace, "margin_before_startup_s": round(margin, 6),
+            "acquisition_delay_s": acquisition_delay_s, "acquisition_excess_s": round(excess, 6),
+            "startup_s": startup_s, "left_s": round(left, 6), "fits": bool(left >= 0.0)}
+
+
+def affordable_n(cap_gpu_s: float, *, worst_charge_per_start_s: float, admission_reserve_s: float,
+                 tasks: int, even_per_task: bool = True) -> dict[str, Any]:
+    """Largest N (multiple of ``tasks``; even starts per task if asked) such that every sequential admission
+    still finds balance >= the admission reserve when each earlier start is charged its worst case."""
+    best = 0
+    k = 0
+    while True:
+        k += 1
+        n = k * tasks
+        if even_per_task and k % 2:
+            continue
+        if cap_gpu_s - (n - 1) * worst_charge_per_start_s < admission_reserve_s - 1e-9:
+            break
+        best = n
+        if n > 10_000:
+            break
+    return {"N": best, "per_task": best // tasks if tasks else 0,
+            "worst_total_gpu_s": round(best * worst_charge_per_start_s, 6),
+            "last_admission_balance_gpu_s": round(cap_gpu_s - max(best - 1, 0) * worst_charge_per_start_s, 6),
+            "cap_gpu_s": cap_gpu_s, "admission_reserve_s": admission_reserve_s}

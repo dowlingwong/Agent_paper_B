@@ -26,6 +26,7 @@ from pathlib import Path
 import pytest
 
 from r1.c3 import b4f_analysis as A
+from r1.c3 import b4f_containment as CT
 from r1.c3 import b4f_controller as BC
 from r1.c3 import b4f_durable as D
 from r1.c3 import b4f_guards as G
@@ -144,7 +145,8 @@ def test_ladder_deadlines_clocks_headroom_and_reserve():
     assert lad.search_deadline == lad.audit_deadline - b.A_s             # latest search finish B - A
     rows = lad.to_json()["deadlines"]
     assert rows["search_deadline"]["acquisition_s"] == rows["search_deadline"]["held_card_s"] == 29897.0
-    assert rows["audit_deadline"]["held_card_s"] == 30503.0 and rows["release_by"]["span_s"] == 30577.0
+    # add. 129 (ladder r4 item 1): with full delta the worst-case release ends at F, not F - delta
+    assert rows["audit_deadline"]["held_card_s"] == 30503.0 and rows["release_by"]["span_s"] == 30583.0
     # an orderly stop at B (detect + interrupt, settle, release) ends exactly by F
     assert lad.audit_deadline + b.delta_s + b.S_s + L.RELEASE_S == lad.F
     # full span liability through release plus the distinct guard reserves, in GPU-s
@@ -296,6 +298,8 @@ def _setup_cut_start(tmp_path):
     roster = _roster()
     cids = _cids(roster)
     subprocess.run(_stub(tmp_path, cids[0], "stop_inside_audit"), env=dict(os.environ, **_env()), check=True)
+    # add. 130 C2: close_span refuses a span that was never begun, so the seed begins span 0.
+    BC.Controller(tmp_path, roster).begin_span(0)
     return roster, cids
 
 
@@ -311,10 +315,11 @@ def test_controller_hard_kill_after_every_append_then_restart_records_once(tmp_p
     shutil.copytree(seed, clean)
     assert _crash_run(clean, 0) == 0
     clean_events = _events(BC.Controller(clean, roster).log)
-    assert clean_events[0] == ("cut", cids[0]) and clean_events[-1] == ("span_closed", None)
-    assert len(clean_events) == 1 + 1 + 1 + (N - 1) + 1                 # cut, invalid, stop, not-run x13, closed
+    assert clean_events[0] == ("span_begin", None)                       # seeded before the crash runs
+    assert clean_events[1] == ("cut", cids[0]) and clean_events[-1] == ("span_closed", None)
+    assert len(clean_events) == 1 + 1 + 1 + 1 + (N - 1) + 1             # begin, cut, invalid, stop, not-run, closed
     results = {}
-    for k in range(1, len(clean_events) + 1):
+    for k in range(1, len(clean_events)):                                # appends made by the run itself
         root = tmp_path / f"crash{k}"
         shutil.copytree(seed, root)
         rc = _crash_run(root, k)
@@ -426,6 +431,30 @@ def test_analysis_scores_only_authenticated_finalized_starts(tmp_path):
         "primary_paired_denominators": pk,
         "reference_paired_denominators": {k: v["paired_denominators"]
                                           for k, v in out["reference_contrasts"].items()}})
+
+
+def test_d19_service_loss_without_isolation_cuts_the_start_and_stops_the_campaign(tmp_path):
+    """add. 129 item 6 end to end: an unverified sidecar loss in K of start 1 is span scope, so start 1
+    is cut, its span is invalid, and the campaign STOPs; start 0 (before it) stays finalized."""
+    roster = _roster()
+    cids = _cids(roster)
+    scales = R.load_task_scales(REPO / TB.CONSTANTS_REL)
+    audits = TB._audits(roster, scales["sigma_node"], include_traces=False)
+    by_cid = {s["campaign_id"]: s for s in audits["starts"]}
+    k1 = dict(by_cid[cids[1]]["arms"]["K"], status="INFRASTRUCTURE_STOP", failure="sidecar_lost")
+    by_cid[cids[1]] = dict(by_cid[cids[1]], arms=dict(by_cid[cids[1]]["arms"], K=k1))
+    seals = TB._settlements({"starts": list(by_cid.values())})
+    ctl = BC.Controller(tmp_path, roster)
+    for i in range(2):
+        ctl.begin_span(i)
+        _link_start(ctl, cids[i], by_cid[cids[i]], seals[cids[i]])
+        ctl.close_span(i)
+    st = ctl.state()
+    assert list(st["finalized"]) == [cids[0]] and list(st["cut"]) == [cids[1]]
+    assert st["cut"][cids[1]]["first_cause"] == "sidecar_lost" and st["cut"][cids[1]]["scope"] == "span"
+    assert st["campaign_stopped"] and sorted(st["not_run"]) == sorted(cids[2:])
+    with pytest.raises(BC.CampaignStopped):
+        ctl.begin_span(2)
 
 
 def test_stopped_settlement_is_never_scored_even_with_valid_seals():
@@ -592,6 +621,60 @@ def test_runner_link_isolated_sidecar_fallback_keeps_the_campaign(tmp_path, link
     _out("runner_isolated_sidecar_fallback", {"unit": s, "settled": ctl._has("start_settled", campaign_id=cid)})
 
 
+@pytest.mark.parametrize("cause,scope", [("pin_drift", "unit"), ("sidecar_lost", "span")])
+def test_runner_link_unit_or_span_scope_arm_cause_stops_the_unit_at_once(tmp_path, linked, monkeypatch,
+                                                                         cause, scope):
+    """add. 130 C7 (and D19 on the real runner): an ineligible arm whose cause is not arm scope stops the unit
+    at once: STOP journaled and persisted before release, no later arm, no audit, the start cut, the span
+    invalid. The injected K fallback is mapped to ``cause`` by patching ``_arm_cause`` (labelled fixture)."""
+    run, T = linked
+    from r1.c3 import b4f_runner as BR
+    real = BR._arm_cause
+    monkeypatch.setattr(BR, "_arm_cause",
+                        lambda term: cause if term.get("stop_class") == "fallback_stop" else real(term))
+    ctl, cid, fp, unit, closed = run(tmp_path, {}, sidecar={"K": {"loader": T._OOMOnce(3)}})
+    s = _unit_summary(unit)
+    st = ctl.state()
+    order = list(next(r for r in _roster()["starts"] if r["campaign_id"] == cid)["arm_order"])
+    ran = order[:order.index("K") + 1]
+    assert ("K", cause, scope) in s["incidents"] and s["stops"] == [cause]
+    assert sorted(s["seals"]) == sorted(ran) and s["seals"]["K"] is False       # no arm after K
+    assert "audit_begin" not in s["events"] and fp["unit_status"] == "stopped"
+    assert fp["budget_stop_reason"] is not None                                 # STOP persisted before release
+    assert st["cut"][cid]["first_cause"] == cause and closed["valid"] is False and st["campaign_stopped"]
+    _out(f"runner_{scope}_scope_arm_cause", {"unit": s, "cut": st["cut"][cid]["first_cause"],
+                                             "budget_stop_reason": fp["budget_stop_reason"]})
+
+
+def test_unconfirmed_group_kill_skips_release_and_stops_the_campaign(tmp_path, monkeypatch):
+    """add. 130 C3: when the group cannot be confirmed empty within GRACE_S + ESCALATION_S, the controller
+    never releases, records ``kill_unconfirmed`` (span scope) and does not raise; the span is invalid."""
+    roster = _roster()
+    cid = _cids(roster)[0]
+    ctl = BC.Controller(tmp_path, roster)
+    ctl.begin_span(0)
+    monkeypatch.setattr(BC.Controller, "_group_alive", classmethod(lambda cls, pgid: True))
+    calls = []
+    lad = L.make_ladder(time.time() - 29899.5, 30579.0, 30604.0)       # search deadline (29,901 s) ~1.5 s away
+    t0 = time.monotonic()
+    res = ctl.supervise(cid, _stub(tmp_path, cid, "term_ignoring_child"), lad, env=_env(),
+                        release=lambda c, cause: (calls.append(cause), {"released": True})[1])
+    took = time.monotonic() - t0
+    monkeypatch.undo()
+    pid_file = tmp_path / "child.pid"
+    if pid_file.exists():
+        try:
+            os.kill(int(pid_file.read_text()), signal.SIGKILL)
+        except (ProcessLookupError, PermissionError):
+            pass
+    ctl.close_span(0)
+    st = ctl.state()
+    assert res["kill"]["group_empty_confirmed"] is False and calls == []
+    assert any(r["cause"] == "kill_unconfirmed" and r["scope"] == "span" for r in st["incidents"])
+    assert st["campaign_stopped"] and cid in st["cut"]
+    assert took < 30.0 and res["delta_measured_s"] <= CT.GRACE_S + CT.ESCALATION_S + 1.5
+
+
 def test_runner_link_deadline_before_audit_cuts_once_with_first_cause(tmp_path, linked):
     run, T = linked
 
@@ -670,12 +753,42 @@ def test_transport_endings_link_to_arm_decisions_and_pair_outcomes():
         assert got == cause and BC.scope_of(got) == scope, (event, got)
         assert not A.eligible_terminal(dict(term, ended_on="worker_runs", cap_stop=True), "u", "K", "u__a01",
                                        "0" * 64)
+        # D19 (add. 129 item 6): a service loss is arm scope only with demonstrated isolation across arms.
+        effective = {}
+        for verified in (False, True):
+            effective[verified] = BC.incident_scope(got, {"service_isolation_verified": verified})
+        if got in BC.SERVICE_CAUSES:
+            assert effective == {False: "span", True: "arm"}, (event, effective)
+        else:
+            assert effective == {False: scope, True: scope}, (event, effective)
         for arm in R.ARMS:
             blocked = sorted("-".join(p) for p in ((("K", "P"),) + A.REFERENCE_CONTRASTS) if arm in p)
-            rows.append({"event": event, "arm": arm, "terminal": f"{status}/{stop_class}", "cause": cause,
-                         "scope": scope, "endpoint": "MISSING",
-                         "start": "cut (all four missing), span invalid, campaign STOP" if scope == "unit"
-                         else "other arms scored; span valid",
-                         "pairs_blocked": blocked if scope == "arm" else "all",
-                         "primary_suppressed": bool(arm in ("K", "P") or scope != "arm")})
+            for verified, eff in effective.items():
+                if got not in BC.SERVICE_CAUSES and verified:
+                    continue
+                rows.append({"event": event, "arm": arm, "terminal": f"{status}/{stop_class}", "cause": cause,
+                             "table_scope": scope, "service_isolation_verified": verified,
+                             "scope": eff, "endpoint": "MISSING",
+                             "start": ("other arms scored; span valid" if eff == "arm"
+                                       else "cut (all four missing), span invalid, campaign STOP"),
+                             "pairs_blocked": blocked if eff == "arm" else "all",
+                             "primary_suppressed": bool(arm in ("K", "P") or eff != "arm")})
     _out("transport_to_decision_linkage", {"rows": rows})
+
+
+def test_d19_unverified_service_loss_invalidates_the_span(tmp_path):
+    """add. 129 item 6: the controller journals a service loss without demonstrated isolation as span
+    scope; with ``service_isolation_verified is True`` it stays arm scope."""
+    link = BC.UnitLink(tmp_path / "u", unit_id="u", attempt_id="u__a01")
+    link.arm_incident("K", "sidecar_lost", status="INFRASTRUCTURE_STOP", stop_class="service_lost",
+                      service_isolation_verified=False)
+    link.arm_incident("P", "proposer_transport_loss", status="INFRASTRUCTURE_STOP",
+                      stop_class="transport_loss", service_isolation_verified=True)
+    link.arm_incident("L", "proposer_service_lost")
+    link.arm_incident("X", "run_limit_hit")
+    scopes = [(r["arm"], r["cause"], r["scope"]) for r in link.log.events("incident")]
+    assert scopes == [("K", "sidecar_lost", "span"), ("P", "proposer_transport_loss", "arm"),
+                      ("L", "proposer_service_lost", "span"), ("X", "run_limit_hit", "arm")]
+    # a truthy non-boolean is not a demonstration
+    assert BC.incident_scope("sidecar_lost", {"service_isolation_verified": "yes"}) == "span"
+    assert BC.incident_scope("budget_stop_overrun_attempt") == "unit"
