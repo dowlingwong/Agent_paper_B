@@ -2392,3 +2392,21 @@ The ruling is `reports/20261219-sci-packets/B4F_MISSING_DATA_RULE_SCIENCE_RULING
 - the reporting: conditional complete-pair summaries plus worst-case and best-case bounds over all N.
 
 Remove the 10 % threshold. **The 16 MiB tolerance is not approved**: give a measured justification from idle-baseline records, or leave it open. Bind the frozen clock, UUID, cadence, gap definition and idle baseline as fields to fill. Then the Coordinator sends it to Science once. **No GPU work.** The isolation route and the budget are still with the owner.
+
+## Addendum 118 · 14:33 CET 20 Dec 2026 · Science REVISE on rev 2: two amendments only. Make them, CPU only
+
+The ruling is `reports/20261219-sci-packets/B4F_MISSING_DATA_RULE_R2_SCIENCE_RULING.md`. Everything else in rev 2 is accepted: the roster, paired omission, m = 0, sizing and reporting. Make exactly these two changes:
+
+1. **F6 / item 2:**
+   - Every unresolved F1–F9 field, including OPEN, **blocks exposure**.
+   - Define `U = card memory.used − frozen idle baseline − Σ verified own-process memory`. Invalidate when `U > T`, where T is a frozen, justified tolerance for the bound UUID and the planned context configuration.
+   - Foreign or unknown occupancy stays independently invalidating.
+   - **Delete the interim fallback.**
+   - Describe the 8 MiB excess as one single-context snapshot only: own-context residuals and additivity are unverified.
+2. **Item 4:** late detection counts only with
+   - a clean post-endpoint sample (necessary, not sufficient), **plus**
+   - independent isolation and coverage evidence that the earliest possible onset is strictly after the endpoint, allowing for timing uncertainty.
+
+   A clean poll alone is not enough. Uncertain overlap → whole-span invalidation, dependency propagation, paired omission and the first-invalid-span STOP.
+
+The Coordinator sends rev 3 to Science for a recheck of these two amendments only. No GPU work.

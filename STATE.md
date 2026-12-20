@@ -32,6 +32,8 @@ This section and the section "Queue 16 Dec" supersede every order, hold and sign
 Priorities: P0 = Paper B evidence, L1, M1, LeadingOnes, §4A, manuscript. P1 = outer-selection follow-up, M2, M3 pilot, Paper C low-cost CPU. P2 = D.3c and other extensions. If one large new experiment fits, it is §4A.
 All cards dated before 16 Dec are historical unless named above.
 
+**20 Dec 14:33 — Science missing-data rule r2 REVISE (filed): two amendments only (F6: unresolved fields block exposure, U = used − baseline − own > T invalidates, no fallback; item 4: late detection needs independent onset-after-endpoint evidence, clean poll insufficient); rest accepted. Compute -75 add. 118. Owner: isolation route + 0.1 GPU-h pending.** Handled tips unchanged.
+
 **20 Dec 14:32 — Compute 1d9604744: missing-data rule rev 2 (Science items 1–7; m = 0 STOP; 10 % removed; 16 MiB left open with measured facts). Science 20261220-4f-missing-data-rule-r2 submitted. Local -80 add. 41 review pending. Owner: isolation route + 0.1 GPU-h pending.** Handled tips: compute 1d9604744, local ad9a3b2b2, writer f3e873569, infra 2178fc281.
 
 **20 Dec 14:27 — Science missing-data rule REVISE (filed): whole-span invalidation from occupancy records before outcomes; paired K–P omission, no replacement; campaign STOP at first invalid span (m = 0) → owner; invalid calibration unit blocks sample-size freeze; conditional complete-pair summaries + worst/best bounds over N; 10 % threshold rejected; 16 MiB tolerance unapproved. Compute -75 add. 117 (rewrite, CPU only). Owner: isolation route + 0.1 GPU-h still pending.** Handled tips unchanged.
