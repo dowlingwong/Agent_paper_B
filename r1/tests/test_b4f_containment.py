@@ -256,10 +256,34 @@ elif mode == "killpg":
     os.killpg(0, signal.SIGKILL)          # the job kills its own group (= its session)
 elif mode == "disarm":
     d.disarm()
+elif mode == "child_then_disarm":
+    # add. 99 N19 (Local's case): a TERM-ignoring descendant is alive when the host disarms
+    subprocess.Popen([sys.executable, "-c",
+        "import os,signal,sys,time\n"
+        "signal.signal(signal.SIGTERM, signal.SIG_IGN)\n"
+        "open(sys.argv[1], 'a').write(str(os.getpid()) + '\\n'); time.sleep(120)\n", out + ".kids"])
+    while not os.path.exists(out + ".kids"):
+        time.sleep(0.01)
+    d.disarm()
+    sys.exit(1)
+elif mode == "fdcheck":
+    # add. 99 N18: the control write end is non-inheritable and closed in a fork()ed child
+    inh = os.get_inheritable(d._ctl)
+    r, w = os.pipe()
+    pid = os.fork()
+    if pid == 0:
+        os.write(w, b"closed" if d._ctl is None else b"open")
+        os._exit(0)
+    os.close(w)
+    os.waitpid(pid, 0)
+    got = os.read(r, 16).decode()
+    os.close(r)
+    open(out + ".fd", "w").write(repr((inh, got, d._ctl is not None)))
+    d.disarm()
 '''
 
 
-def _p1(tmp: Path, mode: str):
+def _p1(tmp: Path, mode: str, new_session: bool = True):
     script = tmp / "p1.py"
     script.write_text(P1)
     marker = tmp / "released"
@@ -271,11 +295,12 @@ def _p1(tmp: Path, mode: str):
     run.mkdir()
     digest = C.seal_plan(run, plan)
     env = {**os.environ, "B4F_CONTAINMENT_RUN_DIR": str(run), "B4F_CONTAINMENT_PLAN_SHA256": digest}
-    job = subprocess.Popen(argv, start_new_session=True, env=env,
+    job = subprocess.Popen(argv, start_new_session=new_session, env=env,
                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     armed = C.wait_armed(run, "in_job")
     assert armed["process"] and armed["host_pid"] == job.pid and armed["pid"] != job.pid
     assert armed["sid"] == armed["pid"] != job.pid    # own session, not the job's
+    assert armed["session_rule"] is new_session        # add. 99 N19: only for a session-leader host
     return run, digest, plan, marker, job, armed
 
 
@@ -343,27 +368,13 @@ def test_n18_forked_worker_does_not_delay_host_death_detection(tmp_path, mode):
 
 
 def test_n18_control_fd_is_cloexec_and_closed_in_forked_children(tmp_path):
-    plan = C.make_plan("t27", time.time(), job_argv=[sys.executable, "-c", "pass"], release_argv=["true"],
-                       drain_argv=["true"], disabled_path="external", spans=TEST_SPANS)
-    run = tmp_path / "run"
-    run.mkdir()
-    d = C.InJobDeadman(run, C.seal_plan(run, plan))
-    d.arm()
-    try:
-        assert not os.get_inheritable(d._ctl)
-        r, w = os.pipe()
-        pid = os.fork()
-        if pid == 0:
-            os.write(w, b"closed" if d._ctl is None else b"open")
-            os._exit(0)
-        os.close(w)
-        os.waitpid(pid, 0)
-        assert os.read(r, 16) == b"closed"
-        os.close(r)
-        assert d._ctl is not None                     # the host keeps its own end
-    finally:
-        d.disarm()
+    """Run in a session-leader host process (not in pytest), so the N19 disarm check sees only its tree."""
+    run, digest, plan, marker, job, armed = _p1(tmp_path, "fdcheck")
+    assert job.wait(10) == 0
+    inheritable, in_child, host_keeps = eval((tmp_path / "pids.fd").read_text())  # noqa: S307 - own file
+    assert inheritable is False and in_child == "closed" and host_keeps is True
     assert _wait(run / "disarmed.in_job.json", 5)
+    assert not (run / "settled.in_job.json").exists() and not marker.exists()
 
 
 @pytest.mark.parametrize("shape,ok", [("exec", True), ("sh_true", False), ("sh_exec", True)])
@@ -400,3 +411,139 @@ def test_path1_disarm_ends_sentinel_without_firing(tmp_path):
     assert _wait(run / "disarmed.in_job.json", 5)["pid"] == armed["pid"]
     time.sleep(0.3)
     assert not _alive(armed["pid"]) and not (run / "settled.in_job.json").exists() and not marker.exists()
+
+
+# ------------------------------------------------------------------ add. 99 N19: disarm with a live tree
+def test_n19_disarm_with_a_live_descendant_fires_and_settles(tmp_path):
+    """Local's N19 case: the host disarms (e.g. a wrapper's finally) while a TERM-ignoring descendant lives.
+    Path 1 alone must not stand down: it fires, kills the tree, drains, releases once and settles ok."""
+    try:
+        run, digest, plan, marker, job, armed = _p1(tmp_path, "child_then_disarm")
+        job.wait(10)
+        rec = _wait(run / "settled.in_job.json", 10)
+        assert rec is not None and rec["reason"] == "disarm_tree_alive", rec
+        assert rec["termination"]["alive_at_disarm"] == _kids(tmp_path), rec["termination"]
+        assert rec["ok"] and rec["termination"]["empty"] and rec["within_R"], rec
+        assert rec["settled_at"] < plan.F                                   # at disarm, not at F
+        assert not (run / "disarmed.in_job.json").exists()
+        assert marker.read_text() == "ok"                                   # exactly one release
+        time.sleep(0.3)
+        assert _kids(tmp_path) and not any(_alive(p) for p in _kids(tmp_path))
+    finally:
+        _kill_kids(tmp_path)
+
+
+def test_n19_clean_disarm_records_the_empty_scans(tmp_path):
+    run, digest, plan, marker, job, armed = _p1(tmp_path, "disarm")
+    assert job.wait(10) == 0
+    rec = _wait(run / "disarmed.in_job.json", 5)
+    assert rec["tree_empty_scans"] >= C.EMPTY_SCANS
+    assert not (run / "settled.in_job.json").exists() and not marker.exists()
+
+
+def test_n19_non_leader_host_never_adopts_its_session(tmp_path):
+    """A host that is not its own session leader (possible only without path 2, N21) shares the session of
+    pytest and its shell. Path 1 must not adopt or signal those foreign processes: the session rule is off,
+    so the disarm sees an empty tree and stands down without firing."""
+    run, digest, plan, marker, job, armed = _p1(tmp_path, "disarm", new_session=False)
+    assert job.wait(10) == 0
+    assert armed["host_sid"] != job.pid
+    assert _wait(run / "disarmed.in_job.json", 5)
+    assert not (run / "settled.in_job.json").exists() and not marker.exists()
+
+
+def test_n19_tracker_session_rule_off_ignores_the_session():
+    me = os.getpid()
+    t = C.TreeTracker(me, os.getsid(me))
+    t.exclude = set()
+    t.session_rule = False
+    t.snapshot()
+    parent = os.getppid()
+    assert me in t.seen and parent not in t.seen                 # descendants only, never the session
+    t.session_rule = True
+    t.snapshot()
+    if os.getsid(parent) == os.getsid(me):
+        assert parent in t.seen                                  # the old rule would adopt pytest's parent
+
+
+# ------------------------------------------------------------------ add. 99 N20: release-claim takeover
+def _claim_plan(tmp: Path):
+    marker = tmp / "released"
+    plan = C.make_plan("t27", time.time(), job_argv=[sys.executable, "-c", "pass"],
+                       release_argv=[sys.executable, "-c", f"open({str(marker)!r}, 'a').write('ok')"],
+                       drain_argv=[sys.executable, "-c", "pass"], disabled_path="external", spans=TEST_SPANS)
+    run = tmp / "run"
+    run.mkdir()
+    C.seal_plan(run, plan)
+    return run, plan, marker
+
+
+def _dead_pid() -> tuple[int, str]:
+    p = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(30)"])
+    start = C.start_identity(p.pid)
+    p.kill()
+    p.wait()
+    return p.pid, start
+
+
+@pytest.mark.parametrize("with_start", [True, False])
+def test_n20_dead_claimant_is_taken_over_exactly_once(tmp_path, with_start):
+    """Local's N20 case: the claimant died between release.claim and release.json. The waiting path takes
+    the claim over (one O_EXCL release.takeover) and runs the bound release once."""
+    run, plan, marker = _claim_plan(tmp_path)
+    pid, start = _dead_pid()
+    claim = {"path": "external", "pid": pid, "at": time.time()}
+    if with_start:
+        claim["start"] = start
+    C._write_excl(run / "release.claim", C._canon(claim), 0o444)
+    rel = C._release_once(run, "in_job", plan, time.time)
+    assert rel["ok"] and rel["claimed_by"] == "in_job" and rel["taken_over_from"] == claim, rel
+    assert marker.read_text() == "ok"
+    tk = json.loads((run / "release.takeover").read_bytes())
+    assert tk["path"] == "in_job" and tk["pid"] == os.getpid() and tk["dead_claimant"] == claim
+    assert json.loads((run / "release.json").read_bytes())["taken_over_from"] == claim
+    again = C._release_once(run, "external", plan, time.time)          # a later path only adopts it
+    assert again["adopted_by"] == "external" and marker.read_text() == "ok"
+
+
+def test_n20_reused_pid_counts_as_gone(tmp_path):
+    """A claim whose pid now belongs to another process (start identity differs) is a dead claimant."""
+    run, plan, marker = _claim_plan(tmp_path)
+    me = os.getpid()
+    C._write_excl(run / "release.claim",
+                  C._canon({"path": "external", "pid": me, "start": "not-" + str(C.start_identity(me)),
+                            "at": time.time()}), 0o444)
+    rel = C._release_once(run, "in_job", plan, time.time)
+    assert rel["ok"] and rel["taken_over_from"]["pid"] == me and marker.read_text() == "ok"
+
+
+def test_n20_live_claimant_is_never_taken_over(tmp_path):
+    run, plan, marker = _claim_plan(tmp_path)
+    me = os.getpid()
+    C._write_excl(run / "release.claim",
+                  C._canon({"path": "external", "pid": me, "start": C.start_identity(me), "at": time.time()}),
+                  0o444)
+    t0 = time.time()
+    rel = C._release_once(run, "in_job", plan, time.time)
+    assert rel["ok"] is False and "claimed by the other path" in rel["error"]
+    assert time.time() - t0 >= C.CONFIRM_S - 0.1
+    assert not marker.exists() and not (run / "release.takeover").exists()
+
+
+def test_n20_second_taker_runs_nothing(tmp_path):
+    """Only one path can take over: with release.takeover already held, the dead claim is not re-taken."""
+    run, plan, marker = _claim_plan(tmp_path)
+    pid, start = _dead_pid()
+    C._write_excl(run / "release.claim",
+                  C._canon({"path": "external", "pid": pid, "start": start, "at": time.time()}), 0o444)
+    C._write_excl(run / "release.takeover", C._canon({"path": "other", "pid": os.getpid()}), 0o444)
+    rel = C._release_once(run, "in_job", plan, time.time)
+    assert rel["ok"] is False and not marker.exists()
+
+
+def test_n20_claim_records_the_claimant_start_identity(tmp_path):
+    run, plan, marker = _claim_plan(tmp_path)
+    rel = C._release_once(run, "in_job", plan, time.time)
+    claim = json.loads((run / "release.claim").read_bytes())
+    assert rel["ok"] and claim["pid"] == os.getpid() and claim["start"] == C.start_identity(os.getpid())
+    assert "taken_over_from" not in rel

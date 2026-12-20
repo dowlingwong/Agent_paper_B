@@ -402,6 +402,9 @@ class TreeTracker:
     def __init__(self, root_pid: int, sid: int, reaper_pid: int | None = None, cgroup: Path | None = None):
         self.root_pid, self.sid, self.reaper_pid = root_pid, sid, reaper_pid
         self.cgroup = cgroup  # add. 95: the job sub-cgroup; every process in its subtree is a member
+        # add. 99 N19: the session/group rule (membership and killpg) is sound only when the root is its own
+        # session leader; for any other root the session holds foreign processes, so the rule is off.
+        self.session_rule = True
         self.seen: dict[int, str] = {}
         self.exclude = {os.getpid()}
         self.uniq_seen: set[int] = set()  # Darwin: unique ids of members ever seen
@@ -427,7 +430,7 @@ class TreeTracker:
                 continue
             members.add(p)
             stack.extend(children.get(p, []))
-        for pid, _, pgid in rows:
+        for pid, _, pgid in rows if self.session_rule else ():
             if pid in self.exclude:
                 continue
             if pgid == self.sid or _sid(pid) == self.sid:
@@ -465,7 +468,7 @@ class TreeTracker:
     def signal_all(self, sig: int) -> None:
         # The in-job path lives inside the job's group: it signals members one by one and settles
         # before it kills itself.  The external watchdog is in its own session and also signals the group.
-        if os.getpgid(0) != self.sid:
+        if self.session_rule and os.getpgid(0) != self.sid:
             try:
                 os.killpg(self.sid, sig)
             except OSError:
@@ -634,25 +637,63 @@ def armings(run_dir: Path, plan: Plan, digest: str) -> dict[str, Any]:
 def _release_once(run_dir: Path, path: str, plan: Plan, clock: Callable[[], float]) -> dict[str, Any]:
     """add. 93 F8: exactly one release per run. The first path to claim ``release.claim`` (O_EXCL) runs
     the bound release and records ``release.json`` (O_EXCL); a later path runs nothing and adopts that
-    record, waiting at most CONFIRM_S for it."""
+    record, waiting at most CONFIRM_S for it.
+
+    add. 99 N20: if the claimant's start identity is gone (it died between claim and record), the waiting
+    path takes the claim over through one O_EXCL ``release.takeover`` record and runs the bound release
+    itself; only one path can take over, and the claimant can no longer write ``release.json``. The bound
+    release is exactly-once by itself as well: it drops the unit's lease entry and refuses (lease kept)
+    when the entry is already gone, so a release the dead claimant completed is never repeated."""
     run_dir = Path(run_dir)
+    me = os.getpid()
+    claim = {"path": path, "pid": me, "start": start_identity(me), "at": clock()}
+    taken_over_from = None
     try:
-        _write_excl(run_dir / "release.claim", _canon({"path": path, "pid": os.getpid(), "at": clock()}), 0o444)
+        _write_excl(run_dir / "release.claim", _canon(claim), 0o444)
     except FileExistsError:
         end = clock() + CONFIRM_S
-        while clock() < end:
+        while True:
             try:
                 rec = json.loads((run_dir / "release.json").read_bytes())
                 return dict(rec, adopted_by=path)
             except (OSError, ValueError):
-                time.sleep(0.05)
-        return {"ok": False, "adopted_by": path, "error": "release claimed by the other path, no record in time",
-                "done_at": clock()}
+                pass
+            if taken_over_from is None:
+                held = _claim_holder_gone(run_dir / "release.claim")
+                if held is not None:
+                    try:
+                        _write_excl(run_dir / "release.takeover",
+                                    _canon(dict(claim, at=clock(), dead_claimant=held)), 0o444)
+                        taken_over_from = held
+                        break
+                    except FileExistsError:
+                        taken_over_from = {}  # the other path took it over: wait for its record
+            if clock() >= end:
+                return {"ok": False, "adopted_by": path, "done_at": clock(),
+                        "error": "release claimed by the other path, no record in time"}
+            time.sleep(0.05)
     release = run_bounded(plan.release_argv, CONFIRM_S)
     release["done_at"] = clock()  # add. 92: release confirmed by F + 18
     release["claimed_by"] = path
+    if taken_over_from:
+        release["taken_over_from"] = taken_over_from
     _write_excl(run_dir / "release.json", _canon(release), 0o444)
     return release
+
+
+def _claim_holder_gone(claim_path: Path) -> dict[str, Any] | None:
+    """add. 99 N20: the claim record if its claimant is gone (start identity changed or absent, or a zombie);
+    None while it lives or while the record cannot be read (never a proof of death)."""
+    try:
+        held = json.loads(claim_path.read_bytes())
+        pid = int(held["pid"])
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
+    ident = start_identity(pid)
+    recorded = held.get("start")
+    if recorded is None:  # a claim without a start identity: gone only if the pid does not exist at all
+        return held if ident is None else None
+    return held if ident != recorded or _is_zombie(pid) else None
 
 
 def settle(run_dir: Path, path: str, plan: Plan, digest: str, reason: str, term: dict[str, Any],
@@ -693,7 +734,32 @@ def settle(run_dir: Path, path: str, plan: Plan, digest: str, reason: str, term:
 # ---------------------------------------------------------------- path 1: in-job dead-man
 
 SENTINEL_POLL_S = 0.05  # path 1 membership snapshot interval (a separate process; no GIL sharing)
+DISARM_SETTLE_S = 1.0   # add. 99 N19: members still exiting at disarm get this long to be gone
 PR_SET_CHILD_SUBREAPER = 36
+
+
+def disarm_leftovers(tracker: TreeTracker, host_pid: int, clock: Callable[[], float] = time.time,
+                     settle_s: float = DISARM_SETTLE_S) -> dict[str, Any]:
+    """add. 99 N19: the tree members (and job-cgroup processes) other than the host that are alive at
+    disarm. Empty only after ``EMPTY_SCANS`` consecutive fresh empty scans; members that are still exiting
+    get ``settle_s``. A non-empty result makes the sentinel fire instead of disarming."""
+    end, empty_scans, members = clock() + settle_s, 0, []
+    while True:
+        tracker.snapshot()
+        found = set(tracker.alive())
+        if tracker.cgroup is not None:
+            procs = cgroup_tree_procs(tracker.cgroup)
+            if procs is None:  # unreadable cgroup: never a proof of emptiness
+                found.add(-1)
+            else:
+                found.update(p for p in procs if p not in tracker.exclude)
+        members = sorted(p for p in found if p != host_pid)
+        empty_scans = 0 if members else empty_scans + 1
+        if empty_scans >= EMPTY_SCANS or clock() >= end:
+            break
+        time.sleep(0.02)
+    # not confirmed empty in time -> fire (fail closed), even if the very last scan happened to be empty
+    return {"empty": empty_scans >= EMPTY_SCANS, "members": members, "empty_scans": empty_scans}
 
 
 def set_child_subreaper() -> bool:

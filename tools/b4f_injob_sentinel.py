@@ -18,6 +18,8 @@ session, so it is
         ``settled.in_job.json`` — whether or not the host is still there.
 
 Disarm: the host writes ``D`` to the control pipe (an fd only the host holds; it is not inheritable).
+The sentinel then exits without firing only if the tree and the job cgroup, apart from the host, are
+confirmed empty by fresh scans (add. 99 N19); otherwise it fires (reason ``disarm_tree_alive``).
 End-of-file without ``D`` means the host died: the sentinel fires at once (reason ``host_exit``).
 """
 from __future__ import annotations
@@ -64,16 +66,20 @@ def main(argv: list[str]) -> int:
                           C._canon({"path": "in_job", "pid": me, "error": f"{type(exc).__name__}: {exc}"}), 0o444)
             return 4
     tracker = C.TreeTracker(host_pid, os.getsid(host_pid), cgroup=job_cg)
+    # add. 99 N19: a host that is not its own session leader (only possible without path 2, N21) shares its
+    # session with foreign processes: never adopt or signal them by session or group.
+    tracker.session_rule = tracker.sid == host_pid
     tracker.seen[host_pid] = host_start
     tracker.exclude = {me}
     tracker.snapshot()
     C._write_excl(run_dir / "armed.in_job.json",
                   C._canon({"path": "in_job", "process": True, "pid": me, "start": C.start_identity(me),
                             "sid": os.getsid(0), "host_pid": host_pid, "host_start": host_start,
-                            "host_sid": tracker.sid, "plan_sha256": digest, "F": F,
+                            "host_sid": tracker.sid, "session_rule": tracker.session_rule,
+                            "plan_sha256": digest, "F": F,
                             "job_cgroup": None if job_cg is None else str(job_cg),
                             "own_cgroup": None if own_cg is None else str(own_cg)}), 0o444)
-    reason, error = "deadline", None
+    reason, error, alive_at_disarm = "deadline", None, None
     try:
         while True:
             now = time.time()
@@ -83,9 +89,16 @@ def main(argv: list[str]) -> int:
             if r:
                 data = os.read(ctl, 1)
                 if data == b"D":
-                    C._write_excl(run_dir / "disarmed.in_job.json",
-                                  C._canon({"path": "in_job", "pid": me, "at": time.time()}), 0o444)
-                    return 0
+                    # add. 99 N19: a disarm ends path 1 only when the tree (and the job cgroup), apart from
+                    # the host itself, is confirmed empty; otherwise the sentinel fires and settles.
+                    left = C.disarm_leftovers(tracker, host_pid)
+                    if left["empty"]:
+                        C._write_excl(run_dir / "disarmed.in_job.json",
+                                      C._canon({"path": "in_job", "pid": me, "at": time.time(),
+                                                "tree_empty_scans": left["empty_scans"]}), 0o444)
+                        return 0
+                    reason, alive_at_disarm = "disarm_tree_alive", left["members"]
+                    break
                 if not data:
                     reason = "host_exit"
                     break
@@ -101,6 +114,8 @@ def main(argv: list[str]) -> int:
     term["host_alive_at_settle"] = C.start_identity(host_pid) == host_start and not C._is_zombie(host_pid)
     if error is not None:
         term["error"] = error
+    if alive_at_disarm is not None:
+        term["alive_at_disarm"] = alive_at_disarm
     C.settle(run_dir, "in_job", plan, digest, reason, term)
     return 0 if error is None else 1
 
