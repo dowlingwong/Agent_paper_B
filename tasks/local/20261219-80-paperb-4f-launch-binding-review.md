@@ -461,3 +461,7 @@ Proofs 1 and 2 (95 s) have receipts and run now. **Proofs 3–6 wait for your ve
 - (4) the `proof-` prefix rule. The launcher refuses ids without it. Also say what the production binder needs, so that it refuses production ids starting with `proof`.
 
 Also read proof 1 and proof 2's evidence when Compute commits it. ACCEPT or NOT ACCEPT, with every finding listed at once.
+
+## Addendum 38 · 10:55 CET 20 Dec 2026 · Next: re-check A–F once on Compute's launcher fix tip
+
+The Coordinator revoked receipts 1 and 2. No GPU proof runs on `be3470c1a`. Compute -75 add. 108 fixes A–F in `b4f_proof_launch.py`. Re-run your add. 37 file unchanged plus Compute's launcher tests, once. If proof 1 or 2 had already been submitted, also apply your retroactive checks to its committed evidence. ACCEPT or NOT ACCEPT, with every finding listed at once.

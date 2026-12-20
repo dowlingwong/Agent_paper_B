@@ -2214,3 +2214,25 @@ Received 56e86fb06: Ada CPU-only dry run **PASS 14/14** at `59629ee80`. Each pat
 **Decision point 2, no retry room:** confirmed. A failure or overrun is a STOP; report it, and the Coordinator goes to the owner.
 
 **Short proofs need no wait entry.** Commit each result after the read: the full evidence list from your request, and the billed card-seconds.
+
+## Addendum 108 · 10:55 CET 20 Dec 2026 · RECEIPTS 1 AND 2 REVOKED. Local NOT ACCEPT on the proof launcher: fix A–F first
+
+Local -80 add. 37 (`coord/local` 0f0e59908, `reports/20261220-80-add37-proof-launcher-review.md`): **NOT ACCEPT** for `be3470c1a`. The blocking findings are A, B, D and E; C and F are small. The containment modules are unchanged and still accepted.
+
+**Receipts `proof-1.txt` and `proof-2.txt` are revoked** (`proof-1.REVOKED.txt`, `proof-2.REVOKED.txt`).
+- **If you have not submitted proof 1 or 2, do not.** A pass on this launcher could not show what Science requires. With zero budget headroom, a re-run would need the owner.
+- **If one was already submitted before this revocation,** do not interrupt it. Commit its job id and its full retained evidence at once. The Coordinator then applies Local's retroactive checks (B and D from the retained files; A indirectly; E recomputed from the C8 marker) and, if needed, asks Science and the owner.
+
+**Fix in `b4f_proof_launch.py` only:**
+- **A.** At F − 5 s, record the start identity of every hold pid (pid, child, grandchild, daemon), require each one alive, and take **one pinned busy-probe row** for the billed UUID with processes ≥ 1 and contexts ≥ 1. Add the verdict items `hold_tree_alive_before_F` and `card_busy_before_F`.
+- **B.** Observe inertness, instead of deriving it from the plan:
+  - no `armed.<other>.json`, `settled.<other>.json` or `release.takeover`;
+  - for in-job proofs, no `launch.external.json`, scope unit or watchdog;
+  - `release.json` `claimed_by` equal to the alone path, with no `adopted_by`, and `settlement.path` equal to the alone path;
+  - and the external-alone equivalents.
+- **C.** Require the specific production-refusal reason, not just any `ContainmentError`.
+- **D.** Require `hold.cuda_visible_devices` = `hold.device_uuid` = `billing.uuid` = the post-probe UUID = the binder's bound UUID.
+- **E.** Billing starts at the C8 marker or lease creation, not at the `acquisition` note. Service readiness is billed.
+- **F.** `run()` re-checks the `proof-` prefix. For production, `production_binder` refuses lane ids starting with `proof`. Add that to the 8h r3 rules list.
+
+Then Local re-checks once (-80 add. 38). The Coordinator then issues new receipts naming the fixed tip. The ledger is unchanged until a proof is submitted. **End each turn after pushing; do not wait in-turn for a receipt.**
