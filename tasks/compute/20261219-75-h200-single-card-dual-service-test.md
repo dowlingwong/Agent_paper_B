@@ -1661,3 +1661,15 @@ Local -80 add. 27 (`coord/local` d81c7d1bc) gives **ACCEPT for the code at `3c67
 - **C4.** The matched full suite on the final tip, **including `r1/tests/test_b4f_lane_services.py`**, with loopback. Local's sandbox cannot bind 127.0.0.1, so you or the owner run it and report it, with 0 new failing ids.
 
 Then the add. 83 consolidation and rebinding, and the final candidate goes to Science.
+
+## Addendum 85 · 03:59 CET 20 Dec 2026 · Slot w alignment not done by the Coordinator
+
+The guarded slot w alignment found no 70 s idle window in 2 h. It aborted without touching anything: no stage, no checkout, index unchanged. The Coordinator will not retry while you are continuously busy.
+
+If you still need slot w at your task-branch tip, align it yourself at a round boundary, with the same guards:
+- HEAD as expected and a clean index, with no `index.lock`;
+- every diff path byte-exact to the target, and no extra paths;
+- write-tree equal to the target tree;
+- then `git checkout --detach`. No force and no reset.
+
+Otherwise report that slot w is not needed. Do not let it block add. 83 or 84.
