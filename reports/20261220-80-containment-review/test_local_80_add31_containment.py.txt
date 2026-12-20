@@ -1,0 +1,333 @@
+"""Local -80: independent hostile-tree review of §4F containment (Compute add. 88 item 2, aa6efee1a / 665487ba7).
+
+Mac, local processes only.  Short test span R = 27 s (T = 2 s) as in Compute's own proofs.
+Tests named FINDING assert the defective behaviour (they pass while the defect is present);
+CONTRAST tests show the expected behaviour where the design does hold.
+"""
+from __future__ import annotations
+
+import json
+import os
+import signal
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+import pytest
+
+from r1.c3 import b4f_containment as C
+
+REPO = Path(__file__).resolve().parents[2]
+SPANS = {"t27": 27.0}
+
+HOSTILE = r'''
+import os, re, signal, subprocess, sys, time
+mode, out, repo = sys.argv[1], sys.argv[2], sys.argv[3]
+arm = sys.argv[4] == "arm"
+def rec(pid):
+    with open(out, "a") as fh:
+        fh.write(str(pid) + "\n")
+rec(os.getpid())
+if arm:
+    sys.path.insert(0, repo)
+    from r1.c3 import b4f_containment as C
+    d = C.InJobDeadman(os.environ["B4F_CONTAINMENT_RUN_DIR"], os.environ["B4F_CONTAINMENT_PLAN_SHA256"])
+    d.arm()
+if mode == "hang":
+    time.sleep(600)
+elif mode == "gil":
+    # Catastrophic backtracking: the C regex engine never releases the GIL.
+    re.match(r"(a+)+$", "a" * 34 + "b")
+elif mode == "daemon":
+    # A classic daemon: the middle process forks, the grandchild setsid()s, the middle exits at once.
+    subprocess.Popen([sys.executable, "-c",
+        "import os,signal,sys,time\n"
+        "if os.fork() == 0:\n"
+        "    os.setsid(); signal.signal(signal.SIGTERM, signal.SIG_IGN)\n"
+        "    open(sys.argv[1], 'a').write(str(os.getpid()) + '\\n'); time.sleep(120)\n"
+        "    os._exit(0)\n"
+        "os._exit(0)\n", out + ".daemon"])
+    time.sleep(600)
+elif mode == "forkrace":
+    # TERM-ignoring parent forking short-lived-to-start children into their own process group.
+    signal.signal(signal.SIGTERM, signal.SIG_IGN)
+    for i in range(400):
+        pid = os.fork()
+        if pid == 0:
+            os.setpgid(0, 0)
+            signal.signal(signal.SIGTERM, signal.SIG_IGN)
+            with open(out + ".kids", "a") as fh:
+                fh.write(str(os.getpid()) + "\n")
+            time.sleep(90)
+            os._exit(0)
+        time.sleep(0.02)
+    time.sleep(600)
+elif mode == "noarm_hang":
+    time.sleep(600)
+elif mode == "hang_ign":
+    signal.signal(signal.SIGTERM, signal.SIG_IGN)
+    time.sleep(600)
+'''
+
+
+def _alive(pid: int) -> bool:
+    return C.start_identity(pid) is not None and not C._is_zombie(pid)
+
+
+def _read_pids(path: Path) -> list[int]:
+    if not path.exists():
+        return []
+    return [int(x) for x in path.read_text().split() if x.strip()]
+
+
+def _cleanup(tmp: Path) -> None:
+    for name in ("pids", "pids.daemon", "pids.kids"):
+        for pid in _read_pids(tmp / name):
+            try:
+                os.kill(pid, signal.SIGKILL)
+            except OSError:
+                pass
+
+
+@pytest.fixture
+def tmp(tmp_path):
+    yield tmp_path
+    _cleanup(tmp_path)
+
+
+def _plan(tmp: Path, mode: str, disabled: str | None, *, arm: bool, release_append: bool = False,
+          drain=(), job_argv=None, T=None):
+    script = tmp / "hostile.py"
+    script.write_text(HOSTILE)
+    marker = tmp / "released"
+    argv = job_argv or [sys.executable, "-B", str(script), mode, str(tmp / "pids"), str(REPO),
+                        "arm" if arm else "noarm"]
+    code = (f"open({str(marker)!r}, 'a').write('ok\\n')" if release_append
+            else f"open({str(marker)!r}, 'w').write('ok')")
+    plan = C.make_plan("t27", time.time(), job_argv=argv, T=T, release_argv=[sys.executable, "-c", code],
+                       drain_argv=drain, disabled_path=disabled, spans=SPANS)
+    run = tmp / "run"
+    run.mkdir()
+    digest = C.seal_plan(run, plan)
+    return run, digest, plan, marker
+
+
+def _wait(path: Path, timeout: float) -> dict | None:
+    end = time.time() + timeout
+    while time.time() < end:
+        if path.exists():
+            try:
+                return json.loads(path.read_bytes())
+            except ValueError:
+                pass
+        time.sleep(0.1)
+    return None
+
+
+def _start_injob(run: Path, digest: str, plan: C.Plan) -> subprocess.Popen:
+    env = {**os.environ, "B4F_CONTAINMENT_RUN_DIR": str(run), "B4F_CONTAINMENT_PLAN_SHA256": digest}
+    return subprocess.Popen(list(plan.job_argv), start_new_session=True, env=env,
+                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+
+# ------------------------------------------------------------------ L1 leader_rc
+def test_FINDING_L1_deadline_kill_recorded_as_leader_rc_0(tmp):
+    """terminate_tree's reap_children() (waitpid(-1)) reaps the leader before job.poll(); Popen.poll then
+    hits ECHILD and reports returncode 0.  A leader killed at F is settled as leader_rc 0."""
+    run, digest, plan, _ = _plan(tmp, "hang", "in_job", arm=False)
+    wd = C.start_external_watchdog(run, digest)
+    C.wait_armed(run, "external")
+    C.admit(run, digest, production=False)
+    rec = _wait(run / "settled.external.json", plan.F - time.time() + C.TAIL_S)
+    assert rec is not None and rec["reason"] == "deadline" and rec["termination"]["empty"]
+    assert rec["termination"]["leader_rc"] == 0          # FINDING: the leader was killed by a signal
+    wd.wait(5)
+
+
+# ------------------------------------------------------------------ L2 settlement ignores path 1
+def test_FINDING_L2_production_run_settles_ok_although_path1_never_armed(tmp):
+    """admit() docstring: 'the external watchdog's settlement fails the run if it [path 1] never did [arm]'.
+    The watchdog never reads armed.in_job.json: a production plan whose job never arms settles ok."""
+    run, digest, plan, marker = _plan(tmp, "noarm_hang", None, arm=False)
+    wd = C.start_external_watchdog(run, digest)
+    C.wait_armed(run, "external")
+    C.admit(run, digest, production=True)                # both-paths production admission passes
+    rec = _wait(run / "settled.external.json", plan.F - time.time() + C.TAIL_S)
+    assert rec is not None and rec["reason"] == "deadline"
+    assert not (run / "armed.in_job.json").exists()
+    assert rec["ok"] is True                              # FINDING: one path only, settled ok
+    assert "in_job" not in json.dumps(rec)
+    wd.wait(5)
+
+
+# ------------------------------------------------------------------ L3 GIL starvation of path 1
+def test_FINDING_L3_in_job_path_alone_starved_by_a_gil_holding_main_thread(tmp):
+    """Path 1 is a Python thread.  A main thread inside C code that holds the GIL (here the re engine)
+    prevents it from running at F: no termination, no release, no settlement while the job runs on."""
+    run, digest, plan, marker = _plan(tmp, "gil", "external", arm=True)
+    job = _start_injob(run, digest, plan)
+    assert C.wait_armed(run, "in_job")["F"] == plan.F
+    rec = _wait(run / "settled.in_job.json", plan.F - time.time() + C.TAIL_S + 3)
+    assert rec is None                                    # FINDING: nothing settled by F + TAIL_S + 3
+    assert job.poll() is None and not marker.exists()     # job still running, release never ran
+    assert time.time() > plan.hard_end                    # past t0 + R
+    job.kill()
+    job.wait(5)
+
+
+def test_CONTRAST_L3_external_path_alone_kills_the_gil_holding_job(tmp):
+    run, digest, plan, marker = _plan(tmp, "gil", "in_job", arm=False)
+    wd = C.start_external_watchdog(run, digest)
+    C.wait_armed(run, "external")
+    C.admit(run, digest, production=False)
+    rec = _wait(run / "settled.external.json", plan.F - time.time() + C.TAIL_S)
+    assert rec is not None and rec["ok"] and rec["termination"]["empty"] and rec["within_R"]
+    for pid in _read_pids(tmp / "pids"):
+        assert not _alive(pid)
+    wd.wait(5)
+
+
+# ------------------------------------------------------------------ L4 fast daemon escapes path 1
+def test_FINDING_L4_in_job_path_alone_misses_a_double_fork_daemon(tmp):
+    """Path 1 tracks descendants only through processes it has already seen (ppid walk), its session and
+    its group.  A double-fork + setsid daemon whose middle process exits at once is never seen; at F the
+    path settles empty/ok and the daemon lives on.  (Linux: re-parented to init or the nearest subreaper;
+    path 1 does not set PR_SET_CHILD_SUBREAPER.)"""
+    run, digest, plan, marker = _plan(tmp, "daemon", "external", arm=True)
+    job = _start_injob(run, digest, plan)
+    C.wait_armed(run, "in_job")
+    rec = _wait(run / "settled.in_job.json", plan.F - time.time() + C.TAIL_S)
+    assert rec is not None and rec["termination"]["empty"] and rec["ok"]
+    daemons = _read_pids(tmp / "pids.daemon")
+    assert daemons and all(_alive(p) for p in daemons)   # FINDING: survivor after an 'empty' settlement
+    assert not set(daemons) & set(rec["termination"]["tracked"])
+    job.wait(5)
+
+
+# ------------------------------------------------------------------ L5 fork race at SIGKILL
+def _survivors(tmp: Path) -> list[int]:
+    return [p for p in _read_pids(tmp / "pids.kids") if _alive(p)]
+
+
+def test_FINDING_L5_in_job_fork_race_child_survives_an_empty_settlement(tmp):
+    """Path 1 excludes its own process from every signal until after settle(), so the job's own main
+    thread keeps running (here: forking) through termination, drain and release; terminate_tree takes its
+    last snapshot before SIGKILL and computes 'left' without a fresh snapshot.  Children started in that
+    window are never signalled and the settlement says empty."""
+    run, digest, plan, _ = _plan(tmp, "forkrace", "external", arm=True)
+    job = _start_injob(run, digest, plan)
+    C.wait_armed(run, "in_job")
+    rec = _wait(run / "settled.in_job.json", plan.F - time.time() + C.TAIL_S)
+    assert rec is not None and rec["termination"]["empty"]
+    time.sleep(0.5)
+    left = _survivors(tmp)
+    assert left, "no fork-race survivor this run (race not hit)"
+    assert not set(left) & set(rec["termination"]["tracked"])
+    job.wait(5)
+
+
+@pytest.mark.parametrize("trial", [1, 2, 3])
+def test_PROBE_L5_external_fork_race(tmp, trial):
+    run, digest, plan, _ = _plan(tmp, "forkrace", "in_job", arm=False)
+    wd = C.start_external_watchdog(run, digest)
+    C.wait_armed(run, "external")
+    C.admit(run, digest, production=False)
+    rec = _wait(run / "settled.external.json", plan.F - time.time() + C.TAIL_S)
+    time.sleep(0.5)
+    left = _survivors(tmp)
+    print("L5PROBE", json.dumps({"trial": trial, "empty": rec and rec["termination"]["empty"],
+                                 "kids": len(_read_pids(tmp / "pids.kids")), "survivors": len(left)}))
+    wd.wait(5)
+
+
+@pytest.mark.parametrize("trial", [1, 2, 3])
+def test_PROBE_L5_in_job_fork_race_repeat(tmp, trial):
+    run, digest, plan, _ = _plan(tmp, "forkrace", "external", arm=True)
+    job = _start_injob(run, digest, plan)
+    C.wait_armed(run, "in_job")
+    rec = _wait(run / "settled.in_job.json", plan.F - time.time() + C.TAIL_S)
+    time.sleep(0.5)
+    left = _survivors(tmp)
+    print("L5PROBE-injob", json.dumps({"trial": trial, "empty": rec and rec["termination"]["empty"],
+                                       "kids": len(_read_pids(tmp / "pids.kids")), "survivors": len(left)}))
+    job.wait(5)
+
+
+# ------------------------------------------------------------------ L6 pid reuse
+def test_FINDING_L6_reused_tracked_pid_adopts_an_unrelated_processes_children(monkeypatch):
+    """snapshot() walks children of every pid in ``seen`` without re-checking its start identity.  If a
+    tracked pid exits and is reused by an unrelated process, that process's children join the tree and are
+    killed at F."""
+    table = [(500, 1, 500), (100, 1, 900), (101, 100, 900)]   # 100 is now someone else's process
+    idents = {500: "s500", 100: "NEW-100", 101: "s101"}
+    monkeypatch.setattr(C, "process_table", lambda: table)
+    monkeypatch.setattr(C, "start_identity", lambda pid: idents.get(pid))
+    monkeypatch.setattr(C, "_sid", lambda pid: {500: 500, 100: 900, 101: 900}.get(pid))
+    monkeypatch.setattr(C, "_is_zombie", lambda pid: False)
+    t = C.TreeTracker(500, 500)
+    t.exclude = set()
+    t.seen = {500: "s500", 100: "OLD-100"}                    # 100 was a job worker that has exited
+    t.snapshot()
+    assert 100 not in t.alive()                               # identity check protects the reused pid ...
+    assert 101 in t.alive()                                   # FINDING: ... but not its unrelated child
+
+
+# ------------------------------------------------------------------ L7 double release
+def _both_paths(tmp, mode):
+    run, digest, plan, marker = _plan(tmp, mode, None, arm=True, release_append=True)
+    wd = C.start_external_watchdog(run, digest)
+    C.wait_armed(run, "external")
+    C.admit(run, digest, production=True)
+    C.wait_armed(run, "in_job")
+    a = _wait(run / "settled.external.json", plan.F - time.time() + C.TAIL_S)
+    time.sleep(3)
+    b = _wait(run / "settled.in_job.json", 0.2)
+    releases = marker.read_text().count("ok") if marker.exists() else 0
+    print("L7PROBE", json.dumps({"mode": mode, "F": plan.F, "releases": releases,
+                                 "external_at": a and a["settled_at"], "in_job_at": b and b["settled_at"]}))
+    wd.wait(5)
+    return a, b, releases
+
+
+def test_FINDING_L7_both_paths_run_the_release_when_the_job_ignores_SIGTERM(tmp):
+    """Production shape, TERM-ignoring job (the hostile tree of Compute's own proofs): both paths settle
+    within ~0.1 s of each other and the release runs twice, concurrently; nothing claims it first."""
+    a, b, releases = _both_paths(tmp, "hang_ign")
+    assert a is not None and b is not None and a["release"]["ok"] and b["release"]["ok"]
+    assert releases == 2                                      # FINDING
+
+
+def test_FINDING_L7_external_path_kills_path_1_before_it_settles(tmp):
+    """Production shape, ordinary job: the external SIGTERM kills the process that hosts path 1, so path 1
+    never writes its settlement; which path settles depends on a race at F."""
+    a, b, releases = _both_paths(tmp, "hang")
+    assert a is not None and a["ok"] and b is None and releases == 1
+
+
+# ------------------------------------------------------------------ L8 drain / within_R not enforced
+def test_FINDING_L8_production_plan_without_drain_is_admitted_and_settles_ok(tmp):
+    run, digest, plan, _ = _plan(tmp, "noarm_hang", None, arm=False, job_argv=["/usr/bin/true"])
+    assert plan.drain_argv == ()
+    term = {"tracked": [], "left": [], "empty": True}
+    rec = C.settle(run, "external", plan, digest, "deadline", term)
+    assert rec["drain"].get("skipped") is True and rec["ok"] is True   # FINDING: GPU drain never checked
+
+
+def test_FINDING_L8_settlement_past_R_is_still_ok(tmp):
+    run, digest, plan, _ = _plan(tmp, "noarm_hang", None, arm=False, job_argv=["/usr/bin/true"])
+    term = {"tracked": [], "left": [], "empty": True}
+    rec = C.settle(run, "external", plan, digest, "deadline", term, clock=lambda: plan.hard_end + 60)
+    assert rec["within_R"] is False and rec["ok"] is True                # FINDING
+
+
+# ------------------------------------------------------------------ L9 spawn failure
+def test_FINDING_L9_job_spawn_failure_kills_the_watchdog_without_settlement_or_release(tmp):
+    run, digest, plan, marker = _plan(tmp, "x", "in_job", arm=False, job_argv=[str(tmp / "missing-exe")])
+    wd = C.start_external_watchdog(run, digest)
+    C.wait_armed(run, "external")
+    C.admit(run, digest, production=False)
+    rc = wd.wait(plan.F - time.time() + C.TAIL_S)
+    assert rc == 1                                            # uncaught FileNotFoundError
+    assert not (run / "settled.external.json").exists()      # FINDING: no durable settlement
+    assert not marker.exists()                                # FINDING: release never ran

@@ -1,0 +1,138 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.12.8, pytest-9.2.0, pluggy-1.7.0 -- /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/card40-venv/venv/bin/python
+rootdir: /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/local-80-add24/tip-665487ba740b9b564d037ba18ef43ead9e15b451
+configfile: pyproject.toml
+plugins: anyio-4.14.2, langsmith-0.8.3
+collecting ... collected 15 items
+
+r1/tests/test_local_80_add30_port28.py::test_closed_c9_pinned_services_are_started_verified_and_stopped PASSED [  6%]
+r1/tests/test_local_80_add30_port28.py::test_closed_c9_pinned_failed_acquisition_note_stops_services_and_drops_the_lease PASSED [ 13%]
+r1/tests/test_local_80_add30_port28.py::test_closed_c9_pinned_failed_note_with_an_unverified_stop_keeps_the_lease PASSED [ 20%]
+r1/tests/test_local_80_add30_port28.py::test_closed_c9_pinned_runner_build_failure_stops_services_and_releases PASSED [ 26%]
+r1/tests/test_local_80_add30_port28.py::test_closed_c10_record_is_durable_with_pid_pgid_identity_before_the_acquisition_note PASSED [ 33%]
+r1/tests/test_local_80_add30_port28.py::test_closed_c10_every_runner_release_runs_after_the_services_are_gone PASSED [ 40%]
+r1/tests/test_local_80_add30_port28.py::test_closed_c10_unconfirmed_release_still_stops_the_services_and_keeps_the_lease PASSED [ 46%]
+r1/tests/test_local_80_add30_port28.py::test_closed_c10_deadman_callback_stops_the_services_before_its_command PASSED [ 53%]
+r1/tests/test_local_80_add30_port28.py::test_closed_c10_a_failed_stop_turns_a_confirmed_command_into_an_unconfirmed_release PASSED [ 60%]
+r1/tests/test_local_80_add30_port28.py::test_closed_c11_a_wrong_exe_pin_refuses_the_start_and_leaves_no_lease PASSED [ 66%]
+r1/tests/test_local_80_add30_port28.py::test_FINDING_c10_wrapper_killed_between_spawn_and_record_leaves_a_service_the_stop_tool_never_sees FAILED [ 73%]
+r1/tests/test_local_80_add30_port28.py::test_FINDING_c10_empty_pre_spawn_record_with_a_live_service_exits_0 FAILED [ 80%]
+r1/tests/test_local_80_add30_port28.py::test_closed_r11_killed_after_second_spawn_names_the_unrecorded_service_and_exits_1 PASSED [ 86%]
+r1/tests/test_local_80_add30_port28.py::test_closed_r11_killed_after_first_spawn_record_has_the_intent_row_and_exits_1 PASSED [ 93%]
+r1/tests/test_local_80_add30_port28.py::test_closed_r11_empty_record_is_not_all_clear PASSED [100%]
+
+=================================== FAILURES ===================================
+_ test_FINDING_c10_wrapper_killed_between_spawn_and_record_leaves_a_service_the_stop_tool_never_sees _
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-421/test_FINDING_c10_wrapper_kille0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10e333ad0>
+capsys = <_pytest.capture.CaptureFixture object at 0x10e314b30>
+
+    def test_FINDING_c10_wrapper_killed_between_spawn_and_record_leaves_a_service_the_stop_tool_never_sees(
+            tmp_path, monkeypatch, capsys):
+        """_start_one: Popen (service now on the card) -> identity() -> append row -> _persist(). A kill of the wrapper
+        in that window (OOM killer, scope stop, SIGKILL) leaves a running service that is not in the record. Here the
+        second spawn is lost: the record names only the proposer. The recovery row then runs
+        `b4f_lane_services_stop.py`: it stops the proposer, sees every *recorded* port closed and exits 0 -- 'continue
+        with the out-of-band release' -- while sidecar_K still runs on the card. With crash_at=1 the record is the
+        empty pre-spawn one and the tool also exits 0 (vacuously all_stopped), although the recovery row says an exit 0
+        means every service is gone and 'no record' means nothing was spawned.
+        Fix: persist an intent row (name, port, argv, state 'spawning') before each Popen and have the tool exit 1 on
+        any row without a pid (the lease stays; the Coordinator decides); or record the expected service names in the
+        pre-spawn record and refuse exit 0 while any is missing."""
+        p, svcdir, run_root, record = _run_driver(tmp_path, crash_at=2)
+        pids = _pids_of_children(svcdir)
+        try:
+            assert p.returncode == 9 and "STARTED" not in p.stdout
+            rec = json.loads(record.read_text())
+>           assert [r["name"] for r in rec["services"]] == ["proposer"]          # sidecar_K is not recorded
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AssertionError: assert ['proposer', 'sidecar_K'] == ['proposer']
+E             
+E             Left contains one more item: 'sidecar_K'
+E             
+E             Full diff: (-: missing in left side, +: extra in left side)
+E               [
+E                   'proposer',
+E             +     'sidecar_K',
+E               ]
+
+r1/tests/test_local_80_add28_independent.py:401: AssertionError
+_____ test_FINDING_c10_empty_pre_spawn_record_with_a_live_service_exits_0 ______
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-421/test_FINDING_c10_empty_pre_spa0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10e316c60>
+capsys = <_pytest.capture.CaptureFixture object at 0x10e316390>
+
+    def test_FINDING_c10_empty_pre_spawn_record_with_a_live_service_exits_0(tmp_path, monkeypatch, capsys):
+        p, svcdir, run_root, record = _run_driver(tmp_path, crash_at=1)
+        pids = _pids_of_children(svcdir)
+        try:
+>           assert p.returncode == 9 and json.loads(record.read_text())["services"] == []
+E           AssertionError: assert (9 == 9 and [{'argv': ['/...35084a', ...}] == []
+E            +  where 9 = CompletedProcess(args=['/Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/card40-venv/venv/bin/python', '-B', '/private/tmp/claude-501/pytest-of-wongdowling/pytest-421/test_FINDING_c10_empty_pre_spa0/driver.py', '/private/tmp/claude-501/pytest-of-wongdowling/pytest-421/test_FINDING_c10_empty_pre_spa0/svc', '/private/tmp/claude-501/pytest-of-wongdowling/pytest-421/test_FINDING_c10_empty_pre_spa0/lane-run-root/services/u1.json', 'GPU-3b36edea-1a09-a37e-aa42-8277c7319e77', '2a14ce91bc1f9a124afa205ed5690fc22e142292a9c17a7409d7a8dad535084a', '/private/tmp/claude-501/pytest-of-wongdowling/pytest-421/test_FINDING_c10_empty_pre_spa0/child.py', '1'], returncode=9, stdout='', stderr='').returncode
+E             
+E             Left contains one more item: {'argv': ['/Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/card40-venv/venv/bin/python', '-B', '-m',...k/Versions/3.12/bin/python3.12', 'exe_sha256': '2a14ce91bc1f9a124afa205ed5690fc22e142292a9c17a7409d7a8dad535084a', ...}
+E             
+E             Full diff: (-: missing in left side, +: extra in left side)
+E             - []
+E             + [
+E             +     {...
+E             
+E             ...Full output truncated, use '-vv' to show)
+
+r1/tests/test_local_80_add28_independent.py:415: AssertionError
+=============================== warnings summary ===============================
+../../card40-venv/venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+  /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/card40-venv/venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+==================================== PASSES ====================================
+_______ test_closed_c9_pinned_services_are_started_verified_and_stopped ________
+----------------------------- Captured stdout call -----------------------------
+{"b4f_heartbeat": {"action": "continue", "attempt_id": "digits_mlp__s11300001__a01", "card_seconds": 0.0, "job_id": null, "job_key": null, "monotonic": 1000.0, "observed_card_seconds": 0.0, "schema": "b4f_job_heartbeat/v1", "seq": 1, "stop_reason": null, "unit_id": "digits_mlp__s11300001", "utc": "2026-12-20T05:13:51Z"}}
+{"b4f_heartbeat": {"action": "continue", "attempt_id": "digits_mlp__s11300001__a01", "card_seconds": 0.0, "job_id": null, "job_key": null, "monotonic": 1000.0, "observed_card_seconds": 0.0, "schema": "b4f_job_heartbeat/v1", "seq": 2, "stop_reason": null, "unit_id": "digits_mlp__s11300001", "utc": "2026-12-20T05:13:51Z"}}
+{"b4f_heartbeat": {"action": "continue", "attempt_id": "digits_mlp__s11300001__a01", "card_seconds": 0.0, "job_id": null, "job_key": null, "monotonic": 1000.0, "observed_card_seconds": 0.0, "schema": "b4f_job_heartbeat/v1", "seq": 3, "stop_reason": null, "unit_id": "digits_mlp__s11300001", "utc": "2026-12-20T05:13:51Z"}}
+_ test_closed_c10_record_is_durable_with_pid_pgid_identity_before_the_acquisition_note _
+----------------------------- Captured stdout call -----------------------------
+{"b4f_heartbeat": {"action": "continue", "attempt_id": "digits_mlp__s11300001__a01", "card_seconds": 0.0, "job_id": null, "job_key": null, "monotonic": 1000.0, "observed_card_seconds": 0.0, "schema": "b4f_job_heartbeat/v1", "seq": 1, "stop_reason": null, "unit_id": "digits_mlp__s11300001", "utc": "2026-12-20T05:13:57Z"}}
+{"b4f_heartbeat": {"action": "continue", "attempt_id": "digits_mlp__s11300001__a01", "card_seconds": 0.0, "job_id": null, "job_key": null, "monotonic": 1000.0, "observed_card_seconds": 0.0, "schema": "b4f_job_heartbeat/v1", "seq": 2, "stop_reason": null, "unit_id": "digits_mlp__s11300001", "utc": "2026-12-20T05:13:57Z"}}
+{"b4f_heartbeat": {"action": "continue", "attempt_id": "digits_mlp__s11300001__a01", "card_seconds": 0.0, "job_id": null, "job_key": null, "monotonic": 1000.0, "observed_card_seconds": 0.0, "schema": "b4f_job_heartbeat/v1", "seq": 3, "stop_reason": null, "unit_id": "digits_mlp__s11300001", "utc": "2026-12-20T05:13:57Z"}}
+____ test_closed_c10_every_runner_release_runs_after_the_services_are_gone _____
+----------------------------- Captured stdout call -----------------------------
+{"b4f_heartbeat": {"action": "continue", "attempt_id": "digits_mlp__s11300001__a01", "card_seconds": 0.0, "job_id": null, "job_key": null, "monotonic": 1000.0, "observed_card_seconds": 0.0, "schema": "b4f_job_heartbeat/v1", "seq": 1, "stop_reason": null, "unit_id": "digits_mlp__s11300001", "utc": "2026-12-20T05:13:59Z"}}
+{"b4f_heartbeat": {"action": "continue", "attempt_id": "digits_mlp__s11300001__a01", "card_seconds": 0.0, "job_id": null, "job_key": null, "monotonic": 1000.0, "observed_card_seconds": 0.0, "schema": "b4f_job_heartbeat/v1", "seq": 2, "stop_reason": null, "unit_id": "digits_mlp__s11300001", "utc": "2026-12-20T05:13:59Z"}}
+{"b4f_heartbeat": {"action": "continue", "attempt_id": "digits_mlp__s11300001__a01", "card_seconds": 0.0, "job_id": null, "job_key": null, "monotonic": 1000.0, "observed_card_seconds": 0.0, "schema": "b4f_job_heartbeat/v1", "seq": 3, "stop_reason": null, "unit_id": "digits_mlp__s11300001", "utc": "2026-12-20T05:13:59Z"}}
+_ test_closed_c10_unconfirmed_release_still_stops_the_services_and_keeps_the_lease _
+----------------------------- Captured stdout call -----------------------------
+{"b4f_heartbeat": {"action": "continue", "attempt_id": "digits_mlp__s11300001__a01", "card_seconds": 0.0, "job_id": null, "job_key": null, "monotonic": 1000.0, "observed_card_seconds": 0.0, "schema": "b4f_job_heartbeat/v1", "seq": 1, "stop_reason": null, "unit_id": "digits_mlp__s11300001", "utc": "2026-12-20T05:14:00Z"}}
+{"b4f_heartbeat": {"action": "continue", "attempt_id": "digits_mlp__s11300001__a01", "card_seconds": 0.0, "job_id": null, "job_key": null, "monotonic": 1000.0, "observed_card_seconds": 0.0, "schema": "b4f_job_heartbeat/v1", "seq": 2, "stop_reason": null, "unit_id": "digits_mlp__s11300001", "utc": "2026-12-20T05:14:01Z"}}
+{"b4f_heartbeat": {"action": "continue", "attempt_id": "digits_mlp__s11300001__a01", "card_seconds": 0.0, "job_id": null, "job_key": null, "monotonic": 1000.0, "observed_card_seconds": 0.0, "schema": "b4f_job_heartbeat/v1", "seq": 3, "stop_reason": null, "unit_id": "digits_mlp__s11300001", "utc": "2026-12-20T05:14:01Z"}}
+____ test_closed_c10_deadman_callback_stops_the_services_before_its_command ____
+----------------------------- Captured stdout call -----------------------------
+{"b4f_heartbeat": {"action": "continue", "attempt_id": "digits_mlp__s11300001__a01", "card_seconds": 0.0, "job_id": null, "job_key": null, "monotonic": 1000.0, "observed_card_seconds": 0.0, "schema": "b4f_job_heartbeat/v1", "seq": 1, "stop_reason": null, "unit_id": "digits_mlp__s11300001", "utc": "2026-12-20T05:14:02Z"}}
+{"b4f_heartbeat": {"action": "continue", "attempt_id": "digits_mlp__s11300001__a01", "card_seconds": 0.0, "job_id": null, "job_key": null, "monotonic": 1000.0, "observed_card_seconds": 0.0, "schema": "b4f_job_heartbeat/v1", "seq": 2, "stop_reason": null, "unit_id": "digits_mlp__s11300001", "utc": "2026-12-20T05:14:02Z"}}
+{"b4f_heartbeat": {"action": "continue", "attempt_id": "digits_mlp__s11300001__a01", "card_seconds": 0.0, "job_id": null, "job_key": null, "monotonic": 1000.0, "observed_card_seconds": 0.0, "schema": "b4f_job_heartbeat/v1", "seq": 3, "stop_reason": null, "unit_id": "digits_mlp__s11300001", "utc": "2026-12-20T05:14:02Z"}}
+=========================== short test summary info ============================
+PASSED r1/tests/test_local_80_add30_port28.py::test_closed_c9_pinned_services_are_started_verified_and_stopped
+PASSED r1/tests/test_local_80_add30_port28.py::test_closed_c9_pinned_failed_acquisition_note_stops_services_and_drops_the_lease
+PASSED r1/tests/test_local_80_add30_port28.py::test_closed_c9_pinned_failed_note_with_an_unverified_stop_keeps_the_lease
+PASSED r1/tests/test_local_80_add30_port28.py::test_closed_c9_pinned_runner_build_failure_stops_services_and_releases
+PASSED r1/tests/test_local_80_add30_port28.py::test_closed_c10_record_is_durable_with_pid_pgid_identity_before_the_acquisition_note
+PASSED r1/tests/test_local_80_add30_port28.py::test_closed_c10_every_runner_release_runs_after_the_services_are_gone
+PASSED r1/tests/test_local_80_add30_port28.py::test_closed_c10_unconfirmed_release_still_stops_the_services_and_keeps_the_lease
+PASSED r1/tests/test_local_80_add30_port28.py::test_closed_c10_deadman_callback_stops_the_services_before_its_command
+PASSED r1/tests/test_local_80_add30_port28.py::test_closed_c10_a_failed_stop_turns_a_confirmed_command_into_an_unconfirmed_release
+PASSED r1/tests/test_local_80_add30_port28.py::test_closed_c11_a_wrong_exe_pin_refuses_the_start_and_leaves_no_lease
+PASSED r1/tests/test_local_80_add30_port28.py::test_closed_r11_killed_after_second_spawn_names_the_unrecorded_service_and_exits_1
+PASSED r1/tests/test_local_80_add30_port28.py::test_closed_r11_killed_after_first_spawn_record_has_the_intent_row_and_exits_1
+PASSED r1/tests/test_local_80_add30_port28.py::test_closed_r11_empty_record_is_not_all_clear
+FAILED r1/tests/test_local_80_add30_port28.py::test_FINDING_c10_wrapper_killed_between_spawn_and_record_leaves_a_service_the_stop_tool_never_sees
+FAILED r1/tests/test_local_80_add30_port28.py::test_FINDING_c10_empty_pre_spawn_record_with_a_live_service_exits_0
+=================== 2 failed, 13 passed, 1 warning in 24.95s ===================
+rc=1
+post-run wt2 status:

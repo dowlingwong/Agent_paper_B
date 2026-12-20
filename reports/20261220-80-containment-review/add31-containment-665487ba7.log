@@ -1,0 +1,65 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.12.8, pytest-9.2.0, pluggy-1.7.0 -- /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/card40-venv/venv/bin/python
+rootdir: /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/local-80-add24/tip-665487ba740b9b564d037ba18ef43ead9e15b451
+configfile: pyproject.toml
+plugins: anyio-4.14.2, langsmith-0.8.3
+collecting ... collected 18 items
+
+r1/tests/test_local_80_add31_containment.py::test_FINDING_L1_deadline_kill_recorded_as_leader_rc_0 PASSED
+r1/tests/test_local_80_add31_containment.py::test_FINDING_L2_production_run_settles_ok_although_path1_never_armed PASSED
+r1/tests/test_local_80_add31_containment.py::test_FINDING_L3_in_job_path_alone_starved_by_a_gil_holding_main_thread PASSED
+r1/tests/test_local_80_add31_containment.py::test_CONTRAST_L3_external_path_alone_kills_the_gil_holding_job PASSED
+r1/tests/test_local_80_add31_containment.py::test_FINDING_L4_in_job_path_alone_misses_a_double_fork_daemon PASSED
+r1/tests/test_local_80_add31_containment.py::test_FINDING_L5_in_job_fork_race_child_survives_an_empty_settlement PASSED
+r1/tests/test_local_80_add31_containment.py::test_PROBE_L5_external_fork_race[1] L5PROBE {"trial": 1, "empty": true, "kids": 318, "survivors": 1}
+PASSED
+r1/tests/test_local_80_add31_containment.py::test_PROBE_L5_external_fork_race[2] L5PROBE {"trial": 2, "empty": true, "kids": 314, "survivors": 0}
+PASSED
+r1/tests/test_local_80_add31_containment.py::test_PROBE_L5_external_fork_race[3] L5PROBE {"trial": 3, "empty": true, "kids": 320, "survivors": 1}
+PASSED
+r1/tests/test_local_80_add31_containment.py::test_PROBE_L5_in_job_fork_race_repeat[1] L5PROBE-injob {"trial": 1, "empty": true, "kids": 329, "survivors": 4}
+PASSED
+r1/tests/test_local_80_add31_containment.py::test_PROBE_L5_in_job_fork_race_repeat[2] L5PROBE-injob {"trial": 2, "empty": true, "kids": 325, "survivors": 4}
+PASSED
+r1/tests/test_local_80_add31_containment.py::test_PROBE_L5_in_job_fork_race_repeat[3] L5PROBE-injob {"trial": 3, "empty": true, "kids": 331, "survivors": 4}
+PASSED
+r1/tests/test_local_80_add31_containment.py::test_FINDING_L6_reused_tracked_pid_adopts_an_unrelated_processes_children PASSED
+r1/tests/test_local_80_add31_containment.py::test_FINDING_L7_both_paths_run_the_release_when_the_job_ignores_SIGTERM L7PROBE {"mode": "hang_ign", "F": 1797744136.59026, "releases": 2, "external_at": 1797744136.68329, "in_job_at": 1797744136.6273978}
+PASSED
+r1/tests/test_local_80_add31_containment.py::test_FINDING_L7_external_path_kills_path_1_before_it_settles L7PROBE {"mode": "hang", "F": 1797744145.7843368, "releases": 1, "external_at": 1797744145.8228312, "in_job_at": null}
+PASSED
+r1/tests/test_local_80_add31_containment.py::test_FINDING_L8_production_plan_without_drain_is_admitted_and_settles_ok PASSED
+r1/tests/test_local_80_add31_containment.py::test_FINDING_L8_settlement_past_R_is_still_ok PASSED
+r1/tests/test_local_80_add31_containment.py::test_FINDING_L9_job_spawn_failure_kills_the_watchdog_without_settlement_or_release PASSED
+
+=============================== warnings summary ===============================
+../../card40-venv/venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+  /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/card40-venv/venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED r1/tests/test_local_80_add31_containment.py::test_FINDING_L1_deadline_kill_recorded_as_leader_rc_0
+PASSED r1/tests/test_local_80_add31_containment.py::test_FINDING_L2_production_run_settles_ok_although_path1_never_armed
+PASSED r1/tests/test_local_80_add31_containment.py::test_FINDING_L3_in_job_path_alone_starved_by_a_gil_holding_main_thread
+PASSED r1/tests/test_local_80_add31_containment.py::test_CONTRAST_L3_external_path_alone_kills_the_gil_holding_job
+PASSED r1/tests/test_local_80_add31_containment.py::test_FINDING_L4_in_job_path_alone_misses_a_double_fork_daemon
+PASSED r1/tests/test_local_80_add31_containment.py::test_FINDING_L5_in_job_fork_race_child_survives_an_empty_settlement
+PASSED r1/tests/test_local_80_add31_containment.py::test_PROBE_L5_external_fork_race[1]
+PASSED r1/tests/test_local_80_add31_containment.py::test_PROBE_L5_external_fork_race[2]
+PASSED r1/tests/test_local_80_add31_containment.py::test_PROBE_L5_external_fork_race[3]
+PASSED r1/tests/test_local_80_add31_containment.py::test_PROBE_L5_in_job_fork_race_repeat[1]
+PASSED r1/tests/test_local_80_add31_containment.py::test_PROBE_L5_in_job_fork_race_repeat[2]
+PASSED r1/tests/test_local_80_add31_containment.py::test_PROBE_L5_in_job_fork_race_repeat[3]
+PASSED r1/tests/test_local_80_add31_containment.py::test_FINDING_L6_reused_tracked_pid_adopts_an_unrelated_processes_children
+PASSED r1/tests/test_local_80_add31_containment.py::test_FINDING_L7_both_paths_run_the_release_when_the_job_ignores_SIGTERM
+PASSED r1/tests/test_local_80_add31_containment.py::test_FINDING_L7_external_path_kills_path_1_before_it_settles
+PASSED r1/tests/test_local_80_add31_containment.py::test_FINDING_L8_production_plan_without_drain_is_admitted_and_settles_ok
+PASSED r1/tests/test_local_80_add31_containment.py::test_FINDING_L8_settlement_past_R_is_still_ok
+PASSED r1/tests/test_local_80_add31_containment.py::test_FINDING_L9_job_spawn_failure_kills_the_watchdog_without_settlement_or_release
+================== 18 passed, 1 warning in 141.54s (0:02:21) ===================
+rc=0
