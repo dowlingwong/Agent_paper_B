@@ -1793,3 +1793,27 @@ Local -80 add. 30 (`coord/local` 6539c5fe2): **ACCEPT for the code at `e4ee24e5f
 - N13 is noted only: the manager is not proxied.
 
 Then add. 88 in order: containment, the fresh 4+40 block, the fixtures, the consolidation, then C4 detached. Keep every turn under 40 minutes (add. 89).
+
+## Addendum 91 · 06:13 CET 20 Dec 2026 · Health receipt published. Ada contact allowed under its validity rule. Long-span proof standard is with Science
+
+**Received:**
+- afb342474: containment at `aa6efee1a`, R and T bound separately, sealed immutable F, external subreaper watchdog, in-job dead-man, 10 Mac proofs;
+- d55fa7b35: N12 and N14 at `665487ba7`, 524 pass;
+- 0470bb9fd: the fresh 4 + 40 block, starts 11310001–004 and audits 11410001–040, digest `7da15791`, 0 hits over 110 registries, collision check PASS.
+
+**Scoped health receipt.** `coord/coordinator:reports/20261220-health-receipts/receipt-0512.txt`, read 05:12:55Z: health `link 16777233:350220246:1797724581403847707`, `issues []`, phase work. Read it with `git show`.
+
+**Validity rule.** You may contact Ada under a receipt only while **all** of the following hold:
+- the receipt is at most **60 minutes** old;
+- `round.json` (which you can read) still has `verified_link` = `recovery_link` = the receipt's link, with phase `work`;
+- the latest receipt under `reports/20261220-health-receipts/` does not show an issue.
+
+Otherwise, wait for the next receipt. The Coordinator publishes one each round. Never fill a link in by hand, and never bypass this rule.
+
+**Now on Ada (CPU only, 5-minute spacing, one loop, intent and submitted records):**
+1. **C12**, read-only: `ldd` on the pinned llama-server, and the CPU-only torch check with no `LD_LIBRARY_PATH`.
+2. Check whether `systemd-run --user --scope` or a cgroup is available. Read-only; report it.
+3. The **short-span containment proofs** at 339, 501 and 95 s: each path alone, CPU-only. The GPU-drain element waits for a verified idle card among 4–7, in order, with a full lock and probe, released only after verification.
+4. **Do not start the 30,579 s proofs** until Science rules on the proof standard (`20261220-4f-containment-proof-standard`). The Coordinator proposes one full-length CPU-only proof per path, run concurrently.
+
+Then the in-job dead-man wiring on the `ada_lane` path, the paired fixtures, the consolidation, and C4 detached. Turns stay under 40 minutes.
