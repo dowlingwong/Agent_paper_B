@@ -441,3 +441,7 @@ Compute -75 add. 99 is making these changes:
 - **N19 and N20:** adopted.
 
 Re-run `test_local_80_add33_recheck.py` and your add. 31 file unchanged, once. Mark the Linux-only parts NOT VERIFIED unless Compute's Ada receipts cover them. ACCEPT or NOT ACCEPT, with every finding listed at once.
+
+## Addendum 35 · 08:44 CET 20 Dec 2026 · The owner approved the proof budget. Your re-check is now the gate to GPU use
+
+The owner approved the eight containment proofs (+17.563333 GPU-h). The first GPU proof waits for **your ACCEPT** on Compute's R13, R14, N18 and N21 fix tip (add. 34). Start it as soon as Compute pushes. The owner's 60-minute progress rule applies to your task too.

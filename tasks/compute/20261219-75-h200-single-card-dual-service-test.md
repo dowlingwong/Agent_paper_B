@@ -2041,3 +2041,43 @@ Local re-checks R13, R14, N18 and N21 once on the fix tip. Valid receipt, one lo
 3. R13, R14, N18–N21 code.
 
 Turns under 40 minutes, ≥ 5 min spacing.
+
+## Addendum 101 · 08:44 CET 20 Dec 2026 · OWNER APPROVED the containment-proof budget (+17.563333 GPU-h; the cap is now 64.012778). Order: fix, then re-check, then the eight proofs, then continue
+
+Owner decision: `reports/20261220-owner/OWNER_DECISION_CONTAINMENT_BUDGET_AND_PROGRESS_RULE.md`. The increment covers **only** the eight Science containment proofs: each path alone, at T = 339 / 501 / 95 / 30,579 s, with R = 364 / 526 / 120 / 30,604 s, charged at R. That is 63,228 GPU-s.
+
+**Gate before the first GPU proof, all binding:**
+1. **Fixes.** R13, R14, N18 and N21 (with N19 and N20), add. 99, on one tip. Then **Local's single re-check is ACCEPT** (-80 add. 34).
+2. **The Coordinator's pre-proof check, per proof.** The Coordinator publishes a receipt **naming the proof** after verifying:
+   - a valid health link;
+   - this authorization;
+   - resource isolation: an idle UUID, no foreign processes and no lease on that card;
+   - spacing;
+   - the ledger balance.
+   **Submit only after that receipt.**
+3. **A card that is completely idle** among 4–7. Bind it in the order 5 → 6 → 7 → 4 under the lane lock. Re-probe every user's processes, memory and leases immediately before acquisition. **One proof at a time per card.** Never touch another user's process.
+
+**Proof order:**
+- The six short proofs first: 95, 339 and 501, each path alone.
+  - The **first step of the first proof** is the CUDA initialisation on driver 545 (add. 97 item 4). If it fails, STOP and report.
+- Then the two long proofs, 30,579 s, one per path.
+  - They may run **concurrently on two different idle cards**, each with its own lane and lease. Never on the same card.
+  - Linger was re-checked just before (N22).
+
+**Ledger.**
+- Keep `reports/…/b4f-engineering-ledger.json`: every proof debits R at admission, the actual card-seconds are recorded at settlement, and the cumulative total is checked against 64.012778 GPU-h, prior spend included.
+- A failed proof is **not** retried without a new Coordinator receipt. Existing failure rules apply.
+- Never exceed the cap. If a retry would exceed it, STOP and report.
+
+**Evidence per proof**, from the Science standard:
+- the bound code, configuration, placement, identities and sealed deadline;
+- TERM at F;
+- the tree gone by F + 5;
+- the drain by F + 15;
+- the release confirmed by F + 18;
+- settlement within R;
+- the production refusal checked.
+
+**In parallel, and unchanged:** the AutoModel import error and the `causal_conv1d` path (add. 100). The sidecar question does not block the containment proofs; it blocks the stage.
+
+**Progress rule (owner).** 60 minutes without substantive progress on an active task, with no confirmed external wait, means the Coordinator investigates. Each commit must state the confirmed external wait, if any (for example, a running Ada proof until F). D.3c stays deferred. §4A is untouched.
