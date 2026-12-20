@@ -1,0 +1,187 @@
+"""Local -80 final verdict (add. 25): attacks on the busy-probe parser and producer at 1b52e4a7d. CPU only.
+
+Output formats follow Compute's canned Ada format (``test_b4f_busy.output``), rebuilt here independently.
+``test_closed_*`` must pass on a correct tip; ``test_FINDING_*``/``test_NOTE_*`` pass while they show a gap.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+from pathlib import Path
+
+import pytest
+
+from r1.c3 import b4f_busy as B
+from r1.c3 import b4f_lane as L
+
+SCRIPT = Path(B.__file__).with_name("b4f_busy_probe.sh")
+ALL = {
+    0: ("GPU-9be33fd1-8eeb-497d-772a-87362d6720be", "00000000:01:00.0"),
+    1: ("GPU-aa340032-6f94-9783-8f3d-50a15da47a6f", "00000000:21:00.0"),
+    2: ("GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154", "00000000:41:00.0"),
+    3: ("GPU-5d61f1bc-1a65-f322-6feb-3aeaf6051f94", "00000000:61:00.0"),
+    4: ("GPU-379470db-a02e-893a-57a0-71b119173890", "00000000:81:00.0"),
+    5: ("GPU-5357dc5f-5d1d-af80-a3f4-3eb5aeb38f0d", "00000000:A1:00.0"),
+    6: ("GPU-3b36edea-1a09-a37e-aa42-8277c7319e77", "00000000:C1:00.0"),
+    7: ("GPU-3719bd35-06de-4674-7c7a-e56136fed589", "00000000:E1:00.0"),
+}
+U = {i: ALL[i][0] for i in ALL}
+
+
+def out(*, used=None, util=None, apps=(), procs=(), leases=(), gpus=None, pid_lines=None, name="python"):
+    """procs: (index, pid_text, type). pid_lines overrides the 'Process ID' line text per (index, pid)."""
+    used = {i: 5 for i in ALL} | dict(used or {})
+    util = {i: 0 for i in ALL} | dict(util or {})
+    gpus = ALL if gpus is None else gpus
+    lines = ["BEGIN_GPUS", *[f"{i}, {u}, {b}, {used[i]}, {util[i]}" for i, (u, b) in gpus.items()],
+             "END_GPUS", "BEGIN_APPS", *[f"{U[i]}, {pid}" for i, pid in apps], "END_APPS",
+             "BEGIN_PIDS", "", "==============NVSMI LOG==============", "",
+             f"Attached GPUs                             : {len(gpus)}"]
+    for i, (_u, b) in gpus.items():
+        lines.append(f"GPU {b}")
+        mine = [(p, t) for j, p, t in procs if j == i]
+        if not mine:
+            lines.append("    Processes                             : None")
+            continue
+        lines.append("    Processes")
+        for p, t in mine:
+            lines += ["        GPU instance ID                   : N/A",
+                      f"        Process ID                        : {p}",
+                      f"            Type                          : {t}",
+                      f"            Name                          : {name}",
+                      "            Used GPU Memory               : 3 MiB", ""]
+    lines += ["END_PIDS", "BEGIN_LEASES", *leases, "END_LEASES", "END_PROBE"]
+    return ("\n".join(lines) + "\n").encode("utf-8")
+
+
+# ---------------------------------------------------------------- parser: verified refusals
+
+@pytest.mark.parametrize("mutate", [
+    lambda b: b.replace(b"END_PROBE\n", b""),                              # truncated
+    lambda b: b.replace(b"BEGIN_APPS", b"BEGIN_XAPPS"),                     # missing section
+    lambda b: b + b"extra\n",                                              # trailing data
+    lambda b: b.replace(b", 0\n", b", [N/A]\n", 1),                        # [N/A] utilisation
+    lambda b: b.replace(b"GPU 00000000:A1:00.0\n", b""),                   # PIDS block missing for card 5
+    lambda b: b"garbage\n" + b,                                            # leading noise
+])
+def test_closed_malformed_output_refused(mutate):
+    with pytest.raises(ValueError):
+        B.parse(mutate(out()))
+
+
+def test_closed_duplicate_frozen_card_refused():
+    g = dict(ALL)
+    g[8] = (U[5], "00000000:F1:00.0")
+    with pytest.raises(ValueError, match="duplicate"):
+        B.parse(out(gpus=g, used={8: 5}, util={8: 0}))
+
+
+def test_closed_missing_frozen_card_refused():
+    g = {i: v for i, v in ALL.items() if i != 7}
+    with pytest.raises(ValueError):
+        B.parse(out(gpus=g))
+
+
+@pytest.mark.parametrize("entry", [".tmp", f"{U[5]}", f"{U[5]}.", "GPU-x.1", f"{U[5]}.a/b"])
+def test_closed_bad_lease_entries_refused(entry):
+    with pytest.raises(ValueError, match="lease registry"):
+        B.parse(out(leases=[entry]))
+
+
+def test_closed_lease_alone_makes_card_busy():
+    rows = B.parse(out(leases=[f"{U[5]}.lane-K-1"]))
+    assert rows[U[5]]["leases"] == 1 and L.choose(list(B.FROZEN_ORDER), rows, None, True) == U[6]
+
+
+def test_closed_graphics_context_with_pid_under_idle_memory_is_busy():
+    """A G-type context (e.g. Xorg) using less than the 5 MiB baseline and 0 % utilisation, absent from the
+    compute-apps query: counted through the PIDS block."""
+    rows = B.parse(out(procs=[(5, "4242", "G")]))
+    assert rows[U[5]]["contexts"] == 1 and rows[U[5]]["processes"] == 1
+    assert rows[U[5]]["excess_memory_bytes"] == 0 and rows[U[5]]["utilization"] == 0
+    assert L.choose(list(B.FROZEN_ORDER), rows, None, True) == U[6]
+
+
+def test_closed_index_bus_swap_breaks_mapping():
+    g = dict(ALL)
+    g[5], g[6] = (U[5], ALL[6][1]), (U[6], ALL[5][1])
+    rows = B.parse(out(gpus=g))
+    assert rows[U[5]]["mapping_verified"] is False
+    with pytest.raises(ValueError, match="alias"):
+        L.choose(list(B.FROZEN_ORDER), rows, None, True)
+
+
+def test_closed_app_on_unlisted_gpu_refused():
+    with pytest.raises(ValueError):
+        B.parse(out().replace(b"BEGIN_APPS\n", b"BEGIN_APPS\nGPU-00000000-0000-0000-0000-000000000000, 1\n"))
+
+
+# ---------------------------------------------------------------- parser: gaps
+
+def test_FINDING_unparseable_process_id_line_is_ignored():
+    """A 'Process ID' line whose value is not digits (e.g. 'N/A', as nvidia-smi prints when a PID is not
+    visible) is skipped silently: with memory under the baseline and 0 % utilisation, a card holding a G-type
+    context parses as idle and is selected. The parser should refuse any unrecognised 'Process ID' line."""
+    rows = B.parse(out(procs=[(5, "N/A", "G")]))
+    assert rows[U[5]]["contexts"] == 0 and rows[U[5]]["processes"] == 0
+    assert L.choose(list(B.FROZEN_ORDER), rows, None, True) == U[5]
+
+
+def test_NOTE_non_ascii_process_name_holds_every_card():
+    """Fail-closed liveness only: one non-ASCII process name anywhere in the PIDS block (any user, any card)
+    refuses the whole probe, so the lane holds until that process exits."""
+    with pytest.raises(ValueError, match="not ASCII"):
+        B.parse(out(procs=[(0, "77", "C")], name="trainer-é"))
+
+
+# ---------------------------------------------------------------- producer and binder round trip
+
+def test_closed_script_is_read_only_and_digest_pinned():
+    data = SCRIPT.read_bytes()
+    assert hashlib.sha256(data).hexdigest() == "3085c2790927e63e8b98ba68a7c43bdf2e82c29921f344cf4278400ae32f0aab"
+    text = data.decode()
+    for bad in (">", "rm ", "mkdir", "touch", "tee", "cp ", "mv ", "chmod", "kill", "nvidia-smi -r", "--gpu-reset"):
+        assert bad not in text.replace("2>&1", ""), bad
+
+
+def test_closed_run_local_refuses_failure_and_timeout():
+    with pytest.raises(ValueError, match="exited"):
+        B.run_local(b"exit 3\n")
+    with pytest.raises(ValueError, match="did not run"):
+        B.run_local(b"sleep 5\n", timeout_s=0.5)
+
+
+def test_closed_run_local_refuses_here_without_registry():
+    """On this Mac (no Ada registry, no nvidia-smi) the pinned script exits non-zero: the binder holds."""
+    with pytest.raises(ValueError, match="exited"):
+        B.run_local(SCRIPT.read_bytes())
+
+
+def test_closed_binder_round_trip_with_real_parser(tmp_path):
+    sha = hashlib.sha256(SCRIPT.read_bytes()).hexdigest()
+    seen = []
+
+    def execute(data):
+        seen.append(hashlib.sha256(data).hexdigest())
+        return out(used={5: 11107}, util={5: 90}, apps=[(5, 2552655)], procs=[(5, "2552655", "C")])
+    probe = L.PinnedProbe(SCRIPT, sha, execute, B.parse)
+    root = tmp_path / "lane"
+    root.mkdir()
+    b = L.LaneBinder(root, list(B.FROZEN_ORDER), lane_id="lane-K-1", probe_sha256=sha)
+    with b.locked():
+        assert b.entry(probe) == U[6]
+    assert seen == [sha] and b.bound() == U[6]
+    rec = json.loads((root / "lane_binding.json").read_text())
+    assert rec["producer_sha256"] == sha and rec["uuid"] == U[6]
+
+
+def test_closed_binder_holds_on_parser_refusal(tmp_path):
+    sha = hashlib.sha256(SCRIPT.read_bytes()).hexdigest()
+    probe = L.PinnedProbe(SCRIPT, sha, lambda _d: out().replace(b"END_PROBE\n", b""), B.parse)
+    root = tmp_path / "lane"
+    root.mkdir()
+    b = L.LaneBinder(root, list(B.FROZEN_ORDER), lane_id="lane-K-1", probe_sha256=sha)
+    with b.locked():
+        with pytest.raises(ValueError, match="truncated"):
+            b.entry(probe)
+    assert b.bound() is None and not (root / "lane_binding.json").exists()

@@ -1,0 +1,407 @@
+"""Local -80 final add. 19/24 verdict: the hardened harness check (add. 78 R4/R5/N4) on REAL checkouts.
+
+Setup (``run_final_h.sh``):
+* ``LOCAL80_WT``  = a detached checkout of the real pin 9bb4168 with ``.gitmodules`` excluded by sparse checkout
+  (the sandbox forbids writing any file named ``.gitmodules``);
+* ``AR_HARNESS_ROOT`` = ``LOCAL80_WT2`` = a detached checkout of a derived commit P' whose tree is the pin tree minus
+  ``.gitmodules`` (505 entries: every other blob, mode and both gitlinks are the pin's). ``src`` of WT2 is first on
+  sys.path, so the adapter and the three bound modules are imported from it.
+
+Tests named ``test_closed_*`` must pass on a correct tip (the check refuses the attack).
+``test_RESIDUAL_*`` pass while they document a remaining gap (listed in the verdict).
+"""
+from __future__ import annotations
+
+import functools
+import importlib.util
+import marshal
+import os
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+from types import SimpleNamespace
+
+import pytest
+
+from r1.c3 import b4f_executor as E
+from r1.c3.d3 import adapter as A
+
+PIN = "9bb416805175149eb87b71f28d77530572aa4bce"
+PIN_TREE = "c520138e36ae46d6fb27715ff3a37748d5324ad8"
+WT = Path(os.environ["LOCAL80_WT"]).resolve()
+GD = Path(os.environ["LOCAL80_GD"]).resolve()
+ROOT = Path(os.environ["LOCAL80_WT2"]).resolve()
+GD2 = Path(os.environ["LOCAL80_GD2"]).resolve()
+P2 = os.environ["LOCAL80_P2"]
+TREE2 = os.environ["LOCAL80_TREE2"]
+EVENTS = ROOT / "src/autoresearch/control_plane/events.py"
+CAMPAIGN = ROOT / "src/autoresearch/control_plane/campaign.py"
+CLIENT = ROOT / "src/autoresearch/llm/langchain_client.py"
+TRAIN = ROOT / "nodes/digits_mlp/train.py"
+L8 = "experiments/r1/pilot/L8_20261009T152916Z/nodes/openml_breast_w/data_cache"
+
+
+def git(*args, root=ROOT):
+    env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+    return subprocess.run(["git", "-C", str(root), *args], capture_output=True, text=True,
+                          check=True, env=env).stdout
+
+
+def verify(root=ROOT, **kw):
+    kw.setdefault("expected_commit", P2)
+    kw.setdefault("expected_tree", TREE2)
+    return E.verify_harness_tree(root, **kw)
+
+
+def check(**kw):
+    return E.check_imported_harness(SimpleNamespace(harness_commit=P2), harness_root=ROOT,
+                                    expected_commit=P2, expected_tree=TREE2, **kw)
+
+
+def fresh_import(module):
+    code = (f"import importlib; m = importlib.import_module({module!r}); "
+            "print(m.__file__); print(getattr(m, 'LOCAL80_MARK', None))")
+    env = dict(os.environ, PYTHONPATH=str(ROOT / "src"), PYTHONDONTWRITEBYTECODE="1")
+    out = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, env=env,
+                         check=True).stdout.split("\n")
+    return out[0], out[1]
+
+
+@pytest.fixture(autouse=True)
+def bytecode_off(monkeypatch):
+    monkeypatch.setattr(sys, "dont_write_bytecode", True)
+    monkeypatch.setattr(sys, "pycache_prefix", None)
+
+
+@pytest.fixture(autouse=True)
+def restore():
+    yield
+    if (ROOT / "nodes/digits_mlp").is_symlink():
+        (ROOT / "nodes/digits_mlp").unlink()
+    tracked = [str(p) for p in (EVENTS, CAMPAIGN, CLIENT, TRAIN)]
+    git("update-index", "--no-assume-unchanged", *tracked)
+    git("update-index", "--no-skip-worktree", *tracked)
+    git("reset", "-q", "--soft", P2)
+    git("reset", "-q", "--", ".")
+    git("checkout", "-q", "--", "src", "nodes", "experiments")
+    git("clean", "-q", "-fdx", "--", "src", "nodes", "experiments")
+    (GD2 / "info" / "exclude").write_text("")
+    assert git("status", "--porcelain=v1", "--untracked-files=all", "--ignored=matching") == ""
+
+
+# -- independent facts -----------------------------------------------------------------------------
+
+def test_pin_tree_constant_matches_object_database():
+    assert git("rev-parse", f"{PIN}^{{tree}}", root=WT).strip() == PIN_TREE == E.B4F_HARNESS_TREE
+    assert E.B4F_HARNESS_COMMIT == PIN == A.HARNESS_PIN
+
+
+def test_blob_id_matches_git_hash_object_no_filters():
+    for p in (EVENTS, TRAIN, ROOT / "uv.lock"):
+        want = git("hash-object", "--no-filters", str(p)).strip()
+        assert E._git_blob_id(p.read_bytes()) == want
+
+
+def test_derived_tree_is_pin_minus_gitmodules():
+    pin = set(git("ls-tree", "-r", "--full-tree", PIN, root=WT).splitlines())
+    p2 = set(git("ls-tree", "-r", "--full-tree", P2).splitlines())
+    assert pin - p2 == {l for l in pin if l.endswith("\t.gitmodules")} and p2 <= pin
+
+
+# -- positive control ------------------------------------------------------------------------------
+
+def test_clean_real_checkout_passes_with_505_entries():
+    rec = verify()
+    assert rec["commit"] == P2 and rec["tree"] == TREE2 and rec["verified_files"] == 505
+    assert rec["data_cache_files"] == 0 and rec["bytecode_rule"] == "refuse_pycache"
+
+
+def test_check_imported_harness_records_tree_and_count_n4():
+    assert Path(A.HARNESS).resolve() == ROOT
+    rec = check()
+    assert rec["tree"] == TREE2 and rec["verified_files"] == 505 and rec["dirty"] is False
+    assert set(rec["file_sha256"].values()) == {v for _, v in E.B4F_HARNESS_FILES.values()}
+
+
+# -- the real pin with one skip-worktree entry is refused (the H-tag belt) ------------------------
+
+def test_closed_real_pin_sparse_checkout_refused_on_tag():
+    assert git("status", "--porcelain=v1", "--untracked-files=all", root=WT) == ""
+    with pytest.raises(E.B4FHarnessRefusal, match="tag 'S' on '.gitmodules'"):
+        E.verify_harness_tree(WT)
+
+
+# -- R4: my four part-3 cases, now on src/ and nodes/ ----------------------------------------------
+
+def test_closed_assume_unchanged_src_edit():
+    git("update-index", "--assume-unchanged", str(EVENTS))
+    EVENTS.write_text(EVENTS.read_text() + "\nLOCAL80_MARK = 'au'\n")
+    assert fresh_import("autoresearch.control_plane.events")[1] == "au"
+    assert git("status", "--porcelain=v1") == ""
+    with pytest.raises(E.B4FHarnessRefusal, match="tag 'h'"):
+        verify()
+
+
+def test_closed_skip_worktree_src_edit():
+    git("update-index", "--skip-worktree", str(EVENTS))
+    EVENTS.write_text(EVENTS.read_text() + "\nLOCAL80_MARK = 'sw'\n")
+    assert git("status", "--porcelain=v1") == ""
+    with pytest.raises(E.B4FHarnessRefusal, match="tag 'S'"):
+        verify()
+
+
+def test_closed_content_checked_even_if_tags_cleared_after_edit():
+    """Edit under assume-unchanged, then clear the bit WITHOUT refreshing: content check must still refuse."""
+    git("update-index", "--assume-unchanged", str(EVENTS))
+    EVENTS.write_text(EVENTS.read_text() + "\n# x\n")
+    git("update-index", "--no-assume-unchanged", str(EVENTS))
+    with pytest.raises(E.B4FHarnessRefusal, match="content differs"):
+        verify()
+
+
+def test_closed_excluded_shadow_package():
+    (GD2 / "info" / "exclude").write_text("/src/autoresearch/control_plane/events/\n")
+    pkg = ROOT / "src/autoresearch/control_plane/events"
+    pkg.mkdir()
+    (pkg / "__init__.py").write_text("LOCAL80_MARK = 'shadow'\n")
+    assert fresh_import("autoresearch.control_plane.events")[1] == "shadow"
+    assert git("status", "--porcelain=v1", "--untracked-files=all") == ""
+    with pytest.raises(E.B4FHarnessRefusal, match="foreign directory"):
+        verify()
+
+
+def test_closed_stale_pyc_in_ignored_pycache():
+    st = EVENTS.stat()
+    code = compile(EVENTS.read_text() + "\nLOCAL80_MARK = 'pyc'\n", str(EVENTS), "exec")
+    cache = Path(importlib.util.cache_from_source(str(EVENTS)))
+    cache.parent.mkdir(exist_ok=True)
+    cache.write_bytes(importlib.util.MAGIC_NUMBER + (0).to_bytes(4, "little")
+                      + (int(st.st_mtime) & 0xFFFFFFFF).to_bytes(4, "little")
+                      + (st.st_size & 0xFFFFFFFF).to_bytes(4, "little") + marshal.dumps(code))
+    assert fresh_import("autoresearch.control_plane.events")[1] == "pyc"
+    assert git("status", "--porcelain=v1", "--untracked-files=all") == ""
+    with pytest.raises(E.B4FHarnessRefusal, match="__pycache__"):
+        verify()
+
+
+def test_closed_bytecode_rule_refuses_writes_and_prefix(monkeypatch, tmp_path):
+    monkeypatch.setattr(sys, "dont_write_bytecode", False)
+    with pytest.raises(E.B4FHarnessRefusal, match="bytecode writing"):
+        verify()
+    monkeypatch.setattr(sys, "dont_write_bytecode", True)
+    monkeypatch.setattr(sys, "pycache_prefix", str(tmp_path))
+    with pytest.raises(E.B4FHarnessRefusal, match="pycache_prefix"):
+        verify()
+
+
+def test_closed_assume_unchanged_node_training_code(tmp_path):
+    git("update-index", "--assume-unchanged", str(TRAIN))
+    TRAIN.write_text(TRAIN.read_text() + "\n# LOCAL80 nodes edit\n")
+    with pytest.raises(E.B4FHarnessRefusal, match="tag 'h'"):
+        verify()
+
+
+def test_closed_excluded_extra_file_in_node_dir():
+    (GD2 / "info" / "exclude").write_text("/nodes/digits_mlp/sitecustomize.py\n")
+    (ROOT / "nodes/digits_mlp/sitecustomize.py").write_text("X = 1\n")
+    with pytest.raises(E.B4FHarnessRefusal, match="foreign path 'nodes/digits_mlp/sitecustomize.py'"):
+        verify()
+
+
+def test_closed_same_size_edit_with_restored_mtime():
+    """A same-size edit with the original mtime: git's stat cache says clean, content check refuses."""
+    git("update-index", "--refresh")
+    st = EVENTS.stat()
+    data = bytearray(EVENTS.read_bytes())
+    i = data.index(b"import")
+    data[i] = ord("I")
+    EVENTS.write_bytes(bytes(data))
+    os.utime(EVENTS, ns=(st.st_atime_ns, st.st_mtime_ns))
+    with pytest.raises(E.B4FHarnessRefusal, match="content differs"):
+        verify()
+
+
+def test_closed_node_directory_replaced_by_symlink_to_identical_copy(tmp_path):
+    copy = tmp_path / "digits_mlp"
+    shutil.copytree(ROOT / "nodes/digits_mlp", copy)
+    (copy / "extra.py").write_text("X = 1\n")
+    shutil.rmtree(ROOT / "nodes/digits_mlp")
+    (ROOT / "nodes/digits_mlp").symlink_to(copy, target_is_directory=True)
+    with pytest.raises(E.B4FHarnessRefusal, match="foreign path 'nodes/digits_mlp'"):
+        verify()
+
+
+def test_closed_gitlink_with_content_refused():
+    sub = ROOT / "harness/claw-code"
+    assert sub.is_dir() and not any(sub.iterdir())
+    (sub / "x.py").write_text("X = 1\n")
+    try:
+        with pytest.raises(E.B4FHarnessRefusal, match="gitlink"):
+            verify()
+    finally:
+        (sub / "x.py").unlink()
+
+
+def test_closed_extra_index_entry_refused():
+    p = ROOT / "src/autoresearch/local80_extra.py"
+    p.write_text("X = 1\n")
+    git("add", "-f", str(p))
+    try:
+        with pytest.raises(E.B4FHarnessRefusal):
+            verify()
+    finally:
+        git("rm", "-q", "--cached", str(p))
+
+
+# -- data caches: what the hardened check does and does not cover ---------------------------------
+
+def test_closed_undeclared_cache_file_refused_and_declared_one_admitted():
+    f = ROOT / "nodes/openml_sonar/data_cache/openml/x.arff"
+    f.parent.mkdir(parents=True)
+    f.write_bytes(b"@relation x\n")
+    assert git("status", "--porcelain=v1", "--untracked-files=all") == ""  # ignored by data_cache/.gitignore
+    with pytest.raises(E.B4FHarnessRefusal, match="foreign directory"):
+        verify()
+    import hashlib
+    rec = verify(data_cache_sha256={"nodes/openml_sonar/data_cache/openml/x.arff":
+                                    hashlib.sha256(b"@relation x\n").hexdigest()})
+    assert rec["data_cache_files"] == 1
+    f.write_bytes(b"@relation y\n")
+    with pytest.raises(E.B4FHarnessRefusal, match="not the pinned"):
+        verify(data_cache_sha256={"nodes/openml_sonar/data_cache/openml/x.arff":
+                                  hashlib.sha256(b"@relation x\n").hexdigest()})
+
+
+def test_RESIDUAL_external_data_cache_root_unverified_for_nodes_without_pinned_cache_dir(tmp_path):
+    """openml_breast_w has no data_cache dir in the pin: the arm path copies it from the D.3 manifest's
+    data_cache_root, which the hardened check never sees. Substituted bytes pass the check and are trained on."""
+    ext = tmp_path / "cache_root" / "openml_breast_w" / "data_cache" / "openml"
+    ext.mkdir(parents=True)
+    (ext / "data.arff").write_bytes(b"SUBSTITUTED LOCAL80 BYTES\n")
+    assert verify()["data_cache_files"] == 0                    # the check passes, empty map
+    dest = A.prepare_node_dir("openml_breast_w", tmp_path / "node", spec=None, harness=ROOT,
+                              data_cache_root=str(tmp_path / "cache_root"))
+    assert (dest / "data_cache/openml/data.arff").read_bytes() == b"SUBSTITUTED LOCAL80 BYTES\n"
+
+
+def test_RESIDUAL_external_cache_ignored_for_nodes_with_pinned_placeholder_dir(tmp_path):
+    """openml_sonar/openml_climate carry data_cache/.gitkeep in the pin, so prepare_node_dir never consults
+    data_cache_root: with an empty declared map the node runs with an EMPTY cache and fetch_openml goes to the
+    network (benchmark.py: fetch_openml(data_id=..., data_home=data_cache))."""
+    ext = tmp_path / "cache_root" / "openml_sonar" / "data_cache" / "openml"
+    ext.mkdir(parents=True)
+    (ext / "data.arff").write_bytes(b"pinned elsewhere\n")
+    assert verify()["data_cache_files"] == 0
+    dest = A.prepare_node_dir("openml_sonar", tmp_path / "node", spec=None, harness=ROOT,
+                              data_cache_root=str(tmp_path / "cache_root"))
+    assert sorted(p.name for p in (dest / "data_cache").iterdir()) == [".gitignore", ".gitkeep"]
+    assert b"fetch_openml(" in (dest / "benchmark.py").read_bytes()
+
+
+def test_RESIDUAL_audit_pilot_cache_path_cannot_be_declared():
+    """The audit path (r1/c3/audit.py run_config) falls back to <root>/experiments/r1/pilot/L8_.../nodes/<node>/
+    data_cache when the node has none. Under the hardened check that cache is a foreign path and cannot be
+    declared (declarations must be nodes/<task>/data_cache/...): an audit root holding it always refuses, and one
+    without it audits breast_w/credit_approval/ionosphere uncached (network) unless the node cache is declared."""
+    f = ROOT / L8 / "openml" / "data.arff"
+    f.parent.mkdir(parents=True)
+    f.write_bytes(b"x\n")
+    with pytest.raises(E.B4FHarnessRefusal, match="foreign directory 'experiments/r1/pilot/L8_"):
+        verify()
+    import hashlib
+    with pytest.raises(E.B4FHarnessRefusal, match="is not a nodes/<task>/data_cache file"):
+        verify(data_cache_sha256={f"{L8}/openml/data.arff": hashlib.sha256(b"x\n").hexdigest()})
+
+
+# -- add. 25: the declared map cannot whitelist code ------------------------------------------------
+
+@pytest.mark.parametrize("rel", [
+    "nodes/openml_sonar/data_cache/.gitkeep",               # a pin path
+    "nodes/digits_mlp/train.py",                            # pin code, not a data_cache path
+    "nodes/openml_sonar/data_cache/x.py",
+    "nodes/openml_sonar/data_cache/__init__.py",
+    "nodes/openml_sonar/data_cache/site.pth",
+    "nodes/openml_sonar/data_cache/__pycache__/x.cpython-312.pyc",
+    "nodes/openml_sonar/data_cache/x.pyo",
+    "nodes/openml_sonar/data_cache/../train.py",
+    "nodes/openml_sonar/data_cache/.git/config",
+    "nodes/openml_sonar/data_cache",                        # the directory itself
+    "src/autoresearch/data_cache/x.arff",                   # outside nodes/
+    "nodes//data_cache/x.arff",
+])
+def test_closed_declared_map_cannot_name_code_or_pin_paths(rel):
+    with pytest.raises(E.B4FHarnessRefusal, match="declared data-cache path"):
+        verify(data_cache_sha256={rel: "0" * 64})
+
+
+def test_closed_declared_cache_symlink_to_code_refused(tmp_path):
+    import hashlib
+    link = ROOT / "nodes/openml_sonar/data_cache/data.arff"
+    link.symlink_to(ROOT / "nodes/openml_sonar/train.py")
+    want = hashlib.sha256((ROOT / "nodes/openml_sonar/train.py").read_bytes()).hexdigest()
+    with pytest.raises(E.B4FHarnessRefusal, match="foreign path"):
+        verify(data_cache_sha256={"nodes/openml_sonar/data_cache/data.arff": want})
+
+
+def test_NOTE_declared_map_admits_other_binary_suffixes_only_by_digest():
+    """.so/.pyw/.zip are not refused by name. They are admitted only at their pinned SHA-256, and no 9bb4168
+    node imports from data_cache (benchmark.py passes it to fetch_openml as data_home)."""
+    import hashlib
+    f = ROOT / "nodes/openml_sonar/data_cache/evil.so"
+    f.write_bytes(b"\x7fELF")
+    rec = verify(data_cache_sha256={"nodes/openml_sonar/data_cache/evil.so": hashlib.sha256(b"\x7fELF").hexdigest()})
+    assert rec["data_cache_files"] == 1
+    assert b"import data_cache" not in (ROOT / "nodes/openml_sonar/benchmark.py").read_bytes()
+
+
+# -- R5: audit root ---------------------------------------------------------------------------------
+
+@pytest.fixture
+def p2_default(monkeypatch):
+    """_check_audit_harness calls verify_harness_tree with the module pin; bind it to P' for this checkout."""
+    monkeypatch.setattr(E, "verify_harness_tree",
+                        functools.partial(E.verify_harness_tree, expected_commit=P2, expected_tree=TREE2))
+
+
+def test_closed_audit_root_must_equal_arm_root(monkeypatch, tmp_path, p2_default):
+    monkeypatch.setenv("B4F_AUDIT_HARNESS_ROOT", str(tmp_path))
+    with pytest.raises(E.B4FHarnessRefusal, match="does not resolve to the arm root"):
+        E._check_audit_harness({"harness_root": str(ROOT)}, lambda *a: None)
+
+
+def test_closed_production_runner_needs_env_root(monkeypatch, p2_default):
+    monkeypatch.delenv("B4F_AUDIT_HARNESS_ROOT", raising=False)
+    with pytest.raises(E.B4FHarnessRefusal, match="not set for the production"):
+        E._check_audit_harness({"harness_root": str(ROOT)}, E.production_audit_runner)
+
+
+def test_closed_audit_root_other_revision_refused(monkeypatch, p2_default):
+    monkeypatch.setenv("B4F_AUDIT_HARNESS_ROOT", str(ROOT))
+    git("reset", "-q", "--soft", PIN)
+    with pytest.raises(E.B4FHarnessRefusal, match="HEAD"):
+        E._check_audit_harness({"harness_root": str(ROOT)}, E.production_audit_runner)
+
+
+def test_closed_audit_root_modified_node_refused(monkeypatch, p2_default):
+    monkeypatch.setenv("B4F_AUDIT_HARNESS_ROOT", str(ROOT))
+    git("update-index", "--assume-unchanged", str(TRAIN))
+    TRAIN.write_text(TRAIN.read_text() + "\n# x\n")
+    with pytest.raises(E.B4FHarnessRefusal):
+        E._check_audit_harness({"harness_root": str(ROOT)}, E.production_audit_runner)
+
+
+def test_audit_record_carries_root_commit_tree(monkeypatch, p2_default):
+    monkeypatch.setenv("B4F_AUDIT_HARNESS_ROOT", str(ROOT))
+    rec = E._check_audit_harness({"harness_root": str(ROOT)}, E.production_audit_runner)
+    assert rec["root"] == str(ROOT) and rec["commit"] == P2 and rec["tree"] == TREE2
+    assert rec["verified_files"] == 505 and rec["runner"] == "production"
+    assert rec["source"] == "B4F_AUDIT_HARNESS_ROOT"
+
+
+def test_production_audit_runner_never_uses_audit_data_cache_root():
+    """B4F_AUDIT_DATA_CACHE_ROOT is probed as a directory but production_audit_runner builds
+    G6.harness_runner(scratch) without prepare_cache, so that root is never read."""
+    import inspect
+    src = inspect.getsource(E.production_audit_runner)
+    assert "harness_runner(scratch)" in src and "prepare_cache" not in src

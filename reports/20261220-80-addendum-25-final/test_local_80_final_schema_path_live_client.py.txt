@@ -1,0 +1,139 @@
+"""Local -80 final verdict (add. 25), 106cedd8d delta: the PRODUCTION schema path on the real client stack.
+
+The harness (9bb4168 ``langchain_client.py:188``) passes ``model_kwargs={"response_format": ...}`` for llamacpp, so
+langchain-openai 1.2.1 calls ``chat.completions.with_raw_response.parse()``, and openai 2.36.0 raises
+``LengthFinishReasonError`` on a length stop. My part-2 length-stop test used no ``response_format`` and so missed
+this path; Compute found it (6ed4df2a0). Only the httpx transport is replaced; tap, SDK, langchain run unmodified.
+Stack here: langchain-openai 1.2.1, openai 2.36.0, httpx 0.29.0 (the lock has 0.28.1; the SDK parse path does not
+depend on httpx). ``test_NOTE_*`` pass while they document behaviour worth knowing.
+"""
+import json
+
+import httpx
+import openai
+import pytest
+from langchain_core.messages import HumanMessage
+from langchain_openai import ChatOpenAI
+
+from autoresearch.llm.providers import manager_response_format
+from autoresearch.llm.transport_retry import classify_transport_error
+from r1.c3 import b4f_proposals as P
+
+SENT = []
+MODE = {}
+_RealClient = httpx.Client
+SCHEMA = manager_response_format("manager_proposal/v1")
+
+
+def handler(request):
+    SENT.append(request.content)
+    if MODE["status"] != 200:
+        return httpx.Response(MODE["status"], json={"error": "x"})
+    body = {"id": "x", "object": "chat.completion", "created": 0, "model": "m",
+            "choices": [{"index": 0, "finish_reason": MODE["finish"],
+                         "message": {"role": "assistant", "content": MODE["content"]}}]}
+    if MODE.get("usage", True):
+        body["usage"] = {"prompt_tokens": 5, "completion_tokens": MODE["y"], "total_tokens": 5 + MODE["y"]}
+    return httpx.Response(200, json=body)
+
+
+class MockedClient(_RealClient):
+    def __init__(self, *a, **kw):
+        kw["transport"] = httpx.MockTransport(handler)
+        super().__init__(*a, **kw)
+
+
+@pytest.fixture(autouse=True)
+def reset():
+    SENT.clear()
+    MODE.clear()
+    MODE.update(finish="stop", y=10, status=200, content='{"edit": 1}')
+
+
+def llm():
+    return ChatOpenAI(model="m", base_url="http://127.0.0.1:9/v1", api_key="x", temperature=0.7, seed=3,
+                      max_retries=0, extra_body={"cache_prompt": False},
+                      model_kwargs={"response_format": SCHEMA})
+
+
+def chat():
+    sink = []
+    model = llm()  # built before the swap, as in the part-2 file
+    httpx.Client = MockedClient
+    try:
+        c = P.OptionBChat(model, sink)
+    finally:
+        httpx.Client = _RealClient
+    assert isinstance(c._inner.root_client._client, MockedClient)
+    return c, sink
+
+
+def test_schema_path_really_raises_in_the_bare_sdk():
+    """Control: without OptionBChat, the pinned stack raises on a length stop when response_format is set."""
+    MODE.update(finish="length", y=1024, content='{"edit": 1')
+    model = P.limit_chat_model(llm())
+    httpx.Client = MockedClient
+    try:
+        bare = P.tap_client(model, P.WireTap())
+    finally:
+        httpx.Client = _RealClient
+    with pytest.raises(openai.LengthFinishReasonError):
+        bare.invoke([HumanMessage(content="hi")])
+
+
+def test_schema_path_valid_stop_passes_and_carries_response_format():
+    c, sink = chat()
+    assert c.invoke([HumanMessage(content="hi")]).content == '{"edit": 1}'
+    body = json.loads(SENT[0])
+    assert body["max_tokens"] == 1024 and "response_format" in body
+    assert sink[0]["finish_reason"] == "stop" and sink[0]["invalid_call"] is False
+
+
+def test_closed_schema_path_length_stop_is_an_invalid_call():
+    MODE.update(finish="length", y=1024, content='{"edit": 1')
+    c, sink = chat()
+    resp = c.invoke([HumanMessage(content="hi")])
+    assert resp.content == ""
+    rec = sink[0]
+    assert rec["length"] is True and rec["invalid_call"] is True and rec["completion_tokens"] == 1024
+    assert bytes.fromhex(rec["wire"]) == SENT[0]
+    raw = json.loads(bytes.fromhex(rec["response"]["raw"]))
+    assert raw["choices"][0]["finish_reason"] == "length"
+    assert rec["transport_attempts"] == 1 and rec["attempts"][-1]["status"] == 200
+
+
+def test_closed_schema_path_unparseable_stop_reply_is_returned_not_raised():
+    """The second case I required: an unparseable reply at finish 'stop'. The SDK does not validate a dict schema,
+    so the text reaches the harness parser (parse_failed there), and the call is recorded as answered/valid."""
+    MODE.update(content="this is not json")
+    c, sink = chat()
+    assert c.invoke([HumanMessage(content="hi")]).content == "this is not json"
+    assert sink[0]["finish_reason"] == "stop" and sink[0]["invalid_call"] is False
+
+
+@pytest.mark.parametrize("mode", [dict(y=1500), dict(usage=False)])
+def test_closed_schema_path_length_stop_must_be_proved_by_raw_bytes(mode):
+    MODE.update({"finish": "length", "y": 1024, "content": '{"edit": 1', **mode})
+    c, sink = chat()
+    with pytest.raises(Exception):
+        c.invoke([HumanMessage(content="hi")])
+    assert sink == []
+
+
+def test_closed_schema_path_503_keeps_sdk_type_and_class():
+    MODE.update(status=503)
+    c, sink = chat()
+    with pytest.raises(openai.InternalServerError) as ei:
+        c.invoke([HumanMessage(content="hi")])
+    assert classify_transport_error(ei.value) == "server_5xx" and sink == []
+    assert c._tap.attempts[-1]["status"] == 503
+
+
+def test_NOTE_content_filter_stop_still_ends_the_call():
+    """openai raises ContentFilterFinishReasonError for finish_reason 'content_filter'; OptionBChat re-raises it
+    (fail closed). llama-server does not emit this reason, so this is not an option-(b) gap."""
+    MODE.update(finish="content_filter")
+    c, sink = chat()
+    with pytest.raises(openai.ContentFilterFinishReasonError):
+        c.invoke([HumanMessage(content="hi")])
+    assert sink == []

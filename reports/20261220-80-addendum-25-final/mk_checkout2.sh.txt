@@ -1,0 +1,43 @@
+#!/bin/zsh
+# -80 final verdict: real git checkouts for the hardened harness check (CPU, scratch only).
+#   wt  : detached checkout of the real pin 9bb4168 (sparse, .gitmodules excluded: the sandbox forbids writing it)
+#   wt2 : detached checkout of a DERIVED commit P' whose tree is the pin tree minus .gitmodules (no sparse, no
+#         skip-worktree). Every other blob, mode and gitlink is the pin's, so the hardened check runs on the real
+#         505 entries (nodes/, src/, ...) with a clean positive control.
+# Gitdirs gd/gd2 borrow objects from the harness repository by alternates (read-only).
+set -eu
+D=/Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/local-80-final
+H=/Users/wongdowling/Documents/autoresearch_harness
+PIN=9bb416805175149eb87b71f28d77530572aa4bce
+rm -rf "$D/gd" "$D/wt" "$D/gd2" "$D/wt2"
+for g in gd gd2; do
+  git init -q --bare --template= "$D/$g"
+  mkdir -p "$D/$g/objects/info" "$D/$g/info"
+  echo "$H/.git/objects" > "$D/$g/objects/info/alternates"
+  git --git-dir="$D/$g" config core.bare false
+  : > "$D/$g/info/exclude"
+done
+# wt: the real pin, sparse without .gitmodules
+git --git-dir="$D/gd" config core.sparseCheckout true
+printf '/*\n!/.gitmodules\n' > "$D/gd/info/sparse-checkout"
+mkdir -p "$D/wt"
+printf 'gitdir: %s\n' "$D/gd" > "$D/wt/.git"
+git -C "$D/wt" checkout -q --detach "$PIN"
+# wt2: derived commit P' = pin tree minus .gitmodules
+TREE2=$(git --git-dir="$D/gd2" ls-tree "$PIN" | grep -v "	.gitmodules$" | git --git-dir="$D/gd2" mktree)
+P2=$(GIT_AUTHOR_NAME=local80 GIT_AUTHOR_EMAIL=local80@invalid GIT_COMMITTER_NAME=local80 GIT_COMMITTER_EMAIL=local80@invalid \
+     GIT_AUTHOR_DATE='2026-12-20T00:00:00Z' GIT_COMMITTER_DATE='2026-12-20T00:00:00Z' \
+     git --git-dir="$D/gd2" commit-tree "$TREE2" -p "$PIN" -m "local80 derived: pin tree minus .gitmodules")
+mkdir -p "$D/wt2"
+printf 'gitdir: %s\n' "$D/gd2" > "$D/wt2/.git"
+git -C "$D/wt2" checkout -q --detach "$P2"
+echo "PIN_TREE $(git --git-dir="$D/gd" rev-parse "$PIN^{tree}")"
+echo "P2 $P2"
+echo "TREE2 $TREE2"
+echo "$P2" > "$D/p2.txt"
+echo "$TREE2" > "$D/tree2.txt"
+echo "wt status:"; git -C "$D/wt" status --porcelain=v1 --untracked-files=all
+echo "wt2 status:"; git -C "$D/wt2" status --porcelain=v1 --untracked-files=all
+echo "wt2 non-H tags:"; git -C "$D/wt2" ls-files -v | grep -v '^H ' || true
+echo "wt2 entries: $(git -C "$D/wt2" ls-tree -r --full-tree HEAD | wc -l)"
+echo "diff pin..P2:"; git --git-dir="$D/gd2" diff --stat "$PIN" "$P2"

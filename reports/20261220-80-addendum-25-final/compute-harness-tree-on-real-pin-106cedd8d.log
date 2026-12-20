@@ -1,0 +1,54 @@
+........................................                                 [100%]
+=============================== warnings summary ===============================
+../../card40-venv/venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+  /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/card40-venv/venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED r1/tests/test_b4f_harness_tree.py::test_clean_checkout_passes_and_records_tree_and_count
+PASSED r1/tests/test_b4f_harness_tree.py::test_git_blob_id_matches_hash_object_no_filters
+PASSED r1/tests/test_b4f_harness_tree.py::test_refuses_tree_other_than_pinned_tree
+PASSED r1/tests/test_b4f_harness_tree.py::test_section4f_pin_defaults_to_the_pinned_tree
+PASSED r1/tests/test_b4f_harness_tree.py::test_refuses_assume_unchanged_edit_that_git_status_hides
+PASSED r1/tests/test_b4f_harness_tree.py::test_refuses_skip_worktree_edit_that_git_status_hides
+PASSED r1/tests/test_b4f_harness_tree.py::test_refuses_edit_even_when_index_stat_matches
+PASSED r1/tests/test_b4f_harness_tree.py::test_refuses_shadow_package_hidden_by_info_exclude
+PASSED r1/tests/test_b4f_harness_tree.py::test_refuses_shadow_module_hidden_by_global_excludes_file
+PASSED r1/tests/test_b4f_harness_tree.py::test_refuses_stale_pyc_in_ignored_pycache
+PASSED r1/tests/test_b4f_harness_tree.py::test_refuses_sourceless_pyc_next_to_source
+PASSED r1/tests/test_b4f_harness_tree.py::test_bytecode_rule_refuses_pycache_prefix
+PASSED r1/tests/test_b4f_harness_tree.py::test_bytecode_rule_refuses_bytecode_writes
+PASSED r1/tests/test_b4f_harness_tree.py::test_refuses_foreign_empty_directory_and_nested_git
+PASSED r1/tests/test_b4f_harness_tree.py::test_refuses_foreign_symlink
+PASSED r1/tests/test_b4f_harness_tree.py::test_refuses_pin_file_replaced_by_symlink
+PASSED r1/tests/test_b4f_harness_tree.py::test_refuses_missing_pin_file
+PASSED r1/tests/test_b4f_harness_tree.py::test_refuses_executable_bit_change
+PASSED r1/tests/test_b4f_harness_tree.py::test_refuses_index_path_not_in_pin
+PASSED r1/tests/test_b4f_harness_tree.py::test_inherited_git_environment_is_ignored
+PASSED r1/tests/test_b4f_harness_tree.py::test_gitlink_must_be_an_empty_directory
+PASSED r1/tests/test_b4f_harness_tree.py::test_declared_data_cache_file_passes_by_its_digest
+PASSED r1/tests/test_b4f_harness_tree.py::test_undeclared_data_cache_file_refused
+PASSED r1/tests/test_b4f_harness_tree.py::test_declared_data_cache_file_with_other_bytes_refused
+PASSED r1/tests/test_b4f_harness_tree.py::test_declared_data_cache_file_missing_refused
+PASSED r1/tests/test_b4f_harness_tree.py::test_declaration_cannot_whitelist_code_or_pin_paths[src/pkg/shadow.py]
+PASSED r1/tests/test_b4f_harness_tree.py::test_declaration_cannot_whitelist_code_or_pin_paths[nodes/openml_x/benchmark.py]
+PASSED r1/tests/test_b4f_harness_tree.py::test_declaration_cannot_whitelist_code_or_pin_paths[nodes/openml_x/data_cache/x.py]
+PASSED r1/tests/test_b4f_harness_tree.py::test_declaration_cannot_whitelist_code_or_pin_paths[nodes/openml_x/data_cache/../../../src/pkg/s.txt]
+PASSED r1/tests/test_b4f_harness_tree.py::test_declaration_cannot_whitelist_code_or_pin_paths[nodes/openml_x/data_cache/__pycache__/a.bin]
+PASSED r1/tests/test_b4f_harness_tree.py::test_declaration_cannot_whitelist_code_or_pin_paths[nodes/openml_x/data_cache/.gitignore]
+PASSED r1/tests/test_b4f_harness_tree.py::test_audit_root_production_runner_needs_env_root
+PASSED r1/tests/test_b4f_harness_tree.py::test_audit_root_must_resolve_to_the_arm_root
+PASSED r1/tests/test_b4f_harness_tree.py::test_audit_root_runs_the_hardened_check
+PASSED r1/tests/test_b4f_harness_tree.py::test_audit_executor_refuses_before_any_fit_and_records_refusal
+PASSED r1/tests/test_b4f_harness_tree.py::test_real_pin_clean_clone_passes
+PASSED r1/tests/test_b4f_harness_tree.py::test_real_pin_assume_unchanged
+PASSED r1/tests/test_b4f_harness_tree.py::test_real_pin_skip_worktree
+PASSED r1/tests/test_b4f_harness_tree.py::test_real_pin_shadow_package_in_nodes_hidden_by_exclude
+PASSED r1/tests/test_b4f_harness_tree.py::test_real_pin_stale_pyc
+40 passed, 1 warning in 7.85s
+rc=0

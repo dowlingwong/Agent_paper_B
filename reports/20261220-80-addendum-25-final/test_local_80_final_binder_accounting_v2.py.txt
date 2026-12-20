@@ -1,0 +1,398 @@
+"""Local -80 final add. 19/24 verdict: R1/R2 (lane binder v2) and R3 (worker accounting) at the add. 76/78 tip.
+
+The part-2 binder file fails at construction on this tip (``LaneBinder`` now needs ``lane_id`` and
+``probe_sha256``; dict probes are refused). This file ports every part-2 property and FINDING to the new API.
+``test_closed_*`` must pass on a correct tip; ``test_RESIDUAL_*`` pass while they document a remaining gap.
+CPU only, synthetic fixtures; no GPU, server or transport.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import threading
+from types import SimpleNamespace
+
+import pytest
+
+from r1.c3 import b4f_executor as E
+from r1.c3 import b4f_lane as L
+
+IDS = [
+    "GPU-5357dc5f-0000-0000-0000-000000000005",
+    "GPU-3b36edea-0000-0000-0000-000000000006",
+    "GPU-3719bd35-0000-0000-0000-000000000007",
+    "GPU-379470db-0000-0000-0000-000000000004",
+]
+T0 = 1_766_000_000.0
+SCRIPT = b"#!/bin/sh\nnvidia-smi --query-compute-apps=gpu_uuid,pid --format=csv\n"
+SHA = hashlib.sha256(SCRIPT).hexdigest()
+
+
+class Clock:
+    def __init__(self, t, step=0.0):
+        self.t, self.step = t, step
+
+    def __call__(self):
+        t = self.t
+        self.t += self.step
+        return t
+
+
+def row(u, busy=0):
+    return dict(uuid=u, mapping_verified=True, processes=busy, contexts=0,
+                excess_memory_bytes=0, leases=0, utilization=0)
+
+
+def rows(busy=()):
+    return {u: row(u, 1 if u in busy else 0) for u in IDS}
+
+
+@pytest.fixture
+def script(tmp_path):
+    p = tmp_path / "probe.sh"
+    p.write_bytes(SCRIPT)
+    return p
+
+
+def producer(script, busy=(), calls=None, mutate=None):
+    def execute(data):
+        if calls is not None:
+            calls.append(data)
+        return json.dumps(rows(busy)).encode()
+
+    def parse(out):
+        r = json.loads(out)
+        if mutate:
+            mutate(r)
+        return r
+    return L.PinnedProbe(script, SHA, execute, parse)
+
+
+def binder(root, clock=None, ordered=IDS, lane="lane-K-1"):
+    root.mkdir(exist_ok=True)
+    return L.LaneBinder(root, ordered, lane_id=lane, probe_sha256=SHA, clock=clock or Clock(T0))
+
+
+def enter(b, script, busy=()):
+    with b.locked():
+        return b.entry(producer(script, busy))
+
+
+# ---------------------------------------------------------------- part-2 properties, ported
+
+def test_first_entry_binds_first_idle_in_frozen_order(tmp_path, script):
+    b = binder(tmp_path / "lane")
+    assert enter(b, script, busy={IDS[0]}) == IDS[1] and b.bound() == IDS[1]
+
+
+def test_choose_never_called_after_record(tmp_path, script, monkeypatch):
+    b = binder(tmp_path / "lane")
+    assert enter(b, script) == IDS[0]
+    monkeypatch.setattr(L, "choose", lambda *a, **k: pytest.fail("choose re-called"))
+    assert enter(b, script, busy={IDS[0]}) is None          # hold, never switch
+    assert enter(b, script) == IDS[0]
+
+
+def test_all_busy_holds_without_record(tmp_path, script):
+    b = binder(tmp_path / "lane")
+    assert enter(b, script, busy=set(IDS)) is None
+    assert b.bound() is None and not (tmp_path / "lane/lane_binding.json").exists()
+
+
+def test_entry_outside_lock_refused(tmp_path, script):
+    with pytest.raises(ValueError, match="not under the lane lock"):
+        binder(tmp_path / "lane").entry(producer(script))
+
+
+def test_second_binder_and_thread_refused_while_locked(tmp_path):
+    a, b = binder(tmp_path / "lane"), binder(tmp_path / "lane")
+    errs = []
+
+    def other():
+        try:
+            with binder(tmp_path / "lane").locked():
+                errs.append("acquired")
+        except ValueError as exc:
+            errs.append(str(exc))
+    with a.locked():
+        with pytest.raises(ValueError, match="held elsewhere"):
+            with b.locked():
+                pass
+        t = threading.Thread(target=other)
+        t.start()
+        t.join()
+    assert errs and "held elsewhere" in errs[0]
+
+
+def test_record_from_other_frozen_set_refused(tmp_path, script):
+    enter(binder(tmp_path / "lane", ordered=IDS[1:] + IDS[:1]), script)
+    with pytest.raises(ValueError):
+        binder(tmp_path / "lane").bound()
+
+
+def test_tampered_and_duplicate_key_record_refused(tmp_path, script):
+    b = binder(tmp_path / "lane")
+    enter(b, script)
+    p = tmp_path / "lane/lane_binding.json"
+    raw = p.read_text()
+    p.write_text(raw.replace('"uuid"', f'"uuid": "{IDS[1]}", "uuid"', 1))
+    with pytest.raises(ValueError, match="duplicate key"):
+        b.bound()
+    rec = json.loads(raw)
+    rec["uuid"] = IDS[1]
+    p.write_text(json.dumps(rec))
+    with pytest.raises(ValueError, match="record digest"):
+        b.bound()
+
+
+def test_bound_alias_row_refused(tmp_path, script):
+    b = binder(tmp_path / "lane")
+    enter(b, script)
+
+    def alias(r):
+        r[IDS[0]]["uuid"] = IDS[1]
+    with b.locked():
+        with pytest.raises(ValueError, match="alias"):
+            b.entry(producer(script, mutate=alias))
+
+
+# ---------------------------------------------------------------- R1: second anchor
+
+def test_closed_R1_record_loss_refused(tmp_path, script):
+    b = binder(tmp_path / "lane")
+    assert enter(b, script) == IDS[0]
+    (tmp_path / "lane/lane_binding.json").unlink()
+    with pytest.raises(ValueError, match="record is missing"):
+        enter(b, script, busy={IDS[0]})
+
+
+def test_closed_R1_self_consistent_replacement_refused(tmp_path, script):
+    b = binder(tmp_path / "lane")
+    enter(b, script)
+    p = tmp_path / "lane/lane_binding.json"
+    rec = json.loads(p.read_text())
+    rec["uuid"] = IDS[2]
+    body = {k: v for k, v in rec.items() if k != "record_sha256"}
+    rec["record_sha256"] = hashlib.sha256(L._canon(body)).hexdigest()
+    p.write_text(json.dumps(rec))
+    with pytest.raises(ValueError, match="not the one anchored"):
+        b.bound()
+
+
+def test_closed_R1_journal_middle_edit_refused(tmp_path, script):
+    b = binder(tmp_path / "lane")
+    enter(b, script)
+    with b.locked():
+        b.note("acquisition", IDS[0])
+    j = tmp_path / "lane/lane_journal.jsonl"
+    lines = j.read_bytes().split(b"\n")
+    lines[1] = lines[1].replace(IDS[0].encode(), IDS[1].encode())
+    j.write_bytes(b"\n".join(lines))
+    with pytest.raises(ValueError):
+        b.bound()
+
+
+def test_closed_R1_first_k_refused_after_start_event(tmp_path, script):
+    """Record + 'bound' line gone but an acquisition line remains: no re-selection."""
+    b = binder(tmp_path / "lane")
+    enter(b, script)
+    with b.locked():
+        b.note("acquisition", IDS[0])
+    j = tmp_path / "lane/lane_journal.jsonl"
+    evs = [json.loads(x) for x in j.read_text().splitlines()]
+    # rebuild a valid chain without the 'bound' line (an attacker able to recompute the chain)
+    kept = [e for e in evs if e["event"] != "bound"]
+    prev, out = "0" * 64, []
+    for i, e in enumerate(kept):
+        e = dict(e, seq=i, prev=prev)
+        line = L._canon(e)
+        out.append(line)
+        prev = hashlib.sha256(line).hexdigest()
+    j.write_bytes(b"\n".join(out) + b"\n")
+    (tmp_path / "lane/lane_binding.json").unlink()
+    with pytest.raises(ValueError, match="first_k refused"):
+        enter(b, script, busy={IDS[0]})
+
+
+def test_closed_R1_run_root_mismatch_refused(tmp_path, script):
+    b = binder(tmp_path / "lane")
+    enter(b, script)
+    os.rename(tmp_path / "lane", tmp_path / "moved")
+    with pytest.raises(ValueError, match="run root"):
+        binder(tmp_path / "moved").bound()
+
+
+def test_RESIDUAL_R1_tail_truncation_plus_record_loss_rebinds(tmp_path, script):
+    """The chain protects edits, not a truncation at a line boundary. Cutting the journal back to its
+    'open' line (dropping 'bound') and deleting the record re-opens selection in the same run root.
+    Same class as Compute's acknowledged 'fresh empty run root': the binder's anchors share one directory."""
+    b = binder(tmp_path / "lane")
+    assert enter(b, script) == IDS[0]
+    j = tmp_path / "lane/lane_journal.jsonl"
+    j.write_bytes(j.read_bytes().split(b"\n")[0] + b"\n")
+    (tmp_path / "lane/lane_binding.json").unlink()
+    assert enter(b, script, busy={IDS[0]}) == IDS[1]
+
+
+def test_RESIDUAL_R1_fresh_run_root_rebinds(tmp_path, script):
+    assert enter(binder(tmp_path / "a"), script) == IDS[0]
+    assert enter(binder(tmp_path / "b"), script, busy={IDS[0]}) == IDS[1]
+
+
+def test_closed_R1_crash_between_record_and_journal_fails_closed(tmp_path, script, monkeypatch):
+    b = binder(tmp_path / "lane")
+    real = b._append
+
+    def crash(events, event, **f):
+        if event == "bound":
+            raise OSError("simulated crash")
+        return real(events, event, **f)
+    monkeypatch.setattr(b, "_append", crash)
+    with pytest.raises(OSError):
+        enter(b, script)
+    monkeypatch.undo()
+    with pytest.raises(ValueError, match="not the one anchored"):
+        enter(binder(tmp_path / "lane"), script)     # stuck: needs a recorded recovery, never re-selects
+
+
+# ---------------------------------------------------------------- R2: the binder runs the probe
+
+def test_closed_R2_caller_rows_refused(tmp_path):
+    b = binder(tmp_path / "lane")
+    with b.locked() as e:
+        with pytest.raises(ValueError, match="pinned producer"):
+            b.entry(dict(lock_epoch=e, observed_at=T0, rows=rows()))
+        with pytest.raises(ValueError, match="pinned producer"):
+            b.entry(lambda: rows())
+
+
+def test_closed_R2_script_edit_refused(tmp_path, script):
+    b = binder(tmp_path / "lane")
+    script.write_bytes(SCRIPT + b"# edited\n")
+    with b.locked():
+        with pytest.raises(ValueError, match="digest differs"):
+            b.entry(producer(script))
+
+
+def test_closed_R2_other_producer_refused(tmp_path, script):
+    other = tmp_path / "other.sh"
+    other.write_bytes(b"echo\n")
+    p = L.PinnedProbe(other, hashlib.sha256(b"echo\n").hexdigest(), lambda d: b"{}", json.loads)
+    b = binder(tmp_path / "lane")
+    with b.locked():
+        with pytest.raises(ValueError, match="not the frozen one"):
+            b.entry(p)
+
+
+def test_closed_R2_binder_stamps_its_own_time(tmp_path, script):
+    calls = []
+    b = binder(tmp_path / "lane", clock=Clock(T0, step=1.0))
+    with b.locked():
+        assert b.entry(producer(script, calls=calls)) == IDS[0]
+    rec = json.loads((tmp_path / "lane/lane_binding.json").read_text())
+    assert calls == [SCRIPT] and rec["observed_at"] == T0
+
+
+def test_closed_R2_slow_probe_refused(tmp_path, script):
+    b = binder(tmp_path / "lane", clock=Clock(T0, step=31.0))
+    with b.locked():
+        with pytest.raises(ValueError, match="probe duration"):
+            b.entry(producer(script))
+
+
+@pytest.mark.parametrize("bad", [float("nan"), float("inf"), int(T0), None, True])
+def test_closed_R2_clock_anomalies_refused(tmp_path, script, bad):
+    b = binder(tmp_path / "lane", clock=lambda: bad)
+    with b.locked():
+        with pytest.raises(ValueError):
+            b.entry(producer(script))
+
+
+def test_RESIDUAL_R2_execute_is_injected(tmp_path, script):
+    """``execute`` is the caller's: canned stale output passes as a fresh probe. The binder now owns the clock
+    and the script digest; whether ``execute`` really runs the script on Ada now is binder wiring (open)."""
+    stale = json.dumps(rows()).encode()
+    p = L.PinnedProbe(script, SHA, lambda _d: stale, json.loads)
+    b = binder(tmp_path / "lane", clock=Clock(T0 + 3600))
+    with b.locked():
+        assert b.entry(p) == IDS[0]
+
+
+def test_RESIDUAL_R2_subclass_passes_isinstance(tmp_path, script):
+    class Canned(L.PinnedProbe):
+        def __call__(self):
+            return rows()
+    b = binder(tmp_path / "lane")
+    with b.locked():
+        assert b.entry(Canned(script, SHA, lambda d: b"", json.loads)) == IDS[0]
+
+
+# ---------------------------------------------------------------- R3: worker accounting
+
+class Limits:
+    def __init__(self, runs, calls=0):
+        self.counts = {"runs": runs, "manager_calls": calls}
+
+
+def acct(tmp_path, ev_idx, inv, *, runs=None, sent=None, calls=None, required=None, events=True):
+    p = tmp_path / "events.jsonl"
+    if events:
+        p.write_text("".join(json.dumps({"event_type": "worker_started", "trial_id": f"c-trial-{i}"}) + "\n"
+                             for i in ev_idx))
+    st = {"limited_worker": SimpleNamespace(invocations=[{"kind": "search", "budget_index": i} for i in inv])}
+    if sent is not None:
+        st["budgeted_manager"] = SimpleNamespace(_meter=SimpleNamespace(sent=sent))
+    if calls is not None:
+        st["proposal_manager"] = SimpleNamespace(proposal_calls=calls)
+    if required is not None:
+        st["option_b_required"] = required
+    return E._worker_accounting(p, st, Limits(len(inv) if runs is None else runs))
+
+
+def call(i, invalid=False):
+    return {"budget_index": i, "invalid_proposal": invalid}
+
+
+def test_closed_R3_unmatched_invocation_stops(tmp_path):
+    out = acct(tmp_path, [], [0, 1])
+    assert out["meters_agree"] is False and out["unmatched_search_invocations"] == [0, 1]
+
+
+def test_closed_R3_missing_event_stream_stops(tmp_path):
+    out = acct(tmp_path, [], [0], events=False)
+    assert out["meters_agree"] is False and out["error"]
+
+
+def test_closed_R3_synthetic_needs_invalid_record(tmp_path):
+    assert acct(tmp_path, [0, 1], [0], calls=[call(0), call(1)], sent=2)["meters_agree"] is False
+    ok = acct(tmp_path, [0, 1], [0], calls=[call(0), call(1, invalid=True)], sent=2)
+    assert ok["meters_agree"] is True and ok["unexplained_synthetic_indices"] == []
+
+
+def test_closed_R3_two_synthetic_events_need_two_records(tmp_path):
+    out = acct(tmp_path, [0, 1, 1], [0], calls=[call(0), call(1, invalid=True)], sent=2)
+    assert out["meters_agree"] is False and out["unexplained_synthetic_indices"] == [1]
+
+
+def test_closed_R3_sends_below_answered_stop(tmp_path):
+    out = acct(tmp_path, [0], [0], calls=[call(0), call(0)], sent=1)
+    assert out["meters_agree"] is False
+
+
+def test_closed_R3_production_without_records_stops(tmp_path):
+    out = acct(tmp_path, [0], [0], sent=0, required=True)
+    assert out["meters_agree"] is False and out["proposal_manager"] == "option_b"
+    assert "production option-(b) manager left no call records" in out["disagreements"]
+
+
+def test_R3_injected_manager_named(tmp_path):
+    out = acct(tmp_path, [0], [0], sent=0, required=False)
+    assert out["meters_agree"] is True and out["proposal_manager"] == "injected"
+
+
+def test_NOTE_R3_required_flag_absent_is_not_production(tmp_path):
+    """If option_b_required was never set (factory not called), records are not required. build_manager sets it on
+    every campaign, so this is only reachable if no manager was built."""
+    out = acct(tmp_path, [0], [0], sent=0)
+    assert out["proposal_manager"] is None and out["meters_agree"] is True

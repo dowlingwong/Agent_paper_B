@@ -1,0 +1,27 @@
+#!/bin/zsh
+# -80 final verdict: hardened harness check on real checkouts, at a given research SHA (tip exported by run_pre.sh).
+set -u
+SHA="$1"
+W=/Users/wongdowling/Documents/agent_paper_B-workers/local
+D="$W/.scratch/local-80-final"
+TIP="$W/.scratch/local-80-add24/tip-$SHA"
+OUT="$D/out-$SHA"
+PY="$W/.scratch/card40-venv/venv/bin/python"
+mkdir -p "$OUT"
+test -d "$TIP/r1" || { echo "run run_pre.sh first"; exit 2; }
+cp "$D"/indep_h/*.py "$TIP/r1/tests/"
+export LOCAL80_WT="$D/wt" LOCAL80_GD="$D/gd" LOCAL80_WT2="$D/wt2" LOCAL80_GD2="$D/gd2"
+export LOCAL80_P2="$(cat "$D/p2.txt")" LOCAL80_TREE2="$(cat "$D/tree2.txt")"
+export AR_HARNESS_ROOT="$D/wt2"
+export PYTHONPATH="$D/wt2/src"
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1
+cd "$TIP"
+"$PY" -B -m pytest -p no:cacheprovider -v -rA r1/tests/test_local_80_final_harness_tree_real.py > "$OUT/harness-tree-real.log" 2>&1
+echo "rc=$?" >> "$OUT/harness-tree-real.log"
+# Compute's own real-clone tests need a git repository at AR_HARNESS_ROOT holding the pin: point them at wt (the
+# real pin, sparse). Their clone step writes .gitmodules, which this sandbox forbids; the log records what happens.
+AR_HARNESS_ROOT="$D/wt" PYTHONPATH="$D/wt/src" "$PY" -B -m pytest -p no:cacheprovider -q -rA r1/tests/test_b4f_harness_tree.py > "$OUT/compute-harness-tree-on-wt.log" 2>&1
+echo "rc=$?" >> "$OUT/compute-harness-tree-on-wt.log"
+echo "post-run wt2 status:" >> "$OUT/harness-tree-real.log"
+git -C "$D/wt2" status --porcelain=v1 --untracked-files=all --ignored=matching >> "$OUT/harness-tree-real.log"
+tail -4 "$OUT/harness-tree-real.log" "$OUT/compute-harness-tree-on-wt.log"
