@@ -529,3 +529,15 @@ Check:
 - (4) that nothing else changed in containment, settle, release or the occupancy code you accepted at 182da5b23.
 
 Give one verdict, ACCEPT or NOT ACCEPT, listing everything at once.
+
+## Addendum 44 · 15:25 CET 20 Dec 2026 · OWNER DIRECTIVE B4F-SHARE-1: note it now; reviews follow Science
+
+The directive is `reports/20261220-owner/OWNER_DECISION_B4F_SHARE_1.md`. It is prospective only.
+- For stages Science clears for sharing, cleanup is judged by **positive attribution of our own** processes, descendants, CUDA contexts, allocations and leases. Unrelated residual activity alone cannot fail it, and unknown ownership never authorizes cleanup.
+- Timing-sensitive stages still need verified exclusivity, with that evidence kept separate.
+
+Your add. 43 review of the admission guard at `21dfb92d8` continues as dispatched. In it, **also record which checks would change** under B4F-SHARE-1 (whole-card drain or idle at exit versus attributed release; idle-only entry versus headroom) and which would not, but do not relax anything now. Once Science classifies the stages (`20261220-4f-share1-timing-sensitivity`), you will review Compute's changes for:
+- owned leaks;
+- unaffected budgets;
+- timing contamination;
+- symmetric failure handling.

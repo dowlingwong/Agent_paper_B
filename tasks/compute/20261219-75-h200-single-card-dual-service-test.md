@@ -2517,3 +2517,33 @@ The ruling is `reports/20261219-sci-packets/B4F_ADA_RESERVATION_DRAFT_SCIENCE_RU
 - If you cannot show this, say so. The fallbacks are then to reserve index 6 (`GPU-3b36edea…`, 195:5), or the owner authorizes a fresh in-job proof.
 
 One commit, then end the turn. The Coordinator sends rev 2 to Science, B to Local and C to Science. No contact with anyone, no GPU.
+
+## Addendum 123 · 15:25 CET 20 Dec 2026 · OWNER DIRECTIVE B4F-SHARE-1: controlled sharing for timing-insensitive stages, exclusive only where timing-sensitive. Prepare the trace and fixtures for Science (CPU only)
+
+The directive is `reports/20261220-owner/OWNER_DECISION_B4F_SHARE_1.md`. Read it in full. It is **prospective only**. 1b stays recorded, 2b stays FAIL, and the only new attempt is `proof-02c-t95-external`. Budgets, debits, STOPs and attempt limits are unchanged. §4A and D.3c are untouched.
+
+**What changes, for stages that Science clears for sharing:**
+- Blanket exclusivity, idle-only entry, automatic failure on co-tenancy and whole-card idle at exit are replaced by:
+  - **controlled sharing** on permitted capacity with verified headroom;
+  - **no** preempting, displacing, signalling or waiting on other users;
+  - continuous privacy-preserving recording (utilization, memory, occupancy, coverage gaps, affected intervals);
+  - safe yield;
+  - **cleanup judged by positive attribution of our own processes, descendants, contexts, allocations and leases**, so that unrelated residual activity cannot fail it;
+  - unknown ownership never authorizes cleanup.
+- **Timing-sensitive work** (performance comparisons, deadlines that affect outcomes) still needs verified exclusivity, with its evidence kept separate from cleanup.
+- **Until Science classifies each stage, no stage runs shared.**
+
+**Do now, CPU only, in one commit:**
+1. **Trace**, across all four arms, from the pinned 8h r3 / r5 code:
+   - actual per-call timeouts and global deadlines;
+   - token, call and worker caps;
+   - truncation;
+   - audit eligibility;
+   - failure, timeout and OOM handling.
+
+   For each, say whether wall-clock slowdown or a co-tenant can change **the effective decision budget** (the calls or tokens an arm actually gets before a deadline) or **the scoring**. Give file and line.
+2. **Delay/failure fixtures:** matched inputs with injected latency (e.g. ×1.5 and ×3 per call), a stalled call, a GPU OOM and a monitoring gap. Show for each arm whether its decisions, call counts, truncation or scores change. Commit the tests and their output.
+3. **A proposed classification table** for 2c, 3b–6b, the long pair, calibration, rehearsal, qualification and production: timing-sensitive or insensitive, with the reason, and with the cleanup criterion each would use under B4F-SHARE-1.
+4. **A delta list** showing what rev 3 of the missing-data rule, the occupancy and admission guards, PLAN and the tests would need under B4F-SHARE-1. Make no code change until Science rules.
+
+No GPU, no submission, no external contact, no new spending. The reservation draft stays unsent. The Coordinator forwards your trace to Science as the follow-up input to request `20261220-4f-share1-timing-sensitivity`.
