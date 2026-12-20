@@ -2118,3 +2118,34 @@ Received fae7d6351.
 **Now: N18–N21 (with N19 and N20) on top of `2c5998e64`.** That is the last code before Local's gating re-check (-80 add. 34). The containment proofs need no sidecar.
 
 **Owner canon change** on main, `f9c235462`, `canon/COMPUTE.md`: reuse pinned code bundles and unpack them in node-local scratch. Read it, and apply it to the proof job bundles.
+
+## Addendum 104 · 09:09 CET 20 Dec 2026 · Science ACCEPT: a locally compiled causal_conv1d 1.7.0. Prefer (ii); otherwise (i). The reference path is excluded
+
+The ruling is `reports/20261219-sci-packets/B4F_SIDECAR_CAUSAL_CONV1D_SCIENCE_RULING.md`.
+
+Received fbee72577: **N18** (start-identity host watch, control fd closed in forked children) and **N21** (the host must be the leader that path 2 spawned) at `e7104e65e`. 582 pass. Next are N19 and N20, then Local's re-check.
+
+**causal_conv1d, per the ruling:**
+1. **(ii) first.** Read the P.4 wheel's build provenance, read-only: the pinned source hash, torch 2.6.0+cu124, `_GLIBCXX_USE_CXX11_ABI=0`, arch list `8.0;8.9;9.0`.
+   - If everything verifies, **copy** the wheel into `b4f/runtime/wheelhouse-50238e5a/` and verify the copy's SHA-256 against the original. Copying preserves the P.4 HOLD: nothing under `paperb_p4_20261127` is moved, changed or deleted.
+   - If **any** element does not verify, use **(i)**: build from the hash-verified sdist 1.7.0 with exactly those flags.
+   - Choose **once, now, before any timing**. Never switch after observing timings or outcomes.
+2. Record:
+   - the effective flags, the compiler and the CUDA toolkit (`nvcc --version`);
+   - the wheel hash, the installed tree and `ldd` of the extension.
+
+   Install hash-locked, rebind the runtime digest (S2a) and every dependent pin, and disclose the local compilation and the lack of binary identity in 8h r3.
+3. **(iii), the reference path, is excluded,** even if a timing sample passes.
+4. **Before any reliance** these checks are needed. They run on the real GPU sidecar, so they are **not** CPU probes and come after the containment proofs and the stage:
+   - ABI and imports;
+   - C12 linkage;
+   - **actual compiled dispatch** for both prefill and the cached update;
+   - FLA resolution and the fixed offline settings;
+   - the same frozen serving path for both arms and calibration;
+   - the single bound UUID, the 8-input conformance within 339 s, and every 1.25 STOP.
+5. **Fit and calibration:** record TASL-7's kernel path as **unknown**. The refit, the sealed weight lineage, the independent CPU implementation before K and the **eight forecast and decision checks per arm** must use prospectively fixed numerical tolerances: finite outputs, agreement, and discrete decisions including ties and boundaries.
+   - For inherited calibration, either show the kernel is irrelevant or demonstrate transfer.
+   - Otherwise, withhold reliance until an authorised prospective calibration.
+   - **Write the tolerances into 8h r3 before any check runs.**
+
+Order: N19 and N20, then Local's re-check, then the six short GPU containment proofs. CPU-side causal_conv1d steps 1–2 may run in parallel, with Ada spacing ≥ 5 min.
