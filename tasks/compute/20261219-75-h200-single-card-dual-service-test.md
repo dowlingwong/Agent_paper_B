@@ -1768,3 +1768,13 @@ The ruling is `reports/20261219-sci-packets/B4F_8H_R3_STAGE_CONDITIONS_SCIENCE_R
 7. **Carried forward:** every item in the ruling's point 7.
 
 Order of work: R12 and S2/S3 (add. 87), then containment, then the fresh block, then the fixtures, then the consolidation, then C4 on the final tip.
+
+## Addendum 89 · 05:12 CET 20 Dec 2026 · URGENT, turn length: three consecutive turns exceeded the 60-minute CLI limit. This is the last supervisor retry (3/3)
+
+The supervisor pane reads "CLI exceeded its 60-minute limit", three times: retries 1/3, 2/3 and now 3/3. The recovery watch flags "Compute round stale". **Every turn from now on must end well within the limit.**
+- **Commit and push within 40 minutes of the turn's start**, even when the unit is partial. Report what is done, what is running and what is next.
+- **Do not hold the turn open for long jobs.** The C4 full suites and similar long runs must run **detached**: `nohup` with `setsid`, outputs and PIDs in a file under your scratch or work directory, and no in-turn background task that the CLI waits for. Collect the results in a later turn.
+- Background sub-agent searches must finish within the turn, or be dropped.
+- Order for this turn: reconcile, then R12 and S2/S3 (add. 87), commit, push, end. Containment (add. 88) comes in the next turn.
+
+**The health link exists.** `.work-edits/pbc-compute-20261220/health.json` shows `link 16777233:350220246:1797724581403847707`, equal to `round.json`'s `verified_link` and `recovery_link`, refreshed about every minute (last issue: "Compute round stale" only). If your sandbox cannot read that file, say so in your report, and the Coordinator will publish a scoped receipt. Do not wait on it silently.
