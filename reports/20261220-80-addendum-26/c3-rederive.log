@@ -1,0 +1,77 @@
+c3_arm.json sha256: 32904f80ffe7051dcff3a8eb0c641784315fd991676744e7f794c66e20416585
+arm | manager | meters_agree | answered=charged | length | unparseable | worker runs | synth=invalid | worker@synth
+ok   K: COMPLETE, no error
+ok   K: option_b manager (no injected factory)
+ok   K: meters agree, no disagreement
+ok   K: len(finish_reasons) 80 = answered = charged = summary calls = answered attempts
+ok   K: no failed transport attempt (failed-attempts file is empty)
+ok   K: length 8 = invalid_call flags = summary length = summary invalid
+ok   K: unparseable 8 + length 8 = invalid proposals 16 = invalid indices 16
+ok   K: synthetic indices = invalid-record indices, none unexplained
+ok   K: no duplicate synthetic index (one event per record)
+ok   K: no worker run at a synthetic index
+ok   K: worker invocations 9 = limits runs = len(search indices)
+ok   K: tokens = length x 1024 + others x 40 (stub), prompt = calls x 900
+ok   K: rates use calls as denominator
+ok   K: limit 1024, no revision
+ok   K: summary file digest = file digest
+K | option_b | True | 80 = 80 | 8 | 8 | 9 | 16 = 16 | none
+ok   P: COMPLETE, no error
+ok   P: option_b manager (no injected factory)
+ok   P: meters agree, no disagreement
+ok   P: len(finish_reasons) 80 = answered = charged = summary calls = answered attempts
+ok   P: no failed transport attempt (failed-attempts file is empty)
+ok   P: length 8 = invalid_call flags = summary length = summary invalid
+ok   P: unparseable 8 + length 8 = invalid proposals 16 = invalid indices 16
+ok   P: synthetic indices = invalid-record indices, none unexplained
+ok   P: no duplicate synthetic index (one event per record)
+ok   P: no worker run at a synthetic index
+ok   P: worker invocations 11 = limits runs = len(search indices)
+ok   P: tokens = length x 1024 + others x 40 (stub), prompt = calls x 900
+ok   P: rates use calls as denominator
+ok   P: limit 1024, no revision
+ok   P: summary file digest = file digest
+P | option_b | True | 80 = 80 | 8 | 8 | 11 | 16 = 16 | none
+ok   L: COMPLETE, no error
+ok   L: option_b manager (no injected factory)
+ok   L: meters agree, no disagreement
+ok   L: len(finish_reasons) 25 = answered = charged = summary calls = answered attempts
+ok   L: no failed transport attempt (failed-attempts file is empty)
+ok   L: length 3 = invalid_call flags = summary length = summary invalid
+ok   L: unparseable 2 + length 3 = invalid proposals 5 = invalid indices 5
+ok   L: synthetic indices = invalid-record indices, none unexplained
+ok   L: no duplicate synthetic index (one event per record)
+ok   L: no worker run at a synthetic index
+ok   L: worker invocations 20 = limits runs = len(search indices)
+ok   L: tokens = length x 1024 + others x 40 (stub), prompt = calls x 900
+ok   L: rates use calls as denominator
+ok   L: limit 1024, no revision
+ok   L: summary file digest = file digest
+L | option_b | True | 25 = 25 | 3 | 2 | 20 | 5 = 5 | none
+ok   X: COMPLETE, no error
+ok   X: option_b manager (no injected factory)
+ok   X: meters agree, no disagreement
+ok   X: len(finish_reasons) 80 = answered = charged = summary calls = answered attempts
+ok   X: no failed transport attempt (failed-attempts file is empty)
+ok   X: length 8 = invalid_call flags = summary length = summary invalid
+ok   X: unparseable 8 + length 8 = invalid proposals 16 = invalid indices 16
+ok   X: synthetic indices = invalid-record indices, none unexplained
+ok   X: no duplicate synthetic index (one event per record)
+ok   X: no worker run at a synthetic index
+ok   X: worker invocations 8 = limits runs = len(search indices)
+ok   X: tokens = length x 1024 + others x 40 (stub), prompt = calls x 900
+ok   X: rates use calls as denominator
+ok   X: limit 1024, no revision
+ok   X: summary file digest = file digest
+X | option_b | True | 80 = 80 | 8 | 8 | 8 | 16 = 16 | none
+ok   sum of arm calls 265 = stub requests 265
+ok   length total 27 = stub kinds = #(i = 3 mod 10, i < 265) 27
+ok   unparseable total 26 = stub kinds = #(i = 7 mod 10) 26
+ok   valid = requests - length - unparseable
+ok   every ingress body max_tokens = 1024
+ok   unit complete, no error
+ok   completed arms K, P, L, X
+ok   no dead-man fire, no budget stop
+heartbeats_written: 48 (Compute's report text says 50)
+audit_fits_used: 41
+RESULT: PASS

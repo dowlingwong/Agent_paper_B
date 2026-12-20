@@ -1,0 +1,12 @@
+manifest keys: ['created_utc', 'harness_commit', 'host', 'label', 'libraries', 'nodes', 'schema', 'tree_sha256']
+manifest host/harness/created: deepthought 6adf3859de66c4814fcf376eed59880fbd8eeaf7 20261127T134935Z
+openml_breast_w files: 4 ['data', 'download', 'features', 'qualities'] tree: {'tree_sha256': '058343f9759365d02c51eee9c52489ba84097a5428d0e2cf2e95a4456dbe9c94'}
+openml_climate files: 4 ['data', 'download', 'features', 'qualities'] tree: {'tree_sha256': '3dc7f6bb3b80f5cebe63bc2eb187279ce204ca57137d6f24da80f5fee411cebd'}
+openml_credit_approval files: 4 ['data', 'download', 'features', 'qualities'] tree: {'tree_sha256': '1dc25c439ca26164d3b47584d8ee70fe4427c95d224edc6bc5184546c1bc7c40'}
+openml_ionosphere files: 4 ['data', 'download', 'features', 'qualities'] tree: {'tree_sha256': '97951b0b5341d5a44c6e0f367c0d9cab4d46949dbd898dfc92005569725d1c6f'}
+openml_sonar files: 4 ['data', 'download', 'features', 'qualities'] tree: {'tree_sha256': '36d193ed8aa2be9f8d12ea9233da83b5698bdc285b3061af52e3d215370f2253'}
+other nodes in manifest: ['openml_wdbc']
+map equal: True
+content equal: True
+map_sha256: 4dcf2ca65c564b353780e48ea2ae27666b5819c16c2f3b8df666fb8590f9c36d equal: True
+files: 20 per task: {'openml_breast_w': 4, 'openml_climate': 4, 'openml_credit_approval': 4, 'openml_ionosphere': 4, 'openml_sonar': 4}

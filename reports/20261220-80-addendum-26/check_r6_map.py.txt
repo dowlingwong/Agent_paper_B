@@ -1,0 +1,26 @@
+"""Local -80 add. 26: independent re-derivation of Compute's R6 map proposal from the published manifest."""
+import hashlib
+import json
+import sys
+from pathlib import Path
+
+D = Path(sys.argv[1])
+man = json.loads((D / "cache_MANIFEST.json").read_bytes())
+prop = json.loads((D / "r6_map_proposal.json").read_bytes())
+PRIMARY = ("openml_breast_w", "openml_climate", "openml_credit_approval", "openml_ionosphere", "openml_sonar")
+print("manifest keys:", sorted(man))
+print("manifest host/harness/created:", man.get("host"), man.get("harness_commit"), man.get("created_utc"))
+mapping, content = {}, {}
+for node in PRIMARY:
+    files = man["nodes"][node]["files"]
+    kinds = sorted(("download" if "/download/" in r else r.split("/json/data/")[1].split("/")[0] if "/" in r.split("/json/data/")[1] else "data") for r in files)
+    print(node, "files:", len(files), kinds, "tree:", {k: v for k, v in man["nodes"][node].items() if k != "files"})
+    for rel, rec in files.items():
+        mapping[f"nodes/{node}/data_cache/{rel}"] = rec["sha256"]
+        content[f"nodes/{node}/data_cache/{rel}"] = rec["content_sha256"]
+print("other nodes in manifest:", sorted(set(man["nodes"]) - set(PRIMARY)))
+print("map equal:", mapping == prop["harness_data_cache_sha256"])
+print("content equal:", content == prop["content_sha256"])
+md = hashlib.sha256(json.dumps(mapping, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+print("map_sha256:", md, "equal:", md == prop["map_sha256"])
+print("files:", len(mapping), "per task:", {n: sum(k.startswith(f"nodes/{n}/") for k in mapping) for n in PRIMARY})

@@ -1,0 +1,124 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.12.8, pytest-9.2.0, pluggy-1.7.0 -- /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/card40-venv/venv/bin/python
+rootdir: /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/local-80-add24/tip-232e8b6f4120ab8c354eb37fffdbbae4701656c1
+configfile: pyproject.toml
+plugins: anyio-4.14.2, langsmith-0.8.3
+collecting ... collected 36 items
+
+r1/tests/test_local_80_final_binder_accounting_v2.py::test_first_entry_binds_first_idle_in_frozen_order PASSED [  2%]
+r1/tests/test_local_80_final_binder_accounting_v2.py::test_choose_never_called_after_record PASSED [  5%]
+r1/tests/test_local_80_final_binder_accounting_v2.py::test_all_busy_holds_without_record PASSED [  8%]
+r1/tests/test_local_80_final_binder_accounting_v2.py::test_entry_outside_lock_refused PASSED [ 11%]
+r1/tests/test_local_80_final_binder_accounting_v2.py::test_second_binder_and_thread_refused_while_locked PASSED [ 13%]
+r1/tests/test_local_80_final_binder_accounting_v2.py::test_record_from_other_frozen_set_refused PASSED [ 16%]
+r1/tests/test_local_80_final_binder_accounting_v2.py::test_tampered_and_duplicate_key_record_refused PASSED [ 19%]
+r1/tests/test_local_80_final_binder_accounting_v2.py::test_bound_alias_row_refused PASSED [ 22%]
+r1/tests/test_local_80_final_binder_accounting_v2.py::test_closed_R1_record_loss_refused PASSED [ 25%]
+r1/tests/test_local_80_final_binder_accounting_v2.py::test_closed_R1_self_consistent_replacement_refused PASSED [ 27%]
+r1/tests/test_local_80_final_binder_accounting_v2.py::test_closed_R1_journal_middle_edit_refused PASSED [ 30%]
+r1/tests/test_local_80_final_binder_accounting_v2.py::test_closed_R1_first_k_refused_after_start_event PASSED [ 33%]
+r1/tests/test_local_80_final_binder_accounting_v2.py::test_closed_R1_run_root_mismatch_refused PASSED [ 36%]
+r1/tests/test_local_80_final_binder_accounting_v2.py::test_RESIDUAL_R1_tail_truncation_plus_record_loss_rebinds PASSED [ 38%]
+r1/tests/test_local_80_final_binder_accounting_v2.py::test_RESIDUAL_R1_fresh_run_root_rebinds PASSED [ 41%]
+r1/tests/test_local_80_final_binder_accounting_v2.py::test_closed_R1_crash_between_record_and_journal_fails_closed PASSED [ 44%]
+r1/tests/test_local_80_final_binder_accounting_v2.py::test_closed_R2_caller_rows_refused PASSED [ 47%]
+r1/tests/test_local_80_final_binder_accounting_v2.py::test_closed_R2_script_edit_refused PASSED [ 50%]
+r1/tests/test_local_80_final_binder_accounting_v2.py::test_closed_R2_other_producer_refused PASSED [ 52%]
+r1/tests/test_local_80_final_binder_accounting_v2.py::test_closed_R2_binder_stamps_its_own_time PASSED [ 55%]
+r1/tests/test_local_80_final_binder_accounting_v2.py::test_closed_R2_slow_probe_refused PASSED [ 58%]
+r1/tests/test_local_80_final_binder_accounting_v2.py::test_closed_R2_clock_anomalies_refused[nan] PASSED [ 61%]
+r1/tests/test_local_80_final_binder_accounting_v2.py::test_closed_R2_clock_anomalies_refused[inf] PASSED [ 63%]
+r1/tests/test_local_80_final_binder_accounting_v2.py::test_closed_R2_clock_anomalies_refused[1766000000] PASSED [ 66%]
+r1/tests/test_local_80_final_binder_accounting_v2.py::test_closed_R2_clock_anomalies_refused[None] PASSED [ 69%]
+r1/tests/test_local_80_final_binder_accounting_v2.py::test_closed_R2_clock_anomalies_refused[True] PASSED [ 72%]
+r1/tests/test_local_80_final_binder_accounting_v2.py::test_RESIDUAL_R2_execute_is_injected PASSED [ 75%]
+r1/tests/test_local_80_final_binder_accounting_v2.py::test_RESIDUAL_R2_subclass_passes_isinstance FAILED [ 77%]
+r1/tests/test_local_80_final_binder_accounting_v2.py::test_closed_R3_unmatched_invocation_stops PASSED [ 80%]
+r1/tests/test_local_80_final_binder_accounting_v2.py::test_closed_R3_missing_event_stream_stops PASSED [ 83%]
+r1/tests/test_local_80_final_binder_accounting_v2.py::test_closed_R3_synthetic_needs_invalid_record PASSED [ 86%]
+r1/tests/test_local_80_final_binder_accounting_v2.py::test_closed_R3_two_synthetic_events_need_two_records PASSED [ 88%]
+r1/tests/test_local_80_final_binder_accounting_v2.py::test_closed_R3_sends_below_answered_stop PASSED [ 91%]
+r1/tests/test_local_80_final_binder_accounting_v2.py::test_closed_R3_production_without_records_stops PASSED [ 94%]
+r1/tests/test_local_80_final_binder_accounting_v2.py::test_R3_injected_manager_named PASSED [ 97%]
+r1/tests/test_local_80_final_binder_accounting_v2.py::test_NOTE_R3_required_flag_absent_is_not_production PASSED [100%]
+
+=================================== FAILURES ===================================
+_________________ test_RESIDUAL_R2_subclass_passes_isinstance __________________
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-348/test_RESIDUAL_R2_subclass_pass0')
+script = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-348/test_RESIDUAL_R2_subclass_pass0/probe.sh')
+
+    def test_RESIDUAL_R2_subclass_passes_isinstance(tmp_path, script):
+        class Canned(L.PinnedProbe):
+            def __call__(self):
+                return rows()
+        b = binder(tmp_path / "lane")
+        with b.locked():
+>           assert b.entry(Canned(script, SHA, lambda d: b"", json.loads)) == IDS[0]
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+r1/tests/test_local_80_final_binder_accounting_v2.py:328: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+r1/c3/b4f_lane.py:373: in entry
+    rows, observed_at, probe_sha = self._probe(probe)
+                                   ^^^^^^^^^^^^^^^^^^
+r1/c3/b4f_lane.py:227: in _probe
+    _refuse("probe must be the pinned producer; caller-supplied rows are refused")
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+why = 'probe must be the pinned producer; caller-supplied rows are refused'
+
+    def _refuse(why):
+>       raise ValueError(f"§4F lane binder: {why}")
+E       ValueError: §4F lane binder: probe must be the pinned producer; caller-supplied rows are refused
+
+r1/c3/b4f_lane.py:84: ValueError
+=============================== warnings summary ===============================
+../../card40-venv/venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+  /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/card40-venv/venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED r1/tests/test_local_80_final_binder_accounting_v2.py::test_first_entry_binds_first_idle_in_frozen_order
+PASSED r1/tests/test_local_80_final_binder_accounting_v2.py::test_choose_never_called_after_record
+PASSED r1/tests/test_local_80_final_binder_accounting_v2.py::test_all_busy_holds_without_record
+PASSED r1/tests/test_local_80_final_binder_accounting_v2.py::test_entry_outside_lock_refused
+PASSED r1/tests/test_local_80_final_binder_accounting_v2.py::test_second_binder_and_thread_refused_while_locked
+PASSED r1/tests/test_local_80_final_binder_accounting_v2.py::test_record_from_other_frozen_set_refused
+PASSED r1/tests/test_local_80_final_binder_accounting_v2.py::test_tampered_and_duplicate_key_record_refused
+PASSED r1/tests/test_local_80_final_binder_accounting_v2.py::test_bound_alias_row_refused
+PASSED r1/tests/test_local_80_final_binder_accounting_v2.py::test_closed_R1_record_loss_refused
+PASSED r1/tests/test_local_80_final_binder_accounting_v2.py::test_closed_R1_self_consistent_replacement_refused
+PASSED r1/tests/test_local_80_final_binder_accounting_v2.py::test_closed_R1_journal_middle_edit_refused
+PASSED r1/tests/test_local_80_final_binder_accounting_v2.py::test_closed_R1_first_k_refused_after_start_event
+PASSED r1/tests/test_local_80_final_binder_accounting_v2.py::test_closed_R1_run_root_mismatch_refused
+PASSED r1/tests/test_local_80_final_binder_accounting_v2.py::test_RESIDUAL_R1_tail_truncation_plus_record_loss_rebinds
+PASSED r1/tests/test_local_80_final_binder_accounting_v2.py::test_RESIDUAL_R1_fresh_run_root_rebinds
+PASSED r1/tests/test_local_80_final_binder_accounting_v2.py::test_closed_R1_crash_between_record_and_journal_fails_closed
+PASSED r1/tests/test_local_80_final_binder_accounting_v2.py::test_closed_R2_caller_rows_refused
+PASSED r1/tests/test_local_80_final_binder_accounting_v2.py::test_closed_R2_script_edit_refused
+PASSED r1/tests/test_local_80_final_binder_accounting_v2.py::test_closed_R2_other_producer_refused
+PASSED r1/tests/test_local_80_final_binder_accounting_v2.py::test_closed_R2_binder_stamps_its_own_time
+PASSED r1/tests/test_local_80_final_binder_accounting_v2.py::test_closed_R2_slow_probe_refused
+PASSED r1/tests/test_local_80_final_binder_accounting_v2.py::test_closed_R2_clock_anomalies_refused[nan]
+PASSED r1/tests/test_local_80_final_binder_accounting_v2.py::test_closed_R2_clock_anomalies_refused[inf]
+PASSED r1/tests/test_local_80_final_binder_accounting_v2.py::test_closed_R2_clock_anomalies_refused[1766000000]
+PASSED r1/tests/test_local_80_final_binder_accounting_v2.py::test_closed_R2_clock_anomalies_refused[None]
+PASSED r1/tests/test_local_80_final_binder_accounting_v2.py::test_closed_R2_clock_anomalies_refused[True]
+PASSED r1/tests/test_local_80_final_binder_accounting_v2.py::test_RESIDUAL_R2_execute_is_injected
+PASSED r1/tests/test_local_80_final_binder_accounting_v2.py::test_closed_R3_unmatched_invocation_stops
+PASSED r1/tests/test_local_80_final_binder_accounting_v2.py::test_closed_R3_missing_event_stream_stops
+PASSED r1/tests/test_local_80_final_binder_accounting_v2.py::test_closed_R3_synthetic_needs_invalid_record
+PASSED r1/tests/test_local_80_final_binder_accounting_v2.py::test_closed_R3_two_synthetic_events_need_two_records
+PASSED r1/tests/test_local_80_final_binder_accounting_v2.py::test_closed_R3_sends_below_answered_stop
+PASSED r1/tests/test_local_80_final_binder_accounting_v2.py::test_closed_R3_production_without_records_stops
+PASSED r1/tests/test_local_80_final_binder_accounting_v2.py::test_R3_injected_manager_named
+PASSED r1/tests/test_local_80_final_binder_accounting_v2.py::test_NOTE_R3_required_flag_absent_is_not_production
+FAILED r1/tests/test_local_80_final_binder_accounting_v2.py::test_RESIDUAL_R2_subclass_passes_isinstance
+=================== 1 failed, 35 passed, 1 warning in 1.82s ====================
+rc=1

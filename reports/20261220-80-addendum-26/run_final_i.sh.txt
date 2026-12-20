@@ -1,0 +1,30 @@
+#!/bin/zsh
+# -80 final verdict: R1-R3 ported binder/accounting tests (no harness git needed), at a given research SHA.
+set -u
+SHA="$1"
+W=/Users/wongdowling/Documents/agent_paper_B-workers/local
+D="$W/.scratch/local-80-final"
+TIP="$W/.scratch/local-80-add24/tip-$SHA"
+OUT="$D/out-$SHA"
+PY="$W/.scratch/card40-venv/venv/bin/python"
+mkdir -p "$OUT"
+test -d "$TIP/r1" || { echo "run run_pre.sh first"; exit 2; }
+cp "$D"/indep/*.py "$TIP/r1/tests/"
+export AR_HARNESS_ROOT="$W/.scratch/local-80-add24/h9"
+export PYTHONPATH="$W/.scratch/local-80-add24/h9/src"
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1
+cd "$TIP"
+"$PY" -B -m pytest -p no:cacheprovider -v -rA r1/tests/test_local_80_final_binder_accounting_v2.py > "$OUT/binder-accounting-v2.log" 2>&1
+echo "rc=$?" >> "$OUT/binder-accounting-v2.log"
+tail -4 "$OUT/binder-accounting-v2.log"
+if [ -f r1/c3/b4f_busy.py ]; then
+  "$PY" -B -m pytest -p no:cacheprovider -v -rA r1/tests/test_local_80_final_busy_probe.py > "$OUT/busy-probe.log" 2>&1
+  echo "rc=$?" >> "$OUT/busy-probe.log"
+  tail -4 "$OUT/busy-probe.log"
+fi
+"$PY" -B -m pytest -p no:cacheprovider -v -rA r1/tests/test_local_80_final_schema_path_live_client.py > "$OUT/schema-path-live-client.log" 2>&1
+echo "rc=$?" >> "$OUT/schema-path-live-client.log"
+tail -4 "$OUT/schema-path-live-client.log"
+shasum -a 256 r1/c3/b4f_executor.py r1/c3/b4f_runner.py r1/c3/b4f_lane.py r1/c3/b4f_proposals.py r1/c3/b4f_busy.py r1/c3/b4f_busy_probe.sh r1/c3/d3/adapter.py r1/tests/test_b4f_harness_tree.py r1/tests/test_b4f_busy.py > "$OUT/code-SHA256SUMS" 2>/dev/null
+grep -n -A1 'PINNED_EXECUTOR_MODULE_SHA256 = ' r1/c3/b4f_runner.py >> "$OUT/code-SHA256SUMS"
+cat "$OUT/code-SHA256SUMS"

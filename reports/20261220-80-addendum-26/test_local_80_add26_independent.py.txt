@@ -1,0 +1,590 @@
+"""Local -80 add. 26: independent review of Compute's add. 80 unit at 232e8b6f4 (R6, R7, N5, C1, C2, C6). CPU only.
+
+Naming: test_closed_* / test_ok_* assert the intended behaviour; test_FINDING_* pass while a defect exists (they must
+fail once it is fixed); test_RESIDUAL_* document an accepted-or-open limit; test_NOTE_* record behaviour.
+No device, lease registry, model, server or remote host is touched: lanes parent and registry are tmp dirs; the
+probe output is canned (Compute's ``test_b4f_busy.output`` fixture) and parsed by the real ``b4f_busy.parse``.
+Real-checkout tests use LOCAL80_WT2 (derived checkout of the 9bb4168 pin tree minus .gitmodules) and restore it.
+"""
+from __future__ import annotations
+
+import functools
+import hashlib
+import importlib.util
+import inspect
+import json
+import os
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+from types import SimpleNamespace
+
+import pytest
+
+from r1.c3 import b4f_busy as B
+from r1.c3 import b4f_executor as E
+from r1.c3 import b4f_lane as L
+from r1.c3 import b4f_lane_launch as LL
+from r1.c3 import b4f_runner as R
+from r1.c3.d3 import audit as G6
+from r1.tests.test_b4f_busy import U, output
+
+REPO = Path(__file__).resolve().parents[2]
+WT2 = os.environ.get("LOCAL80_WT2")
+P2 = os.environ.get("LOCAL80_P2")
+TREE2 = os.environ.get("LOCAL80_TREE2")
+real = pytest.mark.skipif(not (WT2 and P2 and TREE2), reason="needs the LOCAL80_WT2 real checkout")
+PRIMARY = ["openml_breast_w", "openml_climate", "openml_credit_approval", "openml_ionosphere", "openml_sonar"]
+BW = "nodes/openml_breast_w/data_cache/openml/openml.org"
+BW_FOUR = [f"{BW}/api/v1/json/data/15.gz", f"{BW}/api/v1/json/data/features/15.gz",
+           f"{BW}/api/v1/json/data/qualities/15.gz", f"{BW}/data/v1/download/52350/breast-w.arff.gz"]
+
+
+# =============================================================================================== R6 gate
+
+@pytest.mark.parametrize("task", PRIMARY)
+def test_closed_r6_gate_refuses_each_primary_task_without_its_own_declared_file(task):
+    for bad in (None, {}, {f"nodes/{t}/data_cache/x.gz": "0" * 64 for t in PRIMARY if t != task},
+                {f"nodes/{task}/data_cachex/x.gz": "0" * 64}, {f"nodes/{task}x/data_cache/x.gz": "0" * 64},
+                {f"nodes/{task}/data_cache": "0" * 64}):
+        with pytest.raises(E.B4FHarnessRefusal, match="no declared data-cache file"):
+            E.declared_openml_cache_files(task, bad)
+    assert E.declared_openml_cache_files(task, {f"nodes/{task}/data_cache/a/b.gz": "0" * 64}) == 1
+
+
+def test_ok_r6_gate_non_openml_task_needs_nothing():
+    assert E.declared_openml_cache_files("digits_mlp", None) == 0
+
+
+def test_closed_r6_arm_checks_precede_any_consumer_write():
+    src = inspect.getsource(E.arm_executor)
+    body = src[src.index("harness_record = check_imported_harness("):]
+    i_root, i_decl = body.index("d3_manifest.data_cache_root is not None"), body.index("declared_openml_cache_files(")
+    assert 0 < i_root < i_decl
+    head = src[:src.index("harness_record = check_imported_harness(")]
+    # before the checks only reads: campaign_id(...), unit_root, admission_unit_id (comments stripped)
+    code = "\n".join(line.split("#")[0] for line in head.split('"""')[-1].splitlines())
+    writes = [w for w in ("write", "mkdir", "open(", "record_", "commit") if w in code]
+    assert writes == [], writes
+
+
+def test_closed_r6_audit_probe_refuses_the_old_cache_root(monkeypatch, tmp_path):
+    monkeypatch.setenv("B4F_AUDIT_PYTHON", sys.executable)
+    monkeypatch.setenv("B4F_AUDIT_HARNESS_ROOT", str(tmp_path))
+    monkeypatch.setenv("B4F_AUDIT_DATA_CACHE_ROOT", str(tmp_path))
+    with pytest.raises(Exception, match="B4F_AUDIT_DATA_CACHE_ROOT is not used"):
+        E.production_audit_environment_probe()
+
+
+def test_closed_r6_production_audit_runner_always_passes_the_stager(monkeypatch, tmp_path):
+    seen = {}
+
+    def fake_harness_runner(scratch, **kw):
+        seen.update(kw)
+        return lambda node, files, seeds: []
+
+    monkeypatch.setattr(E.G6, "harness_runner", fake_harness_runner)
+    monkeypatch.setattr(E, "production_audit_environment_probe",
+                        lambda: {"python": sys.executable, "harness_root": str(tmp_path)})
+    monkeypatch.setattr(E, "_production_audit_scratch_root", lambda: tmp_path / "scratch")
+    monkeypatch.setattr(E, "_PRODUCTION_AUDIT_RUNNERS", {})
+    E.production_audit_runner("openml_sonar", {}, [1])
+    stager = seen["prepare_cache"]
+    assert stager is not None and stager.__qualname__.startswith("b4f_audit_cache_stager")
+
+
+def test_closed_r6_run_config_skips_the_L8_fallback_when_a_stager_is_given():
+    src = inspect.getsource(sys.modules["r1.c3.audit"].run_config) if "r1.c3.audit" in sys.modules else \
+        inspect.getsource(__import__("r1.c3.audit", fromlist=["run_config"]).run_config)
+    prep = src[src.index("def prepare_node():"):src.index("check_cache = prepare_node()")]
+    assert prep.index("return prepare_cache(node_dir)") < prep.index("PILOT_DATA_CACHE")
+    loop = src[src.index("for i, s in enumerate(seeds):"):]
+    assert loop.index("res = worker.run_trial_at_seed") < loop.index("check_cache()")
+
+
+# =============================================================================================== R6 stager
+
+def _cache_pair(tmp_path, node="openml_sonar"):
+    h = tmp_path / "h"
+    src = h / "nodes" / node / "data_cache" / "openml"
+    (src / "d").mkdir(parents=True)
+    (src / "a.gz").write_bytes(b"A" * 10)
+    (src / "d" / "b.arff.gz").write_bytes(b"B" * 20)
+    work = tmp_path / "w" / node
+    shutil.copytree(h / "nodes" / node, work)
+    return h, work
+
+
+def test_closed_r6_stager_equal_copy_then_every_seed_rechecked(tmp_path):
+    h, work = _cache_pair(tmp_path)
+    check = E.b4f_audit_cache_stager(h)(work)
+    check()
+    f = work / "data_cache" / "openml" / "a.gz"
+    f.write_bytes(b"A" * 9 + b"X")
+    with pytest.raises(G6.AuditStop, match="changed during the fit"):
+        check()
+    f.write_bytes(b"A" * 10)
+    check()
+    (work / "data_cache" / "openml" / "extra").write_bytes(b"")
+    with pytest.raises(G6.AuditStop, match="changed during the fit"):
+        check()
+    (work / "data_cache" / "openml" / "extra").unlink()
+    (work / "data_cache" / "openml" / "d" / "b.arff.gz").unlink()
+    with pytest.raises(G6.AuditStop, match="changed during the fit"):
+        check()
+
+
+def test_closed_r6_stager_refuses_differing_copy_links_and_empty_source(tmp_path):
+    h, work = _cache_pair(tmp_path)
+    (work / "data_cache" / "openml" / "a.gz").write_bytes(b"other")
+    with pytest.raises(G6.AuditStop, match="differs from the verified harness cache"):
+        E.b4f_audit_cache_stager(h)(work)
+    (work / "data_cache" / "openml" / "a.gz").unlink()
+    (work / "data_cache" / "openml" / "a.gz").symlink_to(h / "nodes/openml_sonar/data_cache/openml/a.gz")
+    with pytest.raises(G6.AuditStop, match="link"):
+        E.b4f_audit_cache_stager(h)(work)
+    shutil.rmtree(work / "data_cache")
+    (work / "data_cache").symlink_to(h / "nodes/openml_sonar/data_cache")
+    with pytest.raises(G6.AuditStop, match="not a plain directory"):
+        E.b4f_audit_cache_stager(h)(work)
+    empty = tmp_path / "e"
+    (empty / "nodes/openml_sonar/data_cache").mkdir(parents=True)
+    with pytest.raises(G6.AuditStop, match="empty"):
+        E.b4f_audit_cache_stager(empty)(tmp_path / "w2" / "openml_sonar")
+    assert E.b4f_audit_cache_stager(h)(tmp_path / "w" / "digits_mlp") is None
+
+
+def test_NOTE_stager_compares_with_the_live_harness_bytes_not_the_declared_digests(tmp_path):
+    """The stager's reference is the harness file tree at stage time. Placeholder-only caches (.gitkeep, .gitignore)
+    pass it, and so would harness bytes changed after the audit-root check; both are excluded upstream (the
+    declared-file gate plus verify_harness_tree just before the fits). Passing the declared map into the stager
+    would make it self-sufficient."""
+    h = tmp_path / "h"
+    (h / "nodes/openml_sonar/data_cache").mkdir(parents=True)
+    (h / "nodes/openml_sonar/data_cache/.gitkeep").write_bytes(b"")
+    work = tmp_path / "w" / "openml_sonar"
+    shutil.copytree(h / "nodes/openml_sonar", work)
+    assert callable(E.b4f_audit_cache_stager(h)(work))
+
+
+# =============================================================================================== R6 on a real checkout
+
+def _plant(rels, data=None):
+    out = {}
+    for i, rel in enumerate(rels):
+        p = Path(WT2) / rel
+        p.parent.mkdir(parents=True, exist_ok=True)
+        b = (data or {}).get(rel, f"local80 add26 synthetic {i} {rel}\n".encode())
+        p.write_bytes(b)
+        out[rel] = hashlib.sha256(b).hexdigest()
+    return out
+
+
+def _unplant():
+    shutil.rmtree(Path(WT2) / "nodes/openml_breast_w/data_cache", ignore_errors=True)
+    subprocess.run(["git", "-C", WT2, "reset", "-q"], check=True)
+    st = subprocess.run(["git", "-C", WT2, "status", "--porcelain=v1", "--untracked-files=all", "--ignored=matching"],
+                        capture_output=True, text=True, check=True).stdout
+    assert st == "", st
+
+
+def _check(monkeypatch, mapping):
+    monkeypatch.setenv("AR_HARNESS_ROOT", WT2)
+    return E.check_imported_harness(SimpleNamespace(harness_commit=P2), harness_root=WT2, expected_commit=P2,
+                                    expected_files={}, imported_root=WT2, expected_tree=TREE2,
+                                    data_cache_sha256=mapping)
+
+
+@real
+def test_closed_r6_status_admits_exactly_the_declared_untracked_files(monkeypatch):
+    try:
+        m = _plant(BW_FOUR)
+        st = subprocess.run(["git", "-C", WT2, "status", "--porcelain=v1", "--untracked-files=all"],
+                            capture_output=True, text=True, check=True).stdout.splitlines()
+        assert sorted(st) == sorted(f"?? {r}" for r in BW_FOUR)          # breast_w has no ignore rule in the pin
+        rec = _check(monkeypatch, m)
+        assert rec["data_cache_files"] == 4 and rec["dirty"] is False
+        assert E.declared_openml_cache_files("openml_breast_w", m) == 4
+        # an undeclared neighbour, a 3-of-4 map, a wrong digest, an intent-to-add entry: all refused
+        extra = Path(WT2) / BW / "api/v1/json/data/16.gz"
+        extra.write_bytes(b"x")
+        with pytest.raises(E.B4FHarnessRefusal):
+            _check(monkeypatch, m)
+        extra.unlink()
+        with pytest.raises(E.B4FHarnessRefusal):
+            _check(monkeypatch, {k: v for k, v in m.items() if k != BW_FOUR[0]})
+        with pytest.raises(E.B4FHarnessRefusal, match="sha256"):
+            _check(monkeypatch, dict(m, **{BW_FOUR[1]: "0" * 64}))
+        subprocess.run(["git", "-C", WT2, "add", "-N", BW_FOUR[2]], check=True)
+        with pytest.raises(E.B4FHarnessRefusal):
+            _check(monkeypatch, m)
+    finally:
+        _unplant()
+
+
+@real
+def test_RESIDUAL_r6_one_declared_file_passes_the_gate_and_sklearn_then_goes_to_the_network(monkeypatch, tmp_path):
+    """The gate asks for >= 1 declared file per OpenML task. A map naming only the ARFF passes the gate, the tree
+    check and the status check; fetch_openml (sklearn 1.10, download_if_missing=True by default, as in the node's
+    benchmark.py) then requests the missing description JSON from openml.org. The no-network property therefore
+    rests on the frozen map being complete (4 files per task, as in Compute's proposal), not on the code."""
+    arff = BW_FOUR[3]
+    try:
+        m = _plant([arff])
+        assert _check(monkeypatch, m)["data_cache_files"] == 1
+        assert E.declared_openml_cache_files("openml_breast_w", m) == 1
+        home = tmp_path / "data_cache"
+        shutil.copytree(Path(WT2) / "nodes/openml_breast_w/data_cache", home)
+    finally:
+        _unplant()
+    import sklearn
+    import sklearn.datasets._openml as O
+    assert hasattr(O, "urlopen")
+    requested = []
+
+    class Blocked(Exception):
+        pass
+
+    def no_network(req, *a, **kw):
+        requested.append(getattr(req, "full_url", req))
+        raise Blocked(requested[-1])
+
+    monkeypatch.setattr(O, "urlopen", no_network)
+    with pytest.raises(Blocked):
+        sklearn.datasets.fetch_openml(data_id=15, as_frame=True, parser="auto", data_home=str(home), n_retries=1, delay=0.01)
+    assert requested and "api/v1/json/data/15" in requested[0], requested
+
+
+# =============================================================================================== C1 identity
+
+def _dirs(tmp_path):
+    parent, registry = tmp_path / "lanes", tmp_path / "leases"
+    parent.mkdir(exist_ok=True)
+    registry.mkdir(exist_ok=True)
+    return parent, registry
+
+
+def test_closed_c1_production_factories_bind_the_pinned_objects(tmp_path):
+    parent, registry = _dirs(tmp_path)
+    b = LL.production_binder("lane-a", lanes_parent=parent, registry=registry)
+    p = LL.production_probe()
+    assert type(b) is L.LaneBinder and type(p) is L.PinnedProbe
+    assert b._execute is B.run_local and b._parse is B.parse and callable(b._prior_starts)
+    assert p._execute is B.run_local and p._parse is B.parse
+    assert hashlib.sha256(LL.PROBE_SCRIPT.read_bytes()).hexdigest() == LL.PROBE_SHA256 == b.probe_sha256
+    assert b.ordered == tuple(B.FROZEN_ORDER) or list(b.ordered) == list(B.FROZEN_ORDER)
+    assert LL.REGISTRY.as_posix().encode() in LL.PROBE_SCRIPT.read_bytes()
+
+
+@pytest.mark.parametrize("swap", ["execute_wrapper", "parse_partial", "both_other"])
+def test_closed_c1_identity_refuses_before_the_producer_runs(tmp_path, swap):
+    parent, registry = _dirs(tmp_path)
+    (parent / "lane-a").mkdir()
+    b = LL.production_binder("lane-a", lanes_parent=parent, registry=registry)
+    calls = []
+
+    def ex(script):
+        calls.append(1)
+        return output()
+
+    execute = {"execute_wrapper": ex, "parse_partial": B.run_local, "both_other": ex}[swap]
+    parse = {"execute_wrapper": B.parse, "parse_partial": functools.partial(B.parse),
+             "both_other": functools.partial(B.parse)}[swap]
+    with b.locked(), pytest.raises(ValueError, match="not the bound ones"):
+        b.entry(L.PinnedProbe(LL.PROBE_SCRIPT, LL.PROBE_SHA256, execute, parse))
+    assert calls == [] and not b.record_path.exists()
+
+
+def test_closed_c1_execute_and_parse_must_come_together(tmp_path):
+    with pytest.raises(ValueError, match="bound together"):
+        L.LaneBinder(tmp_path / "x", list(B.FROZEN_ORDER), lane_id="x", probe_sha256=LL.PROBE_SHA256,
+                     execute=B.run_local)
+    with pytest.raises(ValueError, match="pinned types"):
+        LL.LaneSession(object(), LL.production_probe())
+
+
+# =============================================================================================== C1 session order
+
+class LeaseFeed:
+    """Injected execute: canned GPU state plus the registry listing as it is at probe time."""
+
+    def __init__(self, registry, log, **kw):
+        self.registry, self.log, self.kw = Path(registry), log, kw
+
+    def __call__(self, script_bytes):
+        assert script_bytes == LL.PROBE_SCRIPT.read_bytes()
+        names = sorted(os.listdir(self.registry))
+        self.log.append(("probe", names))
+        return output(leases=names, **self.kw)
+
+
+def _session(tmp_path, lane_id, feed_kw=None, log=None):
+    parent, registry = _dirs(tmp_path)
+    root = LL.run_root(lane_id, parent)
+    root.mkdir(exist_ok=True)
+    log = [] if log is None else log
+    feed = LeaseFeed(registry, log, **(feed_kw or {}))
+    binder = L.LaneBinder(root, list(B.FROZEN_ORDER), lane_id=lane_id, probe_sha256=LL.PROBE_SHA256,
+                          execute=feed, parse=B.parse,
+                          prior_starts=lambda: LL.durable_starts(lane_id, lanes_parent=parent, registry=registry))
+    probe = L.PinnedProbe(LL.PROBE_SCRIPT, LL.PROBE_SHA256, feed, B.parse)
+    return LL.LaneSession(binder, probe, registry=registry), registry, log, feed
+
+
+def _ev(s):
+    return [e["event"] for e in s.binder._read_journal()]
+
+
+def test_closed_c1_acquire_order_entry_lease_acquire_note(tmp_path):
+    s, registry, log, _ = _session(tmp_path, "lane-a")
+
+    def acquire_card(u):
+        log.append(("acquire_card", u, sorted(os.listdir(registry)), _ev(s)))
+
+    u = s.acquire("unit-1", acquire_card=acquire_card)
+    assert u == U[5]
+    assert log[0] == ("probe", [])
+    assert log[1] == ("acquire_card", u, [f"{u}.lane-a"], ["open", "bound"])
+    assert _ev(s) == ["open", "bound", "acquisition"] and sorted(os.listdir(registry)) == [f"{u}.lane-a"]
+    lease = json.loads((registry / f"{u}.lane-a").read_text())
+    assert lease == {"uuid": u, "lane_id": "lane-a", "unit_id": "unit-1"}
+    assert oct((registry / f"{u}.lane-a").stat().st_mode & 0o777) == "0o600"
+
+
+def test_closed_c1_a_lease_is_busy_for_every_other_lane(tmp_path):
+    log = []
+    a, registry, _, _ = _session(tmp_path, "lane-a", log=log)
+    b, _, _, _ = _session(tmp_path, "lane-b", log=log)
+    ua = a.acquire("ua")
+    ub = b.acquire("ub")
+    assert ua == U[5] and ub != ua and ub == B.FROZEN_ORDER[1]
+    a.release("ua", {"released": True})
+    assert sorted(os.listdir(registry)) == [f"{ub}.lane-b"]
+    b.release("ub", {"released": True})
+    assert os.listdir(registry) == []
+    assert _ev(a)[-1] == "release" and _ev(b)[-1] == "release"
+
+
+@pytest.mark.parametrize("exc", [RuntimeError("driver"), KeyboardInterrupt()])
+def test_closed_c1_failed_acquire_card_removes_the_lease_and_keeps_the_binding(tmp_path, exc):
+    s, registry, _, _ = _session(tmp_path, "lane-a")
+
+    def boom(u):
+        raise exc
+
+    with pytest.raises(type(exc)):
+        s.acquire("u1", acquire_card=boom)
+    assert os.listdir(registry) == [] and s.uuid is None and s.lease is None
+    assert _ev(s) == ["open", "bound"]
+    assert s.acquire("u1") == U[5]           # retry re-probes the bound card only
+    assert _ev(s) == ["open", "bound", "acquisition"]
+
+
+def test_closed_c1_failed_note_removes_the_lease(tmp_path, monkeypatch):
+    s, registry, _, _ = _session(tmp_path, "lane-a")
+
+    def bad_note(*a, **kw):
+        raise OSError("journal disk full")
+
+    monkeypatch.setattr(s.binder, "note", bad_note)
+    with pytest.raises(OSError):
+        s.acquire("u1")
+    assert os.listdir(registry) == [] and s.uuid is None
+
+
+def test_closed_c1_hold_writes_nothing(tmp_path):
+    s, registry, log, feed = _session(tmp_path, "lane-a")
+    u = s.acquire("u1")
+    s.release("u1", {"released": True})
+    before = {p.name: p.read_bytes() for p in s.binder.dir.iterdir() if p.is_file()}
+    idx = {v: k for k, v in U.items()}[u]
+    feed.kw = {"used": {idx: 900}, "apps": [(idx, 77)], "pids": [(idx, 77, "C")]}
+    assert s.acquire("u2") is None
+    assert os.listdir(registry) == [] and s.uuid is None
+    after = {p.name: p.read_bytes() for p in s.binder.dir.iterdir() if p.is_file()}
+    assert after == before
+
+
+def test_closed_c1_runner_type_checks_and_release_error_keeps_the_lease(tmp_path, monkeypatch):
+    s, registry, _, _ = _session(tmp_path, "lane-a")
+    u = s.acquire("u")
+    ecfg = {"schema": "paperb_b4f_executor_config/v1", "proposer_manifest": {"proposer": {}},
+            "audit_environment_probe": lambda: {"ok": True}}
+
+    class Sub(LL.LaneSession):
+        pass
+
+    sub = Sub.__new__(Sub)
+    sub.__dict__.update(s.__dict__)
+    with pytest.raises(R.B4FRunnerError, match="bound card"):
+        R.B4FUnitRunner(unit_id="u", attempt_id="u__a01", host="ada_server", card=u,
+                        attempt_root=s.attempts_root / "u__a01", lane=sub, executor_config=ecfg)
+    with pytest.raises(R.B4FRunnerError, match="attempts root"):
+        R.B4FUnitRunner(unit_id="u", attempt_id="u__a01", host="ada_server", card=u,
+                        attempt_root=s.attempts_root / "x" / "u__a01", lane=s, executor_config=ecfg)
+    runner = R.B4FUnitRunner(unit_id="u", attempt_id="u__a01", host="ada_server", card=u,
+                             attempt_root=s.attempts_root / "u__a01", lane=s, executor_config=ecfg,
+                             release_primary=lambda unit, reason: {"released": True},
+                             release_fallback=lambda unit, reason: {"released": True})
+    monkeypatch.setattr(s, "release", lambda *a, **kw: (_ for _ in ()).throw(OSError("unlink failed")))
+    res = runner._bounded_release_unit("test")
+    assert res.get("released") and "OSError: unlink failed" in res.get("lane_release_error", "")
+    assert os.listdir(registry) == [f"{u}.lane-a"]       # fail-closed: the card stays busy for every lane
+
+
+def _load_wrapper():
+    spec = importlib.util.spec_from_file_location("_b4f_wrapper_l26", REPO / "tools" / "b4f_job_wrapper.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def test_closed_c1_every_child_of_the_unit_sees_only_the_bound_uuid(tmp_path, monkeypatch):
+    from r1.tests.test_b4f_lane_launch import Clock, _wrapper_config
+    monkeypatch.delenv("CUDA_VISIBLE_DEVICES", raising=False)
+    wrapper_mod = _load_wrapper()
+    s, registry, _, _ = _session(tmp_path, "lane-a",
+                                 feed_kw={"used": {5: 900}, "apps": [(5, 11)], "pids": [(5, 11, "C")]})
+    seen = []
+
+    def arm(**kw):
+        out = subprocess.run([sys.executable, "-c", "import os; print(os.environ.get('CUDA_VISIBLE_DEVICES'))"],
+                             capture_output=True, text=True, check=True).stdout.strip()
+        seen.append(out)
+
+    w = wrapper_mod.B4FJobWrapper(_wrapper_config(tmp_path, s), release_primary=lambda u, r: {"released": True},
+                                  release_fallback=lambda u, r: {"released": True}, arm_executor=arm,
+                                  audit_executor=lambda **kw: None, clock=Clock(), heartbeat_interval_s=0.02)
+    w.lane_session = s
+    assert w.run()["status"] == "complete"
+    assert seen == [U[6]] * 4 and os.listdir(registry) == []
+
+
+def test_FINDING_c1_ada_refusal_keys_on_the_config_host_string(tmp_path):
+    """A non-lane launch with a configured card is refused only if the config's host string contains 'ada'. The
+    launch configs use the alias 'ada_server'; Ada's own hostname is 'ucrtasl' (STATE 20 Dec 01:20). A config that
+    names the machine by hostname (or any alias without 'ada') bypasses the lane binder and runs on a configured
+    card. The refusal should key on the executing host or on the Ada root (e.g. LL.ADA_ROOT), not on free text."""
+    from r1.tests.test_b4f_lane_launch import _wrapper_config
+    wrapper_mod = _load_wrapper()
+    s, *_ = _session(tmp_path, "lane-a")
+    cfg = _wrapper_config(tmp_path, s, card=U[5])
+    for k in ("placement", "lane_id"):
+        cfg.pop(k)
+    cfg.update(host="ucrtasl", copy_host="ucrtasl", host_free_bytes={"ucrtasl": 1 << 34},
+               host_free_entries={"ucrtasl": 2_000_000})
+    kw = dict(release_primary=lambda u, r: {"released": True}, release_fallback=lambda u, r: {"released": True},
+              arm_executor=lambda **k: None, audit_executor=lambda **k: None)
+    w = wrapper_mod.B4FJobWrapper(cfg, **kw)
+    assert w.ada_lane is False and w.config["card"] == U[5]   # accepted: no lane, card from the config
+    cfg2 = dict(cfg, host="ada_server", copy_host="ada_server")
+    with pytest.raises(wrapper_mod.B4FLaunchBindingError, match="placement ada_lane"):
+        wrapper_mod.B4FJobWrapper(cfg2, **kw)
+
+
+# =============================================================================================== C2
+
+def test_FINDING_c2_dotted_lane_id_hides_its_own_registry_entry(tmp_path):
+    """_LANE admits '.', and b4f_busy.parse accepts '<uuid>.<lane id with dots>'. durable_starts reads the lane id
+    as name.partition('.')[2].split('.')[0], so the lane 'b4f.L1' never sees its own lease. With journal and
+    record lost (the C2 case) and the lane's own lease still present, first_k then binds a DIFFERENT card:
+    the mid-lane substitution the registry evidence is meant to stop. Fix: name.partition('.')[2] == lane_id
+    (or forbid '.' in lane ids)."""
+    for lane, refused in (("b4f-L1", True), ("b4f.L1", False)):
+        sub = tmp_path / lane
+        sub.mkdir()
+        parent, registry = _dirs(sub)
+        (registry / f"{U[5]}.{lane}").write_text("{}")
+        starts = LL.durable_starts(lane, lanes_parent=parent, registry=registry)
+        assert any(x.startswith("registry:") for x in starts) is refused, starts
+        s, _, _, _ = _session(sub, lane)
+        if refused:
+            with pytest.raises(ValueError, match="durable records show a start"):
+                s.acquire("u2")
+        else:
+            u = s.acquire("u2")
+            assert u is not None and u != U[5]          # its own lease made U[5] busy: another card is bound
+    assert B.parse(output(leases=[f"{U[5]}.b4f.L1"]))[U[5]]["leases"] == 1
+
+
+def test_RESIDUAL_c2_renamed_run_root_reopens_first_k_and_journal_starts_has_no_caller(tmp_path):
+    """After a released unit, renaming the run root to a name that does not start with the lane id removes all
+    three on-host evidences (registry empty after release, attempts moved away, no prefixed sibling). first_k is
+    then allowed and binds another card if the old one is busy. journal_starts (compute journal, submit host) would
+    catch it, but nothing on the launch or submit path calls it at 232e8b6f4. Needs the call wired in (or a durable
+    per-lane marker outside the run root), or an 8h r3 rule forbidding moves plus the submit-host check."""
+    s, registry, _, feed = _session(tmp_path, "lane-a")
+    u = s.acquire("u1")
+    (s.attempts_root / "u1__a01").mkdir(parents=True)
+    s.campaign_start("b4f:K:u1")
+    s.release("u1", {"released": True})
+    parent = s.binder.dir.parent
+    assert LL.durable_starts("lane-a", lanes_parent=parent, registry=registry)
+    (parent / "lane-a").rename(parent / "old-lane-a")
+    assert LL.durable_starts("lane-a", lanes_parent=parent, registry=registry) == []
+    idx = {v: k for k, v in U.items()}[u]
+    s2, _, _, _ = _session(tmp_path, "lane-a",
+                           feed_kw={"used": {idx: 900}, "apps": [(idx, 9)], "pids": [(idx, 9, "C")]})
+    u2 = s2.acquire("u2")
+    assert u2 is not None and u2 != u
+    callers = subprocess.run(["grep", "-rn", "journal_starts(", str(REPO / "r1" / "c3"), str(REPO / "tools")],
+                             capture_output=True, text=True).stdout.splitlines()
+    assert [c for c in callers if "def journal_starts" not in c] == []
+
+
+def test_NOTE_c2_prefix_rule_blocks_a_lane_whose_id_prefixes_another(tmp_path):
+    parent, registry = _dirs(tmp_path)
+    (parent / "L10").mkdir()
+    assert LL.durable_starts("L1", lanes_parent=parent, registry=registry) == ["lanes_parent:L10"]
+
+
+def test_ok_c2_unreadable_or_missing_evidence_counts(tmp_path):
+    parent, registry = _dirs(tmp_path)
+    assert LL.durable_starts("lane-a", lanes_parent=parent, registry=tmp_path / "nope") == \
+        [f"registry missing:{tmp_path / 'nope'}"]
+    (parent / "lane-a" / "attempts").mkdir(parents=True)
+    assert LL.durable_starts("lane-a", lanes_parent=parent, registry=registry) == []
+    (parent / "lane-a" / "attempts" / "x").mkdir()
+    assert LL.durable_starts("lane-a", lanes_parent=parent, registry=registry) == ["attempt:x"]
+
+
+# =============================================================================================== R7, N5, C6
+
+@pytest.mark.parametrize("line", [b"Process ID                        : N/A",
+                                  b"Process ID                        : 4242 x",
+                                  b"Process ID                        : -1",
+                                  b"Process ID                        :",
+                                  b"Process ID                        : 4242.0"])
+def test_closed_r7_every_unparseable_process_id_line_refuses(line):
+    text = output(pids=[(6, 4242, "C")]).replace(b"Process ID                        : 4242", line)
+    with pytest.raises(ValueError, match="unparseable PIDS process line"):
+        B.parse(text)
+
+
+def test_ok_r7_trailing_whitespace_still_parses():
+    text = output(pids=[(6, 4242, "C")]).replace(b": 4242", b": 4242   ")
+    assert B.parse(text)[U[6]]["processes"] == 1
+
+
+def test_closed_n5_subclass_without_override_is_refused(tmp_path):
+    s, _, _, feed = _session(tmp_path, "lane-a")
+
+    class Same(L.PinnedProbe):
+        pass
+
+    with s.binder.locked(), pytest.raises(ValueError, match="pinned producer"):
+        s.binder.entry(Same(LL.PROBE_SCRIPT, LL.PROBE_SHA256, feed, B.parse))
+
+
+def test_closed_c6_wrapper_main_environment_reaches_a_child(monkeypatch, tmp_path):
+    wrapper_mod = _load_wrapper()
+    monkeypatch.delenv("PYTHONDONTWRITEBYTECODE", raising=False)
+    monkeypatch.setenv("PYTHONPYCACHEPREFIX", str(tmp_path / "pyc"))
+    with pytest.raises(FileNotFoundError):
+        wrapper_mod.main(["--launch-config", str(tmp_path / "missing.json")])
+    out = subprocess.run([sys.executable, "-c",
+                          "import os, sys; print(sys.flags.dont_write_bytecode, os.environ.get('PYTHONPYCACHEPREFIX'))"],
+                         capture_output=True, text=True, check=True).stdout.split()
+    assert out == ["1", "None"]
+    assert E._bytecode_rule_refusal() is None

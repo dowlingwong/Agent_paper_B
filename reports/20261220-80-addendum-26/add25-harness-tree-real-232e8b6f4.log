@@ -1,0 +1,118 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.12.8, pytest-9.2.0, pluggy-1.7.0 -- /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/card40-venv/venv/bin/python
+rootdir: /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/local-80-add24/tip-232e8b6f4120ab8c354eb37fffdbbae4701656c1
+configfile: pyproject.toml
+plugins: anyio-4.14.2, langsmith-0.8.3
+collecting ... collected 42 items
+
+r1/tests/test_local_80_final_harness_tree_real.py::test_pin_tree_constant_matches_object_database PASSED [  2%]
+r1/tests/test_local_80_final_harness_tree_real.py::test_blob_id_matches_git_hash_object_no_filters PASSED [  4%]
+r1/tests/test_local_80_final_harness_tree_real.py::test_derived_tree_is_pin_minus_gitmodules PASSED [  7%]
+r1/tests/test_local_80_final_harness_tree_real.py::test_clean_real_checkout_passes_with_505_entries PASSED [  9%]
+r1/tests/test_local_80_final_harness_tree_real.py::test_check_imported_harness_records_tree_and_count_n4 PASSED [ 11%]
+r1/tests/test_local_80_final_harness_tree_real.py::test_closed_real_pin_sparse_checkout_refused_on_tag PASSED [ 14%]
+r1/tests/test_local_80_final_harness_tree_real.py::test_closed_assume_unchanged_src_edit PASSED [ 16%]
+r1/tests/test_local_80_final_harness_tree_real.py::test_closed_skip_worktree_src_edit PASSED [ 19%]
+r1/tests/test_local_80_final_harness_tree_real.py::test_closed_content_checked_even_if_tags_cleared_after_edit PASSED [ 21%]
+r1/tests/test_local_80_final_harness_tree_real.py::test_closed_excluded_shadow_package PASSED [ 23%]
+r1/tests/test_local_80_final_harness_tree_real.py::test_closed_stale_pyc_in_ignored_pycache PASSED [ 26%]
+r1/tests/test_local_80_final_harness_tree_real.py::test_closed_bytecode_rule_refuses_writes_and_prefix PASSED [ 28%]
+r1/tests/test_local_80_final_harness_tree_real.py::test_closed_assume_unchanged_node_training_code PASSED [ 30%]
+r1/tests/test_local_80_final_harness_tree_real.py::test_closed_excluded_extra_file_in_node_dir PASSED [ 33%]
+r1/tests/test_local_80_final_harness_tree_real.py::test_closed_same_size_edit_with_restored_mtime PASSED [ 35%]
+r1/tests/test_local_80_final_harness_tree_real.py::test_closed_node_directory_replaced_by_symlink_to_identical_copy PASSED [ 38%]
+r1/tests/test_local_80_final_harness_tree_real.py::test_closed_gitlink_with_content_refused PASSED [ 40%]
+r1/tests/test_local_80_final_harness_tree_real.py::test_closed_extra_index_entry_refused PASSED [ 42%]
+r1/tests/test_local_80_final_harness_tree_real.py::test_closed_undeclared_cache_file_refused_and_declared_one_admitted PASSED [ 45%]
+r1/tests/test_local_80_final_harness_tree_real.py::test_RESIDUAL_external_data_cache_root_unverified_for_nodes_without_pinned_cache_dir PASSED [ 47%]
+r1/tests/test_local_80_final_harness_tree_real.py::test_RESIDUAL_external_cache_ignored_for_nodes_with_pinned_placeholder_dir PASSED [ 50%]
+r1/tests/test_local_80_final_harness_tree_real.py::test_RESIDUAL_audit_pilot_cache_path_cannot_be_declared PASSED [ 52%]
+r1/tests/test_local_80_final_harness_tree_real.py::test_closed_declared_map_cannot_name_code_or_pin_paths[nodes/openml_sonar/data_cache/.gitkeep] PASSED [ 54%]
+r1/tests/test_local_80_final_harness_tree_real.py::test_closed_declared_map_cannot_name_code_or_pin_paths[nodes/digits_mlp/train.py] PASSED [ 57%]
+r1/tests/test_local_80_final_harness_tree_real.py::test_closed_declared_map_cannot_name_code_or_pin_paths[nodes/openml_sonar/data_cache/x.py] PASSED [ 59%]
+r1/tests/test_local_80_final_harness_tree_real.py::test_closed_declared_map_cannot_name_code_or_pin_paths[nodes/openml_sonar/data_cache/__init__.py] PASSED [ 61%]
+r1/tests/test_local_80_final_harness_tree_real.py::test_closed_declared_map_cannot_name_code_or_pin_paths[nodes/openml_sonar/data_cache/site.pth] PASSED [ 64%]
+r1/tests/test_local_80_final_harness_tree_real.py::test_closed_declared_map_cannot_name_code_or_pin_paths[nodes/openml_sonar/data_cache/__pycache__/x.cpython-312.pyc] PASSED [ 66%]
+r1/tests/test_local_80_final_harness_tree_real.py::test_closed_declared_map_cannot_name_code_or_pin_paths[nodes/openml_sonar/data_cache/x.pyo] PASSED [ 69%]
+r1/tests/test_local_80_final_harness_tree_real.py::test_closed_declared_map_cannot_name_code_or_pin_paths[nodes/openml_sonar/data_cache/../train.py] PASSED [ 71%]
+r1/tests/test_local_80_final_harness_tree_real.py::test_closed_declared_map_cannot_name_code_or_pin_paths[nodes/openml_sonar/data_cache/.git/config] PASSED [ 73%]
+r1/tests/test_local_80_final_harness_tree_real.py::test_closed_declared_map_cannot_name_code_or_pin_paths[nodes/openml_sonar/data_cache] PASSED [ 76%]
+r1/tests/test_local_80_final_harness_tree_real.py::test_closed_declared_map_cannot_name_code_or_pin_paths[src/autoresearch/data_cache/x.arff] PASSED [ 78%]
+r1/tests/test_local_80_final_harness_tree_real.py::test_closed_declared_map_cannot_name_code_or_pin_paths[nodes//data_cache/x.arff] PASSED [ 80%]
+r1/tests/test_local_80_final_harness_tree_real.py::test_closed_declared_cache_symlink_to_code_refused PASSED [ 83%]
+r1/tests/test_local_80_final_harness_tree_real.py::test_NOTE_declared_map_admits_other_binary_suffixes_only_by_digest PASSED [ 85%]
+r1/tests/test_local_80_final_harness_tree_real.py::test_closed_audit_root_must_equal_arm_root PASSED [ 88%]
+r1/tests/test_local_80_final_harness_tree_real.py::test_closed_production_runner_needs_env_root PASSED [ 90%]
+r1/tests/test_local_80_final_harness_tree_real.py::test_closed_audit_root_other_revision_refused PASSED [ 92%]
+r1/tests/test_local_80_final_harness_tree_real.py::test_closed_audit_root_modified_node_refused PASSED [ 95%]
+r1/tests/test_local_80_final_harness_tree_real.py::test_audit_record_carries_root_commit_tree PASSED [ 97%]
+r1/tests/test_local_80_final_harness_tree_real.py::test_production_audit_runner_never_uses_audit_data_cache_root FAILED [100%]
+
+=================================== FAILURES ===================================
+________ test_production_audit_runner_never_uses_audit_data_cache_root _________
+
+    def test_production_audit_runner_never_uses_audit_data_cache_root():
+        """B4F_AUDIT_DATA_CACHE_ROOT is probed as a directory but production_audit_runner builds
+        G6.harness_runner(scratch) without prepare_cache, so that root is never read."""
+        import inspect
+        src = inspect.getsource(E.production_audit_runner)
+>       assert "harness_runner(scratch)" in src and "prepare_cache" not in src
+E       assert ('harness_runner(scratch)' in 'def production_audit_runner(node: str, files: Mapping[str, str],\n                            seeds: Sequence[int]) -> list[Any]:\n    """Pinned production ``audit_runner`` for the §4F audit executor.\n\n    Uses the released D.3 ``harness_runner`` (the ``r1.c3.audit.run_config``\n    path used by §4A) with the pinned audit environment validated by\n    :func:`production_audit_environment_probe`: the worker interpreter must be\n    the running interpreter, the harness root is taken from\n    ``B4F_AUDIT_HARNESS_ROOT``, and the process scratch root is private.\n    """\n    probe = production_audit_environment_probe()\n    harness_root = str(Path(probe["harness_root"]).resolve())\n    worker_python = str(Path(probe["python"]).resolve())\n    current_python = str(Path(sys.executable).resolve())\n    if current_python != worker_python:\n        raise G.B4FEnvironmentRefusal(\n            "audit worker python differs from the running interpreter")\n    scratch = _production_audit_scratch_root()\n    key = (harness_root, str(scratch), worker_python)\n    runner = _PRODUCTION_AUDIT_RUNNERS.get(key)\n    if runner is None:\n        # Addendum 80 R6: always stage caches through the verifying stager, so run_config\'s\n        # fallback to the L8 pilot cache path is never reached.\n        runner = G6.harness_runner(scratch, prepare_cache=b4f_audit_cache_stager(harness_root))\n        _PRODUCTION_AUDIT_RUNNERS[key] = runner\n    previous = os.environ.get("AR_HARNESS_ROOT")\n    os.environ["AR_HARNESS_ROOT"] = harness_root\n    try:\n        return runner(node, dict(files), [int(s) for s in seeds])\n    finally:\n        if previous is None:\n            os.environ.pop("AR_HARNESS_ROOT", None)\n        else:\n            os.environ["AR_HARNESS_ROOT"] = previous\n')
+
+r1/tests/test_local_80_final_harness_tree_real.py:407: AssertionError
+=============================== warnings summary ===============================
+../../card40-venv/venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+  /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/card40-venv/venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED r1/tests/test_local_80_final_harness_tree_real.py::test_pin_tree_constant_matches_object_database
+PASSED r1/tests/test_local_80_final_harness_tree_real.py::test_blob_id_matches_git_hash_object_no_filters
+PASSED r1/tests/test_local_80_final_harness_tree_real.py::test_derived_tree_is_pin_minus_gitmodules
+PASSED r1/tests/test_local_80_final_harness_tree_real.py::test_clean_real_checkout_passes_with_505_entries
+PASSED r1/tests/test_local_80_final_harness_tree_real.py::test_check_imported_harness_records_tree_and_count_n4
+PASSED r1/tests/test_local_80_final_harness_tree_real.py::test_closed_real_pin_sparse_checkout_refused_on_tag
+PASSED r1/tests/test_local_80_final_harness_tree_real.py::test_closed_assume_unchanged_src_edit
+PASSED r1/tests/test_local_80_final_harness_tree_real.py::test_closed_skip_worktree_src_edit
+PASSED r1/tests/test_local_80_final_harness_tree_real.py::test_closed_content_checked_even_if_tags_cleared_after_edit
+PASSED r1/tests/test_local_80_final_harness_tree_real.py::test_closed_excluded_shadow_package
+PASSED r1/tests/test_local_80_final_harness_tree_real.py::test_closed_stale_pyc_in_ignored_pycache
+PASSED r1/tests/test_local_80_final_harness_tree_real.py::test_closed_bytecode_rule_refuses_writes_and_prefix
+PASSED r1/tests/test_local_80_final_harness_tree_real.py::test_closed_assume_unchanged_node_training_code
+PASSED r1/tests/test_local_80_final_harness_tree_real.py::test_closed_excluded_extra_file_in_node_dir
+PASSED r1/tests/test_local_80_final_harness_tree_real.py::test_closed_same_size_edit_with_restored_mtime
+PASSED r1/tests/test_local_80_final_harness_tree_real.py::test_closed_node_directory_replaced_by_symlink_to_identical_copy
+PASSED r1/tests/test_local_80_final_harness_tree_real.py::test_closed_gitlink_with_content_refused
+PASSED r1/tests/test_local_80_final_harness_tree_real.py::test_closed_extra_index_entry_refused
+PASSED r1/tests/test_local_80_final_harness_tree_real.py::test_closed_undeclared_cache_file_refused_and_declared_one_admitted
+PASSED r1/tests/test_local_80_final_harness_tree_real.py::test_RESIDUAL_external_data_cache_root_unverified_for_nodes_without_pinned_cache_dir
+PASSED r1/tests/test_local_80_final_harness_tree_real.py::test_RESIDUAL_external_cache_ignored_for_nodes_with_pinned_placeholder_dir
+PASSED r1/tests/test_local_80_final_harness_tree_real.py::test_RESIDUAL_audit_pilot_cache_path_cannot_be_declared
+PASSED r1/tests/test_local_80_final_harness_tree_real.py::test_closed_declared_map_cannot_name_code_or_pin_paths[nodes/openml_sonar/data_cache/.gitkeep]
+PASSED r1/tests/test_local_80_final_harness_tree_real.py::test_closed_declared_map_cannot_name_code_or_pin_paths[nodes/digits_mlp/train.py]
+PASSED r1/tests/test_local_80_final_harness_tree_real.py::test_closed_declared_map_cannot_name_code_or_pin_paths[nodes/openml_sonar/data_cache/x.py]
+PASSED r1/tests/test_local_80_final_harness_tree_real.py::test_closed_declared_map_cannot_name_code_or_pin_paths[nodes/openml_sonar/data_cache/__init__.py]
+PASSED r1/tests/test_local_80_final_harness_tree_real.py::test_closed_declared_map_cannot_name_code_or_pin_paths[nodes/openml_sonar/data_cache/site.pth]
+PASSED r1/tests/test_local_80_final_harness_tree_real.py::test_closed_declared_map_cannot_name_code_or_pin_paths[nodes/openml_sonar/data_cache/__pycache__/x.cpython-312.pyc]
+PASSED r1/tests/test_local_80_final_harness_tree_real.py::test_closed_declared_map_cannot_name_code_or_pin_paths[nodes/openml_sonar/data_cache/x.pyo]
+PASSED r1/tests/test_local_80_final_harness_tree_real.py::test_closed_declared_map_cannot_name_code_or_pin_paths[nodes/openml_sonar/data_cache/../train.py]
+PASSED r1/tests/test_local_80_final_harness_tree_real.py::test_closed_declared_map_cannot_name_code_or_pin_paths[nodes/openml_sonar/data_cache/.git/config]
+PASSED r1/tests/test_local_80_final_harness_tree_real.py::test_closed_declared_map_cannot_name_code_or_pin_paths[nodes/openml_sonar/data_cache]
+PASSED r1/tests/test_local_80_final_harness_tree_real.py::test_closed_declared_map_cannot_name_code_or_pin_paths[src/autoresearch/data_cache/x.arff]
+PASSED r1/tests/test_local_80_final_harness_tree_real.py::test_closed_declared_map_cannot_name_code_or_pin_paths[nodes//data_cache/x.arff]
+PASSED r1/tests/test_local_80_final_harness_tree_real.py::test_closed_declared_cache_symlink_to_code_refused
+PASSED r1/tests/test_local_80_final_harness_tree_real.py::test_NOTE_declared_map_admits_other_binary_suffixes_only_by_digest
+PASSED r1/tests/test_local_80_final_harness_tree_real.py::test_closed_audit_root_must_equal_arm_root
+PASSED r1/tests/test_local_80_final_harness_tree_real.py::test_closed_production_runner_needs_env_root
+PASSED r1/tests/test_local_80_final_harness_tree_real.py::test_closed_audit_root_other_revision_refused
+PASSED r1/tests/test_local_80_final_harness_tree_real.py::test_closed_audit_root_modified_node_refused
+PASSED r1/tests/test_local_80_final_harness_tree_real.py::test_audit_record_carries_root_commit_tree
+FAILED r1/tests/test_local_80_final_harness_tree_real.py::test_production_audit_runner_never_uses_audit_data_cache_root
+=================== 1 failed, 41 passed, 1 warning in 12.54s ===================
+rc=1
+post-run wt2 status:

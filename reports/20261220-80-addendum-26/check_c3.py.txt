@@ -1,0 +1,82 @@
+"""Local -80 add. 26: re-derive Compute's C3 four-arm table from reports/20261220-75-80/c3_arm.json only.
+
+Every row is recomputed from the per-arm raw lists (finish_reasons, index lists, summary counts) and cross-checked;
+the totals are checked against the stub's frozen script (request index = 3 mod 10 -> length, = 7 mod 10 -> unparseable).
+"""
+import hashlib
+import json
+import sys
+from pathlib import Path
+
+doc_path = Path(sys.argv[1])
+raw = doc_path.read_bytes()
+print("c3_arm.json sha256:", hashlib.sha256(raw).hexdigest())
+d = json.loads(raw)
+fails = []
+
+
+def check(cond, what):
+    print(("ok   " if cond else "FAIL ") + what)
+    if not cond:
+        fails.append(what)
+
+
+tot = {"requests": 0, "length": 0, "unparseable": 0}
+print("arm | manager | meters_agree | answered=charged | length | unparseable | worker runs | synth=invalid | worker@synth")
+for arm in ("K", "P", "L", "X"):
+    a = d["arms"][arm]
+    s = a["proposal_calls_summary"]
+    fr = a["finish_reasons"]
+    n = len(fr)
+    n_len = fr.count("length")
+    synth, inv, search = a["synthetic_budget_indices"], a["invalid_proposal_budget_indices"], a["search_budget_indices"]
+    check(a["status"] == "COMPLETE" and a["error"] is None, f"{arm}: COMPLETE, no error")
+    check(a["proposal_manager"] == "option_b", f"{arm}: option_b manager (no injected factory)")
+    check(a["meters_agree"] is True and a["disagreements"] == [], f"{arm}: meters agree, no disagreement")
+    check(n == a["answered_proposal_calls"] == a["charged_sends"] == s["calls"] == s["answered_call_transport_attempts"],
+          f"{arm}: len(finish_reasons) {n} = answered = charged = summary calls = answered attempts")
+    check(s["failed_calls"] == 0 and s["failed_call_transport_attempts"] == 0
+          and s["failed_attempts_file_sha256"] == hashlib.sha256(b"").hexdigest(),
+          f"{arm}: no failed transport attempt (failed-attempts file is empty)")
+    check(n_len == a["length_calls"] == a["invalid_call_flags"] == s["length"] == s["invalid"],
+          f"{arm}: length {n_len} = invalid_call flags = summary length = summary invalid")
+    check(a["unparseable_calls"] + n_len == s["invalid_proposals"] == len(inv),
+          f"{arm}: unparseable {a['unparseable_calls']} + length {n_len} = invalid proposals {s['invalid_proposals']} = invalid indices {len(inv)}")
+    check(sorted(synth) == sorted(inv) and a["unexplained_synthetic_indices"] == [],
+          f"{arm}: synthetic indices = invalid-record indices, none unexplained")
+    check(len(set(synth)) == len(synth), f"{arm}: no duplicate synthetic index (one event per record)")
+    check(not (set(synth) & set(search)) and a["no_worker_at_synthetic_indices"] is True,
+          f"{arm}: no worker run at a synthetic index")
+    check(a["worker_invocations"] == a["limits_runs"] == len(search),
+          f"{arm}: worker invocations {a['worker_invocations']} = limits runs = len(search indices)")
+    check(s["generated_tokens"] == n_len * 1024 + (n - n_len) * 40 and s["prompt_tokens"] == n * 900,
+          f"{arm}: tokens = length x 1024 + others x 40 (stub), prompt = calls x 900")
+    check(abs(s["length_rate"] - n_len / n) < 1e-12 and abs(s["invalid_rate"] - n_len / n) < 1e-12
+          and abs(s["invalid_proposal_rate"] - len(inv) / n) < 1e-12, f"{arm}: rates use calls as denominator")
+    check(s["limit"] == 1024 and s["revisions"] == 0, f"{arm}: limit 1024, no revision")
+    check(s["file_sha256"] == a["proposal_calls_file_sha256"], f"{arm}: summary file digest = file digest")
+    print(f"{arm} | {a['proposal_manager']} | {a['meters_agree']} | {a['answered_proposal_calls']} = {a['charged_sends']} | "
+          f"{n_len} | {a['unparseable_calls']} | {a['worker_invocations']} | {len(synth)} = {len(inv)} | "
+          f"{'none' if not set(synth) & set(search) else sorted(set(synth) & set(search))}")
+    tot["requests"] += n
+    tot["length"] += n_len
+    tot["unparseable"] += a["unparseable_calls"]
+
+N = d["stub_requests"]
+check(tot["requests"] == N == 265, f"sum of arm calls {tot['requests']} = stub requests {N}")
+exp_len = sum(1 for i in range(N) if i % 10 == 3)
+exp_unp = sum(1 for i in range(N) if i % 10 == 7)
+check(tot["length"] == d["stub_kinds"]["length"] == exp_len,
+      f"length total {tot['length']} = stub kinds = #(i = 3 mod 10, i < {N}) {exp_len}")
+check(tot["unparseable"] == d["stub_kinds"]["unparseable"] == exp_unp,
+      f"unparseable total {tot['unparseable']} = stub kinds = #(i = 7 mod 10) {exp_unp}")
+check(d["stub_kinds"]["valid"] == N - exp_len - exp_unp, "valid = requests - length - unparseable")
+check(d["ingress_max_tokens"] == [1024], "every ingress body max_tokens = 1024")
+check(d["unit_status"] == "complete" and d["unit_error"] is None and d["runner_error"] is None, "unit complete, no error")
+check(d["unit_terminal"]["completed_arms"] == [f"b4f:{a}:digits_mlp__s11300001" for a in ("K", "P", "L", "X")],
+      "completed arms K, P, L, X")
+check(d["runner_stop"]["deadman"]["fired"] is None and d["runner_stop"]["budget"]["stopped"] is False,
+      "no dead-man fire, no budget stop")
+print("heartbeats_written:", d["heartbeats_written"], "(Compute's report text says 50)")
+print("audit_fits_used:", d["audit_fits_used"])
+print("RESULT:", "PASS" if not fails else f"FAIL {len(fails)}")

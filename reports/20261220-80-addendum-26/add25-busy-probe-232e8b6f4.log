@@ -1,0 +1,92 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.12.8, pytest-9.2.0, pluggy-1.7.0 -- /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/card40-venv/venv/bin/python
+rootdir: /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/local-80-add24/tip-232e8b6f4120ab8c354eb37fffdbbae4701656c1
+configfile: pyproject.toml
+plugins: anyio-4.14.2, langsmith-0.8.3
+collecting ... collected 24 items
+
+r1/tests/test_local_80_final_busy_probe.py::test_closed_malformed_output_refused[<lambda>0] PASSED [  4%]
+r1/tests/test_local_80_final_busy_probe.py::test_closed_malformed_output_refused[<lambda>1] PASSED [  8%]
+r1/tests/test_local_80_final_busy_probe.py::test_closed_malformed_output_refused[<lambda>2] PASSED [ 12%]
+r1/tests/test_local_80_final_busy_probe.py::test_closed_malformed_output_refused[<lambda>3] PASSED [ 16%]
+r1/tests/test_local_80_final_busy_probe.py::test_closed_malformed_output_refused[<lambda>4] PASSED [ 20%]
+r1/tests/test_local_80_final_busy_probe.py::test_closed_malformed_output_refused[<lambda>5] PASSED [ 25%]
+r1/tests/test_local_80_final_busy_probe.py::test_closed_duplicate_frozen_card_refused PASSED [ 29%]
+r1/tests/test_local_80_final_busy_probe.py::test_closed_missing_frozen_card_refused PASSED [ 33%]
+r1/tests/test_local_80_final_busy_probe.py::test_closed_bad_lease_entries_refused[.tmp] PASSED [ 37%]
+r1/tests/test_local_80_final_busy_probe.py::test_closed_bad_lease_entries_refused[GPU-5357dc5f-5d1d-af80-a3f4-3eb5aeb38f0d] PASSED [ 41%]
+r1/tests/test_local_80_final_busy_probe.py::test_closed_bad_lease_entries_refused[GPU-5357dc5f-5d1d-af80-a3f4-3eb5aeb38f0d.] PASSED [ 45%]
+r1/tests/test_local_80_final_busy_probe.py::test_closed_bad_lease_entries_refused[GPU-x.1] PASSED [ 50%]
+r1/tests/test_local_80_final_busy_probe.py::test_closed_bad_lease_entries_refused[GPU-5357dc5f-5d1d-af80-a3f4-3eb5aeb38f0d.a/b] PASSED [ 54%]
+r1/tests/test_local_80_final_busy_probe.py::test_closed_lease_alone_makes_card_busy PASSED [ 58%]
+r1/tests/test_local_80_final_busy_probe.py::test_closed_graphics_context_with_pid_under_idle_memory_is_busy PASSED [ 62%]
+r1/tests/test_local_80_final_busy_probe.py::test_closed_index_bus_swap_breaks_mapping PASSED [ 66%]
+r1/tests/test_local_80_final_busy_probe.py::test_closed_app_on_unlisted_gpu_refused PASSED [ 70%]
+r1/tests/test_local_80_final_busy_probe.py::test_FINDING_unparseable_process_id_line_is_ignored FAILED [ 75%]
+r1/tests/test_local_80_final_busy_probe.py::test_NOTE_non_ascii_process_name_holds_every_card PASSED [ 79%]
+r1/tests/test_local_80_final_busy_probe.py::test_closed_script_is_read_only_and_digest_pinned PASSED [ 83%]
+r1/tests/test_local_80_final_busy_probe.py::test_closed_run_local_refuses_failure_and_timeout PASSED [ 87%]
+r1/tests/test_local_80_final_busy_probe.py::test_closed_run_local_refuses_here_without_registry PASSED [ 91%]
+r1/tests/test_local_80_final_busy_probe.py::test_closed_binder_round_trip_with_real_parser PASSED [ 95%]
+r1/tests/test_local_80_final_busy_probe.py::test_closed_binder_holds_on_parser_refusal PASSED [100%]
+
+=================================== FAILURES ===================================
+_____________ test_FINDING_unparseable_process_id_line_is_ignored ______________
+
+    def test_FINDING_unparseable_process_id_line_is_ignored():
+        """A 'Process ID' line whose value is not digits (e.g. 'N/A', as nvidia-smi prints when a PID is not
+        visible) is skipped silently: with memory under the baseline and 0 % utilisation, a card holding a G-type
+        context parses as idle and is selected. The parser should refuse any unrecognised 'Process ID' line."""
+>       rows = B.parse(out(procs=[(5, "N/A", "G")]))
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+r1/tests/test_local_80_final_busy_probe.py:125: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+r1/c3/b4f_busy.py:128: in parse
+    _refuse(f"unparseable PIDS process line: {line!r}")
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+why = "unparseable PIDS process line: '        Process ID                        : N/A'"
+
+    def _refuse(why):
+>       raise ValueError(f"§4F busy probe: {why}")
+E       ValueError: §4F busy probe: unparseable PIDS process line: '        Process ID                        : N/A'
+
+r1/c3/b4f_busy.py:48: ValueError
+=============================== warnings summary ===============================
+../../card40-venv/venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+  /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/card40-venv/venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED r1/tests/test_local_80_final_busy_probe.py::test_closed_malformed_output_refused[<lambda>0]
+PASSED r1/tests/test_local_80_final_busy_probe.py::test_closed_malformed_output_refused[<lambda>1]
+PASSED r1/tests/test_local_80_final_busy_probe.py::test_closed_malformed_output_refused[<lambda>2]
+PASSED r1/tests/test_local_80_final_busy_probe.py::test_closed_malformed_output_refused[<lambda>3]
+PASSED r1/tests/test_local_80_final_busy_probe.py::test_closed_malformed_output_refused[<lambda>4]
+PASSED r1/tests/test_local_80_final_busy_probe.py::test_closed_malformed_output_refused[<lambda>5]
+PASSED r1/tests/test_local_80_final_busy_probe.py::test_closed_duplicate_frozen_card_refused
+PASSED r1/tests/test_local_80_final_busy_probe.py::test_closed_missing_frozen_card_refused
+PASSED r1/tests/test_local_80_final_busy_probe.py::test_closed_bad_lease_entries_refused[.tmp]
+PASSED r1/tests/test_local_80_final_busy_probe.py::test_closed_bad_lease_entries_refused[GPU-5357dc5f-5d1d-af80-a3f4-3eb5aeb38f0d]
+PASSED r1/tests/test_local_80_final_busy_probe.py::test_closed_bad_lease_entries_refused[GPU-5357dc5f-5d1d-af80-a3f4-3eb5aeb38f0d.]
+PASSED r1/tests/test_local_80_final_busy_probe.py::test_closed_bad_lease_entries_refused[GPU-x.1]
+PASSED r1/tests/test_local_80_final_busy_probe.py::test_closed_bad_lease_entries_refused[GPU-5357dc5f-5d1d-af80-a3f4-3eb5aeb38f0d.a/b]
+PASSED r1/tests/test_local_80_final_busy_probe.py::test_closed_lease_alone_makes_card_busy
+PASSED r1/tests/test_local_80_final_busy_probe.py::test_closed_graphics_context_with_pid_under_idle_memory_is_busy
+PASSED r1/tests/test_local_80_final_busy_probe.py::test_closed_index_bus_swap_breaks_mapping
+PASSED r1/tests/test_local_80_final_busy_probe.py::test_closed_app_on_unlisted_gpu_refused
+PASSED r1/tests/test_local_80_final_busy_probe.py::test_NOTE_non_ascii_process_name_holds_every_card
+PASSED r1/tests/test_local_80_final_busy_probe.py::test_closed_script_is_read_only_and_digest_pinned
+PASSED r1/tests/test_local_80_final_busy_probe.py::test_closed_run_local_refuses_failure_and_timeout
+PASSED r1/tests/test_local_80_final_busy_probe.py::test_closed_run_local_refuses_here_without_registry
+PASSED r1/tests/test_local_80_final_busy_probe.py::test_closed_binder_round_trip_with_real_parser
+PASSED r1/tests/test_local_80_final_busy_probe.py::test_closed_binder_holds_on_parser_refusal
+FAILED r1/tests/test_local_80_final_busy_probe.py::test_FINDING_unparseable_process_id_line_is_ignored
+=================== 1 failed, 23 passed, 1 warning in 0.70s ====================
+rc=1
