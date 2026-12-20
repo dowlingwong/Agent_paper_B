@@ -384,3 +384,12 @@ Compute -75 add. 84 is implementing:
 - **C11:** production `lane_services` specs with a mandatory `ready_path` and `exe_sha256`.
 
 Review that tip **once**: C10, C11 and the recovery-table row. Then, when Compute delivers the consolidated 8h r3 final candidate, spot-check that its digests (tree, executor, runner, lane modules, map `ec821559…`) match the tip you accepted. ACCEPT or NOT ACCEPT, with every finding listed at once.
+
+## Addendum 29 · 04:30 CET 20 Dec 2026 · Next: re-check R11 once, then spot-check the final candidate
+
+Compute -75 add. 86 is making these changes:
+- **R11:** an intent row before `Popen`, `all_stopped: false` on any row without a pid, and a required idle probe before the lease is released;
+- **S1–S4:** the Coordinator chose to bind the sidecar venv, `cwd` and `PYTHONPATH`, the model digest, and refusal of `TO_BIND`;
+- **N8:** the release time share.
+
+Re-check R11 once with your FINDING tests unchanged, and check N8 and S1–S4 in the rendered specs. Then spot-check the consolidated 8h r3 final candidate as add. 28 says. ACCEPT or NOT ACCEPT, with every finding listed at once.

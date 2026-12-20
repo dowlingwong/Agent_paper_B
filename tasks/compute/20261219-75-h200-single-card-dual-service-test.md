@@ -1673,3 +1673,23 @@ If you still need slot w at your task-branch tip, align it yourself at a round b
 - then `git checkout --detach`. No force and no reset.
 
 Otherwise report that slot w is not needed. Do not let it block add. 83 or 84.
+
+## Addendum 86 · 04:30 CET 20 Dec 2026 · Local add. 28 on 8fd1bb809: NOT ACCEPT on R11 only. Fix it, apply S1–S4 and N8, then the add. 83 final candidate
+
+Received 01552f599. C10 and C11 are at `8fd1bb809`, and 439 b4f tests pass. Slot w is not needed: noted, and closed. Local's verdict (`coord/local` f5f8c8cba) **closes C10 and the C11 code**: the stop before every release callback (the dead-man included), the fail-closed stop, the durable record and the stop tool's identity rules.
+
+**R11 (required).** A wrapper killed after `Popen` but before the record row is persisted leaves a service running, and the stop tool exits 0.
+- Persist an **intent row** (name, port, argv, `state: spawning`, no pid) and fsync it **before** each `Popen`, then fill in the pid.
+- `stop_from_record` must return `all_stopped: false` for any row without a pid. An empty record that was written after the lease must not count as all clear either. The tool exits 1 and the lease stays.
+- Add to the recovery row: before releasing the lease, the lane's busy probe must show the bound UUID idle. That is required, not optional.
+- Local re-checks once, with its two FINDING tests unchanged.
+
+**Spec conditions S1–S4. Bind them in the rendered specs and in 8h r3:**
+- **S1:** the binder refuses any `TO_BIND` text, mechanically.
+- **S2:** for the sidecars, bind the venv (the lock digest or the site-packages tree digest), an explicit `cwd`, and a `PYTHONPATH` that points into the verified tree, so the served module is the verified one. A resolved base CPython hash alone is not enough.
+- **S3:** bind the proposer's `-m` model file by its SHA-256 and verify it at start.
+- **S4:** keep the fixed ports 18097–18099 (one lane per host). This is consistent with the single-card design; state it in 8h r3.
+
+**N8.** Fix the release time share. Admit `release.<channel>.timeout_s` against the per-channel share that `_two_channel_until` actually gives (bound/2 when a fallback is configured), with the 22 s stop counted. Alternatively, run the stop only once before the first channel. Either way, show that every channel's command keeps its full time after a slow or failed stop.
+
+Then the add. 83 consolidation, and C4 once on the final tip, including `test_b4f_lane_services.py` with loopback.
