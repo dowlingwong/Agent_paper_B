@@ -5,6 +5,11 @@ Run inside a delegated cgroup v2 user scope, for example on Ada:
 
     systemd-run --user --scope -p Delegate=yes --unit=KEY python3 -B tools/b4f_cgroup_dryrun.py OUT_DIR
 
+or, for the deployed start of path 2 (add. 95 residual 4; path 2 alone, the driver needs no scope because
+``launch_contained`` starts path 2 in its own scope ``b4f-lane-<digest16>``):
+
+    python3 -B tools/b4f_cgroup_dryrun.py OUT_DIR --launch
+
 No GPU, no lease, no card. Short test span (R = 27 s, T = 2 s). For each path alone (the other disabled)
 and each variant, the job tree is hostile:
 
@@ -111,8 +116,11 @@ def _wait(path: Path, timeout: float) -> dict | None:
     return None
 
 
-def run_one(work: Path, alone: str, variant: str) -> dict:
-    """One dry run: ``alone`` in ("in_job", "external"), ``variant`` in ("deadline", "host_kill")."""
+def run_one(work: Path, alone: str, variant: str, launch: bool = False) -> dict:
+    """One dry run: ``alone`` in ("in_job", "external"), ``variant`` in ("deadline", "host_kill").
+
+    ``launch`` (residual 4): path 2 starts through ``launch_contained``, i.e. in its own delegated scope
+    ``b4f-lane-<digest16>`` started by ``systemd-run``; the driver itself then needs no scope."""
     work.mkdir(parents=True)
     for name, text in (("host.py", HOST), ("tree.py", TREE), ("daemon.py", DAEMON)):
         (work / name).write_text(text)
@@ -131,7 +139,10 @@ def run_one(work: Path, alone: str, variant: str) -> dict:
                  "hard_end": plan.hard_end, "driver_cgroup": str(C.cgroup_of("self"))}
     job = None
     try:
-        if alone == "external":
+        if alone == "external" and launch:
+            _, res["launch"] = C.launch_contained(run, digest, production=False)
+            C.admit(run, digest, production=False)
+        elif alone == "external":
             C.start_external_watchdog(run, digest)
             C.wait_armed(run, "external")
             C.admit(run, digest, production=False)
@@ -176,6 +187,14 @@ def run_one(work: Path, alone: str, variant: str) -> dict:
             "one_release": marker.exists() and marker.read_text() == "ok",
             "other_path_untouched": not (run / f"armed.{disabled}.json").exists(),
         }
+        if launch:
+            scope = f"{C.scope_unit(digest)}.scope"
+            lrec = json.loads((run / C.LAUNCH_RECORD).read_bytes())
+            checks["launch_record_scope"] = lrec.get("scope_unit") == C.scope_unit(digest) \
+                and Path(str(lrec.get("own_cgroup"))).name == scope
+            checks["watchdog_in_plan_scope"] = Path(res.get("watchdog_cgroup", "")).name == scope \
+                and Path(res["job_cgroup"]).parent.name == scope
+            checks["driver_outside_scope"] = not C._under(C.cgroup_of("self") or Path("/"), job_cg.parent)
         if rec:
             term = rec["termination"]
             res["timeline"] = {"term_minus_F": round(term["term_at"] - plan.F, 3),
@@ -212,12 +231,13 @@ def run_one(work: Path, alone: str, variant: str) -> dict:
 
 
 def main(argv: list[str]) -> int:
+    launch = "--launch" in argv[2:]  # residual 4: path 2 alone, started through launch_contained
     out = Path(argv[1]).resolve()
     out.mkdir(parents=True, exist_ok=False)
     runs = []
-    for alone in ("in_job", "external"):
+    for alone in (("external",) if launch else ("in_job", "external")):
         for variant in ("deadline", "host_kill"):
-            r = run_one(out / f"{alone}-{variant}", alone, variant)
+            r = run_one(out / f"{alone}-{variant}", alone, variant, launch=launch)
             runs.append(r)
             print(json.dumps({"alone": alone, "variant": variant, "pass": r["pass"],
                               "timeline": r.get("timeline"), "error": r.get("error")}), flush=True)
