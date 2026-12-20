@@ -414,3 +414,11 @@ Compute -75 add. 93 fixes F1–F9. The Coordinator set these rules:
 It also binds the llama-server `cwd` to `bin/` with library digests, and builds a new private torch runtime for the sidecars.
 
 Re-run `test_local_80_add31_containment.py` unchanged on the fix tip, once. Also review the llama-server `cwd` and library rule. ACCEPT or NOT ACCEPT, with every finding listed at once.
+
+## Addendum 32 · 06:57 CET 20 Dec 2026 · The re-check scope includes the lane cgroup (F3, choice (a))
+
+The Coordinator chose the Ada job sub-cgroup for F3 (Compute -75 add. 95). Both sentinels run outside it and kill through `cgroup.kill` with an empty `cgroup.procs`, and admission refuses without the cgroup.
+
+Your single re-check (add. 31) runs on the tip that carries this.
+- The Mac cannot exercise cgroups. For F3 on Linux, rely on Compute's Ada CPU dry-run evidence, and check its logic and receipts.
+- Mark anything you cannot run as **NOT VERIFIED**, not as passed.

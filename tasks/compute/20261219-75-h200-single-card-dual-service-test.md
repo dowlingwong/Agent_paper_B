@@ -1897,3 +1897,24 @@ Local's supplement (`coord/local` 1be2a12e4) adds:
 Path 2 stays separately started, so each path is still proven alone. Local's test file now has 20 tests (sha `2243562d`) for the single re-check (-80 add. 31).
 
 Then the sidecar runtime source record (add. 93). GPU proofs still wait for the owner. Keep turns under 40 minutes.
+
+## Addendum 95 · 06:57 CET 20 Dec 2026 · F3, Coordinator choice: (a), the lane cgroup on Ada. Prove it on Linux with CPU only
+
+Received 715d72ce4 at `1cf1545d0`: path 1 is an independent sentinel (F2 and F10) with its own session and timer, and it survives the host. F8 is spared. The full suite is running detached.
+
+**F3. Choice (a): the job runs in a delegated cgroup v2 sub-cgroup on Ada.**
+- Run the job in a **job sub-cgroup** under a delegated user scope (`systemd-run --user --scope`, or the delegated subtree you found).
+- **Both** sentinels sit **outside** the job sub-cgroup: path 1 and the path-2 watchdog, each in its own process.
+- **Each path terminates through `cgroup.kill`,** then verifies `cgroup.procs` empty on repeated reads. Keep start-identity tracking as a secondary record.
+- **Admission refuses on Ada if the job sub-cgroup cannot be created, or if `cgroup.kill` is unavailable.** The F3 residual is then closed for re-sessioned orphans, host death included.
+- The paths stay independent: separate processes, separate timers, separate armings. Disabling one does not disable the other. The shared kernel mechanism is not a shared path.
+- Also residual 2: the sentinels run outside the job cgroup. In 8h r3, state plainly the residual that a same-uid workload can still kill a sentinel by pid. Path 2 then remains the backstop, and vice versa.
+
+**Next:**
+1. Collect the detached suite.
+2. Implement the above.
+3. Under a valid receipt (`reports/20261220-health-receipts/`, newest at most 60 min old), **one Ada CPU-only dry run per path**: a double-fork + `setsid` daemon, host SIGKILL, and a TERM-ignoring tree, showing `cgroup.procs` empty by F + 5. Also read the old dry rehearsal (PID 1719569), for information only.
+4. Then Local's single re-check (-80 add. 31) on that tip.
+5. Then the sidecar runtime source record.
+
+GPU proofs wait for the owner. Keep turns under 40 minutes.
