@@ -188,6 +188,62 @@ def test_failed_recovery_records_the_first_cause_as_unit_stop(tmp_path):
     assert s["charged_card_seconds"] == pytest.approx(G.CHARGE_BOUND_CARD_SECONDS - 100.0)
 
 
+# ------------------------------------------------------------------ step 2: runner side (Q5 paused, Q7 refusal)
+def _runner(tmp_path, version):
+    from r1.c3 import b4f_roster as RO
+    from r1.c3 import b4f_runner as BR
+    roster = RO.build_roster(n=14)
+    cid = sorted(roster["starts"], key=lambda r: r["order"])[0]["campaign_id"]
+    tmp_path.mkdir(parents=True, exist_ok=True)
+    clock = Clock(100.0)
+    r = BR.B4FUnitRunner(unit_id=cid, attempt_id=cid + "__a01", host="h", card="GPU-x",
+                         attempt_root=tmp_path / "a", budget_state_path=tmp_path / "b.json",
+                         storage_state_path=tmp_path / "s.json",
+                         release_primary=lambda u, why: {"released": True},
+                         release_fallback=lambda u, why: {"released": True}, clock=clock,
+                         accounting_version=version)
+    r.admit(host_free_bytes={"h": 20 << 30}, host_free_entries={"h": 2_000_000}, now=100.0)
+    _stop_deadman(r.budget)
+    return r, clock
+
+
+def test_runner_pause_writes_an_immutable_segment_and_no_terminal(tmp_path):
+    from r1.c3 import b4f_runner as BR
+    r, clock = _runner(tmp_path, BR.ACCOUNTING_V2_T1)
+    clock.t = 160.0
+    rec = r.settle(status="paused", actual_card_seconds=55.0)
+    assert rec["status"] == "paused" and rec["kind"] == "segment"
+    assert rec["charged_card_seconds"] == pytest.approx(60.0)        # through the confirmed release (T1)
+    assert rec["evidence"]["accounting_version"] == BR.ACCOUNTING_V2_T1
+    assert not (tmp_path / "a" / "terminal.json").exists()
+    seg = tmp_path / "a" / "segments" / "paused-001.json"
+    assert seg.is_file()
+    st = G.B4FBudgetGuard(tmp_path / "b.json").state
+    assert st["stopped"] is False and st["open_starts"][r.unit_id]["carried_card_s"] == pytest.approx(60.0)
+
+
+def test_runner_pause_needs_v2_t1_and_no_stop(tmp_path):
+    from r1.c3 import b4f_runner as BR
+    r, _ = _runner(tmp_path / "v1", BR.ACCOUNTING_V1)
+    with pytest.raises(BR.B4FRunnerError, match="v2-t1 only"):
+        r.settle(status="paused", actual_card_seconds=1.0)
+    r2, _ = _runner(tmp_path / "st", BR.ACCOUNTING_V2_T1)
+    r2.budget.persist_stop_before_release(r2.unit_id, "probe")
+    with pytest.raises(BR.B4FRunnerError, match="cannot pause"):
+        r2.settle(status="paused", actual_card_seconds=1.0)
+
+
+@pytest.mark.parametrize("key", ["checkpoint_refusal", "recovery_cause"])
+def test_runner_refusal_is_never_settled_interrupted(tmp_path, key):
+    from r1.c3 import b4f_runner as BR
+    r, _ = _runner(tmp_path, BR.ACCOUNTING_V2_T1)
+    with pytest.raises(BR.B4FRunnerError, match="never interrupted"):
+        r.settle(status="interrupted", actual_card_seconds=1.0, evidence={key: "reconcile_failed"})
+    rec = r.settle(status="stopped", actual_card_seconds=1.0,
+                   evidence={key: "reconcile_failed", "unit_stop": "reconcile_failed"})
+    assert rec["status"] == "stopped" and rec["outcome"] is None
+
+
 def test_unsegmented_units_are_unchanged(tmp_path):
     c = Clock()
     g = _guard(tmp_path / "u.json", c)

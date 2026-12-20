@@ -1365,6 +1365,18 @@ class B4FUnitRunner:
                evidence: Mapping[str, Any] | None = None) -> dict[str, Any]:
         # Call site 3: persist STOP (when interrupted/stopped), confirm bounded
         # release of the card/lease, and only then stop the dead-man and settle.
+        ev_in = evidence if isinstance(evidence, Mapping) else {}
+        if status == "interrupted" and any(ev_in.get(k) for k in ("checkpoint_refusal", "recovery_cause")):
+            # add. 142 Q7 (Local -83 R-M1): ``interrupted`` keeps earlier arms scorable; a checkpoint refusal or a
+            # failed recovery is a unit stop with its first cause, never an isolated-arm settlement.
+            raise B4FRunnerError("a checkpoint refusal or failed recovery settles stopped, never interrupted")
+        if status == "paused":
+            # add. 142 Q5 (INACTIVE: no launch path pauses): charged through the confirmed release (T1), so only
+            # under accounting v2-t1; a stopped unit never pauses (the guard also refuses an unclean pause).
+            if self.accounting_version != ACCOUNTING_V2_T1:
+                raise B4FRunnerError("a pause charges through the confirmed release (accounting v2-t1 only)")
+            if self.budget.state.get("stopped") or self._stop_event.is_set():
+                raise B4FRunnerError("a stopped unit cannot pause")
         if self.budget.state.get("active") is not None:
             # add. 128 (controller path only): a unit "interrupted" solely by isolated arm failures, with
             # no error and no stop, is not a unit STOP; its arms stay missing and the campaign continues.
@@ -1424,6 +1436,18 @@ class B4FUnitRunner:
                 self.unit_id, actual_card_seconds=actual_card_seconds, status=status,
                 outcome=outcome, evidence=evidence)
         self.admitted = False
+        if status == "paused":
+            # add. 142 Q5: a segment is not terminal. No terminal.json (the start stays open); the immutable
+            # segment record is written durably, never overwritten.
+            self.paused_segment = record
+            if self.attempt_root.exists():
+                from r1.c3 import b4f_durable as DU
+                seg_path = self.attempt_root / "segments" / f"paused-{int(record.get('generation', 1)):03d}.json"
+                if seg_path.exists():
+                    raise B4FRunnerError(f"segment record {seg_path.name} already exists (immutable)")
+                seg_path.parent.mkdir(parents=True, exist_ok=True)
+                DU.atomic_json_durable(seg_path, record)
+            return record
         self.terminal = record
         if self.attempt_root.exists():
             self._write_unit_terminal(record)
