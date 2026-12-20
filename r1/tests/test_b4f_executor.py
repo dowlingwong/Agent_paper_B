@@ -337,6 +337,11 @@ def test_b4f_executor_end_to_end_fixture_start(tmp_path, sidecars, task_name):
     expected_metric = "val_auc" if task_name.startswith("openml_") else "val_score"
     assert p_term["metric_name"] == expected_metric
     assert p_term["divergent_runs"] >= 1 and p_term["retry_attempted"] is False
+    # Addendum 78 N4: the arm terminal records the pin's tree id and the verified-file count.
+    assert p_term["harness"]["commit"] == E.B4F_HARNESS_COMMIT
+    assert p_term["harness"]["tree"] == E.B4F_HARNESS_TREE
+    assert p_term["harness"]["verified_files"] == 506
+    assert p_term["harness"]["bytecode_rule"] == E.B4F_BYTECODE_RULE
     history = [json.loads(line) for line in
                (attempt_root / "search" / "P" / attempt_id / "history.jsonl").read_text().splitlines()
                if line.strip()]
@@ -354,6 +359,13 @@ def test_b4f_executor_end_to_end_fixture_start(tmp_path, sidecars, task_name):
     assert start_rec["campaign_id"] == unit_id
     assert start_rec["task"] == task_name
     assert start_rec["audit_seeds"] == roster_row["audit_seeds"]
+    # Addendum 78 R5: the audit root passed the hardened check and is the arm root.
+    for audit_harness in (start_rec["harness"], audits_doc["executor"]["harness"]):
+        assert audit_harness["root"] == p_term["harness"]["root"]
+        assert audit_harness["commit"] == E.B4F_HARNESS_COMMIT
+        assert audit_harness["tree"] == E.B4F_HARNESS_TREE
+        assert audit_harness["source"] == "executor_config.harness_root"
+        assert audit_harness["runner"] == "injected"
     assert isinstance(start_rec.get("traces"), Mapping)
     assert set(start_rec["traces"]) >= {"K", "P"}
     assert isinstance(start_rec["traces"]["K"], list)

@@ -36,6 +36,7 @@ import importlib
 import json
 import math
 import os
+import stat
 import subprocess
 import sys
 import tempfile
@@ -98,31 +99,210 @@ B4F_HARNESS_FILES = {
 }
 
 
-def _harness_git(root: Path, *args: str) -> str:
-    """Run git in the harness root with every inherited GIT_* override removed."""
+# Addendum 78 R4/N4: the tree id of the pin.  Content is verified against this tree
+# (blob ids from the object database, never the index), and the arm terminal
+# records it with the verified-file count.
+B4F_HARNESS_TREE = "c520138e36ae46d6fb27715ff3a37748d5324ad8"
+# Bytecode rule (8h r3 states it): no bytecode prefix, no bytecode writes, and no
+# __pycache__ or .pyc anywhere in the harness root (the disk walk refuses them as
+# foreign paths).  A stale .pyc therefore cannot be imported in place of verified source.
+B4F_BYTECODE_RULE = "refuse_pycache"
+
+
+def _harness_git(root: Path, *args: str, text: bool = True) -> Any:
+    """Run git in the harness root with every inherited GIT_* override removed.
+
+    Replace objects and the fsmonitor are disabled so that neither can change
+    what the object database or ``ls-files -v`` reports.
+    """
     env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
     env["GIT_OPTIONAL_LOCKS"] = "0"
+    env["GIT_NO_REPLACE_OBJECTS"] = "1"
     try:
-        out = subprocess.run(["git", "-C", str(root), *args], capture_output=True,
-                             text=True, check=True, env=env, timeout=60)
+        out = subprocess.run(["git", "-c", "core.fsmonitor=false", "-c", "core.untrackedCache=false",
+                              "-C", str(root), *args], capture_output=True,
+                             text=text, check=True, env=env, timeout=120)
     except (OSError, subprocess.SubprocessError) as exc:
         raise B4FHarnessRefusal(f"harness root {root} is not a readable git checkout: {exc}") from exc
     return out.stdout
 
 
+def _git_blob_id(data: bytes) -> str:
+    """The git (SHA-1) blob id of raw bytes, as ``git hash-object --no-filters`` computes it."""
+    return hashlib.sha1(b"blob %d\0" % len(data) + data).hexdigest()
+
+
+def _bytecode_rule_refusal() -> str | None:
+    if getattr(sys, "pycache_prefix", None):
+        return f"sys.pycache_prefix is set ({sys.pycache_prefix!r}); bytecode would be read from outside the root"
+    if not sys.dont_write_bytecode:
+        return "bytecode writing is enabled; the launch must run with -B / PYTHONDONTWRITEBYTECODE=1"
+    return None
+
+
+def _valid_data_cache_path(rel: str) -> bool:
+    parts = rel.split("/")
+    return (len(parts) >= 4 and parts[0] == "nodes" and parts[2] == "data_cache"
+            and all(p not in ("", ".", "..") for p in parts) and "__pycache__" not in parts
+            and ".git" not in parts and not rel.endswith((".pyc", ".pyo", ".py", ".pth")))
+
+
+def verify_harness_tree(root: str | Path, *, expected_commit: str = B4F_HARNESS_COMMIT,
+                        expected_tree: str | None = None,
+                        data_cache_sha256: Mapping[str, str] | None = None) -> dict[str, Any]:
+    """Hardened clean check of a harness root against its pin (addendum 78 R4).
+
+    Nothing here trusts the index or ``git status``:
+
+    * the root is the top level of its checkout, HEAD is the pin, and the pin's
+      tree id is the pinned tree (``B4F_HARNESS_TREE`` for the §4F pin);
+    * ``git ls-files -v`` lists exactly the pin's paths, each with tag ``H``
+      (assume-unchanged, skip-worktree and every other tag refuse);
+    * every path of ``git ls-tree -r <pin>`` (the whole tree, ``nodes/`` included)
+      is read from disk without following links, and its raw bytes must hash to
+      the pin's blob id; the executable bit must match the mode; a gitlink must
+      be an empty directory;
+    * a disk walk refuses every file, link or directory that is not in the pin
+      tree.  Only declared data-cache files (``nodes/<task>/data_cache/...``) are
+      admitted, each by its own pinned SHA-256, and every declared file must exist;
+    * bytecode rule ``refuse_pycache``: ``sys.pycache_prefix`` unset, bytecode
+      writes disabled, and no ``__pycache__``/``.pyc`` (foreign paths) in the root.
+
+    Every refusal reads "... is not clean: <reason>".  Returns
+    ``{root, commit, tree, verified_files, data_cache_files, bytecode_rule}``.
+    """
+    root = Path(root).resolve()
+
+    def refuse(reason: str) -> B4FHarnessRefusal:
+        return B4FHarnessRefusal(f"harness checkout {root} is not clean: {reason}")
+
+    reason = _bytecode_rule_refusal()
+    if reason:
+        raise refuse(reason)
+    top = _harness_git(root, "rev-parse", "--show-toplevel").strip()
+    if not top or Path(top).resolve() != root:
+        raise B4FHarnessRefusal(f"harness root {root} is not the top level of its git checkout ({top!r})")
+    head = _harness_git(root, "rev-parse", "--verify", "HEAD^{commit}").strip()
+    if head != expected_commit:
+        raise B4FHarnessRefusal(f"harness checkout HEAD {head!r} is not the pin {expected_commit}")
+    tree = _harness_git(root, "rev-parse", "--verify", f"{expected_commit}^{{tree}}").strip()
+    if expected_tree is None and expected_commit == B4F_HARNESS_COMMIT:
+        expected_tree = B4F_HARNESS_TREE
+    if expected_tree is not None and tree != expected_tree:
+        raise refuse(f"pin tree {tree!r} is not the pinned tree {expected_tree}")
+    entries: dict[str, tuple[str, str, str]] = {}
+    for rec in _harness_git(root, "ls-tree", "-r", "-z", "--full-tree", expected_commit,
+                            text=False).split(b"\0"):
+        if not rec:
+            continue
+        meta, _, path_b = rec.partition(b"\t")
+        mode, kind, oid = meta.decode("ascii").split(" ")
+        entries[path_b.decode("utf-8", "surrogateescape")] = (mode, kind, oid)
+    if not entries:
+        raise refuse("the pin tree is empty")
+    tags: dict[str, str] = {}
+    for rec in _harness_git(root, "ls-files", "-v", "-z", "--full-name", text=False).split(b"\0"):
+        if not rec:
+            continue
+        tag_b, _, path_b = rec.partition(b" ")
+        tags[path_b.decode("utf-8", "surrogateescape")] = tag_b.decode("ascii", "replace")
+    bad_tags = sorted(p for p, t in tags.items() if t != "H")
+    if bad_tags:
+        raise refuse(f"git ls-files -v tag {tags[bad_tags[0]]!r} on {bad_tags[0]!r} "
+                     f"({len(bad_tags)} paths not tagged H)")
+    if set(tags) != set(entries):
+        extra = sorted(set(tags) - set(entries))
+        missing = sorted(set(entries) - set(tags))
+        raise refuse(f"index paths differ from the pin tree (extra {extra[:3]}, missing {missing[:3]})")
+    cache = {}
+    for rel, want in dict(data_cache_sha256 or {}).items():
+        rel = str(rel)
+        if not _valid_data_cache_path(rel) or rel in entries:
+            raise refuse(f"declared data-cache path {rel!r} is not a nodes/<task>/data_cache file")
+        if not isinstance(want, str) or len(want) != 64:
+            raise refuse(f"declared data-cache path {rel!r} has no SHA-256")
+        cache[rel] = want
+    allowed_dirs = {""}
+    for rel in list(entries) + list(cache):
+        parts = rel.split("/")
+        for i in range(1, len(parts)):
+            allowed_dirs.add("/".join(parts[:i]))
+    verified = 0
+    for rel, (mode, kind, oid) in sorted(entries.items()):
+        path = root / rel
+        try:
+            st = os.lstat(path)
+        except OSError:
+            raise refuse(f"pin path {rel!r} is missing on disk") from None
+        if kind == "commit":
+            if not stat.S_ISDIR(st.st_mode) or any(os.scandir(path)):
+                raise refuse(f"gitlink {rel!r} is not an empty directory")
+            verified += 1
+            continue
+        if kind != "blob":
+            raise refuse(f"pin path {rel!r} has unsupported type {kind!r}")
+        if mode == "120000":
+            if not stat.S_ISLNK(st.st_mode):
+                raise refuse(f"pin symlink {rel!r} is not a symlink on disk")
+            data = os.fsencode(os.readlink(path))
+        else:
+            if not stat.S_ISREG(st.st_mode):
+                raise refuse(f"pin file {rel!r} is not a regular file on disk")
+            if bool(st.st_mode & 0o100) != (mode == "100755"):
+                raise refuse(f"pin file {rel!r} executable bit differs from mode {mode}")
+            data = path.read_bytes()
+        if _git_blob_id(data) != oid:
+            raise refuse(f"pin file {rel!r} content differs from blob {oid}")
+        verified += 1
+    gitlinks = {rel for rel, (_m, kind, _o) in entries.items() if kind == "commit"}
+    seen_cache: set[str] = set()
+    stack = [""]
+    while stack:
+        rel_dir = stack.pop()
+        with os.scandir(root / rel_dir if rel_dir else root) as it:
+            for de in it:
+                rel = f"{rel_dir}/{de.name}" if rel_dir else de.name
+                if rel == ".git":
+                    continue
+                if rel in gitlinks:
+                    continue
+                if de.is_dir(follow_symlinks=False):
+                    if rel not in allowed_dirs:
+                        raise refuse(f"foreign directory {rel!r} is not in the pin tree")
+                    stack.append(rel)
+                    continue
+                if rel in entries:
+                    continue
+                if rel in cache and de.is_file(follow_symlinks=False):
+                    got = hashlib.sha256(Path(de.path).read_bytes()).hexdigest()
+                    if got != cache[rel]:
+                        raise refuse(f"data-cache file {rel!r} sha256 {got} is not the pinned {cache[rel]}")
+                    seen_cache.add(rel)
+                    continue
+                raise refuse(f"foreign path {rel!r} is not in the pin tree")
+    if seen_cache != set(cache):
+        raise refuse(f"declared data-cache files missing: {sorted(set(cache) - seen_cache)[:3]}")
+    return {"root": str(root), "commit": head, "tree": tree, "verified_files": verified,
+            "data_cache_files": len(cache), "bytecode_rule": B4F_BYTECODE_RULE}
+
+
 def check_imported_harness(d3_manifest: Any, *, harness_root: str | Path | None,
                            expected_commit: str = B4F_HARNESS_COMMIT,
                            expected_files: Mapping[str, tuple[str, str]] | None = None,
-                           imported_root: str | Path | None = None) -> dict[str, Any]:
+                           imported_root: str | Path | None = None,
+                           expected_tree: str | None = None,
+                           data_cache_sha256: Mapping[str, str] | None = None) -> dict[str, Any]:
     """Refuse unless the actually imported harness is the pinned, clean §4F harness.
 
     Checks, in order: ``AR_HARNESS_ROOT`` is set and resolves to the root the
     adapter imported (``adapter.HARNESS``); the executor config ``harness_root``
     resolves to the same root; the D.3 manifest ``harness_commit`` is the pin;
-    each bound module is loaded from that root and has the pinned SHA-256; the
-    root is the top level of its own git checkout, its HEAD is the pin, and
-    ``git status`` (tracked and untracked, ignored files excepted) is empty.
-    Returns the observed record for the arm terminal.
+    each bound module is loaded from that root and has the pinned SHA-256; then
+    :func:`verify_harness_tree` (addendum 78 R4: top level, HEAD, pin tree, H
+    tags only, every pin blob by content, foreign-path disk walk with pinned
+    data-cache digests, bytecode rule); finally ``git status`` must also be empty.
+    Returns the observed record for the arm terminal, including the pin's tree
+    id and the verified-file count (N4).
     """
     files = dict(B4F_HARNESS_FILES if expected_files is None else expected_files)
     root = Path(A.HARNESS if imported_root is None else imported_root).resolve()
@@ -153,18 +333,16 @@ def check_imported_harness(d3_manifest: Any, *, harness_root: str | Path | None,
         if got != want:
             raise B4FHarnessRefusal(f"harness file {rel} sha256 {got} is not the pinned {want}")
         digests[rel] = got
-    top = _harness_git(root, "rev-parse", "--show-toplevel").strip()
-    if not top or Path(top).resolve() != root:
-        raise B4FHarnessRefusal(f"harness root {root} is not the top level of its git checkout ({top!r})")
-    head = _harness_git(root, "rev-parse", "--verify", "HEAD^{commit}").strip()
-    if head != expected_commit:
-        raise B4FHarnessRefusal(f"harness checkout HEAD {head!r} is not the pin {expected_commit}")
+    tree = verify_harness_tree(root, expected_commit=expected_commit, expected_tree=expected_tree,
+                               data_cache_sha256=data_cache_sha256)
     status = _harness_git(root, "status", "--porcelain=v1", "--untracked-files=all",
                           "--ignore-submodules=none")
     if status.strip():
         first = status.strip().splitlines()[0]
         raise B4FHarnessRefusal(f"harness checkout {root} is not clean (first entry: {first!r})")
-    return {"root": str(root), "commit": head, "dirty": False,
+    return {"root": str(root), "commit": tree["commit"], "dirty": False,
+            "tree": tree["tree"], "verified_files": tree["verified_files"],
+            "data_cache_files": tree["data_cache_files"], "bytecode_rule": tree["bytecode_rule"],
             "manifest_harness_commit": manifest_commit, "file_sha256": digests}
 
 
@@ -942,7 +1120,10 @@ def arm_executor(*, campaign_id: str, arm: str, index: int, attempt_id: str,
     d3_manifest = _load_d3_manifest(cfg, harness)
     # Launch path (addendum 75): refuse before any consumer write, sidecar,
     # manager or worker unless the imported harness is the pinned clean root.
-    harness_record = check_imported_harness(d3_manifest, harness_root=cfg.get("harness_root"))
+    # Addendum 78 R4/N4: hardened tree check; the terminal records tree and verified-file count.
+    harness_record = check_imported_harness(
+        d3_manifest, harness_root=cfg.get("harness_root"),
+        data_cache_sha256=cfg.get("harness_data_cache_sha256"))
     _validate_proposer_reset(cfg, roster_row)
     routing_full, routes = _routing(cfg, refit_guard)
     task = str(roster_row["task"])
@@ -1313,6 +1494,34 @@ def _environment_refusal_reason(cfg: Any, runner_fn: Any,
     return None
 
 
+def _check_audit_harness(cfg: Mapping[str, Any], runner_fn: Any) -> dict[str, Any]:
+    """Addendum 78 R5: the hardened check on the audit harness root before the first fit.
+
+    The audit root is ``B4F_AUDIT_HARNESS_ROOT`` (required with the production
+    runner, which imports the harness from it); an injected runner without it
+    falls back to ``executor_config.harness_root``.  Either way the root must
+    resolve to the arm root (``executor_config.harness_root``, already bound to
+    the imported root by :func:`check_imported_harness`) and pass
+    :func:`verify_harness_tree`.  Returns ``{root, commit, tree, ...}`` for
+    the audit terminal.
+    """
+    arm_root = cfg.get("harness_root")
+    env_root = os.environ.get("B4F_AUDIT_HARNESS_ROOT")
+    production = runner_fn is production_audit_runner
+    if production and not env_root:
+        raise B4FHarnessRefusal("B4F_AUDIT_HARNESS_ROOT is not set for the production audit runner")
+    root = env_root or arm_root
+    source = "B4F_AUDIT_HARNESS_ROOT" if env_root else "executor_config.harness_root"
+    if not root:
+        raise B4FHarnessRefusal("no audit harness root: B4F_AUDIT_HARNESS_ROOT and "
+                                "executor_config.harness_root are both unset")
+    if not arm_root or Path(root).resolve() != Path(arm_root).resolve():
+        raise B4FHarnessRefusal(
+            f"audit harness root {Path(root).resolve()} does not resolve to the arm root {arm_root!r}")
+    record = verify_harness_tree(root, data_cache_sha256=cfg.get("harness_data_cache_sha256"))
+    return {**record, "source": source, "runner": "production" if production else "injected"}
+
+
 def _guard_search_read(consumers: Any, arm: str, path: Path) -> Path:
     return consumers.audit_read_search(consumers.campaign_id(arm), path)
 
@@ -1359,6 +1568,20 @@ def audit_executor(*, unit_id: str, attempt_id: str, attempt_root: str | Path,
             "completed_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         })
         raise G.B4FEnvironmentRefusal(refusal)
+    # Addendum 78 R5: hardened audit-root check before any cache open, search read or fit.
+    try:
+        audit_harness = _check_audit_harness(cfg, runner_fn)
+    except B4FHarnessRefusal as exc:
+        refusal_path = consumers.audit_write(
+            consumers.campaign_id("K"),
+            attempt_root / "audits" / f"harness-refusal-{attempt_id}.json")
+        _atomic_json(refusal_path, {
+            "schema": "paperb_b4f_audit_harness_refusal/v1",
+            "unit_id": unit_id, "attempt_id": attempt_id, "task": task,
+            "reason": str(exc), "fits_started": 0, "label_read": False,
+            "completed_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+        })
+        raise
     cache_path = attempt_root / "audits" / f"cache-{attempt_id}.jsonl"
     cache_path = consumers.audit_write(consumers.campaign_id("K"), cache_path)
     cache = G6.Cache(cache_path)
@@ -1528,9 +1751,11 @@ def audit_executor(*, unit_id: str, attempt_id: str, attempt_root: str | Path,
             "audit_seeds": seeds,
             "arms": arm_docs,
             "traces": traces,
+            "harness": audit_harness,
         }],
         "executor": {
             "attempt_id": attempt_id,
+            "harness": audit_harness,
             "fits_started": len(fit_seconds),
             "fit_cpu_seconds": length_summary(fit_seconds),
             "fits_precharged_via_audit_fit": True,
@@ -1553,6 +1778,7 @@ def audit_executor(*, unit_id: str, attempt_id: str, attempt_root: str | Path,
         "audit_start_sha256": analysis.terminal_digest(record["starts"][0]),
         "arm_statuses": {arm: arm_docs[arm]["status"] for arm in R.ARMS},
         "failures": record["failures"],
+        "audit_harness": audit_harness,
     }
 
 

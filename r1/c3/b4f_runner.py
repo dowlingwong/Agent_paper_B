@@ -61,12 +61,14 @@ PINNED_LAUNCH_HOOKS = {
 # Updated with the stage record at revision 8e; candidate for stage record 8h r3
 # (compute/20261219-75 addendum 68: option-(b) manager and worker accounting; addendum 75:
 # launch-path check_imported_harness; addendum 76: R3 meter conditions, N1 failed-attempt
-# seal). Historical, not used: the 8e value
+# seal; addendum 78: R4 hardened pin-tree check, R5 audit root, N4 tree in the terminal).
+# Historical, not used: the 8e value
 # 41d68e8bd864257a1b5939c39cdc87e6537b3fda90598336c53c219aaa15607b, the add. 68 value
-# ae158f3f9090632b4c21bbdefe853e9d423c926b7c57ff8caebe55b16f0cb3cb and the add. 75 value
-# 0b18c777ec4b2206ea6bd7a98a20b8a09e3ec6f4e3b2c4b857ab12b9fda9a110.
+# ae158f3f9090632b4c21bbdefe853e9d423c926b7c57ff8caebe55b16f0cb3cb, the add. 75 value
+# 0b18c777ec4b2206ea6bd7a98a20b8a09e3ec6f4e3b2c4b857ab12b9fda9a110 and the add. 76 value
+# b8aa2e875984a613ab863ddc4ed5b308b95bd1d428b2a9e3942aed3672479e42.
 PINNED_EXECUTOR_MODULE_SHA256 = (
-    "b8aa2e875984a613ab863ddc4ed5b308b95bd1d428b2a9e3942aed3672479e42")
+    "199c0fc865f01ba0f363ffbba331707d63bc78d00c65efa2488fff6723e17789")
 PINNED_LAUNCH_HOOK_IDENTITIES = {
     "arm_executor": {
         "spec": PRODUCTION_ARM_EXECUTOR,
