@@ -32,6 +32,8 @@ This section and the section "Queue 16 Dec" supersede every order, hold and sign
 Priorities: P0 = Paper B evidence, L1, M1, LeadingOnes, §4A, manuscript. P1 = outer-selection follow-up, M2, M3 pilot, Paper C low-cost CPU. P2 = D.3c and other extensions. If one large new experiment fits, it is §4A.
 All cards dated before 16 Dec are historical unless named above.
 
+**20 Dec 18:41 — Science segment-checkpoint criteria ACCEPT (filed; prospective): exact ordered event-level comparison at every decision; recovery invariant; prebound outcome-independent trigger with exposure tables; minimum CPU matrix incl. repeated uninterrupted controls (unstable control → unresolved); negative tests; missingness; accounting (no allowance reset, waiting consumes deadline slack, segmentation alone cannot clear the held-time deficit); CPU agreement = fixture-level only; proofs keep hard deadlines. Local -83 add. 1; Compute -75 add. 134.** Handled tips unchanged.
+
 **20 Dec 18:40 — Compute ba957f79a: add. 45 fixes + add. 129 code items at 01e23e4cc (inactive; 901 b4f pass) = add. 132 steps 2–4 → Local -80 add. 46 re-check after -83 first evidence. Next Compute: add. 132 step 5 (Ada CPU-only A/S/δ run) and add. 133 clocks.** Handled tips: compute ba957f79a, local 311e81aae, writer 2629b2b82, infra 2178fc281.
 
 **20 Dec 18:39 — B4F-SEGMENT-20 dispatched: runbook section on main eec58f60f; Science 20261220-4f-segment-checkpoint-criteria submitted (750f73f3); Local picked up (queue check 18:39); Compute retry turn 17:35Z committed add. 131 ledger line 5201337a5 (+120 once; increment 63,528; left 63,318.746; headroom 90.746) = add. 132 step 1.** Handled tips: compute 5201337a5, local 311e81aae, writer 2629b2b82, infra 2178fc281.

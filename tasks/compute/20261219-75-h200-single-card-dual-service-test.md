@@ -2777,3 +2777,12 @@ The decision is `reports/20261220-owner/OWNER_DECISION_B4F_SEGMENT_20.md`. Read 
 - **Integration points** for Local's decision-boundary checkpoint (`tasks/local/20261220-83`): expose what Local needs, such as the counters, charges, the guard and STOP state, and pending IDs. Do not build the checkpoint yourself; Local owns it.
 
 No GPU, no Ada contact beyond add. 132 step 5, no spending. The 01c/02c IDs and caps are unchanged.
+
+## Addendum 134 · 18:41 CET 20 Dec 2026 · Science's checkpoint criteria item 8 binds your add. 133 accounting
+
+The ruling is `reports/20261219-sci-packets/B4F_SEGMENT_CHECKPOINT_CRITERIA_SCIENCE_RULING.md`, item 8.
+- Trace the cumulative 3,600 held-GPU-second watchdog separately from the 600 s worker cutoff. **Neither allowance resets.**
+- Charge checkpointing, release, waiting, reacquisition, startup, reconstruction, verification, audit and settlement to their applicable clocks and ledgers.
+- Count uncertain occupancy conservatively until hand-back is confirmed. Report gross and incremental costs.
+- Keep the original t0, rung, F, B, `B − A` and `F + 21 ≤ t0 + R_span`. **Waiting consumes absolute deadline slack.**
+- No automatic rung escalation. **Segmentation alone cannot clear the held-time deficit.**

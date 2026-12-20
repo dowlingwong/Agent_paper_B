@@ -40,3 +40,20 @@ For each, compare every actual decision, proposal, keep, charged count, end stat
 **Coordination.** Compute separately traces and fixes the 3,600 s held-GPU watchdog and the 600 s worker cutoff (-75 add. 133). Use its clock map when it lands, but do not wait for it. Do not edit Compute's controller or ladder modules. Propose the interface points instead.
 
 **Deliver** in batches on `coord/local`, with first evidence as early as possible: the feasibility note plus a first matched test for one arm. Science reviews the criteria in parallel (`20261220-4f-segment-checkpoint-criteria`). After your delivery an independent technical review and Science review are needed before any execution change.
+
+## Addendum 1 · 18:41 CET 20 Dec 2026 · Science has fixed the criteria prospectively (ACCEPT). Build and test against them
+
+The ruling is `reports/20261219-sci-packets/B4F_SEGMENT_CHECKPOINT_CRITERIA_SCIENCE_RULING.md`. It is binding for this card. In particular:
+- **Item 2, exact comparison:** compare ordered logical event records at **every decision**, not only end states. Physical IDs, timestamps, checkpoint events, elapsed time and costs may differ, but they are recorded separately. Any unexplained discrepancy fails. Report the first divergent event and keep every attempted fixture.
+- **Item 3:** the recovery invariant.
+- **Item 4:** the threats, and a prebound external trigger with exposure tables by task, arm and position.
+- **Item 5, the minimum CPU matrix:**
+  - repeated uninterrupted controls;
+  - checkpoint-enabled zero-pause controls;
+  - fresh-process restores.
+
+  **An unstable uninterrupted control leaves equivalence unresolved.**
+- **Item 6:** the negative tests.
+- **Item 7:** the missingness rules.
+
+Your first evidence batch must include the stability of the uninterrupted control.
