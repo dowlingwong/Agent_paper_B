@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""A100-Q in-job observation probe (compute/20261219-75 add. 139, record rev 2). INACTIVE: nothing submits it.
+"""A100-Q in-job observation probe (compute/20261219-75 add. 139 rev 2; add. 150/151 rev 3). INACTIVE: nothing
+submits it. Rev 3: the dead-man is anchored at the job ad's ``JobCurrentStartDate`` (``--deadman-claim-s``) by a
+real-time interval timer covering every step, and E1 reads ``NVIDIA_VISIBLE_DEVICES`` (never sets it).
 
 Runs inside one TOpAS HTCondor container job with ``request_gpus = 1``. Two modes:
 
@@ -35,10 +37,11 @@ import sys
 import time
 from typing import Any, Callable
 
-PROBE_VERSION = "a100q-probe/rev2"
+PROBE_VERSION = "a100q-probe/rev3"
 IDLE_BASELINE_MIB = 4          # A100-PCIE-40GB idle reading, TOpAS 19 Dec r4 (760398.0 baseline/after)
 CONTEXT_MIB = 64
-DEADMAN_S = 420                # in-job dead-man; outer limits in b4f_a100q_jobs
+DEADMAN_S = 420                # rev 2 value (in-job-start relative); kept for the record, not used by rev 3
+DEADMAN_CLAIM_S = 480          # rev 3: dead-man anchored at JobCurrentStartDate; outer limits in b4f_a100q_jobs
 NVIDIA_NODE = re.compile(r"^nvidia(\d+)$")
 LIBGGML_CUDA = "/opt/r1/llama/bin/libggml-cuda.so"   # Dockerfile 3c54a0e89 l.146: build/bin copied to /opt/r1/llama/bin
 LIBGGML_CUDA_SHA256 = "56bdbdc3bcfa109e57406af682c991ea4b1250d946a0ab95e6fc8135ac79859a"
@@ -201,8 +204,32 @@ def collect_binding(job_ad_path: str | None, machine_ad_path: str | None, proc_r
     b["device_minor"] = int(info["Device Minor"]) if info.get("Device Minor", "").isdigit() else None
     b["proc_error"] = info.get("_error")
     b["cuda_visible_devices"] = os.environ.get("CUDA_VISIBLE_DEVICES")
+    b["nvidia_visible_devices"] = os.environ.get("NVIDIA_VISIBLE_DEVICES")  # rev 3: read, never set or changed
+    b["nvidia_visible_devices_matches"] = short_uuid_names(b["nvidia_visible_devices"], b.get("uuid"),
+                                                           b.get("assigned_gpus"))
     b["identity"] = process_identity()
     return b
+
+
+def short_uuid_names(nvd: str | None, full_uuid: str | None, assigned: str | None) -> bool:
+    """rev 3 (add. 150 item 4): NVIDIA_VISIBLE_DEVICES is the site's short UUID of the ONE assigned card: a single
+    entry, equal to AssignedGPUs, and a prefix of the machine ad's full UUID."""
+    def norm(s: str) -> str:
+        s = s.strip().lower()
+        return s[4:] if s.startswith("gpu-") else s
+    if not nvd or not full_uuid or not assigned or "," in nvd or "," in assigned:
+        return False
+    n = norm(nvd)
+    return bool(n) and n == norm(assigned) and norm(full_uuid).startswith(n)
+
+
+def claim_start(job_ad_path: str | None) -> float | None:
+    v = read_ad(job_ad_path).get("JobCurrentStartDate")
+    try:
+        t = float(v) if v is not None else None
+    except ValueError:
+        return None
+    return t if t is not None and t > 0 else None
 
 
 # ---------------------------------------------------------------- after G0 only
@@ -295,16 +322,39 @@ def e7_handles(minor: int, proc_root: str = "/proc") -> dict[str, Any]:
 
 # ---------------------------------------------------------------- modes
 
-def run(mode: str, out: str, job_ad: str | None, machine_ad: str | None, deadman_s: float = DEADMAN_S) -> int:
+def arm_deadman(rec: Recorder, deadline: float, clock: Callable[[], float] = time.time) -> float:
+    """rev 3: one real-time interval timer to the claim-anchored deadline, whatever step is running. On firing it
+    fsyncs a DEADMAN record and ends the process (the CUDA context is released by process exit)."""
+    def _fire(_signum, _frame):
+        rec.write("DEADMAN", deadline=deadline)
+        rec.write("EXIT", rc=4, reason="dead-man (claim-anchored)")
+        os._exit(4)
+    signal.signal(signal.SIGALRM, _fire)
+    left = deadline - clock()
+    signal.setitimer(signal.ITIMER_REAL, max(left, 0.001))
+    return left
+
+
+def run(mode: str, out: str, job_ad: str | None, machine_ad: str | None,
+        deadman_claim_s: float = DEADMAN_CLAIM_S) -> int:
     t_start = time.time()
     rec = Recorder(out)
     binding = collect_binding(job_ad, machine_ad)
     rec.write("E1", binding=binding)
+    t_claim = claim_start(job_ad)
+    if t_claim is None:  # rev 3: an unanchored dead-man could fire after the schedd hold -> no GPU library
+        rec.write("EXIT", rc=3, reason="no JobCurrentStartDate: the dead-man cannot be anchored; no GPU library "
+                  "loaded", elapsed=time.time() - t_start)
+        return 3
+    deadline = t_claim + deadman_claim_s
+    rec.write("DEADMAN-armed", claim_start=t_claim, deadman_claim_s=deadman_claim_s, deadline=deadline,
+              left_s=arm_deadman(rec, deadline))
     nodes = stat_nvidia_nodes()
     rec.write("E4", nodes=nodes, policy=device_policy())
     g = gate(binding, nodes)
     rec.write("G0", **g)
     if g["verdict"] != "PASS":
+        signal.setitimer(signal.ITIMER_REAL, 0)
         rec.write("EXIT", rc=3, reason="G0 HOLD: no GPU library loaded", elapsed=time.time() - t_start)
         return 3
     uuid = binding["uuid"]
@@ -331,9 +381,9 @@ def run(mode: str, out: str, job_ad: str | None, machine_ad: str | None, deadman
 
     signal.signal(signal.SIGTERM, _term)
     if mode == "vacate":
-        rec.write("V0-armed", deadman_s=deadman_s)
+        rec.write("V0-armed", deadline=deadline)
         n = 0
-        while stop["sig"] is None and time.time() - t_start < deadman_s:
+        while stop["sig"] is None and time.time() < deadline:
             buf.add_(1)                 # active context: one small kernel per second
             torch.cuda.synchronize()
             n += 1
@@ -347,6 +397,7 @@ def run(mode: str, out: str, job_ad: str | None, machine_ad: str | None, deadman
     rec.write("E6-release", note="context still open in this process until exit; post-exit idle is not "
               "observable in-job (ruling item 2)", reading=card_reading(uuid))
     rc = 0 if mode == "entry" or stop["sig"] is not None else 4
+    signal.setitimer(signal.ITIMER_REAL, 0)
     rec.write("EXIT", rc=rc, elapsed=time.time() - t_start)
     return rc
 
@@ -355,8 +406,10 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("mode", choices=("entry", "vacate"))
     ap.add_argument("--out", default="a100q_out")
+    ap.add_argument("--deadman-claim-s", type=float, default=DEADMAN_CLAIM_S)
     a = ap.parse_args(argv)
-    return run(a.mode, a.out, os.environ.get("_CONDOR_JOB_AD"), os.environ.get("_CONDOR_MACHINE_AD"))
+    return run(a.mode, a.out, os.environ.get("_CONDOR_JOB_AD"), os.environ.get("_CONDOR_MACHINE_AD"),
+               a.deadman_claim_s)
 
 
 if __name__ == "__main__":

@@ -1,4 +1,5 @@
-"""A100-Q rev 2 (compute/20261219-75 add. 139): probe gate, no non-assigned opens, job ads, bound, parser. CPU only."""
+"""A100-Q rev 2 (compute/20261219-75 add. 139) and rev 3 (add. 150/151): probe gate, no non-assigned opens, job
+ads and the ETP rules, claim-anchored dead-man and layer map, bound, parser. CPU only."""
 from __future__ import annotations
 
 import builtins
@@ -103,10 +104,13 @@ def test_run_holds_before_any_gpu_library_when_other_nodes_exist(tmp_path, monke
     real_import = builtins.__import__
     monkeypatch.setattr(builtins, "__import__", lambda n, *a, **k: (_ for _ in ()).throw(AssertionError(n))
                         if n == "torch" else real_import(n, *a, **k))
+    armed = []
+    monkeypatch.setattr(P, "arm_deadman", lambda rec, deadline: armed.append(deadline) or 100.0)
     out = tmp_path / "out"
     assert P.run("entry", str(out), job, mach) == 3
     recs = J.load_records((out / "records.jsonl").read_text())
-    assert [r["check"] for r in recs] == ["E1", "E4", "G0", "EXIT"] and not ran
+    assert [r["check"] for r in recs] == ["E1", "DEADMAN-armed", "E4", "G0", "EXIT"] and not ran
+    assert armed == [100.0 + P.DEADMAN_CLAIM_S]          # anchored at JobCurrentStartDate, not the in-job start
     assert J.evaluate("a100q-01-entry", recs, {"NumJobStarts": 1, "RemoteWallClockTime": 40, "RequestGPUs": 1}
                       )["overall"] == "HOLD"
 
@@ -125,26 +129,95 @@ def test_submit_ads_are_one_start_hold_on_first_eviction_and_image_pinned():
     for key in J.JOBS:
         s = J.render_submit(key)
         assert f"container_image = docker://{J.IMAGE}" in s and "@sha256:" in s
-        assert "max_retries = 0" in s and "requirements = (MY.NumJobStarts == 0)" in s
+        assert "max_retries = 0" in s and "requirements = (MY.NumJobStarts == 0) && " in s
         assert "(JobStatus == 1 && NumJobStarts >= 1)" in s           # first eviction -> hold
         assert "when_to_transfer_output = ON_EXIT_OR_EVICT" in s
         assert f'+PbcKey = "{key}"' in s and "request_gpus = 1" in s
+        assert f"+RequestWalltime = {J.REQUEST_WALLTIME_S}" in s and "+RemoteJob = True" in s
+        assert "RequestGPUMemoryMB" not in s and "VISIBLE_DEVICES" not in s
+        assert f"--deadman-claim-s {J.DEADMAN_CLAIM_S}" in s and J.DEADMAN_CLAIM_S == P.DEADMAN_CLAIM_S
+        assert J.check_ad(s) == []
     with pytest.raises(ValueError):
         J.render_submit("a100q-03")
 
 
+@pytest.mark.parametrize("mut,needle", [
+    (lambda s: s.replace("queue 1", "+RequestGPUMemoryMB = 20000\nqueue 1"), "sharing"),
+    (lambda s: s.replace("request_gpus = 1", "request_gpus = 0.5"), "exactly 1"),
+    (lambda s: s.replace("request_gpus = 1", "request_gpus = 2"), "exactly 1"),
+    (lambda s: "\n".join(x for x in s.splitlines() if not x.startswith("+RequestWalltime")), "RequestWalltime"),
+    (lambda s: s.replace("+RequestWalltime = 720", "+RequestWalltime = 12.5"), "RequestWalltime"),
+    (lambda s: s.replace("queue 1", 'environment = "NVIDIA_VISIBLE_DEVICES=all"\nqueue 1'), "VISIBLE_DEVICES"),
+    (lambda s: s.replace("queue 1", "getenv = True\nqueue 1"), "getenv"),
+    (lambda s: s.replace("+RemoteJob = True", ""), "RemoteJob"),
+    (lambda s: s.replace(J.SITE_REQUIREMENTS, "(TARGET.GPUs >= 1)"), "TOpAS"),
+    (lambda s: s.replace("(MY.NumJobStarts == 0) && ", ""), "restart"),
+])
+def test_check_ad_refuses_every_etp_rule_break(mut, needle):
+    bad = mut(J.render_submit("a100q-01-entry"))
+    v = J.check_ad(bad)
+    assert v and any(needle in m for m in v), v
+
+
 def test_720_bounds_every_billable_phase_and_layers_are_ordered():
     b = J.billable_bound()
-    assert b["within"] and b["worst_gpu_s"] == 660 and b["margin_s"] == 60
+    assert b["within"] and b["worst_gpu_s"] == 660 and b["margin_s"] == 60 and b["layer_order_ok"]
     assert b["interval_break_even_s"] == 120
     assert not J.billable_bound(periodic_interval_s=121)["within"]
+
+
+def test_layer_map_dead_man_first_and_walltime_covers_the_transfer():
+    lm = J.layer_map()
+    assert lm["violations"] == []
+    assert lm["layer1_deadman"]["ends_by"] <= lm["layer2_allowed_job_duration"]["earliest"]
+    assert lm["layer1_deadman"]["ends_by"] <= lm["layer3_periodic_hold"]["raised_in"][0]
+    assert lm["layer3_periodic_hold"]["removed_by"] <= J.REQUEST_WALLTIME_S <= J.RESERVE_PER_JOB_GPU_S
+    # rev 2 defect: a 420 s dead-man from the in-job start after the r4 274 s transfer fires at claim + 694 s,
+    # after the 540 s hold -> refused when expressed on the claim clock
+    assert any("dead-man stop" in m for m in J.layer_map(deadman_claim_s=274 + 420)["violations"])
+    assert any("allowed_job_duration" in m for m in J.layer_map(allowed_s=480)["violations"])
+    assert any("less than" in m for m in J.layer_map(transfer_in_bound_s=400)["violations"])
+    assert any("below hold" in m for m in J.layer_map(walltime_s=650)["violations"])
+    assert any("exceeds the reserve" in m for m in J.layer_map(walltime_s=721)["violations"])
+
+
+@pytest.mark.parametrize("nvd,ok", [("GPU-adfd71c5", True), ("gpu-ADFD71C5", True), ("GPU-adfd71c6", False),
+                                    ("GPU-adfd71c5,GPU-0000", False), (None, False), ("", False), ("all", False)])
+def test_nvidia_visible_devices_must_name_the_assigned_short_uuid(nvd, ok):
+    assert P.short_uuid_names(nvd, UUID, "GPU-adfd71c5") is ok
+
+
+def test_run_refuses_without_a_claim_start_before_any_gpu_library(tmp_path, monkeypatch):
+    _, mach = _ads(tmp_path)
+    job = tmp_path / "job.ad"
+    job.write_text('PbcKey = "a100q-01-entry"\nNumJobStarts = 1\n')   # no JobCurrentStartDate
+    monkeypatch.setattr(P, "arm_deadman", lambda rec, d: (_ for _ in ()).throw(AssertionError("armed")))
+    monkeypatch.setattr(P, "stat_nvidia_nodes", lambda: (_ for _ in ()).throw(AssertionError("nodes")))
+    out = tmp_path / "out"
+    assert P.run("entry", str(out), str(job), mach) == 3
+    assert [r["check"] for r in J.load_records((out / "records.jsonl").read_text())] == ["E1", "EXIT"]
+
+
+def test_claim_anchored_dead_man_fires_and_exits_4(tmp_path):
+    import subprocess
+    import sys
+    from pathlib import Path
+    root = Path(__file__).resolve().parents[2]
+    code = ("import time\nfrom r1.c3 import b4f_a100q_probe as P\n"
+            f"r = P.Recorder({str(tmp_path / 'o')!r})\nP.arm_deadman(r, time.time() + 0.2)\ntime.sleep(5)\n")
+    t = __import__("time").monotonic()
+    p = subprocess.run([sys.executable, "-B", "-c", code], cwd=root, timeout=30)
+    assert p.returncode == 4 and __import__("time").monotonic() - t < 4
+    recs = J.load_records((tmp_path / "o" / "records.jsonl").read_text())
+    assert [r["check"] for r in recs] == ["DEADMAN", "EXIT"] and recs[1]["rc"] == 4
 
 
 def _good_records(key):
     ident = {"nspid": [42]}
     idle = {"memory": {"stdout": "4, 40464"}, "compute_apps": {"stdout": ""}}
     ctx = {"memory": {"stdout": "70, 40464"}, "compute_apps": {"stdout": "42, 66"}}
-    b = {"uuid": UUID, "proc_uuid": UUID, "pbc_key": key, "device_minor": 5, "pci_bus_id": PCI, "identity": ident}
+    b = {"uuid": UUID, "proc_uuid": UUID, "pbc_key": key, "device_minor": 5, "pci_bus_id": PCI, "identity": ident,
+         "nvidia_visible_devices": "GPU-adfd71c5", "nvidia_visible_devices_matches": True}
     recs = [{"check": "E1", "binding": b}, {"check": "G0", "verdict": "PASS"},
             {"check": "E6-entry", "reading": idle}, {"check": "E5", "masked_device_count": 1},
             {"check": "E6-context", "reading": ctx}, {"check": "E6-release", "reading": idle},
@@ -169,6 +242,17 @@ def test_evaluate_pass_and_fail_closed():
     vac = _good_records("a100q-02-vacate")
     assert J.evaluate("a100q-02-vacate", vac, dict(hist, JobStatus=5))["overall"] == "PASS"
     assert J.evaluate("a100q-02-vacate", vac, dict(hist, JobStatus=4))["overall"] == "STOP"   # not held
+    nvd = _good_records("a100q-01-entry")
+    nvd[0]["binding"] = dict(nvd[0]["binding"], nvidia_visible_devices_matches=False)
+    assert J.evaluate("a100q-01-entry", nvd, hist)["overall"] == "STOP"
+
+
+def test_evaluate_keeps_allocation_isolation_and_continuity_separate():
+    hist = {"NumJobStarts": 1, "RemoteWallClockTime": 300, "RequestGPUs": 1}
+    sep = J.evaluate("a100q-01-entry", _good_records("a100q-01-entry"), hist)["separation"]
+    assert sep["scheduler_allocation"] == "observed"
+    assert sep["enforceable_isolation"].startswith("NOT ESTABLISHED")
+    assert sep["continuity"].startswith("not established")
 
 
 def test_pins_are_stable():
