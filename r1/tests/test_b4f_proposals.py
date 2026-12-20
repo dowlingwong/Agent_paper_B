@@ -60,17 +60,16 @@ def test_reservation_fills_exactly_and_refuses_the_81st_call():
 
 
 def test_reservation_retry_needs_slack():
-    from r1.c3.a4_campaign_runner import BudgetStop
     res = p.SendReservation()
     res.reserve()  # first send of call 1: always fits
-    with pytest.raises(BudgetStop):  # its retry would leave calls 2..80 unpriced
+    with pytest.raises(p.RefusedRetry):  # its retry would leave calls 2..80 unpriced (add. 87 R12)
         res.reserve()
     res.abandoned()  # call 1 ends unanswered: its send stays at the worst case
     assert res.completed == 1 and res.spent_ns == p.WORST_SEND_NS
     res.reserve()
     res.answered(2000, 200)  # call 2 is cheap: slack appears, but less than one worst send
     res.reserve()  # call 3, first send
-    with pytest.raises(BudgetStop):
+    with pytest.raises(p.RefusedRetry):
         res.reserve()
     res.answered(2000, 200)
     res.reserve()  # call 4, first send
@@ -78,7 +77,36 @@ def test_reservation_retry_needs_slack():
     res.answered(2000, 200)
     snap = res.snapshot()
     assert snap["sends"] == 5 and snap["completed"] == 4 and snap["within_budget"]
-    assert snap["refusals"] == 2
+    assert snap["refusals"] == 2 and snap["refused_retries"] == 2 and snap["last_refusal"] == "retry"
+
+
+def test_r12_refused_retry_is_transport_loss_not_budget_stop():
+    """add. 87 R12: a refused retry is never a BudgetStop; only completed >= CALLS is."""
+    from r1.c3.a4_campaign_runner import BudgetStop
+    res = p.SendReservation()
+    res.reserve()  # call 1, first send (lost on the wire)
+    with pytest.raises(p.RefusedRetry) as info:
+        res.reserve()
+    assert not isinstance(info.value, BudgetStop) and not isinstance(info.value, Exception)
+    assert info.value.stop_class == "transport_loss"
+    sealed = info.value.snapshot  # the refusal is sealed in the snapshot carried by the exception
+    assert sealed["refused_retries"] == 1 and sealed["last_refusal"] == "retry"
+    assert sealed["open_sends"] == 1 and sealed["sends"] == 1 and sealed["within_budget"]
+    # the refused send was never charged
+    assert res.spent_ns == p.WORST_SEND_NS and res.sends == 1
+
+
+def test_r12_first_send_refusal_outside_calls_exhausted_is_an_invariant_breach():
+    from r1.c3.a4_campaign_runner import BudgetStop
+    res = p.SendReservation()
+    res.spent_ns = p.ARM_BUDGET_NS  # impossible by the invariant: no first send can be refused
+    with pytest.raises(ValueError):
+        res.reserve()
+    res2 = p.SendReservation()
+    res2.completed = p.CALLS
+    with pytest.raises(BudgetStop, match="proposal_send_reservation"):
+        res2.reserve()
+    assert res2.snapshot()["last_refusal"] == "calls_exhausted" and res2.refused_retries == 0
     with pytest.raises(ValueError):
         p.SendReservation().answered(1, 1)  # no open send
     r2 = p.SendReservation()

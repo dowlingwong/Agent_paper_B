@@ -69,9 +69,11 @@ PINNED_LAUNCH_HOOKS = {
 # b8aa2e875984a613ab863ddc4ed5b308b95bd1d428b2a9e3942aed3672479e42, the add. 80 value
 # c609d31d14d82dc7a556e34c13c59be06933f03c50066031c0728d401d07a578, the add. 82 value
 # f2086cbd6b1deda368f048d42dbff50939d3ae7a54859c0465ca441e6cd7f25c.
-# Addendum 83 item 3: r5 attempted-call denominator, send reservation, accounting STOP.
+# Addendum 83 item 3: r5 attempted-call denominator, send reservation, accounting STOP; it replaced
+# c5eed2f974b6d325ae27cfabf0545c5315642240dd4f28eab03b43ea43bb4bfc.
+# Addendum 87 R12: a refused retry ends INFRASTRUCTURE_STOP transport_loss (retryable).
 PINNED_EXECUTOR_MODULE_SHA256 = (
-    "c5eed2f974b6d325ae27cfabf0545c5315642240dd4f28eab03b43ea43bb4bfc")
+    "6bac9e4e1538db60d80ea453459e77dd75af5fcd550ceea0d6438702295d3099")
 PINNED_LAUNCH_HOOK_IDENTITIES = {
     "arm_executor": {
         "spec": PRODUCTION_ARM_EXECUTOR,

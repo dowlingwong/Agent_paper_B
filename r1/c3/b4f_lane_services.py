@@ -47,6 +47,12 @@ model file in ``files_sha256`` (S3); a Python service runs ``<venv python> -B -m
 venv's site-packages in ``trees_sha256`` (S2). Every bound file and tree is re-hashed before each
 spawn. The fixed ports 18097-18099 mean one lane per host (S4); a second lane is refused at the
 port pre-check.
+
+Add. 87 (mechanical render conditions): S2a the venv binding is the site-packages root itself and
+alone; S2b the Python service ``cwd`` is a dedicated directory holding only the package, bound as a
+whole tree; S2c the child environment is built from ``ENV_INHERIT_ALLOWLIST`` plus the spec and
+the bound card, and a forbidden name in the spec or the inherited environment is refused; S3a a
+llama-server argv carries no model-loading flag apart from the single bound ``-m``.
 """
 from __future__ import annotations
 
@@ -80,7 +86,49 @@ RELEASE_TERM_WAIT_S = 8.0
 RELEASE_KILL_WAIT_S = 4.0
 RELEASE_STOP_BOUND_S = RELEASE_TERM_WAIT_S + RELEASE_KILL_WAIT_S + 2.0  # + reap/port checks
 _ENV_FORBIDDEN = frozenset({"CUDA_VISIBLE_DEVICES", "PYTHONHOME", "PYTHONSTARTUP", "PYTHONUSERBASE",
-                            "LD_PRELOAD", "LD_LIBRARY_PATH", "PYTHONPYCACHEPREFIX"})
+                            "LD_PRELOAD", "LD_LIBRARY_PATH", "PYTHONPYCACHEPREFIX",
+                            # add. 87 S2c: the others that redirect code or libraries
+                            "LD_AUDIT", "PYTHONEXECUTABLE", "PYTHONPLATLIBDIR", "PYTHONINSPECT",
+                            "PYTHONBREAKPOINT", "PYTHONSAFEPATH", "PYTHONWARNINGS",
+                            "PYTHONMALLOC", "PYTHONVERBOSE", "PYTHONCASEOK", "PYTHONDEBUG"})
+_ENV_FORBIDDEN_PREFIXES = ("LD_", "DYLD_")
+# add. 87 S2c: the only names a child inherits from the wrapper; everything else comes from the spec.
+ENV_INHERIT_ALLOWLIST = ("PATH", "HOME", "USER", "LOGNAME", "LANG", "LC_ALL", "LC_CTYPE", "TZ",
+                         "TMPDIR", "PYTHONDONTWRITEBYTECODE", "OMP_NUM_THREADS")
+# add. 87 S3a: llama-server flags that load a model, an adapter, a projector or a remote file. Only
+# the single bound ``-m`` is admitted; every other spelling (and its ``--flag=value`` form) is refused.
+_LLAMA_MODEL_FLAGS = frozenset({
+    "--model", "-mu", "--model-url", "-hf", "-hfr", "--hf-repo", "-hff", "--hf-file", "-hfv",
+    "-hfrv", "--hf-repo-v", "-hffv", "--hf-file-v", "-hft", "--hf-token", "-hfd", "-hfrd",
+    "--hf-repo-draft", "--lora", "--lora-scaled", "--lora-base", "--lora-init-without-apply",
+    "--control-vector", "--control-vector-scaled", "-md", "--model-draft", "-mv", "--model-vocoder",
+    "--mmproj", "--mmproj-url", "--mmproj-auto", "-dr", "--docker-repo", "-cv"})
+_LLAMA_MODEL_PREFIXES = ("--model", "--hf-", "--lora", "--mmproj", "--control-vector", "--docker")
+
+
+def env_forbidden(name: str) -> bool:
+    """add. 87 S2c: a name no lane service may receive, from the spec or the inherited environment."""
+    return name in _ENV_FORBIDDEN or name.startswith(_ENV_FORBIDDEN_PREFIXES)
+
+
+def child_environment(spec_env: Mapping[str, str], uuid: str,
+                      inherited: Mapping[str, str] | None = None) -> dict[str, str]:
+    """add. 87 S2c: the child environment from the allowlist, the spec and the bound card only.
+
+    Refuses every forbidden name in the spec or in the inherited environment (the wrapper's own
+    ``CUDA_VISIBLE_DEVICES`` is the bound card and is replaced by ``uuid``).
+    """
+    inherited = os.environ if inherited is None else inherited
+    bad = sorted(k for k in inherited if k != "CUDA_VISIBLE_DEVICES" and env_forbidden(k))
+    if bad:
+        raise LaneServiceError(f"forbidden names in the inherited environment: {bad}")
+    bad = sorted(k for k in spec_env if env_forbidden(k))
+    if bad:
+        raise LaneServiceError(f"forbidden names in the service env: {bad}")
+    env = {k: inherited[k] for k in ENV_INHERIT_ALLOWLIST if k in inherited}
+    env.update(spec_env)
+    env["CUDA_VISIBLE_DEVICES"] = uuid
+    return env
 _NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]{0,63}")
 _HEX64 = re.compile(r"[0-9a-f]{64}")
 _UUID = re.compile(r"GPU-[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}")
@@ -188,7 +236,7 @@ def validate_specs(specs: Any, *, production: bool = False) -> list[dict]:
             raise LaneServiceError(f"{name}: cwd must be an absolute path")
         if env is not None and (not isinstance(env, Mapping)
                                 or not all(type(k) is str and type(v) is str for k, v in env.items())
-                                or set(env) & _ENV_FORBIDDEN):
+                                or any(env_forbidden(k) for k in env)):
             raise LaneServiceError(f"{name}: env must map names to strings and may not set "
                                    f"{sorted(_ENV_FORBIDDEN)}")
         pins = {}
@@ -230,6 +278,12 @@ def _production_rules(spec: Mapping[str, Any]) -> None:
         model = _flag_value(argv, "-m")
         if model is None or not os.path.isabs(model) or model not in spec["files_sha256"]:
             raise LaneServiceError(f"{name}: llama-server needs one absolute -m model bound in files_sha256")
+        # add. 87 S3a: no other model-loading flag, in any spelling
+        for arg in argv[1:]:
+            flag = arg.split("=", 1)[0]
+            if flag in _LLAMA_MODEL_FLAGS or flag.startswith(_LLAMA_MODEL_PREFIXES):
+                raise LaneServiceError(f"{name}: llama-server model-loading flag {flag!r} is refused; "
+                                       "only the single bound -m is admitted")
         return
     if exe.startswith("python"):  # S2: venv, cwd, PYTHONPATH into the verified tree
         module = _flag_value(argv, "-m")
@@ -240,12 +294,28 @@ def _production_rules(spec: Mapping[str, Any]) -> None:
             raise LaneServiceError(f"{name}: a Python service needs cwd, PYTHONPATH = cwd and "
                                    "PYTHONNOUSERSITE=1")
         package = os.path.join(cwd, module.split(".")[0])
-        if package not in trees:
-            raise LaneServiceError(f"{name}: the served package {package} must be bound in trees_sha256")
-        venv = str(Path(argv[0]).parent.parent)
-        if not any(p.startswith(venv + os.sep) and "site-packages" in Path(p).parts for p in trees):
-            raise LaneServiceError(f"{name}: the interpreter's venv site-packages ({venv}) must be "
-                                   "bound in trees_sha256")
+        # add. 87 S2b: cwd is a dedicated directory holding only the package; bound as a whole tree
+        if cwd not in trees:
+            raise LaneServiceError(f"{name}: the dedicated cwd {cwd} must be bound as a whole tree "
+                                   "in trees_sha256")
+        try:
+            entries = sorted(os.listdir(cwd))
+        except OSError as exc:
+            raise LaneServiceError(f"{name}: the dedicated cwd {cwd} is unreadable: {exc}") from exc
+        if entries != [os.path.basename(package)] or not os.path.isdir(package) \
+                or os.path.islink(package):
+            raise LaneServiceError(f"{name}: the dedicated cwd {cwd} must hold only the package "
+                                   f"directory {os.path.basename(package)!r}, found {entries}")
+        # add. 87 S2a: the venv binding is the site-packages root itself, never a subdirectory
+        venv = Path(argv[0]).parent.parent
+        lib = venv / "lib"
+        under = [p for p in trees if p.startswith(str(venv) + os.sep)]
+        roots = [p for p in under if Path(p).name == "site-packages" and Path(p).parent.parent == lib
+                 and re.fullmatch(r"python3\.\d+", Path(p).parent.name)]
+        if len(roots) != 1 or len(under) != 1:
+            raise LaneServiceError(f"{name}: the interpreter's venv site-packages root "
+                                   f"({lib}/python3.X/site-packages) must be bound in trees_sha256, "
+                                   "itself and alone (no subdirectory)")
         return
     raise LaneServiceError(f"{name}: production lane services are llama-server or a venv Python module")
 
@@ -406,7 +476,7 @@ class LaneServices:
         pins = verify_pins(spec)  # add. 86 S2/S3: bound files and trees, re-hashed at each start
         if _port_open(port):
             raise LaneServiceError(f"{name}: port {port} is already in use before the start")
-        env = dict(os.environ, **spec.get("env", {}), CUDA_VISIBLE_DEVICES=uuid)
+        env = child_environment(spec.get("env", {}), uuid)  # add. 87 S2c: allowlist, refusals
         out = subprocess.DEVNULL
         if self.log_dir is not None:
             self.log_dir.mkdir(parents=True, exist_ok=True)

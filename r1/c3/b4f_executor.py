@@ -1333,6 +1333,11 @@ def arm_executor(*, campaign_id: str, arm: str, index: int, attempt_id: str,
     except R4.BudgetStop as exc:
         status, retry_allowed, stop_class, error = "BUDGET_STOP", False, "budget_stop", "BudgetStop"
         private_error = f"BudgetStop: {exc.operation}"
+    except P.RefusedRetry as exc:
+        # add. 87 R12: a refused retry ends as the transport loss that caused it (retryable unit).
+        status, retry_allowed, stop_class = "INFRASTRUCTURE_STOP", True, "transport_loss"
+        error = "ProposerTransportLoss(refused_retry)"
+        private_error = f"RefusedRetry: {exc}"
     except R4.ScienceStop as exc:
         status, retry_allowed, stop_class, error = "STOP", False, exc.stop_class, type(exc).__name__
         private_error = f"{type(exc).__name__}: {exc.message}"

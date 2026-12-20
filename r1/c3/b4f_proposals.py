@@ -40,17 +40,35 @@ def check(ok):
         raise ValueError("invalid §4F proposal trace")
 
 
+class RefusedRetry(BaseException):
+    """add. 87 R12: the reservation refused a **retry** (``open_sends >= 1``) of a call in progress.
+
+    The refusal is the transport loss that caused the retry, not a scientific budget end: the unit
+    ends ``INFRASTRUCTURE_STOP`` (class ``transport_loss``, retry allowed within the existing attempt
+    limits). A ``BaseException`` like ``BudgetStop``, so the harness's bounded retry cannot catch it
+    and send again. Design residual (8h r3): in the low-slack window a transport loss costs a
+    unit-level retry, not an in-call retry.
+    """
+
+    stop_class = "transport_loss"
+
+    def __init__(self, snapshot):
+        super().__init__("proposal_send_reservation refused a retry after a transport loss")
+        self.snapshot = dict(snapshot)
+
+
 class SendReservation:
     """Per-arm full-context reservation over every send, transport retries included (add. 83 item 3).
 
     Each send is charged ``WORST_SEND_NS`` before it may leave; an answered send is re-charged at its
     actual ``send_cost_ns(x, y)`` from the sealed usage (never more); an unanswered send keeps the
-    worst case. A send is refused (``BudgetStop("proposal_send_reservation")``) unless
-    ``spent + WORST_SEND_NS * (CALLS - completed) <= ARM_BUDGET_NS`` and ``completed < CALLS``.
-    Invariant: ``spent + WORST_SEND_NS * (calls still to start) <= ARM_BUDGET_NS``, so the modelled
-    manager time of all sends of the arm never exceeds the priced arm (X <= 2,539,520 and
-    Y <= 81,920 in the linear model). A first send always fits; a retry needs slack left by earlier
-    answered calls that cost less than the worst case.
+    worst case. A send is refused unless ``spent + WORST_SEND_NS * (CALLS - completed) <=
+    ARM_BUDGET_NS`` and ``completed < CALLS``. Only ``completed >= CALLS`` is a scientific
+    ``BudgetStop("proposal_send_reservation")``; a refused retry (``open_sends >= 1``) raises
+    ``RefusedRetry`` (add. 87 R12). Invariant: ``spent + WORST_SEND_NS * (calls still to start) <=
+    ARM_BUDGET_NS``, so the modelled manager time of all sends of the arm never exceeds the priced
+    arm (X <= 2,539,520 and Y <= 81,920 in the linear model). A first send always fits; a retry
+    needs slack left by earlier answered calls that cost less than the worst case.
     """
 
     def __init__(self):
@@ -59,12 +77,21 @@ class SendReservation:
         self.sends = 0
         self.open_sends = 0  # sends of the call in progress
         self.refusals = 0
+        self.refused_retries = 0  # add. 87 R12: refusals of a retry (transport loss)
+        self.last_refusal = None  # None, "calls_exhausted" or "retry"
 
     def reserve(self):
-        if self.completed >= CALLS or self.spent_ns + WORST_SEND_NS * (CALLS - self.completed) > ARM_BUDGET_NS:
+        if self.completed >= CALLS:
             self.refusals += 1
+            self.last_refusal = "calls_exhausted"
             from r1.c3.a4_campaign_runner import BudgetStop
             raise BudgetStop("proposal_send_reservation")
+        if self.spent_ns + WORST_SEND_NS * (CALLS - self.completed) > ARM_BUDGET_NS:
+            check(self.open_sends >= 1)  # the invariant: a first send always fits
+            self.refusals += 1
+            self.refused_retries += 1
+            self.last_refusal = "retry"
+            raise RefusedRetry(self.snapshot())
         self.spent_ns += WORST_SEND_NS
         self.sends += 1
         self.open_sends += 1
@@ -85,6 +112,7 @@ class SendReservation:
     def snapshot(self):
         return dict(spent_ns=self.spent_ns, completed=self.completed, sends=self.sends,
                     open_sends=self.open_sends, refusals=self.refusals,
+                    refused_retries=self.refused_retries, last_refusal=self.last_refusal,
                     worst_send_ns=WORST_SEND_NS, arm_budget_ns=ARM_BUDGET_NS,
                     within_budget=self.spent_ns + WORST_SEND_NS * max(0, CALLS - self.completed
                                                                       - (1 if self.open_sends else 0))
@@ -537,7 +565,8 @@ def manager_class():
                         budget_index=int(status.budget_index),
                         revision=revision_feedback is not None,
                         error=type(exc).__name__, transport_attempts=len(lost), attempts=lost,
-                        answered=answered, reservation=self.send_reservation.snapshot()))
+                        answered=answered, refused_retry=isinstance(exc, RefusedRetry),
+                        reservation=self.send_reservation.snapshot()))
                 raise
             responses = self.option_b_responses[start:]
             check(len(responses) == 1)
@@ -598,6 +627,7 @@ def call_summary(calls, failed=(), reservation=None):
         retries=sum(s - 1 for s in sends) + sum(max(0, s - 1) for s in failed_sends),
         failed_call_sends=sum(failed_sends),
         refused_before_send=sum(1 for s in failed_sends if s == 0),
+        refused_retries=sum(1 for f in failed if f.get("refused_retry")),
         http_error_sends=sum(1 for a in all_attempts if a.get("status") not in (None, 200)),
         dropped_sends=sum(1 for a in all_attempts if a.get("dropped")),
         prompt_tokens=sum(c["prompt_tokens"] for c in calls),

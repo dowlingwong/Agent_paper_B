@@ -591,16 +591,50 @@ def test_add83_reservation_refusal_sends_nothing_and_is_an_attempted_call(monkey
     ok = mgr.propose_next_trial(_status(0), None, NODE)
     assert ok.extra["llm_call"]["reservation"]["sends"] == 1
     res = mgr.send_reservation
-    res.spent_ns = P.ARM_BUDGET_NS - P.WORST_SEND_NS * (P.CALLS - res.completed) + 1  # no room left
+    res.completed = P.CALLS  # add. 87 R12: only an exhausted call count is a BudgetStop
     with pytest.raises(BudgetStop, match="proposal_send_reservation"):
         mgr.propose_next_trial(_status(1), None, NODE)
     assert len(sent) == 1  # the refused call never reached the transport
     failed, = mgr.failed_call_attempts
     assert failed["transport_attempts"] == 0 and failed["answered"] is False
     assert failed["error"] == "BudgetStop" and failed["reservation"]["refusals"] == 1
-    res.spent_ns -= 1  # restore a state that is within the budget for the reconciliation
+    assert failed["refused_retry"] is False
+    assert failed["reservation"]["last_refusal"] == "calls_exhausted"
+    res.completed = 1  # restore the real count for the reconciliation
     s = P.call_summary(mgr.proposal_calls, mgr.failed_call_attempts, res.snapshot())
     assert (s["attempted_calls"], s["answered_calls"], s["refused_before_send"], s["sends"]) == (2, 1, 1, 1)
+    assert s["refused_retries"] == 0
+
+
+def test_r12_manager_seals_a_refused_retry_as_transport_loss(monkeypatch):
+    """add. 87 R12: a refused retry (open_sends >= 1) is sealed and is not a BudgetStop."""
+    from r1.c3.a4_campaign_runner import BudgetStop
+    mgr, sent = _manager(monkeypatch, [Msg(GOOD, "stop")])
+    res = mgr.send_reservation
+    # call 1's first send already left and was lost: the next send of call 1 is its retry
+    res.spent_ns, res.sends, res.open_sends = P.WORST_SEND_NS, 1, 1
+    with pytest.raises(P.RefusedRetry) as info:
+        mgr.propose_next_trial(_status(0), None, NODE)
+    assert not isinstance(info.value, BudgetStop)
+    assert sent == []  # the refused retry never reached the transport
+    failed, = mgr.failed_call_attempts
+    assert failed["error"] == "RefusedRetry" and failed["refused_retry"] is True
+    snap = failed["reservation"]
+    assert snap["refused_retries"] == 1 and snap["last_refusal"] == "retry"
+    assert snap["open_sends"] == 0 and snap["completed"] == 1  # the call ended, worst case kept
+    assert snap["spent_ns"] == P.WORST_SEND_NS and snap["within_budget"]
+
+
+def test_r12_executor_maps_refused_retry_to_retryable_infrastructure_stop():
+    import inspect
+    from r1.c3 import b4f_executor as E
+    src = inspect.getsource(E)
+    clause = src.index("except P.RefusedRetry as exc:")
+    budget = src.rindex("except R4.BudgetStop as exc:", 0, clause)
+    assert clause - budget < 300  # the clause sits right after the arm's BudgetStop clause
+    assert src.index("except Exception as exc:  # noqa: BLE001 - preserve every failure", clause) > clause
+    body = src[clause:clause + 400]
+    assert '"INFRASTRUCTURE_STOP", True, "transport_loss"' in body
 
 
 def test_add83_manager_answered_calls_reconcile_with_the_reservation(monkeypatch):

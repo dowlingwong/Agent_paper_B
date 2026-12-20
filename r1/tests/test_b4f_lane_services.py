@@ -59,20 +59,21 @@ def _prod(spec):
     (small, fake) venv site-packages bound in ``trees_sha256``.
     """
     base = Path(spec["argv"][2]).parent
-    pkg = base / "svcpkg"
-    pkg.mkdir(exist_ok=True)
+    root = base / "svcroot"  # add. 87 S2b: a dedicated cwd that holds only the package
+    pkg = root / "svcpkg"
+    pkg.mkdir(parents=True, exist_ok=True)
     (pkg / "__main__.py").write_text(SERVER)
     py = base / "venv" / "bin" / "python"
     py.parent.mkdir(parents=True, exist_ok=True)
     if not py.is_symlink():
         py.symlink_to(sys.executable)
-    site = base / "venv" / "lib" / "python3" / "site-packages"
+    site = base / "venv" / "lib" / "python3.11" / "site-packages"  # add. 87 S2a: the root itself
     site.mkdir(parents=True, exist_ok=True)
     (site / "marker.txt").write_text("fake site-packages for the tests\n")
     port, mode = spec["argv"][3], spec["argv"][4]
-    return dict(spec, argv=[str(py), "-B", "-m", "svcpkg", port, mode], cwd=str(base),
-                env={"PYTHONPATH": str(base), "PYTHONNOUSERSITE": "1"}, exe_sha256=_exe_sha(),
-                trees_sha256={str(pkg): LS.tree_sha256(pkg), str(site): LS.tree_sha256(site)})
+    return dict(spec, argv=[str(py), "-B", "-m", "svcpkg", port, mode], cwd=str(root),
+                env={"PYTHONPATH": str(root), "PYTHONNOUSERSITE": "1"}, exe_sha256=_exe_sha(),
+                trees_sha256={str(root): LS.tree_sha256(root), str(site): LS.tree_sha256(site)})
 
 
 def _spec(tmp_path, name="proposer", mode="ok", **extra):
@@ -650,7 +651,7 @@ def test_s1_placeholder_text_is_refused_mechanically(tmp_path):
     (lambda s: s.pop("cwd"), "cwd"),
     (lambda s: s["env"].update(PYTHONPATH="/elsewhere"), "PYTHONPATH"),
     (lambda s: s["env"].pop("PYTHONNOUSERSITE"), "PYTHONNOUSERSITE"),
-    (lambda s: s["trees_sha256"].pop(next(p for p in s["trees_sha256"] if p.endswith("svcpkg"))), "served package"),
+    (lambda s: s["trees_sha256"].pop(next(p for p in s["trees_sha256"] if p.endswith("svcroot"))), "dedicated cwd"),
     (lambda s: s["trees_sha256"].pop(next(p for p in s["trees_sha256"] if "site-packages" in p)), "site-packages"),
     (lambda s: s["argv"].insert(1, "-I"), "-B -m"),
     (lambda s: s["argv"].remove("-B"), "-B -m"),
@@ -667,7 +668,7 @@ def test_s2_python_service_must_bind_venv_cwd_and_import_root(tmp_path, mutate, 
 
 def test_s2_changed_served_tree_refuses_the_start_before_any_spawn(tmp_path, bound_env):
     spec = _prod(_spec(tmp_path))
-    (tmp_path / "svcpkg" / "extra.py").write_text("x = 1\n")  # the tree no longer matches its pin
+    (tmp_path / "svcroot" / "svcpkg" / "extra.py").write_text("x = 1\n")  # the tree no longer matches
     s = _services(tmp_path, [spec], record_path=tmp_path / "svc.json", production=True)
     with pytest.raises(LS.LaneServiceError, match="is not the bound"):
         s.start(bound_env)
@@ -682,9 +683,82 @@ def test_s2_served_module_runs_from_the_bound_cwd(tmp_path, bound_env):
     try:
         env = dict(kv.split("=", 1) for kv in
                    http_environ_reader({started["pid"]: spec["port"]})(started["pid"]).decode().split("\0") if "=" in kv)
-        assert env["PYTHONPATH"] == str(tmp_path) and env["PYTHONNOUSERSITE"] == "1"
+        assert env["PYTHONPATH"] == str(tmp_path / "svcroot") and env["PYTHONNOUSERSITE"] == "1"
+        # add. 87 S2c: only allowlisted inherited names, the spec env and the bound card reach the child
+        allowed = set(LS.ENV_INHERIT_ALLOWLIST) | {"PYTHONPATH", "PYTHONNOUSERSITE", "CUDA_VISIBLE_DEVICES"}
+        assert set(env) <= allowed | {"__CF_USER_TEXT_ENCODING", "LC_CTYPE"}, sorted(set(env) - allowed)
+        assert env["CUDA_VISIBLE_DEVICES"] == bound_env
     finally:
         s.stop()
+
+
+# ------------------------------------------------------------------------------- add. 87 S2a-S3a
+
+def test_s2a_site_packages_root_itself_not_a_subdirectory(tmp_path):
+    spec = _prod(_spec(tmp_path))
+    site = next(p for p in spec["trees_sha256"] if p.endswith("site-packages"))
+    sub = Path(site) / "sub"
+    sub.mkdir()
+    bad = json.loads(json.dumps(spec))
+    bad["trees_sha256"].pop(site)
+    bad["trees_sha256"][str(sub)] = LS.tree_sha256(sub)
+    with pytest.raises(LS.LaneServiceError, match="site-packages root"):
+        LS.validate_specs([bad], production=True)
+    both = json.loads(json.dumps(spec))
+    both["trees_sha256"][str(sub)] = LS.tree_sha256(sub)  # the root plus a subdirectory: refused
+    with pytest.raises(LS.LaneServiceError, match="site-packages root"):
+        LS.validate_specs([both], production=True)
+
+
+def test_s2b_cwd_with_a_stray_module_is_refused(tmp_path):
+    spec = _prod(_spec(tmp_path))
+    (tmp_path / "svcroot" / "json.py").write_text("x = 1\n")
+    rebound = dict(spec, trees_sha256=dict(spec["trees_sha256"]))
+    rebound["trees_sha256"][spec["cwd"]] = LS.tree_sha256(spec["cwd"])  # even when bound with it
+    with pytest.raises(LS.LaneServiceError, match="must hold only the package"):
+        LS.validate_specs([rebound], production=True)
+
+
+@pytest.mark.parametrize("name", ["PYTHONHOME", "LD_PRELOAD", "LD_LIBRARY_PATH", "PYTHONPYCACHEPREFIX",
+                                  "DYLD_INSERT_LIBRARIES", "LD_AUDIT", "PYTHONSTARTUP"])
+def test_s2c_forbidden_names_refused_from_spec_and_inherited_env(tmp_path, name):
+    spec = _prod(_spec(tmp_path))
+    with pytest.raises(LS.LaneServiceError):
+        LS.validate_specs([dict(spec, env=dict(spec["env"], **{name: "/x"}))], production=True)
+    with pytest.raises(LS.LaneServiceError, match="inherited environment"):
+        LS.child_environment(spec["env"], U[6], inherited={"PATH": "/bin", name: "/x"})
+    env = LS.child_environment(spec["env"], U[6], inherited={"PATH": "/bin", "SECRET": "s",
+                                                             "CUDA_VISIBLE_DEVICES": U[1]})
+    assert env == {"PATH": "/bin", "PYTHONPATH": spec["cwd"], "PYTHONNOUSERSITE": "1",
+                   "CUDA_VISIBLE_DEVICES": U[6]}
+
+
+def test_s2c_start_refuses_a_forbidden_inherited_name_before_any_spawn(tmp_path, bound_env, monkeypatch):
+    spec = _prod(_spec(tmp_path))
+    monkeypatch.setenv("PYTHONHOME", "/elsewhere")
+    s = _services(tmp_path, [spec], record_path=tmp_path / "svc.json", production=True)
+    with pytest.raises(LS.LaneServiceError, match="inherited environment"):
+        s.start(bound_env)
+    assert not _port_open(spec["port"])
+
+
+@pytest.mark.parametrize("extra", [["--model", "/m2.gguf"], ["-hf", "org/repo"], ["-mu", "http://x"],
+                                   ["--lora", "/a.gguf"], ["-md", "/d.gguf"], ["--model-draft=/d.gguf"],
+                                   ["--mmproj", "/p.gguf"], ["--hf-file", "f"], ["-m", "/m2.gguf"]])
+def test_s3a_llama_server_refuses_every_other_model_flag(tmp_path, extra):
+    exe = tmp_path / "bin" / "llama-server"
+    exe.parent.mkdir()
+    exe.write_text("#!/bin/sh\nexit 3\n")
+    exe.chmod(0o755)
+    model = tmp_path / "model.gguf"
+    model.write_bytes(b"GGUF fixture bytes")
+    import hashlib
+    spec = {"name": "proposer", "argv": [str(exe), "-m", str(model), "--port", "18097"], "port": _free_port(),
+            "ready_path": "/health", "exe_sha256": hashlib.sha256(exe.read_bytes()).hexdigest(),
+            "files_sha256": {str(model): LS.file_sha256(model)}}
+    LS.validate_specs([spec], production=True)
+    with pytest.raises(LS.LaneServiceError):
+        LS.validate_specs([dict(spec, argv=spec["argv"] + extra)], production=True)
 
 
 def test_s3_llama_server_binds_its_model_file(tmp_path, bound_env):
