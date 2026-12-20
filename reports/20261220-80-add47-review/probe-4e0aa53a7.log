@@ -1,0 +1,59 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.12.8, pytest-9.2.0, pluggy-1.7.0 -- .scratch/card40-venv/venv/bin/python
+rootdir: .scratch/local-80-add47/tip
+configfile: pyproject.toml
+plugins: anyio-4.14.2, langsmith-0.8.3
+collecting ... collected 18 items
+
+r1/tests/test_local_80_add47_probe.py::test_p1_v2_never_below_v1_and_never_below_sample[2.0-104.5] PASSED
+r1/tests/test_local_80_add47_probe.py::test_p1_v2_never_below_v1_and_never_below_sample[10.0-104.5] PASSED
+r1/tests/test_local_80_add47_probe.py::test_p1_v2_never_below_v1_and_never_below_sample[2.0-102.0] PASSED
+r1/tests/test_local_80_add47_probe.py::test_p1_v2_never_below_v1_and_never_below_sample[0.0-100.0] PASSED
+r1/tests/test_local_80_add47_probe.py::test_p1_v2_never_below_v1_and_never_below_sample[50.0-160.0] PASSED
+r1/tests/test_local_80_add47_probe.py::test_p1_v2_never_below_v1_and_never_below_sample[3590.0-3730.0] PASSED
+r1/tests/test_local_80_add47_probe.py::test_p2_v2_settlement_rewrites_no_existing_entry PASSED
+r1/tests/test_local_80_add47_probe.py::test_p3_clock_state_names_the_version_on_both_paths PASSED
+r1/tests/test_local_80_add47_probe.py::test_p4_uncertain_v2_is_charged_at_least_v1_and_records_the_version P4 {"v1": 3660.0, "v2": 3660.0, "bound": 3660.0}
+PASSED
+r1/tests/test_local_80_add47_probe.py::test_p9_settlements_outside_runner_settle_carry_no_accounting_version P9 {"abort_charged": 3660.0, "recover_charged": 7.0}
+PASSED
+r1/tests/test_local_80_add47_probe.py::test_p5_minimum_slack_formula_matches_the_violation_checks[0.0] PASSED
+r1/tests/test_local_80_add47_probe.py::test_p5_minimum_slack_formula_matches_the_violation_checks[10.0] PASSED
+r1/tests/test_local_80_add47_probe.py::test_p5_minimum_slack_formula_matches_the_violation_checks[39.0] PASSED
+r1/tests/test_local_80_add47_probe.py::test_p5_minimum_slack_formula_matches_the_violation_checks[274.0] PASSED
+r1/tests/test_local_80_add47_probe.py::test_p5_minimum_slack_formula_matches_the_violation_checks[600.0] PASSED
+r1/tests/test_local_80_add47_probe.py::test_p6_layer3_can_be_raised_inside_the_tail_when_transfer_is_small PASSED
+r1/tests/test_local_80_add47_probe.py::test_p7_non_integer_spans_round_conservatively PASSED
+r1/tests/test_local_80_add47_probe.py::test_p8_worst_case_liability_covers_every_layer_end PASSED
+
+=============================== warnings summary ===============================
+../../card40-venv/venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+  .scratch/card40-venv/venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED r1/tests/test_local_80_add47_probe.py::test_p1_v2_never_below_v1_and_never_below_sample[2.0-104.5]
+PASSED r1/tests/test_local_80_add47_probe.py::test_p1_v2_never_below_v1_and_never_below_sample[10.0-104.5]
+PASSED r1/tests/test_local_80_add47_probe.py::test_p1_v2_never_below_v1_and_never_below_sample[2.0-102.0]
+PASSED r1/tests/test_local_80_add47_probe.py::test_p1_v2_never_below_v1_and_never_below_sample[0.0-100.0]
+PASSED r1/tests/test_local_80_add47_probe.py::test_p1_v2_never_below_v1_and_never_below_sample[50.0-160.0]
+PASSED r1/tests/test_local_80_add47_probe.py::test_p1_v2_never_below_v1_and_never_below_sample[3590.0-3730.0]
+PASSED r1/tests/test_local_80_add47_probe.py::test_p2_v2_settlement_rewrites_no_existing_entry
+PASSED r1/tests/test_local_80_add47_probe.py::test_p3_clock_state_names_the_version_on_both_paths
+PASSED r1/tests/test_local_80_add47_probe.py::test_p4_uncertain_v2_is_charged_at_least_v1_and_records_the_version
+PASSED r1/tests/test_local_80_add47_probe.py::test_p9_settlements_outside_runner_settle_carry_no_accounting_version
+PASSED r1/tests/test_local_80_add47_probe.py::test_p5_minimum_slack_formula_matches_the_violation_checks[0.0]
+PASSED r1/tests/test_local_80_add47_probe.py::test_p5_minimum_slack_formula_matches_the_violation_checks[10.0]
+PASSED r1/tests/test_local_80_add47_probe.py::test_p5_minimum_slack_formula_matches_the_violation_checks[39.0]
+PASSED r1/tests/test_local_80_add47_probe.py::test_p5_minimum_slack_formula_matches_the_violation_checks[274.0]
+PASSED r1/tests/test_local_80_add47_probe.py::test_p5_minimum_slack_formula_matches_the_violation_checks[600.0]
+PASSED r1/tests/test_local_80_add47_probe.py::test_p6_layer3_can_be_raised_inside_the_tail_when_transfer_is_small
+PASSED r1/tests/test_local_80_add47_probe.py::test_p7_non_integer_spans_round_conservatively
+PASSED r1/tests/test_local_80_add47_probe.py::test_p8_worst_case_liability_covers_every_layer_end
+======================== 18 passed, 1 warning in 1.23s =========================
+rc=0

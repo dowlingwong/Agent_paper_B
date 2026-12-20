@@ -1,0 +1,162 @@
+"""Local -80 add. 47 independent probes at compute 4e0aa53a7 (Mac CPU, no GPU, no contact).
+
+P1-P4: T1 accounting version (monotone raise, no rewrite, clock_state, uncertain path).
+P5-P7: HTCondor limits (layer order incl. the TAIL, the 299 s derivation, rounding)."""
+from __future__ import annotations
+
+import copy
+import json
+
+import pytest
+
+from r1.c3 import b4f_containment as CT
+from r1.c3 import b4f_guards as G
+from r1.c3 import b4f_htcondor_limits as H
+from r1.c3 import b4f_ladder as L
+from r1.c3 import b4f_runner as BR
+from r1.tests import test_b4f_clock_map_138 as T
+
+
+def _settle(tmp_path, version, sampled, teardown_to, **kw):
+    clock = T._Clock(100.0)
+    r = T._runner(tmp_path, clock, version=version, teardown_to=teardown_to, **kw)
+    T._admit(r, tmp_path)
+    clock.t = 100.0 + sampled
+    return r, r.settle(status="complete", actual_card_seconds=sampled)
+
+
+@pytest.mark.parametrize("sampled,teardown", [(2.0, 104.5), (10.0, 104.5), (2.0, 102.0), (0.0, 100.0),
+                                              (50.0, 160.0), (3590.0, 3730.0)])
+def test_p1_v2_never_below_v1_and_never_below_sample(tmp_path, sampled, teardown):
+    _, r1 = _settle(tmp_path / "v1", None, sampled, teardown)
+    _, r2 = _settle(tmp_path / "v2", BR.ACCOUNTING_V2_T1, sampled, teardown)
+    assert r1["evidence"]["accounting_version"] == BR.ACCOUNTING_V1
+    assert r2["evidence"]["accounting_version"] == BR.ACCOUNTING_V2_T1
+    assert r1["charged_card_seconds"] == pytest.approx(sampled)
+    assert r2["charged_card_seconds"] >= r1["charged_card_seconds"] - 1e-9
+    assert r2["charged_card_seconds"] == pytest.approx(max(sampled, G.HELD_CARDS * (teardown - 100.0)))
+
+
+def test_p2_v2_settlement_rewrites_no_existing_entry(tmp_path):
+    # a v1 unit settled first, then a v2-t1 unit on the same budget state: the earlier entry is unchanged
+    clock = T._Clock(100.0)
+    r = T._runner(tmp_path, clock, teardown_to=104.5)
+    T._admit(r, tmp_path)
+    clock.t = 102.0
+    r.settle(status="complete", actual_card_seconds=2.0)
+    before_units = copy.deepcopy(r.budget.state["units"])
+    spent_before = float(r.budget.state["spent_card_seconds"])
+    r.accounting_version = BR.ACCOUNTING_V2_T1          # same guard, next unit charged under v2-t1
+    clock.t = 200.0
+    T._admit(r, tmp_path)                               # reconcile + admit, as the module's own helper does
+    r._t138_release_calls.clear()
+    clock.t = 201.0
+    rec = r.settle(status="complete", actual_card_seconds=1.0)
+    units = r.budget.state["units"]
+    assert json.dumps(units[:len(before_units)], sort_keys=True, default=str) == \
+        json.dumps(before_units, sort_keys=True, default=str)
+    assert units[-1]["evidence"]["accounting_version"] == BR.ACCOUNTING_V2_T1
+    assert float(r.budget.state["spent_card_seconds"]) - spent_before == pytest.approx(rec["charged_card_seconds"])
+
+
+def test_p3_clock_state_names_the_version_on_both_paths(tmp_path):
+    assert T._runner(tmp_path / "a", T._Clock(1.0)).clock_state()["accounting_version"] == BR.ACCOUNTING_V1
+    r = T._runner(tmp_path / "b", T._Clock(1.0), version=BR.ACCOUNTING_V2_T1)
+    assert r.clock_state()["accounting_version"] == BR.ACCOUNTING_V2_T1
+
+
+def test_p4_uncertain_v2_is_charged_at_least_v1_and_records_the_version(tmp_path):
+    out = {}
+    for name, version in (("v1", None), ("v2", BR.ACCOUNTING_V2_T1)):
+        clock = T._Clock(100.0)
+        r = T._runner(tmp_path / name, clock, version=version, teardown_to=100.0 + 3700.0)
+        T._admit(r, tmp_path / name)
+        r.budget.state["active"]["deadline_triggered"] = True
+        clock.t = 100.0 + 3600.0
+        out[name] = r.settle(status="stopped", actual_card_seconds=3600.0)
+    assert out["v2"]["uncertain"] and out["v1"]["uncertain"]
+    assert out["v2"]["charged_card_seconds"] >= out["v1"]["charged_card_seconds"] - 1e-9
+    assert out["v2"]["evidence"]["accounting_version"] == BR.ACCOUNTING_V2_T1
+    # observation: the through-release figure is kept as evidence, the uncertain charge is the guard's bound
+    t1 = out["v2"]["evidence"]["t1_release_charge"]
+    assert t1["through_release_card_seconds"] == pytest.approx(3700.0)
+    out["v2_charged"] = out["v2"]["charged_card_seconds"]
+    print("P4", json.dumps({"v1": out["v1"]["charged_card_seconds"], "v2": out["v2_charged"],
+                            "bound": G.CHARGE_BOUND_CARD_SECONDS}))
+
+
+def test_p9_settlements_outside_runner_settle_carry_no_accounting_version(tmp_path):
+    # finding F2: the card says the version is recorded in every settlement. Two settlement paths do not:
+    # the runner's abort_active_unit and the controller's recovery (BudgetGuard.recover_dead_unit).
+    clock = T._Clock(100.0)
+    r = T._runner(tmp_path / "abort", clock, version=BR.ACCOUNTING_V2_T1, teardown_to=101.0)
+    T._admit(r, tmp_path / "abort")
+    clock.t = 100.5
+    out = r.abort_active_unit("budget_stop_probe")
+    rec = out["settled"]
+    assert rec is not None
+    assert "accounting_version" not in rec["evidence"] and "accounting_version" not in out
+    clock2 = T._Clock(100.0)
+    r2 = T._runner(tmp_path / "recover", clock2, exclusive=True, teardown_to=101.0)
+    T._admit(r2, tmp_path / "recover")
+    active = r2.budget.state["active"]
+    started_wall = float(active.get("started_at_wall", active.get("started_at")))
+    res = r2.budget.recover_dead_unit(r2.unit_id, cause="probe_dead", release_confirmed_at=started_wall + 7.0)
+    assert res["recovered"] is True
+    assert "accounting_version" not in res["settlement"]["evidence"]
+    assert r2.accounting_version == BR.ACCOUNTING_V2_T1          # the exclusive path is v2-t1 only
+    print("P9", json.dumps({"abort_charged": rec["charged_card_seconds"],
+                            "recover_charged": res["settlement"]["charged_card_seconds"]}))
+
+
+def _lim(T_, R_, x_in, **kw):
+    args = dict(transfer_in_bound_s=x_in, transfer_out_bound_s=10.0, in_job_stop_s=6.0,
+                vacate_bound_s=60.0, queue_age_s=2700.0)
+    args.update(kw)
+    lad = L.make_ladder(0.0, T_, R_)
+    return lad, H.htcondor_limits(lad, **args)
+
+
+@pytest.mark.parametrize("x_in", [0.0, 10.0, 39.0, 274.0, 600.0])
+def test_p5_minimum_slack_formula_matches_the_violation_checks(x_in):
+    T_ = 30579.0
+    need = CT.LEAD_S + max(H.DEFAULT_PERIODIC_EXPR_INTERVAL_S, CT.TAIL_S + x_in)
+    assert _lim(T_, T_ + need, x_in)[1]["violations"] == []
+    assert _lim(T_, T_ + need - 1.0, x_in)[1]["violations"] != []
+
+
+def test_p6_layer3_can_be_raised_inside_the_tail_when_transfer_is_small():
+    # finding: hold_after is checked against F - t_acq, layer 2 against F + TAIL_S - t_acq. With a small
+    # declared transfer the accepted minimum slack (LEAD + interval = 64 s) puts the hold threshold at F,
+    # so the schedd may hold (vacate) the job during F..F+TAIL_S, the in-job drain/confirm/settle tail.
+    T_ = 30579.0
+    lad, lim = _lim(T_, T_ + 64.0, 0.0)
+    assert lim["violations"] == []
+    hold = lim["layer3_periodic_hold_after_claim_s"]
+    assert hold == pytest.approx(lad.F - lad.t_acq)
+    assert hold < lad.F + CT.TAIL_S - lad.t_acq            # the hold can land inside the tail
+    assert lim["layer2_allowed_job_duration_s"] >= lad.F + CT.TAIL_S - lad.t_acq
+    # at the measured r4 transfer (274 s) the 299 s minimum already places the hold after F + TAIL_S
+    lad2, lim2 = _lim(T_, T_ + 299.0, 274.0)
+    assert lim2["violations"] == []
+    assert lim2["layer3_periodic_hold_after_claim_s"] >= lad2.F + CT.TAIL_S - lad2.t_acq
+
+
+def test_p7_non_integer_spans_round_conservatively():
+    # ceil/floor: a fractional T may need up to 1 s more than the formula; it is reported, never hidden
+    T_ = 30579.5
+    lad, lim = _lim(T_, T_ + 299.0, 274.0)
+    assert lim["violations"] != []
+    lad, lim = _lim(T_, T_ + 300.0, 274.0)
+    assert lim["violations"] == []
+    assert lim["layer2_allowed_job_duration_s"] + 274.0 <= lad.hard_end - lad.t_acq
+    assert lim["layer3_periodic_hold_after_claim_s"] + H.DEFAULT_PERIODIC_EXPR_INTERVAL_S <= lad.hard_end - lad.t_acq
+
+
+def test_p8_worst_case_liability_covers_every_layer_end():
+    T_ = 30579.0
+    lad, lim = _lim(T_, T_ + 400.0, 274.0)
+    span_end = lad.hard_end - lad.t_acq
+    assert lim["worst_case_liability_card_s"] >= (span_end + 60.0) * G.HELD_CARDS - 1e-6     # + vacate
+    assert lim["worst_case_liability_card_s"] >= (lim["layer3_periodic_hold_after_claim_s"]
+                                                  + H.DEFAULT_PERIODIC_EXPR_INTERVAL_S + 60.0) * G.HELD_CARDS

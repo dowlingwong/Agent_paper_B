@@ -1,0 +1,28 @@
+..............                                                           [100%]
+=============================== warnings summary ===============================
+../../card40-venv/venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+  .scratch/card40-venv/venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED r1/tests/test_b4f_clock_map_138.py::test_accounting_versions_default_v1_exclusive_v2_and_refusals
+PASSED r1/tests/test_b4f_clock_map_138.py::test_t1_default_path_v1_unchanged_and_v2_charges_service_teardown_exactly_once[None-2.0]
+PASSED r1/tests/test_b4f_clock_map_138.py::test_t1_default_path_v1_unchanged_and_v2_charges_service_teardown_exactly_once[v2-4.5]
+PASSED r1/tests/test_b4f_clock_map_138.py::test_t1_telemetry_dominance_keeps_both_values
+PASSED r1/tests/test_b4f_clock_map_138.py::test_t1_release_crossing_the_watchdog_is_charged_and_does_not_extend_it
+PASSED r1/tests/test_b4f_clock_map_138.py::test_t1_conservative_charges_kept_for_unconfirmed_and_uncertain
+PASSED r1/tests/test_b4f_clock_map_138.py::test_w1_completion_observed_just_before_expiry_is_on_time
+PASSED r1/tests/test_b4f_clock_map_138.py::test_w1_completion_observed_at_the_instant_of_expiry_is_on_time
+PASSED r1/tests/test_b4f_clock_map_138.py::test_w1_completion_observed_after_expiry_is_a_stop[ok]
+PASSED r1/tests/test_b4f_clock_map_138.py::test_w1_completion_observed_after_expiry_is_a_stop[failed_trial_inner_timeout]
+PASSED r1/tests/test_b4f_clock_map_138.py::test_w1_completion_observed_after_expiry_is_a_stop[raise]
+PASSED r1/tests/test_b4f_clock_map_138.py::test_w1_delayed_parent_handling_cannot_turn_an_expired_call_into_a_result[ok]
+PASSED r1/tests/test_b4f_clock_map_138.py::test_w1_delayed_parent_handling_cannot_turn_an_expired_call_into_a_result[failed_trial_inner_timeout]
+PASSED r1/tests/test_b4f_clock_map_138.py::test_w1_inner_timeout_is_shadowed_and_unchanged
+14 passed, 1 warning in 1.16s
+rc=0

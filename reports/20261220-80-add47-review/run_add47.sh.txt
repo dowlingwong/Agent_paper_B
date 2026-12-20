@@ -1,0 +1,44 @@
+#!/bin/zsh
+# Local -80 add. 47: review of f53db9877 (T1/W1), 847790dee (HTCondor limits) and 4e0aa53a7 (item 7)
+# at compute tip 4e0aa53a7 (Mac CPU only, git archive export). Usage: run_add47.sh probe | affected | suite
+set -u
+W=/Users/wongdowling/Documents/agent_paper_B-workers/local
+D="$W/.scratch/local-80-add47"
+TIP="$D/tip"
+OUT="$D/out"
+PY="$W/.scratch/card40-venv/venv/bin/python"
+mkdir -p "$OUT"
+export AR_HARNESS_ROOT="$W/.scratch/local-83/h9"
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1
+unset PYTHONPYCACHEPREFIX
+unset CUDA_VISIBLE_DEVICES
+FILES=(test_b4f_clock_map_138 test_b4f_htcondor_limits test_b4f_timing_fixtures_r3 test_b4f_controller test_b4f_ladder_r4)
+case "${1:-}" in
+probe)
+  cp "$D/probe/test_local_80_add47_probe.py" "$TIP/r1/tests/test_local_80_add47_probe.py"
+  cd "$TIP"
+  "$PY" -B -m pytest -p no:cacheprovider -v -rA -s r1/tests/test_local_80_add47_probe.py > "$OUT/probe.log" 2>&1
+  echo "rc=$?" >> "$OUT/probe.log"
+  grep -E 'PASSED|FAILED|ERROR|passed|failed|^P4' "$OUT/probe.log" | cut -c1-240
+  ;;
+affected)
+  cd "$TIP"
+  for t in $FILES; do
+    "$PY" -B -m pytest -p no:cacheprovider -q -rA "r1/tests/$t.py" > "$OUT/$t.log" 2>&1
+    echo "rc=$?" >> "$OUT/$t.log"
+    echo "### $t: $(tail -2 "$OUT/$t.log" | head -1)"
+  done
+  ;;
+suite)
+  rm -f "$TIP/r1/tests/test_local_80_add47_probe.py"
+  cd "$TIP"
+  "$PY" -B -m pytest -p no:cacheprovider -q -rA r1/tests/test_b4f*.py r1/tests/test_bc_lease_guard.py > "$OUT/b4f-tests.log" 2>&1
+  echo "b4f rc=$?" >> "$OUT/b4f-tests.log"
+  tail -3 "$OUT/b4f-tests.log"
+  grep -E '^(FAILED|ERROR) ' "$OUT/b4f-tests.log" | sed -E 's/ - .*//' | sort > "$OUT/nonpass.txt"
+  echo "nonpass: $(wc -l < "$OUT/nonpass.txt")"
+  comm -13 "$D/../local-80-add46/out/nonpass.txt" "$OUT/nonpass.txt" > "$OUT/nonpass-new-vs-01e23e4cc.txt"
+  comm -23 "$D/../local-80-add46/out/nonpass.txt" "$OUT/nonpass.txt" > "$OUT/nonpass-gone-vs-01e23e4cc.txt"
+  echo "new: $(wc -l < "$OUT/nonpass-new-vs-01e23e4cc.txt") gone: $(wc -l < "$OUT/nonpass-gone-vs-01e23e4cc.txt")"
+  ;;
+esac

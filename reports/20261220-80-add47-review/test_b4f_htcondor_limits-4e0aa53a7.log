@@ -1,0 +1,21 @@
+.......                                                                  [100%]
+=============================== warnings summary ===============================
+../../card40-venv/venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+  .scratch/card40-venv/venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED r1/tests/test_b4f_htcondor_limits.py::test_tight_ada_span_has_no_room_for_htcondor_transfer_or_the_hold_interval
+PASSED r1/tests/test_b4f_htcondor_limits.py::test_minimum_span_slack_on_htcondor_is_lead_plus_max_of_interval_and_tail_plus_transfer
+PASSED r1/tests/test_b4f_htcondor_limits.py::test_layers_fire_in_order_and_within_the_span
+PASSED r1/tests/test_b4f_htcondor_limits.py::test_release_bound_covers_in_job_stop_and_output_transfer
+PASSED r1/tests/test_b4f_htcondor_limits.py::test_inputs_are_checked[nan]
+PASSED r1/tests/test_b4f_htcondor_limits.py::test_inputs_are_checked[-1.0]
+PASSED r1/tests/test_b4f_htcondor_limits.py::test_inputs_are_checked[True]
+7 passed, 1 warning in 0.08s
+rc=0
