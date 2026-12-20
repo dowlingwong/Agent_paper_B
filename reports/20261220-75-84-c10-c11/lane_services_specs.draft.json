@@ -1,0 +1,48 @@
+{
+ "schema": "b4f_lane_services_specs_draft/v1",
+ "status": "DRAFT for Local's single review (add. 84 C11); fields marked TO_BIND are rendered and bound in 8h r3 final, not here",
+ "code": "8fd1bb8099b6b425cdb34b04b0271792f67b2579 r1/c3/b4f_lane_services.py validate_specs(production=True): ready_path and exe_sha256 mandatory",
+ "order": "start proposer, then sidecar_K, then sidecar_P (inside the lease, CUDA_VISIBLE_DEVICES = bound UUID); stop all groups at once on release",
+ "lane_services": [
+  {
+   "name": "proposer",
+   "argv": ["/data1/zli538/paperbc_ada_20261219/b4f/runtime/pbc-20261219-75-ada51-build/build/bin/llama-server",
+            "-m", "/data1/zli538/paperb_d3a_20261129/models/google_gemma-4-31B-it-Q4_K_M.gguf",
+            "--host", "127.0.0.1", "--port", "18097", "TO_BIND: the GPU serving flags of the bound proposer_manifest (B1 ran CPU-only with -ngl 0 -c 4096 --n-predict 2048 --threads 24 --parallel 1; those are not the production flags)"],
+   "port": 18097,
+   "ready_path": "/health",
+   "ready_note": "llama-server answers 503 while the model loads and 200 once ready; a bare TCP connect is not readiness",
+   "ready_timeout_s": 600.0,
+   "stop_timeout_s": 15.0,
+   "exe_sha256": "7a9465659b4c5ddb25ff6e717ec7334090e432c7d797073bc3aabb97d2d55607"
+  },
+  {
+   "name": "sidecar_K",
+   "argv": ["TO_BIND: the K/P sidecar interpreter on Ada (see open item)", "-B", "-m", "r1.c3.serve",
+            "--pin", "TO_BIND: refit_K deployed pin", "--host", "127.0.0.1", "--port", "18098", "--torch"],
+   "port": 18098,
+   "ready_path": "/health",
+   "ready_note": "r1/c3/serve.py answers GET /health 200 only once the server is serving, after the pinned model loaded",
+   "ready_timeout_s": 600.0,
+   "stop_timeout_s": 15.0,
+   "exe_sha256": "TO_BIND: sha256 of the resolved sidecar interpreter"
+  },
+  {
+   "name": "sidecar_P",
+   "argv": ["TO_BIND: same interpreter as sidecar_K", "-B", "-m", "r1.c3.serve",
+            "--pin", "TO_BIND: refit_P deployed pin", "--host", "127.0.0.1", "--port", "18099", "--torch"],
+   "port": 18099,
+   "ready_path": "/health",
+   "ready_timeout_s": 600.0,
+   "stop_timeout_s": 15.0,
+   "exe_sha256": "TO_BIND: sha256 of the resolved sidecar interpreter"
+  }
+ ],
+ "executor_config_sidecar_urls": {"K": "http://127.0.0.1:18098", "P": "http://127.0.0.1:18099"},
+ "open_items": [
+  "The K/P sidecars need torch (serve.py --torch, TorchLoraLoader). The bound Ada runtime venv-9bb4168 (53 lock pins) has no torch, and no Ada sidecar interpreter is bound yet. Until one is bound and hashed, sidecar_K/P exe_sha256 cannot be given and the production wrapper refuses the specs. Unmet binding condition for launch; not a code defect.",
+  "Port 18097 for the proposer follows the stage record (co_ab: proposer 18097, sidecar 18098). Two Kev sidecars on one card need a second port; 18099 is proposed.",
+  "Fixed ports assume one lane at a time on the host (the single-card design). If two lanes ever run at once on Ada, the second start is refused by the code ('port already in use before the start'), which is fail-closed; per-lane ports would then need binding.",
+  "ready_timeout_s and stop_timeout_s are proposals. On release the stop is capped by RELEASE_TERM_WAIT_S 15 s + RELEASE_KILL_WAIT_S 5 s whatever stop_timeout_s says."
+ ]
+}
