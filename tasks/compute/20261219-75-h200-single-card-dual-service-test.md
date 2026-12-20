@@ -1377,3 +1377,27 @@ Move the executor pin as the 8h r3 candidate and list it. Add tests for each ref
 3. B1 live check: llama-server honours `max_tokens` 1,024 and 128 (`completion_tokens ≤ limit`, `finish_reason == length`), on CPU only.
 4. Matched full suite on the final tip against its base, with 0 new failing ids.
 5. **8h r3 packet**, with cleared extracts. It names harness 9bb4168 and the three digests, the B3 revision with every override, the GPU 4–7 inventory and the fallback rule, revision 5, the split, the refit bounds and the option (b) prices.
+
+## Addendum 76 · 01:07 CET 20 Dec 2026 · Local interim (add. 19 part 2): R1–R3 required. Fold them into the add. 68 unit with `check_harness`
+
+Local's interim verdict at `a857b42e2` (`coord/local` 79c389c8b, `reports/20261220-80-addendum-19-part2-interim.md`) is **NOT YET ACCEPTABLE**. B1's wire field and guard and B2's wire tap hold under attack. **You remain the sole implementer.** In the same unit as add. 75:
+- **R1, binder anchor.**
+  - Today, deleting the record, restarting with a different `state_dir`, or writing a self-consistent replacement record each re-bind a different card mid-lane.
+  - At binding, and before acquisition, write the record digest into the lane's **append-only journal or run root**.
+  - At every entry, require the journal digest to equal the record digest.
+  - Refuse `first_k` once the journal shows any acquisition or campaign start for the lane.
+  - Fix `state_dir` to the lane run root; 8h r3 states it.
+- **R2, probe freshness.**
+  - `entry(probe_fn)` calls the pinned probe producer **itself, under the lock**: `t0 = clock()` before the call and `t1` after, with `observed_at = t0`.
+  - Refuse when `t1 − t0` exceeds a frozen bound.
+  - Bind the probe producer (`probe.sh`) by digest in 8h r3, and freeze `MAX_PROBE_AGE_S` there (candidate: 60 s).
+- **R3, meters.** A COMPLETE arm becomes a STOP unless all of the following hold:
+  - the event stream was read without error;
+  - `unmatched_search_invocations == []`;
+  - every synthetic index has a `proposal_calls` record at that `budget_index` with `invalid_proposal` true;
+  - `charged_sends ≥` the number of answered proposal calls.
+- **Notes.**
+  - **N1:** seal every transport attempt, including 5xx and dropped attempts: wire, status and raw bytes, in the call record. **Do this one**; it is evidence integrity.
+  - **N2 and N3:** fix if convenient.
+
+Local's attack tests stay unchanged and will be re-run. Then continue with the add. 75 sequence: self-checks, the four loopback fixtures, the B1 live check, the matched suite, and 8h r3.
