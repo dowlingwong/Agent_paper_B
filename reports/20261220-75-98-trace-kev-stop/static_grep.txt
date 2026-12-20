@@ -1,0 +1,59 @@
+== transformers qwen3 model dirs
+/data1/zli538/paperbc_ada_20261219/b4f/runtime/trackp-gpu-50238e5a/lib/python3.12/site-packages/transformers/models/qwen3
+/data1/zli538/paperbc_ada_20261219/b4f/runtime/trackp-gpu-50238e5a/lib/python3.12/site-packages/transformers/models/qwen3_5
+/data1/zli538/paperbc_ada_20261219/b4f/runtime/trackp-gpu-50238e5a/lib/python3.12/site-packages/transformers/models/qwen3_5_moe
+/data1/zli538/paperbc_ada_20261219/b4f/runtime/trackp-gpu-50238e5a/lib/python3.12/site-packages/transformers/models/qwen3_asr
+/data1/zli538/paperbc_ada_20261219/b4f/runtime/trackp-gpu-50238e5a/lib/python3.12/site-packages/transformers/models/qwen3_moe
+/data1/zli538/paperbc_ada_20261219/b4f/runtime/trackp-gpu-50238e5a/lib/python3.12/site-packages/transformers/models/qwen3_next
+/data1/zli538/paperbc_ada_20261219/b4f/runtime/trackp-gpu-50238e5a/lib/python3.12/site-packages/transformers/models/qwen3_omni_moe
+/data1/zli538/paperbc_ada_20261219/b4f/runtime/trackp-gpu-50238e5a/lib/python3.12/site-packages/transformers/models/qwen3_vl
+/data1/zli538/paperbc_ada_20261219/b4f/runtime/trackp-gpu-50238e5a/lib/python3.12/site-packages/transformers/models/qwen3_vl_moe
+== references to causal_conv1d / fla / mamba_ssm in installed transformers qwen3* models
+/data1/zli538/paperbc_ada_20261219/b4f/runtime/trackp-gpu-50238e5a/lib/python3.12/site-packages/transformers/models/qwen3_5/modular_qwen3_5.py:53:    causal_conv1d_fn,
+/data1/zli538/paperbc_ada_20261219/b4f/runtime/trackp-gpu-50238e5a/lib/python3.12/site-packages/transformers/models/qwen3_5/modular_qwen3_5.py:54:    causal_conv1d_update,
+/data1/zli538/paperbc_ada_20261219/b4f/runtime/trackp-gpu-50238e5a/lib/python3.12/site-packages/transformers/models/qwen3_5/modular_qwen3_5.py:206:    [torch_recurrent_gated_delta_rule, torch_chunk_gated_delta_rule, causal_conv1d_fn, causal_conv1d_update]
+/data1/zli538/paperbc_ada_20261219/b4f/runtime/trackp-gpu-50238e5a/lib/python3.12/site-packages/transformers/models/qwen3_5/modular_qwen3_5.py:252:            mixed_qkv = causal_conv1d_update(
+/data1/zli538/paperbc_ada_20261219/b4f/runtime/trackp-gpu-50238e5a/lib/python3.12/site-packages/transformers/models/qwen3_5/modular_qwen3_5.py:265:            mixed_qkv = causal_conv1d_fn(
+/data1/zli538/paperbc_ada_20261219/b4f/runtime/trackp-gpu-50238e5a/lib/python3.12/site-packages/transformers/models/qwen3_5/modeling_qwen3_5.py:239:@use_kernel_func_from_hub_with_fallback("causal_conv1d_update", "causal_conv1d")
+/data1/zli538/paperbc_ada_20261219/b4f/runtime/trackp-gpu-50238e5a/lib/python3.12/site-packages/transformers/models/qwen3_5/modeling_qwen3_5.py:240:def causal_conv1d_update(
+/data1/zli538/paperbc_ada_20261219/b4f/runtime/trackp-gpu-50238e5a/lib/python3.12/site-packages/transformers/models/qwen3_5/modeling_qwen3_5.py:259:@use_kernel_func_from_hub_with_fallback("causal_conv1d_fn", "causal_conv1d")
+/data1/zli538/paperbc_ada_20261219/b4f/runtime/trackp-gpu-50238e5a/lib/python3.12/site-packages/transformers/models/qwen3_5/modeling_qwen3_5.py:260:def causal_conv1d_fn(
+/data1/zli538/paperbc_ada_20261219/b4f/runtime/trackp-gpu-50238e5a/lib/python3.12/site-packages/transformers/models/qwen3_5/modeling_qwen3_5.py:325:    decay = g  # rename for clarity: argument name must stay "g" to match flash_linear_attention's API
+/data1/zli538/paperbc_ada_20261219/b4f/runtime/trackp-gpu-50238e5a/lib/python3.12/site-packages/transformers/models/qwen3_5/modeling_qwen3_5.py:445:    decay = g  # rename for clarity: argument name must stay "g" to match flash_linear_attention's API
+/data1/zli538/paperbc_ada_20261219/b4f/runtime/trackp-gpu-50238e5a/lib/python3.12/site-packages/transformers/models/qwen3_5/modeling_qwen3_5.py:492:    [torch_recurrent_gated_delta_rule, torch_chunk_gated_delta_rule, causal_conv1d_fn, causal_conv1d_update]
+/data1/zli538/paperbc_ada_20261219/b4f/runtime/trackp-gpu-50238e5a/lib/python3.12/site-packages/transformers/models/qwen3_5/modeling_qwen3_5.py:567:            mixed_qkv = causal_conv1d_update(
+/data1/zli538/paperbc_ada_20261219/b4f/runtime/trackp-gpu-50238e5a/lib/python3.12/site-packages/transformers/models/qwen3_5/modeling_qwen3_5.py:580:            mixed_qkv = causal_conv1d_fn(
+/data1/zli538/paperbc_ada_20261219/b4f/runtime/trackp-gpu-50238e5a/lib/python3.12/site-packages/transformers/models/qwen3_5_moe/modeling_qwen3_5_moe.py:241:@use_kernel_func_from_hub_with_fallback("causal_conv1d_update", "causal_conv1d")
+/data1/zli538/paperbc_ada_20261219/b4f/runtime/trackp-gpu-50238e5a/lib/python3.12/site-packages/transformers/models/qwen3_5_moe/modeling_qwen3_5_moe.py:242:def causal_conv1d_update(
+/data1/zli538/paperbc_ada_20261219/b4f/runtime/trackp-gpu-50238e5a/lib/python3.12/site-packages/transformers/models/qwen3_5_moe/modeling_qwen3_5_moe.py:261:@use_kernel_func_from_hub_with_fallback("causal_conv1d_fn", "causal_conv1d")
+/data1/zli538/paperbc_ada_20261219/b4f/runtime/trackp-gpu-50238e5a/lib/python3.12/site-packages/transformers/models/qwen3_5_moe/modeling_qwen3_5_moe.py:262:def causal_conv1d_fn(
+/data1/zli538/paperbc_ada_20261219/b4f/runtime/trackp-gpu-50238e5a/lib/python3.12/site-packages/transformers/models/qwen3_5_moe/modeling_qwen3_5_moe.py:327:    decay = g  # rename for clarity: argument name must stay "g" to match flash_linear_attention's API
+/data1/zli538/paperbc_ada_20261219/b4f/runtime/trackp-gpu-50238e5a/lib/python3.12/site-packages/transformers/models/qwen3_5_moe/modeling_qwen3_5_moe.py:447:    decay = g  # rename for clarity: argument name must stay "g" to match flash_linear_attention's API
+/data1/zli538/paperbc_ada_20261219/b4f/runtime/trackp-gpu-50238e5a/lib/python3.12/site-packages/transformers/models/qwen3_5_moe/modeling_qwen3_5_moe.py:494:    [torch_recurrent_gated_delta_rule, torch_chunk_gated_delta_rule, causal_conv1d_fn, causal_conv1d_update]
+/data1/zli538/paperbc_ada_20261219/b4f/runtime/trackp-gpu-50238e5a/lib/python3.12/site-packages/transformers/models/qwen3_5_moe/modeling_qwen3_5_moe.py:569:            mixed_qkv = causal_conv1d_update(
+/data1/zli538/paperbc_ada_20261219/b4f/runtime/trackp-gpu-50238e5a/lib/python3.12/site-packages/transformers/models/qwen3_5_moe/modeling_qwen3_5_moe.py:582:            mixed_qkv = causal_conv1d_fn(
+/data1/zli538/paperbc_ada_20261219/b4f/runtime/trackp-gpu-50238e5a/lib/python3.12/site-packages/transformers/models/qwen3_5_moe/modular_qwen3_5_moe.py:36:    causal_conv1d_fn,
+/data1/zli538/paperbc_ada_20261219/b4f/runtime/trackp-gpu-50238e5a/lib/python3.12/site-packages/transformers/models/qwen3_5_moe/modular_qwen3_5_moe.py:37:    causal_conv1d_update,
+/data1/zli538/paperbc_ada_20261219/b4f/runtime/trackp-gpu-50238e5a/lib/python3.12/site-packages/transformers/models/qwen3_5_moe/modular_qwen3_5_moe.py:172:    [torch_recurrent_gated_delta_rule, torch_chunk_gated_delta_rule, causal_conv1d_fn, causal_conv1d_update]
+/data1/zli538/paperbc_ada_20261219/b4f/runtime/trackp-gpu-50238e5a/lib/python3.12/site-packages/transformers/models/qwen3_next/modular_qwen3_next.py:161:@use_kernel_func_from_hub_with_fallback("causal_conv1d_update", "causal_conv1d")
+/data1/zli538/paperbc_ada_20261219/b4f/runtime/trackp-gpu-50238e5a/lib/python3.12/site-packages/transformers/models/qwen3_next/modular_qwen3_next.py:162:def causal_conv1d_update(
+/data1/zli538/paperbc_ada_20261219/b4f/runtime/trackp-gpu-50238e5a/lib/python3.12/site-packages/transformers/models/qwen3_next/modular_qwen3_next.py:181:@use_kernel_func_from_hub_with_fallback("causal_conv1d_fn", "causal_conv1d")
+/data1/zli538/paperbc_ada_20261219/b4f/runtime/trackp-gpu-50238e5a/lib/python3.12/site-packages/transformers/models/qwen3_next/modular_qwen3_next.py:182:def causal_conv1d_fn(
+/data1/zli538/paperbc_ada_20261219/b4f/runtime/trackp-gpu-50238e5a/lib/python3.12/site-packages/transformers/models/qwen3_next/modular_qwen3_next.py:247:    decay = g  # rename for clarity: argument name must stay "g" to match flash_linear_attention's API
+/data1/zli538/paperbc_ada_20261219/b4f/runtime/trackp-gpu-50238e5a/lib/python3.12/site-packages/transformers/models/qwen3_next/modular_qwen3_next.py:367:    decay = g  # rename for clarity: argument name must stay "g" to match flash_linear_attention's API
+/data1/zli538/paperbc_ada_20261219/b4f/runtime/trackp-gpu-50238e5a/lib/python3.12/site-packages/transformers/models/qwen3_next/modular_qwen3_next.py:413:    [torch_recurrent_gated_delta_rule, torch_chunk_gated_delta_rule, causal_conv1d_fn, causal_conv1d_update]
+/data1/zli538/paperbc_ada_20261219/b4f/runtime/trackp-gpu-50238e5a/lib/python3.12/site-packages/transformers/models/qwen3_next/modular_qwen3_next.py:515:            mixed_qkv = causal_conv1d_update(
+/data1/zli538/paperbc_ada_20261219/b4f/runtime/trackp-gpu-50238e5a/lib/python3.12/site-packages/transformers/models/qwen3_next/modular_qwen3_next.py:528:            mixed_qkv = causal_conv1d_fn(
+/data1/zli538/paperbc_ada_20261219/b4f/runtime/trackp-gpu-50238e5a/lib/python3.12/site-packages/transformers/models/qwen3_next/modeling_qwen3_next.py:318:@use_kernel_func_from_hub_with_fallback("causal_conv1d_update", "causal_conv1d")
+/data1/zli538/paperbc_ada_20261219/b4f/runtime/trackp-gpu-50238e5a/lib/python3.12/site-packages/transformers/models/qwen3_next/modeling_qwen3_next.py:319:def causal_conv1d_update(
+/data1/zli538/paperbc_ada_20261219/b4f/runtime/trackp-gpu-50238e5a/lib/python3.12/site-packages/transformers/models/qwen3_next/modeling_qwen3_next.py:338:@use_kernel_func_from_hub_with_fallback("causal_conv1d_fn", "causal_conv1d")
+/data1/zli538/paperbc_ada_20261219/b4f/runtime/trackp-gpu-50238e5a/lib/python3.12/site-packages/transformers/models/qwen3_next/modeling_qwen3_next.py:339:def causal_conv1d_fn(
+/data1/zli538/paperbc_ada_20261219/b4f/runtime/trackp-gpu-50238e5a/lib/python3.12/site-packages/transformers/models/qwen3_next/modeling_qwen3_next.py:404:    decay = g  # rename for clarity: argument name must stay "g" to match flash_linear_attention's API
+/data1/zli538/paperbc_ada_20261219/b4f/runtime/trackp-gpu-50238e5a/lib/python3.12/site-packages/transformers/models/qwen3_next/modeling_qwen3_next.py:524:    decay = g  # rename for clarity: argument name must stay "g" to match flash_linear_attention's API
+/data1/zli538/paperbc_ada_20261219/b4f/runtime/trackp-gpu-50238e5a/lib/python3.12/site-packages/transformers/models/qwen3_next/modeling_qwen3_next.py:570:    [torch_recurrent_gated_delta_rule, torch_chunk_gated_delta_rule, causal_conv1d_fn, causal_conv1d_update]
+/data1/zli538/paperbc_ada_20261219/b4f/runtime/trackp-gpu-50238e5a/lib/python3.12/site-packages/transformers/models/qwen3_next/modeling_qwen3_next.py:672:            mixed_qkv = causal_conv1d_update(
+/data1/zli538/paperbc_ada_20261219/b4f/runtime/trackp-gpu-50238e5a/lib/python3.12/site-packages/transformers/models/qwen3_next/modeling_qwen3_next.py:685:            mixed_qkv = causal_conv1d_fn(
+== transformers import_utils availability helpers
+978:def is_mamba_ssm_available() -> bool:
+991:def is_flash_linear_attention_available():
+1002:def is_causal_conv1d_available() -> bool:

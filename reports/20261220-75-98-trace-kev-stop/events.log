@@ -1,0 +1,12 @@
+2026-12-20T07:19:38Z start
+2026-12-20T07:19:38Z venv_reuse_empty
+2026-12-20T07:19:38Z probe_nvidia rc 0
+2026-12-20T07:23:50Z install_cu124 rc 0
+2026-12-20T07:23:50Z route cu124
+2026-12-20T07:24:35Z install_pypi rc 0
+2026-12-20T07:24:35Z pip_check rc 0
+2026-12-20T07:24:39Z s2a_before rc 0
+2026-12-20T07:24:39Z trace_start
+2026-12-20T07:24:44Z trace rc 0
+2026-12-20T07:24:49Z s2a_after rc 0
+2026-12-20T07:24:49Z status pass

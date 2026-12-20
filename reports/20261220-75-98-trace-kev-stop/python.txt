@@ -1,0 +1,5 @@
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/sda1       7.0T  6.2T  440G  94% /data1
+3.12.10 (main, Apr  9 2025, 04:03:51) [Clang 20.1.0 ]
+8a652c48c5e74e4d635e9d8d37bb075dab25c336c6b14223b7eb2e3be52171e9  /home/zli538/.local/share/uv/python/cpython-3.12.10-linux-x86_64-gnu/bin/python3.12
+uv 0.7.8
