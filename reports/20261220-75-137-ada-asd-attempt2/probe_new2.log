@@ -1,0 +1,11 @@
+== new (fbe5d835d6345a104ca7bf9f06c9906034cf54325c1b61c15f4a634c3ff84998)
+outer AR_HARNESS_ROOT=<unset> PYTHONPATH=<unset>
+PATH PWD SHLVL _ 
+probe_exit 0
+rc 0
+== out/runtime.txt
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/work-rbc-75-add137/fakeb2/runtime/venv-9bb4168/bin/python
+3.12.8 (main, Dec  3 2024, 18:42:41) [Clang 16.0.0 (clang-1600.0.26.4)]
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.venv /opt/homebrew/opt/python@3.12/Frameworks/Python.framework/Versions/3.12
+1.9.1 2.5.5
+== out/runtime_probe.txt (head)

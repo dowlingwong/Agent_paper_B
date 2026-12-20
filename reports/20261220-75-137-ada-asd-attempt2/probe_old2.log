@@ -1,0 +1,24 @@
+== old (6736af8a75e2e84d7f9b491fc37c8361c2f92f775e13c66202831b27d50f1089)
+outer AR_HARNESS_ROOT=<unset> PYTHONPATH=<unset>
+PATH PWD SHLVL _ 
+no runtime
+probe.sh: line 18: roots: command not found
+rc 5
+== out/runtime.txt
+
+== out/runtime_probe.txt (head)
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+  File "/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/work-rbc-75-add137/probe-job-old-2/code/r1/c3/b4f_executor.py", line 48, in <module>
+    from r1.c3 import a4_campaign_runner as R4
+  File "/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/work-rbc-75-add137/probe-job-old-2/code/r1/c3/a4_campaign_runner.py", line 43, in <module>
+    from r1.c3 import a4_live_binding as LB
+  File "/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/work-rbc-75-add137/probe-job-old-2/code/r1/c3/a4_live_binding.py", line 42, in <module>
+    from r1.c3.d3_controllers import LadderController
+  File "/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/work-rbc-75-add137/probe-job-old-2/code/r1/c3/d3_controllers.py", line 36, in <module>
+    from r1.c3.control import SKIP_DISPLAY, c3_budgets
+  File "/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/work-rbc-75-add137/probe-job-old-2/code/r1/c3/control.py", line 74, in <module>
+    import_harness()
+  File "/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/work-rbc-75-add137/probe-job-old-2/code/r1/harness.py", line 25, in import_harness
+    raise RuntimeError(f"harness src not found at {src}; set AR_HARNESS_ROOT")
+RuntimeError: harness src not found at /Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/work-rbc-75-add137/probe-job

@@ -1,0 +1,14 @@
+== new (fbe5d835d6345a104ca7bf9f06c9906034cf54325c1b61c15f4a634c3ff84998)
+outer AR_HARNESS_ROOT=<unset> PYTHONPATH=<unset>
+PATH PWD SHLVL _ 
+no runtime
+probe.sh: line 18: roots: command not found
+rc 5
+== out/runtime.txt
+
+== out/runtime_probe.txt (head)
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+ModuleNotFoundError: No module named 'sklearn'
+runtime refused: /Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/work-rbc-75-add137/fakeb/runtime/venv-9bb4168/bin/python
+runtime refused: /Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/work-rbc-75-add137/fakeb/runtime/trackp-gpu-50238e5a/bin/python
