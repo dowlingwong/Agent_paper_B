@@ -156,6 +156,56 @@ def _create_lease(registry: Path, uuid: str, lane_id: str, unit_id: str) -> Path
     return path
 
 
+DRAIN_FIELDS = ("processes", "contexts", "excess_memory_bytes", "utilization")  # not "leases"
+
+
+def drained(binder: L.LaneBinder, probe: L.PinnedProbe) -> dict:
+    """Add. 92 item 3, the settlement drain check: the lane's bound card shows no process, context,
+    memory above the idle baseline or utilization. Its own lease still exists (release comes after
+    the drain), so ``leases`` is reported, not tested. Read-only; refuses before K."""
+    u = binder.bound()
+    if u is None:
+        _refuse("drain check before the lane is bound")
+    rows = probe()
+    row = rows.get(u)
+    if row is None or row.get("uuid") != u or row.get("mapping_verified") is not True:
+        _refuse("bound card missing or unverified in the probe")
+    values = {k: row[k] for k in DRAIN_FIELDS + ("leases",)}
+    if any(type(values[k]) is not int or values[k] < 0 for k in values):
+        _refuse("incomplete probe")
+    return {"uuid": u, "drained": not any(values[k] for k in DRAIN_FIELDS), "row": values,
+            "probe_sha256": probe.producer_sha256}
+
+
+def settle_release(binder: L.LaneBinder, unit_id: str, *, registry: Path = REGISTRY,
+                   stop_services=None) -> dict:
+    """Add. 92 item 3, the settlement release (the job may be dead): stop the unit's lane services
+    from their durable record, then journal the release and drop exactly this unit's lease entry.
+
+    Refuses (lease kept, card stays busy) when a service is not verified stopped, the lease entry is
+    missing or names another unit, or the lane is not bound to that card."""
+    u = binder.bound()
+    if u is None:
+        _refuse("release before the lane is bound")
+    lease = Path(registry) / f"{u}.{binder.lane_id}"
+    try:
+        body = json.loads(lease.read_bytes())
+    except FileNotFoundError:
+        _refuse(f"no lease entry {lease.name} to release")
+    if body != {"uuid": u, "lane_id": binder.lane_id, "unit_id": unit_id}:
+        _refuse(f"lease entry {lease.name} does not name unit {unit_id}")
+    services = None
+    if stop_services is not None:
+        services = stop_services()
+        if not services.get("all_stopped"):
+            _refuse("a lane service is not verified stopped; the lease stays")
+    with binder.locked():
+        binder.note("release", u, unit_id=unit_id, released=True, by="containment_settlement")
+        lease.unlink()
+        L._fsync_dir(Path(registry))
+    return {"uuid": u, "unit_id": unit_id, "lease": lease.name, "released": True, "services": services}
+
+
 class LaneSession:
     """One lane on the launch path. ``binder`` and ``probe`` come from the production factories;
     tests inject both (with their own execute/parse bound by identity in the binder)."""

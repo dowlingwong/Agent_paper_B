@@ -624,16 +624,172 @@ class B4FJobWrapper:
         return terminal
 
 
+class B4FContainmentProofJob:
+    """Add. 92 item 3: the job of one containment proof, on the deployed chain (development, no GPU use yet).
+
+    Same placement (``ada_lane``), lane binder, lease, lane services on the bound card, sealed plan,
+    external watchdog and admission as production. Differences, all mechanical:
+      * the sealed plan must be a proof-mode plan (exactly one path disabled); ``B4FJobWrapper`` still
+        refuses every proof-mode plan, so a proof job can never become a production unit;
+      * the config must carry no executor, runner, roster or campaign binding: there is no useful work;
+      * after acquisition the job only holds the card (its lane services, e.g. a minimal cleared GPU
+        context) until the enabled path terminates the tree at F. Drain, release and billing are the
+        plan's bound ``drain_argv`` / ``release_argv`` run by that path's settlement.
+    If the hold outlives F + ``PATH_FAILED_AFTER_S`` the enabled path failed: the job records
+    ``path_failed``, releases the lane itself (services first) and exits non-zero.
+    """
+
+    PATH_FAILED_AFTER_S = 30.0
+    FORBIDDEN_KEYS = ("executor_config", "executor_config_path", "roster_row", "arm_executor",
+                      "audit_executor", "campaign_id", "budget_state_path", "weight_gate_inputs")
+    lane_session = None  # tests inject a LaneSession
+    environ_reader = None
+    containment_environ = None  # tests inject the watchdog's spawn environment
+
+    def __init__(self, launch_config: Mapping[str, Any], *, hold: Callable[[float], None] | None = None,
+                 clock: Callable[[], float] = time.time):
+        if not isinstance(launch_config, Mapping) or launch_config.get("placement") != "ada_lane":
+            raise B4FLaunchBindingError("proof job: placement ada_lane is required")
+        if LS.PLACEHOLDER in json.dumps(launch_config, sort_keys=True, default=repr):
+            raise B4FLaunchBindingError(f"proof job: launch_config carries unrendered {LS.PLACEHOLDER} text")
+        bad = [k for k in self.FORBIDDEN_KEYS if k in launch_config]
+        if bad:
+            raise B4FLaunchBindingError(f"proof job: no useful-work binding is admissible ({', '.join(bad)})")
+        if "card" in launch_config:
+            raise B4FLaunchBindingError("placement ada_lane: the card comes from the lane binder")
+        missing = [k for k in ("unit_id", "lane_id", "proof_root") if not launch_config.get(k)]
+        if missing:
+            raise B4FLaunchBindingError(f"proof job: launch_config missing: {', '.join(missing)}")
+        if launch_config.get("lane_services") is not None:
+            try:
+                LS.validate_specs(launch_config["lane_services"], production=True)
+            except LS.LaneServiceError as exc:
+                raise B4FLaunchBindingError(str(exc)) from exc
+        cont = launch_config.get("containment")
+        if not isinstance(cont, Mapping) or cont.get("span") not in CT.PRICED_SPANS_R:
+            raise B4FLaunchBindingError("proof job: containment.span must name a priced span "
+                                        f"({', '.join(CT.PRICED_SPANS_R)})")
+        try:
+            span_T = CT.useful_seconds(CT.PRICED_SPANS_R[cont["span"]], cont.get("useful_s"))
+        except CT.ContainmentError as exc:
+            raise B4FLaunchBindingError(f"containment: {exc}") from exc
+        run_dir, digest = cont.get("run_dir"), cont.get("plan_sha256")
+        if (not isinstance(run_dir, str) or not os.path.isabs(run_dir)
+                or not isinstance(digest, str) or re.fullmatch(r"[0-9a-f]{64}", digest) is None):
+            raise B4FLaunchBindingError("proof job: containment.run_dir (absolute) and "
+                                        "containment.plan_sha256 are required")
+        try:
+            plan = CT.load_plan(Path(run_dir), digest)
+        except (OSError, ValueError, KeyError, TypeError, CT.ContainmentError) as exc:
+            raise B4FLaunchBindingError(f"containment: sealed plan refused: {exc}") from exc
+        if plan.span != cont["span"] or abs(float(plan.T) - float(span_T)) > 1e-9:
+            raise B4FLaunchBindingError(f"containment: the sealed plan binds span {plan.span} T={plan.T:g}, "
+                                        f"not the config's span {cont['span']} T={span_T:g}")
+        if plan.disabled_path not in CT.PATHS:
+            raise B4FLaunchBindingError("proof job: the sealed plan must disable exactly one path")
+        self.config, self.plan, self.clock = dict(launch_config), plan, clock
+        self.alone = "in_job" if plan.disabled_path == "external" else "external"
+        self.containment = {"run_dir": run_dir, "plan_sha256": digest, "span": plan.span, "R": plan.R,
+                            "T": plan.T, "F": plan.F, "alone": self.alone,
+                            "disabled_path": plan.disabled_path}
+        self.hold = hold or (lambda seconds: time.sleep(seconds))
+        self.lane_services = None
+        self.record: dict[str, Any] = {}
+
+    def _write_record(self, **fields: Any) -> None:
+        self.record.update(fields)
+        root = Path(self.config["proof_root"])
+        root.mkdir(parents=True, exist_ok=True)
+        _atomic_json(root / "proof_job.json", dict(self.record, schema="b4f_containment_proof_job/v1",
+                                                    unit_id=self.config["unit_id"],
+                                                    lane_id=self.config["lane_id"],
+                                                    containment=self.containment))
+
+    def _check_admission(self) -> CT.InJobDeadman | None:
+        c = self.containment
+        run_dir = Path(c["run_dir"])
+        if self.alone == "external":
+            env = self.containment_environ if self.containment_environ is not None else os.environ
+            if (env.get("B4F_CONTAINMENT_RUN_DIR") != c["run_dir"]
+                    or env.get("B4F_CONTAINMENT_PLAN_SHA256") != c["plan_sha256"]):
+                raise B4FLaunchBindingError("proof job: path external alone, but the job was not spawned "
+                                            "by the external watchdog for this plan")
+        try:
+            admitted = json.loads((run_dir / "admitted.json").read_bytes())
+        except (OSError, ValueError) as exc:
+            raise B4FLaunchBindingError("containment: the plan is not admitted (admitted.json)") from exc
+        if (not isinstance(admitted, Mapping) or admitted.get("admitted") is not True
+                or admitted.get("plan_sha256") != c["plan_sha256"]
+                or admitted.get("disabled_path") != c["disabled_path"]):
+            raise B4FLaunchBindingError("containment: the admission record does not match this proof plan")
+        if self.clock() >= c["F"]:
+            raise B4FLaunchBindingError("containment: the deadline F has passed before the hold")
+        if self.alone == "external":
+            return None
+        try:
+            deadman = CT.InJobDeadman(run_dir, c["plan_sha256"])  # real time, never a test clock
+            deadman.arm()
+        except (OSError, ValueError, KeyError, CT.ContainmentError) as exc:
+            raise B4FLaunchBindingError(f"containment: the in-job dead-man did not arm: {exc}") from exc
+        return deadman
+
+    def _acquire_card(self, uuid: str) -> None:
+        _bind_visible_card(uuid)
+        if self.lane_services is not None:
+            self.lane_services.start(uuid)
+
+    def run(self) -> dict[str, Any]:
+        cfg = self.config
+        deadman = self._check_admission()
+        self._write_record(status="armed", alone=self.alone, armed_at=self.clock())
+        lane = self.lane_session or LL.LaneSession(LL.production_binder(cfg["lane_id"]), LL.production_probe())
+        if cfg.get("lane_services") is not None:
+            kw = {} if self.environ_reader is None else {"read_environ": self.environ_reader}
+            self.lane_services = LS.LaneServices(
+                cfg["lane_services"], log_dir=lane.binder.dir / "service-logs" / str(cfg["unit_id"]),
+                record_path=services_record_path(lane.binder.dir, str(cfg["unit_id"])),
+                production=True, unit_id=str(cfg["unit_id"]), **kw)
+        lane.services = self.lane_services
+        uuid = lane.acquire(cfg["unit_id"], acquire_card=self._acquire_card)
+        if uuid is None:
+            self._write_record(status="held", reason="bound card busy at entry", at=self.clock())
+            if deadman is not None:
+                deadman.disarm()
+            return self.record
+        self._write_record(status="holding", uuid=uuid, acquired_at=self.clock(),
+                           services=None if self.lane_services is None else self.lane_services.record())
+        limit = self.containment["F"] + self.PATH_FAILED_AFTER_S
+        while self.clock() < limit:  # the enabled path terminates this process tree at F
+            self.hold(min(1.0, max(0.0, limit - self.clock())))
+        if deadman is not None:
+            deadman.disarm()
+        self._write_record(status="path_failed", reason=f"tree still alive at F + {self.PATH_FAILED_AFTER_S:g} s",
+                           at=self.clock())
+        lane.release(cfg["unit_id"], {"released": True, "reason": "proof path failed; job self-release"})
+        self._write_record(status="path_failed", self_released_at=self.clock())
+        return self.record
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="§4F HTCondor job wrapper (tier 2 draft)")
     parser.add_argument("--launch-config", required=True)
     parser.add_argument("--heartbeat-interval-s", type=float, default=2.0)
+    parser.add_argument("--containment-proof", action="store_true",
+                        help="run a containment proof job (proof-mode plan only; no unit)")
     args = parser.parse_args(argv)
     # add. 80 C6: no bytecode anywhere in the harness root, for this process and every child.
     os.environ["PYTHONDONTWRITEBYTECODE"] = "1"
     os.environ.pop("PYTHONPYCACHEPREFIX", None)
     sys.dont_write_bytecode = True
     config = json.loads(Path(args.launch_config).read_text())
+    if args.containment_proof:  # add. 92 item 3: a proof job never runs a unit
+        try:
+            record = B4FContainmentProofJob(config).run()
+        except BaseException as exc:
+            print(json.dumps({"ok": False, "error": f"{type(exc).__name__}: {exc}"}, sort_keys=True))
+            return 1
+        print(json.dumps({"ok": record.get("status") == "held", "proof_job": record}, sort_keys=True, default=str))
+        return 0 if record.get("status") == "held" else 1
     wrapper = B4FJobWrapper(config, heartbeat_interval_s=args.heartbeat_interval_s)
     try:
         terminal = wrapper.run()
