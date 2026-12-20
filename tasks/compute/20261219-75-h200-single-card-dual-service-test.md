@@ -1817,3 +1817,28 @@ Otherwise, wait for the next receipt. The Coordinator publishes one each round. 
 4. **Do not start the 30,579 s proofs** until Science rules on the proof standard (`20261220-4f-containment-proof-standard`). The Coordinator proposes one full-length CPU-only proof per path, run concurrently.
 
 Then the in-job dead-man wiring on the `ada_lane` path, the paired fixtures, the consolidation, and C4 detached. Turns stay under 40 minutes.
+
+## Addendum 92 · 06:15 CET 20 Dec 2026 · Containment proof standard (Science REVISE): eight GPU proofs. Their GPU time is outside the approved cap, so the owner must decide. Do every non-GPU part now
+
+The ruling is `reports/20261219-sci-packets/B4F_CONTAINMENT_PROOF_STANDARD_SCIENCE_RULING.md`.
+- **Eight proofs:** each path alone, with the other disabled, at the 339, 501, 95 and 30,579 s spans.
+- Every proof uses the **deployed guard, wrapper and settlement chain on Ada**, including an **actual GPU drain, confirmed release and billing**.
+- For the long span, the wait may be CPU-idle with a minimal, cleared GPU context surviving until F. Use F = t0 + 30,583 s and R = 30,604 s.
+- Bind the code, the configuration, the placement, the identities and the sealed deadline.
+- Show independent arming, TERM-resistant descendants, re-sessioned orphans, and survival of a workload failure.
+- Keep timestamped evidence of:
+  - TERM at F;
+  - the whole tree gone by F + 5;
+  - the GPU drained by F + 15;
+  - the release confirmed by F + 18;
+  - durable settlement within R.
+- Show that production refuses before useful work unless both paths are armed.
+- A cgroup or scope is optional fencing. It cannot stand in for a path's independent pass.
+
+**Budget.** At R per proof, the eight proofs cost **63,228 GPU-s = 17.563333 GPU-h** (the long pair 61,208 s plus the short six 2,020 s). That is outside the owner's engineering cap of 46.449445 GPU-h, whose quote has 0.002 s of margin. **No GPU proof starts until the owner decides.**
+
+**Do now:**
+1. **Wire production arming:** the `InJobDeadman` in the `ada_lane` run path, the order seal → watchdog → admit → spawn, and refusal when either path is unarmed. Prove the refusal on the Mac.
+2. **The Ada CPU parts**, under a valid receipt: C12 and the scope/cgroup check (both read-only), and **CPU-only dry rehearsals of the short-span proofs** with no GPU context. These record F, TERM, whole-tree kill and settlement timings. They do not count as the GPU proofs.
+3. **The proof harness and its receipts format**, bound to the code, configuration, placement, identities and sealed deadline, ready to run the moment the budget is approved. One proof at a time on the same GPU.
+4. The paired endpoint fixtures, the consolidation, and C4 detached.
