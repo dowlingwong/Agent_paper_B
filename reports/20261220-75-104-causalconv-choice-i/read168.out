@@ -1,0 +1,239 @@
+== r168 read-only P.4 causal_conv1d provenance 2026-12-20T08:21:36Z host ucrtasl
+== top level
+total 872
+drwxrwxr-x 18 zli538 zli538   4096 Dec 13 11:22 .
+drwxrwxr-x 49 zli538 zli538   4096 Dec 19 11:43 ..
+-rw-rw-r--  1 zli538 zli538  30328 Nov 26 17:43 causal_conv1d-1.7.0.tar.gz
+drwxrwxr-x  7 zli538 zli538   4096 Nov 26 17:43 causal_src
+drwxrwxr-x  2 zli538 zli538   4096 Nov 26 17:46 causal_wheel
+-rw-rw-r--  1 zli538 zli538      0 Nov 26 17:46 freeze.diff
+-rw-rw-r--  1 zli538 zli538   2540 Nov 26 17:46 freeze.txt
+-rw-rw-r--  1 zli538 zli538      0 Nov 26 17:47 gpu2.lock
+drwxrwxr-x 16 zli538 zli538   4096 Nov 26 22:34 harness
+-rw-rw-r--  1 zli538 zli538      0 Nov 26 23:24 harness_fetch2.err
+-rwx------  1 zli538 zli538    553 Nov 26 23:24 harness_fetch2.sh
+-rw-rw-r--  1 zli538 zli538     17 Nov 26 23:22 harness_fetch.err
+-rw-rw-r--  1 zli538 zli538      0 Nov 27 03:51 harness_fetch_r2.err
+-rw-rw-r--  1 zli538 zli538      0 Nov 27 03:51 harness_fetch_r2.out
+-rwxrwxr-x  1 zli538 zli538    559 Nov 27 03:51 harness_fetch_r2.sh
+-rwx------  1 zli538 zli538    476 Nov 26 23:10 harness_fetch.sh
+-rw-rw-r--  1 zli538 zli538    563 Nov 26 23:13 harness_watch2.log
+-rwx------  1 zli538 zli538    547 Nov 26 22:55 harness_watch2.sh
+-rw-rw-r--  1 zli538 zli538    428 Nov 26 22:55 harness_watch2.snapshot
+-rw-rw-r--  1 zli538 zli538    135 Nov 26 22:46 harness_watch.log
+-rw-rw-r--  1 zli538 zli538    275 Nov 27 04:00 harness_watch_r2.log
+-rw-rw-r--  1 zli538 zli538      0 Nov 27 03:51 harness_watch_r2.out
+-rwxrwxr-x  1 zli538 zli538    547 Nov 27 03:51 harness_watch_r2.sh
+-rw-rw-r--  1 zli538 zli538    219 Nov 27 04:00 harness_watch_r2.snapshot
+-rwx------  1 zli538 zli538    549 Nov 26 22:44 harness_watch.sh
+-rw-rw-r--  1 zli538 zli538    321 Nov 26 22:44 harness_watch.snapshot
+drwx------  5 zli538 zli538   4096 Nov 28 14:47 jobs
+-rw-rw-r--  1 zli538 zli538   1197 Nov 27 04:18 launch_kev-4b_r2.log
+-rw-rw-r--  1 zli538 zli538   1267 Nov 27 04:29 launch_qwen4_r2.log
+-rw-rw-r--  1 zli538 zli538   2540 Nov 26 17:46 lock.sorted
+-rw-rw-r--  1 zli538 zli538   1077 Nov 28 14:53 p4_kev08b_20261128_a2.out
+-rwx------  1 zli538 zli538    329 Nov 28 14:49 p4_kev08b_20261128_a2.sh
+-rw-rw-r--  1 zli538 zli538   1089 Nov 28 15:00 p4_kev08b_20261128_a3.out
+-rwx------  1 zli538 zli538    329 Nov 28 14:56 p4_kev08b_20261128_a3.sh
+-rw-rw-r--  1 zli538 zli538   1043 Nov 28 14:48 p4_kev08b_20261128.out
+-rwx------  1 zli538 zli538    248 Nov 28 14:47 p4_kev08b_20261128.sh
+drwxrwxr-x  9 zli538 zli538   4096 Nov 27 13:14 p5_20261127_b
+drwxrwxr-x  6 zli538 zli538   4096 Nov 28 03:40 p5_e0_fresh_20261128_ada
+drwxr-xr-x  4 zli538 zli538   4096 Nov 27 18:11 p5_e0_rep_20261128_ada
+== causal_wheel
+total 29300
+drwxrwxr-x  2 zli538 zli538     4096 2026-11-26 17:46:28.688043840 -0800 .
+drwxrwxr-x 18 zli538 zli538     4096 2026-12-13 11:22:18.692681493 -0800 ..
+-rw-rw-r--  1 zli538 zli538 29992277 2026-11-26 17:46:32.084043954 -0800 causal_conv1d-1.7.0-cp312-cp312-linux_x86_64.whl
+8f676dbd2d42588d4fa85aabcb2da8f1bd9bf46dbdeea7b51c7dddf01e4e3e6f  /data1/zli538/paperb_p4_20261127/causal_wheel/causal_conv1d-1.7.0-cp312-cp312-linux_x86_64.whl
+== candidate build logs and sources (maxdepth 3)
+/data1/zli538/paperb_p4_20261127/causal_wheel
+/data1/zli538/paperb_p4_20261127/causal_wheel/causal_conv1d-1.7.0-cp312-cp312-linux_x86_64.whl
+/data1/zli538/paperb_p4_20261127/setup.log
+/data1/zli538/paperb_p4_20261127/causal_conv1d-1.7.0.tar.gz
+/data1/zli538/paperb_p4_20261127/causal_src
+/data1/zli538/paperb_p4_20261127/causal_src/csrc/causal_conv1d_bwd.cu
+/data1/zli538/paperb_p4_20261127/causal_src/csrc/causal_conv1d.cpp
+/data1/zli538/paperb_p4_20261127/causal_src/csrc/causal_conv1d.h
+/data1/zli538/paperb_p4_20261127/causal_src/csrc/causal_conv1d_fwd.cu
+/data1/zli538/paperb_p4_20261127/causal_src/csrc/causal_conv1d_common.h
+/data1/zli538/paperb_p4_20261127/causal_src/csrc/causal_conv1d_update.cu
+/data1/zli538/paperb_p4_20261127/causal_src/tests/test_causal_conv1d.py
+/data1/zli538/paperb_p4_20261127/causal_src/causal_conv1d
+/data1/zli538/paperb_p4_20261127/causal_src/causal_conv1d/causal_conv1d_interface.py
+/data1/zli538/paperb_p4_20261127/causal_src/causal_conv1d/causal_conv1d_varlen.py
+/data1/zli538/paperb_p4_20261127/causal_src/causal_conv1d.egg-info
+== sdist hashes (pinned 3202758494eaa7b597ce1c282dfa188889506bfcb92cad3c407d26736bfcd32b)
+3202758494eaa7b597ce1c282dfa188889506bfcb92cad3c407d26736bfcd32b  /data1/zli538/paperb_p4_20261127/causal_conv1d-1.7.0.tar.gz
+== build-log lines (causal / flags / sha / cuda)
+-- /data1/zli538/paperb_p4_20261127/setup.log 8ab832e46bbbf45fb9d9b8d00c73f807c0386a8029e36f85f77c3d84ce4d0282 5315 lines
+222: + torch==2.6.0+cu124
+223:/data1/zli538/paperb_p4_20261127/causal_conv1d-1.7.0.tar.gz: OK
+224:/data1/zli538/paperb_p4_20261127/venv/lib/python3.12/site-packages/wheel/bdist_wheel.py:4: FutureWarning: The 'wheel' package is no longer the canonical location of the 'bdist_wheel' command, and will be removed in a future release. Please update to setuptools v70.1 or later which contains an in
+244:running bdist_wheel
+247:creating build/lib.linux-x86_64-cpython-312/causal_conv1d
+248:copying causal_conv1d/cpp_functions.py -> build/lib.linux-x86_64-cpython-312/causal_conv1d
+249:copying causal_conv1d/causal_conv1d_interface.py -> build/lib.linux-x86_64-cpython-312/causal_conv1d
+250:copying causal_conv1d/causal_conv1d_varlen.py -> build/lib.linux-x86_64-cpython-312/causal_conv1d
+251:copying causal_conv1d/__init__.py -> build/lib.linux-x86_64-cpython-312/causal_conv1d
+255:building 'causal_conv1d_cuda' extension
+256:Emitting ninja build file /data1/zli538/paperb_p4_20261127/causal_src/build/temp.linux-x86_64-cpython-312/build.ninja...
+259:[1/4] /usr/local/cuda/bin/nvcc --generate-dependencies-with-compile --dependency-output /data1/zli538/paperb_p4_20261127/causal_src/build/temp.linux-x86_64-cpython-312/csrc/causal_conv1d_update.o.d -I/data1/zli538/paperb_p4_20261127/causal_src/csrc -I/data1/zli538/paperb_p4_20261127/venv/lib/pyt
+261:ptxas info    : Compiling entry function '_Z27causal_conv1d_update_kernelI34Causal_conv1d_update_kernel_traitsILi64ELi4EN3c108BFloat16ES2_ELb1EEv14ConvParamsBase' for 'sm_89'
+262:ptxas info    : Function properties for _Z27causal_conv1d_update_kernelI34Causal_conv1d_update_kernel_traitsILi64ELi4EN3c108BFloat16ES2_ELb1EEv14ConvParamsBase
+265:ptxas info    : Compiling entry function '_Z27causal_conv1d_update_kernelI34Causal_conv1d_update_kernel_traitsILi64ELi4EN3c108BFloat16ES2_ELb0EEv14ConvParamsBase' for 'sm_89'
+266:ptxas info    : Function properties for _Z27causal_conv1d_update_kernelI34Causal_conv1d_update_kernel_traitsILi64ELi4EN3c108BFloat16ES2_ELb0EEv14ConvParamsBase
+269:ptxas info    : Compiling entry function '_Z27causal_conv1d_update_kernelI34Causal_conv1d_update_kernel_traitsILi64ELi3EN3c108BFloat16ES2_ELb1EEv14ConvParamsBase' for 'sm_89'
+270:ptxas info    : Function properties for _Z27causal_conv1d_update_kernelI34Causal_conv1d_update_kernel_traitsILi64ELi3EN3c108BFloat16ES2_ELb1EEv14ConvParamsBase
+273:ptxas info    : Compiling entry function '_Z27causal_conv1d_update_kernelI34Causal_conv1d_update_kernel_traitsILi64ELi3EN3c108BFloat16ES2_ELb0EEv14ConvParamsBase' for 'sm_89'
+274:ptxas info    : Function properties for _Z27causal_conv1d_update_kernelI34Causal_conv1d_update_kernel_traitsILi64ELi3EN3c108BFloat16ES2_ELb0EEv14ConvParamsBase
+277:ptxas info    : Compiling entry function '_Z27causal_conv1d_update_kernelI34Causal_conv1d_update_kernel_traitsILi64ELi2EN3c108BFloat16ES2_ELb1EEv14ConvParamsBase' for 'sm_89'
+278:ptxas info    : Function properties for _Z27causal_conv1d_update_kernelI34Causal_conv1d_update_kernel_traitsILi64ELi2EN3c108BFloat16ES2_ELb1EEv14ConvParamsBase
+281:ptxas info    : Compiling entry function '_Z27causal_conv1d_update_kernelI34Causal_conv1d_update_kernel_traitsILi64ELi2EN3c108BFloat16ES2_ELb0EEv14ConvParamsBase' for 'sm_89'
+282:ptxas info    : Function properties for _Z27causal_conv1d_update_kernelI34Causal_conv1d_update_kernel_traitsILi64ELi2EN3c108BFloat16ES2_ELb0EEv14ConvParamsBase
+285:ptxas info    : Compiling entry function '_Z27causal_conv1d_update_kernelI34Causal_conv1d_update_kernel_traitsILi64ELi4EN3c104HalfENS1_8BFloat16EELb1EEv14ConvParamsBase' for 'sm_89'
+286:ptxas info    : Function properties for _Z27causal_conv1d_update_kernelI34Causal_conv1d_update_kernel_traitsILi64ELi4EN3c104HalfENS1_8BFloat16EELb1EEv14ConvParamsBase
+289:ptxas info    : Compiling entry function '_Z27causal_conv1d_update_kernelI34Causal_conv1d_update_kernel_traitsILi64ELi4EN3c104HalfENS1_8BFloat16EELb0EEv14ConvParamsBase' for 'sm_89'
+290:ptxas info    : Function properties for _Z27causal_conv1d_update_kernelI34Causal_conv1d_update_kernel_traitsILi64ELi4EN3c104HalfENS1_8BFloat16EELb0EEv14ConvParamsBase
+293:ptxas info    : Compiling entry function '_Z27causal_conv1d_update_kernelI34Causal_conv1d_update_kernel_traitsILi64ELi3EN3c104HalfENS1_8BFloat16EELb1EEv14ConvParamsBase' for 'sm_89'
+294:ptxas info    : Function properties for _Z27causal_conv1d_update_kernelI34Causal_conv1d_update_kernel_traitsILi64ELi3EN3c104HalfENS1_8BFloat16EELb1EEv14ConvParamsBase
+297:ptxas info    : Compiling entry function '_Z27causal_conv1d_update_kernelI34Causal_conv1d_update_kernel_traitsILi64ELi3EN3c104HalfENS1_8BFloat16EELb0EEv14ConvParamsBase' for 'sm_89'
+298:ptxas info    : Function properties for _Z27causal_conv1d_update_kernelI34Causal_conv1d_update_kernel_traitsILi64ELi3EN3c104HalfENS1_8BFloat16EELb0EEv14ConvParamsBase
+301:ptxas info    : Compiling entry function '_Z27causal_conv1d_update_kernelI34Causal_conv1d_update_kernel_traitsILi64ELi2EN3c104HalfENS1_8BFloat16EELb1EEv14ConvParamsBase' for 'sm_89'
+302:ptxas info    : Function properties for _Z27causal_conv1d_update_kernelI34Causal_conv1d_update_kernel_traitsILi64ELi2EN3c104HalfENS1_8BFloat16EELb1EEv14ConvParamsBase
+305:ptxas info    : Compiling entry function '_Z27causal_conv1d_update_kernelI34Causal_conv1d_update_kernel_traitsILi64ELi2EN3c104HalfENS1_8BFloat16EELb0EEv14ConvParamsBase' for 'sm_89'
+306:ptxas info    : Function properties for _Z27causal_conv1d_update_kernelI34Causal_conv1d_update_kernel_traitsILi64ELi2EN3c104HalfENS1_8BFloat16EELb0EEv14ConvParamsBase
+309:ptxas info    : Compiling entry function '_Z27causal_conv1d_update_kernelI34Causal_conv1d_update_kernel_traitsILi64ELi4EfN3c108BFloat16EELb1EEv14ConvParamsBase' for 'sm_89'
+310:ptxas info    : Function properties for _Z27causal_conv1d_update_kernelI34Causal_conv1d_update_kernel_traitsILi64ELi4EfN3c108BFloat16EELb1EEv14ConvParamsBase
+313:ptxas info    : Compiling entry function '_Z27causal_conv1d_update_kernelI34Causal_conv1d_update_kernel_traitsILi64ELi4EfN3c108BFloat16EELb0EEv14ConvParamsBase' for 'sm_89'
+314:ptxas info    : Function properties for _Z27causal_conv1d_update_kernelI34Causal_conv1d_update_kernel_traitsILi64ELi4EfN3c108BFloat16EELb0EEv14ConvParamsBase
+317:ptxas info    : Compiling entry function '_Z27causal_conv1d_update_kernelI34Causal_conv1d_update_kernel_traitsILi64ELi3EfN3c108BFloat16EELb1EEv14ConvParamsBase' for 'sm_89'
+318:ptxas info    : Function properties for _Z27causal_conv1d_update_kernelI34Causal_conv1d_update_kernel_traitsILi64ELi3EfN3c108BFloat16EELb1EEv14ConvParamsBase
+321:ptxas info    : Compiling entry function '_Z27causal_conv1d_update_kernelI34Causal_conv1d_update_kernel_traitsILi64ELi3EfN3c108BFloat16EELb0EEv14ConvParamsBase' for 'sm_89'
+322:ptxas info    : Function properties for _Z27causal_conv1d_update_kernelI34Causal_conv1d_update_kernel_traitsILi64ELi3EfN3c108BFloat16EELb0EEv14ConvParamsBase
+325:ptxas info    : Compiling entry function '_Z27causal_conv1d_update_kernelI34Causal_conv1d_update_kernel_traitsILi64ELi2EfN3c108BFloat16EELb1EEv14ConvParamsBase' for 'sm_89'
+326:ptxas info    : Function properties for _Z27causal_conv1d_update_kernelI34Causal_conv1d_update_kernel_traitsILi64ELi2EfN3c108BFloat16EELb1EEv14ConvParamsBase
+329:ptxas info    : Compiling entry function '_Z27causal_conv1d_update_kernelI34Causal_conv1d_update_kernel_traitsILi64ELi2EfN3c108BFloat16EELb0EEv14ConvParamsBase' for 'sm_89'
+330:ptxas info    : Function properties for _Z27causal_conv1d_update_kernelI34Causal_conv1d_update_kernel_traitsILi64ELi2EfN3c108BFloat16EELb0EEv14ConvParamsBase
+333:ptxas info    : Compiling entry function '_Z27causal_conv1d_update_kernelI34Causal_conv1d_update_kernel_traitsILi64ELi4EN3c108BFloat16ENS1_4HalfEELb1EEv14ConvParamsBase' for 'sm_89'
+334:ptxas info    : Function properties for _Z27causal_conv1d_update_kernelI34Causal_conv1d_update_kernel_traitsILi64ELi4EN3c108BFloat16ENS1_4HalfEELb1EEv14ConvParamsBase
+337:ptxas info    : Compiling entry function '_Z27causal_conv1d_update_kernelI34Causal_conv1d_update_kernel_traitsILi64ELi4EN3c108BFloat16ENS1_4HalfEELb0EEv14ConvParamsBase' for 'sm_89'
+338:ptxas info    : Function properties for _Z27causal_conv1d_update_kernelI34Causal_conv1d_update_kernel_traitsILi64ELi4EN3c108BFloat16ENS1_4HalfEELb0EEv14ConvParamsBase
+341:ptxas info    : Compiling entry function '_Z27causal_conv1d_update_kernelI34Causal_conv1d_update_kernel_traitsILi64ELi3EN3c108BFloat16ENS1_4HalfEELb1EEv14ConvParamsBase' for 'sm_89'
+342:ptxas info    : Function properties for _Z27causal_conv1d_update_kernelI34Causal_conv1d_update_kernel_traitsILi64ELi3EN3c108BFloat16ENS1_4HalfEELb1EEv14ConvParamsBase
+345:ptxas info    : Compiling entry function '_Z27causal_conv1d_update_kernelI34Causal_conv1d_update_kernel_traitsILi64ELi3EN3c108BFloat16ENS1_4HalfEELb0EEv14ConvParamsBase' for 'sm_89'
+346:ptxas info    : Function properties for _Z27causal_conv1d_update_kernelI34Causal_conv1d_update_kernel_traitsILi64ELi3EN3c108BFloat16ENS1_4HalfEELb0EEv14ConvParamsBase
+349:ptxas info    : Compiling entry function '_Z27causal_conv1d_update_kernelI34Causal_conv1d_update_kernel_traitsILi64ELi2EN3c108BFloat16ENS1_4HalfEELb1EEv14ConvParamsBase' for 'sm_89'
+350:ptxas info    : Function properties for _Z27causal_conv1d_update_kernelI34Causal_conv1d_update_kernel_traitsILi64ELi2EN3c108BFloat16ENS1_4HalfEELb1EEv14ConvParamsBase
+353:ptxas info    : Compiling entry function '_Z27causal_conv1d_update_kernelI34Causal_conv1d_update_kernel_traitsILi64ELi2EN3c108BFloat16ENS1_4HalfEELb0EEv14ConvParamsBase' for 'sm_89'
+354:ptxas info    : Function properties for _Z27causal_conv1d_update_kernelI34Causal_conv1d_update_kernel_traitsILi64ELi2EN3c108BFloat16ENS1_4HalfEELb0EEv14ConvParamsBase
+== build scripts mentioning causal (maxdepth 3)
+/data1/zli538/paperb_p4_20261127/p5_20261127_b/paper_c80f83bc/r1/tests/test_trackp_e0_v2.py
+/data1/zli538/paperb_p4_20261127/p5_20261127_b/paper_c80f83bc/r1/tests/test_trackp_p4_runner.py
+/data1/zli538/paperb_p4_20261127/p5_20261127_b/paper_c80f83bc/r1/tests/test_exam_core.py
+/data1/zli538/paperb_p4_20261127/p5_20261127_b/paper_c80f83bc/r1/tests/test_trackp_p4_direct.py
+/data1/zli538/paperb_p4_20261127/p5_20261127_b/paper_c80f83bc/r1/tests/test_trackp_model.py
+/data1/zli538/paperb_p4_20261127/p5_20261127_b/paper_c80f83bc/r1/tests/test_trackp_sft.py
+/data1/zli538/paperb_p4_20261127/p5_20261127_b/paper_c80f83bc/r1/scripts/configs/trackp_portal.json
+/data1/zli538/paperb_p4_20261127/p5_20261127_b/paper_c80f83bc/r1/scripts/configs/trackp_ada_v1.json
+/data1/zli538/paperb_p4_20261127/p5_20261127_b/paper_c80f83bc/r1/scripts/configs/trackp_htcondor_v2.json
+/data1/zli538/paperb_p4_20261127/p5_20261127_b/paper_c80f83bc/r1/scripts/htcondor/trackp_p4/p4_fill_host_config.py
+/data1/zli538/paperb_p4_20261127/p5_20261127_b/paper_c80f83bc/r1/scripts/htcondor/trackp_p4/p4_lib.py
+/data1/zli538/paperb_p4_20261127/p5_20261127_b/paper_c80f83bc/r1/scripts/htcondor/trackp_p4/p4_switch.py
+/data1/zli538/paperb_p4_20261127/p5_20261127_b/paper_c80f83bc/r1/scripts/htcondor/apptainer/pip_freeze_trackp-gpu.txt
+/data1/zli538/paperb_p4_20261127/p5_20261127_b/paper_c80f83bc/r1/scripts/trackp_gpu_smoke.py
+/data1/zli538/paperb_p4_20261127/p5_20261127_b/paper_c80f83bc/r1/scripts/trackp_startlux_ref.py
+/data1/zli538/paperb_p4_20261127/p5_20261127_b/paper_c80f83bc/r1/c3/train/p4_phase1.py
+/data1/zli538/paperb_p4_20261127/p5_20261127_b/paper_c80f83bc/r1/c3/train/packing.py
+/data1/zli538/paperb_p4_20261127/p5_20261127_b/paper_c80f83bc/r1/c3/train/tiny.py
+/data1/zli538/paperb_p4_20261127/p5_20261127_b/paper_c80f83bc/r1/c3/train/model.py
+/data1/zli538/paperb_p4_20261127/p5_20261127_b/paper_c80f83bc/r1/branch/schema.py
+== venvs
+/data1/zli538/paperb_p4_20261127/venv/pyvenv.cfg
+-- venv /data1/zli538/paperb_p4_20261127/venv
+home = /data1/zli538/paperb_p4_20261127/uvpython/cpython-3.12.10-linux-x86_64-gnu/bin
+implementation = CPython
+uv = 0.7.8
+version_info = 3.12.10
+include-system-site-packages = false
+__version__ = '2.6.0+cu124'
+cuda: Optional[str] = '12.4'
+git_version = '2236df1770800ffea5697b11b0bb0d910b2e59e1'
+drwxrwxr-x   3 zli538 zli538     4096 Nov 26 17:47 causal_conv1d
+drwxrwxr-x   3 zli538 zli538     4096 Nov 26 17:46 causal_conv1d-1.7.0.dist-info
+-rwxrwxr-x   1 zli538 zli538 53481248 Nov 26 17:46 causal_conv1d_cuda.cpython-312-x86_64-linux-gnu.so
+   so /data1/zli538/paperb_p4_20261127/venv/lib/python3.12/site-packages/causal_conv1d_cuda.cpython-312-x86_64-linux-gnu.so
+c152a74a7e40dbf643af212b27effd5a5b2114dd66b172649afd3ac3818e8049  /data1/zli538/paperb_p4_20261127/venv/lib/python3.12/site-packages/causal_conv1d_cuda.cpython-312-x86_64-linux-gnu.so
+   cxx11-mangled undefined symbols: 0
+   total undefined c10/torch symbols: 26
+	linux-vdso.so.1 (0x00007fff2fdd3000)
+	libc10.so => not found
+	libtorch_cpu.so => not found
+	libtorch_python.so => not found
+	libcudart.so.12 => /usr/local/cuda/targets/x86_64-linux/lib/libcudart.so.12 (0x00007f86eb000000)
+	libc10_cuda.so => not found
+	libstdc++.so.6 => /lib/x86_64-linux-gnu/libstdc++.so.6 (0x00007f86eadd4000)
+	libgcc_s.so.1 => /lib/x86_64-linux-gnu/libgcc_s.so.1 (0x00007f86eb37f000)
+	libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007f86eabab000)
+	/lib64/ld-linux-x86-64.so.2 (0x00007f86edd0c000)
+	libdl.so.2 => /lib/x86_64-linux-gnu/libdl.so.2 (0x00007f86eb37a000)
+	libpthread.so.0 => /lib/x86_64-linux-gnu/libpthread.so.0 (0x00007f86eb375000)
+	librt.so.1 => /lib/x86_64-linux-gnu/librt.so.1 (0x00007f86eb370000)
+	libm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x00007f86eaac4000)
+   cuobjdump /usr/local/cuda/bin/cuobjdump
+      3 sm_89
+   dist-info /data1/zli538/paperb_p4_20261127/venv/lib/python3.12/site-packages/causal_conv1d-1.7.0.dist-info
+INSTALLER
+licenses
+METADATA
+RECORD
+REQUESTED
+top_level.txt
+uv_cache.json
+WHEEL
+Wheel-Version: 1.0
+Generator: setuptools (84.2.1)
+Root-Is-Purelib: false
+Tag: cp312-cp312-linux_x86_64
+
+
+causal_conv1d_cuda.cpython-312-x86_64-linux-gnu.so,sha256=wVKnSn5A2_ZDryErJ-_9WlshFN1msXJkmv06w4GOgEk,53481248
+== wheel members and RECORD
+-- /data1/zli538/paperb_p4_20261127/causal_wheel/causal_conv1d-1.7.0-cp312-cp312-linux_x86_64.whl
+Archive:  /data1/zli538/paperb_p4_20261127/causal_wheel/causal_conv1d-1.7.0-cp312-cp312-linux_x86_64.whl
+  Length      Date    Time    Name
+---------  ---------- -----   ----
+ 53481248  2026-11-27 01:46   causal_conv1d_cuda.cpython-312-x86_64-linux-gnu.so
+      112  2026-08-20 10:53   causal_conv1d/__init__.py
+     9810  2026-08-20 10:53   causal_conv1d/causal_conv1d_interface.py
+     3501  2026-08-20 10:53   causal_conv1d/causal_conv1d_varlen.py
+     4609  2026-08-20 10:53   causal_conv1d/cpp_functions.py
+       23  2026-11-27 01:46   causal_conv1d-1.7.0.dist-info/licenses/AUTHORS
+     1558  2026-11-27 01:46   causal_conv1d-1.7.0.dist-info/licenses/LICENSE
+     1838  2026-11-27 01:46   causal_conv1d-1.7.0.dist-info/METADATA
+      104  2026-11-27 01:46   causal_conv1d-1.7.0.dist-info/WHEEL
+       33  2026-11-27 01:46   causal_conv1d-1.7.0.dist-info/top_level.txt
+      997  2026-11-27 01:46   causal_conv1d-1.7.0.dist-info/RECORD
+---------                     -------
+ 53503833                     11 files
+causal_conv1d_cuda.cpython-312-x86_64-linux-gnu.so,sha256=wVKnSn5A2_ZDryErJ-_9WlshFN1msXJkmv06w4GOgEk,53481248
+Wheel-Version: 1.0
+Generator: setuptools (84.2.1)
+Root-Is-Purelib: false
+Tag: cp312-cp312-linux_x86_64
+
+== toolkits
+/usr/local/cuda
+/usr/local/cuda-11.7
+/usr/local/cuda-12
+/usr/local/cuda-12.3
+/usr/local/cuda-12.4
+bash: line 48: nvcc: command not found
+-- /usr/local/cuda-12.4/bin/nvcc
+Cuda compilation tools, release 12.4, V12.4.131
+Build cuda_12.4.r12.4/compiler.34097967_0
+-- /usr/local/cuda/bin/nvcc
+Cuda compilation tools, release 12.4, V12.4.131
+Build cuda_12.4.r12.4/compiler.34097967_0
+gcc (Ubuntu 11.4.0-1ubuntu1~22.04) 11.4.0
+== done 2026-12-20T08:21:39Z
