@@ -1,0 +1,35 @@
+# compute -75 add. 120 (a): read-only HTCondor queries for a host that has a route to the pool
+# (the deepthought submit host, as used for survey 0af2f6564 on 18 Dec). Compute's current sandbox has no
+# route there, and Ada has no HTCondor client (checked 2026-12-20T13:51:21Z). Nothing here submits, claims,
+# reserves or changes configuration. Project machine attributes only: no job, user or §4A attribute is read.
+# <M> = one GPU execute node at a time: deepthought2.etp.kit.edu (for the record only; §4A is protected and its
+# L40S pair is excluded), c03-001-167.gridka.de, c03-001-175.gridka.de, c03-001-179.gridka.de, c03-001-159.gridka.de.
+# TOpAS needs: -pool c03-001-140.gridka.de
+
+# 1. Device hiding, cgroup device control, PID namespaces, GPU discovery (startd configuration, read remotely)
+condor_config_val -name <M> -startd STARTER_HIDE_GPU_DEVICES ENVIRONMENT_FOR_AssignedGPUs \
+  USE_PID_NAMESPACES CGROUP_MEMORY_LIMIT_POLICY BASE_CGROUP CGROUP_IGNORE_CACHE_MEMORY \
+  GPU_DISCOVERY_EXTRA MACHINE_RESOURCE_GPUs MACHINE_RESOURCE_INVENTORY_GPUs \
+  STARTD_ATTRS START IS_OWNER CONTINUE SUSPEND PREEMPT KILL
+condor_config_val -name <M> -startd -dump CGROUP
+condor_config_val -name <M> -startd -dump GPU
+
+# 2. Slot type and whether GPUs are claimed exclusively per job
+condor_status <M> -af:h Name SlotType PartitionableSlot DynamicSlot TotalGPUs GPUs DetectedGPUs \
+  AssignedGPUs GPUs_DeviceName GPUs_DriverVersion GPUs_Capability CUDARuntimeVersion State Activity
+
+# 3. Non-HTCondor local use of a slot's GPU: does the machine admit interactive/local users?
+#    (Owner state, IS_OWNER/START keyboard or console terms, StartdIpAddr role, any local-login policy attribute)
+condor_status <M> -af:h Name State KeyboardIdle ConsoleIdle LoadAvg CondorLoadAvg TotalLoadAvg \
+  HasInteractiveLogin IsLocalStartd
+#    (site-specific attributes may print "undefined"; that is itself a fact to record, not a pass)
+# -> plus, on the node itself only if the operator permits: nvidia-smi --query-compute-apps=pid --format=csv
+#    counted (never named) while the slot is Unclaimed, as was done on deepthought2 on 18 Dec.
+
+# 4. Hand-back between jobs (what happens to the GPU between job end and the next claim)
+condor_config_val -name <M> -startd CLAIM_WORKLIFE CLAIM_PARTITIONABLE_LEFTOVERS MAXJOBRETIREMENTTIME \
+  MachineMaxVacateTime STARTD_JOB_HOOK_KEYWORD STARTER_JOB_ENVIRONMENT USER_JOB_WRAPPER
+
+# 5. Card types with driver and CUDA versions
+condor_status -constraint 'TotalGPUs > 0' -af Machine GPUs_DeviceName GPUs_GlobalMemoryMb \
+  GPUs_DriverVersion CUDADriverVersion GPUs_Capability TotalGPUs

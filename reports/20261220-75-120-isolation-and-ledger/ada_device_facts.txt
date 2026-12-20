@@ -1,0 +1,39 @@
+# compute -75 add. 120 (b): read-only Ada facts, 2026-12-20T13:57:01Z, authorized transport, spaced >= 300 s.
+# Commands: ls -l /dev/nvidia*; grep DeviceFile*/ModifyDeviceFiles /proc/driver/nvidia/params;
+# nvidia-smi --query-gpu=index,uuid,name,compute_mode,pci.bus_id,driver_version; nvidia-smi -q | grep GPU/Minor;
+# command -v nvidia-cuda-mps-control; pgrep -c -x nvidia-persistenced; udev rule names matching nvidia.
+# No other user's process, name or file was read.
+crw-rw-rw- 1 root root 195,   0 Oct  1 14:36 /dev/nvidia0
+crw-rw-rw- 1 root root 195,   1 Oct  1 14:36 /dev/nvidia1
+crw-rw-rw- 1 root root 195,   2 Oct  1 14:36 /dev/nvidia2
+crw-rw-rw- 1 root root 195,   3 Oct  1 14:36 /dev/nvidia3
+crw-rw-rw- 1 root root 195,   4 Oct  1 14:36 /dev/nvidia4
+crw-rw-rw- 1 root root 195,   5 Oct  1 14:36 /dev/nvidia5
+crw-rw-rw- 1 root root 195,   6 Oct  1 14:36 /dev/nvidia6
+crw-rw-rw- 1 root root 195,   7 Oct  1 14:36 /dev/nvidia7
+crw-rw-rw- 1 root root 195, 255 Oct  1 14:36 /dev/nvidiactl
+crw-rw-rw- 1 root root 195, 254 Oct  1 14:36 /dev/nvidia-modeset
+crw-rw-rw- 1 root root 506,   0 Oct  1 14:36 /dev/nvidia-uvm
+crw-rw-rw- 1 root root 506,   1 Oct  1 14:36 /dev/nvidia-uvm-tools
+/dev/nvidia-caps: cr-------- root root 510,1 nvidia-cap1; cr--r--r-- root root 510,2 nvidia-cap2
+---params
+ModifyDeviceFiles: 1
+DeviceFileUID: 0
+DeviceFileGID: 0
+DeviceFileMode: 438
+---gpus (index, uuid, name, compute_mode, pci, driver) and minor numbers
+0, GPU-9be33fd1-8eeb-497d-772a-87362d6720be, NVIDIA RTX 6000 Ada Generation, Default, 00000000:01:00.0, 545.23.08, minor 2
+1, GPU-aa340032-6f94-9783-8f3d-50a15da47a6f, NVIDIA RTX 6000 Ada Generation, Default, 00000000:21:00.0, 545.23.08, minor 3
+2, GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154, NVIDIA RTX 6000 Ada Generation, Default, 00000000:41:00.0, 545.23.08, minor 1
+3, GPU-5d61f1bc-1a65-f322-6feb-3aeaf6051f94, NVIDIA RTX 6000 Ada Generation, Default, 00000000:61:00.0, 545.23.08, minor 0
+4, GPU-379470db-a02e-893a-57a0-71b119173890, NVIDIA RTX 6000 Ada Generation, Default, 00000000:81:00.0, 545.23.08, minor 6
+5, GPU-5357dc5f-5d1d-af80-a3f4-3eb5aeb38f0d, NVIDIA RTX 6000 Ada Generation, Default, 00000000:A1:00.0, 545.23.08, minor 7
+6, GPU-3b36edea-1a09-a37e-aa42-8277c7319e77, NVIDIA RTX 6000 Ada Generation, Default, 00000000:C1:00.0, 545.23.08, minor 5
+7, GPU-3719bd35-06de-4674-7c7a-e56136fed589, NVIDIA RTX 6000 Ada Generation, Default, 00000000:E1:00.0, 545.23.08, minor 4
+---mps / persistence / udev
+/usr/bin/nvidia-cuda-mps-control
+persistenced procs: 0
+71-nvidia.rules
+---13:51:21Z HTCondor client check
+condor_status: absent; condor_config_val: absent; condor_q: absent; condor_submit: absent
+/etc/condor: absent; /etc/htcondor: absent
