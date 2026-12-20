@@ -1,0 +1,440 @@
+== r165 read-only source read 2026-12-20T07:47:54Z
+512f13b0506d154fdbe7957f2889f146d6ccb715177a37e2e932651429edd361  /data1/zli538/paperbc_ada_20261219/b4f/runtime/trackp-gpu-50238e5a/lib/python3.12/site-packages/transformers/integrations/hub_kernels.py
+aac2a1bcca88829afc6dbdf83f97155ebf64d800ee9d703af3802a9aebcfcd18  /data1/zli538/paperbc_ada_20261219/b4f/runtime/trackp-gpu-50238e5a/lib/python3.12/site-packages/transformers/models/qwen3_5/modeling_qwen3_5.py
+f15eda9f248bc0d2db046ef6636bb3a54b1d524eb2147eb391a6ed38aad6c6f3  /data1/zli538/paperbc_ada_20261219/b4f/runtime/trackp-gpu-50238e5a/lib/python3.12/site-packages/torch/accelerator/__init__.py
+37a53638ed6eef4d3293e431e35eb29121c076f8bc60bdc5f558aaa02136fa09  /data1/zli538/paperbc_ada_20261219/b4f/runtime/trackp-gpu-50238e5a/lib/python3.12/site-packages/transformers/utils/import_utils.py
+== hub_kernels.py 55-140
+
+_MISSING_KERNELS_MESSAGE = (
+    "`kernels` is either not installed or uses an incompatible version. Please install a compatible version "
+    f"({KERNELS_MIN_VERSION} <= version < {KERNELS_MAX_VERSION}), e.g. `pip install kernels=={KERNELS_MIN_VERSION}`"
+)
+
+
+_TRANSFORMERS_USE_HUB_KERNELS = os.environ.get("USE_HUB_KERNELS", "YES").upper()
+_kernels_enabled = _TRANSFORMERS_USE_HUB_KERNELS in ENV_VARS_TRUE_VALUES
+
+
+# Maps from func name to the internal module path
+_KERNELS_INTERNAL_PATH_MAPPINGS = {
+    "chunk_kda": "ops.kda",
+    "fused_recurrent_kda": "ops.kda",
+    "chunk_gated_delta_rule": "ops.gated_delta_rule",
+    "fused_recurrent_gated_delta_rule": "ops.gated_delta_rule",
+    "mamba_split_conv1d_scan_combined": "ops.triton.ssd_combined",
+    "selective_state_update": "ops.triton.selective_state_update",
+    "mamba_chunk_scan_combined": "ops.triton.ssd_combined",
+    "mamba_inner_fn": "ops.selective_scan_interface",
+    "selective_scan_fn": "ops.selective_scan_interface",
+}
+
+# Maps from import name to the distribution that ships it, where the two differ
+_PACKAGE_TO_DISTRIBUTION = {"fla": "flash-linear-attention"}
+
+
+if is_kernels_available():
+    from kernels import (
+        CUDAProperties,
+        Device,
+        LayerRepository,
+        LocalLayerRepository,
+        Mode,
+        ROCMProperties,
+        register_kernel_mapping,
+        replace_kernel_forward_from_hub,
+        use_kernel_mapping,
+    )
+    from kernels import (
+        get_kernel as get_kernel_hub,
+    )
+    from kernels import (
+        kernelize as _kernels_kernelize,
+    )
+    from kernels import (
+        use_kernel_forward_from_hub as _kernels_use_kernel_forward_from_hub,
+    )
+    from kernels import use_kernelized_func as _kernels_use_kernelized_func
+
+    def use_kernel_forward_from_hub(layer_name: str):
+        if _kernels_enabled:
+            return _kernels_use_kernel_forward_from_hub(layer_name)
+        else:
+            logger.warning_once(
+                f"kernels hub usage is disabled through the environment USE_HUB_KERNELS={_TRANSFORMERS_USE_HUB_KERNELS}"
+            )
+            return lambda cls: cls
+
+    def use_kernelized_func(module_names: list[Callable] | Callable):
+        if _kernels_enabled:
+            if isinstance(module_names, Callable):
+                module_names = [module_names]
+            return _kernels_use_kernelized_func(*module_names)
+        else:
+            logger.warning_once(
+                f"kernels hub usage is disabled through the environment USE_HUB_KERNELS={_TRANSFORMERS_USE_HUB_KERNELS}"
+            )
+            return lambda cls: cls
+
+    def use_kernel_func_from_hub(layer_name: str):
+        if _kernels_enabled:
+            logger.warning_once(
+                "`use_kernel_func_from_hub` is deprecated in transformers v5.16 and will be removed in the future. Please use `use_kernel_forward_from_hub` instead."
+            )
+            return _kernels_use_kernel_forward_from_hub(layer_name)
+        else:
+            logger.warning_once(
+                f"kernels hub usage is disabled through the environment USE_HUB_KERNELS={_TRANSFORMERS_USE_HUB_KERNELS}"
+            )
+            return lambda cls: cls
+
+    # The default kernel mapping is built lazily (see `get_kernel_mapping_transformers`) so that simply
+    # importing transformers (or `transformers.pipeline`) does not instantiate any `LayerRepository` /
+    # `FuncRepository`. This keeps the `kernels` library decoupled from normal transformers usage: the
+== hub_kernels.py 740-806
+else:
+    _kernels_enabled = False
+
+    # Stub to make decorators in transformers work when `kernels`
+    # is not installed.
+    def use_kernel_forward_from_hub(*args, **kwargs):
+        def decorator(cls):
+            return cls
+
+        return decorator
+
+    def use_kernelized_func(*args, **kwargs):
+        def decorator(cls):
+            return cls
+
+        return decorator
+
+    def use_kernel_func_from_hub(*args, **kwargs):
+        def decorator(cls):
+            return cls
+
+        return decorator
+
+    class LayerRepository:
+        def __init__(self, *args, **kwargs):
+            raise RuntimeError("LayerRepository requires `kernels` to be installed. Run `pip install kernels`.")
+
+        def load(self):
+            raise NotImplementedError("LayerRepository requires `kernels` to be installed. Run `pip install kernels.")
+
+    class LocalLayerRepository:
+        def __init__(self, *args, **kwargs):
+            raise RuntimeError("LocalLayerRepository requires `kernels` to be installed. Run `pip install kernels`.")
+
+        def load(self):
+            raise NotImplementedError(
+                "LocalLayerRepository requires `kernels` to be installed. Run `pip install kernels."
+            )
+
+    class FuncRepository:
+        def __init__(self, *args, **kwargs):
+            raise RuntimeError("FuncRepository requires `kernels` to be installed. Run `pip install kernels`.")
+
+    def replace_kernel_forward_from_hub(*args, **kwargs):
+        raise RuntimeError(
+            "replace_kernel_forward_from_hub requires `kernels` to be installed. Run `pip install kernels`."
+        )
+
+    def register_kernel_mapping(*args, **kwargs):
+        raise RuntimeError("register_kernel_mapping requires `kernels` to be installed. Run `pip install kernels`.")
+
+    def register_kernel_mapping_transformers(*args, **kwargs):
+        raise RuntimeError(
+            "register_kernel_mapping_transformers requires `kernels` to be installed. Run `pip install kernels`."
+        )
+
+
+_HUB_KERNEL_MAPPING: dict[str, dict[str, str]] = {
+    "finegrained-fp8": {"repo_id": "kernels-community/finegrained-fp8", "version": 4},
+    "deep-gemm": {"repo_id": "kernels-community/deep-gemm", "version": 2},
+    "sonic-moe": {"repo_id": "kernels-community/sonic-moe", "revision": "ep-support"},
+    "nvfp4": {"repo_id": "kernels-community/nvfp4-gemm", "version": 1},
+}
+
+_KERNEL_MODULE_MAPPING: dict[str, ModuleType | None] = {}
+
+
+== hub_kernels.py 984-1080
+def use_kernel_func_from_hub_with_fallback(func_name: str, package: str, internal_path: str | None = None):
+    """
+    The same as `use_kernel_forward_from_hub` but with the optional fallback to an original package if it exists, e.g.,
+    FLA for Gated Delta Rule, mamba-ssm for mamba2, etc.
+
+    This combines all options with kernels, enabling kernels on top of the original package if requested as well.
+    The order of priority is
+        1. Hf kernels (if requested)
+        2. Original package
+        3. Torch only path
+    """
+    kernel_wrapper_decorator = use_kernel_forward_from_hub(func_name)
+
+    # Allow internal path prefix if given to resolve non __init__ imports
+    internal_path = _KERNELS_INTERNAL_PATH_MAPPINGS.get(func_name, internal_path)  # defaults
+    full_func_path = func_name if internal_path is None else f"{internal_path}.{func_name}"
+    full_module_path = package if internal_path is None else f"{package}.{internal_path}"
+
+    def decorator(torch_function: Callable) -> Callable:
+        implementation = None
+        try:
+            module = importlib.import_module(package)
+            implementation = resolve_internal_import(module, full_func_path)
+            # Some packages, such as FLA, do not expose nested modules from their package root.
+            if implementation is None and full_module_path != package:
+                module = importlib.import_module(full_module_path)
+                implementation = getattr(module, func_name, None)
+        except Exception:
+            implementation = torch_function
+        finally:
+            implementation = torch_function if implementation is None else implementation
+
+        # Make it "frozen" like to let dynamo not try to look into any ordering
+        applicable_params = tuple(inspect.signature(implementation).parameters)
+        # A boolean to track if the implementation is new, i.e. not the original torch function
+        is_new_implementation = implementation is not torch_function
+
+        @functools.wraps(torch_function)
+        def wrapped(*args, **kwargs):
+            # Some original packages are incompatible with torch.export, so we always use the torch path when exporting
+            if is_new_implementation and is_torchdynamo_exporting():
+                return torch_function(*args, **kwargs)
+
+            if not is_new_implementation and not is_torchdynamo_compiling():
+                # These torch paths are readable references, not fast kernels, so their runtimes are
+                # significantly slower: for `chunk_gated_delta_rule` the gap is more than an order of
+                # magnitude on an H100. Warn the user when they end up on one. The logger is untraceable,
+                # hence the guard.
+                distribution = _PACKAGE_TO_DISTRIBUTION.get(package, package)
+                logger.warning_once(
+                    f"`{func_name}` is falling back to its reference PyTorch implementation because "
+                    f"`{distribution}` is not installed. This is correct but much slower; install "
+                    f"`{distribution}` for the optimized kernel."
+                )
+
+            kwargs = {k: v for k, v in kwargs.items() if k in applicable_params}
+            return implementation(*args, **kwargs)
+
+        return kernel_wrapper_decorator(wrapped)
+
+    return decorator
+
+
+# Whether to allow hub kernels coming from untrusted repos, i.e. repos outside `kernels-community`
+ALLOW_ALL_KERNELS = False
+
+
+@contextmanager
+def allow_all_hub_kernels():
+    """
+    Context manager used to adjust the value of the global `ALLOW_HUB_KERNELS`. This is needed, as this argument
+    cannot be forwarded directly to the `__init__` of the models, where we set the attention implementation.
+    """
+    global ALLOW_ALL_KERNELS
+
+    try:
+        ALLOW_ALL_KERNELS = True
+
+        yield
+    finally:
+        # Set back the original
+        ALLOW_ALL_KERNELS = False
+
+
+def make_parent_class_for_kernel_fusion(
+    parent_cls: type,
+    child_names: list[str],
+    kernel_cls: type,
+) -> type:
+    """
+    Create a new class that inherits from `parent_cls` and fuses the child modules specified in `child_names
+    with the provided `kernel_cls`.
+    The first child in `child_names` will be replaced with the `kernel_cls`, and the rest will be replaced with
+    `nn.Identity()` to keep the same interface.
+    """
+    original_init = parent_cls.__init__
+
+== qwen3_5 490-600
+@use_kernel_forward_from_hub("Qwen3_5GatedDeltaNet")
+@use_kernelized_func(
+    [torch_recurrent_gated_delta_rule, torch_chunk_gated_delta_rule, causal_conv1d_fn, causal_conv1d_update]
+)
+class Qwen3_5GatedDeltaNet(nn.Module):
+    def __init__(self, config: Qwen3_5Config, layer_idx: int):
+        super().__init__()
+        self.hidden_size = config.hidden_size
+        self.num_v_heads = config.linear_num_value_heads
+        self.num_k_heads = config.linear_num_key_heads
+        self.head_k_dim = config.linear_key_head_dim
+        self.head_v_dim = config.linear_value_head_dim
+        self.key_dim = self.head_k_dim * self.num_k_heads
+        self.value_dim = self.head_v_dim * self.num_v_heads
+
+        self.conv_kernel_size = config.linear_conv_kernel_dim
+        self.layer_idx = layer_idx
+        self.activation = config.hidden_act
+        self.layer_norm_epsilon = config.rms_norm_eps
+
+        # QKV
+        self.conv_dim = self.key_dim * 2 + self.value_dim
+        self.conv1d = nn.Conv1d(
+            in_channels=self.conv_dim,
+            out_channels=self.conv_dim,
+            bias=False,
+            kernel_size=self.conv_kernel_size,
+            groups=self.conv_dim,
+            padding=self.conv_kernel_size - 1,
+        )
+
+        # time step projection (discretization)
+        # instantiate once and copy inv_dt in init_weights of PretrainedModel
+        self.dt_bias = nn.Parameter(torch.ones(self.num_v_heads))
+
+        # Lower bound kept away from 0 so log(A) never becomes -inf
+        A = torch.empty(self.num_v_heads).uniform_(0.01, 16)
+        self.A_log = nn.Parameter(torch.log(A))
+
+        self.norm = Qwen3_5RMSNormGated(self.head_v_dim, eps=self.layer_norm_epsilon)
+        self.out_proj = nn.Linear(self.value_dim, self.hidden_size, bias=False)
+
+        self.layer_type = config.layer_types[layer_idx]
+
+        self.in_proj_qkv = nn.Linear(self.hidden_size, self.key_dim * 2 + self.value_dim, bias=False)
+        self.in_proj_z = nn.Linear(self.hidden_size, self.value_dim, bias=False)
+        self.in_proj_b = nn.Linear(self.hidden_size, self.num_v_heads, bias=False)
+        self.in_proj_a = nn.Linear(self.hidden_size, self.num_v_heads, bias=False)
+
+    @force_accelerate_hooks("conv1d")
+    def forward(
+        self,
+        hidden_states: torch.Tensor,
+        cache_params: Cache | None = None,
+        attention_mask: torch.Tensor | None = None,
+        **kwargs: Unpack[TransformersKwargs],
+    ):
+        hidden_states = apply_mask_to_padding_states(hidden_states, attention_mask)
+
+        # Set up dimensions for reshapes later
+        batch_size, seq_len, _ = hidden_states.shape
+        use_precomputed_states = cache_params is not None and cache_params.has_previous_state(
+            self.layer_idx, state_idx=0
+        )
+
+        mixed_qkv = self.in_proj_qkv(hidden_states)
+        mixed_qkv = mixed_qkv.transpose(1, 2)
+
+        z = self.in_proj_z(hidden_states)
+        z = z.reshape(batch_size, seq_len, -1, self.head_v_dim)
+
+        b = self.in_proj_b(hidden_states)
+        a = self.in_proj_a(hidden_states)
+
+        if use_precomputed_states and seq_len == 1 and not cache_params.layers[self.layer_idx].record_past:
+            conv_state = cache_params.layers[self.layer_idx].conv_states[0]
+            # Single-token cached decode: the fused per-step kernel updates the conv state in-place.
+            mixed_qkv = causal_conv1d_update(
+                mixed_qkv,
+                conv_state,
+                self.conv1d.weight.squeeze(1),
+                self.conv1d.bias,
+                self.activation,
+            )
+        else:
+            if cache_params is not None:
+                mixed_qkv = cache_params.update_conv_state(
+                    mixed_qkv, self.layer_idx, conv_kernel_size=self.conv_kernel_size
+                )
+
+            mixed_qkv = causal_conv1d_fn(
+                mixed_qkv,
+                self.conv1d.weight.squeeze(1),
+                self.conv1d.bias,
+                activation=self.activation,
+                **kwargs,
+            )
+
+            # Drop the additional previous states
+            if cache_params is not None:
+                mixed_qkv = mixed_qkv[:, :, -seq_len:]
+
+        mixed_qkv = mixed_qkv.transpose(1, 2)
+        query, key, value = torch.split(
+            mixed_qkv,
+            [
+                self.key_dim,
+                self.key_dim,
+                self.value_dim,
+            ],
+            dim=-1,
+== import_utils 330-345 and 755-772
+        return getattr(torch, "version").hip is not None
+    return False
+
+
+def get_device_type(device: "torch.device | str | None" = None) -> str:
+    """Type of a device (the current accelerator by default, else cpu), with AMD GPUs reported as rocm."""
+    import torch
+
+    if device is None:
+        device = torch.accelerator.current_accelerator() or torch.device("cpu")
+    device_type = torch.device(device).type if isinstance(device, str) else device.type
+    return "rocm" if device_type == "cuda" and is_rocm_platform() else device_type
+
+
+@lru_cache
+def is_habana_gaudi1() -> bool:
+            torch.backends.cuda.matmul.allow_tf32 = enable
+            torch.backends.cudnn.allow_tf32 = enable
+
+
+@lru_cache
+@_make_compile_constant
+def is_torch_flex_attn_available() -> bool:
+    return (
+        is_torch_available()
+        and version.parse(get_torch_version()) >= version.parse("2.5.0")
+        # torch's flex_attention refuses TPU tensors; checks the host accelerator, not the model's device
+        and get_device_type() != "tpu"
+    )
+
+
+@lru_cache
+@_make_compile_constant
+def is_grouped_mm_available() -> bool:
+== torch accelerator 55-80
+    .. note:: The index of the returned :class:`torch.device` will be ``None``, please use
+        :func:`torch.accelerator.current_device_index` to know the current index being used.
+        And ensure to use :func:`torch.accelerator.is_available` to check if there is an available
+        accelerator. If there is no available accelerator, this function will raise an exception.
+
+    Example::
+
+        >>> # xdoctest:
+        >>> if torch.accelerator.is_available():
+        >>>     current_device = torch.accelerator.current_accelerator()
+        >>> else:
+        >>>     current_device = torch.device("cpu")
+        >>> if current_device.type == 'cuda':
+        >>>     is_half_supported = torch.cuda.has_half
+        >>> elif current_device.type == 'xpu':
+        >>>     is_half_supported = torch.xpu.get_device_properties().has_fp16
+        >>> elif current_device.type == 'cpu':
+        >>>     is_half_supported = True
+    """
+    return torch._C._accelerator_getAccelerator()
+
+
+def current_device_index() -> int:
+    r"""Return the index of a currently selected device for the current :ref:`accelerator<accelerators>`.
+
+    Returns:
+== diag dir
+total 20
+drwx------  4 zli538 zli538 4096 Dec 19 23:41 .
+drwx------ 26 zli538 zli538 4096 Dec 19 23:41 ..
+-rw-------  1 zli538 zli538 3649 Dec 19 23:41 diag.py
+drwx------  2 zli538 zli538 4096 Dec 19 23:41 hf
+drwx------  2 zli538 zli538 4096 Dec 19 23:41 tmp
+== done 2026-12-20T07:47:54Z

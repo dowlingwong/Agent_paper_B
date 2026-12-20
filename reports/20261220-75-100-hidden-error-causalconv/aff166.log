@@ -1,0 +1,36 @@
+Sun Dec 20 07:48:27 UTC 2026
+......................s...........s..................................... [ 41%]
+........................................................................ [ 83%]
+F............................                                            [100%]
+=================================== FAILURES ===================================
+________________ test_s2_served_module_runs_from_the_bound_cwd _________________
+
+tmp_path = PosixPath('/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/r166_report/pt-aff/test_s2_served_module_runs_fro0')
+bound_env = 'GPU-3b36edea-1a09-a37e-aa42-8277c7319e77'
+
+    def test_s2_served_module_runs_from_the_bound_cwd(tmp_path, bound_env):
+        spec = _prod(_spec(tmp_path))
+        s = _services(tmp_path, [spec], production=True)
+        started, = s.start(bound_env)
+        try:
+            env = dict(kv.split("=", 1) for kv in
+                       http_environ_reader({started["pid"]: spec["port"]})(started["pid"]).decode().split("\0") if "=" in kv)
+            assert env["PYTHONPATH"] == str(tmp_path / "svcroot") and env["PYTHONNOUSERSITE"] == "1"
+            # add. 87 S2c: only allowlisted inherited names, the spec env and the bound card reach the child
+            allowed = set(LS.ENV_INHERIT_ALLOWLIST) | {"PYTHONPATH", "PYTHONNOUSERSITE", "CUDA_VISIBLE_DEVICES"}
+>           assert set(env) <= allowed | {"__CF_USER_TEXT_ENCODING", "LC_CTYPE"}, sorted(set(env) - allowed)
+E           AssertionError: ['HF_HUB_OFFLINE', 'TRANSFORMERS_OFFLINE', 'USE_HUB_KERNELS', '__CF_USER_TEXT_ENCODING']
+E           assert {'CUDA_VISIBL...THREADS', ...} <= {'CUDA_VISIBL...LOGNAME', ...}
+E             
+E             Extra items in the left set:
+E             'TRANSFORMERS_OFFLINE'
+E             'HF_HUB_OFFLINE'
+E             'USE_HUB_KERNELS'
+
+r1/tests/test_b4f_lane_services.py:695: AssertionError
+=========================== short test summary info ============================
+SKIPPED [1] r1/tests/test_b4f_containment_cgroup.py:192: needs a delegated, writable cgroup v2 (Ada scope)
+SKIPPED [1] r1/tests/test_b4f_containment.py:285: F3 membership relies on the host child subreaper (Linux); macOS has none and the middle process exits before a 50 ms snapshot: OPEN on the Mac, to be proven on Linux
+1 failed, 170 passed, 2 skipped in 97.87s (0:01:37)
+exit 1
+Sun Dec 20 07:50:05 UTC 2026

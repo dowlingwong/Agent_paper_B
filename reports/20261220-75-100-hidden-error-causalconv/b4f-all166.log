@@ -1,0 +1,24 @@
+Sun Dec 20 07:54:25 UTC 2026
+...........................................................s............ [ 12%]
+........s............................................................... [ 24%]
+........................................................................ [ 37%]
+........................................................................ [ 49%]
+........................................................................ [ 62%]
+........................................................................ [ 74%]
+........................................................................ [ 87%]
+........................................................................ [ 99%]
+..                                                                       [100%]
+=============================== warnings summary ===============================
+r1/tests/test_b4f_endpoint.py: 124 warnings
+r1/tests/test_b4f_executor.py: 160 warnings
+r1/tests/test_b4f_option_b_live.py: 3 warnings
+  /Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/r166_src/r1/c3/a4_campaign_runner.py:544: DeprecationWarning: This process (pid=35362) is multi-threaded, use of fork() may lead to deadlocks in the child.
+    pid = os.fork()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+SKIPPED [1] r1/tests/test_b4f_containment_cgroup.py:192: needs a delegated, writable cgroup v2 (Ada scope)
+SKIPPED [1] r1/tests/test_b4f_containment.py:285: F3 membership relies on the host child subreaper (Linux); macOS has none and the middle process exits before a 50 ms snapshot: OPEN on the Mac, to be proven on Linux
+576 passed, 2 skipped, 287 warnings in 122.41s (0:02:02)
+exit 0
+Sun Dec 20 07:56:28 UTC 2026

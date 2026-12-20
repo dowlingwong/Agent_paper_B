@@ -1,0 +1,332 @@
+== r164 diag (read-only, inline, CPU, offline) 2026-12-20T07:41:14Z
+== s2a_before
+{"path": "/data1/zli538/paperbc_ada_20261219/b4f/runtime/trackp-gpu-50238e5a/lib/python3.12/site-packages", "b4f_tree_sha256_v1": "1988f8558f51e677511a3c539ebd53e0edf7da824fa0c987d26a18d03bf8f21f"}
+5c7c256d49da2229b6028efaf437da99f620fd66e31b2d7b1d406f080e495c83  diag.py
+== netns unshare -rn
+
+===== env
+CUDA_VISIBLE_DEVICES = 
+HF_HOME = /data1/zli538/paperbc_ada_20261219/b4f/pbc-20261220-75-r164-diag/hf
+HF_HUB_OFFLINE = 1
+PYTHONDONTWRITEBYTECODE = 1
+PYTHONNOUSERSITE = 1
+TRANSFORMERS_OFFLINE = 1
+TRANSFORMERS_VERBOSITY = debug
+python 3.12.10 (main, Apr  9 2025, 04:03:51) [Clang 20.1.0 ]
+executable /data1/zli538/paperbc_ada_20261219/b4f/runtime/trackp-gpu-50238e5a/bin/python
+
+===== versions
+[transformers] Detected torch version: 2.6.0+cu124
+[transformers] Detected accelerate version: 1.15.0
+[transformers] Detected torch version: 2.6.0+cu124
+[transformers] Original import error for 'GenerationMixin': Cannot access accelerator device when none is available.
+[transformers] Original import error for 'AutoModel': Could not import module 'GenerationMixin'. Are this object's requirements defined correctly? Set the logging verbosity to DEBUG for the original import error.
+torch 2.6.0+cu124 /data1/zli538/paperbc_ada_20261219/b4f/runtime/trackp-gpu-50238e5a/lib/python3.12/site-packages/torch/__init__.py
+transformers 5.19.0 /data1/zli538/paperbc_ada_20261219/b4f/runtime/trackp-gpu-50238e5a/lib/python3.12/site-packages/transformers/__init__.py
+numpy 2.4.4 /data1/zli538/paperbc_ada_20261219/b4f/runtime/trackp-gpu-50238e5a/lib/python3.12/site-packages/numpy/__init__.py
+sklearn 1.8.0 /data1/zli538/paperbc_ada_20261219/b4f/runtime/trackp-gpu-50238e5a/lib/python3.12/site-packages/sklearn/__init__.py
+scipy 1.17.1 /data1/zli538/paperbc_ada_20261219/b4f/runtime/trackp-gpu-50238e5a/lib/python3.12/site-packages/scipy/__init__.py
+tokenizers 0.23.3 /data1/zli538/paperbc_ada_20261219/b4f/runtime/trackp-gpu-50238e5a/lib/python3.12/site-packages/tokenizers/__init__.py
+safetensors 0.8.0 /data1/zli538/paperbc_ada_20261219/b4f/runtime/trackp-gpu-50238e5a/lib/python3.12/site-packages/safetensors/__init__.py
+huggingface_hub 2.2.0 /data1/zli538/paperbc_ada_20261219/b4f/runtime/trackp-gpu-50238e5a/lib/python3.12/site-packages/huggingface_hub/__init__.py
+accelerate 1.15.0 /data1/zli538/paperbc_ada_20261219/b4f/runtime/trackp-gpu-50238e5a/lib/python3.12/site-packages/accelerate/__init__.py
+peft IMPORT FAILED: ModuleNotFoundError Could not import module 'AutoModel'. Are this object's requirements defined correctly? Set the logging verbosity to DEBUG for the original import error.
+kev ? /data1/zli538/paperbc_ada_20261219/b4f/runtime/trackp-gpu-50238e5a/lib/python3.12/site-packages/kev/__init__.py
+
+===== find_spec of optional kernels / deps
+causal_conv1d -> None
+causal_conv1d_cuda -> None
+kernels -> None
+fla -> /data1/zli538/paperbc_ada_20261219/b4f/runtime/trackp-gpu-50238e5a/lib/python3.12/site-packages/fla/__init__.py
+flash_linear_attention -> None
+mamba_ssm -> None
+deepspeed -> None
+flash_attn -> None
+triton -> /data1/zli538/paperbc_ada_20261219/b4f/runtime/trackp-gpu-50238e5a/lib/python3.12/site-packages/triton/__init__.py
+laya -> None
+startlux_decide -> None
+
+===== import transformers.masking_utils
+--- exception[0] builtins.RuntimeError: Cannot access accelerator device when none is available.
+Traceback (most recent call last):
+  File "/data1/zli538/paperbc_ada_20261219/b4f/pbc-20261220-75-r164-diag/diag.py", line 54, in <module>
+    importlib.import_module(mod)
+  File "/home/zli538/.local/share/uv/python/cpython-3.12.10-linux-x86_64-gnu/lib/python3.12/importlib/__init__.py", line 90, in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen importlib._bootstrap>", line 1387, in _gcd_import
+  File "<frozen importlib._bootstrap>", line 1360, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1331, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 935, in _load_unlocked
+  File "<frozen importlib._bootstrap_external>", line 999, in exec_module
+  File "<frozen importlib._bootstrap>", line 488, in _call_with_frames_removed
+  File "/data1/zli538/paperbc_ada_20261219/b4f/runtime/trackp-gpu-50238e5a/lib/python3.12/site-packages/transformers/masking_utils.py", line 32, in <module>
+    if is_torch_flex_attn_available():
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data1/zli538/paperbc_ada_20261219/b4f/runtime/trackp-gpu-50238e5a/lib/python3.12/site-packages/transformers/utils/import_utils.py", line 766, in is_torch_flex_attn_available
+    and get_device_type() != "tpu"
+        ^^^^^^^^^^^^^^^^^
+  File "/data1/zli538/paperbc_ada_20261219/b4f/runtime/trackp-gpu-50238e5a/lib/python3.12/site-packages/transformers/utils/import_utils.py", line 339, in get_device_type
+    device = torch.accelerator.current_accelerator() or torch.device("cpu")
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data1/zli538/paperbc_ada_20261219/b4f/runtime/trackp-gpu-50238e5a/lib/python3.12/site-packages/torch/accelerator/__init__.py", line 74, in current_accelerator
+    return torch._C._accelerator_getAccelerator()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: Cannot access accelerator device when none is available.
+
+===== import transformers.generation.utils
+--- exception[0] builtins.RuntimeError: Cannot access accelerator device when none is available.
+Traceback (most recent call last):
+  File "/data1/zli538/paperbc_ada_20261219/b4f/pbc-20261220-75-r164-diag/diag.py", line 54, in <module>
+    importlib.import_module(mod)
+  File "/home/zli538/.local/share/uv/python/cpython-3.12.10-linux-x86_64-gnu/lib/python3.12/importlib/__init__.py", line 90, in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen importlib._bootstrap>", line 1387, in _gcd_import
+  File "<frozen importlib._bootstrap>", line 1360, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1331, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 935, in _load_unlocked
+  File "<frozen importlib._bootstrap_external>", line 999, in exec_module
+  File "<frozen importlib._bootstrap>", line 488, in _call_with_frames_removed
+  File "/data1/zli538/paperbc_ada_20261219/b4f/runtime/trackp-gpu-50238e5a/lib/python3.12/site-packages/transformers/generation/utils.py", line 48, in <module>
+    from ..masking_utils import create_masks_for_generate
+  File "/data1/zli538/paperbc_ada_20261219/b4f/runtime/trackp-gpu-50238e5a/lib/python3.12/site-packages/transformers/masking_utils.py", line 32, in <module>
+    if is_torch_flex_attn_available():
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data1/zli538/paperbc_ada_20261219/b4f/runtime/trackp-gpu-50238e5a/lib/python3.12/site-packages/transformers/utils/import_utils.py", line 766, in is_torch_flex_attn_available
+    and get_device_type() != "tpu"
+        ^^^^^^^^^^^^^^^^^
+  File "/data1/zli538/paperbc_ada_20261219/b4f/runtime/trackp-gpu-50238e5a/lib/python3.12/site-packages/transformers/utils/import_utils.py", line 339, in get_device_type
+    device = torch.accelerator.current_accelerator() or torch.device("cpu")
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data1/zli538/paperbc_ada_20261219/b4f/runtime/trackp-gpu-50238e5a/lib/python3.12/site-packages/torch/accelerator/__init__.py", line 74, in current_accelerator
+    return torch._C._accelerator_getAccelerator()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: Cannot access accelerator device when none is available.
+
+===== import transformers.modeling_utils
+--- exception[0] builtins.RuntimeError: Cannot access accelerator device when none is available.
+Traceback (most recent call last):
+  File "/data1/zli538/paperbc_ada_20261219/b4f/pbc-20261220-75-r164-diag/diag.py", line 54, in <module>
+    importlib.import_module(mod)
+  File "/home/zli538/.local/share/uv/python/cpython-3.12.10-linux-x86_64-gnu/lib/python3.12/importlib/__init__.py", line 90, in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen importlib._bootstrap>", line 1387, in _gcd_import
+  File "<frozen importlib._bootstrap>", line 1360, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1331, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 935, in _load_unlocked
+  File "<frozen importlib._bootstrap_external>", line 999, in exec_module
+  File "<frozen importlib._bootstrap>", line 488, in _call_with_frames_removed
+  File "/data1/zli538/paperbc_ada_20261219/b4f/runtime/trackp-gpu-50238e5a/lib/python3.12/site-packages/transformers/modeling_utils.py", line 82, in <module>
+    from .integrations.flex_attention import flex_attention_forward
+  File "/data1/zli538/paperbc_ada_20261219/b4f/runtime/trackp-gpu-50238e5a/lib/python3.12/site-packages/transformers/integrations/flex_attention.py", line 46, in <module>
+    if is_torch_flex_attn_available():
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data1/zli538/paperbc_ada_20261219/b4f/runtime/trackp-gpu-50238e5a/lib/python3.12/site-packages/transformers/utils/import_utils.py", line 766, in is_torch_flex_attn_available
+    and get_device_type() != "tpu"
+        ^^^^^^^^^^^^^^^^^
+  File "/data1/zli538/paperbc_ada_20261219/b4f/runtime/trackp-gpu-50238e5a/lib/python3.12/site-packages/transformers/utils/import_utils.py", line 339, in get_device_type
+    device = torch.accelerator.current_accelerator() or torch.device("cpu")
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data1/zli538/paperbc_ada_20261219/b4f/runtime/trackp-gpu-50238e5a/lib/python3.12/site-packages/torch/accelerator/__init__.py", line 74, in current_accelerator
+    return torch._C._accelerator_getAccelerator()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: Cannot access accelerator device when none is available.
+
+===== import transformers.models.auto.modeling_auto
+[transformers] Original import error for 'GenerationMixin': Cannot access accelerator device when none is available.
+--- exception[0] builtins.ModuleNotFoundError: Could not import module 'GenerationMixin'. Are this object's requirements defined correctly? Set the logging verbosity to DEBUG for the original import error.
+Traceback (most recent call last):
+  File "/data1/zli538/paperbc_ada_20261219/b4f/pbc-20261220-75-r164-diag/diag.py", line 54, in <module>
+    importlib.import_module(mod)
+  File "/home/zli538/.local/share/uv/python/cpython-3.12.10-linux-x86_64-gnu/lib/python3.12/importlib/__init__.py", line 90, in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen importlib._bootstrap>", line 1387, in _gcd_import
+  File "<frozen importlib._bootstrap>", line 1360, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1331, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 935, in _load_unlocked
+  File "<frozen importlib._bootstrap_external>", line 999, in exec_module
+  File "<frozen importlib._bootstrap>", line 488, in _call_with_frames_removed
+  File "/data1/zli538/paperbc_ada_20261219/b4f/runtime/trackp-gpu-50238e5a/lib/python3.12/site-packages/transformers/models/auto/modeling_auto.py", line 21, in <module>
+    from .auto_factory import (
+  File "/data1/zli538/paperbc_ada_20261219/b4f/runtime/trackp-gpu-50238e5a/lib/python3.12/site-packages/transformers/models/auto/auto_factory.py", line 41, in <module>
+    from ...generation import GenerationMixin
+  File "/data1/zli538/paperbc_ada_20261219/b4f/runtime/trackp-gpu-50238e5a/lib/python3.12/site-packages/transformers/utils/import_utils.py", line 2677, in __getattr__
+    raise ModuleNotFoundError(import_error_message) from e
+ModuleNotFoundError: Could not import module 'GenerationMixin'. Are this object's requirements defined correctly? Set the logging verbosity to DEBUG for the original import error.
+--- exception[1] builtins.RuntimeError: Cannot access accelerator device when none is available.
+Traceback (most recent call last):
+  File "/data1/zli538/paperbc_ada_20261219/b4f/runtime/trackp-gpu-50238e5a/lib/python3.12/site-packages/transformers/utils/import_utils.py", line 2589, in __getattr__
+    module = self._get_module(self._class_to_module[name])
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data1/zli538/paperbc_ada_20261219/b4f/runtime/trackp-gpu-50238e5a/lib/python3.12/site-packages/transformers/utils/import_utils.py", line 2820, in _get_module
+    raise e
+  File "/data1/zli538/paperbc_ada_20261219/b4f/runtime/trackp-gpu-50238e5a/lib/python3.12/site-packages/transformers/utils/import_utils.py", line 2818, in _get_module
+    return importlib.import_module("." + module_name, self.__name__)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/zli538/.local/share/uv/python/cpython-3.12.10-linux-x86_64-gnu/lib/python3.12/importlib/__init__.py", line 90, in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen importlib._bootstrap>", line 1387, in _gcd_import
+  File "<frozen importlib._bootstrap>", line 1360, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1331, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 935, in _load_unlocked
+  File "<frozen importlib._bootstrap_external>", line 999, in exec_module
+  File "<frozen importlib._bootstrap>", line 488, in _call_with_frames_removed
+  File "/data1/zli538/paperbc_ada_20261219/b4f/runtime/trackp-gpu-50238e5a/lib/python3.12/site-packages/transformers/generation/utils.py", line 48, in <module>
+    from ..masking_utils import create_masks_for_generate
+  File "/data1/zli538/paperbc_ada_20261219/b4f/runtime/trackp-gpu-50238e5a/lib/python3.12/site-packages/transformers/masking_utils.py", line 32, in <module>
+    if is_torch_flex_attn_available():
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data1/zli538/paperbc_ada_20261219/b4f/runtime/trackp-gpu-50238e5a/lib/python3.12/site-packages/transformers/utils/import_utils.py", line 766, in is_torch_flex_attn_available
+    and get_device_type() != "tpu"
+        ^^^^^^^^^^^^^^^^^
+  File "/data1/zli538/paperbc_ada_20261219/b4f/runtime/trackp-gpu-50238e5a/lib/python3.12/site-packages/transformers/utils/import_utils.py", line 339, in get_device_type
+    device = torch.accelerator.current_accelerator() or torch.device("cpu")
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data1/zli538/paperbc_ada_20261219/b4f/runtime/trackp-gpu-50238e5a/lib/python3.12/site-packages/torch/accelerator/__init__.py", line 74, in current_accelerator
+    return torch._C._accelerator_getAccelerator()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: Cannot access accelerator device when none is available.
+
+===== from transformers import AutoModel, AutoModelForCausalLM, AutoTokenizer, DynamicCache
+[transformers] Original import error for 'GenerationMixin': Cannot access accelerator device when none is available.
+[transformers] Original import error for 'AutoModel': Could not import module 'GenerationMixin'. Are this object's requirements defined correctly? Set the logging verbosity to DEBUG for the original import error.
+--- exception[0] builtins.ModuleNotFoundError: Could not import module 'AutoModel'. Are this object's requirements defined correctly? Set the logging verbosity to DEBUG for the original import error.
+Traceback (most recent call last):
+  File "/data1/zli538/paperbc_ada_20261219/b4f/pbc-20261220-75-r164-diag/diag.py", line 61, in <module>
+    from transformers import AutoModel, AutoModelForCausalLM, AutoTokenizer, DynamicCache  # noqa: F401
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data1/zli538/paperbc_ada_20261219/b4f/runtime/trackp-gpu-50238e5a/lib/python3.12/site-packages/transformers/utils/import_utils.py", line 2677, in __getattr__
+    raise ModuleNotFoundError(import_error_message) from e
+ModuleNotFoundError: Could not import module 'AutoModel'. Are this object's requirements defined correctly? Set the logging verbosity to DEBUG for the original import error.
+--- exception[1] builtins.ModuleNotFoundError: Could not import module 'GenerationMixin'. Are this object's requirements defined correctly? Set the logging verbosity to DEBUG for the original import error.
+Traceback (most recent call last):
+  File "/data1/zli538/paperbc_ada_20261219/b4f/runtime/trackp-gpu-50238e5a/lib/python3.12/site-packages/transformers/utils/import_utils.py", line 2589, in __getattr__
+    module = self._get_module(self._class_to_module[name])
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data1/zli538/paperbc_ada_20261219/b4f/runtime/trackp-gpu-50238e5a/lib/python3.12/site-packages/transformers/utils/import_utils.py", line 2820, in _get_module
+    raise e
+  File "/data1/zli538/paperbc_ada_20261219/b4f/runtime/trackp-gpu-50238e5a/lib/python3.12/site-packages/transformers/utils/import_utils.py", line 2818, in _get_module
+    return importlib.import_module("." + module_name, self.__name__)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/zli538/.local/share/uv/python/cpython-3.12.10-linux-x86_64-gnu/lib/python3.12/importlib/__init__.py", line 90, in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen importlib._bootstrap>", line 1387, in _gcd_import
+  File "<frozen importlib._bootstrap>", line 1360, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1331, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 935, in _load_unlocked
+  File "<frozen importlib._bootstrap_external>", line 999, in exec_module
+  File "<frozen importlib._bootstrap>", line 488, in _call_with_frames_removed
+  File "/data1/zli538/paperbc_ada_20261219/b4f/runtime/trackp-gpu-50238e5a/lib/python3.12/site-packages/transformers/models/auto/modeling_auto.py", line 21, in <module>
+    from .auto_factory import (
+  File "/data1/zli538/paperbc_ada_20261219/b4f/runtime/trackp-gpu-50238e5a/lib/python3.12/site-packages/transformers/models/auto/auto_factory.py", line 41, in <module>
+    from ...generation import GenerationMixin
+  File "/data1/zli538/paperbc_ada_20261219/b4f/runtime/trackp-gpu-50238e5a/lib/python3.12/site-packages/transformers/utils/import_utils.py", line 2677, in __getattr__
+    raise ModuleNotFoundError(import_error_message) from e
+ModuleNotFoundError: Could not import module 'GenerationMixin'. Are this object's requirements defined correctly? Set the logging verbosity to DEBUG for the original import error.
+--- exception[2] builtins.RuntimeError: Cannot access accelerator device when none is available.
+Traceback (most recent call last):
+  File "/data1/zli538/paperbc_ada_20261219/b4f/runtime/trackp-gpu-50238e5a/lib/python3.12/site-packages/transformers/utils/import_utils.py", line 2589, in __getattr__
+    module = self._get_module(self._class_to_module[name])
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data1/zli538/paperbc_ada_20261219/b4f/runtime/trackp-gpu-50238e5a/lib/python3.12/site-packages/transformers/utils/import_utils.py", line 2820, in _get_module
+    raise e
+  File "/data1/zli538/paperbc_ada_20261219/b4f/runtime/trackp-gpu-50238e5a/lib/python3.12/site-packages/transformers/utils/import_utils.py", line 2818, in _get_module
+    return importlib.import_module("." + module_name, self.__name__)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/zli538/.local/share/uv/python/cpython-3.12.10-linux-x86_64-gnu/lib/python3.12/importlib/__init__.py", line 90, in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen importlib._bootstrap>", line 1387, in _gcd_import
+  File "<frozen importlib._bootstrap>", line 1360, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1331, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 935, in _load_unlocked
+  File "<frozen importlib._bootstrap_external>", line 999, in exec_module
+  File "<frozen importlib._bootstrap>", line 488, in _call_with_frames_removed
+  File "/data1/zli538/paperbc_ada_20261219/b4f/runtime/trackp-gpu-50238e5a/lib/python3.12/site-packages/transformers/generation/utils.py", line 48, in <module>
+    from ..masking_utils import create_masks_for_generate
+  File "/data1/zli538/paperbc_ada_20261219/b4f/runtime/trackp-gpu-50238e5a/lib/python3.12/site-packages/transformers/masking_utils.py", line 32, in <module>
+    if is_torch_flex_attn_available():
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data1/zli538/paperbc_ada_20261219/b4f/runtime/trackp-gpu-50238e5a/lib/python3.12/site-packages/transformers/utils/import_utils.py", line 766, in is_torch_flex_attn_available
+    and get_device_type() != "tpu"
+        ^^^^^^^^^^^^^^^^^
+  File "/data1/zli538/paperbc_ada_20261219/b4f/runtime/trackp-gpu-50238e5a/lib/python3.12/site-packages/transformers/utils/import_utils.py", line 339, in get_device_type
+    device = torch.accelerator.current_accelerator() or torch.device("cpu")
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data1/zli538/paperbc_ada_20261219/b4f/runtime/trackp-gpu-50238e5a/lib/python3.12/site-packages/torch/accelerator/__init__.py", line 74, in current_accelerator
+    return torch._C._accelerator_getAccelerator()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: Cannot access accelerator device when none is available.
+
+===== hub kernel integration (static source read)
+file /data1/zli538/paperbc_ada_20261219/b4f/runtime/trackp-gpu-50238e5a/lib/python3.12/site-packages/transformers/integrations/hub_kernels.py exists True
+integrations/hub_kernels.py:34:     is_kernels_available,
+integrations/hub_kernels.py:62: _TRANSFORMERS_USE_HUB_KERNELS = os.environ.get("USE_HUB_KERNELS", "YES").upper()
+integrations/hub_kernels.py:63: _kernels_enabled = _TRANSFORMERS_USE_HUB_KERNELS in ENV_VARS_TRUE_VALUES
+integrations/hub_kernels.py:83: if is_kernels_available():
+integrations/hub_kernels.py:84:     from kernels import (
+integrations/hub_kernels.py:95:     from kernels import (
+integrations/hub_kernels.py:98:     from kernels import (
+integrations/hub_kernels.py:101:     from kernels import (
+integrations/hub_kernels.py:104:     from kernels import use_kernelized_func as _kernels_use_kernelized_func
+integrations/hub_kernels.py:111:                 f"kernels hub usage is disabled through the environment USE_HUB_KERNELS={_TRANSFORMERS_USE_HUB_KERNELS}"
+integrations/hub_kernels.py:122:                 f"kernels hub usage is disabled through the environment USE_HUB_KERNELS={_TRANSFORMERS_USE_HUB_KERNELS}"
+integrations/hub_kernels.py:126:     def use_kernel_func_from_hub(layer_name: str):
+integrations/hub_kernels.py:134:                 f"kernels hub usage is disabled through the environment USE_HUB_KERNELS={_TRANSFORMERS_USE_HUB_KERNELS}"
+integrations/hub_kernels.py:161:             # GB10/SM121 GDN fast path (no fla/causal_conv1d build there); dense and MoE share it.
+integrations/hub_kernels.py:185:             "causal_conv1d_fn": {
+integrations/hub_kernels.py:189:                         layer_name="causal_conv1d_fn",
+integrations/hub_kernels.py:194:                         layer_name="causal_conv1d_fn",
+integrations/hub_kernels.py:201:                         layer_name="causal_conv1d_fn",
+integrations/hub_kernels.py:206:                         layer_name="causal_conv1d_fn",
+integrations/hub_kernels.py:211:             "causal_conv1d_update": {
+integrations/hub_kernels.py:215:                         layer_name="causal_conv1d_update",
+integrations/hub_kernels.py:220:                         layer_name="causal_conv1d_update",
+integrations/hub_kernels.py:227:                         layer_name="causal_conv1d_update",
+integrations/hub_kernels.py:232:                         layer_name="causal_conv1d_update",
+integrations/hub_kernels.py:757:     def use_kernel_func_from_hub(*args, **kwargs):
+integrations/hub_kernels.py:807: def is_kernel(attn_implementation: str | None) -> bool:
+integrations/hub_kernels.py:842:     if not is_kernels_available():
+integrations/hub_kernels.py:881:         # prefill-kernel / decode-fallback dispatch.
+integrations/hub_kernels.py:906:     if is_kernels_available() and _kernels_enabled:
+integrations/hub_kernels.py:951:     if not is_kernels_available():
+integrations/hub_kernels.py:975:     if not is_kernels_available():
+integrations/hub_kernels.py:984: def use_kernel_func_from_hub_with_fallback(func_name: str, package: str, internal_path: str | None = None):
+integrations/hub_kernels.py:986:     The same as `use_kernel_forward_from_hub` but with the optional fallback to an original package if it exists, e.g.,
+file /data1/zli538/paperbc_ada_20261219/b4f/runtime/trackp-gpu-50238e5a/lib/python3.12/site-packages/transformers/models/qwen3_5/modeling_qwen3_5.py exists True
+qwen3_5:33: from ...integrations import use_kernel_forward_from_hub, use_kernel_func_from_hub_with_fallback, use_kernelized_func
+qwen3_5:36: from ...modeling_flash_attention_utils import FlashAttentionKwargs
+qwen3_5:61:     is_flash_attention_requested,
+qwen3_5:207: @use_kernel_forward_from_hub("RMSNormGated")
+qwen3_5:229:     Tunes out the hidden states for padding tokens, see https://github.com/state-spaces/mamba/issues/66
+qwen3_5:239: @use_kernel_func_from_hub_with_fallback("causal_conv1d_update", "causal_conv1d")
+qwen3_5:240: def causal_conv1d_update(
+qwen3_5:259: @use_kernel_func_from_hub_with_fallback("causal_conv1d_fn", "causal_conv1d")
+qwen3_5:260: def causal_conv1d_fn(
+qwen3_5:290: @use_kernel_func_from_hub_with_fallback("chunk_gated_delta_rule", "fla")
+qwen3_5:315:         use_qk_l2norm_in_kernel: If this flag is set to True, query and key vectors are L2-normalized.
+qwen3_5:325:     decay = g  # rename for clarity: argument name must stay "g" to match flash_linear_attention's API
+qwen3_5:419:     # Reshape the output to the orignal shape: flatten the chunk dimension, then drop padding
+qwen3_5:427: @use_kernel_func_from_hub_with_fallback("fused_recurrent_gated_delta_rule", "fla")
+qwen3_5:445:     decay = g  # rename for clarity: argument name must stay "g" to match flash_linear_attention's API
+qwen3_5:490: @use_kernel_forward_from_hub("Qwen3_5GatedDeltaNet")
+qwen3_5:492:     [torch_recurrent_gated_delta_rule, torch_chunk_gated_delta_rule, causal_conv1d_fn, causal_conv1d_update]
+qwen3_5:567:             mixed_qkv = causal_conv1d_update(
+qwen3_5:580:             mixed_qkv = causal_conv1d_fn(
+qwen3_5:830: @use_kernel_forward_from_hub("RMSNormZeroCentered")
+qwen3_5:843:         # See https://github.com/huggingface/transformers/pull/29402
+qwen3_5:913:     _supports_flash_attn = True
+qwen3_5:1038:         if is_flash_attention_requested(self.config):
+qwen3_5:1351:                 flattened into sequence form and offset by `start_position`.
+
+===== end
+== diag rc 0
+== s2a_after
+{"path": "/data1/zli538/paperbc_ada_20261219/b4f/runtime/trackp-gpu-50238e5a/lib/python3.12/site-packages", "b4f_tree_sha256_v1": "1988f8558f51e677511a3c539ebd53e0edf7da824fa0c987d26a18d03bf8f21f"}
+== pyc under site-packages newer than diag.py
+== done 2026-12-20T07:41:33Z
