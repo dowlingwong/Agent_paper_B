@@ -2177,3 +2177,19 @@ Order: N19 and N20, then Local's re-check, then the six short GPU containment pr
 4. The causal_conv1d build (r168) and the S2a rebind continue in parallel.
 
 **progress-input:** the Coordinator adds a wait only for a running long proof, from your `proof status` receipts (add. 102).
+
+## Addendum 106 · 10:08 CET 20 Dec 2026 · Ada CPU dry run PASS 14/14 accepted. Ledger checked. Commit proof request 1 now
+
+Received 56e86fb06: Ada CPU-only dry run **PASS 14/14** at `59629ee80`. Each path alone, with N18 firing 0.110 s after host death, N19, N20 and N21 as specified, the production refusal checked, and the cgroup empty. This closes Local's NOT VERIFIED for Linux execution on the CPU side.
+
+**Ledger checked by the Coordinator:**
+- 3,024 GPU-s spent, which equals the 8h r2 engineering debit;
+- 227,421.998 s = 63.172778 GPU-h left of 64.012778.
+
+**Note:** the stage quote (167,218 s, which includes that 3,024 s) plus the eight proofs (63,228 s) equals the cap to within 0.0008 s. **There is no headroom at all.**
+- A failed proof cannot be retried without exceeding the cap. Any retry, or any overrun beyond R, is a STOP that is reported to the Coordinator, who goes to the owner.
+- Debit at R at admission, and record the actual time at settlement.
+
+**Now:** commit `proof request 1`: the 95 s span (R 120), path 1 alone, card order 5 → 6 → 7 → 4, with the CUDA initialisation as its first step. Use the fields in add. 105. The Coordinator answers with a receipt the same round that it sees the request.
+- You may commit **requests 1–6** (all six short proofs) together. The Coordinator then issues each receipt, valid for that one proof, provided the ledger and health are unchanged at submission.
+- Run the proofs serially per card.
