@@ -1,0 +1,8 @@
+status 0
+2026-12-20T06:07:26Z
+{"alone": "in_job", "variant": "deadline", "pass": true, "timeline": {"term_minus_F": 0.074, "gone_minus_F": 3.383, "release_minus_F": 3.418, "settled_minus_F": 3.419, "within_R": true, "reason": "deadline"}, "error": null}
+{"alone": "in_job", "variant": "host_kill", "pass": true, "timeline": {"term_minus_F": -5.744, "gone_minus_F": -2.465, "release_minus_F": -2.432, "settled_minus_F": -2.431, "within_R": true, "reason": "host_exit"}, "error": null}
+{"alone": "external", "variant": "deadline", "pass": true, "timeline": {"term_minus_F": 0.068, "gone_minus_F": 3.387, "release_minus_F": 3.419, "settled_minus_F": 3.42, "within_R": true, "reason": "deadline"}, "error": null}
+{"alone": "external", "variant": "host_kill", "pass": true, "timeline": {"term_minus_F": -5.274, "gone_minus_F": -1.969, "release_minus_F": -1.941, "settled_minus_F": -1.941, "within_R": true, "reason": "leader_exit"}, "error": null}
+can't find session: pbc-20261220-75-r158-cg-1b9f63537
+99746715141768bdef9d14f788db0c4d6a53ff2996828c8571a70693bade0156  out/summary.json
