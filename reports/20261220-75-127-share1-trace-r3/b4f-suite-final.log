@@ -1,0 +1,51 @@
+Sun Dec 20 15:45:39 UTC 2026
+5d415d16dfe764dbd85dd56566b0b6930061250d
+?? r1/tests/test_b4f_timing_fixtures_r3.py
+...........................................................s...s........ [  8%]
+............s........................................................... [ 17%]
+........................................................................ [ 25%]
+........................................................................ [ 34%]
+........................................................................ [ 42%]
+........................................................................ [ 51%]
+........................................................................ [ 59%]
+........................................................................ [ 68%]
+........................................................................ [ 76%]
+.........................s...s.......................................... [ 85%]
+........................................................................ [ 93%]
+.......................................................                  [100%]
+=============================== warnings summary ===============================
+r1/tests/test_b4f_endpoint.py: 124 warnings
+r1/tests/test_b4f_executor.py: 160 warnings
+r1/tests/test_b4f_option_b_live.py: 3 warnings
+r1/tests/test_b4f_timing_fixtures_r2.py: 1680 warnings
+r1/tests/test_b4f_timing_fixtures_r3.py: 956 warnings
+r1/tests/test_b4f_timing_fixtures.py: 1692 warnings
+  /Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/work-rbc-75-add116/r1/c3/a4_campaign_runner.py:544: DeprecationWarning: This process (pid=40131) is multi-threaded, use of fork() may lead to deadlocks in the child.
+    pid = os.fork()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+============================= slowest 15 durations =============================
+10.90s call     r1/tests/test_b4f_timing_fixtures_r3.py::test_unit_deadline_inside_the_audit_still_scores_the_start[0.25-budget_stop_independent_deadman_release]
+10.54s call     r1/tests/test_b4f_timing_fixtures.py::test_uniform_latency_changes_no_decision[3.0]
+9.77s call     r1/tests/test_b4f_containment_f93.py::test_f1_fork_storm_is_killed_to_a_fixpoint_external_alone
+9.42s call     r1/tests/test_b4f_timing_fixtures_r2.py::test_missed_heartbeat_releases_the_unit_through_the_deadman
+9.30s call     r1/tests/test_b4f_containment.py::test_in_job_path_alone_kills_tree_at_F
+9.28s call     r1/tests/test_b4f_containment.py::test_external_path_alone_kills_hostile_tree_at_F
+9.26s call     r1/tests/test_b4f_containment_f93.py::test_f6_leader_rc_records_the_kill
+9.23s call     r1/tests/test_b4f_containment_f93.py::test_f4_production_job_that_never_arms_path_1_is_stopped_and_not_ok
+8.05s call     r1/tests/test_b4f_timing_fixtures_r3.py::test_order_dependent_loss_paired_omission_and_primary_suppression[3]
+7.68s call     r1/tests/test_b4f_timing_fixtures_r3.py::test_order_dependent_loss_paired_omission_and_primary_suppression[2]
+7.13s call     r1/tests/test_b4f_timing_fixtures.py::test_uniform_latency_changes_no_decision[1.5]
+6.56s setup    r1/tests/test_b4f_timing_fixtures_r3.py::test_order_dependent_loss_paired_omission_and_primary_suppression[2]
+6.47s call     r1/tests/test_b4f_containment.py::test_path1_process_alone_survives_hostile_host[gil]
+6.45s call     r1/tests/test_b4f_timing_fixtures_r2.py::test_one_component_slowed_x3_changes_no_decision[proposer]
+6.26s call     r1/tests/test_b4f_containment.py::test_watchdog_deadline_immutable_after_plan_tamper
+=========================== short test summary info ============================
+SKIPPED [1] r1/tests/test_b4f_containment_cgroup.py:192: needs a delegated, writable cgroup v2 (Ada scope)
+SKIPPED [1] r1/tests/test_b4f_containment_cgroup.py:233: needs a delegated, writable cgroup v2 (Ada scope)
+SKIPPED [1] r1/tests/test_b4f_containment.py:320: F3 membership relies on the host child subreaper (Linux); macOS has none and the middle process exits before a 50 ms snapshot: OPEN on the Mac, to be proven on Linux
+SKIPPED [1] r1/tests/test_b4f_proof_launch.py:351: Linux /proc format check (Ada)
+SKIPPED [1] r1/tests/test_b4f_proof_launch.py:442: ps refused in this sandbox; /proc scan runs on Ada
+842 passed, 5 skipped, 4615 warnings in 389.25s (0:06:29)
+exit 0
+Sun Dec 20 15:52:09 UTC 2026

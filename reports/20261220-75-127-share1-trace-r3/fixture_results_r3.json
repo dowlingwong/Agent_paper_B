@@ -1,0 +1,2087 @@
+{
+ "r3_coded_clocks": {
+  "balance_trigger_gpu_h": 1.0166666666666666,
+  "cap_gpu_h": 260.0,
+  "charge_bound_card_s": 3660.0,
+  "containment": {
+   "lead_s": 4.0,
+   "tail_s": 21.0
+  },
+  "deadman_detection_s": 5.0,
+  "release_bound_s": 60.0,
+  "scheduler_job_limit_s": 3599.0,
+  "search_run_limit_s": 600.0,
+  "telemetry_max_gap_s": 30.0,
+  "unit_deadline_card_s": 3600.0,
+  "writers": {
+   "r1/c3/b4f_executor.py": {
+    "_atomic_json": [
+     "Path",
+     "dumps",
+     "getpid",
+     "mkdir",
+     "replace",
+     "with_name",
+     "write_text"
+    ]
+   },
+   "r1/c3/b4f_guards.py": {
+    "_atomic_json": [
+     "Path",
+     "dumps",
+     "replace",
+     "with_suffix",
+     "write_text"
+    ],
+    "_atomic_json_durable": [
+     "Path",
+     "_atomic_json",
+     "mkdir"
+    ]
+   },
+   "r1/c3/b4f_runner.py": {
+    "_atomic_json": [
+     "Path",
+     "dumps",
+     "replace",
+     "with_suffix",
+     "write_text"
+    ]
+   }
+  }
+ },
+ "r3_eighty_sends": {
+  "executable": {
+   "answered_calls": 10,
+   "arm_continues": false,
+   "attempted_calls": 11,
+   "dropped_sends": 1,
+   "ended": "RefusedRetry",
+   "failed_call_sends": 1,
+   "failed_calls": 1,
+   "generated_tokens": 10240,
+   "http_error_sends": 0,
+   "invalid": 0,
+   "invalid_proposals": 0,
+   "length": 0,
+   "modelled_s": 803.572419,
+   "prompt_tokens": 317440,
+   "refused_before_send": 0,
+   "refused_retries": 1,
+   "reservation": {
+    "completed": 11,
+    "refusals": 1,
+    "refused_retries": 1,
+    "sends": 11,
+    "spent_ns": 803572418880,
+    "within_budget": true
+   },
+   "retries": 0,
+   "sends": 11
+  },
+  "simulation_add124": {
+   "calls_after_refusal": 69,
+   "completed": 80,
+   "outcomes_ok": 79,
+   "refused_retries": 1,
+   "sends": 80
+  }
+ },
+ "r3_executable_trajectories": {
+  "all_worst_case": {
+   "answered_calls": 80,
+   "arm_continues": true,
+   "attempted_calls": 80,
+   "dropped_sends": 0,
+   "ended": null,
+   "failed_call_sends": 0,
+   "failed_calls": 0,
+   "generated_tokens": 81920,
+   "http_error_sends": 0,
+   "invalid": 0,
+   "invalid_proposals": 0,
+   "length": 0,
+   "modelled_s": 5844.163046,
+   "prompt_tokens": 2539520,
+   "refused_before_send": 0,
+   "refused_retries": 0,
+   "reservation": {
+    "completed": 80,
+    "refusals": 0,
+    "refused_retries": 0,
+    "sends": 80,
+    "spent_ns": 5844163046400,
+    "within_budget": true
+   },
+   "retries": 0,
+   "sends": 80
+  },
+  "first_call_retry_refused": {
+   "answered_calls": 0,
+   "arm_continues": false,
+   "attempted_calls": 1,
+   "dropped_sends": 1,
+   "ended": "RefusedRetry",
+   "failed_call_sends": 1,
+   "failed_calls": 1,
+   "generated_tokens": 0,
+   "http_error_sends": 0,
+   "invalid": 0,
+   "invalid_proposals": 0,
+   "length": 0,
+   "modelled_s": 73.052038,
+   "prompt_tokens": 0,
+   "refused_before_send": 0,
+   "refused_retries": 1,
+   "reservation": {
+    "completed": 1,
+    "refusals": 1,
+    "refused_retries": 1,
+    "sends": 1,
+    "spent_ns": 73052038080,
+    "within_budget": true
+   },
+   "retries": 0,
+   "sends": 1
+  },
+  "short_outputs_call_11_exhausts_3_sends": {
+   "answered_calls": 10,
+   "arm_continues": false,
+   "attempted_calls": 11,
+   "dropped_sends": 3,
+   "ended": "TransportError",
+   "failed_call_sends": 3,
+   "failed_calls": 1,
+   "generated_tokens": 2000,
+   "http_error_sends": 0,
+   "invalid": 0,
+   "invalid_proposals": 0,
+   "length": 0,
+   "modelled_s": 388.716524,
+   "prompt_tokens": 80000,
+   "refused_before_send": 0,
+   "refused_retries": 0,
+   "reservation": {
+    "completed": 11,
+    "refusals": 0,
+    "refused_retries": 0,
+    "sends": 13,
+    "spent_ns": 388716524240,
+    "within_budget": true
+   },
+   "retries": 2,
+   "sends": 13
+  },
+  "short_outputs_retry_admitted_at_11": {
+   "answered_calls": 80,
+   "arm_continues": true,
+   "attempted_calls": 80,
+   "dropped_sends": 1,
+   "ended": null,
+   "failed_call_sends": 0,
+   "failed_calls": 0,
+   "generated_tokens": 16000,
+   "http_error_sends": 0,
+   "invalid": 0,
+   "invalid_proposals": 0,
+   "length": 0,
+   "modelled_s": 1429.535318,
+   "prompt_tokens": 640000,
+   "refused_before_send": 0,
+   "refused_retries": 0,
+   "reservation": {
+    "completed": 80,
+    "refusals": 0,
+    "refused_retries": 0,
+    "sends": 81,
+    "spent_ns": 1429535318080,
+    "within_budget": true
+   },
+   "retries": 1,
+   "sends": 81
+  },
+  "worst_case_refused_retry_at_11": {
+   "answered_calls": 10,
+   "arm_continues": false,
+   "attempted_calls": 11,
+   "dropped_sends": 1,
+   "ended": "RefusedRetry",
+   "failed_call_sends": 1,
+   "failed_calls": 1,
+   "generated_tokens": 10240,
+   "http_error_sends": 0,
+   "invalid": 0,
+   "invalid_proposals": 0,
+   "length": 0,
+   "modelled_s": 803.572419,
+   "prompt_tokens": 317440,
+   "refused_before_send": 0,
+   "refused_retries": 1,
+   "reservation": {
+    "completed": 11,
+    "refusals": 1,
+    "refused_retries": 1,
+    "sends": 11,
+    "spent_ns": 803572418880,
+    "within_budget": true
+   },
+   "retries": 0,
+   "sends": 11
+  }
+ },
+ "r3_order_hazard_position2": {
+  "order0": {
+   "analysis": {
+    "flags": {
+     "primary_degenerate": false,
+     "primary_missing": true,
+     "reference_missing": true
+    },
+    "missingness": {
+     "by_arm": {
+      "K": 0,
+      "L": 0,
+      "P": 1,
+      "X": 0
+     },
+     "by_task": {
+      "digits_mlp": 1,
+      "openml_breast_w": 0,
+      "openml_climate": 0,
+      "openml_credit_approval": 0,
+      "openml_ionosphere": 0,
+      "openml_sonar": 0,
+      "tabular_mlp": 0
+     },
+     "cap_stops_by_arm": {
+      "K": 14,
+      "L": 14,
+      "P": 13,
+      "X": 14
+     },
+     "no_replacement_or_retry": true,
+     "primary_missing": true,
+     "records": [
+      {
+       "arm": "P",
+       "campaign_id": "digits_mlp__s11300001",
+       "cause": "invalid search terminal",
+       "start_seed": 11300001,
+       "status": "MISSING_ENDPOINT",
+       "task": "digits_mlp"
+      }
+     ],
+     "total_missing_endpoints": 1
+    },
+    "primary": {
+     "ci95": null,
+     "complete_pair_descriptive": null,
+     "estimable": false,
+     "missing_endpoint_starts": 1,
+     "n_complete_pairs_total": 13,
+     "planned_complete_pair_interpretation": false,
+     "status": "MISSING_ENDPOINT",
+     "theta": null
+    },
+    "references": {
+     "K-L": {
+      "missing_endpoint_starts": 0,
+      "planned_complete_pair_interpretation": true,
+      "status": "OK"
+     },
+     "K-X": {
+      "missing_endpoint_starts": 0,
+      "planned_complete_pair_interpretation": true,
+      "status": "OK"
+     },
+     "L-X": {
+      "missing_endpoint_starts": 0,
+      "planned_complete_pair_interpretation": true,
+      "status": "OK"
+     },
+     "P-L": {
+      "missing_endpoint_starts": 1,
+      "planned_complete_pair_interpretation": false,
+      "status": "MISSING_ENDPOINT"
+     },
+     "P-X": {
+      "missing_endpoint_starts": 1,
+      "planned_complete_pair_interpretation": false,
+      "status": "MISSING_ENDPOINT"
+     }
+    },
+    "status": "MISSING_PRIMARY"
+   },
+   "arm_order": [
+    "K",
+    "P",
+    "L",
+    "X"
+   ],
+   "lost": "P",
+   "per_arm_records": {
+    "K": {
+     "audit_status": "COMPLETE",
+     "ended_on": "worker_runs",
+     "failed_invalid": 0,
+     "fallback_calls": 0,
+     "forecasts": 19,
+     "manager_calls": 21,
+     "n_keeps": 3,
+     "proposer_errors": 0,
+     "ran": true,
+     "sidecar_calls_attempted": 19,
+     "status": "COMPLETE",
+     "stop_class": null,
+     "worker_runs_charged": 20
+    },
+    "L": {
+     "audit_status": "COMPLETE",
+     "ended_on": "worker_runs",
+     "failed_invalid": 0,
+     "fallback_calls": 0,
+     "forecasts": 0,
+     "manager_calls": 20,
+     "n_keeps": 13,
+     "proposer_errors": 0,
+     "ran": true,
+     "sidecar_calls_attempted": 0,
+     "status": "COMPLETE",
+     "stop_class": null,
+     "worker_runs_charged": 20
+    },
+    "P": {
+     "audit_status": "MISSING_ENDPOINT",
+     "ended_on": "stop",
+     "failed_invalid": 0,
+     "fallback_calls": 0,
+     "forecasts": 3,
+     "manager_calls": 4,
+     "n_keeps": 2,
+     "proposer_errors": 0,
+     "ran": true,
+     "sidecar_calls_attempted": 3,
+     "status": "STOP",
+     "stop_class": "limit_hit",
+     "worker_runs_charged": 4
+    },
+    "X": {
+     "audit_status": "COMPLETE",
+     "ended_on": "worker_runs",
+     "failed_invalid": 0,
+     "fallback_calls": 0,
+     "forecasts": 0,
+     "manager_calls": 21,
+     "n_keeps": 3,
+     "proposer_errors": 0,
+     "ran": true,
+     "sidecar_calls_attempted": 0,
+     "status": "COMPLETE",
+     "stop_class": null,
+     "worker_runs_charged": 20
+    }
+   },
+   "vs_base": {
+    "K": {
+     "decision_fields_changed": [],
+     "recorded_timing_changed": [
+      "ledger_wall_clock_s",
+      "ledger_sha256",
+      "final_snapshot_sha256"
+     ]
+    },
+    "L": {
+     "decision_fields_changed": [],
+     "recorded_timing_changed": [
+      "ledger_sha256",
+      "final_snapshot_sha256"
+     ]
+    },
+    "P": {
+     "decision_fields_changed": [
+      "status",
+      "stop_class",
+      "ended_on",
+      "counts",
+      "sidecar_calls_attempted",
+      "decisions_sha256",
+      "n_decisions",
+      "n_keeps",
+      "opportunities",
+      "actions_sha256",
+      "n_actions",
+      "audit_status",
+      "audit_gains_sha256",
+      "final_config_sha256"
+     ],
+     "recorded_timing_changed": [
+      "ledger_wall_clock_s",
+      "ledger_sha256",
+      "final_snapshot_sha256"
+     ]
+    },
+    "X": {
+     "decision_fields_changed": [],
+     "recorded_timing_changed": [
+      "ledger_sha256",
+      "final_snapshot_sha256"
+     ]
+    }
+   }
+  },
+  "order1": {
+   "analysis": {
+    "flags": {
+     "primary_degenerate": false,
+     "primary_missing": true,
+     "reference_missing": true
+    },
+    "missingness": {
+     "by_arm": {
+      "K": 1,
+      "L": 0,
+      "P": 0,
+      "X": 0
+     },
+     "by_task": {
+      "digits_mlp": 1,
+      "openml_breast_w": 0,
+      "openml_climate": 0,
+      "openml_credit_approval": 0,
+      "openml_ionosphere": 0,
+      "openml_sonar": 0,
+      "tabular_mlp": 0
+     },
+     "cap_stops_by_arm": {
+      "K": 13,
+      "L": 14,
+      "P": 14,
+      "X": 14
+     },
+     "no_replacement_or_retry": true,
+     "primary_missing": true,
+     "records": [
+      {
+       "arm": "K",
+       "campaign_id": "digits_mlp__s11300002",
+       "cause": "invalid search terminal",
+       "start_seed": 11300002,
+       "status": "MISSING_ENDPOINT",
+       "task": "digits_mlp"
+      }
+     ],
+     "total_missing_endpoints": 1
+    },
+    "primary": {
+     "ci95": null,
+     "complete_pair_descriptive": null,
+     "estimable": false,
+     "missing_endpoint_starts": 1,
+     "n_complete_pairs_total": 13,
+     "planned_complete_pair_interpretation": false,
+     "status": "MISSING_ENDPOINT",
+     "theta": null
+    },
+    "references": {
+     "K-L": {
+      "missing_endpoint_starts": 1,
+      "planned_complete_pair_interpretation": false,
+      "status": "MISSING_ENDPOINT"
+     },
+     "K-X": {
+      "missing_endpoint_starts": 1,
+      "planned_complete_pair_interpretation": false,
+      "status": "MISSING_ENDPOINT"
+     },
+     "L-X": {
+      "missing_endpoint_starts": 0,
+      "planned_complete_pair_interpretation": true,
+      "status": "OK"
+     },
+     "P-L": {
+      "missing_endpoint_starts": 0,
+      "planned_complete_pair_interpretation": true,
+      "status": "OK"
+     },
+     "P-X": {
+      "missing_endpoint_starts": 0,
+      "planned_complete_pair_interpretation": true,
+      "status": "OK"
+     }
+    },
+    "status": "MISSING_PRIMARY"
+   },
+   "arm_order": [
+    "P",
+    "K",
+    "L",
+    "X"
+   ],
+   "lost": "K",
+   "per_arm_records": {
+    "K": {
+     "audit_status": "MISSING_ENDPOINT",
+     "ended_on": "stop",
+     "failed_invalid": 0,
+     "fallback_calls": 0,
+     "forecasts": 3,
+     "manager_calls": 4,
+     "n_keeps": 1,
+     "proposer_errors": 0,
+     "ran": true,
+     "sidecar_calls_attempted": 3,
+     "status": "STOP",
+     "stop_class": "limit_hit",
+     "worker_runs_charged": 4
+    },
+    "L": {
+     "audit_status": "COMPLETE",
+     "ended_on": "worker_runs",
+     "failed_invalid": 0,
+     "fallback_calls": 0,
+     "forecasts": 0,
+     "manager_calls": 20,
+     "n_keeps": 19,
+     "proposer_errors": 0,
+     "ran": true,
+     "sidecar_calls_attempted": 0,
+     "status": "COMPLETE",
+     "stop_class": null,
+     "worker_runs_charged": 20
+    },
+    "P": {
+     "audit_status": "COMPLETE",
+     "ended_on": "worker_runs",
+     "failed_invalid": 0,
+     "fallback_calls": 0,
+     "forecasts": 19,
+     "manager_calls": 21,
+     "n_keeps": 5,
+     "proposer_errors": 0,
+     "ran": true,
+     "sidecar_calls_attempted": 19,
+     "status": "COMPLETE",
+     "stop_class": null,
+     "worker_runs_charged": 20
+    },
+    "X": {
+     "audit_status": "COMPLETE",
+     "ended_on": "worker_runs",
+     "failed_invalid": 0,
+     "fallback_calls": 0,
+     "forecasts": 0,
+     "manager_calls": 21,
+     "n_keeps": 5,
+     "proposer_errors": 0,
+     "ran": true,
+     "sidecar_calls_attempted": 0,
+     "status": "COMPLETE",
+     "stop_class": null,
+     "worker_runs_charged": 20
+    }
+   },
+   "vs_base": {
+    "K": {
+     "decision_fields_changed": [
+      "status",
+      "stop_class",
+      "ended_on",
+      "counts",
+      "sidecar_calls_attempted",
+      "decisions_sha256",
+      "n_decisions",
+      "n_keeps",
+      "opportunities",
+      "actions_sha256",
+      "n_actions",
+      "audit_status",
+      "audit_gains_sha256",
+      "final_config_sha256"
+     ],
+     "recorded_timing_changed": [
+      "ledger_sha256",
+      "final_snapshot_sha256"
+     ]
+    },
+    "L": {
+     "decision_fields_changed": [],
+     "recorded_timing_changed": [
+      "ledger_sha256",
+      "final_snapshot_sha256"
+     ]
+    },
+    "P": {
+     "decision_fields_changed": [],
+     "recorded_timing_changed": [
+      "ledger_sha256",
+      "final_snapshot_sha256"
+     ]
+    },
+    "X": {
+     "decision_fields_changed": [],
+     "recorded_timing_changed": [
+      "ledger_wall_clock_s",
+      "ledger_sha256",
+      "final_snapshot_sha256"
+     ]
+    }
+   }
+  }
+ },
+ "r3_order_hazard_position3": {
+  "order0": {
+   "analysis": {
+    "flags": {
+     "primary_degenerate": false,
+     "primary_missing": false,
+     "reference_missing": true
+    },
+    "missingness": {
+     "by_arm": {
+      "K": 0,
+      "L": 1,
+      "P": 0,
+      "X": 0
+     },
+     "by_task": {
+      "digits_mlp": 1,
+      "openml_breast_w": 0,
+      "openml_climate": 0,
+      "openml_credit_approval": 0,
+      "openml_ionosphere": 0,
+      "openml_sonar": 0,
+      "tabular_mlp": 0
+     },
+     "cap_stops_by_arm": {
+      "K": 14,
+      "L": 13,
+      "P": 14,
+      "X": 14
+     },
+     "no_replacement_or_retry": true,
+     "primary_missing": false,
+     "records": [
+      {
+       "arm": "L",
+       "campaign_id": "digits_mlp__s11300001",
+       "cause": "invalid search terminal",
+       "start_seed": 11300001,
+       "status": "MISSING_ENDPOINT",
+       "task": "digits_mlp"
+      }
+     ],
+     "total_missing_endpoints": 1
+    },
+    "primary": {
+     "ci95": [
+      -9.331592024294,
+      128.002790068706
+     ],
+     "complete_pair_descriptive": null,
+     "estimable": true,
+     "missing_endpoint_starts": 0,
+     "n_complete_pairs_total": 14,
+     "planned_complete_pair_interpretation": true,
+     "status": "OK",
+     "theta": 59.335599022206
+    },
+    "references": {
+     "K-L": {
+      "missing_endpoint_starts": 1,
+      "planned_complete_pair_interpretation": false,
+      "status": "MISSING_ENDPOINT"
+     },
+     "K-X": {
+      "missing_endpoint_starts": 0,
+      "planned_complete_pair_interpretation": true,
+      "status": "OK"
+     },
+     "L-X": {
+      "missing_endpoint_starts": 1,
+      "planned_complete_pair_interpretation": false,
+      "status": "MISSING_ENDPOINT"
+     },
+     "P-L": {
+      "missing_endpoint_starts": 1,
+      "planned_complete_pair_interpretation": false,
+      "status": "MISSING_ENDPOINT"
+     },
+     "P-X": {
+      "missing_endpoint_starts": 0,
+      "planned_complete_pair_interpretation": true,
+      "status": "OK"
+     }
+    },
+    "status": "OK"
+   },
+   "arm_order": [
+    "K",
+    "P",
+    "L",
+    "X"
+   ],
+   "lost": "L",
+   "per_arm_records": {
+    "K": {
+     "audit_status": "COMPLETE",
+     "ended_on": "worker_runs",
+     "failed_invalid": 0,
+     "fallback_calls": 0,
+     "forecasts": 19,
+     "manager_calls": 21,
+     "n_keeps": 3,
+     "proposer_errors": 0,
+     "ran": true,
+     "sidecar_calls_attempted": 19,
+     "status": "COMPLETE",
+     "stop_class": null,
+     "worker_runs_charged": 20
+    },
+    "L": {
+     "audit_status": "MISSING_ENDPOINT",
+     "ended_on": "stop",
+     "failed_invalid": 0,
+     "fallback_calls": 0,
+     "forecasts": 0,
+     "manager_calls": 4,
+     "n_keeps": 3,
+     "proposer_errors": 0,
+     "ran": true,
+     "sidecar_calls_attempted": 0,
+     "status": "STOP",
+     "stop_class": "limit_hit",
+     "worker_runs_charged": 4
+    },
+    "P": {
+     "audit_status": "COMPLETE",
+     "ended_on": "worker_runs",
+     "failed_invalid": 0,
+     "fallback_calls": 0,
+     "forecasts": 19,
+     "manager_calls": 21,
+     "n_keeps": 3,
+     "proposer_errors": 0,
+     "ran": true,
+     "sidecar_calls_attempted": 19,
+     "status": "COMPLETE",
+     "stop_class": null,
+     "worker_runs_charged": 20
+    },
+    "X": {
+     "audit_status": "COMPLETE",
+     "ended_on": "worker_runs",
+     "failed_invalid": 0,
+     "fallback_calls": 0,
+     "forecasts": 0,
+     "manager_calls": 21,
+     "n_keeps": 3,
+     "proposer_errors": 0,
+     "ran": true,
+     "sidecar_calls_attempted": 0,
+     "status": "COMPLETE",
+     "stop_class": null,
+     "worker_runs_charged": 20
+    }
+   },
+   "vs_base": {
+    "K": {
+     "decision_fields_changed": [],
+     "recorded_timing_changed": [
+      "ledger_wall_clock_s",
+      "ledger_sha256",
+      "final_snapshot_sha256"
+     ]
+    },
+    "L": {
+     "decision_fields_changed": [
+      "status",
+      "stop_class",
+      "ended_on",
+      "counts",
+      "decisions_sha256",
+      "n_decisions",
+      "n_keeps",
+      "opportunities",
+      "actions_sha256",
+      "n_actions",
+      "audit_status",
+      "audit_gains_sha256",
+      "final_config_sha256"
+     ],
+     "recorded_timing_changed": [
+      "ledger_sha256",
+      "final_snapshot_sha256"
+     ]
+    },
+    "P": {
+     "decision_fields_changed": [],
+     "recorded_timing_changed": [
+      "ledger_wall_clock_s",
+      "ledger_sha256",
+      "final_snapshot_sha256"
+     ]
+    },
+    "X": {
+     "decision_fields_changed": [],
+     "recorded_timing_changed": [
+      "ledger_sha256",
+      "final_snapshot_sha256"
+     ]
+    }
+   }
+  },
+  "order1": {
+   "analysis": {
+    "flags": {
+     "primary_degenerate": false,
+     "primary_missing": false,
+     "reference_missing": true
+    },
+    "missingness": {
+     "by_arm": {
+      "K": 0,
+      "L": 1,
+      "P": 0,
+      "X": 0
+     },
+     "by_task": {
+      "digits_mlp": 1,
+      "openml_breast_w": 0,
+      "openml_climate": 0,
+      "openml_credit_approval": 0,
+      "openml_ionosphere": 0,
+      "openml_sonar": 0,
+      "tabular_mlp": 0
+     },
+     "cap_stops_by_arm": {
+      "K": 14,
+      "L": 13,
+      "P": 14,
+      "X": 14
+     },
+     "no_replacement_or_retry": true,
+     "primary_missing": false,
+     "records": [
+      {
+       "arm": "L",
+       "campaign_id": "digits_mlp__s11300002",
+       "cause": "invalid search terminal",
+       "start_seed": 11300002,
+       "status": "MISSING_ENDPOINT",
+       "task": "digits_mlp"
+      }
+     ],
+     "total_missing_endpoints": 1
+    },
+    "primary": {
+     "ci95": [
+      -6.703801371628,
+      124.942971078407
+     ],
+     "complete_pair_descriptive": null,
+     "estimable": true,
+     "missing_endpoint_starts": 0,
+     "n_complete_pairs_total": 14,
+     "planned_complete_pair_interpretation": true,
+     "status": "OK",
+     "theta": 59.11958485339
+    },
+    "references": {
+     "K-L": {
+      "missing_endpoint_starts": 1,
+      "planned_complete_pair_interpretation": false,
+      "status": "MISSING_ENDPOINT"
+     },
+     "K-X": {
+      "missing_endpoint_starts": 0,
+      "planned_complete_pair_interpretation": true,
+      "status": "OK"
+     },
+     "L-X": {
+      "missing_endpoint_starts": 1,
+      "planned_complete_pair_interpretation": false,
+      "status": "MISSING_ENDPOINT"
+     },
+     "P-L": {
+      "missing_endpoint_starts": 1,
+      "planned_complete_pair_interpretation": false,
+      "status": "MISSING_ENDPOINT"
+     },
+     "P-X": {
+      "missing_endpoint_starts": 0,
+      "planned_complete_pair_interpretation": true,
+      "status": "OK"
+     }
+    },
+    "status": "OK"
+   },
+   "arm_order": [
+    "P",
+    "K",
+    "L",
+    "X"
+   ],
+   "lost": "L",
+   "per_arm_records": {
+    "K": {
+     "audit_status": "COMPLETE",
+     "ended_on": "worker_runs",
+     "failed_invalid": 0,
+     "fallback_calls": 0,
+     "forecasts": 19,
+     "manager_calls": 21,
+     "n_keeps": 5,
+     "proposer_errors": 0,
+     "ran": true,
+     "sidecar_calls_attempted": 19,
+     "status": "COMPLETE",
+     "stop_class": null,
+     "worker_runs_charged": 20
+    },
+    "L": {
+     "audit_status": "MISSING_ENDPOINT",
+     "ended_on": "stop",
+     "failed_invalid": 0,
+     "fallback_calls": 0,
+     "forecasts": 0,
+     "manager_calls": 4,
+     "n_keeps": 3,
+     "proposer_errors": 0,
+     "ran": true,
+     "sidecar_calls_attempted": 0,
+     "status": "STOP",
+     "stop_class": "limit_hit",
+     "worker_runs_charged": 4
+    },
+    "P": {
+     "audit_status": "COMPLETE",
+     "ended_on": "worker_runs",
+     "failed_invalid": 0,
+     "fallback_calls": 0,
+     "forecasts": 19,
+     "manager_calls": 21,
+     "n_keeps": 5,
+     "proposer_errors": 0,
+     "ran": true,
+     "sidecar_calls_attempted": 19,
+     "status": "COMPLETE",
+     "stop_class": null,
+     "worker_runs_charged": 20
+    },
+    "X": {
+     "audit_status": "COMPLETE",
+     "ended_on": "worker_runs",
+     "failed_invalid": 0,
+     "fallback_calls": 0,
+     "forecasts": 0,
+     "manager_calls": 21,
+     "n_keeps": 5,
+     "proposer_errors": 0,
+     "ran": true,
+     "sidecar_calls_attempted": 0,
+     "status": "COMPLETE",
+     "stop_class": null,
+     "worker_runs_charged": 20
+    }
+   },
+   "vs_base": {
+    "K": {
+     "decision_fields_changed": [],
+     "recorded_timing_changed": [
+      "ledger_sha256",
+      "final_snapshot_sha256"
+     ]
+    },
+    "L": {
+     "decision_fields_changed": [
+      "status",
+      "stop_class",
+      "ended_on",
+      "counts",
+      "decisions_sha256",
+      "n_decisions",
+      "n_keeps",
+      "opportunities",
+      "actions_sha256",
+      "n_actions",
+      "audit_status",
+      "audit_gains_sha256",
+      "final_config_sha256"
+     ],
+     "recorded_timing_changed": [
+      "ledger_sha256",
+      "final_snapshot_sha256"
+     ]
+    },
+    "P": {
+     "decision_fields_changed": [],
+     "recorded_timing_changed": [
+      "ledger_sha256",
+      "final_snapshot_sha256"
+     ]
+    },
+    "X": {
+     "decision_fields_changed": [],
+     "recorded_timing_changed": [
+      "ledger_sha256",
+      "final_snapshot_sha256"
+     ]
+    }
+   }
+  }
+ },
+ "r3_roster_positions": {
+  "14": {
+   "K_before_P": 7,
+   "positions": {
+    "K": [
+     7,
+     7,
+     0,
+     0
+    ],
+    "L": [
+     0,
+     0,
+     14,
+     0
+    ],
+    "P": [
+     7,
+     7,
+     0,
+     0
+    ],
+    "X": [
+     0,
+     0,
+     0,
+     14
+    ]
+   },
+   "starts_per_task": 2
+  },
+  "168": {
+   "K_before_P": 84,
+   "positions": {
+    "K": [
+     42,
+     42,
+     42,
+     42
+    ],
+    "L": [
+     42,
+     42,
+     42,
+     42
+    ],
+    "P": [
+     42,
+     42,
+     42,
+     42
+    ],
+    "X": [
+     42,
+     42,
+     42,
+     42
+    ]
+   },
+   "starts_per_task": 24
+  },
+  "21": {
+   "K_before_P": 14,
+   "positions": {
+    "K": [
+     7,
+     14,
+     0,
+     0
+    ],
+    "L": [
+     7,
+     0,
+     14,
+     0
+    ],
+    "P": [
+     7,
+     7,
+     7,
+     0
+    ],
+    "X": [
+     0,
+     0,
+     0,
+     21
+    ]
+   },
+   "starts_per_task": 3
+  },
+  "28": {
+   "K_before_P": 21,
+   "positions": {
+    "K": [
+     7,
+     21,
+     0,
+     0
+    ],
+    "L": [
+     7,
+     0,
+     14,
+     7
+    ],
+    "P": [
+     7,
+     7,
+     14,
+     0
+    ],
+    "X": [
+     7,
+     0,
+     0,
+     21
+    ]
+   },
+   "starts_per_task": 4
+  }
+ },
+ "r3_token_totals": {
+  "max_prompt_32767_1": {
+   "answered_calls": 80,
+   "arm_continues": true,
+   "attempted_calls": 80,
+   "dropped_sends": 0,
+   "ended": null,
+   "failed_call_sends": 0,
+   "failed_calls": 0,
+   "generated_tokens": 80,
+   "http_error_sends": 0,
+   "invalid": 0,
+   "invalid_proposals": 0,
+   "length": 0,
+   "modelled_s": 3587.323156,
+   "prompt_tokens": 2621360,
+   "refused_before_send": 0,
+   "refused_retries": 0,
+   "reservation": {
+    "completed": 80,
+    "refusals": 0,
+    "refused_retries": 0,
+    "sends": 80,
+    "spent_ns": 3587323155600,
+    "within_budget": true
+   },
+   "retries": 0,
+   "sends": 80
+  },
+  "quoted": {
+   "X": 2539520,
+   "Y": 81920
+  },
+  "science_example_32000_512": {
+   "answered_calls": 80,
+   "arm_continues": true,
+   "attempted_calls": 80,
+   "dropped_sends": 0,
+   "ended": null,
+   "failed_call_sends": 0,
+   "failed_calls": 0,
+   "generated_tokens": 40960,
+   "http_error_sends": 0,
+   "invalid": 0,
+   "invalid_proposals": 0,
+   "length": 0,
+   "modelled_s": 4686.820019,
+   "prompt_tokens": 2560000,
+   "refused_before_send": 0,
+   "refused_retries": 0,
+   "reservation": {
+    "completed": 80,
+    "refusals": 0,
+    "refused_retries": 0,
+    "sends": 80,
+    "spent_ns": 4686820019200,
+    "within_budget": true
+   },
+   "retries": 0,
+   "sends": 80
+  }
+ },
+ "r3_umax_inside_audit_fit0.05": {
+  "analysis": {
+   "flags": {
+    "primary_degenerate": false,
+    "primary_missing": false,
+    "reference_missing": false
+   },
+   "missingness": {
+    "by_arm": {
+     "K": 0,
+     "L": 0,
+     "P": 0,
+     "X": 0
+    },
+    "by_task": {
+     "digits_mlp": 0,
+     "openml_breast_w": 0,
+     "openml_climate": 0,
+     "openml_credit_approval": 0,
+     "openml_ionosphere": 0,
+     "openml_sonar": 0,
+     "tabular_mlp": 0
+    },
+    "cap_stops_by_arm": {
+     "K": 14,
+     "L": 14,
+     "P": 14,
+     "X": 14
+    },
+    "no_replacement_or_retry": true,
+    "primary_missing": false,
+    "records": [],
+    "total_missing_endpoints": 0
+   },
+   "primary": {
+    "ci95": [
+     -9.331592024294,
+     128.002790068706
+    ],
+    "complete_pair_descriptive": null,
+    "estimable": true,
+    "missing_endpoint_starts": 0,
+    "n_complete_pairs_total": 14,
+    "planned_complete_pair_interpretation": true,
+    "status": "OK",
+    "theta": 59.335599022206
+   },
+   "references": {
+    "K-L": {
+     "missing_endpoint_starts": 0,
+     "planned_complete_pair_interpretation": true,
+     "status": "OK"
+    },
+    "K-X": {
+     "missing_endpoint_starts": 0,
+     "planned_complete_pair_interpretation": true,
+     "status": "OK"
+    },
+    "L-X": {
+     "missing_endpoint_starts": 0,
+     "planned_complete_pair_interpretation": true,
+     "status": "OK"
+    },
+    "P-L": {
+     "missing_endpoint_starts": 0,
+     "planned_complete_pair_interpretation": true,
+     "status": "OK"
+    },
+    "P-X": {
+     "missing_endpoint_starts": 0,
+     "planned_complete_pair_interpretation": true,
+     "status": "OK"
+    }
+   },
+   "status": "OK"
+  },
+  "per_arm_records": {
+   "K": {
+    "audit_status": "COMPLETE",
+    "ended_on": "worker_runs",
+    "failed_invalid": 0,
+    "fallback_calls": 0,
+    "forecasts": 19,
+    "manager_calls": 21,
+    "n_keeps": 3,
+    "proposer_errors": 0,
+    "ran": true,
+    "sidecar_calls_attempted": 19,
+    "status": "COMPLETE",
+    "stop_class": null,
+    "worker_runs_charged": 20
+   },
+   "L": {
+    "audit_status": "COMPLETE",
+    "ended_on": "worker_runs",
+    "failed_invalid": 0,
+    "fallback_calls": 0,
+    "forecasts": 0,
+    "manager_calls": 20,
+    "n_keeps": 13,
+    "proposer_errors": 0,
+    "ran": true,
+    "sidecar_calls_attempted": 0,
+    "status": "COMPLETE",
+    "stop_class": null,
+    "worker_runs_charged": 20
+   },
+   "P": {
+    "audit_status": "COMPLETE",
+    "ended_on": "worker_runs",
+    "failed_invalid": 0,
+    "fallback_calls": 0,
+    "forecasts": 19,
+    "manager_calls": 21,
+    "n_keeps": 3,
+    "proposer_errors": 0,
+    "ran": true,
+    "sidecar_calls_attempted": 19,
+    "status": "COMPLETE",
+    "stop_class": null,
+    "worker_runs_charged": 20
+   },
+   "X": {
+    "audit_status": "COMPLETE",
+    "ended_on": "worker_runs",
+    "failed_invalid": 0,
+    "fallback_calls": 0,
+    "forecasts": 0,
+    "manager_calls": 21,
+    "n_keeps": 3,
+    "proposer_errors": 0,
+    "ran": true,
+    "sidecar_calls_attempted": 0,
+    "status": "COMPLETE",
+    "stop_class": null,
+    "worker_runs_charged": 20
+   }
+  },
+  "recorded_stop_reason": "budget_stop_held_card_seconds_deadline",
+  "stop_events": [
+   [
+    "budget_stop",
+    "held_card_seconds_deadline"
+   ]
+  ],
+  "unit_status": "stopped"
+ },
+ "r3_umax_inside_audit_fit0.25": {
+  "analysis": {
+   "flags": {
+    "primary_degenerate": false,
+    "primary_missing": false,
+    "reference_missing": false
+   },
+   "missingness": {
+    "by_arm": {
+     "K": 0,
+     "L": 0,
+     "P": 0,
+     "X": 0
+    },
+    "by_task": {
+     "digits_mlp": 0,
+     "openml_breast_w": 0,
+     "openml_climate": 0,
+     "openml_credit_approval": 0,
+     "openml_ionosphere": 0,
+     "openml_sonar": 0,
+     "tabular_mlp": 0
+    },
+    "cap_stops_by_arm": {
+     "K": 14,
+     "L": 14,
+     "P": 14,
+     "X": 14
+    },
+    "no_replacement_or_retry": true,
+    "primary_missing": false,
+    "records": [],
+    "total_missing_endpoints": 0
+   },
+   "primary": {
+    "ci95": [
+     -9.331592024294,
+     128.002790068706
+    ],
+    "complete_pair_descriptive": null,
+    "estimable": true,
+    "missing_endpoint_starts": 0,
+    "n_complete_pairs_total": 14,
+    "planned_complete_pair_interpretation": true,
+    "status": "OK",
+    "theta": 59.335599022206
+   },
+   "references": {
+    "K-L": {
+     "missing_endpoint_starts": 0,
+     "planned_complete_pair_interpretation": true,
+     "status": "OK"
+    },
+    "K-X": {
+     "missing_endpoint_starts": 0,
+     "planned_complete_pair_interpretation": true,
+     "status": "OK"
+    },
+    "L-X": {
+     "missing_endpoint_starts": 0,
+     "planned_complete_pair_interpretation": true,
+     "status": "OK"
+    },
+    "P-L": {
+     "missing_endpoint_starts": 0,
+     "planned_complete_pair_interpretation": true,
+     "status": "OK"
+    },
+    "P-X": {
+     "missing_endpoint_starts": 0,
+     "planned_complete_pair_interpretation": true,
+     "status": "OK"
+    }
+   },
+   "status": "OK"
+  },
+  "per_arm_records": {
+   "K": {
+    "audit_status": "COMPLETE",
+    "ended_on": "worker_runs",
+    "failed_invalid": 0,
+    "fallback_calls": 0,
+    "forecasts": 19,
+    "manager_calls": 21,
+    "n_keeps": 3,
+    "proposer_errors": 0,
+    "ran": true,
+    "sidecar_calls_attempted": 19,
+    "status": "COMPLETE",
+    "stop_class": null,
+    "worker_runs_charged": 20
+   },
+   "L": {
+    "audit_status": "COMPLETE",
+    "ended_on": "worker_runs",
+    "failed_invalid": 0,
+    "fallback_calls": 0,
+    "forecasts": 0,
+    "manager_calls": 20,
+    "n_keeps": 13,
+    "proposer_errors": 0,
+    "ran": true,
+    "sidecar_calls_attempted": 0,
+    "status": "COMPLETE",
+    "stop_class": null,
+    "worker_runs_charged": 20
+   },
+   "P": {
+    "audit_status": "COMPLETE",
+    "ended_on": "worker_runs",
+    "failed_invalid": 0,
+    "fallback_calls": 0,
+    "forecasts": 19,
+    "manager_calls": 21,
+    "n_keeps": 3,
+    "proposer_errors": 0,
+    "ran": true,
+    "sidecar_calls_attempted": 19,
+    "status": "COMPLETE",
+    "stop_class": null,
+    "worker_runs_charged": 20
+   },
+   "X": {
+    "audit_status": "COMPLETE",
+    "ended_on": "worker_runs",
+    "failed_invalid": 0,
+    "fallback_calls": 0,
+    "forecasts": 0,
+    "manager_calls": 21,
+    "n_keeps": 3,
+    "proposer_errors": 0,
+    "ran": true,
+    "sidecar_calls_attempted": 0,
+    "status": "COMPLETE",
+    "stop_class": null,
+    "worker_runs_charged": 20
+   }
+  },
+  "recorded_stop_reason": "budget_stop_independent_deadman_release",
+  "stop_events": [
+   [
+    "budget_stop",
+    "held_card_seconds_deadline"
+   ],
+   [
+    "budget_stop",
+    "independent_deadman_lease_expiry"
+   ]
+  ],
+  "unit_status": "stopped"
+ },
+ "r3_unit_stop_before_audit": {
+  "analysis": {
+   "flags": {
+    "primary_degenerate": false,
+    "primary_missing": true,
+    "reference_missing": true
+   },
+   "missingness": {
+    "by_arm": {
+     "K": 1,
+     "L": 1,
+     "P": 1,
+     "X": 1
+    },
+    "by_task": {
+     "digits_mlp": 4,
+     "openml_breast_w": 0,
+     "openml_climate": 0,
+     "openml_credit_approval": 0,
+     "openml_ionosphere": 0,
+     "openml_sonar": 0,
+     "tabular_mlp": 0
+    },
+    "cap_stops_by_arm": {
+     "K": 13,
+     "L": 13,
+     "P": 13,
+     "X": 13
+    },
+    "no_replacement_or_retry": true,
+    "primary_missing": true,
+    "records": [
+     {
+      "arm": "K",
+      "campaign_id": "digits_mlp__s11300002",
+      "cause": "held_card_seconds_deadline",
+      "start_seed": 11300002,
+      "status": "MISSING",
+      "task": "digits_mlp"
+     },
+     {
+      "arm": "P",
+      "campaign_id": "digits_mlp__s11300002",
+      "cause": "held_card_seconds_deadline",
+      "start_seed": 11300002,
+      "status": "MISSING",
+      "task": "digits_mlp"
+     },
+     {
+      "arm": "L",
+      "campaign_id": "digits_mlp__s11300002",
+      "cause": "held_card_seconds_deadline",
+      "start_seed": 11300002,
+      "status": "MISSING",
+      "task": "digits_mlp"
+     },
+     {
+      "arm": "X",
+      "campaign_id": "digits_mlp__s11300002",
+      "cause": "held_card_seconds_deadline",
+      "start_seed": 11300002,
+      "status": "MISSING",
+      "task": "digits_mlp"
+     }
+    ],
+    "total_missing_endpoints": 4
+   },
+   "primary": {
+    "ci95": null,
+    "complete_pair_descriptive": null,
+    "estimable": false,
+    "missing_endpoint_starts": 1,
+    "n_complete_pairs_total": 13,
+    "planned_complete_pair_interpretation": false,
+    "status": "MISSING_ENDPOINT",
+    "theta": null
+   },
+   "references": {
+    "K-L": {
+     "missing_endpoint_starts": 1,
+     "planned_complete_pair_interpretation": false,
+     "status": "MISSING_ENDPOINT"
+    },
+    "K-X": {
+     "missing_endpoint_starts": 1,
+     "planned_complete_pair_interpretation": false,
+     "status": "MISSING_ENDPOINT"
+    },
+    "L-X": {
+     "missing_endpoint_starts": 1,
+     "planned_complete_pair_interpretation": false,
+     "status": "MISSING_ENDPOINT"
+    },
+    "P-L": {
+     "missing_endpoint_starts": 1,
+     "planned_complete_pair_interpretation": false,
+     "status": "MISSING_ENDPOINT"
+    },
+    "P-X": {
+     "missing_endpoint_starts": 1,
+     "planned_complete_pair_interpretation": false,
+     "status": "MISSING_ENDPOINT"
+    }
+   },
+   "status": "MISSING_PRIMARY"
+  },
+  "per_arm_records": {
+   "K": {
+    "audit_status": null,
+    "ended_on": "worker_runs",
+    "failed_invalid": 0,
+    "fallback_calls": 0,
+    "forecasts": 19,
+    "manager_calls": 21,
+    "n_keeps": 5,
+    "proposer_errors": 0,
+    "ran": true,
+    "sidecar_calls_attempted": 19,
+    "status": "COMPLETE",
+    "stop_class": null,
+    "worker_runs_charged": 20
+   },
+   "L": {
+    "audit_status": null,
+    "ended_on": "worker_runs",
+    "failed_invalid": 0,
+    "fallback_calls": 0,
+    "forecasts": 0,
+    "manager_calls": 20,
+    "n_keeps": 19,
+    "proposer_errors": 0,
+    "ran": true,
+    "sidecar_calls_attempted": 0,
+    "status": "COMPLETE",
+    "stop_class": null,
+    "worker_runs_charged": 20
+   },
+   "P": {
+    "audit_status": null,
+    "ended_on": "worker_runs",
+    "failed_invalid": 0,
+    "fallback_calls": 0,
+    "forecasts": 19,
+    "manager_calls": 21,
+    "n_keeps": 5,
+    "proposer_errors": 0,
+    "ran": true,
+    "sidecar_calls_attempted": 19,
+    "status": "COMPLETE",
+    "stop_class": null,
+    "worker_runs_charged": 20
+   },
+   "X": {
+    "audit_status": null,
+    "ended_on": null,
+    "failed_invalid": null,
+    "fallback_calls": null,
+    "forecasts": null,
+    "manager_calls": null,
+    "n_keeps": null,
+    "proposer_errors": null,
+    "ran": false,
+    "sidecar_calls_attempted": null,
+    "status": null,
+    "stop_class": null,
+    "worker_runs_charged": null
+   }
+  },
+  "unit_terminal_status": "stopped"
+ },
+ "r3_worker_oom_K3": {
+  "per_arm_records": {
+   "K": {
+    "audit_status": "COMPLETE",
+    "ended_on": "worker_runs",
+    "failed_invalid": 1,
+    "fallback_calls": 0,
+    "forecasts": 19,
+    "manager_calls": 21,
+    "n_keeps": 3,
+    "proposer_errors": 0,
+    "ran": true,
+    "sidecar_calls_attempted": 19,
+    "status": "COMPLETE",
+    "stop_class": null,
+    "worker_runs_charged": 20
+   },
+   "L": {
+    "audit_status": "COMPLETE",
+    "ended_on": "worker_runs",
+    "failed_invalid": 0,
+    "fallback_calls": 0,
+    "forecasts": 0,
+    "manager_calls": 20,
+    "n_keeps": 13,
+    "proposer_errors": 0,
+    "ran": true,
+    "sidecar_calls_attempted": 0,
+    "status": "COMPLETE",
+    "stop_class": null,
+    "worker_runs_charged": 20
+   },
+   "P": {
+    "audit_status": "COMPLETE",
+    "ended_on": "worker_runs",
+    "failed_invalid": 0,
+    "fallback_calls": 0,
+    "forecasts": 19,
+    "manager_calls": 21,
+    "n_keeps": 3,
+    "proposer_errors": 0,
+    "ran": true,
+    "sidecar_calls_attempted": 19,
+    "status": "COMPLETE",
+    "stop_class": null,
+    "worker_runs_charged": 20
+   },
+   "X": {
+    "audit_status": "COMPLETE",
+    "ended_on": "worker_runs",
+    "failed_invalid": 0,
+    "fallback_calls": 0,
+    "forecasts": 0,
+    "manager_calls": 21,
+    "n_keeps": 3,
+    "proposer_errors": 0,
+    "ran": true,
+    "sidecar_calls_attempted": 0,
+    "status": "COMPLETE",
+    "stop_class": null,
+    "worker_runs_charged": 20
+   }
+  },
+  "vs_base": {
+   "K": {
+    "decision_fields_changed": [
+     "decisions_sha256",
+     "failed_invalid",
+     "audit_gains_sha256",
+     "final_config_sha256"
+    ],
+    "recorded_timing_changed": [
+     "ledger_sha256",
+     "final_snapshot_sha256"
+    ]
+   },
+   "L": {
+    "decision_fields_changed": [],
+    "recorded_timing_changed": [
+     "ledger_wall_clock_s",
+     "ledger_sha256",
+     "final_snapshot_sha256"
+    ]
+   },
+   "P": {
+    "decision_fields_changed": [],
+    "recorded_timing_changed": [
+     "ledger_sha256",
+     "final_snapshot_sha256"
+    ]
+   },
+   "X": {
+    "decision_fields_changed": [],
+    "recorded_timing_changed": [
+     "ledger_wall_clock_s",
+     "ledger_sha256",
+     "final_snapshot_sha256"
+    ]
+   }
+  }
+ },
+ "r3_worker_oom_K4": {
+  "per_arm_records": {
+   "K": {
+    "audit_status": "COMPLETE",
+    "ended_on": "worker_runs",
+    "failed_invalid": 1,
+    "fallback_calls": 0,
+    "forecasts": 19,
+    "manager_calls": 21,
+    "n_keeps": 3,
+    "proposer_errors": 0,
+    "ran": true,
+    "sidecar_calls_attempted": 19,
+    "status": "COMPLETE",
+    "stop_class": null,
+    "worker_runs_charged": 20
+   },
+   "L": {
+    "audit_status": "COMPLETE",
+    "ended_on": "worker_runs",
+    "failed_invalid": 0,
+    "fallback_calls": 0,
+    "forecasts": 0,
+    "manager_calls": 20,
+    "n_keeps": 13,
+    "proposer_errors": 0,
+    "ran": true,
+    "sidecar_calls_attempted": 0,
+    "status": "COMPLETE",
+    "stop_class": null,
+    "worker_runs_charged": 20
+   },
+   "P": {
+    "audit_status": "COMPLETE",
+    "ended_on": "worker_runs",
+    "failed_invalid": 0,
+    "fallback_calls": 0,
+    "forecasts": 19,
+    "manager_calls": 21,
+    "n_keeps": 3,
+    "proposer_errors": 0,
+    "ran": true,
+    "sidecar_calls_attempted": 19,
+    "status": "COMPLETE",
+    "stop_class": null,
+    "worker_runs_charged": 20
+   },
+   "X": {
+    "audit_status": "COMPLETE",
+    "ended_on": "worker_runs",
+    "failed_invalid": 0,
+    "fallback_calls": 0,
+    "forecasts": 0,
+    "manager_calls": 21,
+    "n_keeps": 3,
+    "proposer_errors": 0,
+    "ran": true,
+    "sidecar_calls_attempted": 0,
+    "status": "COMPLETE",
+    "stop_class": null,
+    "worker_runs_charged": 20
+   }
+  },
+  "vs_base": {
+   "K": {
+    "decision_fields_changed": [
+     "decisions_sha256",
+     "failed_invalid"
+    ],
+    "recorded_timing_changed": [
+     "ledger_sha256",
+     "final_snapshot_sha256"
+    ]
+   },
+   "L": {
+    "decision_fields_changed": [],
+    "recorded_timing_changed": [
+     "ledger_wall_clock_s",
+     "ledger_sha256",
+     "final_snapshot_sha256"
+    ]
+   },
+   "P": {
+    "decision_fields_changed": [],
+    "recorded_timing_changed": [
+     "ledger_sha256",
+     "final_snapshot_sha256"
+    ]
+   },
+   "X": {
+    "decision_fields_changed": [],
+    "recorded_timing_changed": [
+     "ledger_wall_clock_s",
+     "ledger_sha256",
+     "final_snapshot_sha256"
+    ]
+   }
+  }
+ },
+ "r3_worker_oom_L4": {
+  "per_arm_records": {
+   "K": {
+    "audit_status": "COMPLETE",
+    "ended_on": "worker_runs",
+    "failed_invalid": 0,
+    "fallback_calls": 0,
+    "forecasts": 19,
+    "manager_calls": 21,
+    "n_keeps": 3,
+    "proposer_errors": 0,
+    "ran": true,
+    "sidecar_calls_attempted": 19,
+    "status": "COMPLETE",
+    "stop_class": null,
+    "worker_runs_charged": 20
+   },
+   "L": {
+    "audit_status": "COMPLETE",
+    "ended_on": "worker_runs",
+    "failed_invalid": 1,
+    "fallback_calls": 0,
+    "forecasts": 0,
+    "manager_calls": 20,
+    "n_keeps": 19,
+    "proposer_errors": 0,
+    "ran": true,
+    "sidecar_calls_attempted": 0,
+    "status": "COMPLETE",
+    "stop_class": null,
+    "worker_runs_charged": 20
+   },
+   "P": {
+    "audit_status": "COMPLETE",
+    "ended_on": "worker_runs",
+    "failed_invalid": 0,
+    "fallback_calls": 0,
+    "forecasts": 19,
+    "manager_calls": 21,
+    "n_keeps": 3,
+    "proposer_errors": 0,
+    "ran": true,
+    "sidecar_calls_attempted": 19,
+    "status": "COMPLETE",
+    "stop_class": null,
+    "worker_runs_charged": 20
+   },
+   "X": {
+    "audit_status": "COMPLETE",
+    "ended_on": "worker_runs",
+    "failed_invalid": 0,
+    "fallback_calls": 0,
+    "forecasts": 0,
+    "manager_calls": 21,
+    "n_keeps": 3,
+    "proposer_errors": 0,
+    "ran": true,
+    "sidecar_calls_attempted": 0,
+    "status": "COMPLETE",
+    "stop_class": null,
+    "worker_runs_charged": 20
+   }
+  },
+  "vs_base": {
+   "K": {
+    "decision_fields_changed": [],
+    "recorded_timing_changed": [
+     "ledger_wall_clock_s",
+     "ledger_sha256",
+     "final_snapshot_sha256"
+    ]
+   },
+   "L": {
+    "decision_fields_changed": [
+     "decisions_sha256",
+     "failed_invalid",
+     "n_keeps",
+     "audit_gains_sha256",
+     "final_config_sha256"
+    ],
+    "recorded_timing_changed": [
+     "ledger_sha256",
+     "final_snapshot_sha256"
+    ]
+   },
+   "P": {
+    "decision_fields_changed": [],
+    "recorded_timing_changed": [
+     "ledger_wall_clock_s",
+     "ledger_sha256",
+     "final_snapshot_sha256"
+    ]
+   },
+   "X": {
+    "decision_fields_changed": [],
+    "recorded_timing_changed": [
+     "ledger_wall_clock_s",
+     "ledger_sha256",
+     "final_snapshot_sha256"
+    ]
+   }
+  }
+ },
+ "r3_worker_oom_L9": {
+  "per_arm_records": {
+   "K": {
+    "audit_status": "COMPLETE",
+    "ended_on": "worker_runs",
+    "failed_invalid": 0,
+    "fallback_calls": 0,
+    "forecasts": 19,
+    "manager_calls": 21,
+    "n_keeps": 3,
+    "proposer_errors": 0,
+    "ran": true,
+    "sidecar_calls_attempted": 19,
+    "status": "COMPLETE",
+    "stop_class": null,
+    "worker_runs_charged": 20
+   },
+   "L": {
+    "audit_status": "COMPLETE",
+    "ended_on": "worker_runs",
+    "failed_invalid": 1,
+    "fallback_calls": 0,
+    "forecasts": 0,
+    "manager_calls": 20,
+    "n_keeps": 13,
+    "proposer_errors": 0,
+    "ran": true,
+    "sidecar_calls_attempted": 0,
+    "status": "COMPLETE",
+    "stop_class": null,
+    "worker_runs_charged": 20
+   },
+   "P": {
+    "audit_status": "COMPLETE",
+    "ended_on": "worker_runs",
+    "failed_invalid": 0,
+    "fallback_calls": 0,
+    "forecasts": 19,
+    "manager_calls": 21,
+    "n_keeps": 3,
+    "proposer_errors": 0,
+    "ran": true,
+    "sidecar_calls_attempted": 19,
+    "status": "COMPLETE",
+    "stop_class": null,
+    "worker_runs_charged": 20
+   },
+   "X": {
+    "audit_status": "COMPLETE",
+    "ended_on": "worker_runs",
+    "failed_invalid": 0,
+    "fallback_calls": 0,
+    "forecasts": 0,
+    "manager_calls": 21,
+    "n_keeps": 3,
+    "proposer_errors": 0,
+    "ran": true,
+    "sidecar_calls_attempted": 0,
+    "status": "COMPLETE",
+    "stop_class": null,
+    "worker_runs_charged": 20
+   }
+  },
+  "vs_base": {
+   "K": {
+    "decision_fields_changed": [],
+    "recorded_timing_changed": [
+     "ledger_wall_clock_s",
+     "ledger_sha256",
+     "final_snapshot_sha256"
+    ]
+   },
+   "L": {
+    "decision_fields_changed": [
+     "decisions_sha256",
+     "failed_invalid"
+    ],
+    "recorded_timing_changed": [
+     "ledger_sha256",
+     "final_snapshot_sha256"
+    ]
+   },
+   "P": {
+    "decision_fields_changed": [],
+    "recorded_timing_changed": [
+     "ledger_wall_clock_s",
+     "ledger_sha256",
+     "final_snapshot_sha256"
+    ]
+   },
+   "X": {
+    "decision_fields_changed": [],
+    "recorded_timing_changed": [
+     "ledger_sha256",
+     "final_snapshot_sha256"
+    ]
+   }
+  }
+ }
+}
