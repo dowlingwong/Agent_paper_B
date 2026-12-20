@@ -1,0 +1,268 @@
+"""Local -80 addendum 19 (pre-review of the add. 68/71 tip): independent attacks on the
+lane binder (B4) and the ingress guard (B1). CPU only, synthetic fixtures, no GPU or server.
+
+Tests named ``test_FINDING_*`` pass when they demonstrate a gap (they document behaviour that
+a final ACCEPT needs closed or bound as a launch condition)."""
+import json
+import os
+import threading
+
+import pytest
+
+from r1.c3 import b4f_lane as L
+from r1.c3 import b4f_proposals as P
+
+IDS = [
+    "GPU-5357dc5f-0000-0000-0000-000000000005",
+    "GPU-3b36edea-0000-0000-0000-000000000006",
+    "GPU-3719bd35-0000-0000-0000-000000000007",
+    "GPU-379470db-0000-0000-0000-000000000004",
+]
+T0 = 1_766_000_000.0
+
+
+class Clock:
+    def __init__(self, t):
+        self.t = t
+
+    def __call__(self):
+        return self.t
+
+
+def row(u, busy=0):
+    return dict(uuid=u, mapping_verified=True, processes=busy, contexts=0,
+                excess_memory_bytes=0, leases=0, utilization=0)
+
+
+def probe(epoch, at, busy=()):
+    return dict(lock_epoch=epoch, observed_at=at,
+                rows={u: row(u, 1 if u in busy else 0) for u in IDS})
+
+
+def bind(b, at=T0, busy=()):
+    with b.locked() as e:
+        return b.entry(probe(e, at, busy))
+
+
+# ---------------------------------------------------------------- binder: verified properties
+
+def test_first_entry_binds_first_idle_in_frozen_order(tmp_path):
+    b = L.LaneBinder(tmp_path, IDS, clock=Clock(T0 + 1))
+    assert bind(b, busy={IDS[0]}) == IDS[1]
+    assert b.bound() == IDS[1]
+
+
+def test_choose_never_called_after_record(tmp_path, monkeypatch):
+    b = L.LaneBinder(tmp_path, IDS, clock=Clock(T0 + 1))
+    assert bind(b) == IDS[0]
+    monkeypatch.setattr(L, "choose", lambda *a, **k: pytest.fail("choose re-called"))
+    # bound card busy, others idle: hold, never switch
+    assert bind(b, busy={IDS[0]}) is None
+    assert bind(b) == IDS[0]
+
+
+def test_all_busy_holds_without_record(tmp_path):
+    b = L.LaneBinder(tmp_path, IDS, clock=Clock(T0 + 1))
+    assert bind(b, busy=set(IDS)) is None
+    assert b.bound() is None and not (tmp_path / "lane_binding.json").exists()
+
+
+def test_epoch_from_previous_lock_refused(tmp_path):
+    b = L.LaneBinder(tmp_path, IDS, clock=Clock(T0 + 1))
+    with b.locked() as old:
+        pass
+    with b.locked():
+        with pytest.raises(ValueError, match="another lock epoch"):
+            b.entry(probe(old, T0))
+
+
+def test_entry_outside_lock_refused(tmp_path):
+    b = L.LaneBinder(tmp_path, IDS, clock=Clock(T0 + 1))
+    with pytest.raises(ValueError, match="not under the lane lock"):
+        b.entry(probe("x" * 32, T0))
+
+
+@pytest.mark.parametrize("age, ok", [(0.0, True), (60.0, True), (60.0001, False), (-0.001, False)])
+def test_probe_age_window(tmp_path, age, ok):
+    b = L.LaneBinder(tmp_path, IDS, clock=Clock(T0 + age))
+    if ok:
+        assert bind(b) == IDS[0]
+    else:
+        with pytest.raises(ValueError, match="probe age"):
+            bind(b)
+
+
+@pytest.mark.parametrize("at", [int(T0), None, "1", float("nan"), float("inf"), True])
+def test_probe_time_type_refused(tmp_path, at):
+    b = L.LaneBinder(tmp_path, IDS, clock=Clock(T0))
+    with pytest.raises(ValueError):
+        bind(b, at=at)
+
+
+def test_second_binder_same_dir_refused_while_locked(tmp_path):
+    a = L.LaneBinder(tmp_path, IDS, clock=Clock(T0))
+    b = L.LaneBinder(tmp_path, IDS, clock=Clock(T0))
+    with a.locked():
+        with pytest.raises(ValueError, match="held elsewhere"):
+            with b.locked():
+                pass
+
+
+def test_lock_contention_from_other_thread(tmp_path):
+    a = L.LaneBinder(tmp_path, IDS, clock=Clock(T0))
+    errs = []
+
+    def other():
+        try:
+            with L.LaneBinder(tmp_path, IDS, clock=Clock(T0)).locked():
+                errs.append("acquired")
+        except ValueError as exc:
+            errs.append(str(exc))
+
+    with a.locked():
+        t = threading.Thread(target=other)
+        t.start()
+        t.join()
+    assert errs and "held elsewhere" in errs[0]
+
+
+def test_record_from_other_frozen_set_refused(tmp_path):
+    other = IDS[1:] + IDS[:1]
+    bind(L.LaneBinder(tmp_path, other, clock=Clock(T0)))
+    with pytest.raises(ValueError, match="frozen set differs"):
+        L.LaneBinder(tmp_path, IDS, clock=Clock(T0)).bound()
+
+
+def test_tampered_record_refused(tmp_path):
+    b = L.LaneBinder(tmp_path, IDS, clock=Clock(T0))
+    bind(b)
+    p = tmp_path / "lane_binding.json"
+    rec = json.loads(p.read_text())
+    rec["uuid"] = IDS[1]
+    p.write_text(json.dumps(rec))
+    with pytest.raises(ValueError, match="record digest"):
+        b.bound()
+
+
+def test_duplicate_key_record_refused(tmp_path):
+    b = L.LaneBinder(tmp_path, IDS, clock=Clock(T0))
+    bind(b)
+    p = tmp_path / "lane_binding.json"
+    raw = p.read_text()
+    p.write_text(raw.replace('"uuid"', f'"uuid": "{IDS[1]}", "uuid"', 1))
+    with pytest.raises(ValueError, match="duplicate key"):
+        b.bound()
+
+
+def test_bound_alias_row_refused(tmp_path):
+    b = L.LaneBinder(tmp_path, IDS, clock=Clock(T0))
+    bind(b)
+    with b.locked() as e:
+        pr = probe(e, T0)
+        pr["rows"][IDS[0]]["uuid"] = IDS[1]
+        with pytest.raises(ValueError, match="alias"):
+            b.entry(pr)
+
+
+def test_record_and_directory_fsynced_before_return(tmp_path, monkeypatch):
+    calls = []
+    real = os.fsync
+    monkeypatch.setattr(L.os, "fsync", lambda fd: (calls.append(fd), real(fd))[1])
+    b = L.LaneBinder(tmp_path, IDS, clock=Clock(T0))
+    assert bind(b) == IDS[0]
+    assert len(calls) >= 2  # temp file, then directory
+
+
+# ---------------------------------------------------------------- binder: findings
+
+def test_FINDING_record_loss_reopens_selection(tmp_path):
+    """Deleting the record (or a restart pointed at another state_dir) silently re-binds:
+    first_k is derived only from the record's absence, with no second anchor."""
+    b = L.LaneBinder(tmp_path, IDS, clock=Clock(T0))
+    assert bind(b) == IDS[0]
+    (tmp_path / "lane_binding.json").unlink()
+    assert bind(b, busy={IDS[0]}) == IDS[1]  # a different card mid-lane
+
+
+def test_FINDING_fresh_dir_restart_rebinds(tmp_path):
+    a, c = tmp_path / "a", tmp_path / "b"
+    a.mkdir()
+    c.mkdir()
+    assert bind(L.LaneBinder(a, IDS, clock=Clock(T0))) == IDS[0]
+    assert bind(L.LaneBinder(c, IDS, clock=Clock(T0)), busy={IDS[0]}) == IDS[1]
+
+
+def test_FINDING_self_consistent_replacement_record_accepted(tmp_path):
+    """The record digest is self-computed: a rewritten record with a recomputed digest binds
+    another card, and no external anchor (journal, run ledger) detects it."""
+    b = L.LaneBinder(tmp_path, IDS, clock=Clock(T0))
+    bind(b)
+    p = tmp_path / "lane_binding.json"
+    rec = json.loads(p.read_text())
+    rec["uuid"] = IDS[2]
+    body = {k: v for k, v in rec.items() if k != "record_sha256"}
+    rec["record_sha256"] = L.hashlib.sha256(L._canon(body)).hexdigest()
+    p.write_text(json.dumps(rec))
+    assert b.bound() == IDS[2]
+
+
+def test_FINDING_probe_freshness_is_caller_attested(tmp_path):
+    """observed_at and lock_epoch are supplied by the caller: a stale receipt re-stamped with
+    the current epoch and the current clock passes. The binder never calls the probe itself."""
+    b = L.LaneBinder(tmp_path, IDS, clock=Clock(T0 + 3600))
+    stale_rows = probe("old", T0)["rows"]  # observed an hour ago
+    with b.locked() as e:
+        assert b.entry(dict(lock_epoch=e, observed_at=T0 + 3600, rows=stale_rows)) == IDS[0]
+
+
+# ---------------------------------------------------------------- ingress guard (B1)
+
+TEMPLATE = dict(model="m", messages=[{"role": "user", "content": "x"}], max_tokens=4096,
+                temperature=0.0, stream=False, n=1)
+
+
+def test_guard_accepts_serialized_request():
+    assert P.ingress_guard(P.serialize(TEMPLATE))["max_tokens"] == 1024
+
+
+@pytest.mark.parametrize("wire", [
+    b'{"model":"m"}',
+    b'{"max_tokens":1025}',
+    b'{"max_tokens":1024.0}',
+    b'{"max_tokens":true}',
+    b'{"max_tokens":"1024"}',
+    b'{"max_tokens":-1}',
+    b'{"max_tokens":null}',
+    b'{"max_completion_tokens":1024}',
+    b'{"n_predict":1024}',
+    b'{"max_tokens":1024,"n_predict":1024}',
+    b'{"max_tokens":1024,"max_completion_tokens":1024}',
+    b'{"max_tokens":1024,"max_new_tokens":1024}',
+    b'{"max_tokens":1024,"max_tokens":99999}',
+    b'{"max_tokens":1024,"max\\u005ftokens":99999}',
+    b'{"max_tokens":1024,"messages":[{"a":1,"a":2}]}',
+    b'{"max_tokens":1024,"x":NaN}',
+    b'[{"max_tokens":1024}]',
+    b'{"max_tokens":1024} {}',
+])
+def test_guard_refuses(wire):
+    with pytest.raises(Exception):
+        P.ingress_guard(wire)
+
+
+def test_guard_refuses_str_and_foreign_limit():
+    with pytest.raises(Exception):
+        P.ingress_guard('{"max_tokens":1024}')
+    with pytest.raises(Exception):
+        P.ingress_guard(b'{"max_tokens":512}', limit=512)
+
+
+def test_guard_conformance_limit_128():
+    assert P.ingress_guard(b'{"max_tokens":128}', limit=128)["max_tokens"] == 128
+    with pytest.raises(Exception):
+        P.ingress_guard(b'{"max_tokens":1024}', limit=128)
+
+
+def test_NOTE_guard_limit_type_not_strict():
+    # harmless: 128.0 == 128, but the limit argument is not type-checked
+    assert P.ingress_guard(b'{"max_tokens":128}', limit=128.0)["max_tokens"] == 128

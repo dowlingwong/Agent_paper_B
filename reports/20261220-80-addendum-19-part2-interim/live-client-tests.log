@@ -1,0 +1,32 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.12.8, pytest-9.2.0, pluggy-1.7.0 -- /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/card40-venv/venv/bin/python
+rootdir: /Users/wongdowling/Documents/agent_paper_B-workers/local
+configfile: pyproject.toml
+plugins: anyio-4.14.2, langsmith-0.8.3
+collecting ... collected 13 items
+
+test_local_80_addendum_19b_live_client.py::test_wire_carries_exactly_max_tokens_1024_and_passes_guard PASSED [  7%]
+test_local_80_addendum_19b_live_client.py::test_length_stop_blanks_recoverable_prefix PASSED [ 15%]
+test_local_80_addendum_19b_live_client.py::test_server_ignoring_cap_raises_before_parse PASSED [ 23%]
+test_local_80_addendum_19b_live_client.py::test_missing_usage_raises PASSED [ 30%]
+test_local_80_addendum_19b_live_client.py::test_schema_path_response_format_keeps_cap PASSED [ 38%]
+test_local_80_addendum_19b_live_client.py::test_other_limits_refused_before_send[extra0] PASSED [ 46%]
+test_local_80_addendum_19b_live_client.py::test_other_limits_refused_before_send[extra1] PASSED [ 53%]
+test_local_80_addendum_19b_live_client.py::test_other_limits_refused_before_send[extra2] PASSED [ 61%]
+test_local_80_addendum_19b_live_client.py::test_other_limits_refused_before_send[extra3] PASSED [ 69%]
+test_local_80_addendum_19b_live_client.py::test_per_call_limit_kwargs_refused[kw0] PASSED [ 76%]
+test_local_80_addendum_19b_live_client.py::test_per_call_limit_kwargs_refused[kw1] PASSED [ 84%]
+test_local_80_addendum_19b_live_client.py::test_NOTE_per_call_extra_body_overrides_cap PASSED [ 92%]
+test_local_80_addendum_19b_live_client.py::test_sdk_transport_retries_resend_same_capped_body PASSED [100%]
+
+=============================== warnings summary ===============================
+../../card40-venv/venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+  /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/card40-venv/venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+======================== 13 passed, 1 warning in 2.06s =========================
+rc=0

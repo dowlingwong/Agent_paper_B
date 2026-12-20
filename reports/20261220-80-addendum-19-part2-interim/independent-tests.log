@@ -1,0 +1,72 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.12.8, pytest-9.2.0, pluggy-1.7.0 -- /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/card40-venv/venv/bin/python
+rootdir: /Users/wongdowling/Documents/agent_paper_B-workers/local
+configfile: pyproject.toml
+plugins: anyio-4.14.2, langsmith-0.8.3
+collecting ... collected 54 items
+
+r1/tests/test_local_80_addendum_19b_worker_accounting_independent.py::test_consistent_campaign_agrees PASSED [  1%]
+r1/tests/test_local_80_addendum_19b_worker_accounting_independent.py::test_runs_vs_invocations_mismatch_stops PASSED [  3%]
+r1/tests/test_local_80_addendum_19b_worker_accounting_independent.py::test_FINDING_real_run_without_event_still_agrees PASSED [  5%]
+r1/tests/test_local_80_addendum_19b_worker_accounting_independent.py::test_FINDING_missing_event_stream_still_agrees PASSED [  7%]
+r1/tests/test_local_80_addendum_19b_worker_accounting_independent.py::test_FINDING_synthetic_event_not_tied_to_an_invalid_proposal PASSED [  9%]
+r1/tests/test_local_80_addendum_19b_worker_accounting_independent.py::test_FINDING_charged_sends_not_compared PASSED [ 11%]
+r1/tests/test_local_80_addendum_19b_binder_guard_independent.py::test_first_entry_binds_first_idle_in_frozen_order PASSED [ 12%]
+r1/tests/test_local_80_addendum_19b_binder_guard_independent.py::test_choose_never_called_after_record PASSED [ 14%]
+r1/tests/test_local_80_addendum_19b_binder_guard_independent.py::test_all_busy_holds_without_record PASSED [ 16%]
+r1/tests/test_local_80_addendum_19b_binder_guard_independent.py::test_epoch_from_previous_lock_refused PASSED [ 18%]
+r1/tests/test_local_80_addendum_19b_binder_guard_independent.py::test_entry_outside_lock_refused PASSED [ 20%]
+r1/tests/test_local_80_addendum_19b_binder_guard_independent.py::test_probe_age_window[0.0-True] PASSED [ 22%]
+r1/tests/test_local_80_addendum_19b_binder_guard_independent.py::test_probe_age_window[60.0-True] PASSED [ 24%]
+r1/tests/test_local_80_addendum_19b_binder_guard_independent.py::test_probe_age_window[60.0001-False] PASSED [ 25%]
+r1/tests/test_local_80_addendum_19b_binder_guard_independent.py::test_probe_age_window[-0.001-False] PASSED [ 27%]
+r1/tests/test_local_80_addendum_19b_binder_guard_independent.py::test_probe_time_type_refused[1766000000] PASSED [ 29%]
+r1/tests/test_local_80_addendum_19b_binder_guard_independent.py::test_probe_time_type_refused[None] PASSED [ 31%]
+r1/tests/test_local_80_addendum_19b_binder_guard_independent.py::test_probe_time_type_refused[1] PASSED [ 33%]
+r1/tests/test_local_80_addendum_19b_binder_guard_independent.py::test_probe_time_type_refused[nan] PASSED [ 35%]
+r1/tests/test_local_80_addendum_19b_binder_guard_independent.py::test_probe_time_type_refused[inf] PASSED [ 37%]
+r1/tests/test_local_80_addendum_19b_binder_guard_independent.py::test_probe_time_type_refused[True] PASSED [ 38%]
+r1/tests/test_local_80_addendum_19b_binder_guard_independent.py::test_second_binder_same_dir_refused_while_locked PASSED [ 40%]
+r1/tests/test_local_80_addendum_19b_binder_guard_independent.py::test_lock_contention_from_other_thread PASSED [ 42%]
+r1/tests/test_local_80_addendum_19b_binder_guard_independent.py::test_record_from_other_frozen_set_refused PASSED [ 44%]
+r1/tests/test_local_80_addendum_19b_binder_guard_independent.py::test_tampered_record_refused PASSED [ 46%]
+r1/tests/test_local_80_addendum_19b_binder_guard_independent.py::test_duplicate_key_record_refused PASSED [ 48%]
+r1/tests/test_local_80_addendum_19b_binder_guard_independent.py::test_bound_alias_row_refused PASSED [ 50%]
+r1/tests/test_local_80_addendum_19b_binder_guard_independent.py::test_record_and_directory_fsynced_before_return PASSED [ 51%]
+r1/tests/test_local_80_addendum_19b_binder_guard_independent.py::test_FINDING_record_loss_reopens_selection PASSED [ 53%]
+r1/tests/test_local_80_addendum_19b_binder_guard_independent.py::test_FINDING_fresh_dir_restart_rebinds PASSED [ 55%]
+r1/tests/test_local_80_addendum_19b_binder_guard_independent.py::test_FINDING_self_consistent_replacement_record_accepted PASSED [ 57%]
+r1/tests/test_local_80_addendum_19b_binder_guard_independent.py::test_FINDING_probe_freshness_is_caller_attested PASSED [ 59%]
+r1/tests/test_local_80_addendum_19b_binder_guard_independent.py::test_guard_accepts_serialized_request PASSED [ 61%]
+r1/tests/test_local_80_addendum_19b_binder_guard_independent.py::test_guard_refuses[{"model":"m"}] PASSED [ 62%]
+r1/tests/test_local_80_addendum_19b_binder_guard_independent.py::test_guard_refuses[{"max_tokens":1025}] PASSED [ 64%]
+r1/tests/test_local_80_addendum_19b_binder_guard_independent.py::test_guard_refuses[{"max_tokens":1024.0}] PASSED [ 66%]
+r1/tests/test_local_80_addendum_19b_binder_guard_independent.py::test_guard_refuses[{"max_tokens":true}] PASSED [ 68%]
+r1/tests/test_local_80_addendum_19b_binder_guard_independent.py::test_guard_refuses[{"max_tokens":"1024"}] PASSED [ 70%]
+r1/tests/test_local_80_addendum_19b_binder_guard_independent.py::test_guard_refuses[{"max_tokens":-1}] PASSED [ 72%]
+r1/tests/test_local_80_addendum_19b_binder_guard_independent.py::test_guard_refuses[{"max_tokens":null}] PASSED [ 74%]
+r1/tests/test_local_80_addendum_19b_binder_guard_independent.py::test_guard_refuses[{"max_completion_tokens":1024}] PASSED [ 75%]
+r1/tests/test_local_80_addendum_19b_binder_guard_independent.py::test_guard_refuses[{"n_predict":1024}] PASSED [ 77%]
+r1/tests/test_local_80_addendum_19b_binder_guard_independent.py::test_guard_refuses[{"max_tokens":1024,"n_predict":1024}] PASSED [ 79%]
+r1/tests/test_local_80_addendum_19b_binder_guard_independent.py::test_guard_refuses[{"max_tokens":1024,"max_completion_tokens":1024}] PASSED [ 81%]
+r1/tests/test_local_80_addendum_19b_binder_guard_independent.py::test_guard_refuses[{"max_tokens":1024,"max_new_tokens":1024}] PASSED [ 83%]
+r1/tests/test_local_80_addendum_19b_binder_guard_independent.py::test_guard_refuses[{"max_tokens":1024,"max_tokens":99999}] PASSED [ 85%]
+r1/tests/test_local_80_addendum_19b_binder_guard_independent.py::test_guard_refuses[{"max_tokens":1024,"max\u005ftokens":99999}] PASSED [ 87%]
+r1/tests/test_local_80_addendum_19b_binder_guard_independent.py::test_guard_refuses[{"max_tokens":1024,"messages":[{"a":1,"a":2}]}] PASSED [ 88%]
+r1/tests/test_local_80_addendum_19b_binder_guard_independent.py::test_guard_refuses[{"max_tokens":1024,"x":NaN}] PASSED [ 90%]
+r1/tests/test_local_80_addendum_19b_binder_guard_independent.py::test_guard_refuses[[{"max_tokens":1024}]] PASSED [ 92%]
+r1/tests/test_local_80_addendum_19b_binder_guard_independent.py::test_guard_refuses[{"max_tokens":1024} {}] PASSED [ 94%]
+r1/tests/test_local_80_addendum_19b_binder_guard_independent.py::test_guard_refuses_str_and_foreign_limit PASSED [ 96%]
+r1/tests/test_local_80_addendum_19b_binder_guard_independent.py::test_guard_conformance_limit_128 PASSED [ 98%]
+r1/tests/test_local_80_addendum_19b_binder_guard_independent.py::test_NOTE_guard_limit_type_not_strict PASSED [100%]
+
+=============================== warnings summary ===============================
+../../card40-venv/venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+  /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/card40-venv/venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+======================== 54 passed, 1 warning in 1.41s =========================

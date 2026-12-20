@@ -1,0 +1,137 @@
+"""Local -80 add. 19 pre-review: the add. 68 live client on the pinned stack.
+
+Pinned langchain-openai 1.2.1 / openai 2.36.0 / httpx (harness uv.lock), harness source at
+51c4a169 (git archive). httpx.MockTransport only: no network, no server, no GPU.
+"""
+import json
+
+import httpx
+import pytest
+from langchain_core.messages import HumanMessage
+from langchain_openai import ChatOpenAI
+
+from r1.c3 import b4f_proposals as P
+
+SENT = []
+MODE = {}
+
+
+def handler(request):
+    SENT.append(request.content)
+    if MODE["status"] != 200:
+        return httpx.Response(MODE["status"], json={"error": "x"})
+    body = {"id": "x", "object": "chat.completion", "created": 0, "model": "m",
+            "choices": [{"index": 0, "finish_reason": MODE["finish"],
+                         "message": {"role": "assistant", "content": MODE["content"]}}]}
+    if MODE["usage"]:
+        body["usage"] = {"prompt_tokens": 5, "completion_tokens": MODE["y"],
+                         "total_tokens": 5 + MODE["y"]}
+    return httpx.Response(200, json=body)
+
+
+@pytest.fixture(autouse=True)
+def reset():
+    SENT.clear()
+    MODE.clear()
+    MODE.update(finish="length", y=1024, usage=True, status=200, content='{"edit": 1')
+
+
+def build(**extra):
+    client = httpx.Client(transport=httpx.MockTransport(handler))
+    return ChatOpenAI(model="m", base_url="http://127.0.0.1:9/v1", api_key="x", temperature=0.7,
+                      seed=3, http_client=client, **extra)
+
+
+def call(**extra):
+    sink = []
+    chat = P.OptionBChat(build(**extra), sink)
+    return chat.invoke([HumanMessage(content="hi")]), sink
+
+
+def wires():
+    return [json.loads(w) for w in SENT]
+
+
+def test_wire_carries_exactly_max_tokens_1024_and_passes_guard():
+    MODE.update(finish="stop", y=10, content='{"edit": 1}')
+    resp, sink = call()
+    assert len(SENT) == 1
+    caps = {k: wires()[0][k] for k in P.LIMIT_KEYS if k in wires()[0]}
+    assert caps == {"max_tokens": 1024}
+    P.ingress_guard(SENT[0])
+    assert resp.content == '{"edit": 1}' and sink[0]["invalid_call"] is False
+
+
+def test_length_stop_blanks_recoverable_prefix():
+    resp, sink = call()
+    assert resp.content == ""
+    assert sink == [dict(finish_reason="length", max_tokens=1024, prompt_tokens=5,
+                         completion_tokens=1024, length=True, invalid_call=True)]
+
+
+def test_server_ignoring_cap_raises_before_parse():
+    MODE.update(finish="stop", y=1500)
+    with pytest.raises(Exception):
+        call()
+
+
+def test_missing_usage_raises():
+    MODE.update(finish="stop", usage=False)
+    with pytest.raises(Exception):
+        call()
+
+
+def test_schema_path_response_format_keeps_cap():
+    MODE.update(finish="stop", y=10, content='{"edit": 1}')
+    call(model_kwargs={"response_format": {"type": "json_object"}})
+    w = wires()[0]
+    assert w["max_tokens"] == 1024 and "max_completion_tokens" not in w
+    assert w["response_format"] == {"type": "json_object"}
+
+
+@pytest.mark.parametrize("extra", [
+    {"max_tokens": 1024},
+    {"max_completion_tokens": 1024},
+    {"extra_body": {"n_predict": 9999}},
+    {"model_kwargs": {"max_new_tokens": 1}},
+])
+def test_other_limits_refused_before_send(extra):
+    with pytest.raises(Exception):
+        call(**extra)
+    assert SENT == []
+
+
+@pytest.mark.parametrize("kw", [{"max_tokens": 9999}, {"n_predict": 9999}])
+def test_per_call_limit_kwargs_refused(kw):
+    sink = []
+    chat = P.OptionBChat(build(), sink)
+    with pytest.raises(Exception):
+        chat.invoke([HumanMessage(content="hi")], **kw)
+    assert SENT == []
+
+
+def test_NOTE_per_call_extra_body_overrides_cap():
+    """A per-call ``extra_body`` kwarg replaces the bound extra_body: the wire loses the cap.
+    The pinned manager passes only ``seed`` (injected LLMs only), so this is not reachable from
+    the frozen call site; the ingress guard (B2 wiring) must still refuse it."""
+    MODE.update(finish="stop", y=10, content='{"edit": 1}')
+    sink = []
+    chat = P.OptionBChat(build(), sink)
+    try:
+        chat.invoke([HumanMessage(content="hi")], extra_body={"cache_prompt": False})
+    except Exception:
+        pytest.skip("refused before send")
+    w = wires()[0]
+    with pytest.raises(Exception):
+        P.ingress_guard(SENT[0])
+    assert "max_tokens" not in w
+
+
+def test_sdk_transport_retries_resend_same_capped_body():
+    MODE.update(status=500)
+    with pytest.raises(Exception):
+        call()
+    assert len(SENT) >= 1
+    assert len(set(SENT)) == 1  # every SDK retry resends identical capped bytes
+    for w in SENT:
+        P.ingress_guard(w)

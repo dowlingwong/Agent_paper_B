@@ -1,0 +1,27 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.12.8, pytest-9.2.0, pluggy-1.7.0 -- /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/card40-venv/venv/bin/python
+rootdir: /Users/wongdowling/Documents/agent_paper_B-workers/local
+configfile: pyproject.toml
+plugins: anyio-4.14.2, langsmith-0.8.3
+collecting ... collected 9 items
+
+test_local_80_addendum_19b_live_client_b2.py::test_real_tap_seals_sent_and_received_bytes PASSED [ 11%]
+test_local_80_addendum_19b_live_client_b2.py::test_length_stop_blanked_and_sealed PASSED [ 22%]
+test_local_80_addendum_19b_live_client_b2.py::test_per_call_extra_body_dropping_cap_is_refused_before_send PASSED [ 33%]
+test_local_80_addendum_19b_live_client_b2.py::test_guard_refusal_is_not_retryable PASSED [ 44%]
+test_local_80_addendum_19b_live_client_b2.py::test_server_over_cap_raises PASSED [ 55%]
+test_local_80_addendum_19b_live_client_b2.py::test_5xx_stays_retryable_under_harness_policy PASSED [ 66%]
+test_local_80_addendum_19b_live_client_b2.py::test_harness_retry_after_5xx_then_success_records_one_call PASSED [ 77%]
+test_local_80_addendum_19b_live_client_b2.py::test_FINDING_failed_attempt_bytes_not_in_sealed_record PASSED [ 88%]
+test_local_80_addendum_19b_live_client_b2.py::test_content_not_compared_with_raw_bytes_NOTE PASSED [100%]
+
+=============================== warnings summary ===============================
+../../card40-venv/venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+  /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/card40-venv/venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+========================= 9 passed, 1 warning in 0.74s =========================
