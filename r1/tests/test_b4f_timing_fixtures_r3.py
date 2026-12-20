@@ -271,7 +271,12 @@ def _arm_records(fp):
                      "n_keeps": a.get("n_keeps"), "forecasts": c.get("forecasts"),
                      "sidecar_calls_attempted": a.get("sidecar_calls_attempted"),
                      "fallback_calls": a.get("fallback_calls"), "proposer_errors": a.get("proposer_errors"),
-                     "audit_status": a.get("audit_status")}
+                     "audit_status": a.get("audit_status"),
+                     # add. 129 item 7: the matched fields the r3 rows lacked (same names as the r1/r2 rows)
+                     "endpoint_status": a.get("endpoint_status"), "retry_allowed": a.get("retry_allowed"),
+                     "n_decisions": a.get("n_decisions"), "n_actions": a.get("n_actions"),
+                     "decisions_sha256": a.get("decisions_sha256"), "actions_sha256": a.get("actions_sha256"),
+                     "audit_gains_sha256": a.get("audit_gains_sha256")}
     return rows
 
 
