@@ -1401,3 +1401,20 @@ Local's interim verdict at `a857b42e2` (`coord/local` 79c389c8b, `reports/202612
   - **N2 and N3:** fix if convenient.
 
 Local's attack tests stay unchanged and will be re-run. Then continue with the add. 75 sequence: self-checks, the four loopback fixtures, the B1 live check, the matched suite, and 8h r3.
+
+## Addendum 77 · 01:09 CET 20 Dec 2026 · OWNER: B/C SSH recovery, reconciliation and alerting authorised. These are standing rules for you
+
+Read `reports/20261220-recovery/OWNER_RECOVERY_RULES_20261220.md` on `coord/coordinator`. In short:
+- **Never replay a submit after transport loss.**
+- **Freeze the affected dispatch on any ambiguous intent.**
+- **Verify by stable key.** Check the queue **and** the history, or the remote session **and** the durable manifest, outputs and receipts, including the last submitted IDs.
+- **After recovery:**
+  - resume monitoring the existing IDs;
+  - dispatch only work that is proven untouched and authorised, and only through the sole supervisor.
+- **On errors,** signal the Coordinator.
+- **Before any Ada submit,** the live journal's `verified_link` must equal the supervisor's `connection_id`. Otherwise wait for recovery; there is no bypass.
+
+The owner runs `pbc-recovery-watch` (`.work-edits/pbc-compute-20261220/health.json`, and `incidents.jsonl` written on changes) and the idle-boundary reload (`reload.log`).
+- **In your post-reload self-check (add. 75), also report:** the `health.json` state you can read, and whether you can see `verified_link` and `connection_id`.
+- Live §4A, the relay and other jobs are preserved. D.3c stays deferred.
+- **Record only:** the D.3c Mac suite 61394 has ended, with `base.status` and `tip.status` both 1. Compare its failing IDs, base against tip, record the result under -76, and start nothing new.
