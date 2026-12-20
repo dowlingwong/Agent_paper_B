@@ -833,12 +833,12 @@ def launch_contained(run_dir: Path, digest: str, *, production: bool = True, pyt
     ``systemd-run`` is missing; a path 2 that refuses to arm raises ``ContainmentError``."""
     run_dir = Path(run_dir)
     plan = load_plan(run_dir, digest)
+    if _LINUX and not plan.lane_cgroup:  # add. 99 R13: every Linux plan, proof or production
+        raise ContainmentError("every plan on Linux (Ada) needs the lane cgroup (add. 95/99 R13): plan lane_cgroup")
     if plan.disabled_path == "external":
         if production:
             raise ContainmentError("admission refuses without both paths")
         return None, {"external": "disabled"}
-    if production and _LINUX and not plan.lane_cgroup:
-        raise ContainmentError("production on Linux (Ada) needs the lane cgroup (add. 95): plan lane_cgroup")
     if plan.lane_cgroup and not (os.path.isfile(systemd_run) and os.access(systemd_run, os.X_OK)):
         raise ContainmentError(f"lane cgroup: {systemd_run} is not available for the delegated scope")
     argv = watchdog_argv(run_dir, digest, lane_cgroup=plan.lane_cgroup, python=python, systemd_run=systemd_run)
@@ -888,8 +888,8 @@ def admit(run_dir: Path, digest: str, *, production: bool = True) -> dict[str, A
         job_cg, _ = load_job_cgroup(Path(run_dir), digest)
         if not cgroup_empty(job_cg):
             raise ContainmentError("lane cgroup: the job sub-cgroup is not empty before admission")
-    elif production and _LINUX:
-        raise ContainmentError("production on Linux (Ada) needs the lane cgroup (add. 95): plan lane_cgroup")
+    elif _LINUX:  # add. 99 R13: every Linux plan, proof or production; the non-cgroup branch is Mac-only
+        raise ContainmentError("every plan on Linux (Ada) needs the lane cgroup (add. 95/99 R13): plan lane_cgroup")
     if plan.disabled_path != "external":
         armed = json.loads((Path(run_dir) / "armed.external.json").read_bytes())
         if armed.get("plan_sha256") != digest:

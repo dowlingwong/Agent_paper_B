@@ -71,6 +71,20 @@ def test_production_on_linux_refuses_without_lane_cgroup(tmp_path, monkeypatch):
     assert not (run / "admitted.json").exists()
 
 
+@pytest.mark.parametrize("disabled", ["in_job", "external"])
+def test_r13_proof_admission_on_linux_refuses_without_lane_cgroup(tmp_path, monkeypatch, disabled):
+    run, digest, plan = _seal(tmp_path, lane_cgroup=False, disabled=disabled)
+    me = os.getpid()
+    if disabled != "external":
+        C._write_excl(run / "armed.external.json",
+                      C._canon({"path": "external", "pid": me, "start": C.start_identity(me),
+                                "plan_sha256": digest, "F": plan.F}), 0o444)
+    monkeypatch.setattr(C, "_LINUX", True)
+    with pytest.raises(C.ContainmentError, match="lane cgroup"):
+        C.admit(run, digest, production=False)
+    assert not (run / "admitted.json").exists()
+
+
 @pytest.mark.skipif(_delegated_cgroup_writable(), reason="a delegated cgroup v2 is available here")
 def test_watchdog_never_arms_without_the_job_subcgroup(tmp_path):
     run, digest, _ = _seal(tmp_path, lane_cgroup=True, disabled="in_job")

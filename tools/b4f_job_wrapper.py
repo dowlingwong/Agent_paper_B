@@ -687,6 +687,9 @@ class B4FContainmentProofJob:
                                         f"not the config's span {cont['span']} T={span_T:g}")
         if plan.disabled_path not in CT.PATHS:
             raise B4FLaunchBindingError("proof job: the sealed plan must disable exactly one path")
+        if CT._LINUX and not plan.lane_cgroup:  # add. 99 R13: no Linux proof plan without the lane cgroup
+            raise B4FLaunchBindingError("proof job: every plan on Linux (Ada) needs the lane cgroup "
+                                        "(add. 95/99 R13): plan lane_cgroup")
         self.config, self.plan, self.clock = dict(launch_config), plan, clock
         self.alone = "in_job" if plan.disabled_path == "external" else "external"
         self.containment = {"run_dir": run_dir, "plan_sha256": digest, "span": plan.span, "R": plan.R,
@@ -722,6 +725,9 @@ class B4FContainmentProofJob:
                 or admitted.get("plan_sha256") != c["plan_sha256"]
                 or admitted.get("disabled_path") != c["disabled_path"]):
             raise B4FLaunchBindingError("containment: the admission record does not match this proof plan")
+        if CT._LINUX and not admitted.get("lane_cgroup"):  # add. 99 R13: admitted without the job sub-cgroup
+            raise B4FLaunchBindingError("containment: on Linux (Ada) the admission must record the lane "
+                                        "job sub-cgroup (add. 99 R13)")
         if self.clock() >= c["F"]:
             raise B4FLaunchBindingError("containment: the deadline F has passed before the hold")
         if self.alone == "external":

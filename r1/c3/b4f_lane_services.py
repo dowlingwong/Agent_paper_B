@@ -95,6 +95,10 @@ _ENV_FORBIDDEN_PREFIXES = ("LD_", "DYLD_")
 # add. 87 S2c: the only names a child inherits from the wrapper; everything else comes from the spec.
 ENV_INHERIT_ALLOWLIST = ("PATH", "HOME", "USER", "LOGNAME", "LANG", "LC_ALL", "LC_CTYPE", "TZ",
                          "TMPDIR", "PYTHONDONTWRITEBYTECODE", "OMP_NUM_THREADS")
+# add. 100: no runtime download of a model or a kernel. These are fixed in every lane service's
+# environment; a spec may repeat them only with exactly these values (anything else is refused).
+# ``USE_HUB_KERNELS=NO`` disables transformers' kernels hub even if a ``kernels`` package were present.
+ENV_FIXED = {"HF_HUB_OFFLINE": "1", "TRANSFORMERS_OFFLINE": "1", "USE_HUB_KERNELS": "NO"}
 # add. 87 S3a: llama-server flags that load a model, an adapter, a projector or a remote file. Only
 # the single bound ``-m`` is admitted; every other spelling (and its ``--flag=value`` form) is refused.
 _LLAMA_MODEL_FLAGS = frozenset({
@@ -126,8 +130,13 @@ def child_environment(spec_env: Mapping[str, str], uuid: str,
     bad = sorted(k for k in spec_env if env_forbidden(k))
     if bad:
         raise LaneServiceError(f"forbidden names in the service env: {bad}")
+    bad = sorted(k for k, v in ENV_FIXED.items() if k in spec_env and spec_env[k] != v)
+    if bad:  # add. 100: offline / no hub kernels are fixed values
+        raise LaneServiceError(f"the service env must not change the fixed offline values: {bad} "
+                               f"(fixed {ENV_FIXED})")
     env = {k: inherited[k] for k in ENV_INHERIT_ALLOWLIST if k in inherited}
     env.update(spec_env)
+    env.update(ENV_FIXED)
     env["CUDA_VISIBLE_DEVICES"] = uuid
     return env
 _NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]{0,63}")
@@ -291,6 +300,11 @@ def _production_rules(spec: Mapping[str, Any]) -> None:
         bindir = os.path.dirname(argv[0])
         if spec["cwd"] != bindir:
             raise LaneServiceError(f"{name}: llama-server cwd must be the build's bin/ {bindir!r} (C12)")
+        # add. 99 R14: bin/ is bound as a whole tree (like S2b), so verify_pins re-hashes every entry of it
+        # (including any library added after validation) at each start, not only at validation.
+        if bindir not in spec["trees_sha256"]:
+            raise LaneServiceError(f"{name}: the build's bin/ {bindir} must be bound as a whole tree in "
+                                   "trees_sha256 (add. 99 R14)")
         try:
             libs = sorted(e for e in os.listdir(bindir)
                           if e.startswith("lib") and (".so" in e or e.endswith(".dylib")))

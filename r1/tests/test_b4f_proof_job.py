@@ -79,6 +79,21 @@ def test_proof_job_refuses_a_production_plan_and_useful_work(tmp_path):
         w.B4FContainmentProofJob(dict(_cfg(tmp_path, run_dir, digest), placement="htcondor"))
 
 
+@pytest.mark.parametrize("disabled", ["in_job", "external"])
+def test_r13_proof_job_on_linux_refuses_a_plan_without_the_lane_cgroup(tmp_path, monkeypatch, disabled):
+    w = _load_wrapper()
+    run_dir, digest, _ = _proof_plan(tmp_path, "short_364", disabled)  # admitted on the Mac branch
+    monkeypatch.setattr(CT, "_LINUX", True)
+    with pytest.raises(w.B4FLaunchBindingError, match="lane cgroup"):
+        w.B4FContainmentProofJob(_cfg(tmp_path, run_dir, digest))
+    monkeypatch.setattr(CT, "_LINUX", False)
+    job = w.B4FContainmentProofJob(_cfg(tmp_path, run_dir, digest))
+    job.containment_environ = {"B4F_CONTAINMENT_RUN_DIR": str(run_dir), "B4F_CONTAINMENT_PLAN_SHA256": digest}
+    monkeypatch.setattr(CT, "_LINUX", True)  # an admission record without a job sub-cgroup is refused too
+    with pytest.raises(w.B4FLaunchBindingError, match="lane job sub-cgroup"):
+        job._check_admission()
+
+
 def test_external_alone_requires_the_watchdog_spawn_and_admission(tmp_path):
     w = _load_wrapper()
     run_dir, digest, _ = _proof_plan(tmp_path, "short_364", "in_job")

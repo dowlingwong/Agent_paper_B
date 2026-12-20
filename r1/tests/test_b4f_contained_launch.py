@@ -68,6 +68,15 @@ def test_launch_refuses_production_on_linux_without_the_lane_cgroup(tmp_path, mo
     assert not (run / "armed.external.json").exists() and not (run / C.LAUNCH_RECORD).exists()
 
 
+@pytest.mark.parametrize("disabled", ["in_job", "external"])
+def test_r13_launch_refuses_every_linux_proof_plan_without_the_lane_cgroup(tmp_path, monkeypatch, disabled):
+    run, digest, _ = _seal(tmp_path, lane_cgroup=False, disabled=disabled)
+    monkeypatch.setattr(C, "_LINUX", True)
+    with pytest.raises(C.ContainmentError, match="lane cgroup"):
+        C.launch_contained(run, digest, production=False)
+    assert not (run / "armed.external.json").exists() and not (run / C.LAUNCH_RECORD).exists()
+
+
 def test_launch_refuses_without_systemd_run(tmp_path):
     run, digest, _ = _seal(tmp_path, lane_cgroup=True, disabled="in_job")
     with pytest.raises(C.ContainmentError, match="not available"):

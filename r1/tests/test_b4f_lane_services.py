@@ -692,8 +692,10 @@ def test_s2_served_module_runs_from_the_bound_cwd(tmp_path, bound_env):
         assert env["PYTHONPATH"] == str(tmp_path / "svcroot") and env["PYTHONNOUSERSITE"] == "1"
         # add. 87 S2c: only allowlisted inherited names, the spec env and the bound card reach the child
         allowed = set(LS.ENV_INHERIT_ALLOWLIST) | {"PYTHONPATH", "PYTHONNOUSERSITE", "CUDA_VISIBLE_DEVICES"}
+        allowed |= set(LS.ENV_FIXED)  # add. 100: offline, no hub kernels, in the real child
         assert set(env) <= allowed | {"__CF_USER_TEXT_ENCODING", "LC_CTYPE"}, sorted(set(env) - allowed)
         assert env["CUDA_VISIBLE_DEVICES"] == bound_env
+        assert {k: env[k] for k in LS.ENV_FIXED} == LS.ENV_FIXED
     finally:
         s.stop()
 
@@ -736,7 +738,21 @@ def test_s2c_forbidden_names_refused_from_spec_and_inherited_env(tmp_path, name)
     env = LS.child_environment(spec["env"], U[6], inherited={"PATH": "/bin", "SECRET": "s",
                                                              "CUDA_VISIBLE_DEVICES": U[1]})
     assert env == {"PATH": "/bin", "PYTHONPATH": spec["cwd"], "PYTHONNOUSERSITE": "1",
-                   "CUDA_VISIBLE_DEVICES": U[6]}
+                   "CUDA_VISIBLE_DEVICES": U[6], **LS.ENV_FIXED}
+
+
+def test_add100_offline_and_no_hub_kernels_are_fixed_values(tmp_path):
+    assert LS.ENV_FIXED == {"HF_HUB_OFFLINE": "1", "TRANSFORMERS_OFFLINE": "1", "USE_HUB_KERNELS": "NO"}
+    spec = _prod(_spec(tmp_path))
+    inherited = {"PATH": "/bin", "HF_HUB_OFFLINE": "0", "TRANSFORMERS_OFFLINE": "0", "USE_HUB_KERNELS": "YES"}
+    env = LS.child_environment(spec["env"], U[6], inherited=inherited)  # never inherited, always fixed
+    assert {k: env[k] for k in LS.ENV_FIXED} == LS.ENV_FIXED
+    same = LS.child_environment(dict(spec["env"], **LS.ENV_FIXED), U[6], inherited={"PATH": "/bin"})
+    assert same == env | {"PATH": "/bin"}
+    for name, bad in (("HF_HUB_OFFLINE", "0"), ("TRANSFORMERS_OFFLINE", ""), ("USE_HUB_KERNELS", "YES"),
+                      ("USE_HUB_KERNELS", "no")):
+        with pytest.raises(LS.LaneServiceError, match="fixed offline values"):
+            LS.child_environment(dict(spec["env"], **{name: bad}), U[6], inherited={"PATH": "/bin"})
 
 
 def test_s2c_start_refuses_a_forbidden_inherited_name_before_any_spawn(tmp_path, bound_env, monkeypatch):
@@ -766,7 +782,8 @@ def _llama_build(tmp_path):
     files.update({str(exe.parent / lib): LS.file_sha256(exe.parent / lib) for lib in LLAMA_LIBS})
     spec = {"name": "proposer", "argv": [str(exe), "-m", str(model), "--port", "18097"], "port": _free_port(),
             "ready_path": "/health", "exe_sha256": hashlib.sha256(exe.read_bytes()).hexdigest(),
-            "cwd": str(exe.parent), "files_sha256": files}
+            "cwd": str(exe.parent), "files_sha256": files,
+            "trees_sha256": {str(exe.parent): LS.tree_sha256(exe.parent)}}  # add. 99 R14
     return exe, model, spec
 
 
@@ -798,6 +815,18 @@ def test_c12_llama_server_cwd_is_bin_and_every_library_is_bound(tmp_path):
         (exe.parent / lib).unlink()
     with pytest.raises(LS.LaneServiceError, match="libllama"):
         LS.validate_specs([spec], production=True)
+
+
+def test_r14_llama_server_bin_is_bound_as_a_whole_tree_and_verified_at_start(tmp_path, bound_env):
+    exe, model, spec = _llama_build(tmp_path)
+    LS.validate_specs([spec], production=True)
+    with pytest.raises(LS.LaneServiceError, match="whole tree"):
+        LS.validate_specs([dict(spec, trees_sha256={})], production=True)
+    s = _services(tmp_path, [spec], production=True)  # validated with bin/ as it is now
+    (exe.parent / "notalib.txt").write_bytes(b"added after validation")  # not a lib*: no C12 per-file check
+    with pytest.raises(LS.LaneServiceError, match="is not the bound"):
+        s.start(bound_env)  # the whole-tree digest is re-hashed at start
+    assert not _port_open(spec["port"])
 
 
 def test_s3_llama_server_binds_its_model_file(tmp_path, bound_env):
