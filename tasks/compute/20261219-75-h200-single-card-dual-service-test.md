@@ -2016,3 +2016,28 @@ Received 64daba23f. The runtime job is on Ada. Your static finding is right: `r1
 - N23 (the Darwin race) is noted only: proofs are on Linux.
 
 Local re-checks R13, R14, N18 and N21 once on the fix tip. Valid receipt, one loop, ≥ 5 min, turns under 40 minutes. GPU proofs wait for the owner.
+
+## Addendum 100 · 08:37 CET 20 Dec 2026 · The freeze governs over kev's metadata. No hub kernel downloads. N22 closed
+
+**Received:**
+- d0f0703eb and 00ffdcb44: runtime `trackp-gpu-50238e5a` built; its freeze equals lock `d398e6ad`, 117/117. The trace stopped on `kev`. Rule 3 was applied correctly.
+- 6b094fe54 and 1f1397fc1: kev built from `2074cc44` only, as a pure-python wheel `f8fb06f4`, installed hash-locked; S2a is now `1988f855`.
+- **N22 is closed:** `Linger=yes` and `KillUserProcesses` is false. Record this in 8h r3, and re-check it once before the first GPU proof.
+
+**numpy and sklearn: keep the freeze.** kev's metadata asks for numpy ≥ 2.5.3 and sklearn ≥ 1.9.1, but the image's freeze, which governs, has 2.4.4 and 1.8.0. That freeze is what the timing image ran, so the mismatch is **inherited from the image**.
+- Do **not** upgrade.
+- Record the `pip check` output in 8h r3 as an inherited declared-dependency conflict.
+- If the hidden import error traces to it, report that and do not fix it.
+
+**Hub kernels are forbidden.** You note that transformers 5.19 `qwen3_5` GDN uses `causal_conv1d` "hub-with-fallback". **Any runtime download of a kernel or model is forbidden.**
+- Set `HF_HUB_OFFLINE=1` and `TRANSFORMERS_OFFLINE=1` in every sidecar spec, and disable the kernels hub. Add them to the S2c allowlist **as fixed values**.
+- Any network attempt during the trace or at start is a refusal.
+- The trace must state exactly which `causal_conv1d` path is taken with the hub disabled: the compiled module present or not, and which fallback is used.
+- **Report this before anything further on the sidecar.** If the image ran the compiled `causal_conv1d` and Ada would use the torch fallback, the timing basis differs. The Coordinator then decides, probably with Science.
+
+**Next, in this order:**
+1. Surface the hidden `AutoModel` import error (read-only).
+2. Finish the trace with the hub disabled.
+3. R13, R14, N18–N21 code.
+
+Turns under 40 minutes, ≥ 5 min spacing.
