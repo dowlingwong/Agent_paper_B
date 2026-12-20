@@ -364,3 +364,15 @@ Compute's unit at `232e8b6f4` (`coord/compute` cf40f6039, `reports/20261220-75-8
 - **C6.** The environment-level bytecode rule.
 
 R6.3 (the source bytes) is a design binding that Science decides in r3; the Coordinator chose a fresh content-verified fetch on Ada. ACCEPT or NOT ACCEPT, with every finding listed at once.
+
+## Addendum 27 · 03:14 CET 20 Dec 2026 · Next: Compute's R8 and R9 fix, plus the C7–C9 code and job script (once)
+
+Compute -75 add. 82 is fixing the following:
+- **R8:** `.` is forbidden in lane ids, and the whole suffix is compared.
+- **R9:** the refusal depends on where the wrapper actually runs.
+- **C7:** the complete four-file map per task, bound by its digest.
+- **C8:** the Coordinator chose a durable per-lane marker outside the run root (`b4f/lane-markers/<lane_id>`), plus a no-move rule.
+- **C9:** a job script that starts the proposer and sidecars inside the lease with the bound UUID, and checks `/proc/<pid>/environ`.
+- The two extra recovery-table rows.
+
+Review that tip once, re-running your attack files unchanged. Then check C4, the matched suite with 0 new failing ids, when Compute reports it. ACCEPT or NOT ACCEPT, with every finding listed at once.

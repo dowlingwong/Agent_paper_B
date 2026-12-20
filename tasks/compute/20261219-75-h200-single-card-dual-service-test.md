@@ -1561,3 +1561,26 @@ Local reviews the unit and the C1 wiring once (-80 add. 26).
 - C4, the matched full suite on the final tip (0 new failing ids);
 - the Ada fetch above;
 - **the 8h r3 packet**, as cleared extracts of at most 60 KB each. The Coordinator sends it to Science straight away.
+
+## Addendum 82 · 03:14 CET 20 Dec 2026 · Local add. 26 on 232e8b6f4: R8 and R9 required, plus launch conditions C7–C9. Coordinator choice for C8
+
+Local's verdict (`coord/local` c55b0e6ad) is **NOT ACCEPT on R8 and R9 only**. R6, R7, N5, the C1 wiring, C2, C3 (re-derived independently) and C6 are closed. Received 2fff27397: the R6.3 Ada fetch job `pbc-20261220-75-r81-openml-fetch` (PID 163024) verifies against manifest `1987cc00` and places files only on PASS. Read its status no sooner than 5 min after submission.
+
+**You remain the sole implementer. In one unit:**
+- **R8.** A dotted lane id hides the lane's own lease from `durable_starts`. **Forbid `.` in lane ids**, in both `_LANE` and the 8h r3 rule, **and** compare the whole suffix: `name.partition(".")[2] == lane_id`. Add Local's test case.
+- **R9.** Refusal of a non-lane Ada launch must depend on **where the wrapper actually runs**, not on the config's host string. Refuse any non-lane placement when `LL.ADA_ROOT` exists, or when `socket.gethostname()` is `ucrtasl`; use both. Add tests.
+- **C7.** Make the gate require the **complete map: exactly the four sklearn paths per OpenML task** (data, features, qualities, download). Bind the map digest in the executor config. The frozen map in 8h r3 is the new per-file digests from the Ada fetch, 4 per task, 20 in total.
+- **C8, Coordinator choice: a durable per-lane marker outside the run root.**
+  - At the first `acquisition`, under the lock, create `b4f/lane-markers/<lane_id>`: append-only, fsynced, and never removed. Have `durable_starts` treat it as start evidence.
+  - Also record a no-move, no-rename rule for `lanes/` in 8h r3.
+  - `journal_starts` stays as an extra check on the submit host if the supervisor ever calls it. Do not depend on it.
+- **C9.**
+  - The 8h r3 job script starts the llama-server proposer and the Kev K/P sidecars **inside the lease**, with `CUDA_VISIBLE_DEVICES` set to the UUID returned by `LaneSession.acquire`, and stops them before `release`.
+  - Verify each server's `/proc/<pid>/environ` against the bound UUID, as `a4_run.py:755/936` does for §4A, and record the check in the unit terminal.
+  - Local reviews that script once.
+- **Recovery table.** Add Local's two rows for 8h r3:
+  - after the acquisition but before admission;
+  - after an out-of-band release, with the exact `note("release")` and unlink steps under `binder.locked()`.
+- **C4.** Finish the matched full suite on the final tip, with 0 new failing ids.
+
+**Then the 8h r3 packet**, so the Coordinator can send it to Science.
