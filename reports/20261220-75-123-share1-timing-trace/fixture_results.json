@@ -1,0 +1,4485 @@
+{
+ "scenarios": {
+  "base": {
+   "fingerprint": {
+    "arms": {
+     "K": {
+      "actions_sha256": "dc698c7df0b79790a6c1ec8228738a3658ecedc4f5d5ed14d8539bfd27b08764",
+      "audit_gains_sha256": "2631d2a1e3d7465f3f3f898bf5ec48b0083f68b4b17fb97192f4a4620e10657a",
+      "audit_status": "COMPLETE",
+      "counts": {
+       "forecasts": 19,
+       "manager_calls": 21,
+       "runs": 20
+      },
+      "decisions_sha256": "13e8698ad663ec73b85b60f32d60d596903f6729f72a9b0185c8aaf48fc10a9e",
+      "ended_on": "worker_runs",
+      "endpoint_status": "PRESENT",
+      "failed_invalid": 0,
+      "fallback_calls": 0,
+      "final_config_sha256": "ad0ab88787447bc1fd0889c54fc1914aeb6dd7544d6af492e1b5e0cda7ed7543",
+      "n_actions": 62,
+      "n_decisions": 21,
+      "proposer_errors": 0,
+      "ran": true,
+      "retry_allowed": false,
+      "sidecar_calls_attempted": 19,
+      "status": "COMPLETE",
+      "stop_class": null,
+      "timing": {
+       "final_snapshot_sha256": "b0bf21375c860f529410a128eb448719abb77900abf5b07144f9bb451c5f84cc",
+       "ledger_sha256": "363f6e6c2a4ea3fcee4ddf9390a99dcac986974b6aba15bb2f75bd4597466d77",
+       "ledger_wall_clock_s": 0.0,
+       "sidecar_waiting_events": 0
+      }
+     },
+     "L": {
+      "actions_sha256": "64413ce0cd561510d88fad4a7d2b47e2ce8ddc4dfccaa91ab142851044dffb70",
+      "audit_gains_sha256": "ce6eff1aeb6624ef451eb731ffbf63346578dd3298ec483380a011c7da014cce",
+      "audit_status": "COMPLETE",
+      "counts": {
+       "forecasts": 0,
+       "manager_calls": 20,
+       "runs": 20
+      },
+      "decisions_sha256": "b477343c2e8de9629d06f1b4b1f9b066424e007ef876db36e0b294c2f856905d",
+      "ended_on": "worker_runs",
+      "endpoint_status": "PRESENT",
+      "failed_invalid": 0,
+      "fallback_calls": 0,
+      "final_config_sha256": "ba3fac9895d76fae465acb495d935a1961eddee6599340f36288082477cf89ca",
+      "n_actions": 60,
+      "n_decisions": 20,
+      "proposer_errors": 0,
+      "ran": true,
+      "retry_allowed": false,
+      "sidecar_calls_attempted": 0,
+      "status": "COMPLETE",
+      "stop_class": null,
+      "timing": {
+       "final_snapshot_sha256": "8d4e6ee295e28236f6a404c4db65527ec007d499f9eea53c14e4ea3755e6a716",
+       "ledger_sha256": "9b7b9914fa7a84f16c250838c3ffc95e1c697ac1ba1a8c5089804060b5111c49",
+       "ledger_wall_clock_s": 0.0,
+       "sidecar_waiting_events": 0
+      }
+     },
+     "P": {
+      "actions_sha256": "dc698c7df0b79790a6c1ec8228738a3658ecedc4f5d5ed14d8539bfd27b08764",
+      "audit_gains_sha256": "2631d2a1e3d7465f3f3f898bf5ec48b0083f68b4b17fb97192f4a4620e10657a",
+      "audit_status": "COMPLETE",
+      "counts": {
+       "forecasts": 19,
+       "manager_calls": 21,
+       "runs": 20
+      },
+      "decisions_sha256": "13e8698ad663ec73b85b60f32d60d596903f6729f72a9b0185c8aaf48fc10a9e",
+      "ended_on": "worker_runs",
+      "endpoint_status": "PRESENT",
+      "failed_invalid": 0,
+      "fallback_calls": 0,
+      "final_config_sha256": "ad0ab88787447bc1fd0889c54fc1914aeb6dd7544d6af492e1b5e0cda7ed7543",
+      "n_actions": 62,
+      "n_decisions": 21,
+      "proposer_errors": 0,
+      "ran": true,
+      "retry_allowed": false,
+      "sidecar_calls_attempted": 19,
+      "status": "COMPLETE",
+      "stop_class": null,
+      "timing": {
+       "final_snapshot_sha256": "a73793b9d1d620e58f0976657836f23c26081c335c5eb4ecb4aea74ac0fc9b21",
+       "ledger_sha256": "a5ce39c90f83ec911bdbe3b3dbaf4244fa2326ff78c60a5f7a883b8f3ec3e7ac",
+       "ledger_wall_clock_s": 0.0,
+       "sidecar_waiting_events": 0
+      }
+     },
+     "X": {
+      "actions_sha256": "dc698c7df0b79790a6c1ec8228738a3658ecedc4f5d5ed14d8539bfd27b08764",
+      "audit_gains_sha256": "2631d2a1e3d7465f3f3f898bf5ec48b0083f68b4b17fb97192f4a4620e10657a",
+      "audit_status": "COMPLETE",
+      "counts": {
+       "forecasts": 0,
+       "manager_calls": 21,
+       "runs": 20
+      },
+      "decisions_sha256": "13e8698ad663ec73b85b60f32d60d596903f6729f72a9b0185c8aaf48fc10a9e",
+      "ended_on": "worker_runs",
+      "endpoint_status": "PRESENT",
+      "failed_invalid": 0,
+      "fallback_calls": 0,
+      "final_config_sha256": "ad0ab88787447bc1fd0889c54fc1914aeb6dd7544d6af492e1b5e0cda7ed7543",
+      "n_actions": 62,
+      "n_decisions": 21,
+      "proposer_errors": 0,
+      "ran": true,
+      "retry_allowed": false,
+      "sidecar_calls_attempted": 0,
+      "status": "COMPLETE",
+      "stop_class": null,
+      "timing": {
+       "final_snapshot_sha256": "ed45cd497279edcb4564bb5ef74cb184fe1c0bcf019ab16b59d130ac37a25f27",
+       "ledger_sha256": "b9f5694bf0ea04bc57a15bf3f5b9edfaa0da17b4c82ca1591ceeb9ffbe449ff5",
+       "ledger_wall_clock_s": 0.0,
+       "sidecar_waiting_events": 0
+      }
+     }
+    },
+    "budget_stop_reason": null,
+    "budget_uncertain_card_s": 0.0,
+    "completed_arms": [
+     "K",
+     "P",
+     "L",
+     "X"
+    ],
+    "error": null,
+    "managers_built": [
+     "K",
+     "P",
+     "L",
+     "X"
+    ],
+    "order": [
+     "K",
+     "P",
+     "L",
+     "X"
+    ],
+    "runner_raised": null,
+    "stop_reason": null,
+    "unit_status": "complete"
+   },
+   "scenario": "base",
+   "vs_base": {
+    "K": {
+     "decision_fields_changed": [],
+     "recorded_timing_changed": []
+    },
+    "L": {
+     "decision_fields_changed": [],
+     "recorded_timing_changed": []
+    },
+    "P": {
+     "decision_fields_changed": [],
+     "recorded_timing_changed": []
+    },
+    "X": {
+     "decision_fields_changed": [],
+     "recorded_timing_changed": []
+    }
+   }
+  },
+  "base_repeat": {
+   "fingerprint": {
+    "arms": {
+     "K": {
+      "actions_sha256": "dc698c7df0b79790a6c1ec8228738a3658ecedc4f5d5ed14d8539bfd27b08764",
+      "audit_gains_sha256": "2631d2a1e3d7465f3f3f898bf5ec48b0083f68b4b17fb97192f4a4620e10657a",
+      "audit_status": "COMPLETE",
+      "counts": {
+       "forecasts": 19,
+       "manager_calls": 21,
+       "runs": 20
+      },
+      "decisions_sha256": "13e8698ad663ec73b85b60f32d60d596903f6729f72a9b0185c8aaf48fc10a9e",
+      "ended_on": "worker_runs",
+      "endpoint_status": "PRESENT",
+      "failed_invalid": 0,
+      "fallback_calls": 0,
+      "final_config_sha256": "ad0ab88787447bc1fd0889c54fc1914aeb6dd7544d6af492e1b5e0cda7ed7543",
+      "n_actions": 62,
+      "n_decisions": 21,
+      "proposer_errors": 0,
+      "ran": true,
+      "retry_allowed": false,
+      "sidecar_calls_attempted": 19,
+      "status": "COMPLETE",
+      "stop_class": null,
+      "timing": {
+       "final_snapshot_sha256": "9bb6deecb5704918f3ead45c45edf7d4873e74b5045ef299ebf608899e3fed12",
+       "ledger_sha256": "38612be8a289f8e583fa7c04706b83a342f56c8d87bf699b98c50c7d35d8becd",
+       "ledger_wall_clock_s": 0.0,
+       "sidecar_waiting_events": 0
+      }
+     },
+     "L": {
+      "actions_sha256": "64413ce0cd561510d88fad4a7d2b47e2ce8ddc4dfccaa91ab142851044dffb70",
+      "audit_gains_sha256": "ce6eff1aeb6624ef451eb731ffbf63346578dd3298ec483380a011c7da014cce",
+      "audit_status": "COMPLETE",
+      "counts": {
+       "forecasts": 0,
+       "manager_calls": 20,
+       "runs": 20
+      },
+      "decisions_sha256": "b477343c2e8de9629d06f1b4b1f9b066424e007ef876db36e0b294c2f856905d",
+      "ended_on": "worker_runs",
+      "endpoint_status": "PRESENT",
+      "failed_invalid": 0,
+      "fallback_calls": 0,
+      "final_config_sha256": "ba3fac9895d76fae465acb495d935a1961eddee6599340f36288082477cf89ca",
+      "n_actions": 60,
+      "n_decisions": 20,
+      "proposer_errors": 0,
+      "ran": true,
+      "retry_allowed": false,
+      "sidecar_calls_attempted": 0,
+      "status": "COMPLETE",
+      "stop_class": null,
+      "timing": {
+       "final_snapshot_sha256": "1e2a8ec41b571980505d5e0b809310f50bfc3cd7b8ead5589095d7a1bf1b6ab3",
+       "ledger_sha256": "644abd887d9bf68e22e8070e3eebd0b2fea517bfd01ca9816f5d7b0b751286a7",
+       "ledger_wall_clock_s": 0.0,
+       "sidecar_waiting_events": 0
+      }
+     },
+     "P": {
+      "actions_sha256": "dc698c7df0b79790a6c1ec8228738a3658ecedc4f5d5ed14d8539bfd27b08764",
+      "audit_gains_sha256": "2631d2a1e3d7465f3f3f898bf5ec48b0083f68b4b17fb97192f4a4620e10657a",
+      "audit_status": "COMPLETE",
+      "counts": {
+       "forecasts": 19,
+       "manager_calls": 21,
+       "runs": 20
+      },
+      "decisions_sha256": "13e8698ad663ec73b85b60f32d60d596903f6729f72a9b0185c8aaf48fc10a9e",
+      "ended_on": "worker_runs",
+      "endpoint_status": "PRESENT",
+      "failed_invalid": 0,
+      "fallback_calls": 0,
+      "final_config_sha256": "ad0ab88787447bc1fd0889c54fc1914aeb6dd7544d6af492e1b5e0cda7ed7543",
+      "n_actions": 62,
+      "n_decisions": 21,
+      "proposer_errors": 0,
+      "ran": true,
+      "retry_allowed": false,
+      "sidecar_calls_attempted": 19,
+      "status": "COMPLETE",
+      "stop_class": null,
+      "timing": {
+       "final_snapshot_sha256": "48973278e93e428a128e6e61ba02736c6e1780810aff57604d5a7ec20b55be00",
+       "ledger_sha256": "b56889fe048732f332f865b05c4da898415a375df542ac952100cea6d680f751",
+       "ledger_wall_clock_s": 0.0,
+       "sidecar_waiting_events": 0
+      }
+     },
+     "X": {
+      "actions_sha256": "dc698c7df0b79790a6c1ec8228738a3658ecedc4f5d5ed14d8539bfd27b08764",
+      "audit_gains_sha256": "2631d2a1e3d7465f3f3f898bf5ec48b0083f68b4b17fb97192f4a4620e10657a",
+      "audit_status": "COMPLETE",
+      "counts": {
+       "forecasts": 0,
+       "manager_calls": 21,
+       "runs": 20
+      },
+      "decisions_sha256": "13e8698ad663ec73b85b60f32d60d596903f6729f72a9b0185c8aaf48fc10a9e",
+      "ended_on": "worker_runs",
+      "endpoint_status": "PRESENT",
+      "failed_invalid": 0,
+      "fallback_calls": 0,
+      "final_config_sha256": "ad0ab88787447bc1fd0889c54fc1914aeb6dd7544d6af492e1b5e0cda7ed7543",
+      "n_actions": 62,
+      "n_decisions": 21,
+      "proposer_errors": 0,
+      "ran": true,
+      "retry_allowed": false,
+      "sidecar_calls_attempted": 0,
+      "status": "COMPLETE",
+      "stop_class": null,
+      "timing": {
+       "final_snapshot_sha256": "b3080354656ee3e67cceb005f62998630412b3f58d2201af1c0228b20430bc24",
+       "ledger_sha256": "5334cde4df51315427e2c7ca37aeb46f281a0a73f7cfcd6a87b6f51b582b9c14",
+       "ledger_wall_clock_s": 0.0,
+       "sidecar_waiting_events": 0
+      }
+     }
+    },
+    "budget_stop_reason": null,
+    "budget_uncertain_card_s": 0.0,
+    "completed_arms": [
+     "K",
+     "P",
+     "L",
+     "X"
+    ],
+    "error": null,
+    "managers_built": [
+     "K",
+     "P",
+     "L",
+     "X"
+    ],
+    "order": [
+     "K",
+     "P",
+     "L",
+     "X"
+    ],
+    "runner_raised": null,
+    "stop_reason": null,
+    "unit_status": "complete"
+   },
+   "scenario": "base_repeat",
+   "vs_base": {
+    "K": {
+     "decision_fields_changed": [],
+     "recorded_timing_changed": [
+      "ledger_sha256",
+      "final_snapshot_sha256"
+     ]
+    },
+    "L": {
+     "decision_fields_changed": [],
+     "recorded_timing_changed": [
+      "ledger_sha256",
+      "final_snapshot_sha256"
+     ]
+    },
+    "P": {
+     "decision_fields_changed": [],
+     "recorded_timing_changed": [
+      "ledger_sha256",
+      "final_snapshot_sha256"
+     ]
+    },
+    "X": {
+     "decision_fields_changed": [],
+     "recorded_timing_changed": [
+      "ledger_sha256",
+      "final_snapshot_sha256"
+     ]
+    }
+   }
+  },
+  "latency_x1.5": {
+   "fingerprint": {
+    "arms": {
+     "K": {
+      "actions_sha256": "dc698c7df0b79790a6c1ec8228738a3658ecedc4f5d5ed14d8539bfd27b08764",
+      "audit_gains_sha256": "2631d2a1e3d7465f3f3f898bf5ec48b0083f68b4b17fb97192f4a4620e10657a",
+      "audit_status": "COMPLETE",
+      "counts": {
+       "forecasts": 19,
+       "manager_calls": 21,
+       "runs": 20
+      },
+      "decisions_sha256": "13e8698ad663ec73b85b60f32d60d596903f6729f72a9b0185c8aaf48fc10a9e",
+      "ended_on": "worker_runs",
+      "endpoint_status": "PRESENT",
+      "failed_invalid": 0,
+      "fallback_calls": 0,
+      "final_config_sha256": "ad0ab88787447bc1fd0889c54fc1914aeb6dd7544d6af492e1b5e0cda7ed7543",
+      "n_actions": 62,
+      "n_decisions": 21,
+      "proposer_errors": 0,
+      "ran": true,
+      "retry_allowed": false,
+      "sidecar_calls_attempted": 19,
+      "status": "COMPLETE",
+      "stop_class": null,
+      "timing": {
+       "final_snapshot_sha256": "52bbd2f83677ccfde86ab08b0e74d859eca8812f1943e904f4aa2fc9ad72a9d4",
+       "ledger_sha256": "4e1b445883c26ef20e362434cc17f8cd9f8c1b659602e8cda546a4601f954cb9",
+       "ledger_wall_clock_s": 2.0,
+       "sidecar_waiting_events": 47
+      }
+     },
+     "L": {
+      "actions_sha256": "64413ce0cd561510d88fad4a7d2b47e2ce8ddc4dfccaa91ab142851044dffb70",
+      "audit_gains_sha256": "ce6eff1aeb6624ef451eb731ffbf63346578dd3298ec483380a011c7da014cce",
+      "audit_status": "COMPLETE",
+      "counts": {
+       "forecasts": 0,
+       "manager_calls": 20,
+       "runs": 20
+      },
+      "decisions_sha256": "b477343c2e8de9629d06f1b4b1f9b066424e007ef876db36e0b294c2f856905d",
+      "ended_on": "worker_runs",
+      "endpoint_status": "PRESENT",
+      "failed_invalid": 0,
+      "fallback_calls": 0,
+      "final_config_sha256": "ba3fac9895d76fae465acb495d935a1961eddee6599340f36288082477cf89ca",
+      "n_actions": 60,
+      "n_decisions": 20,
+      "proposer_errors": 0,
+      "ran": true,
+      "retry_allowed": false,
+      "sidecar_calls_attempted": 0,
+      "status": "COMPLETE",
+      "stop_class": null,
+      "timing": {
+       "final_snapshot_sha256": "3168524512e734e9830cfde41bb7947f393595eaf0189a355cc4536329b82e58",
+       "ledger_sha256": "55ae7e663bf706ee4b7bc0bd947c2875452ef3d8c098111f78c6ef065d6b22da",
+       "ledger_wall_clock_s": 0.0,
+       "sidecar_waiting_events": 0
+      }
+     },
+     "P": {
+      "actions_sha256": "dc698c7df0b79790a6c1ec8228738a3658ecedc4f5d5ed14d8539bfd27b08764",
+      "audit_gains_sha256": "2631d2a1e3d7465f3f3f898bf5ec48b0083f68b4b17fb97192f4a4620e10657a",
+      "audit_status": "COMPLETE",
+      "counts": {
+       "forecasts": 19,
+       "manager_calls": 21,
+       "runs": 20
+      },
+      "decisions_sha256": "13e8698ad663ec73b85b60f32d60d596903f6729f72a9b0185c8aaf48fc10a9e",
+      "ended_on": "worker_runs",
+      "endpoint_status": "PRESENT",
+      "failed_invalid": 0,
+      "fallback_calls": 0,
+      "final_config_sha256": "ad0ab88787447bc1fd0889c54fc1914aeb6dd7544d6af492e1b5e0cda7ed7543",
+      "n_actions": 62,
+      "n_decisions": 21,
+      "proposer_errors": 0,
+      "ran": true,
+      "retry_allowed": false,
+      "sidecar_calls_attempted": 19,
+      "status": "COMPLETE",
+      "stop_class": null,
+      "timing": {
+       "final_snapshot_sha256": "0b58ed365cb4fca6cbfbf12f5d850b3d5496c2d46c82349997be4570dd9450e9",
+       "ledger_sha256": "982fbde39d592e29305c697b40f23a5a087648566039f7bf0acc438889800809",
+       "ledger_wall_clock_s": 1.0,
+       "sidecar_waiting_events": 46
+      }
+     },
+     "X": {
+      "actions_sha256": "dc698c7df0b79790a6c1ec8228738a3658ecedc4f5d5ed14d8539bfd27b08764",
+      "audit_gains_sha256": "2631d2a1e3d7465f3f3f898bf5ec48b0083f68b4b17fb97192f4a4620e10657a",
+      "audit_status": "COMPLETE",
+      "counts": {
+       "forecasts": 0,
+       "manager_calls": 21,
+       "runs": 20
+      },
+      "decisions_sha256": "13e8698ad663ec73b85b60f32d60d596903f6729f72a9b0185c8aaf48fc10a9e",
+      "ended_on": "worker_runs",
+      "endpoint_status": "PRESENT",
+      "failed_invalid": 0,
+      "fallback_calls": 0,
+      "final_config_sha256": "ad0ab88787447bc1fd0889c54fc1914aeb6dd7544d6af492e1b5e0cda7ed7543",
+      "n_actions": 62,
+      "n_decisions": 21,
+      "proposer_errors": 0,
+      "ran": true,
+      "retry_allowed": false,
+      "sidecar_calls_attempted": 0,
+      "status": "COMPLETE",
+      "stop_class": null,
+      "timing": {
+       "final_snapshot_sha256": "b19eb599f4609a08d970c12691895f4db42c80c15d2ab8a8876d54f4f3b80f9e",
+       "ledger_sha256": "9df7cdfc96f65ee788ddcd3f8f4c9f037a435f488a19cc0f856de918a5d11dd3",
+       "ledger_wall_clock_s": 1.0,
+       "sidecar_waiting_events": 0
+      }
+     }
+    },
+    "budget_stop_reason": null,
+    "budget_uncertain_card_s": 0.0,
+    "completed_arms": [
+     "K",
+     "P",
+     "L",
+     "X"
+    ],
+    "error": null,
+    "managers_built": [
+     "K",
+     "P",
+     "L",
+     "X"
+    ],
+    "order": [
+     "K",
+     "P",
+     "L",
+     "X"
+    ],
+    "runner_raised": null,
+    "stop_reason": null,
+    "unit_status": "complete"
+   },
+   "scenario": "latency_x1.5",
+   "vs_base": {
+    "K": {
+     "decision_fields_changed": [],
+     "recorded_timing_changed": [
+      "ledger_wall_clock_s",
+      "sidecar_waiting_events",
+      "ledger_sha256",
+      "final_snapshot_sha256"
+     ]
+    },
+    "L": {
+     "decision_fields_changed": [],
+     "recorded_timing_changed": [
+      "ledger_sha256",
+      "final_snapshot_sha256"
+     ]
+    },
+    "P": {
+     "decision_fields_changed": [],
+     "recorded_timing_changed": [
+      "ledger_wall_clock_s",
+      "sidecar_waiting_events",
+      "ledger_sha256",
+      "final_snapshot_sha256"
+     ]
+    },
+    "X": {
+     "decision_fields_changed": [],
+     "recorded_timing_changed": [
+      "ledger_wall_clock_s",
+      "ledger_sha256",
+      "final_snapshot_sha256"
+     ]
+    }
+   }
+  },
+  "latency_x3.0": {
+   "fingerprint": {
+    "arms": {
+     "K": {
+      "actions_sha256": "dc698c7df0b79790a6c1ec8228738a3658ecedc4f5d5ed14d8539bfd27b08764",
+      "audit_gains_sha256": "2631d2a1e3d7465f3f3f898bf5ec48b0083f68b4b17fb97192f4a4620e10657a",
+      "audit_status": "COMPLETE",
+      "counts": {
+       "forecasts": 19,
+       "manager_calls": 21,
+       "runs": 20
+      },
+      "decisions_sha256": "13e8698ad663ec73b85b60f32d60d596903f6729f72a9b0185c8aaf48fc10a9e",
+      "ended_on": "worker_runs",
+      "endpoint_status": "PRESENT",
+      "failed_invalid": 0,
+      "fallback_calls": 0,
+      "final_config_sha256": "ad0ab88787447bc1fd0889c54fc1914aeb6dd7544d6af492e1b5e0cda7ed7543",
+      "n_actions": 62,
+      "n_decisions": 21,
+      "proposer_errors": 0,
+      "ran": true,
+      "retry_allowed": false,
+      "sidecar_calls_attempted": 19,
+      "status": "COMPLETE",
+      "stop_class": null,
+      "timing": {
+       "final_snapshot_sha256": "54d20e32f820329d466173f678ec2251ce0cb036cf3e01b65ca4a90f9300c24f",
+       "ledger_sha256": "2e01b3232eceb547773bae27341be289edb14270c2d1dd8c61f85c1d79a43fe4",
+       "ledger_wall_clock_s": 2.0,
+       "sidecar_waiting_events": 93
+      }
+     },
+     "L": {
+      "actions_sha256": "64413ce0cd561510d88fad4a7d2b47e2ce8ddc4dfccaa91ab142851044dffb70",
+      "audit_gains_sha256": "ce6eff1aeb6624ef451eb731ffbf63346578dd3298ec483380a011c7da014cce",
+      "audit_status": "COMPLETE",
+      "counts": {
+       "forecasts": 0,
+       "manager_calls": 20,
+       "runs": 20
+      },
+      "decisions_sha256": "b477343c2e8de9629d06f1b4b1f9b066424e007ef876db36e0b294c2f856905d",
+      "ended_on": "worker_runs",
+      "endpoint_status": "PRESENT",
+      "failed_invalid": 0,
+      "fallback_calls": 0,
+      "final_config_sha256": "ba3fac9895d76fae465acb495d935a1961eddee6599340f36288082477cf89ca",
+      "n_actions": 60,
+      "n_decisions": 20,
+      "proposer_errors": 0,
+      "ran": true,
+      "retry_allowed": false,
+      "sidecar_calls_attempted": 0,
+      "status": "COMPLETE",
+      "stop_class": null,
+      "timing": {
+       "final_snapshot_sha256": "45b3fab81b0a558f402e68314830b0d392075fbbf55771efd44bc64e8e10dd83",
+       "ledger_sha256": "4cb33fffaae8b9c9e3a886f4a871d4c266bcb52731b3dfe24e676b27a30d7bb5",
+       "ledger_wall_clock_s": 2.0,
+       "sidecar_waiting_events": 0
+      }
+     },
+     "P": {
+      "actions_sha256": "dc698c7df0b79790a6c1ec8228738a3658ecedc4f5d5ed14d8539bfd27b08764",
+      "audit_gains_sha256": "2631d2a1e3d7465f3f3f898bf5ec48b0083f68b4b17fb97192f4a4620e10657a",
+      "audit_status": "COMPLETE",
+      "counts": {
+       "forecasts": 19,
+       "manager_calls": 21,
+       "runs": 20
+      },
+      "decisions_sha256": "13e8698ad663ec73b85b60f32d60d596903f6729f72a9b0185c8aaf48fc10a9e",
+      "ended_on": "worker_runs",
+      "endpoint_status": "PRESENT",
+      "failed_invalid": 0,
+      "fallback_calls": 0,
+      "final_config_sha256": "ad0ab88787447bc1fd0889c54fc1914aeb6dd7544d6af492e1b5e0cda7ed7543",
+      "n_actions": 62,
+      "n_decisions": 21,
+      "proposer_errors": 0,
+      "ran": true,
+      "retry_allowed": false,
+      "sidecar_calls_attempted": 19,
+      "status": "COMPLETE",
+      "stop_class": null,
+      "timing": {
+       "final_snapshot_sha256": "2427d58cdefa74e091779c7a1c3ebf684af596412e438b79b5f073d1a3d01056",
+       "ledger_sha256": "1e6a488fe4a9df2438c4138ce599c7a80d44bf29bc946ccc756415b283bc5e77",
+       "ledger_wall_clock_s": 2.0,
+       "sidecar_waiting_events": 95
+      }
+     },
+     "X": {
+      "actions_sha256": "dc698c7df0b79790a6c1ec8228738a3658ecedc4f5d5ed14d8539bfd27b08764",
+      "audit_gains_sha256": "2631d2a1e3d7465f3f3f898bf5ec48b0083f68b4b17fb97192f4a4620e10657a",
+      "audit_status": "COMPLETE",
+      "counts": {
+       "forecasts": 0,
+       "manager_calls": 21,
+       "runs": 20
+      },
+      "decisions_sha256": "13e8698ad663ec73b85b60f32d60d596903f6729f72a9b0185c8aaf48fc10a9e",
+      "ended_on": "worker_runs",
+      "endpoint_status": "PRESENT",
+      "failed_invalid": 0,
+      "fallback_calls": 0,
+      "final_config_sha256": "ad0ab88787447bc1fd0889c54fc1914aeb6dd7544d6af492e1b5e0cda7ed7543",
+      "n_actions": 62,
+      "n_decisions": 21,
+      "proposer_errors": 0,
+      "ran": true,
+      "retry_allowed": false,
+      "sidecar_calls_attempted": 0,
+      "status": "COMPLETE",
+      "stop_class": null,
+      "timing": {
+       "final_snapshot_sha256": "f63af7feac5a4abaed553e93dd32725f4ad4b2fff572eb5f363c00b0271bf361",
+       "ledger_sha256": "580cf3ef97f651ca57527671479087e0ca7cb522e973b16494f00f7d971f1929",
+       "ledger_wall_clock_s": 0.0,
+       "sidecar_waiting_events": 0
+      }
+     }
+    },
+    "budget_stop_reason": null,
+    "budget_uncertain_card_s": 0.0,
+    "completed_arms": [
+     "K",
+     "P",
+     "L",
+     "X"
+    ],
+    "error": null,
+    "managers_built": [
+     "K",
+     "P",
+     "L",
+     "X"
+    ],
+    "order": [
+     "K",
+     "P",
+     "L",
+     "X"
+    ],
+    "runner_raised": null,
+    "stop_reason": null,
+    "unit_status": "complete"
+   },
+   "scenario": "latency_x3.0",
+   "vs_base": {
+    "K": {
+     "decision_fields_changed": [],
+     "recorded_timing_changed": [
+      "ledger_wall_clock_s",
+      "sidecar_waiting_events",
+      "ledger_sha256",
+      "final_snapshot_sha256"
+     ]
+    },
+    "L": {
+     "decision_fields_changed": [],
+     "recorded_timing_changed": [
+      "ledger_wall_clock_s",
+      "ledger_sha256",
+      "final_snapshot_sha256"
+     ]
+    },
+    "P": {
+     "decision_fields_changed": [],
+     "recorded_timing_changed": [
+      "ledger_wall_clock_s",
+      "sidecar_waiting_events",
+      "ledger_sha256",
+      "final_snapshot_sha256"
+     ]
+    },
+    "X": {
+     "decision_fields_changed": [],
+     "recorded_timing_changed": [
+      "ledger_sha256",
+      "final_snapshot_sha256"
+     ]
+    }
+   }
+  },
+  "monitoring_gap_31s": {
+   "fingerprint": {
+    "arms": {
+     "K": {
+      "actions_sha256": "dc698c7df0b79790a6c1ec8228738a3658ecedc4f5d5ed14d8539bfd27b08764",
+      "audit_gains_sha256": "2631d2a1e3d7465f3f3f898bf5ec48b0083f68b4b17fb97192f4a4620e10657a",
+      "audit_status": "COMPLETE",
+      "counts": {
+       "forecasts": 19,
+       "manager_calls": 21,
+       "runs": 20
+      },
+      "decisions_sha256": "13e8698ad663ec73b85b60f32d60d596903f6729f72a9b0185c8aaf48fc10a9e",
+      "ended_on": "worker_runs",
+      "endpoint_status": "PRESENT",
+      "failed_invalid": 0,
+      "fallback_calls": 0,
+      "final_config_sha256": "ad0ab88787447bc1fd0889c54fc1914aeb6dd7544d6af492e1b5e0cda7ed7543",
+      "n_actions": 62,
+      "n_decisions": 21,
+      "proposer_errors": 0,
+      "ran": true,
+      "retry_allowed": false,
+      "sidecar_calls_attempted": 19,
+      "status": "COMPLETE",
+      "stop_class": null,
+      "timing": {
+       "final_snapshot_sha256": "e608943fddfb710567f711686c8113297a3cf0cf126fd42e7e61b54797d81ac5",
+       "ledger_sha256": "dc0ce1c924ae4878fc20adb3f43a3bce9cab9a7859262942658a5946b15c2028",
+       "ledger_wall_clock_s": 1.0,
+       "sidecar_waiting_events": 0
+      }
+     },
+     "L": {
+      "actions_sha256": "64413ce0cd561510d88fad4a7d2b47e2ce8ddc4dfccaa91ab142851044dffb70",
+      "audit_gains_sha256": "ce6eff1aeb6624ef451eb731ffbf63346578dd3298ec483380a011c7da014cce",
+      "audit_status": "COMPLETE",
+      "counts": {
+       "forecasts": 0,
+       "manager_calls": 20,
+       "runs": 20
+      },
+      "decisions_sha256": "b477343c2e8de9629d06f1b4b1f9b066424e007ef876db36e0b294c2f856905d",
+      "ended_on": "worker_runs",
+      "endpoint_status": "PRESENT",
+      "failed_invalid": 0,
+      "fallback_calls": 0,
+      "final_config_sha256": "ba3fac9895d76fae465acb495d935a1961eddee6599340f36288082477cf89ca",
+      "n_actions": 60,
+      "n_decisions": 20,
+      "proposer_errors": 0,
+      "ran": true,
+      "retry_allowed": false,
+      "sidecar_calls_attempted": 0,
+      "status": "COMPLETE",
+      "stop_class": null,
+      "timing": {
+       "final_snapshot_sha256": "4bc43353bcc009b510252e48f95453bd230466d88e49737952d4f10625c2f088",
+       "ledger_sha256": "23d6a5af1ec7246df0b4a1bc6aaa64f6b91f3251413945c5dc340b7b022da4e8",
+       "ledger_wall_clock_s": 0.0,
+       "sidecar_waiting_events": 0
+      }
+     },
+     "P": {
+      "actions_sha256": "dc698c7df0b79790a6c1ec8228738a3658ecedc4f5d5ed14d8539bfd27b08764",
+      "audit_gains_sha256": "2631d2a1e3d7465f3f3f898bf5ec48b0083f68b4b17fb97192f4a4620e10657a",
+      "audit_status": "COMPLETE",
+      "counts": {
+       "forecasts": 19,
+       "manager_calls": 21,
+       "runs": 20
+      },
+      "decisions_sha256": "13e8698ad663ec73b85b60f32d60d596903f6729f72a9b0185c8aaf48fc10a9e",
+      "ended_on": "worker_runs",
+      "endpoint_status": "PRESENT",
+      "failed_invalid": 0,
+      "fallback_calls": 0,
+      "final_config_sha256": "ad0ab88787447bc1fd0889c54fc1914aeb6dd7544d6af492e1b5e0cda7ed7543",
+      "n_actions": 62,
+      "n_decisions": 21,
+      "proposer_errors": 0,
+      "ran": true,
+      "retry_allowed": false,
+      "sidecar_calls_attempted": 19,
+      "status": "COMPLETE",
+      "stop_class": null,
+      "timing": {
+       "final_snapshot_sha256": "a83de171c8a221b586de660f30bdbe18b6adf6428511f7df78b15282bf23cda7",
+       "ledger_sha256": "606ca22fbf24addcfeebc889f05f3f589b04f07211da462b3fe2be5cdbc5678b",
+       "ledger_wall_clock_s": 0.0,
+       "sidecar_waiting_events": 0
+      }
+     },
+     "X": {
+      "actions_sha256": "dc698c7df0b79790a6c1ec8228738a3658ecedc4f5d5ed14d8539bfd27b08764",
+      "audit_gains_sha256": "2631d2a1e3d7465f3f3f898bf5ec48b0083f68b4b17fb97192f4a4620e10657a",
+      "audit_status": "COMPLETE",
+      "counts": {
+       "forecasts": 0,
+       "manager_calls": 21,
+       "runs": 20
+      },
+      "decisions_sha256": "13e8698ad663ec73b85b60f32d60d596903f6729f72a9b0185c8aaf48fc10a9e",
+      "ended_on": "worker_runs",
+      "endpoint_status": "PRESENT",
+      "failed_invalid": 0,
+      "fallback_calls": 0,
+      "final_config_sha256": "ad0ab88787447bc1fd0889c54fc1914aeb6dd7544d6af492e1b5e0cda7ed7543",
+      "n_actions": 62,
+      "n_decisions": 21,
+      "proposer_errors": 0,
+      "ran": true,
+      "retry_allowed": false,
+      "sidecar_calls_attempted": 0,
+      "status": "COMPLETE",
+      "stop_class": null,
+      "timing": {
+       "final_snapshot_sha256": "35a148093b0540148e58b05078506a5f4bfc5e746bdbd695db828b0d0faea1ed",
+       "ledger_sha256": "460e527e63ab2544574ac86d4a6c98c759a217817636d3fe1019f88f5327e00e",
+       "ledger_wall_clock_s": 1.0,
+       "sidecar_waiting_events": 0
+      }
+     }
+    },
+    "budget_stop_reason": null,
+    "budget_uncertain_card_s": 131.7125036669895,
+    "completed_arms": [
+     "K",
+     "P",
+     "L",
+     "X"
+    ],
+    "error": null,
+    "managers_built": [
+     "K",
+     "P",
+     "L",
+     "X"
+    ],
+    "order": [
+     "K",
+     "P",
+     "L",
+     "X"
+    ],
+    "runner_raised": null,
+    "stop_reason": null,
+    "unit_status": "complete"
+   },
+   "scenario": "monitoring_gap_31s",
+   "vs_base": {
+    "K": {
+     "decision_fields_changed": [],
+     "recorded_timing_changed": [
+      "ledger_wall_clock_s",
+      "ledger_sha256",
+      "final_snapshot_sha256"
+     ]
+    },
+    "L": {
+     "decision_fields_changed": [],
+     "recorded_timing_changed": [
+      "ledger_sha256",
+      "final_snapshot_sha256"
+     ]
+    },
+    "P": {
+     "decision_fields_changed": [],
+     "recorded_timing_changed": [
+      "ledger_sha256",
+      "final_snapshot_sha256"
+     ]
+    },
+    "X": {
+     "decision_fields_changed": [],
+     "recorded_timing_changed": [
+      "ledger_wall_clock_s",
+      "ledger_sha256",
+      "final_snapshot_sha256"
+     ]
+    }
+   }
+  },
+  "monitoring_invalid": {
+   "fingerprint": {
+    "arms": {
+     "K": {
+      "actions_sha256": "dc698c7df0b79790a6c1ec8228738a3658ecedc4f5d5ed14d8539bfd27b08764",
+      "audit_gains_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "audit_status": null,
+      "counts": {
+       "forecasts": 19,
+       "manager_calls": 21,
+       "runs": 20
+      },
+      "decisions_sha256": "13e8698ad663ec73b85b60f32d60d596903f6729f72a9b0185c8aaf48fc10a9e",
+      "ended_on": "worker_runs",
+      "endpoint_status": "PRESENT",
+      "failed_invalid": 0,
+      "fallback_calls": 0,
+      "final_config_sha256": null,
+      "n_actions": 62,
+      "n_decisions": 21,
+      "proposer_errors": 0,
+      "ran": true,
+      "retry_allowed": false,
+      "sidecar_calls_attempted": 19,
+      "status": "COMPLETE",
+      "stop_class": null,
+      "timing": {
+       "final_snapshot_sha256": "b97a3267834d334e86c5957cb022483cfbe2b849b0312b9ca7cb004ac5312520",
+       "ledger_sha256": "a77f1195f4703a1de721b68cf9d483724747692106469910e6d20113e338796a",
+       "ledger_wall_clock_s": 0.0,
+       "sidecar_waiting_events": 0
+      }
+     },
+     "L": {
+      "ran": false
+     },
+     "P": {
+      "actions_sha256": "dc698c7df0b79790a6c1ec8228738a3658ecedc4f5d5ed14d8539bfd27b08764",
+      "audit_gains_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "audit_status": null,
+      "counts": {
+       "forecasts": 19,
+       "manager_calls": 21,
+       "runs": 20
+      },
+      "decisions_sha256": "13e8698ad663ec73b85b60f32d60d596903f6729f72a9b0185c8aaf48fc10a9e",
+      "ended_on": "worker_runs",
+      "endpoint_status": "PRESENT",
+      "failed_invalid": 0,
+      "fallback_calls": 0,
+      "final_config_sha256": null,
+      "n_actions": 62,
+      "n_decisions": 21,
+      "proposer_errors": 0,
+      "ran": true,
+      "retry_allowed": false,
+      "sidecar_calls_attempted": 19,
+      "status": "COMPLETE",
+      "stop_class": null,
+      "timing": {
+       "final_snapshot_sha256": "2dc9adaa0c11d2bb34e106a33686b543fecf650cdb09736cecbf7da557fa4a90",
+       "ledger_sha256": "a24894fc4a99637abba362f91e4a18ccb2b4675a7e30c9249f11ed7287f0fcf2",
+       "ledger_wall_clock_s": 0.0,
+       "sidecar_waiting_events": 0
+      }
+     },
+     "X": {
+      "ran": false
+     }
+    },
+    "budget_stop_reason": "budget_stop_invalid_or_untrusted_telemetry",
+    "budget_uncertain_card_s": 1.2533321669325233,
+    "completed_arms": [
+     "K",
+     "P"
+    ],
+    "error": null,
+    "managers_built": [
+     "K",
+     "P"
+    ],
+    "order": [
+     "K",
+     "P",
+     "L",
+     "X"
+    ],
+    "runner_raised": null,
+    "stop_reason": "invalid_or_untrusted_telemetry",
+    "unit_status": "stopped"
+   },
+   "scenario": "monitoring_invalid",
+   "vs_base": {
+    "K": {
+     "decision_fields_changed": [
+      "audit_status",
+      "audit_gains_sha256",
+      "final_config_sha256"
+     ],
+     "recorded_timing_changed": [
+      "ledger_sha256",
+      "final_snapshot_sha256"
+     ]
+    },
+    "L": {
+     "decision_fields_changed": [
+      "ran",
+      "status",
+      "retry_allowed",
+      "ended_on",
+      "endpoint_status",
+      "counts",
+      "sidecar_calls_attempted",
+      "fallback_calls",
+      "proposer_errors",
+      "decisions_sha256",
+      "n_decisions",
+      "failed_invalid",
+      "actions_sha256",
+      "n_actions",
+      "audit_status",
+      "audit_gains_sha256",
+      "final_config_sha256"
+     ],
+     "recorded_timing_changed": [
+      "ledger_wall_clock_s",
+      "sidecar_waiting_events",
+      "ledger_sha256",
+      "final_snapshot_sha256"
+     ]
+    },
+    "P": {
+     "decision_fields_changed": [
+      "audit_status",
+      "audit_gains_sha256",
+      "final_config_sha256"
+     ],
+     "recorded_timing_changed": [
+      "ledger_sha256",
+      "final_snapshot_sha256"
+     ]
+    },
+    "X": {
+     "decision_fields_changed": [
+      "ran",
+      "status",
+      "retry_allowed",
+      "ended_on",
+      "endpoint_status",
+      "counts",
+      "sidecar_calls_attempted",
+      "fallback_calls",
+      "proposer_errors",
+      "decisions_sha256",
+      "n_decisions",
+      "failed_invalid",
+      "actions_sha256",
+      "n_actions",
+      "audit_status",
+      "audit_gains_sha256",
+      "final_config_sha256"
+     ],
+     "recorded_timing_changed": [
+      "ledger_wall_clock_s",
+      "sidecar_waiting_events",
+      "ledger_sha256",
+      "final_snapshot_sha256"
+     ]
+    }
+   }
+  },
+  "proposer_timeout_K": {
+   "fingerprint": {
+    "arms": {
+     "K": {
+      "actions_sha256": "1d422f97196200637bbe5253bdc1a956b15bbc2e9c7dc1c91dbba235e4d734aa",
+      "audit_gains_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "audit_status": "MISSING_ENDPOINT",
+      "counts": {
+       "forecasts": 3,
+       "manager_calls": 5,
+       "runs": 4
+      },
+      "decisions_sha256": "0b6c66b913f7b860fdbdbf0c135a17ba53ed7f58a5b45cc463f706c48fddab92",
+      "ended_on": "stop",
+      "endpoint_status": "PRESENT",
+      "failed_invalid": 0,
+      "fallback_calls": 0,
+      "final_config_sha256": null,
+      "n_actions": 13,
+      "n_decisions": 4,
+      "proposer_errors": 0,
+      "ran": true,
+      "retry_allowed": true,
+      "sidecar_calls_attempted": 3,
+      "status": "INFRASTRUCTURE_STOP",
+      "stop_class": "service_lost",
+      "timing": {
+       "final_snapshot_sha256": "3c8d7bd7caf3331745c4831c465917c41d6484178e7c9fa3e760c9c86927a104",
+       "ledger_sha256": "33fa36f2d0da051df683a76c99743d8d6f7b3477127cb6076b6a4013ce7755c1",
+       "ledger_wall_clock_s": 0.0,
+       "sidecar_waiting_events": 0
+      }
+     },
+     "L": {
+      "actions_sha256": "64413ce0cd561510d88fad4a7d2b47e2ce8ddc4dfccaa91ab142851044dffb70",
+      "audit_gains_sha256": "ce6eff1aeb6624ef451eb731ffbf63346578dd3298ec483380a011c7da014cce",
+      "audit_status": "COMPLETE",
+      "counts": {
+       "forecasts": 0,
+       "manager_calls": 20,
+       "runs": 20
+      },
+      "decisions_sha256": "b477343c2e8de9629d06f1b4b1f9b066424e007ef876db36e0b294c2f856905d",
+      "ended_on": "worker_runs",
+      "endpoint_status": "PRESENT",
+      "failed_invalid": 0,
+      "fallback_calls": 0,
+      "final_config_sha256": "ba3fac9895d76fae465acb495d935a1961eddee6599340f36288082477cf89ca",
+      "n_actions": 60,
+      "n_decisions": 20,
+      "proposer_errors": 0,
+      "ran": true,
+      "retry_allowed": false,
+      "sidecar_calls_attempted": 0,
+      "status": "COMPLETE",
+      "stop_class": null,
+      "timing": {
+       "final_snapshot_sha256": "048999b7669e817283d38e75599790bc0a7ab2d77d45f45ff24fc67f7b6a5aaa",
+       "ledger_sha256": "1b720b31f5aff632ab59ff9aa513648cd68e89655074cb2d1474e4a47da569a7",
+       "ledger_wall_clock_s": 1.0,
+       "sidecar_waiting_events": 0
+      }
+     },
+     "P": {
+      "actions_sha256": "dc698c7df0b79790a6c1ec8228738a3658ecedc4f5d5ed14d8539bfd27b08764",
+      "audit_gains_sha256": "2631d2a1e3d7465f3f3f898bf5ec48b0083f68b4b17fb97192f4a4620e10657a",
+      "audit_status": "COMPLETE",
+      "counts": {
+       "forecasts": 19,
+       "manager_calls": 21,
+       "runs": 20
+      },
+      "decisions_sha256": "13e8698ad663ec73b85b60f32d60d596903f6729f72a9b0185c8aaf48fc10a9e",
+      "ended_on": "worker_runs",
+      "endpoint_status": "PRESENT",
+      "failed_invalid": 0,
+      "fallback_calls": 0,
+      "final_config_sha256": "ad0ab88787447bc1fd0889c54fc1914aeb6dd7544d6af492e1b5e0cda7ed7543",
+      "n_actions": 62,
+      "n_decisions": 21,
+      "proposer_errors": 0,
+      "ran": true,
+      "retry_allowed": false,
+      "sidecar_calls_attempted": 19,
+      "status": "COMPLETE",
+      "stop_class": null,
+      "timing": {
+       "final_snapshot_sha256": "23166849f861af22c227d046d98f5b439224c6233694e6f33e256b2b2120522f",
+       "ledger_sha256": "05a70fba89eb5ed418315a33aa94f876928f3bb26a6dff3226d5e53d02607ac3",
+       "ledger_wall_clock_s": 0.0,
+       "sidecar_waiting_events": 0
+      }
+     },
+     "X": {
+      "actions_sha256": "dc698c7df0b79790a6c1ec8228738a3658ecedc4f5d5ed14d8539bfd27b08764",
+      "audit_gains_sha256": "2631d2a1e3d7465f3f3f898bf5ec48b0083f68b4b17fb97192f4a4620e10657a",
+      "audit_status": "COMPLETE",
+      "counts": {
+       "forecasts": 0,
+       "manager_calls": 21,
+       "runs": 20
+      },
+      "decisions_sha256": "13e8698ad663ec73b85b60f32d60d596903f6729f72a9b0185c8aaf48fc10a9e",
+      "ended_on": "worker_runs",
+      "endpoint_status": "PRESENT",
+      "failed_invalid": 0,
+      "fallback_calls": 0,
+      "final_config_sha256": "ad0ab88787447bc1fd0889c54fc1914aeb6dd7544d6af492e1b5e0cda7ed7543",
+      "n_actions": 62,
+      "n_decisions": 21,
+      "proposer_errors": 0,
+      "ran": true,
+      "retry_allowed": false,
+      "sidecar_calls_attempted": 0,
+      "status": "COMPLETE",
+      "stop_class": null,
+      "timing": {
+       "final_snapshot_sha256": "94e7e6cffbd97755f31a1f5ce7a576f40a1df33152c57bb3df95a6570be9a529",
+       "ledger_sha256": "2bf8e100c5f9b4afe43ab2bf251478b89e8eea4abece9df0f43a02784cf61989",
+       "ledger_wall_clock_s": 0.0,
+       "sidecar_waiting_events": 0
+      }
+     }
+    },
+    "budget_stop_reason": "budget_stop_interrupted",
+    "budget_uncertain_card_s": 0.0,
+    "completed_arms": [
+     "P",
+     "L",
+     "X"
+    ],
+    "error": null,
+    "managers_built": [
+     "K",
+     "P",
+     "L",
+     "X"
+    ],
+    "order": [
+     "K",
+     "P",
+     "L",
+     "X"
+    ],
+    "runner_raised": null,
+    "stop_reason": null,
+    "unit_status": "interrupted"
+   },
+   "scenario": "proposer_timeout_K",
+   "vs_base": {
+    "K": {
+     "decision_fields_changed": [
+      "status",
+      "stop_class",
+      "retry_allowed",
+      "ended_on",
+      "counts",
+      "sidecar_calls_attempted",
+      "decisions_sha256",
+      "n_decisions",
+      "actions_sha256",
+      "n_actions",
+      "audit_status",
+      "audit_gains_sha256",
+      "final_config_sha256"
+     ],
+     "recorded_timing_changed": [
+      "ledger_sha256",
+      "final_snapshot_sha256"
+     ]
+    },
+    "L": {
+     "decision_fields_changed": [],
+     "recorded_timing_changed": [
+      "ledger_wall_clock_s",
+      "ledger_sha256",
+      "final_snapshot_sha256"
+     ]
+    },
+    "P": {
+     "decision_fields_changed": [],
+     "recorded_timing_changed": [
+      "ledger_sha256",
+      "final_snapshot_sha256"
+     ]
+    },
+    "X": {
+     "decision_fields_changed": [],
+     "recorded_timing_changed": [
+      "ledger_sha256",
+      "final_snapshot_sha256"
+     ]
+    }
+   }
+  },
+  "proposer_timeout_L": {
+   "fingerprint": {
+    "arms": {
+     "K": {
+      "actions_sha256": "dc698c7df0b79790a6c1ec8228738a3658ecedc4f5d5ed14d8539bfd27b08764",
+      "audit_gains_sha256": "2631d2a1e3d7465f3f3f898bf5ec48b0083f68b4b17fb97192f4a4620e10657a",
+      "audit_status": "COMPLETE",
+      "counts": {
+       "forecasts": 19,
+       "manager_calls": 21,
+       "runs": 20
+      },
+      "decisions_sha256": "13e8698ad663ec73b85b60f32d60d596903f6729f72a9b0185c8aaf48fc10a9e",
+      "ended_on": "worker_runs",
+      "endpoint_status": "PRESENT",
+      "failed_invalid": 0,
+      "fallback_calls": 0,
+      "final_config_sha256": "ad0ab88787447bc1fd0889c54fc1914aeb6dd7544d6af492e1b5e0cda7ed7543",
+      "n_actions": 62,
+      "n_decisions": 21,
+      "proposer_errors": 0,
+      "ran": true,
+      "retry_allowed": false,
+      "sidecar_calls_attempted": 19,
+      "status": "COMPLETE",
+      "stop_class": null,
+      "timing": {
+       "final_snapshot_sha256": "cac0a5535f7b8d21850ba2749cf5d5dba3eef3fe3c8387027bbd76b83c89f834",
+       "ledger_sha256": "1341bca17f0768d71411ca3b856665eb971a111bf92a6253231177199abf8e5a",
+       "ledger_wall_clock_s": 1.0,
+       "sidecar_waiting_events": 0
+      }
+     },
+     "L": {
+      "actions_sha256": "1d422f97196200637bbe5253bdc1a956b15bbc2e9c7dc1c91dbba235e4d734aa",
+      "audit_gains_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "audit_status": "MISSING_ENDPOINT",
+      "counts": {
+       "forecasts": 0,
+       "manager_calls": 5,
+       "runs": 4
+      },
+      "decisions_sha256": "190a123b68b2a5c6d4013c80a88d3679dfc146f733562075a0f88cc6a37df141",
+      "ended_on": "stop",
+      "endpoint_status": "PRESENT",
+      "failed_invalid": 0,
+      "fallback_calls": 0,
+      "final_config_sha256": null,
+      "n_actions": 13,
+      "n_decisions": 4,
+      "proposer_errors": 0,
+      "ran": true,
+      "retry_allowed": true,
+      "sidecar_calls_attempted": 0,
+      "status": "INFRASTRUCTURE_STOP",
+      "stop_class": "service_lost",
+      "timing": {
+       "final_snapshot_sha256": "0e08fd2db4469a188b9fc213ca9b0cde957afa960d9dbb7424afa0138d335d9e",
+       "ledger_sha256": "4af3322eb937c8a66fdb80ff03dae3ffeaa8593f319c9fde5aaa7d7bbf0175e7",
+       "ledger_wall_clock_s": 0.0,
+       "sidecar_waiting_events": 0
+      }
+     },
+     "P": {
+      "actions_sha256": "dc698c7df0b79790a6c1ec8228738a3658ecedc4f5d5ed14d8539bfd27b08764",
+      "audit_gains_sha256": "2631d2a1e3d7465f3f3f898bf5ec48b0083f68b4b17fb97192f4a4620e10657a",
+      "audit_status": "COMPLETE",
+      "counts": {
+       "forecasts": 19,
+       "manager_calls": 21,
+       "runs": 20
+      },
+      "decisions_sha256": "13e8698ad663ec73b85b60f32d60d596903f6729f72a9b0185c8aaf48fc10a9e",
+      "ended_on": "worker_runs",
+      "endpoint_status": "PRESENT",
+      "failed_invalid": 0,
+      "fallback_calls": 0,
+      "final_config_sha256": "ad0ab88787447bc1fd0889c54fc1914aeb6dd7544d6af492e1b5e0cda7ed7543",
+      "n_actions": 62,
+      "n_decisions": 21,
+      "proposer_errors": 0,
+      "ran": true,
+      "retry_allowed": false,
+      "sidecar_calls_attempted": 19,
+      "status": "COMPLETE",
+      "stop_class": null,
+      "timing": {
+       "final_snapshot_sha256": "30b293d45c5a185fe06ada52bb459a6cabc335830f93d9a1f866e41f3d436497",
+       "ledger_sha256": "69111d80305895c66bb07c9b99cc0c71051549fe97041ddcd5b3b2bd2b518b1e",
+       "ledger_wall_clock_s": 0.0,
+       "sidecar_waiting_events": 0
+      }
+     },
+     "X": {
+      "actions_sha256": "dc698c7df0b79790a6c1ec8228738a3658ecedc4f5d5ed14d8539bfd27b08764",
+      "audit_gains_sha256": "2631d2a1e3d7465f3f3f898bf5ec48b0083f68b4b17fb97192f4a4620e10657a",
+      "audit_status": "COMPLETE",
+      "counts": {
+       "forecasts": 0,
+       "manager_calls": 21,
+       "runs": 20
+      },
+      "decisions_sha256": "13e8698ad663ec73b85b60f32d60d596903f6729f72a9b0185c8aaf48fc10a9e",
+      "ended_on": "worker_runs",
+      "endpoint_status": "PRESENT",
+      "failed_invalid": 0,
+      "fallback_calls": 0,
+      "final_config_sha256": "ad0ab88787447bc1fd0889c54fc1914aeb6dd7544d6af492e1b5e0cda7ed7543",
+      "n_actions": 62,
+      "n_decisions": 21,
+      "proposer_errors": 0,
+      "ran": true,
+      "retry_allowed": false,
+      "sidecar_calls_attempted": 0,
+      "status": "COMPLETE",
+      "stop_class": null,
+      "timing": {
+       "final_snapshot_sha256": "49a823a36e586bb26d9e75e1091aa245b050d0bc24259690ba5efa49f7ccfd2b",
+       "ledger_sha256": "c67f35676d8f5b03832e0dbb7382d28420b915051fd04afbc31929b64b4b6c7e",
+       "ledger_wall_clock_s": 0.0,
+       "sidecar_waiting_events": 0
+      }
+     }
+    },
+    "budget_stop_reason": "budget_stop_interrupted",
+    "budget_uncertain_card_s": 0.0,
+    "completed_arms": [
+     "K",
+     "P",
+     "X"
+    ],
+    "error": null,
+    "managers_built": [
+     "K",
+     "P",
+     "L",
+     "X"
+    ],
+    "order": [
+     "K",
+     "P",
+     "L",
+     "X"
+    ],
+    "runner_raised": null,
+    "stop_reason": null,
+    "unit_status": "interrupted"
+   },
+   "scenario": "proposer_timeout_L",
+   "vs_base": {
+    "K": {
+     "decision_fields_changed": [],
+     "recorded_timing_changed": [
+      "ledger_wall_clock_s",
+      "ledger_sha256",
+      "final_snapshot_sha256"
+     ]
+    },
+    "L": {
+     "decision_fields_changed": [
+      "status",
+      "stop_class",
+      "retry_allowed",
+      "ended_on",
+      "counts",
+      "decisions_sha256",
+      "n_decisions",
+      "actions_sha256",
+      "n_actions",
+      "audit_status",
+      "audit_gains_sha256",
+      "final_config_sha256"
+     ],
+     "recorded_timing_changed": [
+      "ledger_sha256",
+      "final_snapshot_sha256"
+     ]
+    },
+    "P": {
+     "decision_fields_changed": [],
+     "recorded_timing_changed": [
+      "ledger_sha256",
+      "final_snapshot_sha256"
+     ]
+    },
+    "X": {
+     "decision_fields_changed": [],
+     "recorded_timing_changed": [
+      "ledger_sha256",
+      "final_snapshot_sha256"
+     ]
+    }
+   }
+  },
+  "proposer_timeout_P": {
+   "fingerprint": {
+    "arms": {
+     "K": {
+      "actions_sha256": "dc698c7df0b79790a6c1ec8228738a3658ecedc4f5d5ed14d8539bfd27b08764",
+      "audit_gains_sha256": "2631d2a1e3d7465f3f3f898bf5ec48b0083f68b4b17fb97192f4a4620e10657a",
+      "audit_status": "COMPLETE",
+      "counts": {
+       "forecasts": 19,
+       "manager_calls": 21,
+       "runs": 20
+      },
+      "decisions_sha256": "13e8698ad663ec73b85b60f32d60d596903f6729f72a9b0185c8aaf48fc10a9e",
+      "ended_on": "worker_runs",
+      "endpoint_status": "PRESENT",
+      "failed_invalid": 0,
+      "fallback_calls": 0,
+      "final_config_sha256": "ad0ab88787447bc1fd0889c54fc1914aeb6dd7544d6af492e1b5e0cda7ed7543",
+      "n_actions": 62,
+      "n_decisions": 21,
+      "proposer_errors": 0,
+      "ran": true,
+      "retry_allowed": false,
+      "sidecar_calls_attempted": 19,
+      "status": "COMPLETE",
+      "stop_class": null,
+      "timing": {
+       "final_snapshot_sha256": "066064f590e8c8ea845c9a70257e4fedfa90cf2deb00e99aa64316e8f458df5b",
+       "ledger_sha256": "bc978819ce22aedda63a78a77a0631deba215cf7d1d56b0379a9962438c97840",
+       "ledger_wall_clock_s": 0.0,
+       "sidecar_waiting_events": 0
+      }
+     },
+     "L": {
+      "actions_sha256": "64413ce0cd561510d88fad4a7d2b47e2ce8ddc4dfccaa91ab142851044dffb70",
+      "audit_gains_sha256": "ce6eff1aeb6624ef451eb731ffbf63346578dd3298ec483380a011c7da014cce",
+      "audit_status": "COMPLETE",
+      "counts": {
+       "forecasts": 0,
+       "manager_calls": 20,
+       "runs": 20
+      },
+      "decisions_sha256": "b477343c2e8de9629d06f1b4b1f9b066424e007ef876db36e0b294c2f856905d",
+      "ended_on": "worker_runs",
+      "endpoint_status": "PRESENT",
+      "failed_invalid": 0,
+      "fallback_calls": 0,
+      "final_config_sha256": "ba3fac9895d76fae465acb495d935a1961eddee6599340f36288082477cf89ca",
+      "n_actions": 60,
+      "n_decisions": 20,
+      "proposer_errors": 0,
+      "ran": true,
+      "retry_allowed": false,
+      "sidecar_calls_attempted": 0,
+      "status": "COMPLETE",
+      "stop_class": null,
+      "timing": {
+       "final_snapshot_sha256": "007ebedaafbdc1dc2ef291550a04a22fcc8437a2a660754c9a92324f54185e3d",
+       "ledger_sha256": "2ca8795eb58e974cfa5dac4ac1f32515cb2a9168f2b05e47e42efdd7dd7233a6",
+       "ledger_wall_clock_s": 0.0,
+       "sidecar_waiting_events": 0
+      }
+     },
+     "P": {
+      "actions_sha256": "1d422f97196200637bbe5253bdc1a956b15bbc2e9c7dc1c91dbba235e4d734aa",
+      "audit_gains_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "audit_status": "MISSING_ENDPOINT",
+      "counts": {
+       "forecasts": 3,
+       "manager_calls": 5,
+       "runs": 4
+      },
+      "decisions_sha256": "0b6c66b913f7b860fdbdbf0c135a17ba53ed7f58a5b45cc463f706c48fddab92",
+      "ended_on": "stop",
+      "endpoint_status": "PRESENT",
+      "failed_invalid": 0,
+      "fallback_calls": 0,
+      "final_config_sha256": null,
+      "n_actions": 13,
+      "n_decisions": 4,
+      "proposer_errors": 0,
+      "ran": true,
+      "retry_allowed": true,
+      "sidecar_calls_attempted": 3,
+      "status": "INFRASTRUCTURE_STOP",
+      "stop_class": "service_lost",
+      "timing": {
+       "final_snapshot_sha256": "cdfd55cb5b00996e332ce37d3d00d60ff108b308edbca80a78b23ca891a72c7f",
+       "ledger_sha256": "517a4c844807cc3d0f6a34f0ad19d18a85ef0f5c38dc6b2b46f24b53f0d7f7cd",
+       "ledger_wall_clock_s": 1.0,
+       "sidecar_waiting_events": 0
+      }
+     },
+     "X": {
+      "actions_sha256": "dc698c7df0b79790a6c1ec8228738a3658ecedc4f5d5ed14d8539bfd27b08764",
+      "audit_gains_sha256": "2631d2a1e3d7465f3f3f898bf5ec48b0083f68b4b17fb97192f4a4620e10657a",
+      "audit_status": "COMPLETE",
+      "counts": {
+       "forecasts": 0,
+       "manager_calls": 21,
+       "runs": 20
+      },
+      "decisions_sha256": "13e8698ad663ec73b85b60f32d60d596903f6729f72a9b0185c8aaf48fc10a9e",
+      "ended_on": "worker_runs",
+      "endpoint_status": "PRESENT",
+      "failed_invalid": 0,
+      "fallback_calls": 0,
+      "final_config_sha256": "ad0ab88787447bc1fd0889c54fc1914aeb6dd7544d6af492e1b5e0cda7ed7543",
+      "n_actions": 62,
+      "n_decisions": 21,
+      "proposer_errors": 0,
+      "ran": true,
+      "retry_allowed": false,
+      "sidecar_calls_attempted": 0,
+      "status": "COMPLETE",
+      "stop_class": null,
+      "timing": {
+       "final_snapshot_sha256": "37c7d0c8f714330b84805961433466492858a27910a3a7ac94a42881d9be7369",
+       "ledger_sha256": "12caa56bbef5b00140766b329d0c847db9d9fa722a325bc4f04c068919375964",
+       "ledger_wall_clock_s": 1.0,
+       "sidecar_waiting_events": 0
+      }
+     }
+    },
+    "budget_stop_reason": "budget_stop_interrupted",
+    "budget_uncertain_card_s": 0.0,
+    "completed_arms": [
+     "K",
+     "L",
+     "X"
+    ],
+    "error": null,
+    "managers_built": [
+     "K",
+     "P",
+     "L",
+     "X"
+    ],
+    "order": [
+     "K",
+     "P",
+     "L",
+     "X"
+    ],
+    "runner_raised": null,
+    "stop_reason": null,
+    "unit_status": "interrupted"
+   },
+   "scenario": "proposer_timeout_P",
+   "vs_base": {
+    "K": {
+     "decision_fields_changed": [],
+     "recorded_timing_changed": [
+      "ledger_sha256",
+      "final_snapshot_sha256"
+     ]
+    },
+    "L": {
+     "decision_fields_changed": [],
+     "recorded_timing_changed": [
+      "ledger_sha256",
+      "final_snapshot_sha256"
+     ]
+    },
+    "P": {
+     "decision_fields_changed": [
+      "status",
+      "stop_class",
+      "retry_allowed",
+      "ended_on",
+      "counts",
+      "sidecar_calls_attempted",
+      "decisions_sha256",
+      "n_decisions",
+      "actions_sha256",
+      "n_actions",
+      "audit_status",
+      "audit_gains_sha256",
+      "final_config_sha256"
+     ],
+     "recorded_timing_changed": [
+      "ledger_wall_clock_s",
+      "ledger_sha256",
+      "final_snapshot_sha256"
+     ]
+    },
+    "X": {
+     "decision_fields_changed": [],
+     "recorded_timing_changed": [
+      "ledger_wall_clock_s",
+      "ledger_sha256",
+      "final_snapshot_sha256"
+     ]
+    }
+   }
+  },
+  "proposer_timeout_X": {
+   "fingerprint": {
+    "arms": {
+     "K": {
+      "actions_sha256": "dc698c7df0b79790a6c1ec8228738a3658ecedc4f5d5ed14d8539bfd27b08764",
+      "audit_gains_sha256": "2631d2a1e3d7465f3f3f898bf5ec48b0083f68b4b17fb97192f4a4620e10657a",
+      "audit_status": "COMPLETE",
+      "counts": {
+       "forecasts": 19,
+       "manager_calls": 21,
+       "runs": 20
+      },
+      "decisions_sha256": "13e8698ad663ec73b85b60f32d60d596903f6729f72a9b0185c8aaf48fc10a9e",
+      "ended_on": "worker_runs",
+      "endpoint_status": "PRESENT",
+      "failed_invalid": 0,
+      "fallback_calls": 0,
+      "final_config_sha256": "ad0ab88787447bc1fd0889c54fc1914aeb6dd7544d6af492e1b5e0cda7ed7543",
+      "n_actions": 62,
+      "n_decisions": 21,
+      "proposer_errors": 0,
+      "ran": true,
+      "retry_allowed": false,
+      "sidecar_calls_attempted": 19,
+      "status": "COMPLETE",
+      "stop_class": null,
+      "timing": {
+       "final_snapshot_sha256": "46782616b578abcacd79ba5bb2e7df322cf8358d2f465bcb423a85716982c5e3",
+       "ledger_sha256": "44bc5d642cbfaf13f657002d4115f890c38232869a7e2fadf708cc3052d58cff",
+       "ledger_wall_clock_s": 0.0,
+       "sidecar_waiting_events": 0
+      }
+     },
+     "L": {
+      "actions_sha256": "64413ce0cd561510d88fad4a7d2b47e2ce8ddc4dfccaa91ab142851044dffb70",
+      "audit_gains_sha256": "ce6eff1aeb6624ef451eb731ffbf63346578dd3298ec483380a011c7da014cce",
+      "audit_status": "COMPLETE",
+      "counts": {
+       "forecasts": 0,
+       "manager_calls": 20,
+       "runs": 20
+      },
+      "decisions_sha256": "b477343c2e8de9629d06f1b4b1f9b066424e007ef876db36e0b294c2f856905d",
+      "ended_on": "worker_runs",
+      "endpoint_status": "PRESENT",
+      "failed_invalid": 0,
+      "fallback_calls": 0,
+      "final_config_sha256": "ba3fac9895d76fae465acb495d935a1961eddee6599340f36288082477cf89ca",
+      "n_actions": 60,
+      "n_decisions": 20,
+      "proposer_errors": 0,
+      "ran": true,
+      "retry_allowed": false,
+      "sidecar_calls_attempted": 0,
+      "status": "COMPLETE",
+      "stop_class": null,
+      "timing": {
+       "final_snapshot_sha256": "cbebb571b0483c28c9632412deed6b85b8c66820d08438055a7d76b0e24be1a9",
+       "ledger_sha256": "5718b763ad19811aa396839c25e750c463ef6def3bfc58a3b8c5eeb5f3c28e21",
+       "ledger_wall_clock_s": 0.0,
+       "sidecar_waiting_events": 0
+      }
+     },
+     "P": {
+      "actions_sha256": "dc698c7df0b79790a6c1ec8228738a3658ecedc4f5d5ed14d8539bfd27b08764",
+      "audit_gains_sha256": "2631d2a1e3d7465f3f3f898bf5ec48b0083f68b4b17fb97192f4a4620e10657a",
+      "audit_status": "COMPLETE",
+      "counts": {
+       "forecasts": 19,
+       "manager_calls": 21,
+       "runs": 20
+      },
+      "decisions_sha256": "13e8698ad663ec73b85b60f32d60d596903f6729f72a9b0185c8aaf48fc10a9e",
+      "ended_on": "worker_runs",
+      "endpoint_status": "PRESENT",
+      "failed_invalid": 0,
+      "fallback_calls": 0,
+      "final_config_sha256": "ad0ab88787447bc1fd0889c54fc1914aeb6dd7544d6af492e1b5e0cda7ed7543",
+      "n_actions": 62,
+      "n_decisions": 21,
+      "proposer_errors": 0,
+      "ran": true,
+      "retry_allowed": false,
+      "sidecar_calls_attempted": 19,
+      "status": "COMPLETE",
+      "stop_class": null,
+      "timing": {
+       "final_snapshot_sha256": "8533d74071ed4136127f5e384815965ac180a83f372827c85f4ac7c76c519555",
+       "ledger_sha256": "cb0143f9f2a8f8b9860a4bf0dc992133936bb09a76bae94ec7c4f7e733252b71",
+       "ledger_wall_clock_s": 0.0,
+       "sidecar_waiting_events": 0
+      }
+     },
+     "X": {
+      "actions_sha256": "1d422f97196200637bbe5253bdc1a956b15bbc2e9c7dc1c91dbba235e4d734aa",
+      "audit_gains_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "audit_status": "MISSING_ENDPOINT",
+      "counts": {
+       "forecasts": 0,
+       "manager_calls": 5,
+       "runs": 4
+      },
+      "decisions_sha256": "0b6c66b913f7b860fdbdbf0c135a17ba53ed7f58a5b45cc463f706c48fddab92",
+      "ended_on": "stop",
+      "endpoint_status": "PRESENT",
+      "failed_invalid": 0,
+      "fallback_calls": 0,
+      "final_config_sha256": null,
+      "n_actions": 13,
+      "n_decisions": 4,
+      "proposer_errors": 0,
+      "ran": true,
+      "retry_allowed": true,
+      "sidecar_calls_attempted": 0,
+      "status": "INFRASTRUCTURE_STOP",
+      "stop_class": "service_lost",
+      "timing": {
+       "final_snapshot_sha256": "e79786170dec5f07e487402fdd3b3554488861e914fd9d4a430983ec52733800",
+       "ledger_sha256": "1f1c646d1bb6881a46efa03478669ddcef8c276eb440caed6a52ed73b26d2da0",
+       "ledger_wall_clock_s": 0.0,
+       "sidecar_waiting_events": 0
+      }
+     }
+    },
+    "budget_stop_reason": "budget_stop_interrupted",
+    "budget_uncertain_card_s": 0.0,
+    "completed_arms": [
+     "K",
+     "P",
+     "L"
+    ],
+    "error": null,
+    "managers_built": [
+     "K",
+     "P",
+     "L",
+     "X"
+    ],
+    "order": [
+     "K",
+     "P",
+     "L",
+     "X"
+    ],
+    "runner_raised": null,
+    "stop_reason": null,
+    "unit_status": "interrupted"
+   },
+   "scenario": "proposer_timeout_X",
+   "vs_base": {
+    "K": {
+     "decision_fields_changed": [],
+     "recorded_timing_changed": [
+      "ledger_sha256",
+      "final_snapshot_sha256"
+     ]
+    },
+    "L": {
+     "decision_fields_changed": [],
+     "recorded_timing_changed": [
+      "ledger_sha256",
+      "final_snapshot_sha256"
+     ]
+    },
+    "P": {
+     "decision_fields_changed": [],
+     "recorded_timing_changed": [
+      "ledger_sha256",
+      "final_snapshot_sha256"
+     ]
+    },
+    "X": {
+     "decision_fields_changed": [
+      "status",
+      "stop_class",
+      "retry_allowed",
+      "ended_on",
+      "counts",
+      "decisions_sha256",
+      "n_decisions",
+      "actions_sha256",
+      "n_actions",
+      "audit_status",
+      "audit_gains_sha256",
+      "final_config_sha256"
+     ],
+     "recorded_timing_changed": [
+      "ledger_sha256",
+      "final_snapshot_sha256"
+     ]
+    }
+   }
+  },
+  "run_limit_K": {
+   "fingerprint": {
+    "arms": {
+     "K": {
+      "actions_sha256": "ce492e5789538459cd5a6839dc83d8f430f10c9c596e63c936aa06b87326b344",
+      "audit_gains_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "audit_status": "MISSING_ENDPOINT",
+      "counts": {
+       "forecasts": 3,
+       "manager_calls": 4,
+       "runs": 4
+      },
+      "decisions_sha256": "965d701b858c7e9728b693304ef1399c91bd4bd46eb811106053da81bc7f2683",
+      "ended_on": "stop",
+      "endpoint_status": "PRESENT",
+      "failed_invalid": 0,
+      "fallback_calls": 0,
+      "final_config_sha256": null,
+      "n_actions": 11,
+      "n_decisions": 3,
+      "proposer_errors": 0,
+      "ran": true,
+      "retry_allowed": false,
+      "sidecar_calls_attempted": 3,
+      "status": "STOP",
+      "stop_class": "limit_hit",
+      "timing": {
+       "final_snapshot_sha256": "7ce1be62d7fb4b2c18024ceaae92464d8208c5738117244fa6e627a45879e751",
+       "ledger_sha256": "1bf4e85c66b35fbdc029714a5d5e268fefe49f1f31866362602875bd5b84f84a",
+       "ledger_wall_clock_s": 0.0,
+       "sidecar_waiting_events": 0
+      }
+     },
+     "L": {
+      "actions_sha256": "64413ce0cd561510d88fad4a7d2b47e2ce8ddc4dfccaa91ab142851044dffb70",
+      "audit_gains_sha256": "ce6eff1aeb6624ef451eb731ffbf63346578dd3298ec483380a011c7da014cce",
+      "audit_status": "COMPLETE",
+      "counts": {
+       "forecasts": 0,
+       "manager_calls": 20,
+       "runs": 20
+      },
+      "decisions_sha256": "b477343c2e8de9629d06f1b4b1f9b066424e007ef876db36e0b294c2f856905d",
+      "ended_on": "worker_runs",
+      "endpoint_status": "PRESENT",
+      "failed_invalid": 0,
+      "fallback_calls": 0,
+      "final_config_sha256": "ba3fac9895d76fae465acb495d935a1961eddee6599340f36288082477cf89ca",
+      "n_actions": 60,
+      "n_decisions": 20,
+      "proposer_errors": 0,
+      "ran": true,
+      "retry_allowed": false,
+      "sidecar_calls_attempted": 0,
+      "status": "COMPLETE",
+      "stop_class": null,
+      "timing": {
+       "final_snapshot_sha256": "cb08f6ae1448ce85eaace8f9fc9764d2379010e23b18cf67c37e7ba513448b9b",
+       "ledger_sha256": "8a2ce146e6056f7c85b6699df9a5e611674aa93f7aa1f4e3e1d751dbcd083a14",
+       "ledger_wall_clock_s": 1.0,
+       "sidecar_waiting_events": 0
+      }
+     },
+     "P": {
+      "actions_sha256": "dc698c7df0b79790a6c1ec8228738a3658ecedc4f5d5ed14d8539bfd27b08764",
+      "audit_gains_sha256": "2631d2a1e3d7465f3f3f898bf5ec48b0083f68b4b17fb97192f4a4620e10657a",
+      "audit_status": "COMPLETE",
+      "counts": {
+       "forecasts": 19,
+       "manager_calls": 21,
+       "runs": 20
+      },
+      "decisions_sha256": "13e8698ad663ec73b85b60f32d60d596903f6729f72a9b0185c8aaf48fc10a9e",
+      "ended_on": "worker_runs",
+      "endpoint_status": "PRESENT",
+      "failed_invalid": 0,
+      "fallback_calls": 0,
+      "final_config_sha256": "ad0ab88787447bc1fd0889c54fc1914aeb6dd7544d6af492e1b5e0cda7ed7543",
+      "n_actions": 62,
+      "n_decisions": 21,
+      "proposer_errors": 0,
+      "ran": true,
+      "retry_allowed": false,
+      "sidecar_calls_attempted": 19,
+      "status": "COMPLETE",
+      "stop_class": null,
+      "timing": {
+       "final_snapshot_sha256": "14e4b9141435ffb28f745adbeca11439e28645bacf20ffa5c235e3db4168b7ef",
+       "ledger_sha256": "de16fdf1a3a7f0293ef866af9427c1a59ff1a4bcb497222366499aeab9ab9882",
+       "ledger_wall_clock_s": 0.0,
+       "sidecar_waiting_events": 0
+      }
+     },
+     "X": {
+      "actions_sha256": "dc698c7df0b79790a6c1ec8228738a3658ecedc4f5d5ed14d8539bfd27b08764",
+      "audit_gains_sha256": "2631d2a1e3d7465f3f3f898bf5ec48b0083f68b4b17fb97192f4a4620e10657a",
+      "audit_status": "COMPLETE",
+      "counts": {
+       "forecasts": 0,
+       "manager_calls": 21,
+       "runs": 20
+      },
+      "decisions_sha256": "13e8698ad663ec73b85b60f32d60d596903f6729f72a9b0185c8aaf48fc10a9e",
+      "ended_on": "worker_runs",
+      "endpoint_status": "PRESENT",
+      "failed_invalid": 0,
+      "fallback_calls": 0,
+      "final_config_sha256": "ad0ab88787447bc1fd0889c54fc1914aeb6dd7544d6af492e1b5e0cda7ed7543",
+      "n_actions": 62,
+      "n_decisions": 21,
+      "proposer_errors": 0,
+      "ran": true,
+      "retry_allowed": false,
+      "sidecar_calls_attempted": 0,
+      "status": "COMPLETE",
+      "stop_class": null,
+      "timing": {
+       "final_snapshot_sha256": "6f8375a9e83b325f27a62eed3c74871391912ab8ca41f1da5505d3fce39282bd",
+       "ledger_sha256": "1949c5ffb9498731fb878b8b4beda7080994fe0a68600e1f709da718dc4e6ee7",
+       "ledger_wall_clock_s": 0.0,
+       "sidecar_waiting_events": 0
+      }
+     }
+    },
+    "budget_stop_reason": "budget_stop_interrupted",
+    "budget_uncertain_card_s": 0.0,
+    "completed_arms": [
+     "P",
+     "L",
+     "X"
+    ],
+    "error": null,
+    "managers_built": [
+     "K",
+     "P",
+     "L",
+     "X"
+    ],
+    "order": [
+     "K",
+     "P",
+     "L",
+     "X"
+    ],
+    "runner_raised": null,
+    "stop_reason": null,
+    "unit_status": "interrupted"
+   },
+   "scenario": "run_limit_K",
+   "vs_base": {
+    "K": {
+     "decision_fields_changed": [
+      "status",
+      "stop_class",
+      "ended_on",
+      "counts",
+      "sidecar_calls_attempted",
+      "decisions_sha256",
+      "n_decisions",
+      "actions_sha256",
+      "n_actions",
+      "audit_status",
+      "audit_gains_sha256",
+      "final_config_sha256"
+     ],
+     "recorded_timing_changed": [
+      "ledger_sha256",
+      "final_snapshot_sha256"
+     ]
+    },
+    "L": {
+     "decision_fields_changed": [],
+     "recorded_timing_changed": [
+      "ledger_wall_clock_s",
+      "ledger_sha256",
+      "final_snapshot_sha256"
+     ]
+    },
+    "P": {
+     "decision_fields_changed": [],
+     "recorded_timing_changed": [
+      "ledger_sha256",
+      "final_snapshot_sha256"
+     ]
+    },
+    "X": {
+     "decision_fields_changed": [],
+     "recorded_timing_changed": [
+      "ledger_sha256",
+      "final_snapshot_sha256"
+     ]
+    }
+   }
+  },
+  "run_limit_L": {
+   "fingerprint": {
+    "arms": {
+     "K": {
+      "actions_sha256": "dc698c7df0b79790a6c1ec8228738a3658ecedc4f5d5ed14d8539bfd27b08764",
+      "audit_gains_sha256": "2631d2a1e3d7465f3f3f898bf5ec48b0083f68b4b17fb97192f4a4620e10657a",
+      "audit_status": "COMPLETE",
+      "counts": {
+       "forecasts": 19,
+       "manager_calls": 21,
+       "runs": 20
+      },
+      "decisions_sha256": "13e8698ad663ec73b85b60f32d60d596903f6729f72a9b0185c8aaf48fc10a9e",
+      "ended_on": "worker_runs",
+      "endpoint_status": "PRESENT",
+      "failed_invalid": 0,
+      "fallback_calls": 0,
+      "final_config_sha256": "ad0ab88787447bc1fd0889c54fc1914aeb6dd7544d6af492e1b5e0cda7ed7543",
+      "n_actions": 62,
+      "n_decisions": 21,
+      "proposer_errors": 0,
+      "ran": true,
+      "retry_allowed": false,
+      "sidecar_calls_attempted": 19,
+      "status": "COMPLETE",
+      "stop_class": null,
+      "timing": {
+       "final_snapshot_sha256": "f2e925fdc4cd6971d6b3bbf9ea4b8c691733c136276824e5995956c84ded37fb",
+       "ledger_sha256": "e81535f34e1625b1fb7276fb31f752532a4e688e51ac34486b9537c7e6bf796c",
+       "ledger_wall_clock_s": 0.0,
+       "sidecar_waiting_events": 0
+      }
+     },
+     "L": {
+      "actions_sha256": "ce492e5789538459cd5a6839dc83d8f430f10c9c596e63c936aa06b87326b344",
+      "audit_gains_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "audit_status": "MISSING_ENDPOINT",
+      "counts": {
+       "forecasts": 0,
+       "manager_calls": 4,
+       "runs": 4
+      },
+      "decisions_sha256": "27d9dd44d2da89ae0097237eb50c254e74ed1c01fe1a959c723e297833398453",
+      "ended_on": "stop",
+      "endpoint_status": "PRESENT",
+      "failed_invalid": 0,
+      "fallback_calls": 0,
+      "final_config_sha256": null,
+      "n_actions": 11,
+      "n_decisions": 3,
+      "proposer_errors": 0,
+      "ran": true,
+      "retry_allowed": false,
+      "sidecar_calls_attempted": 0,
+      "status": "STOP",
+      "stop_class": "limit_hit",
+      "timing": {
+       "final_snapshot_sha256": "585216106e747c6ac381606d8f0b85a72770834f49602c443e1a63cc69925796",
+       "ledger_sha256": "6f116d92c271f09cb5e8afb169b31f2661b89a21b11cc3af255f8642d199a9ef",
+       "ledger_wall_clock_s": 0.0,
+       "sidecar_waiting_events": 0
+      }
+     },
+     "P": {
+      "actions_sha256": "dc698c7df0b79790a6c1ec8228738a3658ecedc4f5d5ed14d8539bfd27b08764",
+      "audit_gains_sha256": "2631d2a1e3d7465f3f3f898bf5ec48b0083f68b4b17fb97192f4a4620e10657a",
+      "audit_status": "COMPLETE",
+      "counts": {
+       "forecasts": 19,
+       "manager_calls": 21,
+       "runs": 20
+      },
+      "decisions_sha256": "13e8698ad663ec73b85b60f32d60d596903f6729f72a9b0185c8aaf48fc10a9e",
+      "ended_on": "worker_runs",
+      "endpoint_status": "PRESENT",
+      "failed_invalid": 0,
+      "fallback_calls": 0,
+      "final_config_sha256": "ad0ab88787447bc1fd0889c54fc1914aeb6dd7544d6af492e1b5e0cda7ed7543",
+      "n_actions": 62,
+      "n_decisions": 21,
+      "proposer_errors": 0,
+      "ran": true,
+      "retry_allowed": false,
+      "sidecar_calls_attempted": 19,
+      "status": "COMPLETE",
+      "stop_class": null,
+      "timing": {
+       "final_snapshot_sha256": "0616fd32996aeb197066b751440ed7f046df39e0bb22b2ad0872b8b0bcac112c",
+       "ledger_sha256": "ebc23cf72e9bb56bb1561af37fed215a5afdd402ae3f2eba9bf345969e96cf55",
+       "ledger_wall_clock_s": 1.0,
+       "sidecar_waiting_events": 0
+      }
+     },
+     "X": {
+      "actions_sha256": "dc698c7df0b79790a6c1ec8228738a3658ecedc4f5d5ed14d8539bfd27b08764",
+      "audit_gains_sha256": "2631d2a1e3d7465f3f3f898bf5ec48b0083f68b4b17fb97192f4a4620e10657a",
+      "audit_status": "COMPLETE",
+      "counts": {
+       "forecasts": 0,
+       "manager_calls": 21,
+       "runs": 20
+      },
+      "decisions_sha256": "13e8698ad663ec73b85b60f32d60d596903f6729f72a9b0185c8aaf48fc10a9e",
+      "ended_on": "worker_runs",
+      "endpoint_status": "PRESENT",
+      "failed_invalid": 0,
+      "fallback_calls": 0,
+      "final_config_sha256": "ad0ab88787447bc1fd0889c54fc1914aeb6dd7544d6af492e1b5e0cda7ed7543",
+      "n_actions": 62,
+      "n_decisions": 21,
+      "proposer_errors": 0,
+      "ran": true,
+      "retry_allowed": false,
+      "sidecar_calls_attempted": 0,
+      "status": "COMPLETE",
+      "stop_class": null,
+      "timing": {
+       "final_snapshot_sha256": "f5ff16eff67222c41e54440cbddd80d92a7ac42b74ee7c8d8c0800bfe0a4084d",
+       "ledger_sha256": "128a8b5ac5c478cc3e6989ba12bd877821b1f41879eee45e4bbf4ca45a4b7545",
+       "ledger_wall_clock_s": 1.0,
+       "sidecar_waiting_events": 0
+      }
+     }
+    },
+    "budget_stop_reason": "budget_stop_interrupted",
+    "budget_uncertain_card_s": 0.0,
+    "completed_arms": [
+     "K",
+     "P",
+     "X"
+    ],
+    "error": null,
+    "managers_built": [
+     "K",
+     "P",
+     "L",
+     "X"
+    ],
+    "order": [
+     "K",
+     "P",
+     "L",
+     "X"
+    ],
+    "runner_raised": null,
+    "stop_reason": null,
+    "unit_status": "interrupted"
+   },
+   "scenario": "run_limit_L",
+   "vs_base": {
+    "K": {
+     "decision_fields_changed": [],
+     "recorded_timing_changed": [
+      "ledger_sha256",
+      "final_snapshot_sha256"
+     ]
+    },
+    "L": {
+     "decision_fields_changed": [
+      "status",
+      "stop_class",
+      "ended_on",
+      "counts",
+      "decisions_sha256",
+      "n_decisions",
+      "actions_sha256",
+      "n_actions",
+      "audit_status",
+      "audit_gains_sha256",
+      "final_config_sha256"
+     ],
+     "recorded_timing_changed": [
+      "ledger_sha256",
+      "final_snapshot_sha256"
+     ]
+    },
+    "P": {
+     "decision_fields_changed": [],
+     "recorded_timing_changed": [
+      "ledger_wall_clock_s",
+      "ledger_sha256",
+      "final_snapshot_sha256"
+     ]
+    },
+    "X": {
+     "decision_fields_changed": [],
+     "recorded_timing_changed": [
+      "ledger_wall_clock_s",
+      "ledger_sha256",
+      "final_snapshot_sha256"
+     ]
+    }
+   }
+  },
+  "run_limit_P": {
+   "fingerprint": {
+    "arms": {
+     "K": {
+      "actions_sha256": "dc698c7df0b79790a6c1ec8228738a3658ecedc4f5d5ed14d8539bfd27b08764",
+      "audit_gains_sha256": "2631d2a1e3d7465f3f3f898bf5ec48b0083f68b4b17fb97192f4a4620e10657a",
+      "audit_status": "COMPLETE",
+      "counts": {
+       "forecasts": 19,
+       "manager_calls": 21,
+       "runs": 20
+      },
+      "decisions_sha256": "13e8698ad663ec73b85b60f32d60d596903f6729f72a9b0185c8aaf48fc10a9e",
+      "ended_on": "worker_runs",
+      "endpoint_status": "PRESENT",
+      "failed_invalid": 0,
+      "fallback_calls": 0,
+      "final_config_sha256": "ad0ab88787447bc1fd0889c54fc1914aeb6dd7544d6af492e1b5e0cda7ed7543",
+      "n_actions": 62,
+      "n_decisions": 21,
+      "proposer_errors": 0,
+      "ran": true,
+      "retry_allowed": false,
+      "sidecar_calls_attempted": 19,
+      "status": "COMPLETE",
+      "stop_class": null,
+      "timing": {
+       "final_snapshot_sha256": "e07f33c30a3bce529e4e93fd597df4e75f5f29419a52f1e4aa3c9790c27e5703",
+       "ledger_sha256": "dcec27636a42496ae871150cb61fb197a41e0e7e5d201646013c67e51ea7fe42",
+       "ledger_wall_clock_s": 0.0,
+       "sidecar_waiting_events": 0
+      }
+     },
+     "L": {
+      "actions_sha256": "64413ce0cd561510d88fad4a7d2b47e2ce8ddc4dfccaa91ab142851044dffb70",
+      "audit_gains_sha256": "ce6eff1aeb6624ef451eb731ffbf63346578dd3298ec483380a011c7da014cce",
+      "audit_status": "COMPLETE",
+      "counts": {
+       "forecasts": 0,
+       "manager_calls": 20,
+       "runs": 20
+      },
+      "decisions_sha256": "b477343c2e8de9629d06f1b4b1f9b066424e007ef876db36e0b294c2f856905d",
+      "ended_on": "worker_runs",
+      "endpoint_status": "PRESENT",
+      "failed_invalid": 0,
+      "fallback_calls": 0,
+      "final_config_sha256": "ba3fac9895d76fae465acb495d935a1961eddee6599340f36288082477cf89ca",
+      "n_actions": 60,
+      "n_decisions": 20,
+      "proposer_errors": 0,
+      "ran": true,
+      "retry_allowed": false,
+      "sidecar_calls_attempted": 0,
+      "status": "COMPLETE",
+      "stop_class": null,
+      "timing": {
+       "final_snapshot_sha256": "b4a981abf54b2aa0541e42910daa04a9a63363b27160abecc5310d6bb11a9371",
+       "ledger_sha256": "8e7256a4969061376607ae085b884ce211e61953813496752c9d16daf8de2c2c",
+       "ledger_wall_clock_s": 1.0,
+       "sidecar_waiting_events": 0
+      }
+     },
+     "P": {
+      "actions_sha256": "ce492e5789538459cd5a6839dc83d8f430f10c9c596e63c936aa06b87326b344",
+      "audit_gains_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "audit_status": "MISSING_ENDPOINT",
+      "counts": {
+       "forecasts": 3,
+       "manager_calls": 4,
+       "runs": 4
+      },
+      "decisions_sha256": "965d701b858c7e9728b693304ef1399c91bd4bd46eb811106053da81bc7f2683",
+      "ended_on": "stop",
+      "endpoint_status": "PRESENT",
+      "failed_invalid": 0,
+      "fallback_calls": 0,
+      "final_config_sha256": null,
+      "n_actions": 11,
+      "n_decisions": 3,
+      "proposer_errors": 0,
+      "ran": true,
+      "retry_allowed": false,
+      "sidecar_calls_attempted": 3,
+      "status": "STOP",
+      "stop_class": "limit_hit",
+      "timing": {
+       "final_snapshot_sha256": "743795b78a177c272cd91924f6d8fb5ee4e9ba6b900ab12d202580f496f7d9ce",
+       "ledger_sha256": "24e1ffc9bb04d0590049629cf2d3a2ecaebbe7985b8f1c373ad94bde29953a2d",
+       "ledger_wall_clock_s": 1.0,
+       "sidecar_waiting_events": 0
+      }
+     },
+     "X": {
+      "actions_sha256": "dc698c7df0b79790a6c1ec8228738a3658ecedc4f5d5ed14d8539bfd27b08764",
+      "audit_gains_sha256": "2631d2a1e3d7465f3f3f898bf5ec48b0083f68b4b17fb97192f4a4620e10657a",
+      "audit_status": "COMPLETE",
+      "counts": {
+       "forecasts": 0,
+       "manager_calls": 21,
+       "runs": 20
+      },
+      "decisions_sha256": "13e8698ad663ec73b85b60f32d60d596903f6729f72a9b0185c8aaf48fc10a9e",
+      "ended_on": "worker_runs",
+      "endpoint_status": "PRESENT",
+      "failed_invalid": 0,
+      "fallback_calls": 0,
+      "final_config_sha256": "ad0ab88787447bc1fd0889c54fc1914aeb6dd7544d6af492e1b5e0cda7ed7543",
+      "n_actions": 62,
+      "n_decisions": 21,
+      "proposer_errors": 0,
+      "ran": true,
+      "retry_allowed": false,
+      "sidecar_calls_attempted": 0,
+      "status": "COMPLETE",
+      "stop_class": null,
+      "timing": {
+       "final_snapshot_sha256": "a346ddc8f3e1a2f2cdb5bb80cd4ff279f397df77b39a5ff5ef7969b64c6fed3c",
+       "ledger_sha256": "e9da4bb52f8e0b7074069ff75ea4b317be31982384763d2e5f9d9265a4287515",
+       "ledger_wall_clock_s": 0.0,
+       "sidecar_waiting_events": 0
+      }
+     }
+    },
+    "budget_stop_reason": "budget_stop_interrupted",
+    "budget_uncertain_card_s": 0.0,
+    "completed_arms": [
+     "K",
+     "L",
+     "X"
+    ],
+    "error": null,
+    "managers_built": [
+     "K",
+     "P",
+     "L",
+     "X"
+    ],
+    "order": [
+     "K",
+     "P",
+     "L",
+     "X"
+    ],
+    "runner_raised": null,
+    "stop_reason": null,
+    "unit_status": "interrupted"
+   },
+   "scenario": "run_limit_P",
+   "vs_base": {
+    "K": {
+     "decision_fields_changed": [],
+     "recorded_timing_changed": [
+      "ledger_sha256",
+      "final_snapshot_sha256"
+     ]
+    },
+    "L": {
+     "decision_fields_changed": [],
+     "recorded_timing_changed": [
+      "ledger_wall_clock_s",
+      "ledger_sha256",
+      "final_snapshot_sha256"
+     ]
+    },
+    "P": {
+     "decision_fields_changed": [
+      "status",
+      "stop_class",
+      "ended_on",
+      "counts",
+      "sidecar_calls_attempted",
+      "decisions_sha256",
+      "n_decisions",
+      "actions_sha256",
+      "n_actions",
+      "audit_status",
+      "audit_gains_sha256",
+      "final_config_sha256"
+     ],
+     "recorded_timing_changed": [
+      "ledger_wall_clock_s",
+      "ledger_sha256",
+      "final_snapshot_sha256"
+     ]
+    },
+    "X": {
+     "decision_fields_changed": [],
+     "recorded_timing_changed": [
+      "ledger_sha256",
+      "final_snapshot_sha256"
+     ]
+    }
+   }
+  },
+  "run_limit_X": {
+   "fingerprint": {
+    "arms": {
+     "K": {
+      "actions_sha256": "dc698c7df0b79790a6c1ec8228738a3658ecedc4f5d5ed14d8539bfd27b08764",
+      "audit_gains_sha256": "2631d2a1e3d7465f3f3f898bf5ec48b0083f68b4b17fb97192f4a4620e10657a",
+      "audit_status": "COMPLETE",
+      "counts": {
+       "forecasts": 19,
+       "manager_calls": 21,
+       "runs": 20
+      },
+      "decisions_sha256": "13e8698ad663ec73b85b60f32d60d596903f6729f72a9b0185c8aaf48fc10a9e",
+      "ended_on": "worker_runs",
+      "endpoint_status": "PRESENT",
+      "failed_invalid": 0,
+      "fallback_calls": 0,
+      "final_config_sha256": "ad0ab88787447bc1fd0889c54fc1914aeb6dd7544d6af492e1b5e0cda7ed7543",
+      "n_actions": 62,
+      "n_decisions": 21,
+      "proposer_errors": 0,
+      "ran": true,
+      "retry_allowed": false,
+      "sidecar_calls_attempted": 19,
+      "status": "COMPLETE",
+      "stop_class": null,
+      "timing": {
+       "final_snapshot_sha256": "ef755e9014beba6b2d01b65a0ac44f9efb5915d4a1e79cf3f9b2bf642c8174fa",
+       "ledger_sha256": "d22303a25f3ab5a4ee0abd1a9e554f9c20360accf9c7e57e6a338da7245a38ca",
+       "ledger_wall_clock_s": 0.0,
+       "sidecar_waiting_events": 0
+      }
+     },
+     "L": {
+      "actions_sha256": "64413ce0cd561510d88fad4a7d2b47e2ce8ddc4dfccaa91ab142851044dffb70",
+      "audit_gains_sha256": "ce6eff1aeb6624ef451eb731ffbf63346578dd3298ec483380a011c7da014cce",
+      "audit_status": "COMPLETE",
+      "counts": {
+       "forecasts": 0,
+       "manager_calls": 20,
+       "runs": 20
+      },
+      "decisions_sha256": "b477343c2e8de9629d06f1b4b1f9b066424e007ef876db36e0b294c2f856905d",
+      "ended_on": "worker_runs",
+      "endpoint_status": "PRESENT",
+      "failed_invalid": 0,
+      "fallback_calls": 0,
+      "final_config_sha256": "ba3fac9895d76fae465acb495d935a1961eddee6599340f36288082477cf89ca",
+      "n_actions": 60,
+      "n_decisions": 20,
+      "proposer_errors": 0,
+      "ran": true,
+      "retry_allowed": false,
+      "sidecar_calls_attempted": 0,
+      "status": "COMPLETE",
+      "stop_class": null,
+      "timing": {
+       "final_snapshot_sha256": "d5bee4e79b38c344d093b753a4e8a4e27d1ab787d2dc245b9dba8d0f22589614",
+       "ledger_sha256": "29fdeee40fcf60dd669cf58d3c2a5c927a75dcdef25d1898cde4c18f72187f62",
+       "ledger_wall_clock_s": 0.0,
+       "sidecar_waiting_events": 0
+      }
+     },
+     "P": {
+      "actions_sha256": "dc698c7df0b79790a6c1ec8228738a3658ecedc4f5d5ed14d8539bfd27b08764",
+      "audit_gains_sha256": "2631d2a1e3d7465f3f3f898bf5ec48b0083f68b4b17fb97192f4a4620e10657a",
+      "audit_status": "COMPLETE",
+      "counts": {
+       "forecasts": 19,
+       "manager_calls": 21,
+       "runs": 20
+      },
+      "decisions_sha256": "13e8698ad663ec73b85b60f32d60d596903f6729f72a9b0185c8aaf48fc10a9e",
+      "ended_on": "worker_runs",
+      "endpoint_status": "PRESENT",
+      "failed_invalid": 0,
+      "fallback_calls": 0,
+      "final_config_sha256": "ad0ab88787447bc1fd0889c54fc1914aeb6dd7544d6af492e1b5e0cda7ed7543",
+      "n_actions": 62,
+      "n_decisions": 21,
+      "proposer_errors": 0,
+      "ran": true,
+      "retry_allowed": false,
+      "sidecar_calls_attempted": 19,
+      "status": "COMPLETE",
+      "stop_class": null,
+      "timing": {
+       "final_snapshot_sha256": "3a2b4af31696d48217f23e6dbba4de84d32a66263831c41e38a968b530465fe6",
+       "ledger_sha256": "7335284603d1a477341cee03e5313d91387ef0cd1451655528dc01b3fcb0ba57",
+       "ledger_wall_clock_s": 1.0,
+       "sidecar_waiting_events": 0
+      }
+     },
+     "X": {
+      "actions_sha256": "ce492e5789538459cd5a6839dc83d8f430f10c9c596e63c936aa06b87326b344",
+      "audit_gains_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "audit_status": "MISSING_ENDPOINT",
+      "counts": {
+       "forecasts": 0,
+       "manager_calls": 4,
+       "runs": 4
+      },
+      "decisions_sha256": "965d701b858c7e9728b693304ef1399c91bd4bd46eb811106053da81bc7f2683",
+      "ended_on": "stop",
+      "endpoint_status": "PRESENT",
+      "failed_invalid": 0,
+      "fallback_calls": 0,
+      "final_config_sha256": null,
+      "n_actions": 11,
+      "n_decisions": 3,
+      "proposer_errors": 0,
+      "ran": true,
+      "retry_allowed": false,
+      "sidecar_calls_attempted": 0,
+      "status": "STOP",
+      "stop_class": "limit_hit",
+      "timing": {
+       "final_snapshot_sha256": "bb6700a4803efffb6310868df8d747a5fa8f066857ac9390b942af86cafaabeb",
+       "ledger_sha256": "0f0f1412cc819e78515b16069b726e0c28ce51e7e437ad6eedf4dac2725fd4fc",
+       "ledger_wall_clock_s": 0.0,
+       "sidecar_waiting_events": 0
+      }
+     }
+    },
+    "budget_stop_reason": "budget_stop_interrupted",
+    "budget_uncertain_card_s": 0.0,
+    "completed_arms": [
+     "K",
+     "P",
+     "L"
+    ],
+    "error": null,
+    "managers_built": [
+     "K",
+     "P",
+     "L",
+     "X"
+    ],
+    "order": [
+     "K",
+     "P",
+     "L",
+     "X"
+    ],
+    "runner_raised": null,
+    "stop_reason": null,
+    "unit_status": "interrupted"
+   },
+   "scenario": "run_limit_X",
+   "vs_base": {
+    "K": {
+     "decision_fields_changed": [],
+     "recorded_timing_changed": [
+      "ledger_sha256",
+      "final_snapshot_sha256"
+     ]
+    },
+    "L": {
+     "decision_fields_changed": [],
+     "recorded_timing_changed": [
+      "ledger_sha256",
+      "final_snapshot_sha256"
+     ]
+    },
+    "P": {
+     "decision_fields_changed": [],
+     "recorded_timing_changed": [
+      "ledger_wall_clock_s",
+      "ledger_sha256",
+      "final_snapshot_sha256"
+     ]
+    },
+    "X": {
+     "decision_fields_changed": [
+      "status",
+      "stop_class",
+      "ended_on",
+      "counts",
+      "decisions_sha256",
+      "n_decisions",
+      "actions_sha256",
+      "n_actions",
+      "audit_status",
+      "audit_gains_sha256",
+      "final_config_sha256"
+     ],
+     "recorded_timing_changed": [
+      "ledger_sha256",
+      "final_snapshot_sha256"
+     ]
+    }
+   }
+  },
+  "sidecar_oom_K": {
+   "fingerprint": {
+    "arms": {
+     "K": {
+      "actions_sha256": "dcf15dfddec7892ea255082ba7b47a27c441d4e11fbad0d3241de8a1a739c555",
+      "audit_gains_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "audit_status": "MISSING_ENDPOINT",
+      "counts": {
+       "forecasts": 19,
+       "manager_calls": 21,
+       "runs": 20
+      },
+      "decisions_sha256": "13e8698ad663ec73b85b60f32d60d596903f6729f72a9b0185c8aaf48fc10a9e",
+      "ended_on": "worker_runs",
+      "endpoint_status": "MISSING",
+      "failed_invalid": 0,
+      "fallback_calls": 1,
+      "final_config_sha256": null,
+      "n_actions": 62,
+      "n_decisions": 21,
+      "proposer_errors": 0,
+      "ran": true,
+      "retry_allowed": false,
+      "sidecar_calls_attempted": 19,
+      "status": "STOP",
+      "stop_class": "fallback_stop",
+      "timing": {
+       "final_snapshot_sha256": "2feb49e74a8077d886d397d7166a6be7828fbea6a971d205c0ec6de9637a0e01",
+       "ledger_sha256": "5ab13002524809036dadabb497c6803ad08d6ee41b598d14a5bc00b4810e66d1",
+       "ledger_wall_clock_s": 0.0,
+       "sidecar_waiting_events": 0
+      }
+     },
+     "L": {
+      "actions_sha256": "64413ce0cd561510d88fad4a7d2b47e2ce8ddc4dfccaa91ab142851044dffb70",
+      "audit_gains_sha256": "ce6eff1aeb6624ef451eb731ffbf63346578dd3298ec483380a011c7da014cce",
+      "audit_status": "COMPLETE",
+      "counts": {
+       "forecasts": 0,
+       "manager_calls": 20,
+       "runs": 20
+      },
+      "decisions_sha256": "b477343c2e8de9629d06f1b4b1f9b066424e007ef876db36e0b294c2f856905d",
+      "ended_on": "worker_runs",
+      "endpoint_status": "PRESENT",
+      "failed_invalid": 0,
+      "fallback_calls": 0,
+      "final_config_sha256": "ba3fac9895d76fae465acb495d935a1961eddee6599340f36288082477cf89ca",
+      "n_actions": 60,
+      "n_decisions": 20,
+      "proposer_errors": 0,
+      "ran": true,
+      "retry_allowed": false,
+      "sidecar_calls_attempted": 0,
+      "status": "COMPLETE",
+      "stop_class": null,
+      "timing": {
+       "final_snapshot_sha256": "216782480739e8b00d2f91f71ee896e3ead15e1afc03dcbb0d88149112b7f38f",
+       "ledger_sha256": "15eba9afc61fe77e2727851fd58e6228bafc77b92a614801673809fca7dd21ca",
+       "ledger_wall_clock_s": 0.0,
+       "sidecar_waiting_events": 0
+      }
+     },
+     "P": {
+      "actions_sha256": "dc698c7df0b79790a6c1ec8228738a3658ecedc4f5d5ed14d8539bfd27b08764",
+      "audit_gains_sha256": "2631d2a1e3d7465f3f3f898bf5ec48b0083f68b4b17fb97192f4a4620e10657a",
+      "audit_status": "COMPLETE",
+      "counts": {
+       "forecasts": 19,
+       "manager_calls": 21,
+       "runs": 20
+      },
+      "decisions_sha256": "13e8698ad663ec73b85b60f32d60d596903f6729f72a9b0185c8aaf48fc10a9e",
+      "ended_on": "worker_runs",
+      "endpoint_status": "PRESENT",
+      "failed_invalid": 0,
+      "fallback_calls": 0,
+      "final_config_sha256": "ad0ab88787447bc1fd0889c54fc1914aeb6dd7544d6af492e1b5e0cda7ed7543",
+      "n_actions": 62,
+      "n_decisions": 21,
+      "proposer_errors": 0,
+      "ran": true,
+      "retry_allowed": false,
+      "sidecar_calls_attempted": 19,
+      "status": "COMPLETE",
+      "stop_class": null,
+      "timing": {
+       "final_snapshot_sha256": "ebd4bd925696cdfa434092cdd27b1b885f7aebf4d055de5495074c40eb3c2daa",
+       "ledger_sha256": "377b5ce0b222c17a57cb88ffe1c857648ecb2e1d17795920092ed742e46f61dd",
+       "ledger_wall_clock_s": 1.0,
+       "sidecar_waiting_events": 0
+      }
+     },
+     "X": {
+      "actions_sha256": "dc698c7df0b79790a6c1ec8228738a3658ecedc4f5d5ed14d8539bfd27b08764",
+      "audit_gains_sha256": "2631d2a1e3d7465f3f3f898bf5ec48b0083f68b4b17fb97192f4a4620e10657a",
+      "audit_status": "COMPLETE",
+      "counts": {
+       "forecasts": 0,
+       "manager_calls": 21,
+       "runs": 20
+      },
+      "decisions_sha256": "13e8698ad663ec73b85b60f32d60d596903f6729f72a9b0185c8aaf48fc10a9e",
+      "ended_on": "worker_runs",
+      "endpoint_status": "PRESENT",
+      "failed_invalid": 0,
+      "fallback_calls": 0,
+      "final_config_sha256": "ad0ab88787447bc1fd0889c54fc1914aeb6dd7544d6af492e1b5e0cda7ed7543",
+      "n_actions": 62,
+      "n_decisions": 21,
+      "proposer_errors": 0,
+      "ran": true,
+      "retry_allowed": false,
+      "sidecar_calls_attempted": 0,
+      "status": "COMPLETE",
+      "stop_class": null,
+      "timing": {
+       "final_snapshot_sha256": "e85813255d46b12d884fa52bc4bcd1030ceb53c89eb843e31ce80271f2be9340",
+       "ledger_sha256": "327783ae7edf5d976645799804052102cbc554486ee12ebaf92468ed902b0a72",
+       "ledger_wall_clock_s": 0.0,
+       "sidecar_waiting_events": 0
+      }
+     }
+    },
+    "budget_stop_reason": "budget_stop_interrupted",
+    "budget_uncertain_card_s": 0.0,
+    "completed_arms": [
+     "P",
+     "L",
+     "X"
+    ],
+    "error": null,
+    "managers_built": [
+     "K",
+     "P",
+     "L",
+     "X"
+    ],
+    "order": [
+     "K",
+     "P",
+     "L",
+     "X"
+    ],
+    "runner_raised": null,
+    "stop_reason": null,
+    "unit_status": "interrupted"
+   },
+   "scenario": "sidecar_oom_K",
+   "vs_base": {
+    "K": {
+     "decision_fields_changed": [
+      "status",
+      "stop_class",
+      "endpoint_status",
+      "fallback_calls",
+      "actions_sha256",
+      "audit_status",
+      "audit_gains_sha256",
+      "final_config_sha256"
+     ],
+     "recorded_timing_changed": [
+      "ledger_sha256",
+      "final_snapshot_sha256"
+     ]
+    },
+    "L": {
+     "decision_fields_changed": [],
+     "recorded_timing_changed": [
+      "ledger_sha256",
+      "final_snapshot_sha256"
+     ]
+    },
+    "P": {
+     "decision_fields_changed": [],
+     "recorded_timing_changed": [
+      "ledger_wall_clock_s",
+      "ledger_sha256",
+      "final_snapshot_sha256"
+     ]
+    },
+    "X": {
+     "decision_fields_changed": [],
+     "recorded_timing_changed": [
+      "ledger_sha256",
+      "final_snapshot_sha256"
+     ]
+    }
+   }
+  },
+  "sidecar_oom_P": {
+   "fingerprint": {
+    "arms": {
+     "K": {
+      "actions_sha256": "dc698c7df0b79790a6c1ec8228738a3658ecedc4f5d5ed14d8539bfd27b08764",
+      "audit_gains_sha256": "2631d2a1e3d7465f3f3f898bf5ec48b0083f68b4b17fb97192f4a4620e10657a",
+      "audit_status": "COMPLETE",
+      "counts": {
+       "forecasts": 19,
+       "manager_calls": 21,
+       "runs": 20
+      },
+      "decisions_sha256": "13e8698ad663ec73b85b60f32d60d596903f6729f72a9b0185c8aaf48fc10a9e",
+      "ended_on": "worker_runs",
+      "endpoint_status": "PRESENT",
+      "failed_invalid": 0,
+      "fallback_calls": 0,
+      "final_config_sha256": "ad0ab88787447bc1fd0889c54fc1914aeb6dd7544d6af492e1b5e0cda7ed7543",
+      "n_actions": 62,
+      "n_decisions": 21,
+      "proposer_errors": 0,
+      "ran": true,
+      "retry_allowed": false,
+      "sidecar_calls_attempted": 19,
+      "status": "COMPLETE",
+      "stop_class": null,
+      "timing": {
+       "final_snapshot_sha256": "4807d44795f22655f87f05a5926d0aadb2b954a470a97f8553e21be19d9f3388",
+       "ledger_sha256": "7f1bf2d9f5273d43cadf373dd780db8392bfdc82b74840bcf303f924b499121e",
+       "ledger_wall_clock_s": 0.0,
+       "sidecar_waiting_events": 0
+      }
+     },
+     "L": {
+      "actions_sha256": "64413ce0cd561510d88fad4a7d2b47e2ce8ddc4dfccaa91ab142851044dffb70",
+      "audit_gains_sha256": "ce6eff1aeb6624ef451eb731ffbf63346578dd3298ec483380a011c7da014cce",
+      "audit_status": "COMPLETE",
+      "counts": {
+       "forecasts": 0,
+       "manager_calls": 20,
+       "runs": 20
+      },
+      "decisions_sha256": "b477343c2e8de9629d06f1b4b1f9b066424e007ef876db36e0b294c2f856905d",
+      "ended_on": "worker_runs",
+      "endpoint_status": "PRESENT",
+      "failed_invalid": 0,
+      "fallback_calls": 0,
+      "final_config_sha256": "ba3fac9895d76fae465acb495d935a1961eddee6599340f36288082477cf89ca",
+      "n_actions": 60,
+      "n_decisions": 20,
+      "proposer_errors": 0,
+      "ran": true,
+      "retry_allowed": false,
+      "sidecar_calls_attempted": 0,
+      "status": "COMPLETE",
+      "stop_class": null,
+      "timing": {
+       "final_snapshot_sha256": "cd790694e35f7cf99edd2bd8f0cee52e4266e8a4d5137d2c095e3cdc11c3973b",
+       "ledger_sha256": "0633e28678c60ad47aa4d37285d84211f89f918cc188e309dfd756dfb60ab400",
+       "ledger_wall_clock_s": 0.0,
+       "sidecar_waiting_events": 0
+      }
+     },
+     "P": {
+      "actions_sha256": "dcf15dfddec7892ea255082ba7b47a27c441d4e11fbad0d3241de8a1a739c555",
+      "audit_gains_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "audit_status": "MISSING_ENDPOINT",
+      "counts": {
+       "forecasts": 19,
+       "manager_calls": 21,
+       "runs": 20
+      },
+      "decisions_sha256": "13e8698ad663ec73b85b60f32d60d596903f6729f72a9b0185c8aaf48fc10a9e",
+      "ended_on": "worker_runs",
+      "endpoint_status": "MISSING",
+      "failed_invalid": 0,
+      "fallback_calls": 1,
+      "final_config_sha256": null,
+      "n_actions": 62,
+      "n_decisions": 21,
+      "proposer_errors": 0,
+      "ran": true,
+      "retry_allowed": false,
+      "sidecar_calls_attempted": 19,
+      "status": "STOP",
+      "stop_class": "fallback_stop",
+      "timing": {
+       "final_snapshot_sha256": "5a1a4c07c5e77f8019971d135c287353cdc8fbc98a14f1cb14388c1d5c884a68",
+       "ledger_sha256": "3dbfef21557b96a9b9545d377c4f6405a23e6d68412d9a7bff74bdaf7634c9f9",
+       "ledger_wall_clock_s": 1.0,
+       "sidecar_waiting_events": 0
+      }
+     },
+     "X": {
+      "actions_sha256": "dc698c7df0b79790a6c1ec8228738a3658ecedc4f5d5ed14d8539bfd27b08764",
+      "audit_gains_sha256": "2631d2a1e3d7465f3f3f898bf5ec48b0083f68b4b17fb97192f4a4620e10657a",
+      "audit_status": "COMPLETE",
+      "counts": {
+       "forecasts": 0,
+       "manager_calls": 21,
+       "runs": 20
+      },
+      "decisions_sha256": "13e8698ad663ec73b85b60f32d60d596903f6729f72a9b0185c8aaf48fc10a9e",
+      "ended_on": "worker_runs",
+      "endpoint_status": "PRESENT",
+      "failed_invalid": 0,
+      "fallback_calls": 0,
+      "final_config_sha256": "ad0ab88787447bc1fd0889c54fc1914aeb6dd7544d6af492e1b5e0cda7ed7543",
+      "n_actions": 62,
+      "n_decisions": 21,
+      "proposer_errors": 0,
+      "ran": true,
+      "retry_allowed": false,
+      "sidecar_calls_attempted": 0,
+      "status": "COMPLETE",
+      "stop_class": null,
+      "timing": {
+       "final_snapshot_sha256": "d13dc62488c5d8286bd1d0bbe969f88ddb5623009e1f8eda6bfab9aaeb04fb8c",
+       "ledger_sha256": "7016dd5953e077de50c74c09151845ff253b6bd489f8b5b773fe474d4e690f31",
+       "ledger_wall_clock_s": 1.0,
+       "sidecar_waiting_events": 0
+      }
+     }
+    },
+    "budget_stop_reason": "budget_stop_interrupted",
+    "budget_uncertain_card_s": 0.0,
+    "completed_arms": [
+     "K",
+     "L",
+     "X"
+    ],
+    "error": null,
+    "managers_built": [
+     "K",
+     "P",
+     "L",
+     "X"
+    ],
+    "order": [
+     "K",
+     "P",
+     "L",
+     "X"
+    ],
+    "runner_raised": null,
+    "stop_reason": null,
+    "unit_status": "interrupted"
+   },
+   "scenario": "sidecar_oom_P",
+   "vs_base": {
+    "K": {
+     "decision_fields_changed": [],
+     "recorded_timing_changed": [
+      "ledger_sha256",
+      "final_snapshot_sha256"
+     ]
+    },
+    "L": {
+     "decision_fields_changed": [],
+     "recorded_timing_changed": [
+      "ledger_sha256",
+      "final_snapshot_sha256"
+     ]
+    },
+    "P": {
+     "decision_fields_changed": [
+      "status",
+      "stop_class",
+      "endpoint_status",
+      "fallback_calls",
+      "actions_sha256",
+      "audit_status",
+      "audit_gains_sha256",
+      "final_config_sha256"
+     ],
+     "recorded_timing_changed": [
+      "ledger_wall_clock_s",
+      "ledger_sha256",
+      "final_snapshot_sha256"
+     ]
+    },
+    "X": {
+     "decision_fields_changed": [],
+     "recorded_timing_changed": [
+      "ledger_wall_clock_s",
+      "ledger_sha256",
+      "final_snapshot_sha256"
+     ]
+    }
+   }
+  },
+  "stall_proposer_P5_sidecar_K3": {
+   "fingerprint": {
+    "arms": {
+     "K": {
+      "actions_sha256": "dc698c7df0b79790a6c1ec8228738a3658ecedc4f5d5ed14d8539bfd27b08764",
+      "audit_gains_sha256": "2631d2a1e3d7465f3f3f898bf5ec48b0083f68b4b17fb97192f4a4620e10657a",
+      "audit_status": "COMPLETE",
+      "counts": {
+       "forecasts": 19,
+       "manager_calls": 21,
+       "runs": 20
+      },
+      "decisions_sha256": "13e8698ad663ec73b85b60f32d60d596903f6729f72a9b0185c8aaf48fc10a9e",
+      "ended_on": "worker_runs",
+      "endpoint_status": "PRESENT",
+      "failed_invalid": 0,
+      "fallback_calls": 0,
+      "final_config_sha256": "ad0ab88787447bc1fd0889c54fc1914aeb6dd7544d6af492e1b5e0cda7ed7543",
+      "n_actions": 62,
+      "n_decisions": 21,
+      "proposer_errors": 0,
+      "ran": true,
+      "retry_allowed": false,
+      "sidecar_calls_attempted": 19,
+      "status": "COMPLETE",
+      "stop_class": null,
+      "timing": {
+       "final_snapshot_sha256": "3458cb9a548ae3ab1c571e5f16d0b66d50afef980f3c92204495d53162f78c56",
+       "ledger_sha256": "2aa97e694b8ce12da5f9509033a6d6f5d70eefd230a77b8c9fabef84615f90b5",
+       "ledger_wall_clock_s": 1.0,
+       "sidecar_waiting_events": 80
+      }
+     },
+     "L": {
+      "actions_sha256": "64413ce0cd561510d88fad4a7d2b47e2ce8ddc4dfccaa91ab142851044dffb70",
+      "audit_gains_sha256": "ce6eff1aeb6624ef451eb731ffbf63346578dd3298ec483380a011c7da014cce",
+      "audit_status": "COMPLETE",
+      "counts": {
+       "forecasts": 0,
+       "manager_calls": 20,
+       "runs": 20
+      },
+      "decisions_sha256": "b477343c2e8de9629d06f1b4b1f9b066424e007ef876db36e0b294c2f856905d",
+      "ended_on": "worker_runs",
+      "endpoint_status": "PRESENT",
+      "failed_invalid": 0,
+      "fallback_calls": 0,
+      "final_config_sha256": "ba3fac9895d76fae465acb495d935a1961eddee6599340f36288082477cf89ca",
+      "n_actions": 60,
+      "n_decisions": 20,
+      "proposer_errors": 0,
+      "ran": true,
+      "retry_allowed": false,
+      "sidecar_calls_attempted": 0,
+      "status": "COMPLETE",
+      "stop_class": null,
+      "timing": {
+       "final_snapshot_sha256": "85019cab33e0a02a3867d775c16684f72d416f687dc62224be5653d089727b70",
+       "ledger_sha256": "a60253c84efecd2161d583962ea5f4823c69916744fe37609c977aef63d27117",
+       "ledger_wall_clock_s": 0.0,
+       "sidecar_waiting_events": 0
+      }
+     },
+     "P": {
+      "actions_sha256": "dc698c7df0b79790a6c1ec8228738a3658ecedc4f5d5ed14d8539bfd27b08764",
+      "audit_gains_sha256": "2631d2a1e3d7465f3f3f898bf5ec48b0083f68b4b17fb97192f4a4620e10657a",
+      "audit_status": "COMPLETE",
+      "counts": {
+       "forecasts": 19,
+       "manager_calls": 21,
+       "runs": 20
+      },
+      "decisions_sha256": "13e8698ad663ec73b85b60f32d60d596903f6729f72a9b0185c8aaf48fc10a9e",
+      "ended_on": "worker_runs",
+      "endpoint_status": "PRESENT",
+      "failed_invalid": 0,
+      "fallback_calls": 0,
+      "final_config_sha256": "ad0ab88787447bc1fd0889c54fc1914aeb6dd7544d6af492e1b5e0cda7ed7543",
+      "n_actions": 62,
+      "n_decisions": 21,
+      "proposer_errors": 0,
+      "ran": true,
+      "retry_allowed": false,
+      "sidecar_calls_attempted": 19,
+      "status": "COMPLETE",
+      "stop_class": null,
+      "timing": {
+       "final_snapshot_sha256": "c7cbdd8cfa2d175fee6db59c3cb4393d32bb1a92637870018a42f5bf665fe1a9",
+       "ledger_sha256": "5de486d6326f20356e70e24250b185a90b776e18de6ca68ea34fd28191a91908",
+       "ledger_wall_clock_s": 1.0,
+       "sidecar_waiting_events": 0
+      }
+     },
+     "X": {
+      "actions_sha256": "dc698c7df0b79790a6c1ec8228738a3658ecedc4f5d5ed14d8539bfd27b08764",
+      "audit_gains_sha256": "2631d2a1e3d7465f3f3f898bf5ec48b0083f68b4b17fb97192f4a4620e10657a",
+      "audit_status": "COMPLETE",
+      "counts": {
+       "forecasts": 0,
+       "manager_calls": 21,
+       "runs": 20
+      },
+      "decisions_sha256": "13e8698ad663ec73b85b60f32d60d596903f6729f72a9b0185c8aaf48fc10a9e",
+      "ended_on": "worker_runs",
+      "endpoint_status": "PRESENT",
+      "failed_invalid": 0,
+      "fallback_calls": 0,
+      "final_config_sha256": "ad0ab88787447bc1fd0889c54fc1914aeb6dd7544d6af492e1b5e0cda7ed7543",
+      "n_actions": 62,
+      "n_decisions": 21,
+      "proposer_errors": 0,
+      "ran": true,
+      "retry_allowed": false,
+      "sidecar_calls_attempted": 0,
+      "status": "COMPLETE",
+      "stop_class": null,
+      "timing": {
+       "final_snapshot_sha256": "b116ef5a14109266f3fa7fc319e924dc6329e3e7763fcfef0efe17f74d8b8f97",
+       "ledger_sha256": "4e66c35723bc29f99b579d3e5370f1d9d9d4fad9485eb7e797c7ca37b99948ca",
+       "ledger_wall_clock_s": 0.0,
+       "sidecar_waiting_events": 0
+      }
+     }
+    },
+    "budget_stop_reason": null,
+    "budget_uncertain_card_s": 0.0,
+    "completed_arms": [
+     "K",
+     "P",
+     "L",
+     "X"
+    ],
+    "error": null,
+    "managers_built": [
+     "K",
+     "P",
+     "L",
+     "X"
+    ],
+    "order": [
+     "K",
+     "P",
+     "L",
+     "X"
+    ],
+    "runner_raised": null,
+    "stop_reason": null,
+    "unit_status": "complete"
+   },
+   "scenario": "stall_proposer_P5_sidecar_K3",
+   "vs_base": {
+    "K": {
+     "decision_fields_changed": [],
+     "recorded_timing_changed": [
+      "ledger_wall_clock_s",
+      "sidecar_waiting_events",
+      "ledger_sha256",
+      "final_snapshot_sha256"
+     ]
+    },
+    "L": {
+     "decision_fields_changed": [],
+     "recorded_timing_changed": [
+      "ledger_sha256",
+      "final_snapshot_sha256"
+     ]
+    },
+    "P": {
+     "decision_fields_changed": [],
+     "recorded_timing_changed": [
+      "ledger_wall_clock_s",
+      "ledger_sha256",
+      "final_snapshot_sha256"
+     ]
+    },
+    "X": {
+     "decision_fields_changed": [],
+     "recorded_timing_changed": [
+      "ledger_sha256",
+      "final_snapshot_sha256"
+     ]
+    }
+   }
+  },
+  "umax_slowdown_x1.0": {
+   "fingerprint": {
+    "arms": {
+     "K": {
+      "actions_sha256": "dc698c7df0b79790a6c1ec8228738a3658ecedc4f5d5ed14d8539bfd27b08764",
+      "audit_gains_sha256": "2631d2a1e3d7465f3f3f898bf5ec48b0083f68b4b17fb97192f4a4620e10657a",
+      "audit_status": "COMPLETE",
+      "counts": {
+       "forecasts": 19,
+       "manager_calls": 21,
+       "runs": 20
+      },
+      "decisions_sha256": "13e8698ad663ec73b85b60f32d60d596903f6729f72a9b0185c8aaf48fc10a9e",
+      "ended_on": "worker_runs",
+      "endpoint_status": "PRESENT",
+      "failed_invalid": 0,
+      "fallback_calls": 0,
+      "final_config_sha256": "ad0ab88787447bc1fd0889c54fc1914aeb6dd7544d6af492e1b5e0cda7ed7543",
+      "n_actions": 62,
+      "n_decisions": 21,
+      "proposer_errors": 0,
+      "ran": true,
+      "retry_allowed": false,
+      "sidecar_calls_attempted": 19,
+      "status": "COMPLETE",
+      "stop_class": null,
+      "timing": {
+       "final_snapshot_sha256": "2d5232a062fa07f31788a07126fc54858ef9f3e009a5c695569b71b4ce925e36",
+       "ledger_sha256": "5fb899585f503e2249e1d1a324abd60d3a29d24fd86b91b266955ea2e1c0762c",
+       "ledger_wall_clock_s": 1.0,
+       "sidecar_waiting_events": 0
+      }
+     },
+     "L": {
+      "actions_sha256": "64413ce0cd561510d88fad4a7d2b47e2ce8ddc4dfccaa91ab142851044dffb70",
+      "audit_gains_sha256": "ce6eff1aeb6624ef451eb731ffbf63346578dd3298ec483380a011c7da014cce",
+      "audit_status": "COMPLETE",
+      "counts": {
+       "forecasts": 0,
+       "manager_calls": 20,
+       "runs": 20
+      },
+      "decisions_sha256": "b477343c2e8de9629d06f1b4b1f9b066424e007ef876db36e0b294c2f856905d",
+      "ended_on": "worker_runs",
+      "endpoint_status": "PRESENT",
+      "failed_invalid": 0,
+      "fallback_calls": 0,
+      "final_config_sha256": "ba3fac9895d76fae465acb495d935a1961eddee6599340f36288082477cf89ca",
+      "n_actions": 60,
+      "n_decisions": 20,
+      "proposer_errors": 0,
+      "ran": true,
+      "retry_allowed": false,
+      "sidecar_calls_attempted": 0,
+      "status": "COMPLETE",
+      "stop_class": null,
+      "timing": {
+       "final_snapshot_sha256": "a98d0e9516bb23830eeab98d90fc33e8a293b786bdb79db888868da8c881e3d0",
+       "ledger_sha256": "4359344053d3171b79d42e47d9df1e03a046b80a8396b0a2484ac726c442b874",
+       "ledger_wall_clock_s": 0.0,
+       "sidecar_waiting_events": 0
+      }
+     },
+     "P": {
+      "actions_sha256": "dc698c7df0b79790a6c1ec8228738a3658ecedc4f5d5ed14d8539bfd27b08764",
+      "audit_gains_sha256": "2631d2a1e3d7465f3f3f898bf5ec48b0083f68b4b17fb97192f4a4620e10657a",
+      "audit_status": "COMPLETE",
+      "counts": {
+       "forecasts": 19,
+       "manager_calls": 21,
+       "runs": 20
+      },
+      "decisions_sha256": "13e8698ad663ec73b85b60f32d60d596903f6729f72a9b0185c8aaf48fc10a9e",
+      "ended_on": "worker_runs",
+      "endpoint_status": "PRESENT",
+      "failed_invalid": 0,
+      "fallback_calls": 0,
+      "final_config_sha256": "ad0ab88787447bc1fd0889c54fc1914aeb6dd7544d6af492e1b5e0cda7ed7543",
+      "n_actions": 62,
+      "n_decisions": 21,
+      "proposer_errors": 0,
+      "ran": true,
+      "retry_allowed": false,
+      "sidecar_calls_attempted": 19,
+      "status": "COMPLETE",
+      "stop_class": null,
+      "timing": {
+       "final_snapshot_sha256": "8f77672f10ba8f08161536e9fb6116b4e3fd80265e24146593451f16e887a8b2",
+       "ledger_sha256": "3a1b8db45f692632acb216f957b75ac25461e114379c582400f3d0b16339ce5b",
+       "ledger_wall_clock_s": 0.0,
+       "sidecar_waiting_events": 0
+      }
+     },
+     "X": {
+      "actions_sha256": "dc698c7df0b79790a6c1ec8228738a3658ecedc4f5d5ed14d8539bfd27b08764",
+      "audit_gains_sha256": "2631d2a1e3d7465f3f3f898bf5ec48b0083f68b4b17fb97192f4a4620e10657a",
+      "audit_status": "COMPLETE",
+      "counts": {
+       "forecasts": 0,
+       "manager_calls": 21,
+       "runs": 20
+      },
+      "decisions_sha256": "13e8698ad663ec73b85b60f32d60d596903f6729f72a9b0185c8aaf48fc10a9e",
+      "ended_on": "worker_runs",
+      "endpoint_status": "PRESENT",
+      "failed_invalid": 0,
+      "fallback_calls": 0,
+      "final_config_sha256": "ad0ab88787447bc1fd0889c54fc1914aeb6dd7544d6af492e1b5e0cda7ed7543",
+      "n_actions": 62,
+      "n_decisions": 21,
+      "proposer_errors": 0,
+      "ran": true,
+      "retry_allowed": false,
+      "sidecar_calls_attempted": 0,
+      "status": "COMPLETE",
+      "stop_class": null,
+      "timing": {
+       "final_snapshot_sha256": "8d01fbaea2e10ebec833ababfed5889aa63a8742c41aab63489e764d749fdb83",
+       "ledger_sha256": "56301ffdccff5646bee393bf33fca8e7ce70ac39bf3069de5544876624ca02fa",
+       "ledger_wall_clock_s": 1.0,
+       "sidecar_waiting_events": 0
+      }
+     }
+    },
+    "budget_stop_reason": null,
+    "budget_uncertain_card_s": 0.0,
+    "completed_arms": [
+     "K",
+     "P",
+     "L",
+     "X"
+    ],
+    "error": null,
+    "managers_built": [
+     "K",
+     "P",
+     "L",
+     "X"
+    ],
+    "order": [
+     "K",
+     "P",
+     "L",
+     "X"
+    ],
+    "runner_raised": null,
+    "stop_reason": null,
+    "unit_status": "complete"
+   },
+   "scenario": "umax_slowdown_x1.0",
+   "vs_base": {
+    "K": {
+     "decision_fields_changed": [],
+     "recorded_timing_changed": [
+      "ledger_wall_clock_s",
+      "ledger_sha256",
+      "final_snapshot_sha256"
+     ]
+    },
+    "L": {
+     "decision_fields_changed": [],
+     "recorded_timing_changed": [
+      "ledger_sha256",
+      "final_snapshot_sha256"
+     ]
+    },
+    "P": {
+     "decision_fields_changed": [],
+     "recorded_timing_changed": [
+      "ledger_sha256",
+      "final_snapshot_sha256"
+     ]
+    },
+    "X": {
+     "decision_fields_changed": [],
+     "recorded_timing_changed": [
+      "ledger_wall_clock_s",
+      "ledger_sha256",
+      "final_snapshot_sha256"
+     ]
+    }
+   }
+  },
+  "umax_slowdown_x1.5": {
+   "fingerprint": {
+    "arms": {
+     "K": {
+      "actions_sha256": "dc698c7df0b79790a6c1ec8228738a3658ecedc4f5d5ed14d8539bfd27b08764",
+      "audit_gains_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "audit_status": null,
+      "counts": {
+       "forecasts": 19,
+       "manager_calls": 21,
+       "runs": 20
+      },
+      "decisions_sha256": "13e8698ad663ec73b85b60f32d60d596903f6729f72a9b0185c8aaf48fc10a9e",
+      "ended_on": "worker_runs",
+      "endpoint_status": "PRESENT",
+      "failed_invalid": 0,
+      "fallback_calls": 0,
+      "final_config_sha256": null,
+      "n_actions": 62,
+      "n_decisions": 21,
+      "proposer_errors": 0,
+      "ran": true,
+      "retry_allowed": false,
+      "sidecar_calls_attempted": 19,
+      "status": "COMPLETE",
+      "stop_class": null,
+      "timing": {
+       "final_snapshot_sha256": "711ea57a91ec1d3718d5abaa0b51c372bde1b12bdcd3aad1fe52584be0956322",
+       "ledger_sha256": "7997a03ce829d2da94040bedae70fdc4e1a391d96fe5c8cd62cfb3940b85294b",
+       "ledger_wall_clock_s": 0.0,
+       "sidecar_waiting_events": 0
+      }
+     },
+     "L": {
+      "actions_sha256": "64413ce0cd561510d88fad4a7d2b47e2ce8ddc4dfccaa91ab142851044dffb70",
+      "audit_gains_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "audit_status": null,
+      "counts": {
+       "forecasts": 0,
+       "manager_calls": 20,
+       "runs": 20
+      },
+      "decisions_sha256": "b477343c2e8de9629d06f1b4b1f9b066424e007ef876db36e0b294c2f856905d",
+      "ended_on": "worker_runs",
+      "endpoint_status": "PRESENT",
+      "failed_invalid": 0,
+      "fallback_calls": 0,
+      "final_config_sha256": null,
+      "n_actions": 60,
+      "n_decisions": 20,
+      "proposer_errors": 0,
+      "ran": true,
+      "retry_allowed": false,
+      "sidecar_calls_attempted": 0,
+      "status": "COMPLETE",
+      "stop_class": null,
+      "timing": {
+       "final_snapshot_sha256": "9fd22abbac98f5940a85ad5ca4a16a0a00d85ff9a75e0add83609870d51790a3",
+       "ledger_sha256": "3a461104428556a061373baf7d5dc4354ec48f8c0c4e316645b02522ef1f2cea",
+       "ledger_wall_clock_s": 0.0,
+       "sidecar_waiting_events": 0
+      }
+     },
+     "P": {
+      "actions_sha256": "dc698c7df0b79790a6c1ec8228738a3658ecedc4f5d5ed14d8539bfd27b08764",
+      "audit_gains_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "audit_status": null,
+      "counts": {
+       "forecasts": 19,
+       "manager_calls": 21,
+       "runs": 20
+      },
+      "decisions_sha256": "13e8698ad663ec73b85b60f32d60d596903f6729f72a9b0185c8aaf48fc10a9e",
+      "ended_on": "worker_runs",
+      "endpoint_status": "PRESENT",
+      "failed_invalid": 0,
+      "fallback_calls": 0,
+      "final_config_sha256": null,
+      "n_actions": 62,
+      "n_decisions": 21,
+      "proposer_errors": 0,
+      "ran": true,
+      "retry_allowed": false,
+      "sidecar_calls_attempted": 19,
+      "status": "COMPLETE",
+      "stop_class": null,
+      "timing": {
+       "final_snapshot_sha256": "2ccab8b88b47b025109b431f79b4bdd6c93ba94d86209df9d3b48b0cfb8b5670",
+       "ledger_sha256": "3652bc2b416e692ccd237cfd29f1ffbc78c74a9eb9945cda794ece4ff8fa0d6c",
+       "ledger_wall_clock_s": 1.0,
+       "sidecar_waiting_events": 0
+      }
+     },
+     "X": {
+      "ran": false
+     }
+    },
+    "budget_stop_reason": "budget_stop_held_card_seconds_deadline",
+    "budget_uncertain_card_s": 0.0,
+    "completed_arms": [
+     "K",
+     "P",
+     "L"
+    ],
+    "error": null,
+    "managers_built": [
+     "K",
+     "P",
+     "L"
+    ],
+    "order": [
+     "K",
+     "P",
+     "L",
+     "X"
+    ],
+    "runner_raised": null,
+    "stop_reason": "held_card_seconds_deadline",
+    "unit_status": "stopped"
+   },
+   "scenario": "umax_slowdown_x1.5",
+   "vs_base": {
+    "K": {
+     "decision_fields_changed": [
+      "audit_status",
+      "audit_gains_sha256",
+      "final_config_sha256"
+     ],
+     "recorded_timing_changed": [
+      "ledger_sha256",
+      "final_snapshot_sha256"
+     ]
+    },
+    "L": {
+     "decision_fields_changed": [
+      "audit_status",
+      "audit_gains_sha256",
+      "final_config_sha256"
+     ],
+     "recorded_timing_changed": [
+      "ledger_sha256",
+      "final_snapshot_sha256"
+     ]
+    },
+    "P": {
+     "decision_fields_changed": [
+      "audit_status",
+      "audit_gains_sha256",
+      "final_config_sha256"
+     ],
+     "recorded_timing_changed": [
+      "ledger_wall_clock_s",
+      "ledger_sha256",
+      "final_snapshot_sha256"
+     ]
+    },
+    "X": {
+     "decision_fields_changed": [
+      "ran",
+      "status",
+      "retry_allowed",
+      "ended_on",
+      "endpoint_status",
+      "counts",
+      "sidecar_calls_attempted",
+      "fallback_calls",
+      "proposer_errors",
+      "decisions_sha256",
+      "n_decisions",
+      "failed_invalid",
+      "actions_sha256",
+      "n_actions",
+      "audit_status",
+      "audit_gains_sha256",
+      "final_config_sha256"
+     ],
+     "recorded_timing_changed": [
+      "ledger_wall_clock_s",
+      "sidecar_waiting_events",
+      "ledger_sha256",
+      "final_snapshot_sha256"
+     ]
+    }
+   }
+  },
+  "umax_slowdown_x3.0": {
+   "fingerprint": {
+    "arms": {
+     "K": {
+      "actions_sha256": "dc698c7df0b79790a6c1ec8228738a3658ecedc4f5d5ed14d8539bfd27b08764",
+      "audit_gains_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "audit_status": null,
+      "counts": {
+       "forecasts": 19,
+       "manager_calls": 21,
+       "runs": 20
+      },
+      "decisions_sha256": "13e8698ad663ec73b85b60f32d60d596903f6729f72a9b0185c8aaf48fc10a9e",
+      "ended_on": "worker_runs",
+      "endpoint_status": "PRESENT",
+      "failed_invalid": 0,
+      "fallback_calls": 0,
+      "final_config_sha256": null,
+      "n_actions": 62,
+      "n_decisions": 21,
+      "proposer_errors": 0,
+      "ran": true,
+      "retry_allowed": false,
+      "sidecar_calls_attempted": 19,
+      "status": "COMPLETE",
+      "stop_class": null,
+      "timing": {
+       "final_snapshot_sha256": "3baf1a01c39c2bddf823cfb1c09b5eda04687c97d9f90f7e662cb89e13a6d371",
+       "ledger_sha256": "9f2eff546746b948bc8c3bff630886f7c3f079bd39bded2ba6a67131724ee1c2",
+       "ledger_wall_clock_s": 0.0,
+       "sidecar_waiting_events": 0
+      }
+     },
+     "L": {
+      "ran": false
+     },
+     "P": {
+      "actions_sha256": "dc698c7df0b79790a6c1ec8228738a3658ecedc4f5d5ed14d8539bfd27b08764",
+      "audit_gains_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "audit_status": null,
+      "counts": {
+       "forecasts": 19,
+       "manager_calls": 21,
+       "runs": 20
+      },
+      "decisions_sha256": "13e8698ad663ec73b85b60f32d60d596903f6729f72a9b0185c8aaf48fc10a9e",
+      "ended_on": "worker_runs",
+      "endpoint_status": "PRESENT",
+      "failed_invalid": 0,
+      "fallback_calls": 0,
+      "final_config_sha256": null,
+      "n_actions": 62,
+      "n_decisions": 21,
+      "proposer_errors": 0,
+      "ran": true,
+      "retry_allowed": false,
+      "sidecar_calls_attempted": 19,
+      "status": "COMPLETE",
+      "stop_class": null,
+      "timing": {
+       "final_snapshot_sha256": "85d14d8040decbab8735f7ef42514751fec5d5c2c5b4f5ccd98fe7687329c580",
+       "ledger_sha256": "188a29e20dedc6598168457d6e424474091967e040e302dbefb9f16a9794ed3c",
+       "ledger_wall_clock_s": 1.0,
+       "sidecar_waiting_events": 0
+      }
+     },
+     "X": {
+      "ran": false
+     }
+    },
+    "budget_stop_reason": "budget_stop_held_card_seconds_deadline",
+    "budget_uncertain_card_s": 0.0,
+    "completed_arms": [
+     "K",
+     "P"
+    ],
+    "error": null,
+    "managers_built": [
+     "K",
+     "P"
+    ],
+    "order": [
+     "K",
+     "P",
+     "L",
+     "X"
+    ],
+    "runner_raised": null,
+    "stop_reason": "held_card_seconds_deadline",
+    "unit_status": "stopped"
+   },
+   "scenario": "umax_slowdown_x3.0",
+   "vs_base": {
+    "K": {
+     "decision_fields_changed": [
+      "audit_status",
+      "audit_gains_sha256",
+      "final_config_sha256"
+     ],
+     "recorded_timing_changed": [
+      "ledger_sha256",
+      "final_snapshot_sha256"
+     ]
+    },
+    "L": {
+     "decision_fields_changed": [
+      "ran",
+      "status",
+      "retry_allowed",
+      "ended_on",
+      "endpoint_status",
+      "counts",
+      "sidecar_calls_attempted",
+      "fallback_calls",
+      "proposer_errors",
+      "decisions_sha256",
+      "n_decisions",
+      "failed_invalid",
+      "actions_sha256",
+      "n_actions",
+      "audit_status",
+      "audit_gains_sha256",
+      "final_config_sha256"
+     ],
+     "recorded_timing_changed": [
+      "ledger_wall_clock_s",
+      "sidecar_waiting_events",
+      "ledger_sha256",
+      "final_snapshot_sha256"
+     ]
+    },
+    "P": {
+     "decision_fields_changed": [
+      "audit_status",
+      "audit_gains_sha256",
+      "final_config_sha256"
+     ],
+     "recorded_timing_changed": [
+      "ledger_wall_clock_s",
+      "ledger_sha256",
+      "final_snapshot_sha256"
+     ]
+    },
+    "X": {
+     "decision_fields_changed": [
+      "ran",
+      "status",
+      "retry_allowed",
+      "ended_on",
+      "endpoint_status",
+      "counts",
+      "sidecar_calls_attempted",
+      "fallback_calls",
+      "proposer_errors",
+      "decisions_sha256",
+      "n_decisions",
+      "failed_invalid",
+      "actions_sha256",
+      "n_actions",
+      "audit_status",
+      "audit_gains_sha256",
+      "final_config_sha256"
+     ],
+     "recorded_timing_changed": [
+      "ledger_wall_clock_s",
+      "sidecar_waiting_events",
+      "ledger_sha256",
+      "final_snapshot_sha256"
+     ]
+    }
+   }
+  },
+  "worker_oom_K": {
+   "fingerprint": {
+    "arms": {
+     "K": {
+      "actions_sha256": "dc698c7df0b79790a6c1ec8228738a3658ecedc4f5d5ed14d8539bfd27b08764",
+      "audit_gains_sha256": "2631d2a1e3d7465f3f3f898bf5ec48b0083f68b4b17fb97192f4a4620e10657a",
+      "audit_status": "COMPLETE",
+      "counts": {
+       "forecasts": 19,
+       "manager_calls": 21,
+       "runs": 20
+      },
+      "decisions_sha256": "10a952bad73e51be45a3d6b64146b33d68f8886953daea25f2971b8086bd46af",
+      "ended_on": "worker_runs",
+      "endpoint_status": "PRESENT",
+      "failed_invalid": 1,
+      "fallback_calls": 0,
+      "final_config_sha256": "ad0ab88787447bc1fd0889c54fc1914aeb6dd7544d6af492e1b5e0cda7ed7543",
+      "n_actions": 62,
+      "n_decisions": 21,
+      "proposer_errors": 0,
+      "ran": true,
+      "retry_allowed": false,
+      "sidecar_calls_attempted": 19,
+      "status": "COMPLETE",
+      "stop_class": null,
+      "timing": {
+       "final_snapshot_sha256": "c7f49ea57f432beafe96609412c999211ff2d4cb67aac992c9977433d590bec5",
+       "ledger_sha256": "59ec0ede501f9ad6e7ad16ebd8e73a2361791d7a575e62d0e35a67a9748d8fa0",
+       "ledger_wall_clock_s": 1.0,
+       "sidecar_waiting_events": 0
+      }
+     },
+     "L": {
+      "actions_sha256": "64413ce0cd561510d88fad4a7d2b47e2ce8ddc4dfccaa91ab142851044dffb70",
+      "audit_gains_sha256": "ce6eff1aeb6624ef451eb731ffbf63346578dd3298ec483380a011c7da014cce",
+      "audit_status": "COMPLETE",
+      "counts": {
+       "forecasts": 0,
+       "manager_calls": 20,
+       "runs": 20
+      },
+      "decisions_sha256": "b477343c2e8de9629d06f1b4b1f9b066424e007ef876db36e0b294c2f856905d",
+      "ended_on": "worker_runs",
+      "endpoint_status": "PRESENT",
+      "failed_invalid": 0,
+      "fallback_calls": 0,
+      "final_config_sha256": "ba3fac9895d76fae465acb495d935a1961eddee6599340f36288082477cf89ca",
+      "n_actions": 60,
+      "n_decisions": 20,
+      "proposer_errors": 0,
+      "ran": true,
+      "retry_allowed": false,
+      "sidecar_calls_attempted": 0,
+      "status": "COMPLETE",
+      "stop_class": null,
+      "timing": {
+       "final_snapshot_sha256": "63e2de9221de309f473df761502bfa51cb9d21a499f1ee3391c015168410f2dd",
+       "ledger_sha256": "fb39ed13130285172898f217a8da8ab38917e7ff2893aff9b1a842e235983bd2",
+       "ledger_wall_clock_s": 0.0,
+       "sidecar_waiting_events": 0
+      }
+     },
+     "P": {
+      "actions_sha256": "dc698c7df0b79790a6c1ec8228738a3658ecedc4f5d5ed14d8539bfd27b08764",
+      "audit_gains_sha256": "2631d2a1e3d7465f3f3f898bf5ec48b0083f68b4b17fb97192f4a4620e10657a",
+      "audit_status": "COMPLETE",
+      "counts": {
+       "forecasts": 19,
+       "manager_calls": 21,
+       "runs": 20
+      },
+      "decisions_sha256": "13e8698ad663ec73b85b60f32d60d596903f6729f72a9b0185c8aaf48fc10a9e",
+      "ended_on": "worker_runs",
+      "endpoint_status": "PRESENT",
+      "failed_invalid": 0,
+      "fallback_calls": 0,
+      "final_config_sha256": "ad0ab88787447bc1fd0889c54fc1914aeb6dd7544d6af492e1b5e0cda7ed7543",
+      "n_actions": 62,
+      "n_decisions": 21,
+      "proposer_errors": 0,
+      "ran": true,
+      "retry_allowed": false,
+      "sidecar_calls_attempted": 19,
+      "status": "COMPLETE",
+      "stop_class": null,
+      "timing": {
+       "final_snapshot_sha256": "5d9289049deeffcdd2fae6e63ce4ce2b6951b2c30792291c02c67bc11d2cb837",
+       "ledger_sha256": "bc10254a8a4aa3b4f3ddd9341bc7939b6bb596e104542a20a0285cfff59a1579",
+       "ledger_wall_clock_s": 1.0,
+       "sidecar_waiting_events": 0
+      }
+     },
+     "X": {
+      "actions_sha256": "dc698c7df0b79790a6c1ec8228738a3658ecedc4f5d5ed14d8539bfd27b08764",
+      "audit_gains_sha256": "2631d2a1e3d7465f3f3f898bf5ec48b0083f68b4b17fb97192f4a4620e10657a",
+      "audit_status": "COMPLETE",
+      "counts": {
+       "forecasts": 0,
+       "manager_calls": 21,
+       "runs": 20
+      },
+      "decisions_sha256": "13e8698ad663ec73b85b60f32d60d596903f6729f72a9b0185c8aaf48fc10a9e",
+      "ended_on": "worker_runs",
+      "endpoint_status": "PRESENT",
+      "failed_invalid": 0,
+      "fallback_calls": 0,
+      "final_config_sha256": "ad0ab88787447bc1fd0889c54fc1914aeb6dd7544d6af492e1b5e0cda7ed7543",
+      "n_actions": 62,
+      "n_decisions": 21,
+      "proposer_errors": 0,
+      "ran": true,
+      "retry_allowed": false,
+      "sidecar_calls_attempted": 0,
+      "status": "COMPLETE",
+      "stop_class": null,
+      "timing": {
+       "final_snapshot_sha256": "1472cf329df2586e4785e3c8f0128cf18942b5e1bc2a23f5b445f101ba4dbee4",
+       "ledger_sha256": "6b1dc41d51d58bcf6d0227d156868df78c433997354a7e851bfde5e1069d7bb1",
+       "ledger_wall_clock_s": 1.0,
+       "sidecar_waiting_events": 0
+      }
+     }
+    },
+    "budget_stop_reason": null,
+    "budget_uncertain_card_s": 0.0,
+    "completed_arms": [
+     "K",
+     "P",
+     "L",
+     "X"
+    ],
+    "error": null,
+    "managers_built": [
+     "K",
+     "P",
+     "L",
+     "X"
+    ],
+    "order": [
+     "K",
+     "P",
+     "L",
+     "X"
+    ],
+    "runner_raised": null,
+    "stop_reason": null,
+    "unit_status": "complete"
+   },
+   "scenario": "worker_oom_K",
+   "vs_base": {
+    "K": {
+     "decision_fields_changed": [
+      "decisions_sha256",
+      "failed_invalid"
+     ],
+     "recorded_timing_changed": [
+      "ledger_wall_clock_s",
+      "ledger_sha256",
+      "final_snapshot_sha256"
+     ]
+    },
+    "L": {
+     "decision_fields_changed": [],
+     "recorded_timing_changed": [
+      "ledger_sha256",
+      "final_snapshot_sha256"
+     ]
+    },
+    "P": {
+     "decision_fields_changed": [],
+     "recorded_timing_changed": [
+      "ledger_wall_clock_s",
+      "ledger_sha256",
+      "final_snapshot_sha256"
+     ]
+    },
+    "X": {
+     "decision_fields_changed": [],
+     "recorded_timing_changed": [
+      "ledger_wall_clock_s",
+      "ledger_sha256",
+      "final_snapshot_sha256"
+     ]
+    }
+   }
+  },
+  "worker_oom_L": {
+   "fingerprint": {
+    "arms": {
+     "K": {
+      "actions_sha256": "dc698c7df0b79790a6c1ec8228738a3658ecedc4f5d5ed14d8539bfd27b08764",
+      "audit_gains_sha256": "2631d2a1e3d7465f3f3f898bf5ec48b0083f68b4b17fb97192f4a4620e10657a",
+      "audit_status": "COMPLETE",
+      "counts": {
+       "forecasts": 19,
+       "manager_calls": 21,
+       "runs": 20
+      },
+      "decisions_sha256": "13e8698ad663ec73b85b60f32d60d596903f6729f72a9b0185c8aaf48fc10a9e",
+      "ended_on": "worker_runs",
+      "endpoint_status": "PRESENT",
+      "failed_invalid": 0,
+      "fallback_calls": 0,
+      "final_config_sha256": "ad0ab88787447bc1fd0889c54fc1914aeb6dd7544d6af492e1b5e0cda7ed7543",
+      "n_actions": 62,
+      "n_decisions": 21,
+      "proposer_errors": 0,
+      "ran": true,
+      "retry_allowed": false,
+      "sidecar_calls_attempted": 19,
+      "status": "COMPLETE",
+      "stop_class": null,
+      "timing": {
+       "final_snapshot_sha256": "fefac0120df7cfc89ca89bbb138b50c9070ff1d883bfb386f5b13d24fe4bbd37",
+       "ledger_sha256": "6432ded3acc6df12ff3e1dffe2641f86be3826f3383aa50226bf72851fc4224a",
+       "ledger_wall_clock_s": 0.0,
+       "sidecar_waiting_events": 0
+      }
+     },
+     "L": {
+      "actions_sha256": "64413ce0cd561510d88fad4a7d2b47e2ce8ddc4dfccaa91ab142851044dffb70",
+      "audit_gains_sha256": "efad5423d6ea838cadbc2ee0d3c8e2becde46a6e07d27e706597c8db5a5002ed",
+      "audit_status": "COMPLETE",
+      "counts": {
+       "forecasts": 0,
+       "manager_calls": 20,
+       "runs": 20
+      },
+      "decisions_sha256": "d8067d890d39d2ca31e031c997b6eabb7e9656bc87271e8c78304c1c3dfa600a",
+      "ended_on": "worker_runs",
+      "endpoint_status": "PRESENT",
+      "failed_invalid": 1,
+      "fallback_calls": 0,
+      "final_config_sha256": "69e7f8dd86cf8a65e7d70b1b02a87609167fe8c618165877419fda4c159df477",
+      "n_actions": 60,
+      "n_decisions": 20,
+      "proposer_errors": 0,
+      "ran": true,
+      "retry_allowed": false,
+      "sidecar_calls_attempted": 0,
+      "status": "COMPLETE",
+      "stop_class": null,
+      "timing": {
+       "final_snapshot_sha256": "df356ab34d48f431b748aa6a643167a22b994079d1e964e9d94542ed4e2f2417",
+       "ledger_sha256": "ca97b66bafe54adc9616fa92747611e91b935c9a1f495dcd8d19ded2d44ed627",
+       "ledger_wall_clock_s": 0.0,
+       "sidecar_waiting_events": 0
+      }
+     },
+     "P": {
+      "actions_sha256": "dc698c7df0b79790a6c1ec8228738a3658ecedc4f5d5ed14d8539bfd27b08764",
+      "audit_gains_sha256": "2631d2a1e3d7465f3f3f898bf5ec48b0083f68b4b17fb97192f4a4620e10657a",
+      "audit_status": "COMPLETE",
+      "counts": {
+       "forecasts": 19,
+       "manager_calls": 21,
+       "runs": 20
+      },
+      "decisions_sha256": "13e8698ad663ec73b85b60f32d60d596903f6729f72a9b0185c8aaf48fc10a9e",
+      "ended_on": "worker_runs",
+      "endpoint_status": "PRESENT",
+      "failed_invalid": 0,
+      "fallback_calls": 0,
+      "final_config_sha256": "ad0ab88787447bc1fd0889c54fc1914aeb6dd7544d6af492e1b5e0cda7ed7543",
+      "n_actions": 62,
+      "n_decisions": 21,
+      "proposer_errors": 0,
+      "ran": true,
+      "retry_allowed": false,
+      "sidecar_calls_attempted": 19,
+      "status": "COMPLETE",
+      "stop_class": null,
+      "timing": {
+       "final_snapshot_sha256": "44515a0222e70cf228f0a7298daa7f787ae18e6af282b75ab5ca8fd687ea267e",
+       "ledger_sha256": "259743cfb1c9d872be230122b53a8aeea8daa02aba5bbc4cdaa23fd5936f1a0c",
+       "ledger_wall_clock_s": 0.0,
+       "sidecar_waiting_events": 0
+      }
+     },
+     "X": {
+      "actions_sha256": "dc698c7df0b79790a6c1ec8228738a3658ecedc4f5d5ed14d8539bfd27b08764",
+      "audit_gains_sha256": "2631d2a1e3d7465f3f3f898bf5ec48b0083f68b4b17fb97192f4a4620e10657a",
+      "audit_status": "COMPLETE",
+      "counts": {
+       "forecasts": 0,
+       "manager_calls": 21,
+       "runs": 20
+      },
+      "decisions_sha256": "13e8698ad663ec73b85b60f32d60d596903f6729f72a9b0185c8aaf48fc10a9e",
+      "ended_on": "worker_runs",
+      "endpoint_status": "PRESENT",
+      "failed_invalid": 0,
+      "fallback_calls": 0,
+      "final_config_sha256": "ad0ab88787447bc1fd0889c54fc1914aeb6dd7544d6af492e1b5e0cda7ed7543",
+      "n_actions": 62,
+      "n_decisions": 21,
+      "proposer_errors": 0,
+      "ran": true,
+      "retry_allowed": false,
+      "sidecar_calls_attempted": 0,
+      "status": "COMPLETE",
+      "stop_class": null,
+      "timing": {
+       "final_snapshot_sha256": "599e0ab06d238d7aeb5055c9d84122e9f38c2a5b797043068936c084ce7375a9",
+       "ledger_sha256": "59be711d37f265f9cd2a9bbc5fd4e21148e8a96ecef22bce5da1979a657fe951",
+       "ledger_wall_clock_s": 1.0,
+       "sidecar_waiting_events": 0
+      }
+     }
+    },
+    "budget_stop_reason": null,
+    "budget_uncertain_card_s": 0.0,
+    "completed_arms": [
+     "K",
+     "P",
+     "L",
+     "X"
+    ],
+    "error": null,
+    "managers_built": [
+     "K",
+     "P",
+     "L",
+     "X"
+    ],
+    "order": [
+     "K",
+     "P",
+     "L",
+     "X"
+    ],
+    "runner_raised": null,
+    "stop_reason": null,
+    "unit_status": "complete"
+   },
+   "scenario": "worker_oom_L",
+   "vs_base": {
+    "K": {
+     "decision_fields_changed": [],
+     "recorded_timing_changed": [
+      "ledger_sha256",
+      "final_snapshot_sha256"
+     ]
+    },
+    "L": {
+     "decision_fields_changed": [
+      "decisions_sha256",
+      "failed_invalid",
+      "audit_gains_sha256",
+      "final_config_sha256"
+     ],
+     "recorded_timing_changed": [
+      "ledger_sha256",
+      "final_snapshot_sha256"
+     ]
+    },
+    "P": {
+     "decision_fields_changed": [],
+     "recorded_timing_changed": [
+      "ledger_sha256",
+      "final_snapshot_sha256"
+     ]
+    },
+    "X": {
+     "decision_fields_changed": [],
+     "recorded_timing_changed": [
+      "ledger_wall_clock_s",
+      "ledger_sha256",
+      "final_snapshot_sha256"
+     ]
+    }
+   }
+  },
+  "worker_oom_P": {
+   "fingerprint": {
+    "arms": {
+     "K": {
+      "actions_sha256": "dc698c7df0b79790a6c1ec8228738a3658ecedc4f5d5ed14d8539bfd27b08764",
+      "audit_gains_sha256": "2631d2a1e3d7465f3f3f898bf5ec48b0083f68b4b17fb97192f4a4620e10657a",
+      "audit_status": "COMPLETE",
+      "counts": {
+       "forecasts": 19,
+       "manager_calls": 21,
+       "runs": 20
+      },
+      "decisions_sha256": "13e8698ad663ec73b85b60f32d60d596903f6729f72a9b0185c8aaf48fc10a9e",
+      "ended_on": "worker_runs",
+      "endpoint_status": "PRESENT",
+      "failed_invalid": 0,
+      "fallback_calls": 0,
+      "final_config_sha256": "ad0ab88787447bc1fd0889c54fc1914aeb6dd7544d6af492e1b5e0cda7ed7543",
+      "n_actions": 62,
+      "n_decisions": 21,
+      "proposer_errors": 0,
+      "ran": true,
+      "retry_allowed": false,
+      "sidecar_calls_attempted": 19,
+      "status": "COMPLETE",
+      "stop_class": null,
+      "timing": {
+       "final_snapshot_sha256": "2e61f2d4b14dc33defa5fd523941029039cd547e7178bb3b37d5865f9dfd8cf1",
+       "ledger_sha256": "721f0f4e3373553fe7806b4305e610070c6d7bb20b923150fb47e5d580f646d8",
+       "ledger_wall_clock_s": 0.0,
+       "sidecar_waiting_events": 0
+      }
+     },
+     "L": {
+      "actions_sha256": "64413ce0cd561510d88fad4a7d2b47e2ce8ddc4dfccaa91ab142851044dffb70",
+      "audit_gains_sha256": "ce6eff1aeb6624ef451eb731ffbf63346578dd3298ec483380a011c7da014cce",
+      "audit_status": "COMPLETE",
+      "counts": {
+       "forecasts": 0,
+       "manager_calls": 20,
+       "runs": 20
+      },
+      "decisions_sha256": "b477343c2e8de9629d06f1b4b1f9b066424e007ef876db36e0b294c2f856905d",
+      "ended_on": "worker_runs",
+      "endpoint_status": "PRESENT",
+      "failed_invalid": 0,
+      "fallback_calls": 0,
+      "final_config_sha256": "ba3fac9895d76fae465acb495d935a1961eddee6599340f36288082477cf89ca",
+      "n_actions": 60,
+      "n_decisions": 20,
+      "proposer_errors": 0,
+      "ran": true,
+      "retry_allowed": false,
+      "sidecar_calls_attempted": 0,
+      "status": "COMPLETE",
+      "stop_class": null,
+      "timing": {
+       "final_snapshot_sha256": "4ac71816e5223577fc54380afcd7fd92edb9fd536e078f51dc72a68c63316b2c",
+       "ledger_sha256": "7a809c6e8831d46e6a55b460a5363b5dc0113b9cdd196dc79ce198ac876d544d",
+       "ledger_wall_clock_s": 0.0,
+       "sidecar_waiting_events": 0
+      }
+     },
+     "P": {
+      "actions_sha256": "dc698c7df0b79790a6c1ec8228738a3658ecedc4f5d5ed14d8539bfd27b08764",
+      "audit_gains_sha256": "2631d2a1e3d7465f3f3f898bf5ec48b0083f68b4b17fb97192f4a4620e10657a",
+      "audit_status": "COMPLETE",
+      "counts": {
+       "forecasts": 19,
+       "manager_calls": 21,
+       "runs": 20
+      },
+      "decisions_sha256": "10a952bad73e51be45a3d6b64146b33d68f8886953daea25f2971b8086bd46af",
+      "ended_on": "worker_runs",
+      "endpoint_status": "PRESENT",
+      "failed_invalid": 1,
+      "fallback_calls": 0,
+      "final_config_sha256": "ad0ab88787447bc1fd0889c54fc1914aeb6dd7544d6af492e1b5e0cda7ed7543",
+      "n_actions": 62,
+      "n_decisions": 21,
+      "proposer_errors": 0,
+      "ran": true,
+      "retry_allowed": false,
+      "sidecar_calls_attempted": 19,
+      "status": "COMPLETE",
+      "stop_class": null,
+      "timing": {
+       "final_snapshot_sha256": "0f687175924f692bc04ccb12b03b6f6e62d24fd27479a1c804227385a6f850b1",
+       "ledger_sha256": "7cdffadc679868ee8f48f9a7c4352f8c7a5da4505c9e18fa93864f97b16bff28",
+       "ledger_wall_clock_s": 1.0,
+       "sidecar_waiting_events": 0
+      }
+     },
+     "X": {
+      "actions_sha256": "dc698c7df0b79790a6c1ec8228738a3658ecedc4f5d5ed14d8539bfd27b08764",
+      "audit_gains_sha256": "2631d2a1e3d7465f3f3f898bf5ec48b0083f68b4b17fb97192f4a4620e10657a",
+      "audit_status": "COMPLETE",
+      "counts": {
+       "forecasts": 0,
+       "manager_calls": 21,
+       "runs": 20
+      },
+      "decisions_sha256": "13e8698ad663ec73b85b60f32d60d596903f6729f72a9b0185c8aaf48fc10a9e",
+      "ended_on": "worker_runs",
+      "endpoint_status": "PRESENT",
+      "failed_invalid": 0,
+      "fallback_calls": 0,
+      "final_config_sha256": "ad0ab88787447bc1fd0889c54fc1914aeb6dd7544d6af492e1b5e0cda7ed7543",
+      "n_actions": 62,
+      "n_decisions": 21,
+      "proposer_errors": 0,
+      "ran": true,
+      "retry_allowed": false,
+      "sidecar_calls_attempted": 0,
+      "status": "COMPLETE",
+      "stop_class": null,
+      "timing": {
+       "final_snapshot_sha256": "8b084393efcf4323f6b5fea6619ea812221cc28046d728145c6a19971e01fca1",
+       "ledger_sha256": "c25379d2f854294809106d65616f10953cb7e29e8b665bf09e5501fc34b688cf",
+       "ledger_wall_clock_s": 1.0,
+       "sidecar_waiting_events": 0
+      }
+     }
+    },
+    "budget_stop_reason": null,
+    "budget_uncertain_card_s": 0.0,
+    "completed_arms": [
+     "K",
+     "P",
+     "L",
+     "X"
+    ],
+    "error": null,
+    "managers_built": [
+     "K",
+     "P",
+     "L",
+     "X"
+    ],
+    "order": [
+     "K",
+     "P",
+     "L",
+     "X"
+    ],
+    "runner_raised": null,
+    "stop_reason": null,
+    "unit_status": "complete"
+   },
+   "scenario": "worker_oom_P",
+   "vs_base": {
+    "K": {
+     "decision_fields_changed": [],
+     "recorded_timing_changed": [
+      "ledger_sha256",
+      "final_snapshot_sha256"
+     ]
+    },
+    "L": {
+     "decision_fields_changed": [],
+     "recorded_timing_changed": [
+      "ledger_sha256",
+      "final_snapshot_sha256"
+     ]
+    },
+    "P": {
+     "decision_fields_changed": [
+      "decisions_sha256",
+      "failed_invalid"
+     ],
+     "recorded_timing_changed": [
+      "ledger_wall_clock_s",
+      "ledger_sha256",
+      "final_snapshot_sha256"
+     ]
+    },
+    "X": {
+     "decision_fields_changed": [],
+     "recorded_timing_changed": [
+      "ledger_wall_clock_s",
+      "ledger_sha256",
+      "final_snapshot_sha256"
+     ]
+    }
+   }
+  },
+  "worker_oom_X": {
+   "fingerprint": {
+    "arms": {
+     "K": {
+      "actions_sha256": "dc698c7df0b79790a6c1ec8228738a3658ecedc4f5d5ed14d8539bfd27b08764",
+      "audit_gains_sha256": "2631d2a1e3d7465f3f3f898bf5ec48b0083f68b4b17fb97192f4a4620e10657a",
+      "audit_status": "COMPLETE",
+      "counts": {
+       "forecasts": 19,
+       "manager_calls": 21,
+       "runs": 20
+      },
+      "decisions_sha256": "13e8698ad663ec73b85b60f32d60d596903f6729f72a9b0185c8aaf48fc10a9e",
+      "ended_on": "worker_runs",
+      "endpoint_status": "PRESENT",
+      "failed_invalid": 0,
+      "fallback_calls": 0,
+      "final_config_sha256": "ad0ab88787447bc1fd0889c54fc1914aeb6dd7544d6af492e1b5e0cda7ed7543",
+      "n_actions": 62,
+      "n_decisions": 21,
+      "proposer_errors": 0,
+      "ran": true,
+      "retry_allowed": false,
+      "sidecar_calls_attempted": 19,
+      "status": "COMPLETE",
+      "stop_class": null,
+      "timing": {
+       "final_snapshot_sha256": "e30627c17736f44b9f65b59d447cb0169176b0f3d0c6423835ef52685156456f",
+       "ledger_sha256": "14a835b77e29874703414da8d7d67ee6472a1d7456947da52710847fdb791fbc",
+       "ledger_wall_clock_s": 0.0,
+       "sidecar_waiting_events": 0
+      }
+     },
+     "L": {
+      "actions_sha256": "64413ce0cd561510d88fad4a7d2b47e2ce8ddc4dfccaa91ab142851044dffb70",
+      "audit_gains_sha256": "ce6eff1aeb6624ef451eb731ffbf63346578dd3298ec483380a011c7da014cce",
+      "audit_status": "COMPLETE",
+      "counts": {
+       "forecasts": 0,
+       "manager_calls": 20,
+       "runs": 20
+      },
+      "decisions_sha256": "b477343c2e8de9629d06f1b4b1f9b066424e007ef876db36e0b294c2f856905d",
+      "ended_on": "worker_runs",
+      "endpoint_status": "PRESENT",
+      "failed_invalid": 0,
+      "fallback_calls": 0,
+      "final_config_sha256": "ba3fac9895d76fae465acb495d935a1961eddee6599340f36288082477cf89ca",
+      "n_actions": 60,
+      "n_decisions": 20,
+      "proposer_errors": 0,
+      "ran": true,
+      "retry_allowed": false,
+      "sidecar_calls_attempted": 0,
+      "status": "COMPLETE",
+      "stop_class": null,
+      "timing": {
+       "final_snapshot_sha256": "11a5a4dda80260b8419c8f9eb8d29285872c5ab1ad15e9132e09cb038fbb8852",
+       "ledger_sha256": "2d90007f633bda613ac529bb895359454a8df57f706ed33d397bd1670916ada2",
+       "ledger_wall_clock_s": 1.0,
+       "sidecar_waiting_events": 0
+      }
+     },
+     "P": {
+      "actions_sha256": "dc698c7df0b79790a6c1ec8228738a3658ecedc4f5d5ed14d8539bfd27b08764",
+      "audit_gains_sha256": "2631d2a1e3d7465f3f3f898bf5ec48b0083f68b4b17fb97192f4a4620e10657a",
+      "audit_status": "COMPLETE",
+      "counts": {
+       "forecasts": 19,
+       "manager_calls": 21,
+       "runs": 20
+      },
+      "decisions_sha256": "13e8698ad663ec73b85b60f32d60d596903f6729f72a9b0185c8aaf48fc10a9e",
+      "ended_on": "worker_runs",
+      "endpoint_status": "PRESENT",
+      "failed_invalid": 0,
+      "fallback_calls": 0,
+      "final_config_sha256": "ad0ab88787447bc1fd0889c54fc1914aeb6dd7544d6af492e1b5e0cda7ed7543",
+      "n_actions": 62,
+      "n_decisions": 21,
+      "proposer_errors": 0,
+      "ran": true,
+      "retry_allowed": false,
+      "sidecar_calls_attempted": 19,
+      "status": "COMPLETE",
+      "stop_class": null,
+      "timing": {
+       "final_snapshot_sha256": "3bf61c57e7a381ce61c9e6df40d102d766f5c61275cc0c28a6dfd8a4c6790889",
+       "ledger_sha256": "c2d5ed312167e0369e16c86a2b2e6eabd106a394e9e9d33de4e6c6795f2a1326",
+       "ledger_wall_clock_s": 0.0,
+       "sidecar_waiting_events": 0
+      }
+     },
+     "X": {
+      "actions_sha256": "dc698c7df0b79790a6c1ec8228738a3658ecedc4f5d5ed14d8539bfd27b08764",
+      "audit_gains_sha256": "2631d2a1e3d7465f3f3f898bf5ec48b0083f68b4b17fb97192f4a4620e10657a",
+      "audit_status": "COMPLETE",
+      "counts": {
+       "forecasts": 0,
+       "manager_calls": 21,
+       "runs": 20
+      },
+      "decisions_sha256": "10a952bad73e51be45a3d6b64146b33d68f8886953daea25f2971b8086bd46af",
+      "ended_on": "worker_runs",
+      "endpoint_status": "PRESENT",
+      "failed_invalid": 1,
+      "fallback_calls": 0,
+      "final_config_sha256": "ad0ab88787447bc1fd0889c54fc1914aeb6dd7544d6af492e1b5e0cda7ed7543",
+      "n_actions": 62,
+      "n_decisions": 21,
+      "proposer_errors": 0,
+      "ran": true,
+      "retry_allowed": false,
+      "sidecar_calls_attempted": 0,
+      "status": "COMPLETE",
+      "stop_class": null,
+      "timing": {
+       "final_snapshot_sha256": "ba8cd60f53a2de70c33bb15244bc7f3ca365af62348a9df8518d74506bc5b750",
+       "ledger_sha256": "dd2a20f39acab03aea8e4eb4275fc35d693515b9bee9e066c975fc57cf5ab155",
+       "ledger_wall_clock_s": 0.0,
+       "sidecar_waiting_events": 0
+      }
+     }
+    },
+    "budget_stop_reason": null,
+    "budget_uncertain_card_s": 0.0,
+    "completed_arms": [
+     "K",
+     "P",
+     "L",
+     "X"
+    ],
+    "error": null,
+    "managers_built": [
+     "K",
+     "P",
+     "L",
+     "X"
+    ],
+    "order": [
+     "K",
+     "P",
+     "L",
+     "X"
+    ],
+    "runner_raised": null,
+    "stop_reason": null,
+    "unit_status": "complete"
+   },
+   "scenario": "worker_oom_X",
+   "vs_base": {
+    "K": {
+     "decision_fields_changed": [],
+     "recorded_timing_changed": [
+      "ledger_sha256",
+      "final_snapshot_sha256"
+     ]
+    },
+    "L": {
+     "decision_fields_changed": [],
+     "recorded_timing_changed": [
+      "ledger_wall_clock_s",
+      "ledger_sha256",
+      "final_snapshot_sha256"
+     ]
+    },
+    "P": {
+     "decision_fields_changed": [],
+     "recorded_timing_changed": [
+      "ledger_sha256",
+      "final_snapshot_sha256"
+     ]
+    },
+    "X": {
+     "decision_fields_changed": [
+      "decisions_sha256",
+      "failed_invalid"
+     ],
+     "recorded_timing_changed": [
+      "ledger_sha256",
+      "final_snapshot_sha256"
+     ]
+    }
+   }
+  }
+ },
+ "schema": "b4f_share1_timing_fixtures/v1"
+}

@@ -1,0 +1,49 @@
+Sun Dec 20 14:40:56 UTC 2026
+21dfb92d855151d34904294229c5020db6444153
+?? r1/tests/test_b4f_timing_fixtures.py
+...........................................................s...s........ [  8%]
+............s........................................................... [ 17%]
+........................................................................ [ 26%]
+........................................................................ [ 35%]
+........................................................................ [ 44%]
+........................................................................ [ 53%]
+........................................................................ [ 62%]
+........................................................................ [ 71%]
+........................................................................ [ 80%]
+.........................s...s.......................................... [ 89%]
+........................................................................ [ 98%]
+..............                                                           [100%]
+=============================== warnings summary ===============================
+r1/tests/test_b4f_endpoint.py: 124 warnings
+r1/tests/test_b4f_executor.py: 160 warnings
+r1/tests/test_b4f_option_b_live.py: 3 warnings
+r1/tests/test_b4f_timing_fixtures.py: 1692 warnings
+  /Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/work-rbc-75-add116/r1/c3/a4_campaign_runner.py:544: DeprecationWarning: This process (pid=44779) is multi-threaded, use of fork() may lead to deadlocks in the child.
+    pid = os.fork()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+============================= slowest 15 durations =============================
+9.85s call     r1/tests/test_b4f_containment_f93.py::test_f1_fork_storm_is_killed_to_a_fixpoint_external_alone
+9.22s call     r1/tests/test_b4f_containment_f93.py::test_f4_production_job_that_never_arms_path_1_is_stopped_and_not_ok
+9.21s call     r1/tests/test_b4f_containment.py::test_external_path_alone_kills_hostile_tree_at_F
+9.20s call     r1/tests/test_b4f_containment_f93.py::test_f6_leader_rc_records_the_kill
+9.19s call     r1/tests/test_b4f_containment.py::test_in_job_path_alone_kills_tree_at_F
+9.09s call     r1/tests/test_b4f_timing_fixtures.py::test_uniform_latency_changes_no_decision[3.0]
+6.55s call     r1/tests/test_b4f_containment.py::test_path1_process_alone_survives_hostile_host[gil]
+6.41s call     r1/tests/test_b4f_containment.py::test_external_path_settles_when_never_admitted
+6.32s call     r1/tests/test_b4f_containment.py::test_watchdog_deadline_immutable_after_plan_tamper
+6.22s call     r1/tests/test_b4f_timing_fixtures.py::test_uniform_latency_changes_no_decision[1.5]
+5.02s call     r1/tests/test_b4f_containment_cgroup.py::test_terminate_reports_not_empty_while_the_cgroup_is_populated
+4.85s call     r1/tests/test_b4f_containment.py::test_external_path_terminates_orphans_after_leader_exit
+4.71s call     r1/tests/test_b4f_containment.py::test_n19_disarm_with_a_live_descendant_fires_and_settles
+4.18s call     r1/tests/test_b4f_timing_fixtures.py::test_stalled_proposer_and_sidecar_calls_change_no_decision
+4.16s call     r1/tests/test_b4f_containment.py::test_path1_process_alone_survives_hostile_host[crash]
+=========================== short test summary info ============================
+SKIPPED [1] r1/tests/test_b4f_containment_cgroup.py:192: needs a delegated, writable cgroup v2 (Ada scope)
+SKIPPED [1] r1/tests/test_b4f_containment_cgroup.py:233: needs a delegated, writable cgroup v2 (Ada scope)
+SKIPPED [1] r1/tests/test_b4f_containment.py:320: F3 membership relies on the host child subreaper (Linux); macOS has none and the middle process exits before a 50 ms snapshot: OPEN on the Mac, to be proven on Linux
+SKIPPED [1] r1/tests/test_b4f_proof_launch.py:351: Linux /proc format check (Ada)
+SKIPPED [1] r1/tests/test_b4f_proof_launch.py:442: ps refused in this sandbox; /proc scan runs on Ada
+801 passed, 5 skipped, 1979 warnings in 220.56s (0:03:40)
+exit 0
+Sun Dec 20 14:44:37 UTC 2026
