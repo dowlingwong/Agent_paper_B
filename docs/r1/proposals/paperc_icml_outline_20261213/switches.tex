@@ -1,0 +1,24 @@
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}[x=0.0105cm,y=0.58cm,font=\small]
+\draw[gray] (0,-.55) -- (0,3.55);
+\foreach \x in {-500,-250,0,250,500}{
+ \draw (\x,-.55) -- (\x,-.7) node[below] {$\x$};
+}
+\draw[gray] (-500,-.55) -- (500,-.55);
+\foreach \y/\group/\lo/\midpoint/\hi in {
+3/All/120.48/127.52/134.56,
+2/Single/439.18/442.09/445.00,
+1/Opposing/-14.78/-5.14/4.51,
+0/Null/-484.53/-463.51/-442.50}{
+ \node[anchor=east] at (-515,\y) {\group};
+ \draw[thick] (\lo,\y) -- (\hi,\y);
+ \draw (\lo,\y-.12) -- (\lo,\y+.12) (\hi,\y-.12) -- (\hi,\y+.12);
+ \fill (\midpoint,\y) circle (1.6pt);
+ \node[anchor=west,font=\footnotesize] at (510,\y) {$[\lo,\hi]$};
+}
+\node[below] at (0,-1.34) {Mean gain over the immediate rule (millionths per decision)};
+\end{tikzpicture}
+\caption{Signed gains from the fitted rule on the 37 synthetic profiles. Points are means and bars are marginal 95\% intervals across 32 paired training samples. The opposing interval includes zero, so the joint test failed. The null control shows harm. Table~\ref{tab:cue-groups} gives the same values and the two information benchmarks.}
+\label{fig:intervals}
+\end{figure*}

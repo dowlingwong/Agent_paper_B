@@ -1,0 +1,51 @@
+\section{Reproducing the finite comparisons}
+\label{sec:grid}
+\paragraph{Bit strings.}
+Use uniform random strings with $n=14$ or 22 bits, horizons 4, 7 or 12 and either every radius from 1 to $n$ or radii $\{1,2,5,9\}$. Flip the chosen number of distinct positions uniformly without replacement. The observation is the score. For LeadingOnes, use the uniform hidden suffix. The initial score has a truncated geometric distribution with mass at completion. For OneMax the initial score is binomial with success probability $1/2$. Completion is absorbing.
+
+For each remaining horizon and score we computed the best expected terminal score for every first action followed by optimal choices. At horizon zero the value is the score itself. An action gap subtracts that action's value from the maximum. We evaluated the gap check for greedy, rolling two-step and static policies. The static radii were 2 on LeadingOnes and 1 on OneMax. The reported first-gap share and fraction recovered use ratios of pooled values over the six full-radius OneMax configurations. The former uses visits under greedy. The latter follows an optimal first move with greedy decisions.
+
+\paragraph{Modified ToySGD.}
+Start at $x=1,v=0$ and use
+\[
+  v'=\beta v+\alpha c x,\qquad x'=x-v'.
+\]
+Minimize $cx^2/2$ at termination. Cross curvatures $3/4,5/4$, momenta $1/7,2/7,4/7,6/7$, horizons 3 and 5 and rate sets $\{1/5,4/5\}$ and $\{1/6,1/2,5/6\}$. A prediction of reversal requires disjoint greedy and two-step first-action sets. We scored it against exhaustive search over the complete horizon. Deployed greedy and two-step choices take the smaller action on ties. The comparisons of optimal sets retain all ties.
+
+\begin{table}[ht]
+\centering\small
+\caption{Exact timing comparisons. Gains over greedy in bits (OneMax) and reductions in terminal loss (ToySGD) have different units. Calls are means. Rolling planning is outside the one-call comparison.}
+\label{tab:timing}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\columnwidth}{@{}l@{\extracolsep{\fill}}rrrr@{}}
+\toprule
+ & \multicolumn{2}{c}{OneMax} & \multicolumn{2}{c}{ToySGD}\\
+Rule & Gain & Calls & Gain & Calls\\
+\midrule
+Greedy & 0 & 0 & 0 & 0\\
+First flag & 0.01048 & 0.71416 & 0.01305 & 0.93750\\
+First eligible & 0.01048 & 0.99997 & 0.01200 & 1.00000\\
+Midpoint & 0.00000 & 0.99944 & $-0.00067$ & 1.00000\\
+Uniform & 0.00226 & 0.99866 & 0.00550 & 1.00000\\
+Small margin & 0.00000 & 0.76986 & 0.00036 & 0.90625\\
+\midrule
+Rolling & 0.01693 & 6.65287 & 0.03686 & 3.00000\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\paragraph{Timing controls.}
+A call requires an active decision with at least two steps left. At horizon $H$, uniform timing chooses a clock time from $0$ to $H-2$ inclusive. Midpoint uses $\lfloor(H-2)/2\rfloor$. An expired opportunity makes no call. A small margin triggers at a difference of at most 5\% of one fitness unit or of the initial quadratic loss. On ToySGD the flag uses $\beta|v'_b|>|x'_b|$ for the greedy update. Table~\ref{tab:timing} includes all the controls.
+
+\paragraph{Noisy cues.}
+Each synthetic profile assigns signed strengths $t_k$ to three mechanisms. A positive strength favors keeping. The first future proposal activates one of the three channels uniformly at random. The continuation knows the law after the choice. It prices a run by the expected value of the opportunities it displaces. The four remaining (runs, calls) pairs are $(1,1),(2,2),(2,3),(2,4)$, with prices $0,0,7/144,11/144$. We use margins $j/192$ for integers $-8\le j\le8$.
+
+Training uses nonzero magnitudes $1/2,1$ and testing uses $1/4,3/4$. Each split includes all single mechanisms and pairs favoring opposite branches. Only testing includes the null profile. Each clue averages four independent signs, positive with probability $(1+3t_k/4)/2$. Signs are independent across channels given the profile and independent of later search randomness. The three counts of positive signs give $5^3$ possibilities, weighted by their product binomial probabilities.
+
+For each of 32 training samples per budget we drew eight cue vectors per training profile. The 288 rows give design $X$ with three columns. The response $y$ is the exact paired mean terminal difference at zero immediate margin. We solved $(X^\top X+I)\hat\beta=X^\top y$ with no intercept. We reused the fitted coefficients across all margins. Each training sample produced four fits. We froze predictions before scoring. The subsequent decomposition reuses the same test laws. Its reliability check replaces $3/4$ in the sign probability by $0$, $3/8$ or $1$ for absent, weak or strong clues, keeping the coefficients fixed. A separate disclosure condition gives the observable benchmark the profile identity and leaves the fitted rule with strong clues.
+
+\paragraph{Interpreting the subgroup discrepancy.}
+A conditional mean within a group of mass $p$ contributes $p$ times that mean to the mixture. The masses for single, opposing and null profiles are $12/37$, $24/37$ and $1/37$. Multiplying a score by $p$ also multiplies its standard deviation by $p$ and its variance by $p^2$. The post hoc explanation in Section~\ref{sec:cue-decomposition} changes no frozen decision.
+
+\paragraph{A separate feasibility failure.}
+A change can also affect which later models fit in memory. In a development check with context length 1,536 and a 2,176~MiB cap, two attempts with packed inputs succeeded and two unpacked attempts ran out of memory on the initial seed. At 2,208~MiB both layouts ran. At the lower cap the proposed split held on only one of two further seeds. On the other seed even the packed run exhausted memory. These 16 attempts across the initial and follow-up checks consumed 0.0308 GPU-hours of reserved time. The boundary failed to replicate. We drew no conclusion about model quality.

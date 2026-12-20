@@ -1,0 +1,108 @@
+\documentclass{article}
+\usepackage{icml2027}
+\usepackage{amsmath,amssymb,booktabs,tabularx,tikz}
+\usetikzlibrary{arrows.meta}
+\input{previews}
+\icmltitlerunning{When Is Looking Ahead Worth It?}
+\begin{document}
+\twocolumn[
+\icmltitle{When Is Looking Ahead Worth It?}
+\begin{icmlauthorlist}\icmlauthor{Anonymous Authors}{anon}\end{icmlauthorlist}
+\icmlaffiliation{anon}{Anonymous Institution}
+\icmlcorrespondingauthor{Anonymous Author}{anon.email@domain.com}
+\icmlkeywords{dynamic algorithm configuration, planning, value of information}
+\vskip 0.3in
+]
+\printAffiliationsAndNotice{}
+\begin{abstract}
+If a search can afford one call to a planner, should it wait for a warning or call immediately?
+We separate two tests. Does a warning identify decisions where a single call to a planner improves the final result? Does waiting for the first warning improve the whole search?
+On two finite grids the warnings located more gain than equally frequent blind calls. Waiting beat all five timing controls on modified ToySGD but tied calling immediately on OneMax.
+In a separate synthetic test, a learned rule helped when one mechanism shaped future opportunities, hurt when none did and had an inconclusive effect when two opposed each other. The joint prediction failed.
+On digit classification the rule fitted to terminal outcomes chose to keep all 15 late candidates. We stopped before testing it on new searches. Whether a learned controller can allocate planning calls in live search remains open.
+\end{abstract}
+
+\section{Introduction}
+
+A search for a digits classifier has just trained a model that ties the current best validation score. Suppose ten runs and 70 proposal calls remain. Keeping the new model costs nothing now, but changes the model that the next proposal will edit. Which choice gives the better classifier ten runs later?
+
+The distinction matters even with perfect forecasts of immediate quality. Suppose a change opens up a promising next edit. A controller gains from anticipating that opportunity only if it would otherwise choose poorly. Even then, the improvement may depend on how the search spends the remaining runs. A large difference between two possible futures tells us little about the value of paying a planner to choose between them.
+
+We ask three questions. \textbf{Q1} concerns a complete policy. With one planner call available, when should we spend it? \textbf{Q2} concerns a single decision. Before paying, can we identify where a call would help if we went back to the usual policy afterwards? \textbf{Q3} concerns learning. Would training on trajectory returns improve on a strong planner or supervised rule given the same observations and budget?
+
+We can answer parts of the first two questions exactly on finite problems. On OneMax a rule that waited for a warning used fewer calls yet achieved the same expected score as calling immediately. On a quadratic with momentum, waiting improved the final loss. We then study the information needed for a useful switch. In constructed worlds we can withhold the mechanism from a predictor and still calculate what it could have achieved with its available clues. Finally, we examine two practical obstacles. A rule can collapse to one action, and a checkpoint can support all actions while rarely favoring an alternative. Neither study tests a learned timing policy in deployment. Q3 remains open.
+
+\paragraph{Related work.}
+Dynamic algorithm configuration treats choices such as a mutation radius or learning rate as actions during optimization \citep{biedenkapp2020dac,adriaensen2022dac}. We use controls based on DACBench \citep{eimer2021dacbench} and extend the comparison to OneMax. Sequential selection methods weigh the value of another observation against its cost \citep{chick2012sequential,xie2013sequential}. Here a measurement can also change the next opportunity. Selection under noise can favor an apparently strong incumbent \citep{smith2006optimizer}, motivating fresh evaluation of both branches.
+Work on the effective horizon \citep{horizon,stochastic} distinguishes episode length from the planning depth needed to act well. Our intervention measures the value of a specified alternative at a particular history. It cannot identify a global effective horizon.
+
+\section{What does one intervention buy?}
+\label{sec:target}
+
+\paragraph{A one-step reference.}
+In a contextual bandit description, each proposal supplies context for a choice. Consider an additive objective with a fixed price per run, both actions always feasible, an exogenous proposal and outcome process, and no extra information about later outcomes from observing earlier ones given the proposal history. These are the conditions under which we use independent one-step choices as the reference. Spending the last run, learning about future edits or changing the next proposal can each invalidate that description. A useful test therefore gives the reference access to the budget and asks whether looking ahead buys more.
+
+\paragraph{What makes a step critical?}
+Fix the information $x$ available before the call. Let $b$ denote the immediate action, $a$ the action a specified planner would recommend and $\pi$ the rule that takes over afterwards. Write $Q^\pi(x,u)$ for expected terminal quality after action $u$ followed by $\pi$. Our target is the signed difference
+\[
+  G^\pi(x)=Q^\pi(x,a)-Q^\pi(x,b).
+\]
+Agreements contribute zero, and an intervention can hurt. A fixed fee in these units makes a call worthwhile only above that fee. A shared allowance raises another question. Spending the call now gives up the option to use it later. Figure~\ref{fig:fork} separates the measurements.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\footnotesize,>=Stealth,
+ box/.style={draw,rounded corners=2pt,align=center,inner sep=4pt}]
+\node[box] (s) at (0,0) {Same state\\and caps};
+\node[box] (a) at (2.65,.72) {Planner action};
+\node[box] (b) at (2.65,-.72) {Immediate action};
+\node[box] (u) at (5.55,.72) {Follow $\pi$\\and audit};
+\node[box] (v) at (5.55,-.72) {Follow $\pi$\\and audit};
+\draw[->] (s.east) -- (a.west);
+\draw[->] (s.east) -- (b.west);
+\draw[->] (a) -- (u);
+\draw[->] (b) -- (v);
+\draw[dashed] (1.05,-1.15) -- (1.05,1.15);
+\node[anchor=north] at (1.05,-1.17) {Predict before the call};
+\end{tikzpicture}
+\caption{One paired intervention (Q2). Only the history on the left is available to a trigger. The rule on the right is shared, though later states can diverge. For Q1 the controller must choose the time online in a new search.}
+\label{fig:fork}
+\end{figure}
+
+\paragraph{A paid candidate.}
+For a keep decision, write $m$ for the expected immediate advantage of keeping over discarding, $q^\pi$ for the terminal advantage and $C^\pi$ for the difference in subsequent progress. We use $q^\pi=m+C^\pi$ to separate a change of immediate quality from a change of opportunities. The immediate and terminal rules each discard when their own margin is zero. A fitted terminal predictor can outperform an inaccurate estimate of $m$ simply by correcting its error. We therefore ask how the terminal predictor compares with an immediate predictor of the same capacity and with both constant actions. Appendix~\ref{sec:pc-margin} gives the assumptions, loss calculation and limits of this argument.
+
+\section{Methods and tests}
+
+\paragraph{Timing a measurement.}
+First isolate information arrival in a finite search. Two controllers have three calls. Both keep an initial gain of $1/4$. The next two proposals offer a known $1/8$ and a hidden fair gain of $+1$ or $-1$. Verification can provide a noisy sign of the latter. The one-step rule prices a run using the remaining opportunities but values verification for the current choice. The planner also values using the signal later. We vary cost, delivery and accuracy over the same 32 equally likely cases.
+
+\paragraph{Timing a computation.}
+Next remove measurement error. In LeadingOnes and OneMax the controller chooses how many bits to flip. A candidate at least as fit as its parent replaces it. LeadingOnes rewards the length of the initial string of ones. OneMax counts all ones. In modified ToySGD the controller chooses a learning rate on a scalar quadratic with momentum. We compare exact greedy choices, two-step planning and optimal actions for the entire remaining horizon. A warning can use only the present state.
+
+We fixed two separate tests before scoring. For Q2 we average gains from one intervention over visits by greedy and compare with blind calls at the same expected frequency. For Q1 we simulate a policy with one call and require strict improvement over each of five controls. We give each configuration equal weight within its comparison. Appendix~\ref{sec:grid} specifies the grids and tie rules.
+
+\paragraph{Predicting a switch.}
+We then hide the transition law. A synthetic world can change when information arrives, how likely a useful proposal is, or what it pays on the retained model. We predicted gains for a single active mechanism and a small loss when two opposed each other. The joint success criterion required improvement in both groups and overall. We fitted one linear rule per budget and training sample, locked the actions, then evaluated them on held-out laws by averaging over every possible cue. We retain the original test separately from a post hoc comparison with the best use of these cues.
+
+\section{Results on information timing}
+At fixed run prices of $1/16$ and $1/8$, with an uninformative check and four available runs, the two policies agreed on every action in all 32 cases at each price. Under a cap of three runs the one-step policy earned $3/8$ throughout. A one-run check with accuracy $3/4$ before the second proposal raised the planner's mean to $9/16$. It took the safe gain on a negative signal and tried the risky edit on a positive signal. The planner gained on 12 cases, tied on 16 and lost on four false positives.
+
+Delivery before only the last choice reduced the advantage from $3/16$ to $1/8$. Delivery after that choice or charging two runs erased it. With early delivery at one run, accuracies $1/2$, $9/16$, $5/8$ and $1$ gave advantages of $0$, $0$, $1/16$ and $7/16$. These are exact policy differences in a finite development example. The intervention changes verification. Both policies kept the initial candidate in every case.
+
+\input{exact-controls}
+\input{switches}
+\input{decomposition}
+\input{development}
+\clearpage
+\section*{Impact Statement}
+Planning can save evaluations but can also divert a fixed budget from useful experiments. A rule trained on favorable examples can induce harmful changes where the immediate rule already works. We report these losses and distinguish computation spent on testing alternatives from what a deployed controller could afford.
+\section*{AI Disclosure Statement}
+AI tools assisted with drafting, code and derivation checks. \textbf{[TBD: author confirmation of uses and verification.]}
+\bibliographystyle{icml2027}
+\bibliography{references}
+\clearpage
+\appendix
+\input{details}
+\input{derivations}
+\end{document}
