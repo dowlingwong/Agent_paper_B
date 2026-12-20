@@ -1,0 +1,40 @@
+#!/bin/zsh
+# Assemble the -80 add. 41 verdict onto origin/coord/local with a private index (worktree index untouched).
+set -eu
+W=/Users/wongdowling/Documents/agent_paper_B-workers/local
+D=/Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/local-80-add41
+SHA=3ad517e9c5f8d3315d31aea24ace7bd9c599a79c
+O="$D/out"
+NAME=20261220-80-add41-occupancy-review
+A="$D/art/dir"
+rm -rf "$A"; mkdir -p "$A"
+cp "$O/test_local_80_add41_occupancy.log" "$A/test_local_80_add41_occupancy-3ad517e9c.log"
+cp "$O/test_b4f_occupancy.log" "$A/test_b4f_occupancy-3ad517e9c.log"
+cp "$O/b4f-tests.log" "$A/b4f-tests-3ad517e9c.log"
+cp "$O/nonpass.txt" "$A/nonpass-3ad517e9c.txt"
+comm -3 "$O/nonpass-1efe727b8.txt" "$O/nonpass.txt" > "$A/nonpass-diff-vs-1efe727b8.txt"
+cp "$O/SHA256SUMS-inputs" "$A/inputs-SHA256SUMS"
+cp "$D/indep/test_local_80_add41_occupancy.py" "$A/test_local_80_add41_occupancy.py.txt"
+cp "$D/run_add41.sh" "$A/run_add41.sh.txt"
+cp "$D/assemble.sh" "$A/assemble.sh.txt"
+git -C "$W" diff 1efe727b82b3366eb6df3a1fd2e83624a8431195 "$SHA" --stat > "$A/diff-1efe727b8-3ad517e9c-stat.txt"
+( cd "$A" && find . -type f ! -name SHA256SUMS | sort | xargs shasum -a 256 ) > "$A/SHA256SUMS"
+cd "$W"
+BASE=$(git rev-parse origin/coord/local)
+export GIT_INDEX_FILE="$D/private.index"
+rm -f "$GIT_INDEX_FILE"
+git read-tree "$BASE"
+blob=$(git hash-object -w "$D/art/REPORT.md")
+git update-index --add --cacheinfo "100644,$blob,reports/$NAME.md"
+( cd "$A" && find . -type f | sort ) | while read -r rel; do
+  rel=${rel#./}
+  b=$(git hash-object -w "$A/$rel")
+  git update-index --add --cacheinfo "100644,$b,reports/$NAME/$rel"
+done
+tree=$(git write-tree)
+c=$(git commit-tree "$tree" -p "$BASE" -F "$D/commit-msg.txt")
+unset GIT_INDEX_FILE
+echo "$c" > "$D/commit.txt"
+echo "base $BASE"
+echo "commit $c"
+git diff --stat "$BASE" "$c" | tail -3

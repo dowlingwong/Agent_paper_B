@@ -1,0 +1,91 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.12.8, pytest-9.2.0, pluggy-1.7.0 -- /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/card40-venv/venv/bin/python
+rootdir: /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/local-80-add41/tip
+configfile: pyproject.toml
+plugins: anyio-4.14.2, langsmith-0.8.3
+collecting ... collected 35 items
+
+r1/tests/test_b4f_occupancy.py::test_parse_apps_and_na PASSED            [  2%]
+r1/tests/test_b4f_occupancy.py::test_parse_gpu_bound_row_only PASSED     [  5%]
+r1/tests/test_b4f_occupancy.py::test_no_process_name_is_queried PASSED   [  8%]
+r1/tests/test_b4f_occupancy.py::test_classify[100-own] PASSED            [ 11%]
+r1/tests/test_b4f_occupancy.py::test_classify[101-own] PASSED            [ 14%]
+r1/tests/test_b4f_occupancy.py::test_classify[200-foreign] PASSED        [ 17%]
+r1/tests/test_b4f_occupancy.py::test_classify[300-unknown] PASSED        [ 20%]
+r1/tests/test_b4f_occupancy.py::test_classify[400-unknown] PASSED        [ 22%]
+r1/tests/test_b4f_occupancy.py::test_classify[500-unknown] PASSED        [ 25%]
+r1/tests/test_b4f_occupancy.py::test_classify[600-unknown] PASSED        [ 28%]
+r1/tests/test_b4f_occupancy.py::test_classify[999-unknown] PASSED        [ 31%]
+r1/tests/test_b4f_occupancy.py::test_recorded_start_mismatch_is_unknown PASSED [ 34%]
+r1/tests/test_b4f_occupancy.py::test_recorded_own_pid_reused_by_other_user_is_unknown_not_foreign PASSED [ 37%]
+r1/tests/test_b4f_occupancy.py::test_start_changes_during_read_is_unknown PASSED [ 40%]
+r1/tests/test_b4f_occupancy.py::test_owned_roots_must_be_specific[roots0] PASSED [ 42%]
+r1/tests/test_b4f_occupancy.py::test_owned_roots_must_be_specific[roots1] PASSED [ 45%]
+r1/tests/test_b4f_occupancy.py::test_owned_roots_must_be_specific[roots2] PASSED [ 48%]
+r1/tests/test_b4f_occupancy.py::test_owned_roots_must_be_specific[roots3] PASSED [ 51%]
+r1/tests/test_b4f_occupancy.py::test_owned_roots_must_be_specific[roots4] PASSED [ 54%]
+r1/tests/test_b4f_occupancy.py::test_owned_roots_must_be_specific[roots5] PASSED [ 57%]
+r1/tests/test_b4f_occupancy.py::test_diagnostic_2b_like_foreign_only PASSED [ 60%]
+r1/tests/test_b4f_occupancy.py::test_diagnostic_own_left_and_unknown_fail_closed PASSED [ 62%]
+r1/tests/test_b4f_occupancy.py::test_unattributed_memory_fails_closed PASSED [ 65%]
+r1/tests/test_b4f_occupancy.py::test_own_memory_na_is_unknown PASSED     [ 68%]
+r1/tests/test_b4f_occupancy.py::test_other_cards_ignored PASSED          [ 71%]
+r1/tests/test_b4f_occupancy.py::test_monitor_records_counts_gaps_and_events PASSED [ 74%]
+r1/tests/test_b4f_occupancy.py::test_monitor_cadence_bound PASSED        [ 77%]
+r1/tests/test_b4f_occupancy.py::test_monitor_has_no_containment_imports PASSED [ 80%]
+r1/tests/test_b4f_occupancy.py::test_rule_clean_interval_valid PASSED    [ 82%]
+r1/tests/test_b4f_occupancy.py::test_rule_invalidates[<lambda>-foreign] PASSED [ 85%]
+r1/tests/test_b4f_occupancy.py::test_rule_invalidates[<lambda>-unresolved0] PASSED [ 88%]
+r1/tests/test_b4f_occupancy.py::test_rule_invalidates[<lambda>-unresolved1] PASSED [ 91%]
+r1/tests/test_b4f_occupancy.py::test_rule_invalidates[<lambda>-failed] PASSED [ 94%]
+r1/tests/test_b4f_occupancy.py::test_rule_gap_and_coverage PASSED        [ 97%]
+r1/tests/test_b4f_occupancy.py::test_foreign_outside_interval_does_not_invalidate PASSED [100%]
+
+=============================== warnings summary ===============================
+../../card40-venv/venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+  /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/card40-venv/venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED r1/tests/test_b4f_occupancy.py::test_parse_apps_and_na
+PASSED r1/tests/test_b4f_occupancy.py::test_parse_gpu_bound_row_only
+PASSED r1/tests/test_b4f_occupancy.py::test_no_process_name_is_queried
+PASSED r1/tests/test_b4f_occupancy.py::test_classify[100-own]
+PASSED r1/tests/test_b4f_occupancy.py::test_classify[101-own]
+PASSED r1/tests/test_b4f_occupancy.py::test_classify[200-foreign]
+PASSED r1/tests/test_b4f_occupancy.py::test_classify[300-unknown]
+PASSED r1/tests/test_b4f_occupancy.py::test_classify[400-unknown]
+PASSED r1/tests/test_b4f_occupancy.py::test_classify[500-unknown]
+PASSED r1/tests/test_b4f_occupancy.py::test_classify[600-unknown]
+PASSED r1/tests/test_b4f_occupancy.py::test_classify[999-unknown]
+PASSED r1/tests/test_b4f_occupancy.py::test_recorded_start_mismatch_is_unknown
+PASSED r1/tests/test_b4f_occupancy.py::test_recorded_own_pid_reused_by_other_user_is_unknown_not_foreign
+PASSED r1/tests/test_b4f_occupancy.py::test_start_changes_during_read_is_unknown
+PASSED r1/tests/test_b4f_occupancy.py::test_owned_roots_must_be_specific[roots0]
+PASSED r1/tests/test_b4f_occupancy.py::test_owned_roots_must_be_specific[roots1]
+PASSED r1/tests/test_b4f_occupancy.py::test_owned_roots_must_be_specific[roots2]
+PASSED r1/tests/test_b4f_occupancy.py::test_owned_roots_must_be_specific[roots3]
+PASSED r1/tests/test_b4f_occupancy.py::test_owned_roots_must_be_specific[roots4]
+PASSED r1/tests/test_b4f_occupancy.py::test_owned_roots_must_be_specific[roots5]
+PASSED r1/tests/test_b4f_occupancy.py::test_diagnostic_2b_like_foreign_only
+PASSED r1/tests/test_b4f_occupancy.py::test_diagnostic_own_left_and_unknown_fail_closed
+PASSED r1/tests/test_b4f_occupancy.py::test_unattributed_memory_fails_closed
+PASSED r1/tests/test_b4f_occupancy.py::test_own_memory_na_is_unknown
+PASSED r1/tests/test_b4f_occupancy.py::test_other_cards_ignored
+PASSED r1/tests/test_b4f_occupancy.py::test_monitor_records_counts_gaps_and_events
+PASSED r1/tests/test_b4f_occupancy.py::test_monitor_cadence_bound
+PASSED r1/tests/test_b4f_occupancy.py::test_monitor_has_no_containment_imports
+PASSED r1/tests/test_b4f_occupancy.py::test_rule_clean_interval_valid
+PASSED r1/tests/test_b4f_occupancy.py::test_rule_invalidates[<lambda>-foreign]
+PASSED r1/tests/test_b4f_occupancy.py::test_rule_invalidates[<lambda>-unresolved0]
+PASSED r1/tests/test_b4f_occupancy.py::test_rule_invalidates[<lambda>-unresolved1]
+PASSED r1/tests/test_b4f_occupancy.py::test_rule_invalidates[<lambda>-failed]
+PASSED r1/tests/test_b4f_occupancy.py::test_rule_gap_and_coverage
+PASSED r1/tests/test_b4f_occupancy.py::test_foreign_outside_interval_does_not_invalidate
+======================== 35 passed, 1 warning in 0.16s =========================
+rc=0

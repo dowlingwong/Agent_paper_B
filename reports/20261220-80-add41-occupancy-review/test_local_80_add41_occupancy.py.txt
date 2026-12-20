@@ -1,0 +1,404 @@
+"""Local -80 add. 41: independent review of the owned-resource diagnostic, occupancy monitor and
+foreign-occupancy rule at 3ad517e9c (r1/c3/b4f_occupancy.py). Mac CPU only, fake /proc.
+
+Tests named FINDING assert the defective behaviour (they pass while the defect is present).
+Tests named CHECK assert a property the card requires and that holds at 3ad517e9c.
+Tests named NOTE record behaviour that is not a defect today but matters for wiring.
+"""
+from __future__ import annotations
+
+import ast
+import json
+from pathlib import Path
+
+import pytest
+
+from r1.c3 import b4f_occupancy as O
+
+REPO = Path(__file__).resolve().parents[2]
+U6 = "GPU-3b36edea-1a09-a37e-aa42-8277c7319e77"
+ME, OTHER = 1008, 2001
+LANE = "/user.slice/user-1008.slice/user@1008.service/app.slice/b4f-lane-9f8365e0814c8467.scope"
+LAUNCH = "/user.slice/user-1008.slice/user@1008.service/app.slice/pbc-20261220-75-proof02c-x.scope"
+FOREIGN_CG = "/user.slice/user-2001.slice/session-SECRETNAME.scope"
+
+
+def mkproc(root: Path, pid: int, *, uid: int, cgroup: str | None, start: int = 1000, comm="py thon"):
+    d = root / str(pid)
+    d.mkdir(parents=True, exist_ok=True)
+    fields = ["S", "1", str(pid), str(pid)] + ["0"] * 15 + [str(start)] + ["0"] * 5
+    (d / "stat").write_text(f"{pid} ({comm}) " + " ".join(fields) + "\n")
+    (d / "status").write_text(f"Name:\t{comm}\nUid:\t{uid}\t{uid}\t{uid}\t{uid}\n")
+    if cgroup is not None:
+        (d / "cgroup").write_text(f"0::{cgroup}\n")
+
+
+def owned(**kw):
+    return O.Owned(uid=ME, roots=(LANE, LAUNCH), **kw)
+
+
+# ------------------------------------------------------------------ (1) diagnostic cannot make a pass
+
+def _imports(path: Path) -> set[str]:
+    names = set()
+    for node in ast.walk(ast.parse(path.read_text())):
+        if isinstance(node, ast.Import):
+            names |= {a.name for a in node.names}
+        elif isinstance(node, ast.ImportFrom):
+            names.add(node.module or "")
+            names |= {f"{node.module}.{a.name}" for a in node.names}
+    return names
+
+
+def test_CHECK_inactive_no_production_or_proof_code_imports_the_module():
+    hits = []
+    for base in ("r1", "tools", "sweep2"):
+        for p in (REPO / base).rglob("*.py"):
+            if p.name in ("b4f_occupancy.py",) or p.parent.name == "tests":
+                continue
+            try:
+                src = p.read_text(errors="replace")
+            except OSError:
+                continue
+            if "b4f_occupancy" in src:
+                hits.append(str(p.relative_to(REPO)))
+    assert hits == []
+
+
+def test_CHECK_module_imports_no_repo_code_and_no_signal_api():
+    mods = _imports(REPO / "r1/c3/b4f_occupancy.py")
+    assert not any(m.startswith(("r1", "tools", "sweep2")) for m in mods)
+    assert "signal" not in mods and not any(m.startswith("signal") for m in mods)
+    src = (REPO / "r1/c3/b4f_occupancy.py").read_text()
+    tree = ast.parse(src)
+    called = {n.func.attr for n in ast.walk(tree) if isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute)}
+    assert not called & {"kill", "killpg", "pidfd_send_signal", "waitpid", "wait", "wait4", "send_signal",
+                         "terminate", "Popen", "system"}
+
+
+def test_CHECK_diagnostic_has_no_pass_field_and_keeps_whole_card_fail(tmp_path):
+    p = tmp_path / "proc"
+    mkproc(p, 200, uid=OTHER, cgroup=FOREIGN_CG)
+    fail_row = {"drain_by_F+15": False, "settled_ok": False, "card_idle_after": False}
+    d = O.diagnostic(U6, [(U6, 200, 4000)], {"used_mib": 4000, "utilization": 50}, owned(),
+                     idle_memory_mib=0, whole_card=fail_row, proc=p)
+    assert d["diagnostic_only"] is True
+    assert not any("pass" in k.lower() for k in d)
+    assert d["binding_whole_card"] == {"drain_by_F+15": False, "settled_ok": False, "card_idle_after": False}
+    # own_resources_released can be True next to a binding FAIL: the diagnostic does not and must not override it.
+    assert d["own_resources_released"] is True and d["foreign_present"] is True
+
+
+def test_NOTE_binding_whole_card_is_the_callers_object_not_a_copy(tmp_path):
+    row = {"card_idle_after": False}
+    d = O.diagnostic(U6, [], {"used_mib": 0, "utilization": 0}, owned(), idle_memory_mib=0,
+                     whole_card=row, proc=tmp_path)
+    assert d["binding_whole_card"] is row       # a later write to either changes both
+    d["binding_whole_card"]["card_idle_after"] = True
+    assert row["card_idle_after"] is True
+
+
+def test_NOTE_rule_emits_a_positive_timing_valid_field(tmp_path):
+    """A clean poll log yields timing_valid True. Under the ruling, polling cannot establish isolation;
+    the field must not be read as a positive condition by any verdict once wired."""
+    recs = [{"kind": "start", "at": 0.0}, {"kind": "end", "at": 10.0}] + [
+        {"kind": "sample", "t0": t, "t1": t + 0.1, "ok": True,
+         "attribution": {"processes": {"own": 1, "foreign": 0, "unknown": 0}, "unattributed_mib": 0}}
+        for t in [x * 0.5 for x in range(20)]]
+    r = O.occupancy_rule(recs, (1.0, 9.0))
+    assert r["timing_valid"] is True and "establishes_isolation" not in r
+
+
+# ------------------------------------------------------------------ (2) fail-closed classes
+
+def test_FINDING_unrecorded_own_pid_reused_by_other_uid_is_classed_foreign_and_own_released(tmp_path):
+    """nvidia-smi listed pid 700 (an unrecorded descendant of ours holding 20 GiB on the card); it exited and
+    the pid was reused by another user's process (started after the sample) before the /proc read.
+    Result: 'foreign', its memory is attributed away, and own_resources_released / ownership_reconciled are
+    True although our memory was on the card. The start identity is never compared with the sample time."""
+    p = tmp_path / "proc"
+    mkproc(p, 700, uid=OTHER, cgroup=FOREIGN_CG, start=99_999_999)   # started long after the sample
+    d = O.diagnostic(U6, [(U6, 700, 20480)], {"used_mib": 20480, "utilization": 90}, owned(),
+                     idle_memory_mib=0, proc=p)
+    assert d["processes"] == {"own": 0, "foreign": 1, "unknown": 0}
+    assert d["unattributed_mib"] == 0
+    assert d["ownership_reconciled"] is True and d["own_resources_released"] is True
+
+
+def test_CHECK_recorded_own_pid_reused_is_unknown_never_foreign(tmp_path):
+    p = tmp_path / "proc"
+    mkproc(p, 100, uid=OTHER, cgroup=FOREIGN_CG, start=777)
+    assert O.classify(100, owned(starts={100: "proc:555"}), proc=p) == O.UNKNOWN
+    mkproc(p, 101, uid=ME, cgroup=LANE + "/b4f-job-x", start=777)
+    assert O.classify(101, owned(starts={101: "proc:555"}), proc=p) == O.UNKNOWN
+
+
+def test_CHECK_unstable_start_across_the_read_is_unknown(tmp_path, monkeypatch):
+    p = tmp_path / "proc"
+    mkproc(p, 100, uid=OTHER, cgroup=FOREIGN_CG)
+    seq = iter(["proc:1", "proc:2"])
+    monkeypatch.setattr(O, "_start", lambda proc, pid: next(seq))
+    assert O.classify(100, owned(), proc=p) == O.UNKNOWN
+
+
+@pytest.mark.parametrize("case", ["absent", "no_status", "no_cgroup_same_uid", "deleted_cgroup",
+                                  "other_scope_same_uid", "prefix_trap", "bad_stat"])
+def test_CHECK_unreadable_or_ambiguous_is_unknown(tmp_path, case):
+    p = tmp_path / "proc"
+    pid = 900
+    if case == "no_status":
+        mkproc(p, pid, uid=OTHER, cgroup=FOREIGN_CG)
+        (p / str(pid) / "status").unlink()
+    elif case == "no_cgroup_same_uid":
+        mkproc(p, pid, uid=ME, cgroup=None)
+    elif case == "deleted_cgroup":
+        mkproc(p, pid, uid=ME, cgroup=LANE + "/b4f-job-x (deleted)")
+    elif case == "other_scope_same_uid":
+        mkproc(p, pid, uid=ME, cgroup="/user.slice/user-1008.slice/session-1.scope")
+    elif case == "prefix_trap":
+        mkproc(p, pid, uid=ME, cgroup=LANE[:-len(".scope")] + "x.scope")
+    elif case == "bad_stat":
+        mkproc(p, pid, uid=ME, cgroup=LANE)
+        (p / str(pid) / "stat").write_text("garbage\n")
+    p.mkdir(exist_ok=True)
+    assert O.classify(pid, owned(), proc=p) == O.UNKNOWN
+
+
+def test_CHECK_na_memory_own_is_unknown_and_foreign_na_fails_closed_via_unattributed(tmp_path):
+    p = tmp_path / "proc"
+    mkproc(p, 100, uid=ME, cgroup=LANE + "/b4f-job-x")
+    mkproc(p, 200, uid=OTHER, cgroup=FOREIGN_CG)
+    d = O.diagnostic(U6, [(U6, 100, None)], {"used_mib": 0, "utilization": 0}, owned(), idle_memory_mib=0, proc=p)
+    assert d["processes"]["unknown"] == 1 and d["ownership_reconciled"] is False
+    d = O.diagnostic(U6, [(U6, 200, None)], {"used_mib": 900, "utilization": 0}, owned(), idle_memory_mib=0, proc=p)
+    assert d["processes"]["foreign"] == 1 and d["unattributed_mib"] == 900 and d["ownership_reconciled"] is False
+
+
+def test_NOTE_foreign_memory_reported_high_can_absorb_our_unlisted_memory(tmp_path):
+    """Unattributed = card - idle - sum(listed). Our driver-held context after exit (not listed) is hidden
+    whenever a foreign pid's per-pid figure covers it. Diagnostic-only; recorded for the tolerance study."""
+    p = tmp_path / "proc"
+    mkproc(p, 200, uid=OTHER, cgroup=FOREIGN_CG)
+    d = O.diagnostic(U6, [(U6, 200, 20000)], {"used_mib": 20000, "utilization": 0}, owned(),
+                     idle_memory_mib=0, proc=p)
+    assert d["unattributed_mib"] == 0 and d["own_resources_released"] is True
+
+
+def test_NOTE_utilization_without_any_listed_process_is_not_flagged(tmp_path):
+    a = O.attribute(U6, [], {"used_mib": 5, "utilization": 97}, owned(), idle_memory_mib=0, proc=tmp_path)
+    assert a["processes"] == {"own": 0, "foreign": 0, "unknown": 0} and a["unattributed_mib"] == 5
+
+
+def test_NOTE_idle_baseline_is_not_validated(tmp_path):
+    a = O.attribute(U6, [], {"used_mib": 30000, "utilization": 0}, owned(), idle_memory_mib=30000, proc=tmp_path)
+    assert a["unattributed_mib"] == 0     # a baseline frozen while a co-tenant was resident hides it
+
+
+# ------------------------------------------------------------------ (3) monitor independence and gaps
+
+class Clock:
+    def __init__(self, ts):
+        self.ts = list(ts)
+        self.last = self.ts[0]
+
+    def __call__(self):
+        if self.ts:
+            self.last = self.ts.pop(0)
+        return self.last
+
+
+def clean_sampler():
+    return {"used_mib": 0, "utilization": 0}, []
+
+
+def test_FINDING_appended_log_from_a_crashed_and_restarted_monitor_hides_the_hole(tmp_path):
+    """Run 1 dies after 2 s (SIGKILL/OOM: no gap, no end record); a restart appends run 2 to the same
+    file from t = 100. The rule takes the first start and the first end, trusts recorded gaps only, and
+    accepts [1, 103] as timing-valid with ~97 s unmonitored."""
+    out = tmp_path / "mon.jsonl"
+    m1 = O.Monitor(U6, owned(), out, sampler=clean_sampler, idle_memory_mib=0, proc=tmp_path,
+                   clock=Clock([0.0, 0.0, 0.1, 0.5, 0.6, 1.0, 1.1, 1.5, 1.6, 2.0]), sleep=lambda s: None)
+    m1._write({"kind": "start", "schema": O.SCHEMA_MON, "uuid": U6, "at": 0.0, "until": 200.0,
+               "cadence_s": 0.5, "roots": [], "tolerance_mib": 16})
+    m1.last_good = 0.0
+    for _ in range(4):
+        m1.tick()                                  # then the process is killed: nothing more is written
+    ts = [100.0]
+    t = 100.0
+    while t < 105.0:
+        ts += [t, t + 0.1, t + 0.1]
+        t += 0.5
+    ts += [105.0] * 4
+    m2 = O.Monitor(U6, owned(), out, sampler=clean_sampler, idle_memory_mib=0, proc=tmp_path,
+                   clock=Clock(ts), sleep=lambda s: None)
+    m2.run(until=105.0)
+    recs = O.read_log(out)
+    assert sum(r["kind"] == "start" for r in recs) == 2
+    r = O.occupancy_rule(recs, (1.0, 103.0))
+    assert r["timing_valid"] is True, r["reasons"]
+
+
+def test_FINDING_wall_clock_step_back_hides_a_gap(tmp_path):
+    """The monitor measures gaps on time.time(). A 5 s stall that coincides with a 5 s backward step of the
+    wall clock is not recorded, and the rule then accepts the interval."""
+    out = tmp_path / "mon.jsonl"
+    # start 0; ticks at 0.5, 1.0; then a 5 s real stall while the clock is stepped back 5 s -> reads 1.4
+    seq = [0.0, 0.0,           # run(): start, loop check
+           0.0, 0.0, 0.1, 0.1,  # nxt, t0, t1, rest
+           0.5, 0.5, 0.5, 0.6, 0.6,
+           1.0, 1.0, 1.0, 1.1, 1.1,
+           1.4, 1.4, 1.4, 1.5, 1.5,  # real time 6.4 s, clock says 1.4 s: no "late" gap
+           2.0, 2.0, 2.0, 2.1, 2.1,
+           3.0, 3.0, 3.0, 3.0]
+    m = O.Monitor(U6, owned(), out, sampler=clean_sampler, idle_memory_mib=0, proc=tmp_path,
+                  clock=Clock(seq), sleep=lambda s: None)
+    m.run(until=2.5)
+    recs = O.read_log(out)
+    assert not [g for g in recs if g["kind"] == "gap"] or all(g["seconds"] < 2 for g in recs if g["kind"] == "gap")
+    assert O.occupancy_rule(recs, (0.2, 2.0))["timing_valid"] is True
+
+
+def _s(t, foreign=0):
+    return {"kind": "sample", "t0": t, "t1": t + 0.1, "ok": True,
+            "attribution": {"processes": {"own": 0, "foreign": foreign, "unknown": 0}, "unattributed_mib": 0}}
+
+
+def test_FINDING_occupancy_first_seen_just_after_the_endpoint_is_not_uncertain_overlap():
+    """Missing-data ruling item 4: detection after the span leaves timing eligible only with affirmative
+    evidence that the whole incident is strictly after the endpoint; uncertain overlap invalidates.
+    Clean sample at 9.6-9.7, endpoint b = 10.0, foreign first seen at 10.1-10.2: the co-tenant may have
+    started in (9.7, 10.0]. The rule only reads samples overlapping [a, b] and returns timing_valid."""
+    recs = [{"kind": "start", "at": 0.0}] + [_s(x * 0.5 + 0.1) for x in range(20)] + [_s(10.1, foreign=1),
+            {"kind": "end", "at": 11.0}]
+    r = O.occupancy_rule(recs, (1.0, 10.0))
+    assert r["timing_valid"] is True
+
+
+def test_FINDING_occupancy_last_seen_just_before_the_start_is_not_uncertain_overlap():
+    recs = [{"kind": "start", "at": 0.0}, _s(0.5, foreign=1)] + [_s(x * 0.5 + 1.1) for x in range(18)] + [
+        {"kind": "end", "at": 11.0}]
+    r = O.occupancy_rule(recs, (0.95, 10.0))
+    assert r["timing_valid"] is True
+
+
+def test_CHECK_failed_samples_and_late_samples_are_gaps_and_invalidate(tmp_path):
+    out = tmp_path / "mon.jsonl"
+    calls = {"n": 0}
+
+    def flaky():
+        calls["n"] += 1
+        if calls["n"] in (2, 3, 4):
+            raise RuntimeError("nvidia-smi timeout")
+        return clean_sampler()
+    seq = []
+    t = 0.0
+    seq += [0.0]
+    while t < 5.0:
+        seq += [t, t, t + 0.1, t + 0.1]
+        t += 0.5
+    seq += [5.0] * 4
+    m = O.Monitor(U6, owned(), out, sampler=flaky, idle_memory_mib=0, proc=tmp_path, clock=Clock(seq),
+                  sleep=lambda s: None)
+    s = m.run(until=5.0)
+    recs = O.read_log(out)
+    assert s["gaps"] >= 1
+    r = O.occupancy_rule(recs, (0.2, 4.0))
+    assert r["timing_valid"] is False
+    assert any("failed sample" in x for x in r["reasons"]) and any("gap" in x for x in r["reasons"])
+
+
+def test_CHECK_on_event_exception_kills_the_run_without_end_and_the_rule_fails_closed(tmp_path):
+    out = tmp_path / "mon.jsonl"
+    p = tmp_path / "proc"
+    mkproc(p, 200, uid=OTHER, cgroup=FOREIGN_CG)
+
+    def boom(ev):
+        raise RuntimeError("consumer crashed")
+    seq = [0.0] + [0.0, 0.0, 0.1, 0.1] * 3
+    m = O.Monitor(U6, owned(), out, sampler=lambda: ({"used_mib": 10, "utilization": 0}, [(U6, 200, 10)]),
+                  idle_memory_mib=0, proc=p, clock=Clock(seq), sleep=lambda s: None, on_event=boom)
+    with pytest.raises(RuntimeError):
+        m.run(until=5.0)
+    r = O.occupancy_rule(O.read_log(out), (0.0, 1.0))
+    assert r["timing_valid"] is False
+
+
+def test_CHECK_cadence_above_one_second_refused():
+    with pytest.raises(O.OccupancyError):
+        O.Monitor(U6, owned(), Path("/nonexistent"), sampler=clean_sampler, idle_memory_mib=0, cadence_s=1.01)
+
+
+def test_NOTE_rule_does_not_bind_the_log_to_the_card_or_tolerance(tmp_path):
+    """A clean log of another UUID (or with a larger monitor tolerance) is accepted for this card."""
+    recs = [{"kind": "start", "at": 0.0, "uuid": "GPU-00000000-0000-0000-0000-000000000000",
+             "tolerance_mib": 4096}, {"kind": "end", "at": 10.0}] + [
+        {"kind": "sample", "t0": t, "t1": t + 0.1, "ok": True,
+         "attribution": {"processes": {"own": 0, "foreign": 0, "unknown": 0}, "unattributed_mib": 0}}
+        for t in [x * 0.5 for x in range(20)]]
+    assert O.occupancy_rule(recs, (1.0, 9.0))["timing_valid"] is True
+
+
+# ------------------------------------------------------------------ (4) stop rule: own cleanup only
+
+def test_CHECK_rule_output_never_signals_or_replaces(tmp_path):
+    recs = [{"kind": "start", "at": 0.0}, {"kind": "end", "at": 10.0},
+            {"kind": "sample", "t0": 1.0, "t1": 1.1, "ok": True,
+             "attribution": {"processes": {"own": 1, "foreign": 1, "unknown": 0}, "unattributed_mib": 0}}]
+    r = O.occupancy_rule(recs, (0.5, 1.5))
+    assert r["timing_valid"] is False and r["stop_useful_work"] is True
+    assert r["signal_or_wait_on_foreign"] is False and r["automatic_replacement"] is False
+    assert r["cleanup"] == "own resources only, bounded" and r["retain_incident"] is True
+
+
+def test_CHECK_sampler_runs_only_two_read_only_queries_without_names():
+    calls = []
+
+    class R:
+        def __init__(self, out):
+            self.stdout = out
+
+    def run(argv, **kw):
+        calls.append((argv, kw))
+        return R(f"{U6}, 5, 0\n" if "--query-gpu" in argv[1] else "")
+    O.nvidia_smi_sampler(U6, run=run)()
+    assert len(calls) == 2
+    for argv, kw in calls:
+        assert argv[0] == "nvidia-smi" and argv[1].startswith("--query-")
+        assert not any("name" in a for a in argv)
+        assert not set(argv) & {"-c", "-r", "--gpu-reset", "-pm", "pmon", "--compute-mode"}
+        assert all(a.startswith(("--query-", "--format=", "--id=")) for a in argv[1:])
+        assert kw["timeout"] < 1.0 and kw["check"] is True
+
+
+# ------------------------------------------------------------------ (5) privacy
+
+def test_CHECK_no_foreign_pid_uid_cgroup_or_name_reaches_the_log(tmp_path):
+    out = tmp_path / "mon.jsonl"
+    p = tmp_path / "proc"
+    mkproc(p, 100, uid=ME, cgroup=LANE + "/b4f-job-x")
+    mkproc(p, 48213, uid=OTHER, cgroup=FOREIGN_CG, comm="secret_trainer")
+    events = []
+    seq = [0.0] + [0.0, 0.0, 0.1, 0.1] * 2 + [5.0] * 4
+
+    def sampler():
+        return {"used_mib": 900, "utilization": 50}, [(U6, 100, 300), (U6, 48213, 600)]
+    m = O.Monitor(U6, owned(), out, sampler=sampler, idle_memory_mib=0, proc=p, clock=Clock(seq),
+                  sleep=lambda s: None, on_event=events.append)
+    m.run(until=1.0)
+    text = out.read_text() + json.dumps(events)
+    for secret in ("48213", str(OTHER), "SECRETNAME", "secret_trainer", "user-2001"):
+        assert secret not in text
+    assert '"own_pids": [100]' in out.read_text()
+
+
+def test_CHECK_sampler_error_text_is_not_recorded(tmp_path):
+    out = tmp_path / "mon.jsonl"
+
+    def bad():
+        O.parse_apps(f"{U6}, 48213, secret_trainer\n")
+    seq = [0.0] + [0.0, 0.0, 0.1, 0.1] * 2 + [5.0] * 4
+    m = O.Monitor(U6, owned(), out, sampler=bad, idle_memory_mib=0, proc=tmp_path, clock=Clock(seq),
+                  sleep=lambda s: None)
+    m.run(until=1.0)
+    t = out.read_text()
+    assert "48213" not in t and "secret_trainer" not in t and '"error": "OccupancyError"' in t
