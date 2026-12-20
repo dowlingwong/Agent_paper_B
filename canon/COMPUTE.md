@@ -76,6 +76,23 @@ has checked active users, contents and the replacement environment.
 
 ### Deployment and retention
 
+**Compute staging · 2026-12-20** applies to new deployments only. Preserve existing
+jobs, pinned paths, evidence, data boundaries, budgets and recovery procedures.
+
+- Build one allowlisted code archive per pinned revision and manifest digest. Exclude
+  Git metadata, old outputs, caches and credentials. Record the archive SHA-256,
+  modes, input versions and required paths. Prefer reusing a verified read-only
+  copy keyed by that digest within the same access boundary. Never update it in place.
+- Transfer the package once. Check node-local free bytes and inodes for concurrent
+  unpacked copies and outputs. Verify its digest before unpacking into private job
+  scratch on local storage. Reject traversal and escaping links. Isolate writable
+  caches and outputs. Never expand one source tree per seed or job on Ceph.
+- Before staging check ceph.dir.rentries against ceph.quota.max_files and include
+  concurrent reservations, peak bytes and return files. If local scratch is unavailable,
+  prefer a verified shared read-only version. Document any necessary exception and
+  its projected entry count before launch. Pack small returns with a manifest and
+  verify durable receipts before releasing job scratch. Retain all required evidence.
+
 **ABC-STORAGE-20261219** applies to new staging for Papers B and C. Leave running, queued,
 pinned, recovery and replay paths untouched. No change to
 experimental inputs, releases or budgets.
