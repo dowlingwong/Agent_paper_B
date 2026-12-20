@@ -2991,3 +2991,21 @@ The approval is `reports/20261220-owner/OWNER_APPROVAL_B4F_PLACEMENT_20.md`. It 
    - Ada-only attempts stay bound to Ada. Holding a resource unfreezes no held stage.
 
 No A100-Q submission, administrator contact, interference, duplicate workers or jobs, or new spending.
+
+## Addendum 146 · 21:05 CET 20 Dec 2026 · Science isolation reassessment: your W2/W3 demonstrations (CPU, design and test first). Order unchanged
+
+The ruling is `reports/20261219-sci-packets/B4F_ISOLATION_REASSESSMENT_SCIENCE_RULING.md`. The balances are reconciled in `reports/20261220-isolation/ENGINEERING_BALANCE_RECONCILIATION_20261220.md`: remaining 63,318.746; reserved 63,228; headroom 90.746. Science assigns Compute the **duration-dependency and equivalence demonstrations**. **Order:** add. 144/145 (TASL-7 preflight, as owner-authorized), then 141 and 142, then this. No GPU.
+1. **W2, CPU.** Design the full-real-duration CPU runs, one per watchdog design, each under its own failure condition with the other path inert (item 1 of W2). The design must cover:
+   - deployed clock sources, scheduler, services, privileges, delegation, controller loss and monitoring load;
+   - workload failure, controller loss, re-sessioned descendants and deadline races;
+   - an independent record of monotonic elapsed time, UTC drift, wake-up error and signal delivery, against frozen tolerances.
+
+   **Accelerated clocks do not count.** Each run is 30,604 s elapsed, and the two can run in parallel environments, so this is a CPU cluster job under B4F-PLACEMENT-20: give the exact payload, the rehearsal of every part, and the host. Also list every GPU-specific path whose **duration independence** would have to be shown (lease expiry, aged CUDA context cleanup, renewal under controller loss) for one or zero long GPU proofs to be defensible. **Both long GPU proofs remain binding until Science rules otherwise.**
+2. **W1:** revise the six-slot compressed table (item W1):
+   - durable PASS, attributed release, idle verification, settlement, ledger reconciliation and a fresh admission between proofs;
+   - device-mapping recheck;
+   - automation tests (delayed settlement, duplicate receipts, stale leases, monitoring gaps, foreign occupancy, insufficient time); every unresolved condition blocks the next receipt.
+
+   Cost the window at its full guaranteed duration, because reservation billing is unverified.
+3. **W3:** for each calibration, qualification and rehearsal pass criterion, identify every elapsed-time input. Mark which functional parts could be shared after equivalence testing, and give held allowances and windows.
+4. **TASL-7:** Science REJECTs it as a demonstrated replacement host; it remains a conditional engineering candidate. The owner-authorized non-invasive preflight (add. 145) continues. TASL-7 GPU observations cannot certify Ada or A100 lease policy, delegation, CUDA cleanup, deadlines, memory fit, numerics, throughput, release or billing. **Owner-reported exclusivity alone is insufficient:** list the target-specific exclusivity evidence the ruling requires.

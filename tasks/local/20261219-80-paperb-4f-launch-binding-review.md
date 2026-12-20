@@ -590,3 +590,16 @@ One verdict, listing everything at once.
 ### Add. 47 note · 19:55 CET · review at code tip `4e0aa53a7`
 
 Compute `67c3d06f4` moved the tip to `4e0aa53a7` (add. 129 item 7, r3 matched fields). The full b4f suite there shows 919 passed, 5 skipped, 0 failed. Review add. 47's items at that tip, and include the item 7 change.
+
+## Addendum 48 · 21:05 CET 20 Dec 2026 · Test-only re-check of F1/F2 at 7854f96b2. Science assigns Local the deployed isolation and release checks
+
+1. **F1/F2 re-check, test-only** (Compute `fe4a2ef7c`, code `7854f96b2`, b4f suite 972 pass). Confirm that F1, the layer-3 threshold against `F + TAIL_S`, and F2, the accounting version on both settlement paths, are fixed and tested. One line verdict.
+2. **The isolation reassessment** (`reports/20261219-sci-packets/B4F_ISOLATION_REASSESSMENT_SCIENCE_RULING.md`) assigns **Local the deployed isolation and release checks.** Draft the independent check procedures for W2 item 3 and W1:
+   - the live CUDA holder and busy evidence at F−5;
+   - TERM at F, an empty tree by F+5, drain by F+15, attributed release by F+18, settlement by F+21, then post-release idle;
+   - descendants, contexts, allocations and leases;
+   - observers that survive without helping either watchdog.
+
+   Write them as a CPU-side observer design and tests, inactive.
+
+Order: after -83 add. 7 (the checkpoint stays first).
