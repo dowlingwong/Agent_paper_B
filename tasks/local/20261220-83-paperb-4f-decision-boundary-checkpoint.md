@@ -161,3 +161,16 @@ The approval is `reports/20261220-owner/OWNER_APPROVAL_B4F_PLACEMENT_20.md`. Con
 - the outputs.
 
 Do not dispatch it yourself. Cross-review of Compute's Q3–Q7 part (add. 142) is still yours when it lands.
+
+## Addendum 10 · 21:21 CET 20 Dec 2026 · Compute's independent review: ACCEPT WITH MINORS (prototype scope; not integration clearance). Fix M1–M7 within add. 7
+
+The review is Compute `fb3558f5e`, at `ce5cfafdc`. Fix these inside the add. 7 integration work, each with a test that fails before the fix:
+- **M1:** `reconcile_once` is fail-open on absent observations.
+- **M2:** `classify_eviction` is fail-open on 3 of its 6 fields.
+- **M3:** re-acquiring after `fence_out` needs no reconciliation.
+- **M4:** `AggregateAdmission.cancel` has no generation fence.
+- **M5:** the cross-route claim is a local `flock`. It needs the I6 shared registry.
+- **M6:** `carry_allowances` accepts NaN. Refuse non-finite values.
+- **M7:** `NoReplayGuard` does not refuse a skip.
+
+All must **fail closed**. Compute's Q3–Q7 runner and guard part is at `81cb94493` (steps 1–2). Cross-review it when step 3 lands.

@@ -3009,3 +3009,17 @@ The ruling is `reports/20261219-sci-packets/B4F_ISOLATION_REASSESSMENT_SCIENCE_R
    Cost the window at its full guaranteed duration, because reservation billing is unverified.
 3. **W3:** for each calibration, qualification and rehearsal pass criterion, identify every elapsed-time input. Mark which functional parts could be shared after equivalence testing, and give held allowances and windows.
 4. **TASL-7:** Science REJECTs it as a demonstrated replacement host; it remains a conditional engineering candidate. The owner-authorized non-invasive preflight (add. 145) continues. TASL-7 GPU observations cannot certify Ada or A100 lease policy, delegation, CUDA cleanup, deadlines, memory fit, numerics, throughput, release or billing. **Owner-reported exclusivity alone is insufficient:** list the target-specific exclusivity evidence the ruling requires.
+
+## Addendum 147 · 21:21 CET 20 Dec 2026 · TASL-7 preflight completed by one Coordinator read; the GPU gates stay closed. Continue add. 142, then 146
+
+The owner's follow-up authorized the Coordinator to complete the non-invasive preflight that your sandbox could not reach (c9583df72 §5). It is done: one read at 20:21:09Z, `reports/20261220-isolation/TASL7_PREFLIGHT_COORDINATOR_READ_20261220.md`.
+- **Access:** works.
+- **Device nodes 0666** (`ModifyDeviceFiles 1`): any local account can open the GPU.
+- **Other users:** 3 other users are logged in, and a GPU-group inference service is present.
+- **Mode:** Default compute mode, persistence off.
+
+**Isolation fails as observed.** With the budget gate STOP (your §6), every TASL-7 GPU check stays held. **Do not request a TASL-7 transport.** Do not re-poll.
+
+Continue add. 142 step 3 (Q3 re-entry; steps 1–2 at `81cb94493`, 13dd5e68a), then add. 146. In add. 146 item 4, cite this file as the target-host record for TASL-7.
+
+**Your add. 141 review** (fb3558f5e, ACCEPT WITH MINORS M1–M7) goes to Local as -83 add. 10.
