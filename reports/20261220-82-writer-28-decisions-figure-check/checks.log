@@ -1,0 +1,37 @@
+== B observed non-pass
+  delivered  /Users/wongdowling/Documents/agent_paper_B-workers/writer/.writer-20261220-28/transfer/nonpass/main.pdf  sha256 07c30da137d2b7b6532f3443facb8b37b4142751cfd33cea71b10c91595bf1c8  612235 B  (= report: True)
+  reproduced /tmp/claude-501/l82/bb/np/main.pdf  sha256 7a5b127cade87a7e6c1d1a471075023576740baf297c79eece052affbf618d88  612235 B
+  equal length True; differing runs 8; all inside CreationDate/ModDate/ID True
+  pages 58; Overfull 0; undefined 0; multiply defined 0; LaTeX Warning 0; errors 0; BibTeX Warning-- 0
+  Figure 4 on page 8; Pending count on page 3; Pending in whole PDF 3
+  fig text: Kev-Decision minus Kev-Pred (L1) | Development set | Rows | ∆RPS | ∆Utility | No exact match | 940 | −0.00033 | −0.00065 | All labelled | 2,141 | +0.000055 | +0.00130 | No task–edit match | 535 | −0.00045 | −0.00215 | B | With versus without the edit (M1, 181 edits) | Model | ∆RPS | Runs | Keeps | Utility | GLiDE CPU | −0.0015 | 161 | 33 | −0.0573 | D3-Ultra | −0.0021 | 126 | 32 | −0.0376 | D3-Mini | +0.0043 | 181 | 72 | −0.0914 | L1 live gain (Pending) | M1 action switches (Pending) | F −X forecasts, actions, utility and gain (Pending) | Figure 4. Does lower forecast loss (RPS) mean higher utility? Utility is in noise units per edit at a price of 0.1 per run. A. The selectors | disagreed on 1,353 of 6,423 decisions across three seeds. All six 95% intervals include zero (paired bootstrap over 72 starts within tasks, | Table 7). Both subsets were chosen post hoc. B. ∆RPS compares calibrated scores with and without the edit. Counts and utility use | unadapted forecasts with the
+  fonts on page: ['BUEBOL+NimbusRomNo9L-Medi', 'CQHKCE+CMMI9', 'RZVDUQ+NimbusRomNo9L-Regu', 'UJYKWU+NimbusRomNo9L-ReguItal', 'UQBPPM+CMSY9', 'VBZUAG+CMR9', 'WIQHES+CMMI10', 'WSMLPC+CMR10', 'WZWBKH+CMSY10']
+  rendered /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/local-82/evidence/fig4_np_p8.png
+  font sizes of figure spans: [8.97, 9.96]
+== B hypothetical pass
+  delivered  /Users/wongdowling/Documents/agent_paper_B-workers/writer/.writer-20261220-28/transfer/pass/main.pdf  sha256 4212f4ee27d748052702145b03625c234249d06e5faeffa5a6a44aaeaaaeaa74  599537 B  (= report: True)
+  reproduced /tmp/claude-501/l82/bb/p/main.pdf  sha256 b72600fdfd82665b28f8d30583fe0d12cb6cc746327ac7060d0dc0b21b04052c  599537 B
+  equal length True; differing runs 10; all inside CreationDate/ModDate/ID True
+  pages 56; Overfull 0; undefined 0; multiply defined 0; LaTeX Warning 0; errors 0; BibTeX Warning-- 0
+  Figure 4 on page 8; Pending count on page 3; Pending in whole PDF 3
+  fig text: Kev-Decision minus Kev-Pred (L1) | Development set | Rows | ∆RPS | ∆Utility | No exact match | 940 | −0.00033 | −0.00065 | All labelled | 2,141 | +0.000055 | +0.00130 | No task–edit match | 535 | −0.00045 | −0.00215 | B | With versus without the edit (M1, 181 edits) | Model | ∆RPS | Runs | Keeps | Utility | GLiDE CPU | −0.0015 | 161 | 33 | −0.0573 | D3-Ultra | −0.0021 | 126 | 32 | −0.0376 | D3-Mini | +0.0043 | 181 | 72 | −0.0914 | L1 live gain (Pending) | M1 action switches (Pending) | F −X forecasts, actions, utility and gain (Pending) | Figure 4. Does lower forecast loss (RPS) mean higher utility? Utility is in noise units per edit at a price of 0.1 per run. A. The selectors | disagreed on 1,353 of 6,423 decisions across three seeds. All six 95% intervals include zero (paired bootstrap over 72 starts within tasks, | Table 7). Both subsets were chosen post hoc. B. ∆RPS compares calibrated scores with and without the edit. Counts and utility use | unadapted forecasts with the
+  fonts on page: ['BUEBOL+NimbusRomNo9L-Medi', 'EXXHOE+CMMI10', 'PCSUIR+CMR10', 'RZVDUQ+NimbusRomNo9L-Regu', 'SEBUCD+CMMI9', 'UJYKWU+NimbusRomNo9L-ReguItal', 'UQBPPM+CMSY9', 'VBZUAG+CMR9', 'WZWBKH+CMSY10']
+  rendered /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/local-82/evidence/fig4_p_p8.png
+  font sizes of figure spans: [8.97]
+== pdfcheck.py (text, metadata, URIs, anonymity patterns, Impact Statement page index, TBD counts)
+== /tmp/claude-501/l82/bb/np/main.pdf 7a5b127cade87a7e6c1d1a471075023576740baf297c79eece052affbf618d88
+ pages 58 impact-start-index [8] references-index [8]
+ metadata {'format': 'PDF 1.5', 'creator': 'TeX', 'producer': 'pdfTeX-1.40.26', 'creationDate': "D:20261220182344+01'00'", 'modDate': "D:20261220182344+01'00'"}
+ uris []
+ ?? count 0 TBD total 119 TBD body 4
+ page0 head 000 | 001 | 002 | 003 | 004 | 005 | 006 | 007 | 008 | 009 | 010 | 011 | 012 | 013 | 014 | 015 | 016 | 017 | 018 | 019 | 020 | 021 | 022 | 023 | 024 | 025 | 026 | 027 | 028 | 029 | 030 | 031 | 032 | 033 | 034 | 035 | 036 | 037 | 038 | 039 | 040 | 041 | 042 | 043 | 044 | 045 | 046 | 047 | 048 | 049 | 050 | 051 | 052 | 053 | 054 | When Does Better Prediction Improve Automated Research? | Anonymous Authors1 | Abstr
+ anonymity-pattern hits ['@']
+   ctx: s Country. Correspondence to: Anonymous Au- thor <anon.email@domain.com>. Preliminary work. Under review by the Internati
+== /tmp/claude-501/l82/bb/p/main.pdf b72600fdfd82665b28f8d30583fe0d12cb6cc746327ac7060d0dc0b21b04052c
+ pages 56 impact-start-index [8] references-index [8]
+ metadata {'format': 'PDF 1.5', 'creator': 'TeX', 'producer': 'pdfTeX-1.40.26', 'creationDate': "D:20261220182351+01'00'", 'modDate': "D:20261220182351+01'00'"}
+ uris []
+ ?? count 0 TBD total 127 TBD body 7
+ page0 head 000 | 001 | 002 | 003 | 004 | 005 | 006 | 007 | 008 | 009 | 010 | 011 | 012 | 013 | 014 | 015 | 016 | 017 | 018 | 019 | 020 | 021 | 022 | 023 | 024 | 025 | 026 | 027 | 028 | 029 | 030 | 031 | 032 | 033 | 034 | 035 | 036 | 037 | 038 | 039 | 040 | 041 | 042 | 043 | 044 | 045 | 046 | 047 | 048 | 049 | 050 | 051 | 052 | 053 | 054 | When Does Better Prediction Improve Automated Research? | Anonymous Authors1 | Abstr
+ anonymity-pattern hits ['@']
+   ctx: s Country. Correspondence to: Anonymous Au- thor <anon.email@domain.com>. Preliminary work. Under review by the Internati
