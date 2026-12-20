@@ -2810,3 +2810,12 @@ The decision is `reports/20261220-owner/OWNER_DECISION_B4F_A100_20.md`. Read it 
    - Reconcile queues, pending submissions, leases, receipts and charges before any recovery or route switch.
 
 Commit a short migration plan with read-only facts and a gap list in one commit within 30 min, then continue. **No GPU submission until Science accepts the applicable stage and the existing gates hold.** Science design review: `20261220-4f-a100-multicard-review`.
+
+### Add. 135 note · 18:47 CET · Owner's read-only host evidence (summary only; raw network details stay local)
+
+The owner made a read-only query through deepthought at 18:46 CET. The primary local record is `.work-edits/unified-coordination/topas-20261220-0lZ7nT.slots`, on the owner's host. Use it for your gap list, but **do not copy raw network details into any published file.**
+- **Capacity:** 3 nodes × 8 A100. **Zero allocatable** at 18:46.
+- **Visibility:** `AssignedGPUs` is visible in the slot advertisements.
+- **Enforcement:** the startd remote configuration query **failed on all three nodes**, so **device enforcement stays UNKNOWN.**
+
+Treat enforcement as unverified until it is observed inside a job (add. 135 item 2). Do not infer it from the advertisement. This evidence is already collected, so do not repeat the query just to restate it. Later live checks at submission are still required.
