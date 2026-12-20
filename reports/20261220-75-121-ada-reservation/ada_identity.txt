@@ -1,0 +1,97 @@
+# probe_utc 2026-12-20T14:05:05Z host <redacted>
+--- nvidia-smi query (index, uuid, pci, name, compute_mode, driver, persistence)
+0, GPU-9be33fd1-8eeb-497d-772a-87362d6720be, 00000000:01:00.0, NVIDIA RTX 6000 Ada Generation, Default, 545.23.08, Enabled
+1, GPU-aa340032-6f94-9783-8f3d-50a15da47a6f, 00000000:21:00.0, NVIDIA RTX 6000 Ada Generation, Default, 545.23.08, Enabled
+2, GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154, 00000000:41:00.0, NVIDIA RTX 6000 Ada Generation, Default, 545.23.08, Enabled
+3, GPU-5d61f1bc-1a65-f322-6feb-3aeaf6051f94, 00000000:61:00.0, NVIDIA RTX 6000 Ada Generation, Default, 545.23.08, Enabled
+4, GPU-379470db-a02e-893a-57a0-71b119173890, 00000000:81:00.0, NVIDIA RTX 6000 Ada Generation, Default, 545.23.08, Enabled
+5, GPU-5357dc5f-5d1d-af80-a3f4-3eb5aeb38f0d, 00000000:A1:00.0, NVIDIA RTX 6000 Ada Generation, Default, 545.23.08, Enabled
+6, GPU-3b36edea-1a09-a37e-aa42-8277c7319e77, 00000000:C1:00.0, NVIDIA RTX 6000 Ada Generation, Default, 545.23.08, Enabled
+7, GPU-3719bd35-06de-4674-7c7a-e56136fed589, 00000000:E1:00.0, NVIDIA RTX 6000 Ada Generation, Default, 545.23.08, Enabled
+--- nvidia-smi -q identity (GPU block header, UUID, Minor Number)
+GPU 00000000:01:00.0
+    GPU UUID                              : GPU-9be33fd1-8eeb-497d-772a-87362d6720be
+    Minor Number                          : 2
+GPU 00000000:21:00.0
+    GPU UUID                              : GPU-aa340032-6f94-9783-8f3d-50a15da47a6f
+    Minor Number                          : 3
+GPU 00000000:41:00.0
+    GPU UUID                              : GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154
+    Minor Number                          : 1
+GPU 00000000:61:00.0
+    GPU UUID                              : GPU-5d61f1bc-1a65-f322-6feb-3aeaf6051f94
+    Minor Number                          : 0
+GPU 00000000:81:00.0
+    GPU UUID                              : GPU-379470db-a02e-893a-57a0-71b119173890
+    Minor Number                          : 6
+GPU 00000000:A1:00.0
+    GPU UUID                              : GPU-5357dc5f-5d1d-af80-a3f4-3eb5aeb38f0d
+    Minor Number                          : 7
+GPU 00000000:C1:00.0
+    GPU UUID                              : GPU-3b36edea-1a09-a37e-aa42-8277c7319e77
+    Minor Number                          : 5
+GPU 00000000:E1:00.0
+    GPU UUID                              : GPU-3719bd35-06de-4674-7c7a-e56136fed589
+    Minor Number                          : 4
+--- /proc/driver/nvidia/gpus/*/information (independent driver view)
+[0000:01:00.0]
+Model: 		 NVIDIA RTX 6000 Ada Generation
+GPU UUID: 	 GPU-9be33fd1-8eeb-497d-772a-87362d6720be
+Bus Location: 	 0000:01:00.0
+Device Minor: 	 2
+[0000:21:00.0]
+Model: 		 NVIDIA RTX 6000 Ada Generation
+GPU UUID: 	 GPU-aa340032-6f94-9783-8f3d-50a15da47a6f
+Bus Location: 	 0000:21:00.0
+Device Minor: 	 3
+[0000:41:00.0]
+Model: 		 NVIDIA RTX 6000 Ada Generation
+GPU UUID: 	 GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154
+Bus Location: 	 0000:41:00.0
+Device Minor: 	 1
+[0000:61:00.0]
+Model: 		 NVIDIA RTX 6000 Ada Generation
+GPU UUID: 	 GPU-5d61f1bc-1a65-f322-6feb-3aeaf6051f94
+Bus Location: 	 0000:61:00.0
+Device Minor: 	 0
+[0000:81:00.0]
+Model: 		 NVIDIA RTX 6000 Ada Generation
+GPU UUID: 	 GPU-379470db-a02e-893a-57a0-71b119173890
+Bus Location: 	 0000:81:00.0
+Device Minor: 	 6
+[0000:a1:00.0]
+Model: 		 NVIDIA RTX 6000 Ada Generation
+GPU UUID: 	 GPU-5357dc5f-5d1d-af80-a3f4-3eb5aeb38f0d
+Bus Location: 	 0000:a1:00.0
+Device Minor: 	 7
+[0000:c1:00.0]
+Model: 		 NVIDIA RTX 6000 Ada Generation
+GPU UUID: 	 GPU-3b36edea-1a09-a37e-aa42-8277c7319e77
+Bus Location: 	 0000:c1:00.0
+Device Minor: 	 5
+[0000:e1:00.0]
+Model: 		 NVIDIA RTX 6000 Ada Generation
+GPU UUID: 	 GPU-3719bd35-06de-4674-7c7a-e56136fed589
+Bus Location: 	 0000:e1:00.0
+Device Minor: 	 4
+--- device nodes (major 195)
+crw-rw-rw- 1 root root 195,   0 Oct  1 14:36 /dev/nvidia0
+crw-rw-rw- 1 root root 195,   1 Oct  1 14:36 /dev/nvidia1
+crw-rw-rw- 1 root root 195,   2 Oct  1 14:36 /dev/nvidia2
+crw-rw-rw- 1 root root 195,   3 Oct  1 14:36 /dev/nvidia3
+crw-rw-rw- 1 root root 195,   4 Oct  1 14:36 /dev/nvidia4
+crw-rw-rw- 1 root root 195,   5 Oct  1 14:36 /dev/nvidia5
+crw-rw-rw- 1 root root 195,   6 Oct  1 14:36 /dev/nvidia6
+crw-rw-rw- 1 root root 195,   7 Oct  1 14:36 /dev/nvidia7
+crw-rw-rw- 1 root root 195, 255 Oct  1 14:36 /dev/nvidiactl
+crw-rw-rw- 1 root root 506,   0 Oct  1 14:36 /dev/nvidia-uvm
+--- driver params
+ModifyDeviceFiles: 1
+DeviceFileUID: 0
+DeviceFileGID: 0
+DeviceFileMode: 438
+--- driver version file
+NVRM version: NVIDIA UNIX Open Kernel Module for x86_64  545.23.08  Release Build  (dvs-builder@U16-I3-A16-1-1)  Mon Nov  6 23:37:57 UTC 2023
+--- cgroup version of /sys/fs/cgroup
+cgroup2fs
+# end
