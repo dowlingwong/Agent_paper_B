@@ -1,0 +1,250 @@
+{
+ "schema": "b4f_engineering_ledger/v1",
+ "task": "compute/20261219-75",
+ "addendum": "131 (owner B4F-01C-120 +120 GPU-s once for proof-01c-t95-injob; card add. 132 step 1)",
+ "as_of_utc": "2026-12-20T17:38:01Z",
+ "unit": "GPU-seconds (summed actual card-seconds); GPU-h = GPU-s / 3600",
+ "cap_history": [
+  {
+   "cap_gpu_h": 2.0,
+   "source": "card 20261219-75 header (Cap (§4F engineering): 2 GPU-hours actual, summed over all attempts)"
+  },
+  {
+   "cap_gpu_h": 7.146,
+   "source": "card -75 add. 46 (owner 19 Dec 20:39 CET, +5.146 GPU-h, includes the 0.84 spent)"
+  },
+  {
+   "cap_gpu_h": 10.115,
+   "source": "card -75 add. 57 (owner 19 Dec 22:13 CET, includes the 0.84 spent)"
+  },
+  {
+   "cap_gpu_h": 46.449445,
+   "source": "card -75 add. 66 (owner 19 Dec 23:32 CET): includes the earlier spend (3,024 s), the calibration, rehearsals and qualification, across all cards; quote margin 0.002 s (add. 91)"
+  },
+  {
+   "cap_gpu_h": 64.012778,
+   "source": "coord/coordinator reports/20261220-owner/OWNER_DECISION_CONTAINMENT_BUDGET_AND_PROGRESS_RULE.md (owner 20 Dec 08:44 CET; card -75 add. 101): +17.563333 GPU-h (63,228 GPU-s) only for the eight Science containment proofs, charged at R"
+  },
+  {
+   "cap_gpu_h": 64.062778,
+   "source": "coord/coordinator reports/20261220-owner/OWNER_DECISION_B4F_2B_180.md (owner 20 Dec 14:38 CET; acknowledged once 0f725e3c9; card -75 add. 120): exactly +180 GPU-s (0.05 GPU-h) once, to section 4F engineering, for the single fresh attempt proof-02c-t95-external; every prior debit, reservation and separate cap preserved"
+  },
+  {
+   "cap_gpu_h": 64.096111,
+   "source": "coord/coordinator reports/20261220-owner/OWNER_DECISION_B4F_01C_120.md (owner 20 Dec 18:24 CET; published once 4f4bb5b7d, ledger clarification 451b8f96f; card -75 add. 131): exactly +120 GPU-s once, to section 4F engineering, for the single fresh in-job attempt proof-01c-t95-injob (T 95 s, R 120 s, in_job alone, zero retries, before proof-02c-t95-external); the earlier +180 (B4F-2B-180) kept once; no reservation charges, no other increase; exact seconds govern"
+  }
+ ],
+ "spend": [
+  {
+   "n": 1,
+   "job": "htcondor 760388.0",
+   "host": "c03-001-175.gridka.de",
+   "card": "1 x A100-PCIE-40GB",
+   "kind": "A100 probe attempt a (FAIL, mis-packaged)",
+   "gpu_s": 524,
+   "basis": "charged at least 524 s incl. staging (add. 14)",
+   "source": "coord/compute 544ac529f, reports/20261219-75-attempts-accounting.md; card -75 add. 14 and 18"
+  },
+  {
+   "n": 2,
+   "job": "htcondor 760389.0",
+   "host": "c03-001-175.gridka.de",
+   "card": "1 x A100-PCIE-40GB",
+   "kind": "A100 probe attempt b (FAIL, stale package)",
+   "gpu_s": 214,
+   "basis": "RemoteWallClockTime incl. staging",
+   "source": "coord/compute 544ac529f, reports/20261219-75-attempts-accounting.md; card -75 add. 18 (738 s booked for a+b)"
+  },
+  {
+   "n": 3,
+   "job": "htcondor 760390.0",
+   "host": "c03-001-175.gridka.de",
+   "card": "1 x A100-PCIE-40GB",
+   "kind": "A100 probe attempt c (PASS; submitted and monitored by Codex)",
+   "gpu_s": 369,
+   "basis": "369 s incl. staging",
+   "source": "card -75 add. 18"
+  },
+  {
+   "n": 4,
+   "job": "htcondor 760391.0",
+   "host": "c03-001-175.gridka.de",
+   "card": "1 x A100-PCIE-40GB",
+   "kind": "qualification r1 (FAIL, sidecar request)",
+   "gpu_s": 447,
+   "basis": "447 s",
+   "source": "coord/compute 1d1848e42; card -75 add. 20"
+  },
+  {
+   "n": 5,
+   "job": "htcondor 760392.0",
+   "host": "c03-001-175.gridka.de",
+   "card": "1 x A100-PCIE-40GB",
+   "kind": "qualification r2 (FAIL STOP, fixture ContextOverflow)",
+   "gpu_s": 435,
+   "basis": "435 s",
+   "source": "coord/compute 2eced59d7; card -75 add. 21"
+  },
+  {
+   "n": 6,
+   "job": "htcondor 760395.0",
+   "host": "c03-001-175.gridka.de",
+   "card": "1 x A100-PCIE-40GB",
+   "kind": "qualification r3 (FAIL STOP, port probe)",
+   "gpu_s": 422,
+   "basis": "422 s",
+   "source": "coord/compute 81261f7ad; card -75 add. 23"
+  },
+  {
+   "n": 7,
+   "job": "htcondor 760398.0",
+   "host": "c03-001-175.gridka.de",
+   "card": "1 x A100-PCIE-40GB",
+   "kind": "qualification r4 (PASS; c = 0.056427638 GPU-h/campaign)",
+   "gpu_s": 613,
+   "basis": "613 s",
+   "source": "coord/compute df592addc; card -75 add. 24 (ledger 3,024 s = 0.84 GPU-h)"
+  }
+ ],
+ "no_gpu_spend_checked": {
+  "statement": "No other §4F engineering GPU job since the cap was set. Every later -75 job in the compute journal is CPU-only by design: HTCondor 760399.0, 760592.0, 760593.0, 760600.0, 760610.0-760616.0 (keys pbc-20261219-75-cpu-*), and every Ada/TASL-7/Mac tmux job of -75 (CUDA_VISIBLE_DEVICES empty in the Ada bundles; runtime builds, traces, dry runs, the causal_conv1d sdist build r168 CPU only). The calibration, rehearsals and GPU qualification quoted inside 46.449445 GPU-h have not run on a GPU (no job ID). Owner 20 Dec: GPU proofs await the gate; none has started.",
+  "basis": "job keys and their compute reports; not a scheduler-side GPU accounting query (TOpAS history for the 7606xx CPU jobs not re-read in this round)",
+  "sources": [
+   "compute journal round.json: 41 submitted records for compute/20261219-75 (17 HTCondor, 24 tmux)",
+   "coord/compute log 19 Dec 04:22Z to 20 Dec 08:50Z"
+  ],
+  "not_counted_here": "-77 pilot (Paper C, whole-lease 0.241779555 GPU-h, d809d1c33), §4A, refits (2 GPU-h own allowance), production 260 GPU-h, audits 48 CPU-h"
+ },
+ "totals": {
+  "spent_gpu_s": 3233.254,
+  "spent_gpu_h": 0.898126,
+  "cap_gpu_h": 64.096111,
+  "cap_gpu_s": 230746.0,
+  "balance_vs_cap_gpu_s": 227512.746,
+  "balance_vs_cap_gpu_h": 63.197985,
+  "pre_increment_quote": {
+   "cap_gpu_h": 46.449445,
+   "spent_gpu_h": 0.84,
+   "quoted_unspent_gpu_h": 45.609445,
+   "note": "the 46.449445 quote (rows, calibration, rehearsals, qualification) had 0.002 s margin; its unspent part stays reserved for those lines and is not available to the proofs"
+  },
+  "proof_increment": {
+   "allowance_gpu_s": 63528,
+   "allowance_gpu_h": 17.646667,
+   "debited_gpu_s": 209.254,
+   "remaining_gpu_s": 63318.746,
+   "planned": [
+    {
+     "proof": "short path in_job T95",
+     "R_s": 120
+    },
+    {
+     "proof": "short path external T95",
+     "R_s": 120
+    },
+    {
+     "proof": "short path in_job T95, fresh attempt proof-01c-t95-injob",
+     "R_s": 120
+    },
+    {
+     "proof": "short path external T95, fresh attempt proof-02c-t95-external",
+     "R_s": 120
+    },
+    {
+     "proof": "short path in_job T339",
+     "R_s": 364
+    },
+    {
+     "proof": "short path external T339",
+     "R_s": 364
+    },
+    {
+     "proof": "short path in_job T501",
+     "R_s": 526
+    },
+    {
+     "proof": "short path external T501",
+     "R_s": 526
+    },
+    {
+     "proof": "long path in_job T30579",
+     "R_s": 30604
+    },
+    {
+     "proof": "long path external T30579",
+     "R_s": 30604
+    }
+   ],
+   "planned_sum_R_s": 63468,
+   "retry_room_s": 0,
+   "rule": "each proof debits R at admission, actual card-seconds recorded at settlement; a failed proof is not retried without a new Coordinator receipt; a retry that would exceed 64.096111 GPU-h is a STOP; proof-02c-t95-external is the only new attempt for the external T95 proof: no automatic replay, a failure is a STOP back to the owner, receipt proof-2c.txt only after exclusive isolation is verified; proof-01c-t95-injob is the only new in-job attempt (T 95 / R 120, in_job alone, zero retries), it runs before proof-02c-t95-external, a failure goes back to the owner with no replay, and its template is rendered on the final guarded launch path only after that code is accepted; no receipt is requested until every pre-receipt prerequisite and verified exclusive capacity hold",
+   "note_proof1": "120 s debited at proof 1 admission, released by add. 109 (actual 0 card-seconds).",
+   "allowance_history": [
+    {
+     "gpu_s": 63228,
+     "source": "owner 20 Dec 08:44 CET (card -75 add. 101)"
+    },
+    {
+     "gpu_s": 180,
+     "source": "owner B4F-2B-180, 20 Dec 14:38 CET (card -75 add. 120): proof-02c-t95-external"
+    },
+    {
+     "gpu_s": 120,
+     "source": "owner B4F-01C-120, 20 Dec 18:24 CET (card -75 add. 131): proof-01c-t95-injob"
+    }
+   ],
+   "planned_remaining_R_s": {
+    "1c": 120,
+    "2c": 120,
+    "3b-6b": 1780,
+    "long pair": 61208,
+    "sum": 63228
+   },
+   "headroom_at_R_s": 90.746,
+   "note_proof1b_2b": "1b and 2b settled at actual card-seconds (coord/compute 37fa10a87, c6e69a7b2)",
+   "note_charge_bases": "total section 4F engineering charge 3,233.254 GPU-s = 3,024 spent before the proof increment existed + 209.254 against the increment (1b 101.265 + 2b 107.989); increment left = 63,528 - 209.254 = 63,318.746 (Coordinator clarification 451b8f96f)"
+  }
+ },
+ "proof_debits": [
+  {
+   "proof": 1,
+   "tag": "proof-01-t95-injob",
+   "receipt": "coord/coordinator reports/20261220-proof-receipts/proof-1.txt",
+   "remote": "tmux pbc-20261220-75-proof01-30a30255 (pane 3702802), started 2026-12-20T09:51:32Z",
+   "plan_sha256": "76971e8e812c67e09a68a8217bfee72d5391fcfb5844e62d2f7320cd084f2050",
+   "debit_R_s": 120,
+   "actual_gpu_s": 0,
+   "outcome": "FAIL before acquisition: proof job raised 'lane run root missing' (b4f/lanes/proof-01-t95-injob absent); no lease, no card, no lane marker, no billing journal; settled host_exit 1.8 s after launch",
+   "debit_released": {
+    "released_s": 120,
+    "source": "coord/coordinator fef5d767c, task compute/20261219-75 add. 109 ruling 1: the admission debit was a reservation; actual card time 0",
+    "reattempt": "proof 1 re-runs under the new tag proof-01b-t95-injob after the fixes, Local ACCEPT and a new receipt (not a GPU retry); proofs/proof-01-t95-injob/ stays as evidence"
+   },
+   "net_debit_s": 0
+  },
+  {
+   "proof": "1b",
+   "tag": "proof-01b-t95-injob",
+   "receipt": "coord/coordinator reports/20261220-proof-receipts/proof-1b.txt",
+   "remote": "tmux pbc-20261220-75-proof01b-754cabd2 (pane 451954), submitted 2026-12-20T11:55:51Z",
+   "debit_R_s": 120,
+   "actual_gpu_s": 101.265,
+   "basis": "C8 marker 1797767758.031 -> release 1797767859.296 (containment_settlement)",
+   "outcome": "PASS 20/20",
+   "net_debit_s": 101.265,
+   "source": "coord/compute 37fa10a87"
+  },
+  {
+   "proof": "2b",
+   "tag": "proof-02b-t95-external",
+   "receipt": "coord/coordinator reports/20261220-proof-receipts/proof-2b.txt (consumed; not reused)",
+   "remote": "tmux pbc-20261220-75-proof02b-4ad82f05 (pane 887162), submitted 2026-12-20T12:59:04Z",
+   "debit_R_s": 120,
+   "actual_gpu_s": 107.989,
+   "basis": "marker 1797771553.158 -> release 1797771661.147 (containment_settlement)",
+   "outcome": "FAIL/STOP 17/20 (foreign process on leased card 6); evidence, permanent marker and debit kept",
+   "net_debit_s": 107.989,
+   "source": "coord/compute c6e69a7b2"
+  }
+ ]
+}

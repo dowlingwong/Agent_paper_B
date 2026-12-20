@@ -1,8 +1,8 @@
 {
  "schema": "b4f_engineering_ledger/v1",
  "task": "compute/20261219-75",
- "addendum": "131 (owner B4F-01C-120 +120 GPU-s once for proof-01c-t95-injob; card add. 132 step 1)",
- "as_of_utc": "2026-12-20T17:38:01Z",
+ "addendum": "151 (owner B4F-TOPAS-1350-20 +1,350 GPU-s once for A100-Q; earmark 01-entry 720, 02-vacate 720)",
+ "as_of_utc": "2026-12-20T21:02:12Z",
  "unit": "GPU-seconds (summed actual card-seconds); GPU-h = GPU-s / 3600",
  "cap_history": [
   {
@@ -32,6 +32,10 @@
   {
    "cap_gpu_h": 64.096111,
    "source": "coord/coordinator reports/20261220-owner/OWNER_DECISION_B4F_01C_120.md (owner 20 Dec 18:24 CET; published once 4f4bb5b7d, ledger clarification 451b8f96f; card -75 add. 131): exactly +120 GPU-s once, to section 4F engineering, for the single fresh in-job attempt proof-01c-t95-injob (T 95 s, R 120 s, in_job alone, zero retries, before proof-02c-t95-external); the earlier +180 (B4F-2B-180) kept once; no reservation charges, no other increase; exact seconds govern"
+  },
+  {
+   "cap_gpu_h": 64.471111,
+   "source": "coord/coordinator reports/20261220-owner/OWNER_DECISION_B4F_TOPAS_1350_20.md and reports/20261220-allowance/B4F_TOPAS_1350_ALLOWANCE.md (owner 20 Dec 21:59 CET; card -75 add. 151 item 1): exactly +1,350 GPU-s once, to section 4F engineering, for A100-Q only; earmark a100q-01-entry 720 then a100q-02-vacate 720 (single-use, stage-ordered); every prior debit, reservation and protected reserve preserved; exact seconds govern"
   }
  ],
  "spend": [
@@ -118,10 +122,10 @@
  "totals": {
   "spent_gpu_s": 3233.254,
   "spent_gpu_h": 0.898126,
-  "cap_gpu_h": 64.096111,
-  "cap_gpu_s": 230746.0,
-  "balance_vs_cap_gpu_s": 227512.746,
-  "balance_vs_cap_gpu_h": 63.197985,
+  "cap_gpu_h": 64.471111,
+  "cap_gpu_s": 232096.0,
+  "balance_vs_cap_gpu_s": 228862.746,
+  "balance_vs_cap_gpu_h": 63.572985,
   "pre_increment_quote": {
    "cap_gpu_h": 46.449445,
    "spent_gpu_h": 0.84,
@@ -202,7 +206,34 @@
    },
    "headroom_at_R_s": 90.746,
    "note_proof1b_2b": "1b and 2b settled at actual card-seconds (coord/compute 37fa10a87, c6e69a7b2)",
-   "note_charge_bases": "total section 4F engineering charge 3,233.254 GPU-s = 3,024 spent before the proof increment existed + 209.254 against the increment (1b 101.265 + 2b 107.989); increment left = 63,528 - 209.254 = 63,318.746 (Coordinator clarification 451b8f96f)"
+   "note_charge_bases": "total section 4F engineering charge 3,233.254 GPU-s = 3,024 spent before the proof increment existed + 209.254 against the increment (1b 101.265 + 2b 107.989); increment left = 63,528 - 209.254 = 63,318.746 (Coordinator clarification 451b8f96f)",
+   "headroom_earmarked_to_a100q_s": 90.0,
+   "headroom_at_R_free_s": 0.746,
+   "note_a100q": "B4F-TOPAS-1350-20: 90.000 of the 90.746 proof headroom plus the +1,350 increment form the 1,440 A100-Q earmark; the proof reserves at R (63,228) are untouched; 0.746 stays free"
+  },
+  "a100q": {
+   "source": "owner B4F-TOPAS-1350-20, 20 Dec 21:59 CET (card -75 add. 151 item 1)",
+   "increment_gpu_s": 1350.0,
+   "free_before_gpu_s": 90.746,
+   "free_after_increment_gpu_s": 1440.746,
+   "earmarks": [
+    {
+     "job": "a100q-01-entry",
+     "reserved_s": 720.0,
+     "status": "earmarked, not dispatched",
+     "order": 1
+    },
+    {
+     "job": "a100q-02-vacate",
+     "reserved_s": 720.0,
+     "status": "earmarked, not dispatched; only after a100q-01-entry passes",
+     "order": 2
+    }
+   ],
+   "earmark_sum_s": 1440.0,
+   "free_after_earmark_gpu_s": 0.746,
+   "debited_gpu_s": 0.0,
+   "rule": "each A100-Q job reserves its 720 s worst case atomically before dispatch and debits its actual RemoteWallClockTime x RequestGPUs once at settlement; the unused part returns to free only after settlement is reconciled; no double debit, borrowing, retry or release of protected reserves (01c, 02c, 3b-6b, the long pair, the pre-increment quote lines); a failed or STOPped A100-Q job is not retried under this ID; submission only on Science acceptance of A100-Q plus the technical, PLAN, unique-identity, isolation, budget and live-capacity checks"
   }
  },
  "proof_debits": [
