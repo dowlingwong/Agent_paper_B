@@ -296,3 +296,19 @@ The owner's isolated run reproduces the failure at both versions. With harness 5
 5. The full regression shows 0 new failing ids.
 
 Treat B3 as a separate harness revision that Science must approve before use.
+
+## Addendum 23 · 01:00 CET 20 Dec 2026 · Owner evidence (supplement to -75 add. 73 / -80 add. 22): with harness 9bb4168, all four fixtures recover
+
+The owner exported `adapter.HARNESS_PIN = 9bb416805175149eb87b71f28d77530572aa4bce` independently by `git archive`. Everything else was kept the same as the previous two research archives: the same Mac, the Compute venv, `run_pytest.py`, and `OMP`/`OPENBLAS = 1`. **The only change was harness 51c4a169 → 9bb4168.** Results for `r1/tests/test_b4f*.py`:
+- **75efeb829: 151 passed, 0 failed** (16.31 s);
+- **bf8522c1a: 120 passed, 0 failed** (15.27 s).
+
+**All four fixtures recover.** The only remaining warning is the multithreaded-`fork` DeprecationWarning. The logs are copied byte for byte to `reports/20261220-ada/harness-9bb4168/{75efeb829,bf8522c1a}.log` with `SHA256SUMS` (sources under the main checkout `.work-edits/pbc-compute-20261220/`).
+
+**What this does and does not establish.** It is evidence that `run_real_campaign` must be bound to `9bb4168` (the `adapter.HARNESS_PIN`). **It is not a B3 sign-off, not the full regression, and not any other verification.**
+- **Compute** still must:
+  - state and cite the signed composition: `run_real_campaign` from `9bb4168`, and the provenance of the client and manager (51c4a169 bytes or 9bb4168);
+  - rebind the B3 revision to it, without dropping any parameter or editing the frozen harness;
+  - run the full regression on that binding;
+  - finish B1, B2 and B4, and then 8h r3.
+- **Local** checks all of this independently in the final add. 19 verdict.
