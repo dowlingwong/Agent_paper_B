@@ -2964,3 +2964,9 @@ The directive is `reports/20261220-owner/OWNER_DIRECTIVE_B4F_ISOLATION_REVIEW_20
 3. **W2 inputs.** For each safety property (lease continuity, clock drift, eviction, process-tree cleanup, release, billing), say which existing CPU tests or receipts cover it, and what a full-duration CPU test of **both** watchdogs plus a short real GPU test would cost.
 
 Give **held GPU-seconds and reservation windows separately**, against the target of 1–2 h exclusive on one card. That target is not a waiver or a new cap.
+
+### Add. 144 note · 21:02 CET · The owner's TASL-7 read-only facts are filed. Keep proof portability and production fit separate
+
+The facts are in `reports/20261220-isolation/TASL7_READONLY_FACTS_20261220.md`, taken at 20:01:02Z: RTX 4090, sm_89, driver 580.196.07, Default mode, display off, 24,564 MiB total / 24,025 free, 0 apps. **Do not re-poll.** In item 1, report two separate parts:
+- **(a) proof portability:** the minimal proof context's memory and runtime need on a 4090, and which watchdog and containment mechanisms are host-independent and which need target-host checks;
+- **(b) production fit:** the pinned co-resident peak of 30,709 MiB (r4, 760398) exceeds 24,564 MiB, and any alternative placement is a different deployment.
