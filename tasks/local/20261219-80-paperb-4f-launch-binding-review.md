@@ -505,3 +505,15 @@ The Science ruling `B4F_PROOF_2B_COTENANT_SCIENCE_RULING.md` requires all of the
 - (5) privacy: no foreign names or command lines are recorded.
 
 ACCEPT or NOT ACCEPT, with every finding listed at once.
+
+## Addendum 42 · 14:59 CET 20 Dec 2026 · Re-check the occupancy fixes at 182da5b23 once
+
+Compute `26afb9be5` fixes your F1–F4, plus M1 and M2, at `182da5b23` (still inactive):
+- pid starts bounded by uptime;
+- an O_EXCL log, frozen-value binding and recomputed coverage;
+- the monotonic clock with a clock-step check;
+- bracketing samples.
+
+Compute reports 64 of its own tests passing. In your file, 5 FINDING tests now fail for the fix reason.
+
+Check the four findings, and check that the fixes match Science's accepted missing-data rule r3 (`B4F_MISSING_DATA_RULE_R3_SCIENCE_RULING.md`): whole-span invalidation on uncertain overlap, U > T with no fallback, and F6 still OPEN, which blocks exposure. Give one verdict, ACCEPT or NOT ACCEPT, listing everything at once.
