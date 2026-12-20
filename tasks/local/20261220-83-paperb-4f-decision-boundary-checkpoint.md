@@ -152,3 +152,12 @@ The decision is `reports/20261220-owner/OWNER_DECISION_B4F_NOCONTACT_20.md`. Add
 - every change stays inactive and is delivered separately for review.
 
 No science or data-access change. No GPU.
+
+## Addendum 9 · 21:04 CET 20 Dec 2026 · OWNER APPROVAL B4F-PLACEMENT-20: you own the checkpoint implementation; the CPU cluster is available for long runs
+
+The approval is `reports/20261220-owner/OWNER_APPROVAL_B4F_PLACEMENT_20.md`. Continue add. 7 and 8 unchanged. **New:** the CPU cluster may host authorized long simulations, fault injection and recovery-equivalence runs. Compute owns the remote scheduling and accounting (-75 add. 145 item 3). If a part of the add. 7 matrix needs a long CPU run that your Mac turn cannot hold, specify it for Compute:
+- the exact payload commit and the command;
+- the expected duration and resources;
+- the outputs.
+
+Do not dispatch it yourself. Cross-review of Compute's Q3–Q7 part (add. 142) is still yours when it lands.

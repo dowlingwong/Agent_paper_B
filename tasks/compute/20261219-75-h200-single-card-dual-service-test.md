@@ -2970,3 +2970,24 @@ Give **held GPU-seconds and reservation windows separately**, against the target
 The facts are in `reports/20261220-isolation/TASL7_READONLY_FACTS_20261220.md`, taken at 20:01:02Z: RTX 4090, sm_89, driver 580.196.07, Default mode, display off, 24,564 MiB total / 24,025 free, 0 apps. **Do not re-poll.** In item 1, report two separate parts:
 - **(a) proof portability:** the minimal proof context's memory and runtime need on a 4090, and which watchdog and containment mechanisms are host-independent and which need target-host checks;
 - **(b) production fit:** the pinned co-resident peak of 30,709 MiB (r4, 760398) exceeds 24,564 MiB, and any alternative placement is a different deployment.
+
+## Addendum 145 · 21:04 CET 20 Dec 2026 · OWNER APPROVAL B4F-PLACEMENT-20: extend add. 144. TASL-7 non-invasive preflight and scoped preparation now
+
+The approval is `reports/20261220-owner/OWNER_APPROVAL_B4F_PLACEMENT_20.md`. It **extends add. 144** (finish the records part first). Order: add. 140, then add. 144/145, then 141 and 142. The checkpoint work keeps moving.
+1. **TASL-7, the preferred dedicated host for the watchdog, containment and lightweight recovery checks.**
+   - **Allowed now:** non-invasive preflight and scoped preparation. Reuse the owner's 20:01:02Z (21:01 CET) inventory, `reports/20261220-isolation/TASL7_READONLY_FACTS_20261220.md`. Do not repeat it.
+   - **Verify:** actual access through an existing authorized route; isolation (device nodes and their permissions, cgroup and systemd device policy, other users' sessions and processes, display off); memory for a minimal proof context; local workload conflicts; and the hand-back procedure.
+   - **Limits:** read-only or self-contained steps only, with no GPU context, no load and no interference. At least 5 min between contacts, from one loop.
+   - **If your sandbox has no TASL-7 route,** report exactly what is missing and stop that sub-item. Never use another route.
+   - **Never place the two-service production stack here.**
+2. **Gates before any TASL-7 GPU check.** Each of these must hold: Science disposition of host-specific checks (the current review `20261220-4f-isolation-reassessment`, W2 first), technical clearance, a PLAN row, fresh single-use identities, verified isolation, and a **budget line within the existing caps**. Then the check launches with no further placement vote.
+   - **Never spend the Ada-only attempts (01c, 02c, 3b–6b, the long pair) on TASL-7.**
+   - No proof transfers by assumption, and nothing replaces W2.
+   - **No new budget and no borrowing.** If no existing line can fund a TASL-7 check, say so and stop at the gate.
+3. **The CPU cluster** for authorized long simulations, fault injection and recovery equivalence. You own the remote scheduling and accounting; Local owns the checkpoint implementation (-83 add. 9). Use only existing authorized CPU routes, such as Ada CPU, with the same job discipline: an exact payload, a rehearsal of every part against it, one attempt, and a journal.
+4. **Production placement rules**, recorded for later stages:
+   - Ada RTX 6000 is primary, parallel across independent starts. HTCondor A100 is for approved expansion or fallback.
+   - Controlled sharing only for cleared stages. No pooling without an accepted bridge.
+   - Ada-only attempts stay bound to Ada. Holding a resource unfreezes no held stage.
+
+No A100-Q submission, administrator contact, interference, duplicate workers or jobs, or new spending.
