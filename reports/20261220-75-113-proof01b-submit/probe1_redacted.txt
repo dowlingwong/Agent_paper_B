@@ -1,0 +1,137 @@
+# full capture sha256 0b6786e840ebe167481a80c39bdbe58538c3888263f1edd7570c4ddc4bec28cc (kept privately; Name lines of other users removed here)
+== host ucrtasl now 2026-12-20T11:50:38Z
+== probe path r1/c3/b4f_busy_probe.sh
+== probe sha256 3085c2790927e63e8b98ba68a7c43bdf2e82c29921f344cf4278400ae32f0aab
+== BEGIN_RAW
+BEGIN_GPUS
+0, GPU-9be33fd1-8eeb-497d-772a-87362d6720be, 00000000:01:00.0, 9547, 0
+1, GPU-aa340032-6f94-9783-8f3d-50a15da47a6f, 00000000:21:00.0, 5, 0
+2, GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154, 00000000:41:00.0, 16785, 73
+3, GPU-5d61f1bc-1a65-f322-6feb-3aeaf6051f94, 00000000:61:00.0, 12917, 53
+4, GPU-379470db-a02e-893a-57a0-71b119173890, 00000000:81:00.0, 17433, 100
+5, GPU-5357dc5f-5d1d-af80-a3f4-3eb5aeb38f0d, 00000000:A1:00.0, 5, 0
+6, GPU-3b36edea-1a09-a37e-aa42-8277c7319e77, 00000000:C1:00.0, 5, 0
+7, GPU-3719bd35-06de-4674-7c7a-e56136fed589, 00000000:E1:00.0, 20657, 100
+END_GPUS
+BEGIN_APPS
+GPU-9be33fd1-8eeb-497d-772a-87362d6720be, 306439
+GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154, 3574623
+GPU-5d61f1bc-1a65-f322-6feb-3aeaf6051f94, 255125
+GPU-379470db-a02e-893a-57a0-71b119173890, 4053661
+GPU-3719bd35-06de-4674-7c7a-e56136fed589, 1584216
+END_APPS
+BEGIN_PIDS
+
+==============NVSMI LOG==============
+
+Timestamp                                 : Sun Dec 20 03:50:39 2026
+Driver Version                            : 545.23.08
+CUDA Version                              : 12.3
+
+Attached GPUs                             : 8
+GPU 00000000:01:00.0
+    Processes
+        GPU instance ID                   : N/A
+        Compute instance ID               : N/A
+        Process ID                        : 306439
+            Type                          : C+G
+            Used GPU Memory               : 9505 MiB
+
+GPU 00000000:21:00.0
+    Processes                             : None
+
+GPU 00000000:41:00.0
+    Processes
+        GPU instance ID                   : N/A
+        Compute instance ID               : N/A
+        Process ID                        : 3574623
+            Type                          : C
+            Used GPU Memory               : 16772 MiB
+
+GPU 00000000:61:00.0
+    Processes
+        GPU instance ID                   : N/A
+        Compute instance ID               : N/A
+        Process ID                        : 255125
+            Type                          : C
+            Used GPU Memory               : 8230 MiB
+        GPU instance ID                   : N/A
+        Compute instance ID               : N/A
+        Process ID                        : 262398
+            Type                          : G
+            Used GPU Memory               : 462 MiB
+        GPU instance ID                   : N/A
+        Compute instance ID               : N/A
+        Process ID                        : 262410
+            Type                          : G
+            Used GPU Memory               : 462 MiB
+        GPU instance ID                   : N/A
+        Compute instance ID               : N/A
+        Process ID                        : 262418
+            Type                          : G
+            Used GPU Memory               : 462 MiB
+        GPU instance ID                   : N/A
+        Compute instance ID               : N/A
+        Process ID                        : 262434
+            Type                          : G
+            Used GPU Memory               : 462 MiB
+        GPU instance ID                   : N/A
+        Compute instance ID               : N/A
+        Process ID                        : 377676
+            Type                          : G
+            Used GPU Memory               : 462 MiB
+        GPU instance ID                   : N/A
+        Compute instance ID               : N/A
+        Process ID                        : 388431
+            Type                          : G
+            Used GPU Memory               : 462 MiB
+        GPU instance ID                   : N/A
+        Compute instance ID               : N/A
+        Process ID                        : 388839
+            Type                          : G
+            Used GPU Memory               : 462 MiB
+        GPU instance ID                   : N/A
+        Compute instance ID               : N/A
+        Process ID                        : 394793
+            Type                          : G
+            Used GPU Memory               : 462 MiB
+        GPU instance ID                   : N/A
+        Compute instance ID               : N/A
+        Process ID                        : 399995
+            Type                          : G
+            Used GPU Memory               : 462 MiB
+        GPU instance ID                   : N/A
+        Compute instance ID               : N/A
+        Process ID                        : 402633
+            Type                          : G
+            Used GPU Memory               : 462 MiB
+
+GPU 00000000:81:00.0
+    Processes
+        GPU instance ID                   : N/A
+        Compute instance ID               : N/A
+        Process ID                        : 4053661
+            Type                          : C
+            Used GPU Memory               : 17420 MiB
+
+GPU 00000000:A1:00.0
+    Processes                             : None
+
+GPU 00000000:C1:00.0
+    Processes                             : None
+
+GPU 00000000:E1:00.0
+    Processes
+        GPU instance ID                   : N/A
+        Compute instance ID               : N/A
+        Process ID                        : 1584216
+            Type                          : C
+            Used GPU Memory               : 20644 MiB
+
+END_PIDS
+BEGIN_LEASES
+END_LEASES
+END_PROBE
+== rc 0
+== END_RAW
+== done 2026-12-20T11:50:39Z
