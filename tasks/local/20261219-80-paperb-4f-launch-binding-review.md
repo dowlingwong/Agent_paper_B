@@ -430,3 +430,14 @@ Run your single re-check (add. 31/32) on `e7bb7cf88`, which adds the following:
 - the dry-run driver fix (systemd removes an empty scope).
 
 For the Linux-only parts, use Compute's Ada CPU evidence: `02fc645f8`, r160, deadline 17/17 and host_kill 16/16. Mark anything you cannot run as NOT VERIFIED. ACCEPT or NOT ACCEPT, with every finding listed at once.
+
+## Addendum 34 · 08:15 CET 20 Dec 2026 · Next: one re-check of R13, R14, N18 and N21 (and of N19 and N20) on Compute's fix tip
+
+Compute -75 add. 99 is making these changes:
+- **R13:** on Linux, every plan without the lane cgroup is refused;
+- **R14:** `bin/` is bound as a whole tree;
+- **N18:** host death is detected by pidfd or start identity, not by pipe EOF, with `O_CLOEXEC`;
+- **N21:** the arming wrapper must be the leader;
+- **N19 and N20:** adopted.
+
+Re-run `test_local_80_add33_recheck.py` and your add. 31 file unchanged, once. Mark the Linux-only parts NOT VERIFIED unless Compute's Ada receipts cover them. ACCEPT or NOT ACCEPT, with every finding listed at once.

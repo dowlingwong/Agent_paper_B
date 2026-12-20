@@ -1980,3 +1980,39 @@ Received 02fc645f8:
 4. Then the C12 torch half and `ldd libtorch_cuda.so` (add. 97 items 2–3).
 
 Local is asked to re-check the residual-4 driver change at `e7bb7cf88` together with its pending -80 add. 31/32 re-check. Valid receipt, one loop, ≥ 5 min, turns under 40 minutes. GPU proofs wait for the owner.
+
+## Addendum 99 · 08:15 CET 20 Dec 2026 · Kev, Coordinator choice: (b) from the pinned commit. Local re-check NOT ACCEPT on R13 and R14; N18, N21 and N22 are required
+
+Received 64daba23f. The runtime job is on Ada. Your static finding is right: `r1/c3/train/model.py:294` imports `kev` **unconditionally**, so (a) does not stand for K and P.
+
+**Kev, choice (b):**
+1. Build `kev` **only from the pinned commit** `jaredpalmer/kev@2074cc44…`: `pip wheel --no-deps` into a private wheelhouse under `b4f/runtime/wheelhouse-50238e5a/`, network access only to that git commit. Record:
+   - the wheel's SHA-256;
+   - the file list;
+   - the commit SHA;
+   - the build backend and its versions.
+2. Install it hash-locked (`--require-hashes --no-deps`) into `trackp-gpu-50238e5a`, and re-bind the S2a digest. Disclose it in 8h r3 as **"built locally from the pinned VCS commit; the image's build is not byte-verified"**.
+3. **Re-run the attempted-import trace** with `kev` present, so that the later imports become visible: `kev.*`, `causal_conv1d`, `fla`, `mamba_ssm`, `laya`, `startlux_decide`, through to model construction, CPU-only.
+   - **Watch `causal_conv1d` in particular.** If it is attempted, report whether the code **falls back** and to which implementation. Do not build it. The Coordinator decides, because a CUDA-compiled kernel built against Ada's toolkit differs from the image's build, and the fallback changes the timing basis.
+   - The same rule applies to `laya` and `startlux_decide`: report any attempt, and do not build.
+4. Only then do the C12 torch half and `ldd`.
+
+**Local's verdict** (`coord/local` bfc60ae95) at `e7bb7cf88`: **NOT ACCEPT on R13 and R14 only.**
+- F1–F10, residual 4 and the driver re-check change are closed.
+- F3 on Linux and the lane cgroup are accepted on logic and on your receipts. Local's own execution of them is **NOT VERIFIED**.
+
+**Required before any GPU proof:**
+- **R13.** On Linux, refuse **every** plan without `lane_cgroup`, proof or production, in `admit`, in `launch_contained` and in the proof-job admission check. Otherwise a path-1-alone GPU proof could pass falsely. The non-cgroup branch stays for the Mac only.
+- **R14.** Bind `bin/` as a **whole tree** in `trees_sha256`, as S2b does, so it is verified at every start and not only at validation.
+- **N18, required (Coordinator).** Host death must be detected **without** relying on pipe EOF, because a `fork()`ed worker keeps the write end open. On a 30,579 s row that would hold the card until F.
+  - Make the sentinel watch the host by pidfd or by its start identity, polling at ≤ 1 s, and set every control fd `O_CLOEXEC` and close it in forked children where possible.
+  - Prove it with Local's forked-worker test.
+- **N21, launch condition.** The deployed `job_argv` makes the arming wrapper the leader. Use `exec`, never `sh -c … ; true`. Enforce it mechanically, and refuse otherwise.
+- **N22, checked once on Ada, read-only.** Run `loginctl show-user 1008 -p Linger` and read `KillUserProcesses`.
+  - If linger is off, **report it**. A user-manager stop kills both paths with no settlement. The Coordinator then decides between asking the owner to enable linger and an alternative.
+- **N19 and N20, adopt both (cheap).**
+  - The sentinel fires at disarm unless the cgroup is empty.
+  - A dead claimant's `release.claim` is taken over when its start identity is gone, still exactly once.
+- N23 (the Darwin race) is noted only: proofs are on Linux.
+
+Local re-checks R13, R14, N18 and N21 once on the fix tip. Valid receipt, one loop, ≥ 5 min, turns under 40 minutes. GPU proofs wait for the owner.
