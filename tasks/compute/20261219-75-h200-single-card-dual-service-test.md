@@ -2732,3 +2732,20 @@ Local -80 add. 45 is `coord/local` 9b8dd48f5, `reports/20261220-80-add45-ladder-
 3. Then do **one** Ada CPU-only run measuring A, S and δ on the fixed code. No GPU, no lease, scratch root, ≥ 5 min spacing.
 
 Commit once per stage, so the Coordinator can route the code to Local and the measurements to Science.
+
+## Addendum 131 · 18:25 CET 20 Dec 2026 · OWNER DECISION B4F-01C-120: one `proof-01c-t95-injob` (zero retries) and exactly +120 GPU-s. Ledger line once now. No GPU until every condition holds
+
+The decision is `reports/20261220-owner/OWNER_DECISION_B4F_01C_120.md`. Read it in full.
+1. **Ledger.** Commit **once**, citing B4F-01C-120:
+   - +120 GPU-s; the increment goes from 63,408 to **63,528**, and increment left to **63,318.746**;
+   - the cap displayed is 64.062778 → **64.096111 GPU-h**, but the exact seconds govern;
+   - the remaining programme at R is 63,228, so the **headroom stays at 90.746**.
+
+   Make the script assert the starting state, so the line cannot be added twice. Reconcile the ledger and in-flight work first: jobs, intents, leases and receipts.
+2. **The ID.** `proof-01c-t95-injob` is the only new in-job attempt: T 95 / R 120, path 1 alone, zero retries. It runs **before** `proof-02c-t95-external`. Render its template on the final guarded launch path once that code is accepted, not before. **Do not request a receipt yet.**
+3. **Still unchanged:**
+   - the Ada request stays unsent: no administrative contact and no booking;
+   - route B, every proof deadline, 1b PASS historical and 2b FAIL/STOP;
+   - **01c is timing-sensitive**, so it needs verified exclusive capacity, and none exists while the request is unsent.
+
+   Continue add. 129 and 130 (Local's 11 findings, the code items, then one Ada CPU-only A/S/δ run) and the remaining pre-receipt prerequisites (`PRE_RECEIPT_PREREQUISITES.md`). Proceed to GPU only on verified eligible capacity, once every condition holds.
