@@ -1,0 +1,12 @@
+ r1/c3/b4f_analysis.py                   |  99 ++++-
+ r1/c3/b4f_controller.py                 | 491 +++++++++++++++++++++++
+ r1/c3/b4f_durable.py                    | 158 ++++++++
+ r1/c3/b4f_guards.py                     |  10 +
+ r1/c3/b4f_ladder.py                     | 200 ++++++++++
+ r1/c3/b4f_roster.py                     |  85 +++-
+ r1/c3/b4f_runner.py                     | 136 ++++++-
+ r1/tests/b4f_controller_crash_stub.py   |  34 ++
+ r1/tests/b4f_unit_stub.py               |  96 +++++
+ r1/tests/test_b4f_controller.py         | 681 ++++++++++++++++++++++++++++++++
+ r1/tests/test_b4f_timing_fixtures_r3.py |  19 +-
+ 11 files changed, 1983 insertions(+), 26 deletions(-)

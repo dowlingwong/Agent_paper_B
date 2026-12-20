@@ -1,0 +1,47 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.12.8, pytest-9.2.0, pluggy-1.7.0 -- /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/card40-venv/venv/bin/python
+rootdir: /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/local-80-add45/tip
+configfile: pyproject.toml
+plugins: anyio-4.14.2, langsmith-0.8.3
+collecting ... collected 11 items
+
+r1/tests/test_b4f.py::test_final_stage_binding_n364_and_prelaunch_checks PASSED [  9%]
+r1/tests/test_b4f.py::test_engineering_epoch_divergence_unreachable_from_b4f_and_nonfinite_audit_endpoint PASSED [ 18%]
+r1/tests/test_b4f.py::test_compute_n_formula_and_redesign_stop PASSED    [ 27%]
+r1/tests/test_b4f.py::test_roster_layout_balance_collisions_and_tamper PASSED [ 36%]
+r1/tests/test_b4f.py::test_locked_refits_and_policy_identity_checks PASSED [ 45%]
+r1/tests/test_b4f.py::test_task_scales_and_scoring_rules PASSED          [ 54%]
+r1/tests/test_b4f.py::test_configuration_exposure_disjointness PASSED    [ 63%]
+r1/tests/test_b4f.py::test_pin_builder_binds_four_arms_and_first_start PASSED [ 72%]
+r1/tests/test_b4f.py::test_analysis_primary_references_position_and_missingness PASSED [ 81%]
+r1/tests/test_b4f.py::test_first_actionable_disagreement_matching_rules PASSED [ 90%]
+r1/tests/test_b4f.py::test_analysis_requires_runner_seals_and_only_policy_endings PASSED [100%]
+
+=============================== warnings summary ===============================
+../../card40-venv/venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+  /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/card40-venv/venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+==================================== PASSES ====================================
+______________ test_final_stage_binding_n364_and_prelaunch_checks ______________
+----------------------------- Captured stdout call -----------------------------
+{"audit_block": [11400001, 11403640], "file_bytes": 87741, "file_sha256": "2ab820d9bbd846a47535c7bdec3bab3d7804b4cee3056cde211023140209b2d6", "n": 364, "out": "/private/tmp/claude-501/pytest-of-wongdowling/pytest-627/test_final_stage_binding_n364_0/roster.json", "registries_checked": 110, "roster_sha256": "d42d8af1891b8557dfaea86f18699563924c446c20738d59152839f3e883029c", "stage_binding": {"audit_block": [11400001, 11403640], "audit_fits": 18200, "campaigns": 1456, "n": 364, "registries_checked": 110, "roster_file_bytes": 87741, "roster_file_sha256": "2ab820d9bbd846a47535c7bdec3bab3d7804b4cee3056cde211023140209b2d6", "roster_sha256": "d42d8af1891b8557dfaea86f18699563924c446c20738d59152839f3e883029c", "stage_record_checked": true, "start_block": [11300001, 11300364], "starts_per_task": 52, "verdict": "PASS"}, "start_block": [11300001, 11300364], "starts_per_task": 52, "verdict": "PASS"}
+STOP: stage record frozen.roster_sha256 differs from the frozen constant
+=========================== short test summary info ============================
+PASSED r1/tests/test_b4f.py::test_final_stage_binding_n364_and_prelaunch_checks
+PASSED r1/tests/test_b4f.py::test_engineering_epoch_divergence_unreachable_from_b4f_and_nonfinite_audit_endpoint
+PASSED r1/tests/test_b4f.py::test_compute_n_formula_and_redesign_stop
+PASSED r1/tests/test_b4f.py::test_roster_layout_balance_collisions_and_tamper
+PASSED r1/tests/test_b4f.py::test_locked_refits_and_policy_identity_checks
+PASSED r1/tests/test_b4f.py::test_task_scales_and_scoring_rules
+PASSED r1/tests/test_b4f.py::test_configuration_exposure_disjointness
+PASSED r1/tests/test_b4f.py::test_pin_builder_binds_four_arms_and_first_start
+PASSED r1/tests/test_b4f.py::test_analysis_primary_references_position_and_missingness
+PASSED r1/tests/test_b4f.py::test_first_actionable_disagreement_matching_rules
+PASSED r1/tests/test_b4f.py::test_analysis_requires_runner_seals_and_only_policy_endings
+======================== 11 passed, 1 warning in 2.68s =========================
+rc=0

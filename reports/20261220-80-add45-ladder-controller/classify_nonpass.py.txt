@@ -1,0 +1,21 @@
+"""Classify each new non-pass ID of the b4f suite by its short-summary reason (Local -80 add. 45)."""
+import collections
+import sys
+from pathlib import Path
+
+log, new = Path(sys.argv[1]).read_text().splitlines(), Path(sys.argv[2]).read_text().split("\n")
+new = [n for n in new if n.strip()]
+reason = {}
+for line in log:
+    if line.startswith(("FAILED ", "ERROR ")) and " - " in line:
+        head, msg = line.split(" - ", 1)
+        reason[head.strip()] = msg.strip()
+by_file = collections.Counter()
+by_reason = collections.Counter()
+for n in new:
+    msg = reason.get(n, "(no message)")
+    by_file[n.split("::")[0].split()[-1]] += 1
+    key = "loopback PermissionError" if "Operation not permitted" in msg else msg[:120]
+    by_reason[key] += 1
+print("by file:", dict(by_file))
+print("by reason:", dict(by_reason))

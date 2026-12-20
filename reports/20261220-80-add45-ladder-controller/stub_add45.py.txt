@@ -1,0 +1,89 @@
+"""Local -80 add. 45 stand-in unit process (CPU only, no network). Writes the unit journal through the real
+``b4f_controller.UnitLink`` (as ``B4FUnitRunner(controller_link=...)`` does) and behaves as ``mode`` names.
+
+python -B stub_add45.py <controller_root> <campaign_id> <mode> [<arg>]
+
+modes:
+  release_then_settle <seconds>  audit completes at once; the unit then "releases" for <seconds> (the runner
+                                 releases BEFORE it writes the settlement) and writes a complete settlement
+  settle_then_linger <seconds>   audit completes and the durable settlement is written at once; the process
+                                 then takes <seconds> to exit (thread joins, interpreter teardown)
+  slow_ok <seconds>              appends its pid to <root>/spawns.txt, sleeps, then a complete start
+  child_ignores_term             starts a child in its own process group that ignores SIGTERM (a hung
+                                 sidecar/proposer request), writes <root>/child.pid, then sleeps (the leader
+                                 itself dies on SIGTERM)
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+from r1.c3 import b4f_controller as BC
+
+ARMS = ("K", "P", "L", "X")
+
+
+def _digest(obj) -> str:
+    return hashlib.sha256(json.dumps(obj, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+
+
+def settlement_doc(cid, attempt, seals):
+    return {"unit_id": cid, "status": "complete", "charged_card_seconds": 12.5,
+            "evidence": {"attempt_id": attempt, "audit_start_sha256": "a" * 64, "terminal_seals": dict(seals),
+                         "completed_arms": [], "invalid_arms": [], "error": None, "stop_reason": None,
+                         "first_stop_reason": None}}
+
+
+def complete_start(link, cid, attempt, *, before_settlement=None, after_settlement=None):
+    link.begin(list(ARMS))
+    seals = {}
+    for arm in ARMS:
+        seals[arm] = _digest({"arm": arm, "cid": cid})
+        link.arm_seal(arm, seals[arm], status="COMPLETE", stop_class=None, eligible=True)
+    link.audit_begin()
+    for fit in range(1, 4):
+        link.audit_fit(fit)
+    link.audit_complete("a" * 64, fits=3)
+    if before_settlement:
+        before_settlement()
+    link.settlement(settlement_doc(cid, attempt, seals))
+    if after_settlement:
+        after_settlement()
+
+
+def main(argv):
+    root, cid, mode = Path(argv[0]), argv[1], argv[2]
+    attempt = cid + "__a01"
+    link = BC.UnitLink(root / "starts" / cid, unit_id=cid, attempt_id=attempt)
+    if mode == "release_then_settle":
+        complete_start(link, cid, attempt, before_settlement=lambda: time.sleep(float(argv[3])))
+    elif mode == "settle_then_linger":
+        complete_start(link, cid, attempt, after_settlement=lambda: time.sleep(float(argv[3])))
+    elif mode == "slow_ok":
+        with open(root / "spawns.txt", "a") as fh:
+            fh.write(f"{os.getpid()}\n")
+        time.sleep(float(argv[3]))
+        complete_start(link, cid, attempt)
+    elif mode == "leader_ignores_term":
+        link.begin(list(ARMS))
+        import signal
+        signal.signal(signal.SIGTERM, signal.SIG_IGN)
+        time.sleep(120)
+    elif mode == "child_ignores_term":
+        link.begin(list(ARMS))
+        code = ("import os, signal, time, sys; signal.signal(signal.SIGTERM, signal.SIG_IGN); "
+                "open(sys.argv[1], 'w').write(str(os.getpid())); time.sleep(120)")
+        subprocess.Popen([sys.executable, "-c", code, str(root / "child.pid")])
+        time.sleep(120)
+    else:
+        raise SystemExit(f"unknown mode {mode}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

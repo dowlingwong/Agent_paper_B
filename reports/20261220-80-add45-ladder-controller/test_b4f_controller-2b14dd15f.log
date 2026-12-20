@@ -1,0 +1,365 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.12.8, pytest-9.2.0, pluggy-1.7.0 -- /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/card40-venv/venv/bin/python
+rootdir: /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/local-80-add45/tip
+configfile: pyproject.toml
+plugins: anyio-4.14.2, langsmith-0.8.3
+collecting ... collected 31 items
+
+r1/tests/test_b4f_controller.py::test_durable_json_and_hash_chained_log PASSED [  3%]
+r1/tests/test_b4f_controller.py::test_durable_log_survives_sigkill_during_appends PASSED [  6%]
+r1/tests/test_b4f_controller.py::test_settlement_write_time_is_measured PASSED [  9%]
+r1/tests/test_b4f_controller.py::test_ladder_deadlines_clocks_headroom_and_reserve PASSED [ 12%]
+r1/tests/test_b4f_controller.py::test_ladder_refuses_inconsistent_plans PASSED [ 16%]
+r1/tests/test_b4f_controller.py::test_controller_survives_unit_kills_and_records_each_start_once[isolated_K_fallback] PASSED [ 19%]
+r1/tests/test_b4f_controller.py::test_controller_survives_unit_kills_and_records_each_start_once[ok] PASSED [ 22%]
+r1/tests/test_b4f_controller.py::test_controller_survives_unit_kills_and_records_each_start_once[sigkill_after_seals] PASSED [ 25%]
+r1/tests/test_b4f_controller.py::test_controller_survives_unit_kills_and_records_each_start_once[sigkill_after_settlement] PASSED [ 29%]
+r1/tests/test_b4f_controller.py::test_controller_survives_unit_kills_and_records_each_start_once[sigkill_before_settlement] PASSED [ 32%]
+r1/tests/test_b4f_controller.py::test_controller_survives_unit_kills_and_records_each_start_once[sigkill_mid_audit] PASSED [ 35%]
+r1/tests/test_b4f_controller.py::test_controller_survives_unit_kills_and_records_each_start_once[stop_inside_audit] PASSED [ 38%]
+r1/tests/test_b4f_controller.py::test_controller_survives_unit_kills_and_records_each_start_once[torn_write] PASSED [ 41%]
+r1/tests/test_b4f_controller.py::test_hung_request_is_killed_at_the_search_deadline_within_delta FAILED [ 45%]
+r1/tests/test_b4f_controller.py::test_controller_hard_kill_after_every_append_then_restart_records_once PASSED [ 48%]
+r1/tests/test_b4f_controller.py::test_controller_journal_torn_tail_is_ignored_on_restart PASSED [ 51%]
+r1/tests/test_b4f_controller.py::test_span_scope_incident_invalidates_every_start_of_the_span PASSED [ 54%]
+r1/tests/test_b4f_controller.py::test_analysis_scores_only_authenticated_finalized_starts PASSED [ 58%]
+r1/tests/test_b4f_controller.py::test_stopped_settlement_is_never_scored_even_with_valid_seals PASSED [ 61%]
+r1/tests/test_b4f_controller.py::test_paired_order_rule_balances_positions_and_precedence[14] PASSED [ 64%]
+r1/tests/test_b4f_controller.py::test_paired_order_rule_balances_positions_and_precedence[21] PASSED [ 67%]
+r1/tests/test_b4f_controller.py::test_paired_order_rule_balances_positions_and_precedence[28] PASSED [ 70%]
+r1/tests/test_b4f_controller.py::test_paired_order_rule_balances_positions_and_precedence[35] PASSED [ 74%]
+r1/tests/test_b4f_controller.py::test_paired_order_rule_balances_positions_and_precedence[364] PASSED [ 77%]
+r1/tests/test_b4f_controller.py::test_default_order_rule_and_frozen_stage_roster_unchanged PASSED [ 80%]
+r1/tests/test_b4f_controller.py::test_runner_link_complete_unit_is_durable_and_finalized FAILED [ 83%]
+r1/tests/test_b4f_controller.py::test_runner_link_deadline_inside_audit_interrupts_and_cuts FAILED [ 87%]
+r1/tests/test_b4f_controller.py::test_runner_link_isolated_sidecar_fallback_keeps_the_campaign FAILED [ 90%]
+r1/tests/test_b4f_controller.py::test_runner_link_deadline_before_audit_cuts_once_with_first_cause FAILED [ 93%]
+r1/tests/test_b4f_controller.py::test_runner_link_ladder_audit_deadline_refuses_the_next_fit FAILED [ 96%]
+r1/tests/test_b4f_controller.py::test_transport_endings_link_to_arm_decisions_and_pair_outcomes PASSED [100%]
+
+=================================== FAILURES ===================================
+_______ test_hung_request_is_killed_at_the_search_deadline_within_delta ________
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-623/test_hung_request_is_killed_at0')
+
+    def test_hung_request_is_killed_at_the_search_deadline_within_delta(tmp_path):
+        """delta = detection + interruption: the controller polls the ladder (1 s), the unit ignores SIGTERM in
+        a request that never returns, so the kill escalates after GRACE_S; measured against the provisional
+        6 s. The cut start gets one record; the release callback runs once; the campaign STOPs."""
+        roster = _roster()
+        cids = _cids(roster)
+        ctl = BC.Controller(tmp_path, roster)
+>       server = _SilentServer()
+                 ^^^^^^^^^^^^^^^
+
+r1/tests/test_b4f_controller.py:273: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <test_b4f_controller._SilentServer object at 0x10c24c170>
+
+    def __init__(self):
+        self.sock = socket.socket()
+>       self.sock.bind(("127.0.0.1", 0))
+E       PermissionError: [Errno 1] Operation not permitted
+
+r1/tests/test_b4f_controller.py:245: PermissionError
+___________ test_runner_link_complete_unit_is_durable_and_finalized ____________
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-623/test_runner_link_complete_unit0')
+linked = (<function linked.<locals>.run at 0x10c81a7a0>, <module 'r1.tests.test_b4f_timing_fixtures' from '/Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/local-80-add45/tip/r1/tests/test_b4f_timing_fixtures.py'>)
+
+    def test_runner_link_complete_unit_is_durable_and_finalized(tmp_path, linked):
+        run, T = linked
+>       ctl, cid, fp, unit, closed = run(tmp_path, {})
+                                     ^^^^^^^^^^^^^^^^^
+
+r1/tests/test_b4f_controller.py:527: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+r1/tests/test_b4f_controller.py:506: in run
+    fp = T.run_unit(tmp_path, plan, **kw)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+r1/tests/test_b4f_timing_fixtures.py:293: in run_unit
+    urls[arm] = server.start()
+                ^^^^^^^^^^^^^^
+r1/c3/serve.py:255: in start
+    self.server = ThreadingHTTPServer((host, port), self.handler())
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/homebrew/Cellar/python@3.12/3.12.8/Frameworks/Python.framework/Versions/3.12/lib/python3.12/socketserver.py:457: in __init__
+    self.server_bind()
+/opt/homebrew/Cellar/python@3.12/3.12.8/Frameworks/Python.framework/Versions/3.12/lib/python3.12/http/server.py:136: in server_bind
+    socketserver.TCPServer.server_bind(self)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <http.server.ThreadingHTTPServer object at 0x10c251190>
+
+    def server_bind(self):
+        """Called by constructor to bind the socket.
+    
+        May be overridden.
+    
+        """
+        if self.allow_reuse_address and hasattr(socket, "SO_REUSEADDR"):
+            self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        if self.allow_reuse_port and hasattr(socket, "SO_REUSEPORT"):
+            self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEPORT, 1)
+>       self.socket.bind(self.server_address)
+E       PermissionError: [Errno 1] Operation not permitted
+
+/opt/homebrew/Cellar/python@3.12/3.12.8/Frameworks/Python.framework/Versions/3.12/lib/python3.12/socketserver.py:473: PermissionError
+__________ test_runner_link_deadline_inside_audit_interrupts_and_cuts __________
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-623/test_runner_link_deadline_insi0')
+linked = (<function linked.<locals>.run at 0x10c54dee0>, <module 'r1.tests.test_b4f_timing_fixtures' from '/Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/local-80-add45/tip/r1/tests/test_b4f_timing_fixtures.py'>)
+
+    def test_runner_link_deadline_inside_audit_interrupts_and_cuts(tmp_path, linked):
+        """The r3 D14 case on the real runner: U_max fires while the audit runs. With the link the next fit
+        is refused (B4FUnitStop), the settlement records the stop, the controller cuts the start once with the
+        first cause, and the analysis would not score it."""
+        run, T = linked
+        running = threading.Event()
+        real_factory = T.X._audit_runner_factory
+    
+        def slow_factory(events):
+            inner = real_factory(events)
+    
+            def runner(node, files, seeds):
+                running.set()
+                time.sleep(0.05)
+                return inner(node, files, seeds)
+            return runner
+    
+        def probe(runner, root, attempt_id, order):
+            now = time.monotonic()
+            started = float((runner.budget.state.get("active") or {}).get("started_at", now))
+            return {"now": now, "observed_card_seconds": 3600.0 if running.is_set() else max(0.0, now - started),
+                    "last_telemetry_at": now}
+        mp = pytest.MonkeyPatch()
+        mp.setattr(T.X, "_audit_runner_factory", slow_factory)
+        try:
+>           ctl, cid, fp, unit, closed = run(tmp_path, {}, probe=probe, monitor_interval_s=0.05)
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+r1/tests/test_b4f_controller.py:566: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+r1/tests/test_b4f_controller.py:506: in run
+    fp = T.run_unit(tmp_path, plan, **kw)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+r1/tests/test_b4f_timing_fixtures.py:293: in run_unit
+    urls[arm] = server.start()
+                ^^^^^^^^^^^^^^
+r1/c3/serve.py:255: in start
+    self.server = ThreadingHTTPServer((host, port), self.handler())
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/homebrew/Cellar/python@3.12/3.12.8/Frameworks/Python.framework/Versions/3.12/lib/python3.12/socketserver.py:457: in __init__
+    self.server_bind()
+/opt/homebrew/Cellar/python@3.12/3.12.8/Frameworks/Python.framework/Versions/3.12/lib/python3.12/http/server.py:136: in server_bind
+    socketserver.TCPServer.server_bind(self)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <http.server.ThreadingHTTPServer object at 0x10c3ab380>
+
+    def server_bind(self):
+        """Called by constructor to bind the socket.
+    
+        May be overridden.
+    
+        """
+        if self.allow_reuse_address and hasattr(socket, "SO_REUSEADDR"):
+            self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        if self.allow_reuse_port and hasattr(socket, "SO_REUSEPORT"):
+            self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEPORT, 1)
+>       self.socket.bind(self.server_address)
+E       PermissionError: [Errno 1] Operation not permitted
+
+/opt/homebrew/Cellar/python@3.12/3.12.8/Frameworks/Python.framework/Versions/3.12/lib/python3.12/socketserver.py:473: PermissionError
+________ test_runner_link_isolated_sidecar_fallback_keeps_the_campaign _________
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-623/test_runner_link_isolated_side0')
+linked = (<function linked.<locals>.run at 0x10c54ed40>, <module 'r1.tests.test_b4f_timing_fixtures' from '/Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/local-80-add45/tip/r1/tests/test_b4f_timing_fixtures.py'>)
+
+    def test_runner_link_isolated_sidecar_fallback_keeps_the_campaign(tmp_path, linked):
+        run, T = linked
+>       ctl, cid, fp, unit, closed = run(tmp_path, {}, sidecar={"K": {"loader": T._OOMOnce(3)}})
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+r1/tests/test_b4f_controller.py:585: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+r1/tests/test_b4f_controller.py:506: in run
+    fp = T.run_unit(tmp_path, plan, **kw)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+r1/tests/test_b4f_timing_fixtures.py:293: in run_unit
+    urls[arm] = server.start()
+                ^^^^^^^^^^^^^^
+r1/c3/serve.py:255: in start
+    self.server = ThreadingHTTPServer((host, port), self.handler())
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/homebrew/Cellar/python@3.12/3.12.8/Frameworks/Python.framework/Versions/3.12/lib/python3.12/socketserver.py:457: in __init__
+    self.server_bind()
+/opt/homebrew/Cellar/python@3.12/3.12.8/Frameworks/Python.framework/Versions/3.12/lib/python3.12/http/server.py:136: in server_bind
+    socketserver.TCPServer.server_bind(self)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <http.server.ThreadingHTTPServer object at 0x10c3b7020>
+
+    def server_bind(self):
+        """Called by constructor to bind the socket.
+    
+        May be overridden.
+    
+        """
+        if self.allow_reuse_address and hasattr(socket, "SO_REUSEADDR"):
+            self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        if self.allow_reuse_port and hasattr(socket, "SO_REUSEPORT"):
+            self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEPORT, 1)
+>       self.socket.bind(self.server_address)
+E       PermissionError: [Errno 1] Operation not permitted
+
+/opt/homebrew/Cellar/python@3.12/3.12.8/Frameworks/Python.framework/Versions/3.12/lib/python3.12/socketserver.py:473: PermissionError
+______ test_runner_link_deadline_before_audit_cuts_once_with_first_cause _______
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-623/test_runner_link_deadline_befo0')
+linked = (<function linked.<locals>.run at 0x10c54fe20>, <module 'r1.tests.test_b4f_timing_fixtures' from '/Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/local-80-add45/tip/r1/tests/test_b4f_timing_fixtures.py'>)
+
+    def test_runner_link_deadline_before_audit_cuts_once_with_first_cause(tmp_path, linked):
+        run, T = linked
+    
+        def probe(runner, root, attempt_id, order):
+            now = time.monotonic()
+            started = float((runner.budget.state.get("active") or {}).get("started_at", now))
+            virtual = T._completed(root, attempt_id, order) * T.PER_ARM_CARD_S * 1.5
+            return {"now": now, "observed_card_seconds": max(now - started, virtual), "last_telemetry_at": now}
+>       ctl, cid, fp, unit, closed = run(tmp_path, {}, probe=probe)
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+r1/tests/test_b4f_controller.py:603: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+r1/tests/test_b4f_controller.py:506: in run
+    fp = T.run_unit(tmp_path, plan, **kw)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+r1/tests/test_b4f_timing_fixtures.py:293: in run_unit
+    urls[arm] = server.start()
+                ^^^^^^^^^^^^^^
+r1/c3/serve.py:255: in start
+    self.server = ThreadingHTTPServer((host, port), self.handler())
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/homebrew/Cellar/python@3.12/3.12.8/Frameworks/Python.framework/Versions/3.12/lib/python3.12/socketserver.py:457: in __init__
+    self.server_bind()
+/opt/homebrew/Cellar/python@3.12/3.12.8/Frameworks/Python.framework/Versions/3.12/lib/python3.12/http/server.py:136: in server_bind
+    socketserver.TCPServer.server_bind(self)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <http.server.ThreadingHTTPServer object at 0x10c3b5880>
+
+    def server_bind(self):
+        """Called by constructor to bind the socket.
+    
+        May be overridden.
+    
+        """
+        if self.allow_reuse_address and hasattr(socket, "SO_REUSEADDR"):
+            self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        if self.allow_reuse_port and hasattr(socket, "SO_REUSEPORT"):
+            self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEPORT, 1)
+>       self.socket.bind(self.server_address)
+E       PermissionError: [Errno 1] Operation not permitted
+
+/opt/homebrew/Cellar/python@3.12/3.12.8/Frameworks/Python.framework/Versions/3.12/lib/python3.12/socketserver.py:473: PermissionError
+_________ test_runner_link_ladder_audit_deadline_refuses_the_next_fit __________
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-623/test_runner_link_ladder_audit_0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10c3aa450>
+
+    def test_runner_link_ladder_audit_deadline_refuses_the_next_fit(tmp_path, monkeypatch):
+        """The in-process ladder check between audit fits (the hook Local reviews): an audit deadline already
+        passed refuses the first fit; the start is cut with cause ladder_audit_deadline."""
+        from r1.tests import test_b4f_timing_fixtures as T
+        roster = _roster()
+        ctl = BC.Controller(tmp_path / "ctl", roster)
+        cid = _cids(roster)[0]
+        now = time.time()
+        lad = L.Ladder(t0=now, T=1e6, R=1e6 + 25, t_acq=now, bounds=L.PROVISIONAL, F=now + 1e6,
+                       hard_end=now + 1e6 + 25, audit_deadline=now - 1.0, search_deadline=now + 1e5)
+        real = T.BR.B4FUnitRunner
+    
+        class Linked(real):
+            def __init__(self, *a, **k):
+                k["controller_link"] = ctl.unit_link(k["unit_id"], ladder=lad)
+                super().__init__(*a, **k)
+        monkeypatch.setattr(T.BR, "B4FUnitRunner", Linked)
+>       fp = T.run_unit(tmp_path, {})
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+
+r1/tests/test_b4f_controller.py:630: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+r1/tests/test_b4f_timing_fixtures.py:293: in run_unit
+    urls[arm] = server.start()
+                ^^^^^^^^^^^^^^
+r1/c3/serve.py:255: in start
+    self.server = ThreadingHTTPServer((host, port), self.handler())
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/homebrew/Cellar/python@3.12/3.12.8/Frameworks/Python.framework/Versions/3.12/lib/python3.12/socketserver.py:457: in __init__
+    self.server_bind()
+/opt/homebrew/Cellar/python@3.12/3.12.8/Frameworks/Python.framework/Versions/3.12/lib/python3.12/http/server.py:136: in server_bind
+    socketserver.TCPServer.server_bind(self)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <http.server.ThreadingHTTPServer object at 0x10c3a8890>
+
+    def server_bind(self):
+        """Called by constructor to bind the socket.
+    
+        May be overridden.
+    
+        """
+        if self.allow_reuse_address and hasattr(socket, "SO_REUSEADDR"):
+            self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        if self.allow_reuse_port and hasattr(socket, "SO_REUSEPORT"):
+            self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEPORT, 1)
+>       self.socket.bind(self.server_address)
+E       PermissionError: [Errno 1] Operation not permitted
+
+/opt/homebrew/Cellar/python@3.12/3.12.8/Frameworks/Python.framework/Versions/3.12/lib/python3.12/socketserver.py:473: PermissionError
+=============================== warnings summary ===============================
+../../card40-venv/venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+  /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/card40-venv/venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED r1/tests/test_b4f_controller.py::test_durable_json_and_hash_chained_log
+PASSED r1/tests/test_b4f_controller.py::test_durable_log_survives_sigkill_during_appends
+PASSED r1/tests/test_b4f_controller.py::test_settlement_write_time_is_measured
+PASSED r1/tests/test_b4f_controller.py::test_ladder_deadlines_clocks_headroom_and_reserve
+PASSED r1/tests/test_b4f_controller.py::test_ladder_refuses_inconsistent_plans
+PASSED r1/tests/test_b4f_controller.py::test_controller_survives_unit_kills_and_records_each_start_once[isolated_K_fallback]
+PASSED r1/tests/test_b4f_controller.py::test_controller_survives_unit_kills_and_records_each_start_once[ok]
+PASSED r1/tests/test_b4f_controller.py::test_controller_survives_unit_kills_and_records_each_start_once[sigkill_after_seals]
+PASSED r1/tests/test_b4f_controller.py::test_controller_survives_unit_kills_and_records_each_start_once[sigkill_after_settlement]
+PASSED r1/tests/test_b4f_controller.py::test_controller_survives_unit_kills_and_records_each_start_once[sigkill_before_settlement]
+PASSED r1/tests/test_b4f_controller.py::test_controller_survives_unit_kills_and_records_each_start_once[sigkill_mid_audit]
+PASSED r1/tests/test_b4f_controller.py::test_controller_survives_unit_kills_and_records_each_start_once[stop_inside_audit]
+PASSED r1/tests/test_b4f_controller.py::test_controller_survives_unit_kills_and_records_each_start_once[torn_write]
+PASSED r1/tests/test_b4f_controller.py::test_controller_hard_kill_after_every_append_then_restart_records_once
+PASSED r1/tests/test_b4f_controller.py::test_controller_journal_torn_tail_is_ignored_on_restart
+PASSED r1/tests/test_b4f_controller.py::test_span_scope_incident_invalidates_every_start_of_the_span
+PASSED r1/tests/test_b4f_controller.py::test_analysis_scores_only_authenticated_finalized_starts
+PASSED r1/tests/test_b4f_controller.py::test_stopped_settlement_is_never_scored_even_with_valid_seals
+PASSED r1/tests/test_b4f_controller.py::test_paired_order_rule_balances_positions_and_precedence[14]
+PASSED r1/tests/test_b4f_controller.py::test_paired_order_rule_balances_positions_and_precedence[21]
+PASSED r1/tests/test_b4f_controller.py::test_paired_order_rule_balances_positions_and_precedence[28]
+PASSED r1/tests/test_b4f_controller.py::test_paired_order_rule_balances_positions_and_precedence[35]
+PASSED r1/tests/test_b4f_controller.py::test_paired_order_rule_balances_positions_and_precedence[364]
+PASSED r1/tests/test_b4f_controller.py::test_default_order_rule_and_frozen_stage_roster_unchanged
+PASSED r1/tests/test_b4f_controller.py::test_transport_endings_link_to_arm_decisions_and_pair_outcomes
+FAILED r1/tests/test_b4f_controller.py::test_hung_request_is_killed_at_the_search_deadline_within_delta
+FAILED r1/tests/test_b4f_controller.py::test_runner_link_complete_unit_is_durable_and_finalized
+FAILED r1/tests/test_b4f_controller.py::test_runner_link_deadline_inside_audit_interrupts_and_cuts
+FAILED r1/tests/test_b4f_controller.py::test_runner_link_isolated_sidecar_fallback_keeps_the_campaign
+FAILED r1/tests/test_b4f_controller.py::test_runner_link_deadline_before_audit_cuts_once_with_first_cause
+FAILED r1/tests/test_b4f_controller.py::test_runner_link_ladder_audit_deadline_refuses_the_next_fit
+=================== 6 failed, 25 passed, 1 warning in 41.72s ===================
+rc=1

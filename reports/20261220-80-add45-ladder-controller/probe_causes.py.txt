@@ -1,0 +1,26 @@
+"""Local -80 add. 45 probe: every stop-reason literal in guards/runner and its controller scope."""
+import re
+import sys
+from pathlib import Path
+
+TIP = Path(sys.argv[1])
+sys.path.insert(0, str(TIP))
+from r1.c3 import b4f_controller as BC  # noqa: E402
+
+found = set()
+for rel in ("r1/c3/b4f_guards.py", "r1/c3/b4f_runner.py", "r1/c3/b4f_executor.py"):
+    text = (TIP / rel).read_text()
+    for m in re.finditer(r'"(budget_stop_[a-z_]+)"', text):
+        found.add(m.group(1))
+    for m in re.finditer(r'(?:stop_reason|_stop_reason|reason)\s*=\s*"([a-z_]+)"', text):
+        found.add(m.group(1))
+    for m in re.finditer(r'_link_stop\(\s*"([a-z_]+)"', text):
+        found.add(m.group(1))
+    for m in re.finditer(r'"budget_stop_" \+ ', text):
+        pass
+for name in sorted(found):
+    print(f"{name:55s} -> {BC.scope_of(name)}")
+print("--- table entries that scope_of cannot reach (prefix stripped first):")
+for cause, scope in BC.CAUSE_SCOPE.items():
+    if BC.scope_of(cause) != scope:
+        print(f"{cause:55s} table={scope} scope_of={BC.scope_of(cause)}")

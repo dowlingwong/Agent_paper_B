@@ -1,0 +1,8 @@
+ r1/c3/b4f_analysis.py   |  99 +++++++++-
+ r1/c3/b4f_controller.py | 491 ++++++++++++++++++++++++++++++++++++++++++++++++
+ r1/c3/b4f_durable.py    | 158 ++++++++++++++++
+ r1/c3/b4f_guards.py     |  10 +
+ r1/c3/b4f_ladder.py     | 200 ++++++++++++++++++++
+ r1/c3/b4f_roster.py     |  85 ++++++++-
+ r1/c3/b4f_runner.py     | 136 +++++++++++++-
+ 7 files changed, 1160 insertions(+), 19 deletions(-)

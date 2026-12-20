@@ -1,0 +1,973 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.12.8, pytest-9.2.0, pluggy-1.7.0 -- /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/card40-venv/venv/bin/python
+rootdir: /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/local-80-add45/tip
+configfile: pyproject.toml
+plugins: anyio-4.14.2, langsmith-0.8.3
+collecting ... collected 27 items
+
+r1/tests/test_b4f_timing_fixtures_r2.py::test_one_arm_slowed_x3_changes_no_decision_in_any_arm[K] ERROR [  3%]
+r1/tests/test_b4f_timing_fixtures_r2.py::test_one_arm_slowed_x3_changes_no_decision_in_any_arm[P] ERROR [  7%]
+r1/tests/test_b4f_timing_fixtures_r2.py::test_one_arm_slowed_x3_changes_no_decision_in_any_arm[L] ERROR [ 11%]
+r1/tests/test_b4f_timing_fixtures_r2.py::test_one_arm_slowed_x3_changes_no_decision_in_any_arm[X] ERROR [ 14%]
+r1/tests/test_b4f_timing_fixtures_r2.py::test_one_component_slowed_x3_changes_no_decision[proposer] ERROR [ 18%]
+r1/tests/test_b4f_timing_fixtures_r2.py::test_one_component_slowed_x3_changes_no_decision[worker] ERROR [ 22%]
+r1/tests/test_b4f_timing_fixtures_r2.py::test_one_component_slowed_x3_changes_no_decision[sidecar] ERROR [ 25%]
+r1/tests/test_b4f_timing_fixtures_r2.py::test_search_run_limit_boundary[0.5-False] ERROR [ 29%]
+r1/tests/test_b4f_timing_fixtures_r2.py::test_search_run_limit_boundary[1.5-True] ERROR [ 33%]
+r1/tests/test_b4f_timing_fixtures_r2.py::test_unit_deadline_boundary_at_the_audit[899.975-False] ERROR [ 37%]
+r1/tests/test_b4f_timing_fixtures_r2.py::test_unit_deadline_boundary_at_the_audit[900.0-True] ERROR [ 40%]
+r1/tests/test_b4f_timing_fixtures_r2.py::test_telemetry_gap_boundary[29.9-False] ERROR [ 44%]
+r1/tests/test_b4f_timing_fixtures_r2.py::test_telemetry_gap_boundary[30.1-True] ERROR [ 48%]
+r1/tests/test_b4f_timing_fixtures_r2.py::test_exhausted_5xx_retries_end_only_that_arm_as_infrastructure[K] ERROR [ 51%]
+r1/tests/test_b4f_timing_fixtures_r2.py::test_exhausted_5xx_retries_end_only_that_arm_as_infrastructure[P] ERROR [ 55%]
+r1/tests/test_b4f_timing_fixtures_r2.py::test_exhausted_5xx_retries_end_only_that_arm_as_infrastructure[L] ERROR [ 59%]
+r1/tests/test_b4f_timing_fixtures_r2.py::test_exhausted_5xx_retries_end_only_that_arm_as_infrastructure[X] ERROR [ 62%]
+r1/tests/test_b4f_timing_fixtures_r2.py::test_refused_retry_ends_only_that_arm_as_transport_loss[K] ERROR [ 66%]
+r1/tests/test_b4f_timing_fixtures_r2.py::test_refused_retry_ends_only_that_arm_as_transport_loss[P] ERROR [ 70%]
+r1/tests/test_b4f_timing_fixtures_r2.py::test_refused_retry_ends_only_that_arm_as_transport_loss[L] ERROR [ 74%]
+r1/tests/test_b4f_timing_fixtures_r2.py::test_refused_retry_ends_only_that_arm_as_transport_loss[X] ERROR [ 77%]
+r1/tests/test_b4f_timing_fixtures_r2.py::test_missed_heartbeat_releases_the_unit_through_the_deadman ERROR [ 81%]
+r1/tests/test_b4f_timing_fixtures_r2.py::test_hanging_proposer_call_is_ended_by_the_unit_deadline_inside_the_arm ERROR [ 85%]
+r1/tests/test_b4f_timing_fixtures_r2.py::test_occupancy_events_dispositions PASSED [ 88%]
+r1/tests/test_b4f_timing_fixtures_r2.py::test_no_occupancy_wire_into_any_arm_decision PASSED [ 92%]
+r1/tests/test_b4f_timing_fixtures_r2.py::test_send_reservation_has_no_clock_input PASSED [ 96%]
+r1/tests/test_b4f_timing_fixtures_r2.py::test_joint_token_time_bound_with_short_outputs_and_failed_sends PASSED [100%]
+
+==================================== ERRORS ====================================
+__ ERROR at setup of test_one_arm_slowed_x3_changes_no_decision_in_any_arm[K] __
+
+tmp_path_factory = TempPathFactory(_given_basetemp=None, _trace=<pluggy._tracing.TagTracerSub object at 0x108425640>, _basetemp=PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-625'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def base(tmp_path_factory):
+>       return run_unit(tmp_path_factory.mktemp("base"), {})
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+r1/tests/test_b4f_timing_fixtures.py:369: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+r1/tests/test_b4f_timing_fixtures.py:293: in run_unit
+    urls[arm] = server.start()
+                ^^^^^^^^^^^^^^
+r1/c3/serve.py:255: in start
+    self.server = ThreadingHTTPServer((host, port), self.handler())
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/homebrew/Cellar/python@3.12/3.12.8/Frameworks/Python.framework/Versions/3.12/lib/python3.12/socketserver.py:457: in __init__
+    self.server_bind()
+/opt/homebrew/Cellar/python@3.12/3.12.8/Frameworks/Python.framework/Versions/3.12/lib/python3.12/http/server.py:136: in server_bind
+    socketserver.TCPServer.server_bind(self)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <http.server.ThreadingHTTPServer object at 0x10e0454f0>
+
+    def server_bind(self):
+        """Called by constructor to bind the socket.
+    
+        May be overridden.
+    
+        """
+        if self.allow_reuse_address and hasattr(socket, "SO_REUSEADDR"):
+            self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        if self.allow_reuse_port and hasattr(socket, "SO_REUSEPORT"):
+            self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEPORT, 1)
+>       self.socket.bind(self.server_address)
+E       PermissionError: [Errno 1] Operation not permitted
+
+/opt/homebrew/Cellar/python@3.12/3.12.8/Frameworks/Python.framework/Versions/3.12/lib/python3.12/socketserver.py:473: PermissionError
+__ ERROR at setup of test_one_arm_slowed_x3_changes_no_decision_in_any_arm[P] __
+
+tmp_path_factory = TempPathFactory(_given_basetemp=None, _trace=<pluggy._tracing.TagTracerSub object at 0x108425640>, _basetemp=PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-625'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def base(tmp_path_factory):
+>       return run_unit(tmp_path_factory.mktemp("base"), {})
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+r1/tests/test_b4f_timing_fixtures.py:369: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+r1/tests/test_b4f_timing_fixtures.py:293: in run_unit
+    urls[arm] = server.start()
+                ^^^^^^^^^^^^^^
+r1/c3/serve.py:255: in start
+    self.server = ThreadingHTTPServer((host, port), self.handler())
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/homebrew/Cellar/python@3.12/3.12.8/Frameworks/Python.framework/Versions/3.12/lib/python3.12/socketserver.py:457: in __init__
+    self.server_bind()
+/opt/homebrew/Cellar/python@3.12/3.12.8/Frameworks/Python.framework/Versions/3.12/lib/python3.12/http/server.py:136: in server_bind
+    socketserver.TCPServer.server_bind(self)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <http.server.ThreadingHTTPServer object at 0x10e0454f0>
+
+    def server_bind(self):
+        """Called by constructor to bind the socket.
+    
+        May be overridden.
+    
+        """
+        if self.allow_reuse_address and hasattr(socket, "SO_REUSEADDR"):
+            self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        if self.allow_reuse_port and hasattr(socket, "SO_REUSEPORT"):
+            self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEPORT, 1)
+>       self.socket.bind(self.server_address)
+E       PermissionError: [Errno 1] Operation not permitted
+
+/opt/homebrew/Cellar/python@3.12/3.12.8/Frameworks/Python.framework/Versions/3.12/lib/python3.12/socketserver.py:473: PermissionError
+__ ERROR at setup of test_one_arm_slowed_x3_changes_no_decision_in_any_arm[L] __
+
+tmp_path_factory = TempPathFactory(_given_basetemp=None, _trace=<pluggy._tracing.TagTracerSub object at 0x108425640>, _basetemp=PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-625'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def base(tmp_path_factory):
+>       return run_unit(tmp_path_factory.mktemp("base"), {})
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+r1/tests/test_b4f_timing_fixtures.py:369: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+r1/tests/test_b4f_timing_fixtures.py:293: in run_unit
+    urls[arm] = server.start()
+                ^^^^^^^^^^^^^^
+r1/c3/serve.py:255: in start
+    self.server = ThreadingHTTPServer((host, port), self.handler())
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/homebrew/Cellar/python@3.12/3.12.8/Frameworks/Python.framework/Versions/3.12/lib/python3.12/socketserver.py:457: in __init__
+    self.server_bind()
+/opt/homebrew/Cellar/python@3.12/3.12.8/Frameworks/Python.framework/Versions/3.12/lib/python3.12/http/server.py:136: in server_bind
+    socketserver.TCPServer.server_bind(self)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <http.server.ThreadingHTTPServer object at 0x10e0454f0>
+
+    def server_bind(self):
+        """Called by constructor to bind the socket.
+    
+        May be overridden.
+    
+        """
+        if self.allow_reuse_address and hasattr(socket, "SO_REUSEADDR"):
+            self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        if self.allow_reuse_port and hasattr(socket, "SO_REUSEPORT"):
+            self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEPORT, 1)
+>       self.socket.bind(self.server_address)
+E       PermissionError: [Errno 1] Operation not permitted
+
+/opt/homebrew/Cellar/python@3.12/3.12.8/Frameworks/Python.framework/Versions/3.12/lib/python3.12/socketserver.py:473: PermissionError
+__ ERROR at setup of test_one_arm_slowed_x3_changes_no_decision_in_any_arm[X] __
+
+tmp_path_factory = TempPathFactory(_given_basetemp=None, _trace=<pluggy._tracing.TagTracerSub object at 0x108425640>, _basetemp=PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-625'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def base(tmp_path_factory):
+>       return run_unit(tmp_path_factory.mktemp("base"), {})
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+r1/tests/test_b4f_timing_fixtures.py:369: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+r1/tests/test_b4f_timing_fixtures.py:293: in run_unit
+    urls[arm] = server.start()
+                ^^^^^^^^^^^^^^
+r1/c3/serve.py:255: in start
+    self.server = ThreadingHTTPServer((host, port), self.handler())
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/homebrew/Cellar/python@3.12/3.12.8/Frameworks/Python.framework/Versions/3.12/lib/python3.12/socketserver.py:457: in __init__
+    self.server_bind()
+/opt/homebrew/Cellar/python@3.12/3.12.8/Frameworks/Python.framework/Versions/3.12/lib/python3.12/http/server.py:136: in server_bind
+    socketserver.TCPServer.server_bind(self)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <http.server.ThreadingHTTPServer object at 0x10e0454f0>
+
+    def server_bind(self):
+        """Called by constructor to bind the socket.
+    
+        May be overridden.
+    
+        """
+        if self.allow_reuse_address and hasattr(socket, "SO_REUSEADDR"):
+            self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        if self.allow_reuse_port and hasattr(socket, "SO_REUSEPORT"):
+            self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEPORT, 1)
+>       self.socket.bind(self.server_address)
+E       PermissionError: [Errno 1] Operation not permitted
+
+/opt/homebrew/Cellar/python@3.12/3.12.8/Frameworks/Python.framework/Versions/3.12/lib/python3.12/socketserver.py:473: PermissionError
+_ ERROR at setup of test_one_component_slowed_x3_changes_no_decision[proposer] _
+
+tmp_path_factory = TempPathFactory(_given_basetemp=None, _trace=<pluggy._tracing.TagTracerSub object at 0x108425640>, _basetemp=PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-625'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def base(tmp_path_factory):
+>       return run_unit(tmp_path_factory.mktemp("base"), {})
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+r1/tests/test_b4f_timing_fixtures.py:369: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+r1/tests/test_b4f_timing_fixtures.py:293: in run_unit
+    urls[arm] = server.start()
+                ^^^^^^^^^^^^^^
+r1/c3/serve.py:255: in start
+    self.server = ThreadingHTTPServer((host, port), self.handler())
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/homebrew/Cellar/python@3.12/3.12.8/Frameworks/Python.framework/Versions/3.12/lib/python3.12/socketserver.py:457: in __init__
+    self.server_bind()
+/opt/homebrew/Cellar/python@3.12/3.12.8/Frameworks/Python.framework/Versions/3.12/lib/python3.12/http/server.py:136: in server_bind
+    socketserver.TCPServer.server_bind(self)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <http.server.ThreadingHTTPServer object at 0x10e0454f0>
+
+    def server_bind(self):
+        """Called by constructor to bind the socket.
+    
+        May be overridden.
+    
+        """
+        if self.allow_reuse_address and hasattr(socket, "SO_REUSEADDR"):
+            self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        if self.allow_reuse_port and hasattr(socket, "SO_REUSEPORT"):
+            self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEPORT, 1)
+>       self.socket.bind(self.server_address)
+E       PermissionError: [Errno 1] Operation not permitted
+
+/opt/homebrew/Cellar/python@3.12/3.12.8/Frameworks/Python.framework/Versions/3.12/lib/python3.12/socketserver.py:473: PermissionError
+__ ERROR at setup of test_one_component_slowed_x3_changes_no_decision[worker] __
+
+tmp_path_factory = TempPathFactory(_given_basetemp=None, _trace=<pluggy._tracing.TagTracerSub object at 0x108425640>, _basetemp=PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-625'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def base(tmp_path_factory):
+>       return run_unit(tmp_path_factory.mktemp("base"), {})
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+r1/tests/test_b4f_timing_fixtures.py:369: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+r1/tests/test_b4f_timing_fixtures.py:293: in run_unit
+    urls[arm] = server.start()
+                ^^^^^^^^^^^^^^
+r1/c3/serve.py:255: in start
+    self.server = ThreadingHTTPServer((host, port), self.handler())
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/homebrew/Cellar/python@3.12/3.12.8/Frameworks/Python.framework/Versions/3.12/lib/python3.12/socketserver.py:457: in __init__
+    self.server_bind()
+/opt/homebrew/Cellar/python@3.12/3.12.8/Frameworks/Python.framework/Versions/3.12/lib/python3.12/http/server.py:136: in server_bind
+    socketserver.TCPServer.server_bind(self)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <http.server.ThreadingHTTPServer object at 0x10e0454f0>
+
+    def server_bind(self):
+        """Called by constructor to bind the socket.
+    
+        May be overridden.
+    
+        """
+        if self.allow_reuse_address and hasattr(socket, "SO_REUSEADDR"):
+            self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        if self.allow_reuse_port and hasattr(socket, "SO_REUSEPORT"):
+            self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEPORT, 1)
+>       self.socket.bind(self.server_address)
+E       PermissionError: [Errno 1] Operation not permitted
+
+/opt/homebrew/Cellar/python@3.12/3.12.8/Frameworks/Python.framework/Versions/3.12/lib/python3.12/socketserver.py:473: PermissionError
+_ ERROR at setup of test_one_component_slowed_x3_changes_no_decision[sidecar] __
+
+tmp_path_factory = TempPathFactory(_given_basetemp=None, _trace=<pluggy._tracing.TagTracerSub object at 0x108425640>, _basetemp=PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-625'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def base(tmp_path_factory):
+>       return run_unit(tmp_path_factory.mktemp("base"), {})
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+r1/tests/test_b4f_timing_fixtures.py:369: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+r1/tests/test_b4f_timing_fixtures.py:293: in run_unit
+    urls[arm] = server.start()
+                ^^^^^^^^^^^^^^
+r1/c3/serve.py:255: in start
+    self.server = ThreadingHTTPServer((host, port), self.handler())
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/homebrew/Cellar/python@3.12/3.12.8/Frameworks/Python.framework/Versions/3.12/lib/python3.12/socketserver.py:457: in __init__
+    self.server_bind()
+/opt/homebrew/Cellar/python@3.12/3.12.8/Frameworks/Python.framework/Versions/3.12/lib/python3.12/http/server.py:136: in server_bind
+    socketserver.TCPServer.server_bind(self)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <http.server.ThreadingHTTPServer object at 0x10e0454f0>
+
+    def server_bind(self):
+        """Called by constructor to bind the socket.
+    
+        May be overridden.
+    
+        """
+        if self.allow_reuse_address and hasattr(socket, "SO_REUSEADDR"):
+            self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        if self.allow_reuse_port and hasattr(socket, "SO_REUSEPORT"):
+            self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEPORT, 1)
+>       self.socket.bind(self.server_address)
+E       PermissionError: [Errno 1] Operation not permitted
+
+/opt/homebrew/Cellar/python@3.12/3.12.8/Frameworks/Python.framework/Versions/3.12/lib/python3.12/socketserver.py:473: PermissionError
+_________ ERROR at setup of test_search_run_limit_boundary[0.5-False] __________
+
+tmp_path_factory = TempPathFactory(_given_basetemp=None, _trace=<pluggy._tracing.TagTracerSub object at 0x108425640>, _basetemp=PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-625'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def base(tmp_path_factory):
+>       return run_unit(tmp_path_factory.mktemp("base"), {})
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+r1/tests/test_b4f_timing_fixtures.py:369: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+r1/tests/test_b4f_timing_fixtures.py:293: in run_unit
+    urls[arm] = server.start()
+                ^^^^^^^^^^^^^^
+r1/c3/serve.py:255: in start
+    self.server = ThreadingHTTPServer((host, port), self.handler())
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/homebrew/Cellar/python@3.12/3.12.8/Frameworks/Python.framework/Versions/3.12/lib/python3.12/socketserver.py:457: in __init__
+    self.server_bind()
+/opt/homebrew/Cellar/python@3.12/3.12.8/Frameworks/Python.framework/Versions/3.12/lib/python3.12/http/server.py:136: in server_bind
+    socketserver.TCPServer.server_bind(self)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <http.server.ThreadingHTTPServer object at 0x10e0454f0>
+
+    def server_bind(self):
+        """Called by constructor to bind the socket.
+    
+        May be overridden.
+    
+        """
+        if self.allow_reuse_address and hasattr(socket, "SO_REUSEADDR"):
+            self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        if self.allow_reuse_port and hasattr(socket, "SO_REUSEPORT"):
+            self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEPORT, 1)
+>       self.socket.bind(self.server_address)
+E       PermissionError: [Errno 1] Operation not permitted
+
+/opt/homebrew/Cellar/python@3.12/3.12.8/Frameworks/Python.framework/Versions/3.12/lib/python3.12/socketserver.py:473: PermissionError
+__________ ERROR at setup of test_search_run_limit_boundary[1.5-True] __________
+
+tmp_path_factory = TempPathFactory(_given_basetemp=None, _trace=<pluggy._tracing.TagTracerSub object at 0x108425640>, _basetemp=PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-625'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def base(tmp_path_factory):
+>       return run_unit(tmp_path_factory.mktemp("base"), {})
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+r1/tests/test_b4f_timing_fixtures.py:369: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+r1/tests/test_b4f_timing_fixtures.py:293: in run_unit
+    urls[arm] = server.start()
+                ^^^^^^^^^^^^^^
+r1/c3/serve.py:255: in start
+    self.server = ThreadingHTTPServer((host, port), self.handler())
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/homebrew/Cellar/python@3.12/3.12.8/Frameworks/Python.framework/Versions/3.12/lib/python3.12/socketserver.py:457: in __init__
+    self.server_bind()
+/opt/homebrew/Cellar/python@3.12/3.12.8/Frameworks/Python.framework/Versions/3.12/lib/python3.12/http/server.py:136: in server_bind
+    socketserver.TCPServer.server_bind(self)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <http.server.ThreadingHTTPServer object at 0x10e0454f0>
+
+    def server_bind(self):
+        """Called by constructor to bind the socket.
+    
+        May be overridden.
+    
+        """
+        if self.allow_reuse_address and hasattr(socket, "SO_REUSEADDR"):
+            self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        if self.allow_reuse_port and hasattr(socket, "SO_REUSEPORT"):
+            self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEPORT, 1)
+>       self.socket.bind(self.server_address)
+E       PermissionError: [Errno 1] Operation not permitted
+
+/opt/homebrew/Cellar/python@3.12/3.12.8/Frameworks/Python.framework/Versions/3.12/lib/python3.12/socketserver.py:473: PermissionError
+__ ERROR at setup of test_unit_deadline_boundary_at_the_audit[899.975-False] ___
+
+tmp_path_factory = TempPathFactory(_given_basetemp=None, _trace=<pluggy._tracing.TagTracerSub object at 0x108425640>, _basetemp=PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-625'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def base(tmp_path_factory):
+>       return run_unit(tmp_path_factory.mktemp("base"), {})
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+r1/tests/test_b4f_timing_fixtures.py:369: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+r1/tests/test_b4f_timing_fixtures.py:293: in run_unit
+    urls[arm] = server.start()
+                ^^^^^^^^^^^^^^
+r1/c3/serve.py:255: in start
+    self.server = ThreadingHTTPServer((host, port), self.handler())
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/homebrew/Cellar/python@3.12/3.12.8/Frameworks/Python.framework/Versions/3.12/lib/python3.12/socketserver.py:457: in __init__
+    self.server_bind()
+/opt/homebrew/Cellar/python@3.12/3.12.8/Frameworks/Python.framework/Versions/3.12/lib/python3.12/http/server.py:136: in server_bind
+    socketserver.TCPServer.server_bind(self)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <http.server.ThreadingHTTPServer object at 0x10e0454f0>
+
+    def server_bind(self):
+        """Called by constructor to bind the socket.
+    
+        May be overridden.
+    
+        """
+        if self.allow_reuse_address and hasattr(socket, "SO_REUSEADDR"):
+            self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        if self.allow_reuse_port and hasattr(socket, "SO_REUSEPORT"):
+            self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEPORT, 1)
+>       self.socket.bind(self.server_address)
+E       PermissionError: [Errno 1] Operation not permitted
+
+/opt/homebrew/Cellar/python@3.12/3.12.8/Frameworks/Python.framework/Versions/3.12/lib/python3.12/socketserver.py:473: PermissionError
+____ ERROR at setup of test_unit_deadline_boundary_at_the_audit[900.0-True] ____
+
+tmp_path_factory = TempPathFactory(_given_basetemp=None, _trace=<pluggy._tracing.TagTracerSub object at 0x108425640>, _basetemp=PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-625'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def base(tmp_path_factory):
+>       return run_unit(tmp_path_factory.mktemp("base"), {})
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+r1/tests/test_b4f_timing_fixtures.py:369: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+r1/tests/test_b4f_timing_fixtures.py:293: in run_unit
+    urls[arm] = server.start()
+                ^^^^^^^^^^^^^^
+r1/c3/serve.py:255: in start
+    self.server = ThreadingHTTPServer((host, port), self.handler())
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/homebrew/Cellar/python@3.12/3.12.8/Frameworks/Python.framework/Versions/3.12/lib/python3.12/socketserver.py:457: in __init__
+    self.server_bind()
+/opt/homebrew/Cellar/python@3.12/3.12.8/Frameworks/Python.framework/Versions/3.12/lib/python3.12/http/server.py:136: in server_bind
+    socketserver.TCPServer.server_bind(self)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <http.server.ThreadingHTTPServer object at 0x10e0454f0>
+
+    def server_bind(self):
+        """Called by constructor to bind the socket.
+    
+        May be overridden.
+    
+        """
+        if self.allow_reuse_address and hasattr(socket, "SO_REUSEADDR"):
+            self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        if self.allow_reuse_port and hasattr(socket, "SO_REUSEPORT"):
+            self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEPORT, 1)
+>       self.socket.bind(self.server_address)
+E       PermissionError: [Errno 1] Operation not permitted
+
+/opt/homebrew/Cellar/python@3.12/3.12.8/Frameworks/Python.framework/Versions/3.12/lib/python3.12/socketserver.py:473: PermissionError
+__________ ERROR at setup of test_telemetry_gap_boundary[29.9-False] ___________
+
+tmp_path_factory = TempPathFactory(_given_basetemp=None, _trace=<pluggy._tracing.TagTracerSub object at 0x108425640>, _basetemp=PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-625'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def base(tmp_path_factory):
+>       return run_unit(tmp_path_factory.mktemp("base"), {})
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+r1/tests/test_b4f_timing_fixtures.py:369: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+r1/tests/test_b4f_timing_fixtures.py:293: in run_unit
+    urls[arm] = server.start()
+                ^^^^^^^^^^^^^^
+r1/c3/serve.py:255: in start
+    self.server = ThreadingHTTPServer((host, port), self.handler())
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/homebrew/Cellar/python@3.12/3.12.8/Frameworks/Python.framework/Versions/3.12/lib/python3.12/socketserver.py:457: in __init__
+    self.server_bind()
+/opt/homebrew/Cellar/python@3.12/3.12.8/Frameworks/Python.framework/Versions/3.12/lib/python3.12/http/server.py:136: in server_bind
+    socketserver.TCPServer.server_bind(self)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <http.server.ThreadingHTTPServer object at 0x10e0454f0>
+
+    def server_bind(self):
+        """Called by constructor to bind the socket.
+    
+        May be overridden.
+    
+        """
+        if self.allow_reuse_address and hasattr(socket, "SO_REUSEADDR"):
+            self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        if self.allow_reuse_port and hasattr(socket, "SO_REUSEPORT"):
+            self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEPORT, 1)
+>       self.socket.bind(self.server_address)
+E       PermissionError: [Errno 1] Operation not permitted
+
+/opt/homebrew/Cellar/python@3.12/3.12.8/Frameworks/Python.framework/Versions/3.12/lib/python3.12/socketserver.py:473: PermissionError
+___________ ERROR at setup of test_telemetry_gap_boundary[30.1-True] ___________
+
+tmp_path_factory = TempPathFactory(_given_basetemp=None, _trace=<pluggy._tracing.TagTracerSub object at 0x108425640>, _basetemp=PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-625'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def base(tmp_path_factory):
+>       return run_unit(tmp_path_factory.mktemp("base"), {})
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+r1/tests/test_b4f_timing_fixtures.py:369: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+r1/tests/test_b4f_timing_fixtures.py:293: in run_unit
+    urls[arm] = server.start()
+                ^^^^^^^^^^^^^^
+r1/c3/serve.py:255: in start
+    self.server = ThreadingHTTPServer((host, port), self.handler())
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/homebrew/Cellar/python@3.12/3.12.8/Frameworks/Python.framework/Versions/3.12/lib/python3.12/socketserver.py:457: in __init__
+    self.server_bind()
+/opt/homebrew/Cellar/python@3.12/3.12.8/Frameworks/Python.framework/Versions/3.12/lib/python3.12/http/server.py:136: in server_bind
+    socketserver.TCPServer.server_bind(self)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <http.server.ThreadingHTTPServer object at 0x10e0454f0>
+
+    def server_bind(self):
+        """Called by constructor to bind the socket.
+    
+        May be overridden.
+    
+        """
+        if self.allow_reuse_address and hasattr(socket, "SO_REUSEADDR"):
+            self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        if self.allow_reuse_port and hasattr(socket, "SO_REUSEPORT"):
+            self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEPORT, 1)
+>       self.socket.bind(self.server_address)
+E       PermissionError: [Errno 1] Operation not permitted
+
+/opt/homebrew/Cellar/python@3.12/3.12.8/Frameworks/Python.framework/Versions/3.12/lib/python3.12/socketserver.py:473: PermissionError
+_ ERROR at setup of test_exhausted_5xx_retries_end_only_that_arm_as_infrastructure[K] _
+
+tmp_path_factory = TempPathFactory(_given_basetemp=None, _trace=<pluggy._tracing.TagTracerSub object at 0x108425640>, _basetemp=PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-625'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def base(tmp_path_factory):
+>       return run_unit(tmp_path_factory.mktemp("base"), {})
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+r1/tests/test_b4f_timing_fixtures.py:369: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+r1/tests/test_b4f_timing_fixtures.py:293: in run_unit
+    urls[arm] = server.start()
+                ^^^^^^^^^^^^^^
+r1/c3/serve.py:255: in start
+    self.server = ThreadingHTTPServer((host, port), self.handler())
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/homebrew/Cellar/python@3.12/3.12.8/Frameworks/Python.framework/Versions/3.12/lib/python3.12/socketserver.py:457: in __init__
+    self.server_bind()
+/opt/homebrew/Cellar/python@3.12/3.12.8/Frameworks/Python.framework/Versions/3.12/lib/python3.12/http/server.py:136: in server_bind
+    socketserver.TCPServer.server_bind(self)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <http.server.ThreadingHTTPServer object at 0x10e0454f0>
+
+    def server_bind(self):
+        """Called by constructor to bind the socket.
+    
+        May be overridden.
+    
+        """
+        if self.allow_reuse_address and hasattr(socket, "SO_REUSEADDR"):
+            self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        if self.allow_reuse_port and hasattr(socket, "SO_REUSEPORT"):
+            self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEPORT, 1)
+>       self.socket.bind(self.server_address)
+E       PermissionError: [Errno 1] Operation not permitted
+
+/opt/homebrew/Cellar/python@3.12/3.12.8/Frameworks/Python.framework/Versions/3.12/lib/python3.12/socketserver.py:473: PermissionError
+_ ERROR at setup of test_exhausted_5xx_retries_end_only_that_arm_as_infrastructure[P] _
+
+tmp_path_factory = TempPathFactory(_given_basetemp=None, _trace=<pluggy._tracing.TagTracerSub object at 0x108425640>, _basetemp=PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-625'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def base(tmp_path_factory):
+>       return run_unit(tmp_path_factory.mktemp("base"), {})
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+r1/tests/test_b4f_timing_fixtures.py:369: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+r1/tests/test_b4f_timing_fixtures.py:293: in run_unit
+    urls[arm] = server.start()
+                ^^^^^^^^^^^^^^
+r1/c3/serve.py:255: in start
+    self.server = ThreadingHTTPServer((host, port), self.handler())
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/homebrew/Cellar/python@3.12/3.12.8/Frameworks/Python.framework/Versions/3.12/lib/python3.12/socketserver.py:457: in __init__
+    self.server_bind()
+/opt/homebrew/Cellar/python@3.12/3.12.8/Frameworks/Python.framework/Versions/3.12/lib/python3.12/http/server.py:136: in server_bind
+    socketserver.TCPServer.server_bind(self)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <http.server.ThreadingHTTPServer object at 0x10e0454f0>
+
+    def server_bind(self):
+        """Called by constructor to bind the socket.
+    
+        May be overridden.
+    
+        """
+        if self.allow_reuse_address and hasattr(socket, "SO_REUSEADDR"):
+            self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        if self.allow_reuse_port and hasattr(socket, "SO_REUSEPORT"):
+            self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEPORT, 1)
+>       self.socket.bind(self.server_address)
+E       PermissionError: [Errno 1] Operation not permitted
+
+/opt/homebrew/Cellar/python@3.12/3.12.8/Frameworks/Python.framework/Versions/3.12/lib/python3.12/socketserver.py:473: PermissionError
+_ ERROR at setup of test_exhausted_5xx_retries_end_only_that_arm_as_infrastructure[L] _
+
+tmp_path_factory = TempPathFactory(_given_basetemp=None, _trace=<pluggy._tracing.TagTracerSub object at 0x108425640>, _basetemp=PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-625'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def base(tmp_path_factory):
+>       return run_unit(tmp_path_factory.mktemp("base"), {})
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+r1/tests/test_b4f_timing_fixtures.py:369: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+r1/tests/test_b4f_timing_fixtures.py:293: in run_unit
+    urls[arm] = server.start()
+                ^^^^^^^^^^^^^^
+r1/c3/serve.py:255: in start
+    self.server = ThreadingHTTPServer((host, port), self.handler())
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/homebrew/Cellar/python@3.12/3.12.8/Frameworks/Python.framework/Versions/3.12/lib/python3.12/socketserver.py:457: in __init__
+    self.server_bind()
+/opt/homebrew/Cellar/python@3.12/3.12.8/Frameworks/Python.framework/Versions/3.12/lib/python3.12/http/server.py:136: in server_bind
+    socketserver.TCPServer.server_bind(self)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <http.server.ThreadingHTTPServer object at 0x10e0454f0>
+
+    def server_bind(self):
+        """Called by constructor to bind the socket.
+    
+        May be overridden.
+    
+        """
+        if self.allow_reuse_address and hasattr(socket, "SO_REUSEADDR"):
+            self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        if self.allow_reuse_port and hasattr(socket, "SO_REUSEPORT"):
+            self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEPORT, 1)
+>       self.socket.bind(self.server_address)
+E       PermissionError: [Errno 1] Operation not permitted
+
+/opt/homebrew/Cellar/python@3.12/3.12.8/Frameworks/Python.framework/Versions/3.12/lib/python3.12/socketserver.py:473: PermissionError
+_ ERROR at setup of test_exhausted_5xx_retries_end_only_that_arm_as_infrastructure[X] _
+
+tmp_path_factory = TempPathFactory(_given_basetemp=None, _trace=<pluggy._tracing.TagTracerSub object at 0x108425640>, _basetemp=PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-625'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def base(tmp_path_factory):
+>       return run_unit(tmp_path_factory.mktemp("base"), {})
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+r1/tests/test_b4f_timing_fixtures.py:369: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+r1/tests/test_b4f_timing_fixtures.py:293: in run_unit
+    urls[arm] = server.start()
+                ^^^^^^^^^^^^^^
+r1/c3/serve.py:255: in start
+    self.server = ThreadingHTTPServer((host, port), self.handler())
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/homebrew/Cellar/python@3.12/3.12.8/Frameworks/Python.framework/Versions/3.12/lib/python3.12/socketserver.py:457: in __init__
+    self.server_bind()
+/opt/homebrew/Cellar/python@3.12/3.12.8/Frameworks/Python.framework/Versions/3.12/lib/python3.12/http/server.py:136: in server_bind
+    socketserver.TCPServer.server_bind(self)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <http.server.ThreadingHTTPServer object at 0x10e0454f0>
+
+    def server_bind(self):
+        """Called by constructor to bind the socket.
+    
+        May be overridden.
+    
+        """
+        if self.allow_reuse_address and hasattr(socket, "SO_REUSEADDR"):
+            self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        if self.allow_reuse_port and hasattr(socket, "SO_REUSEPORT"):
+            self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEPORT, 1)
+>       self.socket.bind(self.server_address)
+E       PermissionError: [Errno 1] Operation not permitted
+
+/opt/homebrew/Cellar/python@3.12/3.12.8/Frameworks/Python.framework/Versions/3.12/lib/python3.12/socketserver.py:473: PermissionError
+_ ERROR at setup of test_refused_retry_ends_only_that_arm_as_transport_loss[K] _
+
+tmp_path_factory = TempPathFactory(_given_basetemp=None, _trace=<pluggy._tracing.TagTracerSub object at 0x108425640>, _basetemp=PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-625'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def base(tmp_path_factory):
+>       return run_unit(tmp_path_factory.mktemp("base"), {})
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+r1/tests/test_b4f_timing_fixtures.py:369: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+r1/tests/test_b4f_timing_fixtures.py:293: in run_unit
+    urls[arm] = server.start()
+                ^^^^^^^^^^^^^^
+r1/c3/serve.py:255: in start
+    self.server = ThreadingHTTPServer((host, port), self.handler())
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/homebrew/Cellar/python@3.12/3.12.8/Frameworks/Python.framework/Versions/3.12/lib/python3.12/socketserver.py:457: in __init__
+    self.server_bind()
+/opt/homebrew/Cellar/python@3.12/3.12.8/Frameworks/Python.framework/Versions/3.12/lib/python3.12/http/server.py:136: in server_bind
+    socketserver.TCPServer.server_bind(self)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <http.server.ThreadingHTTPServer object at 0x10e0454f0>
+
+    def server_bind(self):
+        """Called by constructor to bind the socket.
+    
+        May be overridden.
+    
+        """
+        if self.allow_reuse_address and hasattr(socket, "SO_REUSEADDR"):
+            self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        if self.allow_reuse_port and hasattr(socket, "SO_REUSEPORT"):
+            self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEPORT, 1)
+>       self.socket.bind(self.server_address)
+E       PermissionError: [Errno 1] Operation not permitted
+
+/opt/homebrew/Cellar/python@3.12/3.12.8/Frameworks/Python.framework/Versions/3.12/lib/python3.12/socketserver.py:473: PermissionError
+_ ERROR at setup of test_refused_retry_ends_only_that_arm_as_transport_loss[P] _
+
+tmp_path_factory = TempPathFactory(_given_basetemp=None, _trace=<pluggy._tracing.TagTracerSub object at 0x108425640>, _basetemp=PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-625'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def base(tmp_path_factory):
+>       return run_unit(tmp_path_factory.mktemp("base"), {})
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+r1/tests/test_b4f_timing_fixtures.py:369: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+r1/tests/test_b4f_timing_fixtures.py:293: in run_unit
+    urls[arm] = server.start()
+                ^^^^^^^^^^^^^^
+r1/c3/serve.py:255: in start
+    self.server = ThreadingHTTPServer((host, port), self.handler())
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/homebrew/Cellar/python@3.12/3.12.8/Frameworks/Python.framework/Versions/3.12/lib/python3.12/socketserver.py:457: in __init__
+    self.server_bind()
+/opt/homebrew/Cellar/python@3.12/3.12.8/Frameworks/Python.framework/Versions/3.12/lib/python3.12/http/server.py:136: in server_bind
+    socketserver.TCPServer.server_bind(self)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <http.server.ThreadingHTTPServer object at 0x10e0454f0>
+
+    def server_bind(self):
+        """Called by constructor to bind the socket.
+    
+        May be overridden.
+    
+        """
+        if self.allow_reuse_address and hasattr(socket, "SO_REUSEADDR"):
+            self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        if self.allow_reuse_port and hasattr(socket, "SO_REUSEPORT"):
+            self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEPORT, 1)
+>       self.socket.bind(self.server_address)
+E       PermissionError: [Errno 1] Operation not permitted
+
+/opt/homebrew/Cellar/python@3.12/3.12.8/Frameworks/Python.framework/Versions/3.12/lib/python3.12/socketserver.py:473: PermissionError
+_ ERROR at setup of test_refused_retry_ends_only_that_arm_as_transport_loss[L] _
+
+tmp_path_factory = TempPathFactory(_given_basetemp=None, _trace=<pluggy._tracing.TagTracerSub object at 0x108425640>, _basetemp=PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-625'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def base(tmp_path_factory):
+>       return run_unit(tmp_path_factory.mktemp("base"), {})
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+r1/tests/test_b4f_timing_fixtures.py:369: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+r1/tests/test_b4f_timing_fixtures.py:293: in run_unit
+    urls[arm] = server.start()
+                ^^^^^^^^^^^^^^
+r1/c3/serve.py:255: in start
+    self.server = ThreadingHTTPServer((host, port), self.handler())
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/homebrew/Cellar/python@3.12/3.12.8/Frameworks/Python.framework/Versions/3.12/lib/python3.12/socketserver.py:457: in __init__
+    self.server_bind()
+/opt/homebrew/Cellar/python@3.12/3.12.8/Frameworks/Python.framework/Versions/3.12/lib/python3.12/http/server.py:136: in server_bind
+    socketserver.TCPServer.server_bind(self)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <http.server.ThreadingHTTPServer object at 0x10e0454f0>
+
+    def server_bind(self):
+        """Called by constructor to bind the socket.
+    
+        May be overridden.
+    
+        """
+        if self.allow_reuse_address and hasattr(socket, "SO_REUSEADDR"):
+            self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        if self.allow_reuse_port and hasattr(socket, "SO_REUSEPORT"):
+            self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEPORT, 1)
+>       self.socket.bind(self.server_address)
+E       PermissionError: [Errno 1] Operation not permitted
+
+/opt/homebrew/Cellar/python@3.12/3.12.8/Frameworks/Python.framework/Versions/3.12/lib/python3.12/socketserver.py:473: PermissionError
+_ ERROR at setup of test_refused_retry_ends_only_that_arm_as_transport_loss[X] _
+
+tmp_path_factory = TempPathFactory(_given_basetemp=None, _trace=<pluggy._tracing.TagTracerSub object at 0x108425640>, _basetemp=PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-625'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def base(tmp_path_factory):
+>       return run_unit(tmp_path_factory.mktemp("base"), {})
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+r1/tests/test_b4f_timing_fixtures.py:369: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+r1/tests/test_b4f_timing_fixtures.py:293: in run_unit
+    urls[arm] = server.start()
+                ^^^^^^^^^^^^^^
+r1/c3/serve.py:255: in start
+    self.server = ThreadingHTTPServer((host, port), self.handler())
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/homebrew/Cellar/python@3.12/3.12.8/Frameworks/Python.framework/Versions/3.12/lib/python3.12/socketserver.py:457: in __init__
+    self.server_bind()
+/opt/homebrew/Cellar/python@3.12/3.12.8/Frameworks/Python.framework/Versions/3.12/lib/python3.12/http/server.py:136: in server_bind
+    socketserver.TCPServer.server_bind(self)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <http.server.ThreadingHTTPServer object at 0x10e0454f0>
+
+    def server_bind(self):
+        """Called by constructor to bind the socket.
+    
+        May be overridden.
+    
+        """
+        if self.allow_reuse_address and hasattr(socket, "SO_REUSEADDR"):
+            self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        if self.allow_reuse_port and hasattr(socket, "SO_REUSEPORT"):
+            self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEPORT, 1)
+>       self.socket.bind(self.server_address)
+E       PermissionError: [Errno 1] Operation not permitted
+
+/opt/homebrew/Cellar/python@3.12/3.12.8/Frameworks/Python.framework/Versions/3.12/lib/python3.12/socketserver.py:473: PermissionError
+_ ERROR at setup of test_missed_heartbeat_releases_the_unit_through_the_deadman _
+
+tmp_path_factory = TempPathFactory(_given_basetemp=None, _trace=<pluggy._tracing.TagTracerSub object at 0x108425640>, _basetemp=PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-625'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def base(tmp_path_factory):
+>       return run_unit(tmp_path_factory.mktemp("base"), {})
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+r1/tests/test_b4f_timing_fixtures.py:369: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+r1/tests/test_b4f_timing_fixtures.py:293: in run_unit
+    urls[arm] = server.start()
+                ^^^^^^^^^^^^^^
+r1/c3/serve.py:255: in start
+    self.server = ThreadingHTTPServer((host, port), self.handler())
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/homebrew/Cellar/python@3.12/3.12.8/Frameworks/Python.framework/Versions/3.12/lib/python3.12/socketserver.py:457: in __init__
+    self.server_bind()
+/opt/homebrew/Cellar/python@3.12/3.12.8/Frameworks/Python.framework/Versions/3.12/lib/python3.12/http/server.py:136: in server_bind
+    socketserver.TCPServer.server_bind(self)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <http.server.ThreadingHTTPServer object at 0x10e0454f0>
+
+    def server_bind(self):
+        """Called by constructor to bind the socket.
+    
+        May be overridden.
+    
+        """
+        if self.allow_reuse_address and hasattr(socket, "SO_REUSEADDR"):
+            self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        if self.allow_reuse_port and hasattr(socket, "SO_REUSEPORT"):
+            self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEPORT, 1)
+>       self.socket.bind(self.server_address)
+E       PermissionError: [Errno 1] Operation not permitted
+
+/opt/homebrew/Cellar/python@3.12/3.12.8/Frameworks/Python.framework/Versions/3.12/lib/python3.12/socketserver.py:473: PermissionError
+_ ERROR at setup of test_hanging_proposer_call_is_ended_by_the_unit_deadline_inside_the_arm _
+
+tmp_path_factory = TempPathFactory(_given_basetemp=None, _trace=<pluggy._tracing.TagTracerSub object at 0x108425640>, _basetemp=PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-625'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def base(tmp_path_factory):
+>       return run_unit(tmp_path_factory.mktemp("base"), {})
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+r1/tests/test_b4f_timing_fixtures.py:369: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+r1/tests/test_b4f_timing_fixtures.py:293: in run_unit
+    urls[arm] = server.start()
+                ^^^^^^^^^^^^^^
+r1/c3/serve.py:255: in start
+    self.server = ThreadingHTTPServer((host, port), self.handler())
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/homebrew/Cellar/python@3.12/3.12.8/Frameworks/Python.framework/Versions/3.12/lib/python3.12/socketserver.py:457: in __init__
+    self.server_bind()
+/opt/homebrew/Cellar/python@3.12/3.12.8/Frameworks/Python.framework/Versions/3.12/lib/python3.12/http/server.py:136: in server_bind
+    socketserver.TCPServer.server_bind(self)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <http.server.ThreadingHTTPServer object at 0x10e0454f0>
+
+    def server_bind(self):
+        """Called by constructor to bind the socket.
+    
+        May be overridden.
+    
+        """
+        if self.allow_reuse_address and hasattr(socket, "SO_REUSEADDR"):
+            self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        if self.allow_reuse_port and hasattr(socket, "SO_REUSEPORT"):
+            self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEPORT, 1)
+>       self.socket.bind(self.server_address)
+E       PermissionError: [Errno 1] Operation not permitted
+
+/opt/homebrew/Cellar/python@3.12/3.12.8/Frameworks/Python.framework/Versions/3.12/lib/python3.12/socketserver.py:473: PermissionError
+=============================== warnings summary ===============================
+../../card40-venv/venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+  /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/card40-venv/venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED r1/tests/test_b4f_timing_fixtures_r2.py::test_occupancy_events_dispositions
+PASSED r1/tests/test_b4f_timing_fixtures_r2.py::test_no_occupancy_wire_into_any_arm_decision
+PASSED r1/tests/test_b4f_timing_fixtures_r2.py::test_send_reservation_has_no_clock_input
+PASSED r1/tests/test_b4f_timing_fixtures_r2.py::test_joint_token_time_bound_with_short_outputs_and_failed_sends
+ERROR r1/tests/test_b4f_timing_fixtures_r2.py::test_one_arm_slowed_x3_changes_no_decision_in_any_arm[K]
+ERROR r1/tests/test_b4f_timing_fixtures_r2.py::test_one_arm_slowed_x3_changes_no_decision_in_any_arm[P]
+ERROR r1/tests/test_b4f_timing_fixtures_r2.py::test_one_arm_slowed_x3_changes_no_decision_in_any_arm[L]
+ERROR r1/tests/test_b4f_timing_fixtures_r2.py::test_one_arm_slowed_x3_changes_no_decision_in_any_arm[X]
+ERROR r1/tests/test_b4f_timing_fixtures_r2.py::test_one_component_slowed_x3_changes_no_decision[proposer]
+ERROR r1/tests/test_b4f_timing_fixtures_r2.py::test_one_component_slowed_x3_changes_no_decision[worker]
+ERROR r1/tests/test_b4f_timing_fixtures_r2.py::test_one_component_slowed_x3_changes_no_decision[sidecar]
+ERROR r1/tests/test_b4f_timing_fixtures_r2.py::test_search_run_limit_boundary[0.5-False]
+ERROR r1/tests/test_b4f_timing_fixtures_r2.py::test_search_run_limit_boundary[1.5-True]
+ERROR r1/tests/test_b4f_timing_fixtures_r2.py::test_unit_deadline_boundary_at_the_audit[899.975-False]
+ERROR r1/tests/test_b4f_timing_fixtures_r2.py::test_unit_deadline_boundary_at_the_audit[900.0-True]
+ERROR r1/tests/test_b4f_timing_fixtures_r2.py::test_telemetry_gap_boundary[29.9-False]
+ERROR r1/tests/test_b4f_timing_fixtures_r2.py::test_telemetry_gap_boundary[30.1-True]
+ERROR r1/tests/test_b4f_timing_fixtures_r2.py::test_exhausted_5xx_retries_end_only_that_arm_as_infrastructure[K]
+ERROR r1/tests/test_b4f_timing_fixtures_r2.py::test_exhausted_5xx_retries_end_only_that_arm_as_infrastructure[P]
+ERROR r1/tests/test_b4f_timing_fixtures_r2.py::test_exhausted_5xx_retries_end_only_that_arm_as_infrastructure[L]
+ERROR r1/tests/test_b4f_timing_fixtures_r2.py::test_exhausted_5xx_retries_end_only_that_arm_as_infrastructure[X]
+ERROR r1/tests/test_b4f_timing_fixtures_r2.py::test_refused_retry_ends_only_that_arm_as_transport_loss[K]
+ERROR r1/tests/test_b4f_timing_fixtures_r2.py::test_refused_retry_ends_only_that_arm_as_transport_loss[P]
+ERROR r1/tests/test_b4f_timing_fixtures_r2.py::test_refused_retry_ends_only_that_arm_as_transport_loss[L]
+ERROR r1/tests/test_b4f_timing_fixtures_r2.py::test_refused_retry_ends_only_that_arm_as_transport_loss[X]
+ERROR r1/tests/test_b4f_timing_fixtures_r2.py::test_missed_heartbeat_releases_the_unit_through_the_deadman
+ERROR r1/tests/test_b4f_timing_fixtures_r2.py::test_hanging_proposer_call_is_ended_by_the_unit_deadline_inside_the_arm
+=================== 4 passed, 1 warning, 23 errors in 1.86s ====================
+rc=1

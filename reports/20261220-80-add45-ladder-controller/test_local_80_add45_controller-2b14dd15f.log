@@ -1,0 +1,395 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.12.8, pytest-9.2.0, pluggy-1.7.0 -- /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/card40-venv/venv/bin/python
+rootdir: /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/local-80-add45/tip
+configfile: pyproject.toml
+plugins: anyio-4.14.2, langsmith-0.8.3
+collecting ... collected 16 items
+
+r1/tests/test_local_80_add45_controller.py::test_finding_L1_settle_deadline_ignores_the_release_the_runner_performs_before_settlement FAILED [  6%]
+r1/tests/test_local_80_add45_controller.py::test_finding_L2_durable_settlement_before_the_deadline_is_cut_when_the_process_exits_late FAILED [ 12%]
+r1/tests/test_local_80_add45_controller.py::test_finding_C1_restarted_controller_respawns_a_unit_that_is_still_running FAILED [ 18%]
+r1/tests/test_local_80_add45_controller.py::test_finding_C2_supervise_runs_a_not_run_start_after_the_campaign_stop FAILED [ 25%]
+r1/tests/test_local_80_add45_controller.py::test_finding_C3_group_kill_confirms_only_the_leader_before_release FAILED [ 31%]
+r1/tests/test_local_80_add45_controller.py::test_finding_C4_span_first_cause_uses_the_cut_append_time_not_the_cause_time FAILED [ 37%]
+r1/tests/test_local_80_add45_controller.py::test_finding_D1_non_json_compliant_journal_value_crashes_instead_of_classifying FAILED [ 43%]
+r1/tests/test_local_80_add45_controller.py::test_check_kill_escalates_when_the_leader_ignores_term PASSED [ 50%]
+r1/tests/test_local_80_add45_controller.py::test_check_ladder_arithmetic_matches_the_report_and_release_label PASSED [ 56%]
+r1/tests/test_local_80_add45_controller.py::test_check_isolated_arm_failure_settlement_keeps_other_arms PASSED [ 62%]
+r1/tests/test_local_80_add45_controller.py::test_check_paired_rule_exact_position_counts_and_outcome_independence[56] PASSED [ 68%]
+r1/tests/test_local_80_add45_controller.py::test_check_paired_rule_exact_position_counts_and_outcome_independence[112] PASSED [ 75%]
+r1/tests/test_local_80_add45_controller.py::test_check_scope_table_unknown_is_span_and_dead_entry PASSED [ 81%]
+r1/tests/test_local_80_add45_controller.py::test_check_controller_path_isolated_failure_persists_no_budget_stop PASSED [ 87%]
+r1/tests/test_local_80_add45_controller.py::test_finding_C5_unit_error_after_audit_complete_is_finalized FAILED [ 93%]
+r1/tests/test_local_80_add45_controller.py::test_finding_C6_audit_guard_stop_does_not_raise_and_is_invisible_to_the_link_gate FAILED [100%]
+
+=================================== FAILURES ===================================
+_ test_finding_L1_settle_deadline_ignores_the_release_the_runner_performs_before_settlement _
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-622/test_finding_L1_settle_deadlin0')
+
+    def test_finding_L1_settle_deadline_ignores_the_release_the_runner_performs_before_settlement(tmp_path):
+        """B4FUnitRunner.execute releases the card (bounded by RELEASE_S = 60 s) BEFORE it writes the settlement
+        (b4f_runner.py:1260-1281 -> settle() -> _bounded_release_unit, then link.settlement). The ladder budgets
+        B + RELEASE_S + S (= F - delta, b4f_ladder.to_json 'release_by') for that, but decide() cuts the settle
+        phase at B + S (b4f_ladder.py:172). A start whose audit completed before B and that settles 3 s later
+        (well inside the 60 s release bound) is cut 'settlement_deadline'."""
+        roster = R.build_roster(n=N)
+        cid = _cids(roster)[0]
+        ctl = BC.Controller(tmp_path, roster)
+        ctl.begin_span(0)
+        lad = _ladder(time.time(), audit=4.0, S=1.0)          # settle cut at B + S = t + 5; release_by = t + 65
+        res = ctl.supervise(cid, _stub(tmp_path, cid, "release_then_settle", 6.0), lad, env=_env())
+        ctl.close_span(0)
+        st = ctl.state()
+        detail = {"verdict": res["verdict"], "cut": st["cut"].get(cid, {}).get("first_cause")}
+>       assert cid in st["finalized"], detail
+E       AssertionError: {'verdict': {'action': 'cut', 'reason': 'settlement_deadline', 'phase': 'settle', 'late_s': 0.032841}, 'cut': 'settlement_deadline'}
+E       assert 'digits_mlp__s11300001' in {}
+
+r1/tests/test_local_80_add45_controller.py:87: AssertionError
+_ test_finding_L2_durable_settlement_before_the_deadline_is_cut_when_the_process_exits_late _
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-622/test_finding_L2_durable_settle0')
+
+    def test_finding_L2_durable_settlement_before_the_deadline_is_cut_when_the_process_exits_late(tmp_path):
+        """The settlement is durable and journaled before B + S; the process then needs a few seconds to exit.
+        The controller keeps applying the settle deadline to the live process and records a unit-scope
+        'settlement_deadline' incident, so _unit_causes cuts a start whose settlement governs (contrary to the
+        add. 128 README 'unit SIGKILL after the durable settlement: finalized; the settlement governs')."""
+        roster = R.build_roster(n=N)
+        cid = _cids(roster)[0]
+        ctl = BC.Controller(tmp_path, roster)
+        ctl.begin_span(0)
+        lad = _ladder(time.time(), audit=4.0, S=1.0)
+        res = ctl.supervise(cid, _stub(tmp_path, cid, "settle_then_linger", 8.0), lad, env=_env())
+        ctl.close_span(0)
+        st = ctl.state()
+        unit = D.DurableLog(ctl.start_root(cid) / "unit.jsonl", name=BC.UNIT_LOG).read()["records"]
+        settled_t = next(r["t"] for r in unit if r["event"] == "settlement")
+        assert settled_t < lad.audit_deadline + lad.bounds.S_s
+>       assert cid in st["finalized"], {"verdict": res["verdict"], "cut": st["cut"].get(cid, {}).get("first_cause")}
+E       AssertionError: {'verdict': {'action': 'cut', 'reason': 'settlement_deadline', 'phase': 'settle', 'late_s': 0.044392}, 'cut': 'settlement_deadline'}
+E       assert 'digits_mlp__s11300001' in {}
+
+r1/tests/test_local_80_add45_controller.py:106: AssertionError
+__ test_finding_C1_restarted_controller_respawns_a_unit_that_is_still_running __
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-622/test_finding_C1_restarted_cont0')
+
+    def test_finding_C1_restarted_controller_respawns_a_unit_that_is_still_running(tmp_path):
+        """supervise() only short-circuits on 'cut' or 'start_settled' (b4f_controller.py:255). After a controller
+        hard kill between 'unit_spawned' and the unit's exit, a restarted controller spawns the same start a second
+        time while the first process (own session, start_new_session=True) still runs: a replacement/retry and
+        two writers on a single-writer journal."""
+        roster = R.build_roster(n=N)
+        cid = _cids(roster)[0]
+    
+        class Crash(Exception):
+            pass
+    
+        def hook(event):
+            if event == "unit_spawned":
+                raise Crash()                                 # stands in for SIGKILL of the controller
+        ctl = BC.Controller(tmp_path, roster, crash_hook=hook)
+        ctl.begin_span(0)
+        lad = _ladder(time.time(), search=60.0, audit=70.0)
+        with pytest.raises(Crash):
+            ctl.supervise(cid, _stub(tmp_path, cid, "slow_ok", 4.0), lad, env=_env())
+        for _ in range(100):
+            if (tmp_path / "spawns.txt").exists():
+                break
+            time.sleep(0.1)
+        first = [int(x) for x in (tmp_path / "spawns.txt").read_text().split()]
+        try:
+            assert len(first) == 1 and _alive(first[0])      # the orphan is still running
+            ctl2 = BC.Controller(tmp_path, roster)
+            ctl2.supervise(cid, _stub(tmp_path, cid, "slow_ok", 2.0), lad, env=_env())
+            spawns = [int(x) for x in (tmp_path / "spawns.txt").read_text().split()]
+>           assert len(spawns) == 1, f"the start was spawned {len(spawns)} times: {spawns}"
+E           AssertionError: the start was spawned 2 times: [11508, 11510]
+E           assert 2 == 1
+E            +  where 2 = len([11508, 11510])
+
+r1/tests/test_local_80_add45_controller.py:140: AssertionError
+____ test_finding_C2_supervise_runs_a_not_run_start_after_the_campaign_stop ____
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-622/test_finding_C2_supervise_runs0')
+
+    def test_finding_C2_supervise_runs_a_not_run_start_after_the_campaign_stop(tmp_path):
+        """begin_span refuses after the campaign STOP, but supervise() and close_span() do not check it (nor that
+        the start's span was begun). A start already recorded 'not_run' is spawned, settled and finalized, and
+        audit_records() then returns it as scored (finalized is checked before not_run): a replacement after
+        the STOP."""
+        roster = R.build_roster(n=N)
+        cids = _cids(roster)
+        ctl = BC.Controller(tmp_path, roster)
+        ctl.begin_span(0)
+        ctl.supervise(cids[0], _cstub(tmp_path, cids[0], "sigkill_after_seals"), _ladder(time.time(), search=60,
+                                                                                           audit=70), env=_env())
+        ctl.close_span(0)
+        assert ctl.state()["campaign_stopped"] and cids[1] in ctl.state()["not_run"]
+        refused = False
+        try:
+            ctl.supervise(cids[1], _stub(tmp_path, cids[1], "slow_ok", 0.0), _ladder(time.time(), search=60,
+                                                                                        audit=70), env=_env())
+            ctl.close_span(1)
+        except BC.ControllerError:
+            refused = True
+        spawned = (tmp_path / "spawns.txt").read_text().split() if (tmp_path / "spawns.txt").exists() else []
+        st = ctl.state()
+>       assert refused and not spawned and cids[1] not in st["finalized"], {
+            "spawned": spawned, "finalized_after_stop": cids[1] in st["finalized"]}
+E       AssertionError: {'spawned': ['11543'], 'finalized_after_stop': True}
+E       assert (False)
+
+r1/tests/test_local_80_add45_controller.py:168: AssertionError
+______ test_finding_C3_group_kill_confirms_only_the_leader_before_release ______
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-622/test_finding_C3_group_kill_con0')
+
+    def test_finding_C3_group_kill_confirms_only_the_leader_before_release(tmp_path):
+        """_kill_group (b4f_controller.py:315-329) sends SIGTERM to the group and returns as soon as the LEADER
+        exits; SIGKILL to the group is sent only if the leader survives GRACE_S. A group member that ignores
+        SIGTERM (a hung sidecar/proposer request in a child) survives, and release() is called while it still
+        runs; delta's 'confirmed exit' covers the leader only."""
+        roster = R.build_roster(n=N)
+        cid = _cids(roster)[0]
+        ctl = BC.Controller(tmp_path, roster)
+        ctl.begin_span(0)
+        seen = {}
+    
+        def release(c, cause):
+            pid = int((tmp_path / "child.pid").read_text())
+            seen["child"], seen["alive_at_release"] = pid, _alive(pid)
+            return {"released": True}
+        try:
+            ctl.supervise(cid, _stub(tmp_path, cid, "child_ignores_term"), _ladder(time.time(), search=2.0, audit=3.0),
+                          env=_env(), release=release)
+>           assert seen.get("alive_at_release") is False, seen
+E           AssertionError: {'child': 11567, 'alive_at_release': True}
+E           assert True is False
+E            +  where True = <built-in method get of dict object at 0x10bff2e40>('alive_at_release')
+E            +    where <built-in method get of dict object at 0x10bff2e40> = {'child': 11567, 'alive_at_release': True}.get
+
+r1/tests/test_local_80_add45_controller.py:190: AssertionError
+_ test_finding_C4_span_first_cause_uses_the_cut_append_time_not_the_cause_time _
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-622/test_finding_C4_span_first_cau0')
+
+    def test_finding_C4_span_first_cause_uses_the_cut_append_time_not_the_cause_time(tmp_path):
+        """close_span orders cut starts by the time the 'cut' record was APPENDED (c['t'], b4f_controller.py:422),
+        not by the time of the cut's first cause. A unit stop at t=10 followed by a co-tenant incident at t=20
+        yields a campaign STOP whose first cause is the co-tenant when the cut is appended later (t >= 30)."""
+        roster = R.build_roster(n=N)
+        cids = _cids(roster)
+        now = {"t": 0.0}
+        clk = lambda: now["t"]  # noqa: E731
+        ctl = BC.Controller(tmp_path, roster, spans=[cids[:2]] + [[c] for c in cids[2:]], clock=clk)
+        ctl.begin_span(0)
+        link = ctl.unit_link(cids[1], clock=clk)
+        now["t"] = 5.0
+        link.begin(list(R.ARMS))
+        now["t"] = 10.0
+        link.unit_stop("budget_stop_held_card_seconds_deadline")
+        now["t"] = 20.0
+        ctl.incident("co_tenant_on_bound_card", span=0)
+        now["t"] = 30.0
+        ctl.close_span(0)
+        st = ctl.state()
+>       assert st["first_cause"] == "budget_stop_held_card_seconds_deadline", st["first_cause"]
+E       AssertionError: co_tenant_on_bound_card
+E       assert 'co_tenant_on_bound_card' == 'budget_stop_...onds_deadline'
+E         
+E         - budget_stop_held_card_seconds_deadline
+E         + co_tenant_on_bound_card
+
+r1/tests/test_local_80_add45_controller.py:218: AssertionError
+_ test_finding_D1_non_json_compliant_journal_value_crashes_instead_of_classifying _
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-622/test_finding_D1_non_json_compl0')
+
+    def test_finding_D1_non_json_compliant_journal_value_crashes_instead_of_classifying(tmp_path):
+        """DurableLog.read() parses with json.loads (accepts NaN) and then computes sha256_doc with
+        allow_nan=False, which raises ValueError, not DurabilityError (b4f_durable.py:105-113). _unit_view and
+        _unit_phase catch only DurabilityError, so a damaged unit journal crashes finalize_start / supervise
+        instead of cutting the start as uncertain_impact."""
+        roster = R.build_roster(n=N)
+        cid = _cids(roster)[0]
+        ctl = BC.Controller(tmp_path, roster)
+        ctl.begin_span(0)
+        p = ctl.start_root(cid) / "unit.jsonl"
+        p.parent.mkdir(parents=True)
+        p.write_text('{"schema":"b4f_durable_log/v1","log":"b4f_unit","seq":0,"prev":"' + "0" * 64
+                     + '","event":"begin","t":NaN,"digest":"x"}\n')
+        with pytest.raises(D.DurabilityError):
+>           D.DurableLog(p, name=BC.UNIT_LOG).read()
+
+r1/tests/test_local_80_add45_controller.py:237: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+r1/c3/b4f_durable.py:113: in read
+    if rec.get("digest") != sha256_doc(body_doc):
+                            ^^^^^^^^^^^^^^^^^^^^
+r1/c3/b4f_durable.py:35: in sha256_doc
+    return hashlib.sha256(canonical(obj)).hexdigest()
+                          ^^^^^^^^^^^^^^
+r1/c3/b4f_durable.py:31: in canonical
+    return json.dumps(obj, sort_keys=True, separators=(",", ":"), allow_nan=False).encode()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/homebrew/Cellar/python@3.12/3.12.8/Frameworks/Python.framework/Versions/3.12/lib/python3.12/json/__init__.py:238: in dumps
+    **kw).encode(obj)
+          ^^^^^^^^^^^
+/opt/homebrew/Cellar/python@3.12/3.12.8/Frameworks/Python.framework/Versions/3.12/lib/python3.12/json/encoder.py:200: in encode
+    chunks = self.iterencode(o, _one_shot=True)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <json.encoder.JSONEncoder object at 0x10c03f890>
+o = {'schema': 'b4f_durable_log/v1', 'log': 'b4f_unit', 'seq': 0, 'prev': '0000000000000000000000000000000000000000000000000000000000000000', ...}
+_one_shot = True
+
+    def iterencode(self, o, _one_shot=False):
+        """Encode the given object and yield each string
+        representation as available.
+    
+        For example::
+    
+            for chunk in JSONEncoder().iterencode(bigobject):
+                mysocket.write(chunk)
+    
+        """
+        if self.check_circular:
+            markers = {}
+        else:
+            markers = None
+        if self.ensure_ascii:
+            _encoder = encode_basestring_ascii
+        else:
+            _encoder = encode_basestring
+    
+        def floatstr(o, allow_nan=self.allow_nan,
+                _repr=float.__repr__, _inf=INFINITY, _neginf=-INFINITY):
+            # Check for specials.  Note that this type of test is processor
+            # and/or platform-specific, so do tests which don't depend on the
+            # internals.
+    
+            if o != o:
+                text = 'NaN'
+            elif o == _inf:
+                text = 'Infinity'
+            elif o == _neginf:
+                text = '-Infinity'
+            else:
+                return _repr(o)
+    
+            if not allow_nan:
+                raise ValueError(
+                    "Out of range float values are not JSON compliant: " +
+                    repr(o))
+    
+            return text
+    
+    
+        if (_one_shot and c_make_encoder is not None
+                and self.indent is None):
+            _iterencode = c_make_encoder(
+                markers, self.default, _encoder, self.indent,
+                self.key_separator, self.item_separator, self.sort_keys,
+                self.skipkeys, self.allow_nan)
+        else:
+            _iterencode = _make_iterencode(
+                markers, self.default, _encoder, self.indent, floatstr,
+                self.key_separator, self.item_separator, self.sort_keys,
+                self.skipkeys, _one_shot)
+>       return _iterencode(o, 0)
+               ^^^^^^^^^^^^^^^^^
+E       ValueError: Out of range float values are not JSON compliant: nan
+
+/opt/homebrew/Cellar/python@3.12/3.12.8/Frameworks/Python.framework/Versions/3.12/lib/python3.12/json/encoder.py:258: ValueError
+_________ test_finding_C5_unit_error_after_audit_complete_is_finalized _________
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-622/test_finding_C5_unit_error_aft0')
+
+    def test_finding_C5_unit_error_after_audit_complete_is_finalized(tmp_path):
+        """'unit_error' is a unit-scope cause, but the controller raises it only when the unit exits non-zero
+        WITHOUT a settlement file (b4f_controller.py:293-295), and _unit_causes / unit_stop_through_settlement
+        do not read evidence.error. The runner journals audit_complete (b4f_runner.py:1220), then an exception
+        in settle_audit_unit (1231) sets error, settles 'interrupted' WITH the settlement written (1278-1281) and
+        only then raises (1283-1284). Replayed through the real UnitLink in the runner's order (the real-runner
+        fixture needs loopback, denied in this sandbox): the start is finalized as scorable."""
+        roster = R.build_roster(n=N)
+        cid = _cids(roster)[0]
+        ctl = BC.Controller(tmp_path, roster)
+        ctl.begin_span(0)
+        link = ctl.unit_link(cid)
+        link.begin(list(R.ARMS))
+        seals = {}
+        for arm in R.ARMS:
+            seals[arm] = arm.lower() * 64
+            link.arm_seal(arm, seals[arm], status="COMPLETE", eligible=True)
+        link.audit_begin()
+        for i in range(1, 51):
+            link.audit_fit(i)
+        link.audit_complete("a" * 64, fits=50)
+        settlement = {"unit_id": cid, "status": "interrupted", "charged_card_seconds": 10.0, "error":
+                      "RuntimeError: audit guard settlement failed",
+                      "evidence": {"attempt_id": cid + "__a01", "audit_start_sha256": "a" * 64, "terminal_seals": seals,
+                                   "completed_arms": [], "invalid_arms": [], "interrupted": True,
+                                   "error": "RuntimeError: audit guard settlement failed",
+                                   "stop_reason": None, "first_stop_reason": None}}
+        link.settlement(settlement)   # the unit then exits 1 with the settlement present: supervise adds no incident
+        ctl.close_span(0)
+        assert A.unit_stop_through_settlement(settlement) is None
+>       assert cid not in ctl.state()["finalized"], "a start whose settlement records a unit error is finalized"
+E       AssertionError: a start whose settlement records a unit error is finalized
+E       assert 'digits_mlp__s11300001' not in {'digits_mlp__s11300001': {'campaign_id': 'digits_mlp__s11300001', 'digest': '989a3acdef652a071728fdcb1818f41d20aad2f29b9026798642c35dfa45216b', 'event': 'finalized', 'finalization': {'attempt_id': 'digits_mlp__s11300001__a01', 'audit_complete': True, 'controller_head': 'a01e7ff20a25f3b7631cb4d97e6aee1093af9a2e7bab63cf63faaae66dda6eba', 'finalization_sha256': 'f698b46af6c0306e432c6c09f07e1dd49e1f23477c5436ea3a3571e97e67d425', ...}, ...}}
+
+r1/tests/test_local_80_add45_controller.py:377: AssertionError
+_ test_finding_C6_audit_guard_stop_does_not_raise_and_is_invisible_to_the_link_gate _
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-622/test_finding_C6_audit_guard_st0')
+
+    def test_finding_C6_audit_guard_stop_does_not_raise_and_is_invisible_to_the_link_gate(tmp_path):
+        """B4FAuditGuard.charge_fit sets its own STOP on a CPU-cap overrun WITHOUT raising (b4f_guards.py:1516-1520)
+        and does not refuse later fits; the linked audit-fit gate checks only the stop event and the GPU budget
+        guard (b4f_runner.py:724-726), and the settlement evidence carries only the budget guard's stop fields
+        (1267-1269). So an audit-cap STOP inside the audit leaves the unit 'complete' and the start finalized."""
+        src =(REPO / "r1/c3/b4f_runner.py").read_text()
+        gate = src[src.index("def _link_audit_fit"):src.index("def _write_unit_terminal")]
+        assert "audit_guard" not in gate                                   # the gate never reads the audit guard
+        charge = (REPO / "r1/c3/b4f_guards.py").read_text()
+        body = charge[charge.index("    def charge_fit"):charge.index("    def settle_unit")]
+        overrun = body[body.index("if overrun:"):body.index("self.state[\"charged_cpu_h\"]")]
+>       assert "raise" in overrun, "audit_stop_cap_overrun is persisted without raising; later fits are charged"
+E       AssertionError: audit_stop_cap_overrun is persisted without raising; later fits are charged
+E       assert 'raise' in 'if overrun:\n            self.state["stopped"] = True\n            self.state["stop_reason"] = "audit_stop_cap_overrun"\n        '
+
+r1/tests/test_local_80_add45_controller.py:391: AssertionError
+=============================== warnings summary ===============================
+../../card40-venv/venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+  /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/card40-venv/venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED r1/tests/test_local_80_add45_controller.py::test_check_kill_escalates_when_the_leader_ignores_term
+PASSED r1/tests/test_local_80_add45_controller.py::test_check_ladder_arithmetic_matches_the_report_and_release_label
+PASSED r1/tests/test_local_80_add45_controller.py::test_check_isolated_arm_failure_settlement_keeps_other_arms
+PASSED r1/tests/test_local_80_add45_controller.py::test_check_paired_rule_exact_position_counts_and_outcome_independence[56]
+PASSED r1/tests/test_local_80_add45_controller.py::test_check_paired_rule_exact_position_counts_and_outcome_independence[112]
+PASSED r1/tests/test_local_80_add45_controller.py::test_check_scope_table_unknown_is_span_and_dead_entry
+PASSED r1/tests/test_local_80_add45_controller.py::test_check_controller_path_isolated_failure_persists_no_budget_stop
+FAILED r1/tests/test_local_80_add45_controller.py::test_finding_L1_settle_deadline_ignores_the_release_the_runner_performs_before_settlement
+FAILED r1/tests/test_local_80_add45_controller.py::test_finding_L2_durable_settlement_before_the_deadline_is_cut_when_the_process_exits_late
+FAILED r1/tests/test_local_80_add45_controller.py::test_finding_C1_restarted_controller_respawns_a_unit_that_is_still_running
+FAILED r1/tests/test_local_80_add45_controller.py::test_finding_C2_supervise_runs_a_not_run_start_after_the_campaign_stop
+FAILED r1/tests/test_local_80_add45_controller.py::test_finding_C3_group_kill_confirms_only_the_leader_before_release
+FAILED r1/tests/test_local_80_add45_controller.py::test_finding_C4_span_first_cause_uses_the_cut_append_time_not_the_cause_time
+FAILED r1/tests/test_local_80_add45_controller.py::test_finding_D1_non_json_compliant_journal_value_crashes_instead_of_classifying
+FAILED r1/tests/test_local_80_add45_controller.py::test_finding_C5_unit_error_after_audit_complete_is_finalized
+FAILED r1/tests/test_local_80_add45_controller.py::test_finding_C6_audit_guard_stop_does_not_raise_and_is_invisible_to_the_link_gate
+=================== 9 failed, 7 passed, 1 warning in 24.44s ====================
+rc=1
