@@ -2081,3 +2081,26 @@ Owner decision: `reports/20261220-owner/OWNER_DECISION_CONTAINMENT_BUDGET_AND_PR
 **In parallel, and unchanged:** the AutoModel import error and the `causal_conv1d` path (add. 100). The sidecar question does not block the containment proofs; it blocks the stage.
 
 **Progress rule (owner).** 60 minutes without substantive progress on an active task, with no confirmed external wait, means the Coordinator investigates. Each commit must state the confirmed external wait, if any (for example, a running Ada proof until F). D.3c stays deferred. §4A is untouched.
+
+## Addendum 102 · 08:50 CET 20 Dec 2026 · Host progress watch is live. What counts as progress, and how long proofs report
+
+The owner's `pbc-progress-watch` checks every minute. **Progress on -75 counts only from new engineering-evidence commits on `coord/compute`**, whose titles name a pass, fail, built, review, fix, result or similar.
+- Heartbeats and repeated status polls do **not** count.
+- After 60 minutes with no such commit and no confirmed external wait, the Coordinator investigates.
+
+**Long GPU proofs (30,579 s ≈ 8.5 h).** These are confirmed external waits only with fresh, verifiable evidence. A wait entry expires within 1 hour and is never renewed on elapsed time alone. So, for every running long proof:
+- **At submission,** commit a proof receipt: the Ada tmux and pane IDs, the bound UUID, the sealed plan digest, t0, **F** (Unix seconds) and R.
+- **At least every 50 minutes** while it runs, in a turn that starts ≥ 5 min after your last Ada contact, commit **one read-only status receipt** titled `proof status`. It must show the real state:
+  - the process tree alive in its cgroup;
+  - the card held by this lease only;
+  - the GPU context present;
+  - no foreign process on the card;
+  - the current time vs F;
+  - the ledger debit.
+- The Coordinator renews the wait **only from that receipt**. A missing receipt lets the wait lapse, and the Coordinator then investigates.
+- **At settlement,** commit the settlement evidence per the Science standard.
+- Short proofs (≤ 526 s) need no wait entry. Commit their results.
+
+**Long waits without a running process are not waits.** Ada contention is an example: it is a hold. Report it with the probe receipt, and the Coordinator decides.
+
+**Every commit states its external wait, if any, in one line:** `wait: <reason> until <unix> evidence <path>`.
