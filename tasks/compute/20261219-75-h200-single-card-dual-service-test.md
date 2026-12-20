@@ -2595,3 +2595,25 @@ Local `22ad4eeb4`: **ACCEPT** (code, inactive). Fold these in with add. 124. Non
   Commit the output. Any failure here is fixed before the unique 2c attempt, not inside it. Do this read now if you have an Ada contact due anyway (≥ 5 min spacing); otherwise do it with the next one.
 - **R1, receipt:** the 2c launch template must carry `reservation` = {path, sha256} of the record actually in force. Without it the guard is inactive.
 - **R2, receipt:** the reservation record's `not_after` must cover the planned post-release idle check and the written hand-back, not just t0 + R.
+
+## Addendum 126 · 16:10 CET 20 Dec 2026 · Science ACCEPT on reservation rev 3 for owner consideration. A fresh in-job proof is required. Prepare the W1 variant (held). The owner decides
+
+The ruling is `reports/20261219-sci-packets/B4F_ADA_RESERVATION_DRAFT_R3_SCIENCE_RULING.md`.
+- Rev 3 is ready for the owner as a held draft.
+- **A fresh in-job proof is required**, because carry-over is not established. It needs owner authority, a new unique ID, T 95 / R 120 and zero retries. The planned R then becomes 63,228 GPU-s against 63,198.746 GPU-s remaining, so **at least 29.254 GPU-s more** plus overhead is needed.
+
+**Prepare, CPU only and held:** `ADA_RESERVATION_REQUEST_DRAFT.md` **rev 3a**, a copy of rev 3 with only the W1 table amended as the ruling specifies:
+- 22 Dec, 08:00–14:00 UTC, **six serial hourly slots**: fresh in-job proof → 2c → 3b → 4b → 5b → 6b, with 3b–6b subject to their existing holds;
+- total R 2,020 s, no spare hour; contact spacing, the checks, settlement and cleanup margins kept;
+- a note that the amended table needs written confirmation from the administrator;
+- "missed deadline = no start; redating grants no retry";
+- W2 unchanged.
+
+Also list in one table **every pre-receipt prerequisite** of ruling items 2–4, now required **before the first new receipt**, with its current status:
+- deployed exclusion, denial evidence and failure arrangements;
+- Local's acceptance of the final launcher and monitor;
+- L1 real readers, R1 binding and R2 coverage;
+- the pinned bundle, services, policy, cgroup delegation, monitor cadence and tolerances;
+- the F6 tolerance.
+
+No GPU, no contact, no spending. Add. 124 item 1 (the full trace and fixtures) continues.
