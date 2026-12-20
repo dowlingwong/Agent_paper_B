@@ -1,0 +1,26 @@
+{
+ "rep0-vs-rep1": {
+  "final_sha256_raw": {
+   "path": "final_sha256_raw",
+   "split": "6703078d4080382ea6cfe109bd4857bb082537549ea388f098abae9a3b80b1b0",
+   "uninterrupted": "f5401b9970b19b1d44a90ab00ba583e4c516899c299256c3ee7c7ad25627afbd"
+  },
+  "snapshot_hashes": {
+   "path": "snapshot_hashes.w10.json",
+   "split": "874567533c81c43cca01b095912f5fb38dc94f68d06e8fe74ca4d75461e31e98",
+   "uninterrupted": "0669676c17caf0b87e6478b0ecc05342e493879e4bd264536f3a9da4d9aa19b7"
+  }
+ },
+ "rep0-vs-rep2": {
+  "final_sha256_raw": {
+   "path": "final_sha256_raw",
+   "split": "a1095e85ffc1bac39f59566714eb1e00e619814bb0ea506a08801b3e2dfe6291",
+   "uninterrupted": "f5401b9970b19b1d44a90ab00ba583e4c516899c299256c3ee7c7ad25627afbd"
+  },
+  "snapshot_hashes": {
+   "path": "snapshot_hashes.w10.json",
+   "split": "f0ac97a927db9463be5b1ff025733e551ce51890f9d34ca392d86c9a154d2111",
+   "uninterrupted": "0669676c17caf0b87e6478b0ecc05342e493879e4bd264536f3a9da4d9aa19b7"
+  }
+ }
+}

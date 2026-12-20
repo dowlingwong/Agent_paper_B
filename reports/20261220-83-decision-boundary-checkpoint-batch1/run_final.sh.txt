@@ -1,0 +1,23 @@
+#!/bin/zsh
+# Local -83 batch 1: run the -83 tests on an archive export of the committed tree (CPU only).
+set -u
+W=/Users/wongdowling/Documents/agent_paper_B-workers/local
+D="$W/.scratch/local-83"
+SHA=$(cat "$D/code-commit.txt")
+T="$D/at-$SHA"
+OUT="$D/final-$SHA"
+PY="$W/.scratch/card40-venv/venv/bin/python"
+mkdir -p "$T" "$OUT"
+git -C "$W" archive "$SHA" -- . ':(exclude).gitmodules' | tar -x -C "$T"
+echo "tree export rc=$?"
+grep -rln "b4f_checkpoint" "$T/r1" "$T/tools" | sed "s#$T/##" > "$OUT/importers.txt"
+shasum -a 256 "$T/r1/c3/b4f_checkpoint.py" "$T/r1/tests/local_83_driver.py" "$T/r1/tests/local_83_compare.py" "$T/r1/tests/test_local_83_checkpoint.py" | sed "s#$T/##" > "$OUT/SHA256SUMS-code"
+export AR_HARNESS_ROOT="$D/h9"
+export LOCAL83_RESULTS="$OUT/results"
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1
+unset PYTHONPYCACHEPREFIX
+cd "$T"
+"$PY" -B -m pytest -p no:cacheprovider -v -rA r1/tests/test_local_83_checkpoint.py > "$OUT/test_local_83_checkpoint.log" 2>&1
+echo "rc=$?" >> "$OUT/test_local_83_checkpoint.log"
+tail -4 "$OUT/test_local_83_checkpoint.log"
+cat "$OUT/importers.txt"

@@ -1,0 +1,16 @@
+import json
+import sys
+from pathlib import Path
+
+root = Path(sys.argv[1])
+for p in sorted(root.glob("*.json")):
+    d = json.loads(p.read_text())
+    if p.name.startswith(("matched", "slowdown")):
+        print(f"{d['label']:22s} decisions={d['decisions']:2d} pauses={d['pauses']} first_div={d['first_divergence']} "
+              f"allowed={sorted(d['allowed_differences'])} ckpt_s={[round(x, 4) for x in d['checkpoint_seconds']]} "
+              f"ckpt_bytes={d['checkpoint_bytes']} setup_s={[round(x, 3) for x in d['segment_setup_seconds']]} "
+              f"full_run_s={round(d['full_run_seconds'], 3)} split_run_s={[round(x, 3) for x in d['split_run_seconds']]} "
+              f"wall_full={round(d.get('full_process_wall_s') or 0, 2)} wall_split={[round(x or 0, 2) for x in d.get('split_process_wall_s', [])]} "
+              f"score={d['score']:.6f} ended_on={d['ended_on']} w={d['w_final']} llm={d['llm_calls']}")
+    else:
+        print(p.name, json.dumps(d)[:400])

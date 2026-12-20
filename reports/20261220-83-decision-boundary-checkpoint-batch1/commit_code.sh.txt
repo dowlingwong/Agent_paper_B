@@ -1,0 +1,24 @@
+#!/bin/zsh
+# Local -83 batch 1: code commit on Compute's pinned tip with a private index (worktree index untouched).
+set -eu
+W=/Users/wongdowling/Documents/agent_paper_B-workers/local
+D="$W/.scratch/local-83"
+BASE=01e23e4ccfa5002f765b8bd9b762d991933b9725
+export GIT_INDEX_FILE="$D/code.index"
+rm -f "$GIT_INDEX_FILE"
+git -C "$W" read-tree "$BASE"
+add() {
+  b=$(git -C "$W" hash-object -w "$1")
+  git -C "$W" update-index --add --cacheinfo "100644,$b,$2"
+}
+add "$D/proto/b4f_checkpoint.py" r1/c3/b4f_checkpoint.py
+add "$D/indep/local_83_driver.py" r1/tests/local_83_driver.py
+add "$D/indep/local_83_compare.py" r1/tests/local_83_compare.py
+add "$D/indep/test_local_83_checkpoint.py" r1/tests/test_local_83_checkpoint.py
+add "$D/note/B4F_DECISION_BOUNDARY_CHECKPOINT_FEASIBILITY_20261220.md" docs/r1/proposals/B4F_DECISION_BOUNDARY_CHECKPOINT_FEASIBILITY_20261220.md
+tree=$(git -C "$W" write-tree)
+c=$(git -C "$W" commit-tree "$tree" -p "$BASE" -F "$D/code-msg.txt")
+unset GIT_INDEX_FILE
+echo "$c" > "$D/code-commit.txt"
+echo "commit $c"
+git -C "$W" diff --stat "$BASE" "$c"

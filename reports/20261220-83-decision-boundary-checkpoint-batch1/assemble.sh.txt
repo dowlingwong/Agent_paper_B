@@ -1,0 +1,37 @@
+#!/bin/zsh
+# Assemble the -83 batch 1 report onto origin/coord/local with a private index (worktree index untouched).
+set -eu
+W=/Users/wongdowling/Documents/agent_paper_B-workers/local
+D=/Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/local-83
+SHA=$(cat "$D/code-commit.txt")
+F="$D/final-$SHA"
+NAME=20261220-83-decision-boundary-checkpoint-batch1
+A="$D/art/dir"
+rm -rf "$A"; mkdir -p "$A/results"
+cp "$F/test_local_83_checkpoint.log" "$A/test_local_83_checkpoint-${SHA:0:9}.log"
+cp "$F/importers.txt" "$A/importers.txt"
+cp "$F/SHA256SUMS-code" "$A/SHA256SUMS-code"
+cp "$F"/results/*.json "$A/results/"
+python3 "$D/summarize.py" "$F/results" > "$A/summary.txt"
+for f in run_final.sh commit_code.sh assemble.sh summarize.py; do
+  cp "$D/$f" "$A/$f.txt"
+done
+( cd "$A" && find . -type f ! -name SHA256SUMS | sort | xargs shasum -a 256 ) > "$A/SHA256SUMS"
+BASE=$(git -C "$W" rev-parse origin/coord/local)
+export GIT_INDEX_FILE="$D/report.index"
+rm -f "$GIT_INDEX_FILE"
+git -C "$W" read-tree "$BASE"
+blob=$(git -C "$W" hash-object -w "$D/art/REPORT.md")
+git -C "$W" update-index --add --cacheinfo "100644,$blob,reports/$NAME.md"
+( cd "$A" && find . -type f | sort ) | while read -r rel; do
+  rel=${rel#./}
+  b=$(git -C "$W" hash-object -w "$A/$rel")
+  git -C "$W" update-index --add --cacheinfo "100644,$b,reports/$NAME/$rel"
+done
+tree=$(git -C "$W" write-tree)
+c=$(git -C "$W" commit-tree "$tree" -p "$BASE" -F "$D/report-msg.txt")
+unset GIT_INDEX_FILE
+echo "$c" > "$D/report-commit.txt"
+echo "base $BASE"
+echo "commit $c"
+git -C "$W" diff --stat "$BASE" "$c" | tail -3

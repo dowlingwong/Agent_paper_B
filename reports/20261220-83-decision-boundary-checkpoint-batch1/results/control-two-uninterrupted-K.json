@@ -1,0 +1,7 @@
+{
+ "decision_events": {
+  "path": "decision_events[12].payload.input_hash",
+  "uninterrupted": "54a863de808f9afe84b3014e66da7ab83946323b3dee081bbce50eeae6345bf9",
+  "split": "86e627c46168ff1a61406c258f927a3c4c7a0e114ee7e094d9d24d0e3d687a27"
+ }
+}
