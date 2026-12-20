@@ -2891,3 +2891,11 @@ The ruling is `reports/20261219-sci-packets/B4F_A100Q_DRAFT_SCIENCE_RULING.md`. 
 - **Stage 0 continues** where it is eligible: CPU, inactive, no access needed.
 - **Ada CPU A/S/δ: no attempt 3** (item 6). Keep both STOPs. A 606 / S 10 / δ 6 are provisional only. A/S/δ are to be revalidated on the intended A100 deployment before timing acceptance (item 7).
 - Without independent outer exclusion (item 2, dated site evidence), A100-Q clears **none of** containment and timing, equivalence or production. That route decision is with the owner, and the Coordinator has asked. Do not contact anyone.
+
+## Addendum 140 · 20:36 CET 20 Dec 2026 · Local -80 add. 47: ACCEPT WITH MINORS. Fix F1 and F2 (CPU, inactive)
+
+The review is Local `2ced8f97b`, at `4e0aa53a7`.
+- **F1:** `b4f_htcondor_limits.py:67` checks the layer-3 threshold against F, not `F + TAIL_S`. Fix it before the module renders any job.
+- **F2:** `b4f_runner.py:905-959` and `b4f_guards.py:1007-1048` are two settlement paths that record no accounting version. Fix them before any v2-t1 costs are compared across paths.
+
+Both stay inactive. Add the tests and commit, and a test-only re-check by Local will be enough. Keep each commit to ≤ 30 min.
