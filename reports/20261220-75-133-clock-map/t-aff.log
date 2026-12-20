@@ -1,0 +1,52 @@
+Sun Dec 20 17:47:39 UTC 2026
+01e23e4ccfa5002f765b8bd9b762d991933b9725
+ M r1/c3/b4f_runner.py
+ M r1/tests/test_b4f_timing_fixtures_r3.py
+?? r1/tests/local_80_add45_stub.py
+?? r1/tests/test_b4f_clock_map_133.py
+?? r1/tests/test_local_80_add45_controller.py
+.......................................................................F [ 46%]
+...F.................................................................... [ 93%]
+..........                                                               [100%]
+=================================== FAILURES ===================================
+______ test_check_ladder_arithmetic_matches_the_report_and_release_label _______
+
+    def test_check_ladder_arithmetic_matches_the_report_and_release_label():
+        for (T, Rr), row in (((24464.0, 24489.0), (23786, 24392, 24468, 28149)),
+                             ((30579.0, 30604.0), (29901, 30507, 30583, 34264))):
+            lad = L.make_ladder(0.0, T, Rr)
+            assert (lad.search_deadline, lad.audit_deadline, lad.F) == row[:3]
+            assert L.admission_reserve_gpu_s(lad) == row[3]
+            assert lad.F == lad.audit_deadline + L.RELEASE_S + lad.bounds.S_s + lad.bounds.delta_s
+            # the to_json "release_by" is F - delta; Science r4 item 1: worst-case release is F
+>           assert lad.to_json()["deadlines"]["release_by"]["span_s"] == lad.F - 6.0
+E           assert 24468.0 == (24468.0 - 6.0)
+E            +  where 24468.0 = Ladder(t0=0.0, T=24464.0, R=24489.0, t_acq=4.0, bounds=Bounds(A_s=606.0, S_s=10.0, delta_s=6.0), F=24468.0, hard_end=24489.0, audit_deadline=24392.0, search_deadline=23786.0).F
+
+r1/tests/test_local_80_add45_controller.py:266: AssertionError
+____________ test_check_scope_table_unknown_is_span_and_dead_entry _____________
+
+    def test_check_scope_table_unknown_is_span_and_dead_entry():
+        assert BC.scope_of("brand_new_cause") == "span"
+        # table entry budget_stop_overrun_attempt is unreachable: the budget_stop_ prefix is stripped first
+        assert BC.CAUSE_SCOPE["budget_stop_overrun_attempt"] == "unit"
+>       assert BC.scope_of("budget_stop_overrun_attempt") == "span"
+E       AssertionError: assert 'unit' == 'span'
+E         
+E         - span
+E         + unit
+
+r1/tests/test_local_80_add45_controller.py:309: AssertionError
+=============================== warnings summary ===============================
+r1/tests/test_b4f_ladder_r4.py: 80 warnings
+r1/tests/test_b4f_controller.py: 420 warnings
+r1/tests/test_b4f_timing_fixtures.py: 1692 warnings
+r1/tests/test_b4f_timing_fixtures_r2.py: 1680 warnings
+r1/tests/test_b4f_timing_fixtures_r3.py: 956 warnings
+  /Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/work-rbc-75-add116/r1/c3/a4_campaign_runner.py:544: DeprecationWarning: This process (pid=17030) is multi-threaded, use of fork() may lead to deadlocks in the child.
+    pid = os.fork()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+2 failed, 152 passed, 4828 warnings in 340.20s (0:05:40)
+exit 1
+Sun Dec 20 17:53:20 UTC 2026
