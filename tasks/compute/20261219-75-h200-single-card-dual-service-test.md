@@ -1937,3 +1937,26 @@ Local's single re-check (-80 add. 31/32) is next, on `1b9f63537`.
 4. If no route to the pinned image exists on Ada, report it; do not substitute.
 
 Then the scope wrapper in the deployed launch chain (residual 4). Valid receipt, 5-minute spacing, one loop, turns under 40 minutes. GPU proofs wait for the owner.
+
+## Addendum 97 · 07:30 CET 20 Dec 2026 · Sidecar runtime source accepted: freeze 50238e5a, tied to image @49dd9900. Build it. The CUDA-init check folds into the first GPU proof
+
+Received f9719771d.
+- There is no route to the pinned image on Ada, and nothing was substituted. Correct.
+- **The spacing breach is noted: 3 min 46 s.** Keep **≥ 5 min** between Ada contacts, every time. Put a timestamp check in the loop that refuses to contact sooner.
+
+**Coordinator choice: the committed `pip_freeze_trackp-gpu.txt` (SHA-256 `50238e5a…`) governs.**
+- It equals the in-image `VERSIONS` `trackp_gpu_freeze_sha256` from job 760181, which ran image @49dd9900. It has torch 2.6.0+cu124, and `env3_sorted_diff` is empty.
+- So the freeze is bound to the timing image by digest chain. Record that chain in 8h r3.
+
+**Build it now:**
+1. Create a hash-locked requirements file from that freeze: **exact versions**, with hashes taken from the official indexes. torch, and any other CUDA-specific wheel, comes from the cu124 index.
+   - Publish the lock file and its SHA-256.
+   - A package that has no wheel for Ada's Python or platform is a STOP to report. Do not substitute a version.
+2. Build `/data1/zli538/paperbc_ada_20261219/b4f/runtime/trackp-gpu-50238e5a/` with `--require-hashes --no-deps`, using the same Python minor version as the freeze (3.12). Bind its site-packages root digest (S2a).
+3. Run the C12 torch half: `LD_*` unset, no CUDA context. `import torch` and the version string must be exact. Also run `ldd` on `torch/lib/libtorch_cuda.so` and confirm that the CUDA libraries resolve from the wheel or the system, with no `LD_LIBRARY_PATH`.
+4. **The CUDA initialisation on driver 545 / CUDA 12.3** (minor-version compatibility) needs a GPU context. **It is not run separately.**
+   - It becomes the **first step inside the first approved GPU containment proof**: `torch.cuda.init()`, a tiny kernel, then a drain.
+   - If it fails, that proof STOPs and the sidecar runtime question goes back to Science.
+   - Record this in 8h r3 as a pre-entry check.
+
+Then the scope wrapper in the deployed launch chain (residual 4). Valid receipt, one loop, turns under 40 minutes.
