@@ -128,7 +128,9 @@ def test_in_job_alone_arms_the_deadman_without_the_external_path(tmp_path, monke
 
     def hold(seconds):
         armed = json.loads((run_dir / "armed.in_job.json").read_bytes())
-        assert armed["plan_sha256"] == digest and armed["F"] == plan.F and armed["pid"] == os.getpid()
+        assert armed["plan_sha256"] == digest and armed["F"] == plan.F
+        # add. 94: path 1 is a separate sentinel process; this job is its host
+        assert armed["process"] is True and armed["host_pid"] == os.getpid() and armed["pid"] != os.getpid()
         clock.offset = plan.F + 31 - time.time()  # the hold loop only; the dead-man runs on real time
 
     job = w.B4FContainmentProofJob(_cfg(tmp_path, run_dir, digest), hold=hold, clock=clock)

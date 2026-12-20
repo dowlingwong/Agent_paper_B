@@ -10,8 +10,14 @@ with LEAD_S = 4 and TAIL_S = 21, so T = R - 25.  The 25 s are added once: R is a
 
 Two independent pre-armed paths:
 
-* Path 1, in-job (``InJobDeadman``): a thread inside the job that, at F, terminates the job's own
-  session/process group and every descendant it has seen, then runs the bound release.
+* Path 1, in-job (``InJobDeadman``): an independent sentinel process (``tools/b4f_injob_sentinel.py``,
+  add. 93/94) armed by the job before any work, in its own session, with its own timer, outliving the
+  job; at F (or on host death) it terminates the job tree and settles through the bound commands.
+* Lane cgroup (add. 95, choice (a), plan field ``lane_cgroup``): the job runs in a job sub-cgroup of a
+  delegated cgroup v2 user scope; both paths sit outside it, terminate through ``cgroup.kill`` and
+  confirm the job subtree empty. Production admission on Linux refuses without it. Residual: a same-uid
+  workload can still kill a sentinel by pid or migrate itself out of the job sub-cgroup (both need
+  deliberate hostile code); each path is then the other's backstop.
 * Path 2, external (``tools/b4f_containment_watchdog.py``): a separate process started **before** the
   job, in its own session, outside the job's process tree.  It spawns the job itself into a new session,
   becomes a child subreaper on Linux (orphaned and re-``setsid`` workers re-parent to it), snapshots the
@@ -92,17 +98,19 @@ class Plan:
     drain_argv: tuple[str, ...]
     disabled_path: str | None   # proof mode only
     job_argv: tuple[str, ...]
+    lane_cgroup: bool = False   # add. 95: the job runs in a delegated cgroup v2 job sub-cgroup
 
     def to_json(self) -> dict[str, Any]:
         return {"schema": SCHEMA, "span": self.span, "R": self.R, "T": self.T, "t0": self.t0, "F": self.F,
                 "hard_end": self.hard_end, "lead_s": LEAD_S, "tail_s": TAIL_S,
                 "release_argv": list(self.release_argv), "drain_argv": list(self.drain_argv),
-                "disabled_path": self.disabled_path, "job_argv": list(self.job_argv)}
+                "disabled_path": self.disabled_path, "job_argv": list(self.job_argv),
+                "lane_cgroup": bool(self.lane_cgroup)}
 
 
 def make_plan(span: str, t0: float, *, job_argv: Iterable[str], release_argv: Iterable[str],
               drain_argv: Iterable[str] = (), T: float | None = None, disabled_path: str | None = None,
-              spans: Mapping[str, float] = PRICED_SPANS_R) -> Plan:
+              spans: Mapping[str, float] = PRICED_SPANS_R, lane_cgroup: bool = False) -> Plan:
     if span not in spans:
         raise ContainmentError(f"unknown priced span {span!r}")
     if disabled_path is not None and disabled_path not in PATHS:
@@ -119,7 +127,7 @@ def make_plan(span: str, t0: float, *, job_argv: Iterable[str], release_argv: It
     if F + TAIL_S > hard_end + 1e-9:
         raise ContainmentError("F + TAIL_S exceeds t0 + R")
     return Plan(span, R, T, float(t0), F, hard_end, release_argv, tuple(map(str, drain_argv)),
-                disabled_path, job_argv)
+                disabled_path, job_argv, bool(lane_cgroup))
 
 
 def _canon(obj: Any) -> bytes:
@@ -154,8 +162,10 @@ def load_plan(run_dir: Path, digest: str) -> Plan:
     d = json.loads(data)
     if d.get("schema") != SCHEMA or d.get("lead_s") != LEAD_S or d.get("tail_s") != TAIL_S:
         raise ContainmentError("plan schema/constants mismatch")
+    if not isinstance(d.get("lane_cgroup"), bool):
+        raise ContainmentError("plan does not bind lane_cgroup (add. 95)")
     p = Plan(d["span"], d["R"], d["T"], d["t0"], d["F"], d["hard_end"], tuple(d["release_argv"]),
-             tuple(d["drain_argv"]), d["disabled_path"], tuple(d["job_argv"]))
+             tuple(d["drain_argv"]), d["disabled_path"], tuple(d["job_argv"]), d["lane_cgroup"])
     if abs(p.F - (p.t0 + LEAD_S + p.T)) > 1e-6 or p.F + TAIL_S > p.hard_end + 1e-6:
         raise ContainmentError("plan arithmetic mismatch")
     return p
@@ -257,6 +267,131 @@ def _sid(pid: int) -> int | None:
         return None
 
 
+# ---------------------------------------------------------------- lane cgroup (add. 95, choice (a))
+# The job runs in a job sub-cgroup of a delegated cgroup v2 user scope (``systemd-run --user --scope
+# -p Delegate=yes``). Both paths sit outside it, each in its own process: path 2 in the scope itself,
+# path 1 in its own sibling leaf. Each path terminates through ``cgroup.kill`` and confirms
+# ``cgroup.procs`` (the whole job subtree) empty and ``cgroup.events`` unpopulated on repeated fresh reads;
+# start-identity tracking stays the secondary record. Membership no longer depends on the host, the
+# session or the process group, so a double-fork + setsid orphan stays a member after host death.
+
+CGROUP_FS = Path("/sys/fs/cgroup")
+JOB_CGROUP_RECORD = "cgroup.job.json"
+_LINUX = sys.platform.startswith("linux")
+
+
+def cgroup_names(digest: str) -> tuple[str, str]:
+    """(job sub-cgroup, path 1 sentinel leaf), both bound to the plan digest."""
+    return f"b4f-job-{digest[:16]}", f"b4f-p1-{digest[:16]}"
+
+
+def cgroup_of(pid: int | str = "self") -> Path | None:
+    """The cgroup v2 directory of ``pid`` (``/proc/PID/cgroup`` line ``0::``), or None."""
+    try:
+        text = Path(f"/proc/{pid}/cgroup").read_text()
+    except OSError:
+        return None
+    for line in text.splitlines():
+        if line.startswith("0::"):
+            rel = line[3:].strip()
+            if not rel.startswith("/") or rel.endswith("(deleted)"):
+                return None
+            return CGROUP_FS / rel.lstrip("/")
+    return None
+
+
+def _under(path: Path, ancestor: Path) -> bool:
+    return path == ancestor or ancestor in path.parents
+
+
+def cgroup_tree_procs(cg: Path) -> list[int] | None:
+    """Every pid in ``cg`` and its descendant cgroups (``cgroup.procs``), or None if unreadable."""
+    out: list[int] = []
+    try:
+        for d, _, files in os.walk(cg):
+            if "cgroup.procs" in files:
+                out += [int(x) for x in (Path(d) / "cgroup.procs").read_text().split()]
+    except (OSError, ValueError):
+        return None
+    if not (Path(cg) / "cgroup.procs").exists():
+        return None
+    return sorted(set(out))
+
+
+def cgroup_populated(cg: Path) -> bool | None:
+    try:
+        for line in (Path(cg) / "cgroup.events").read_text().splitlines():
+            k, _, v = line.partition(" ")
+            if k == "populated":
+                return v.strip() != "0"
+    except OSError:
+        pass
+    return None
+
+
+def cgroup_kill(cg: Path) -> bool:
+    """SIGKILL every process of ``cg`` and its descendants, atomically against forks (kernel >= 5.14)."""
+    try:
+        with open(Path(cg) / "cgroup.kill", "w") as fh:
+            fh.write("1")
+        return True
+    except OSError:
+        return False
+
+
+def cgroup_empty(cg: Path) -> bool:
+    """Fail closed: empty only if cgroup.procs is readable and empty over the subtree and unpopulated."""
+    return cgroup_tree_procs(cg) == [] and cgroup_populated(cg) is False
+
+
+def enter_cgroup(cg: Path) -> None:
+    """Move the calling process into ``cg`` (used as the job's preexec and by the sentinel)."""
+    with open(Path(cg) / "cgroup.procs", "w") as fh:
+        fh.write("0")
+
+
+def prepare_job_cgroup(run_dir: Path, digest: str) -> dict[str, Any]:
+    """Create the job sub-cgroup below the caller's (delegated) cgroup and record it once (O_EXCL).
+
+    Called by whoever spawns the job: path 2, or the proof harness when path 2 is disabled. Refuses
+    (ContainmentError) without cgroup v2, without a writable delegated parent, if the sub-cgroup exists
+    already, or if ``cgroup.kill`` is unavailable."""
+    if not (CGROUP_FS / "cgroup.controllers").exists():
+        raise ContainmentError("lane cgroup: no cgroup v2 hierarchy")
+    base = cgroup_of("self")
+    if base is None or not os.access(base, os.W_OK) or not os.access(base / "cgroup.procs", os.W_OK):
+        raise ContainmentError(f"lane cgroup: the caller's cgroup {base} is not a writable delegated parent")
+    job = base / cgroup_names(digest)[0]
+    try:
+        os.mkdir(job, 0o755)
+    except OSError as exc:
+        raise ContainmentError(f"lane cgroup: cannot create the job sub-cgroup {job}: {exc}") from exc
+    if not (job / "cgroup.kill").exists():
+        raise ContainmentError("lane cgroup: cgroup.kill is unavailable")
+    if not cgroup_empty(job):
+        raise ContainmentError("lane cgroup: the new job sub-cgroup is not empty")
+    rec = {"base": str(base), "job": str(job), "plan_sha256": digest, "creator_pid": os.getpid(),
+           "creator_start": start_identity(os.getpid())}
+    _write_excl(Path(run_dir) / JOB_CGROUP_RECORD, _canon(rec), 0o444)
+    return rec
+
+
+def load_job_cgroup(run_dir: Path, digest: str) -> tuple[Path, Path]:
+    """(job sub-cgroup, delegated parent) from the record, checked against the digest and the layout."""
+    try:
+        rec = json.loads((Path(run_dir) / JOB_CGROUP_RECORD).read_bytes())
+    except (OSError, ValueError) as exc:
+        raise ContainmentError("lane cgroup: no job sub-cgroup record") from exc
+    if not isinstance(rec, dict) or rec.get("plan_sha256") != digest:
+        raise ContainmentError("lane cgroup: the job sub-cgroup record names another plan")
+    job, base = Path(str(rec.get("job"))), Path(str(rec.get("base")))
+    if job.name != cgroup_names(digest)[0] or job.parent != base or not _under(base, CGROUP_FS):
+        raise ContainmentError("lane cgroup: the job sub-cgroup record has the wrong layout")
+    if not (job / "cgroup.kill").exists():
+        raise ContainmentError("lane cgroup: cgroup.kill is unavailable on the job sub-cgroup")
+    return job, base
+
+
 class TreeTracker:
     """Tracks every process ever seen in the job tree, keyed by (pid, start identity).
 
@@ -264,8 +399,9 @@ class TreeTracker:
     process group, plus processes re-parented to ``reaper_pid`` (the watchdog as subreaper).
     """
 
-    def __init__(self, root_pid: int, sid: int, reaper_pid: int | None = None):
+    def __init__(self, root_pid: int, sid: int, reaper_pid: int | None = None, cgroup: Path | None = None):
         self.root_pid, self.sid, self.reaper_pid = root_pid, sid, reaper_pid
+        self.cgroup = cgroup  # add. 95: the job sub-cgroup; every process in its subtree is a member
         self.seen: dict[int, str] = {}
         self.exclude = {os.getpid()}
         self.uniq_seen: set[int] = set()  # Darwin: unique ids of members ever seen
@@ -296,6 +432,8 @@ class TreeTracker:
                 continue
             if pgid == self.sid or _sid(pid) == self.sid:
                 members.add(pid)
+        if self.cgroup is not None:  # add. 95: kernel membership, independent of host, session and group
+            members.update(p for p in (cgroup_tree_procs(self.cgroup) or []) if p not in self.exclude)
         if not _HAVE_PROC:  # Darwin development backend: follow parent unique ids to a fixpoint (F3)
             uniq = {pid: _darwin_uniq(pid) for pid, _, _ in rows if pid not in self.exclude}
             known = self.uniq_seen | {uniq[p][0] for p in members if uniq.get(p)}
@@ -413,6 +551,10 @@ def terminate_tree(tracker: TreeTracker, clock: Callable[[], float] = time.time)
             break
         time.sleep(0.05)
     end_by = t_start + GRACE_S + ESCALATION_S
+    cg = tracker.cgroup
+    cg_rec: dict[str, Any] | None = None
+    if cg is not None:  # add. 95: the kernel kills the whole job subtree at once, forks included
+        cg_rec = {"path": str(cg), "kill_at": clock(), "kill_ok": cgroup_kill(cg)}
     frozen_n, sweeps = -1, 0
     while clock() < end_by:  # freeze to a fixpoint: no new member appears between two scans
         reap_children()
@@ -426,9 +568,12 @@ def terminate_tree(tracker: TreeTracker, clock: Callable[[], float] = time.time)
         time.sleep(0.01)
     empty_scans, left = 0, []
     while clock() < end_by:
+        if cg is not None:
+            cgroup_kill(cg)
         left = _sweep(tracker, signal.SIGKILL, end_by, clock)
-        if left:
+        if left or (cg is not None and not cgroup_empty(cg)):
             empty_scans = 0
+            time.sleep(0.01)
             continue
         empty_scans += 1
         if empty_scans >= EMPTY_SCANS:
@@ -437,13 +582,21 @@ def terminate_tree(tracker: TreeTracker, clock: Callable[[], float] = time.time)
     reap_children()
     tracker.snapshot()
     left = tracker.alive()  # fresh
-    if left:
+    cg_empty = True
+    if cg is not None:
+        cg_empty = cgroup_empty(cg)  # fresh
+        cg_rec.update(empty=cg_empty, procs_left=cgroup_tree_procs(cg), populated=cgroup_populated(cg))
+    if left or not cg_empty:
         empty_scans = 0
     end = clock()
     # add. 92 proof standard: timestamped evidence (TERM at F; whole tree gone by F + 5).
-    return {"tracked": sorted(tracker.seen), "left": left, "empty": not left and empty_scans >= EMPTY_SCANS,
-            "empty_scans": empty_scans, "freeze_sweeps": sweeps,
-            "terminate_s": round(end - t_start, 3), "term_at": t_start, "confirmed_at": end}
+    out = {"tracked": sorted(tracker.seen), "left": left,
+           "empty": not left and cg_empty and empty_scans >= EMPTY_SCANS,
+           "empty_scans": empty_scans, "freeze_sweeps": sweeps,
+           "terminate_s": round(end - t_start, 3), "term_at": t_start, "confirmed_at": end}
+    if cg_rec is not None:
+        out["cgroup"] = cg_rec
+    return out
 
 
 def run_bounded(argv: tuple[str, ...], timeout_s: float) -> dict[str, Any]:
@@ -524,6 +677,9 @@ def settle(run_dir: Path, path: str, plan: Plan, digest: str, reason: str, term:
         "release_confirmed_by_term+18": t is not None and bool(release.get("ok"))
         and release.get("done_at", math.inf) <= t + GRACE_S + ESCALATION_S + DRAIN_S + CONFIRM_S + 1e-6,
     }
+    if plan.lane_cgroup:  # add. 95: terminated through cgroup.kill, job subtree confirmed empty
+        cgr = term.get("cgroup") or {}
+        phases["lane_cgroup_killed_and_empty"] = bool(cgr.get("kill_ok")) and cgr.get("empty") is True
     within_R = end + SKEW_BILLING_S <= plan.hard_end + 1e-9
     rec = {"schema": SETTLEMENT_SCHEMA, "path": path, "plan_sha256": digest, "reason": reason,
            "F": plan.F, "hard_end": plan.hard_end,
@@ -589,7 +745,7 @@ class InJobDeadman:
             os.close(rfd)
         self._ctl = wfd
         try:
-            rec = wait_armed(self.run_dir, "in_job", timeout_s)
+            rec = wait_armed(self.run_dir, "in_job", timeout_s, proc=self.proc)
         except ContainmentError:
             self.proc.kill()
             raise
@@ -627,7 +783,8 @@ def start_external_watchdog(run_dir: Path, digest: str, python: str = sys.execut
                             stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
 
-def wait_armed(run_dir: Path, path: str, timeout_s: float = 10.0) -> dict[str, Any]:
+def wait_armed(run_dir: Path, path: str, timeout_s: float = 10.0,
+               proc: subprocess.Popen | None = None) -> dict[str, Any]:
     p = Path(run_dir) / f"armed.{path}.json"
     end = time.time() + timeout_s
     while time.time() < end:
@@ -636,6 +793,8 @@ def wait_armed(run_dir: Path, path: str, timeout_s: float = 10.0) -> dict[str, A
                 return json.loads(p.read_bytes())
             except ValueError:
                 pass
+        if proc is not None and proc.poll() is not None:
+            raise ContainmentError(f"path {path} refused to arm (exit {proc.returncode})")
         time.sleep(0.05)
     raise ContainmentError(f"path {path} did not arm within {timeout_s} s")
 
@@ -651,6 +810,13 @@ def admit(run_dir: Path, digest: str, *, production: bool = True) -> dict[str, A
         raise ContainmentError("proof-mode plan (a path disabled) is not admissible for production")
     if production and not plan.drain_argv:
         raise ContainmentError("a production plan needs a bound drain_argv (add. 93 F9)")
+    job_cg = None
+    if plan.lane_cgroup:  # add. 95: refuse unless the job sub-cgroup exists, is empty and has cgroup.kill
+        job_cg, _ = load_job_cgroup(Path(run_dir), digest)
+        if not cgroup_empty(job_cg):
+            raise ContainmentError("lane cgroup: the job sub-cgroup is not empty before admission")
+    elif production and _LINUX:
+        raise ContainmentError("production on Linux (Ada) needs the lane cgroup (add. 95): plan lane_cgroup")
     if plan.disabled_path != "external":
         armed = json.loads((Path(run_dir) / "armed.external.json").read_bytes())
         if armed.get("plan_sha256") != digest:
@@ -660,6 +826,6 @@ def admit(run_dir: Path, digest: str, *, production: bool = True) -> dict[str, A
     elif production:
         raise ContainmentError("admission refuses without both paths")
     rec = {"admitted": True, "plan_sha256": digest, "F": plan.F, "span": plan.span,
-           "disabled_path": plan.disabled_path}
+           "disabled_path": plan.disabled_path, "lane_cgroup": None if job_cg is None else str(job_cg)}
     _write_excl(Path(run_dir) / "admitted.json", _canon(rec), 0o444)
     return rec

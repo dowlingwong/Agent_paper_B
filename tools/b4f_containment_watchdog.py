@@ -62,9 +62,19 @@ def main(argv: list[str]) -> int:
     F = plan.F  # immutable from here on
     reaper = _subreaper()
     me = os.getpid()
+    job_cg = None
+    if plan.lane_cgroup:  # add. 95: the job sub-cgroup exists before arming, or this path never arms
+        try:
+            job_cg = Path(C.prepare_job_cgroup(run_dir, digest)["job"])
+        except (OSError, C.ContainmentError) as exc:
+            C._write_excl(run_dir / "refused.external.json",
+                          C._canon({"path": "external", "pid": me, "error": f"{type(exc).__name__}: {exc}"}), 0o444)
+            return 4
     C._write_excl(run_dir / "armed.external.json",
                   C._canon({"path": "external", "pid": me, "start": C.start_identity(me),
-                            "sid": os.getsid(0), "plan_sha256": digest, "F": F, "subreaper": reaper}), 0o444)
+                            "sid": os.getsid(0), "plan_sha256": digest, "F": F, "subreaper": reaper,
+                            "own_cgroup": None if job_cg is None else str(C.cgroup_of("self")),
+                            "job_cgroup": None if job_cg is None else str(job_cg)}), 0o444)
     admitted = run_dir / "admitted.json"
     while not admitted.exists():
         if time.time() >= F:
@@ -84,11 +94,17 @@ def main(argv: list[str]) -> int:
         job = subprocess.Popen(list(plan.job_argv), start_new_session=True, close_fds=True,
                                stdin=subprocess.DEVNULL, stdout=out, stderr=subprocess.STDOUT,
                                env={**os.environ, "B4F_CONTAINMENT_RUN_DIR": str(run_dir),
-                                    "B4F_CONTAINMENT_PLAN_SHA256": digest})
-        tracker = C.TreeTracker(job.pid, job.pid, reaper_pid=me if reaper else None)
+                                    "B4F_CONTAINMENT_PLAN_SHA256": digest},
+                               # add. 95: the job enters its sub-cgroup before exec, so before any fork
+                               preexec_fn=None if job_cg is None else (lambda: C.enter_cgroup(job_cg)))
+        tracker = C.TreeTracker(job.pid, job.pid, reaper_pid=me if reaper else None, cgroup=job_cg)
         leader_start = C.start_identity(job.pid)
+        leader_cg = None if job_cg is None else C.cgroup_of(job.pid)
         C._write_excl(run_dir / "job.external.json",
-                      C._canon({"leader_pid": job.pid, "leader_start": leader_start, "sid": job.pid}), 0o444)
+                      C._canon({"leader_pid": job.pid, "leader_start": leader_start, "sid": job.pid,
+                                "leader_cgroup": None if leader_cg is None else str(leader_cg)}), 0o444)
+        if job_cg is not None and leader_cg != job_cg and C.child_status(job.pid) is None:
+            raise C.ContainmentError(f"lane cgroup: the job leader is in {leader_cg}, not {job_cg}")
         while time.time() < F:
             _exclude_sentinel(run_dir, tracker, job.pid, leader_start)
             tracker.snapshot()

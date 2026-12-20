@@ -46,14 +46,33 @@ def main(argv: list[str]) -> int:
     me = os.getpid()
     if C.start_identity(host_pid) != host_start:
         return 3  # the host is already gone: never arm on a reused pid
-    tracker = C.TreeTracker(host_pid, os.getsid(host_pid))
+    job_cg = own_cg = None
+    if plan.lane_cgroup:  # add. 95: leave the job sub-cgroup for an own sibling leaf before arming
+        try:
+            job_cg, base = C.load_job_cgroup(run_dir, digest)
+            host_cg = C.cgroup_of(host_pid)
+            if host_cg is None or not C._under(host_cg, job_cg):
+                raise C.ContainmentError(f"lane cgroup: the host is in {host_cg}, not in {job_cg}")
+            own_cg = base / C.cgroup_names(digest)[1]
+            os.mkdir(own_cg, 0o755)
+            C.enter_cgroup(own_cg)
+            now_cg = C.cgroup_of("self")
+            if now_cg != own_cg or C._under(now_cg, job_cg):
+                raise C.ContainmentError(f"lane cgroup: the sentinel is in {now_cg}, not in {own_cg}")
+        except (OSError, C.ContainmentError) as exc:
+            C._write_excl(run_dir / "refused.in_job.json",
+                          C._canon({"path": "in_job", "pid": me, "error": f"{type(exc).__name__}: {exc}"}), 0o444)
+            return 4
+    tracker = C.TreeTracker(host_pid, os.getsid(host_pid), cgroup=job_cg)
     tracker.seen[host_pid] = host_start
     tracker.exclude = {me}
     tracker.snapshot()
     C._write_excl(run_dir / "armed.in_job.json",
                   C._canon({"path": "in_job", "process": True, "pid": me, "start": C.start_identity(me),
                             "sid": os.getsid(0), "host_pid": host_pid, "host_start": host_start,
-                            "host_sid": tracker.sid, "plan_sha256": digest, "F": F}), 0o444)
+                            "host_sid": tracker.sid, "plan_sha256": digest, "F": F,
+                            "job_cgroup": None if job_cg is None else str(job_cg),
+                            "own_cgroup": None if own_cg is None else str(own_cg)}), 0o444)
     reason, error = "deadline", None
     try:
         while True:

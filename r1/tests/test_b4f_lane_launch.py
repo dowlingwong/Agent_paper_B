@@ -458,7 +458,8 @@ def test_add88_wrapper_arms_the_in_job_deadman_before_any_work(tmp_path, monkeyp
     assert armed_before_lane == [True] and seen == [True] * 4
     armed = json.loads((Path(w.containment["run_dir"]) / "armed.in_job.json").read_bytes())
     assert armed["plan_sha256"] == w.containment["plan_sha256"] and armed["F"] == w.containment["F"]
-    assert armed["pid"] == os.getpid()
+    # add. 94: path 1 is a separate sentinel process; the wrapper is its host
+    assert armed["process"] is True and armed["host_pid"] == os.getpid() and armed["pid"] != os.getpid()
     receipt = json.loads((session.attempts_root / "digits_mlp__s11300001__a01" / "wrapper.json").read_text())
     assert receipt["containment"]["plan_sha256"] == w.containment["plan_sha256"]
     assert receipt["containment"]["in_job_armed"] == armed
