@@ -573,6 +573,114 @@ def test_n1_call_with_no_answer_is_sealed_by_the_manager(monkeypatch):
     assert json.loads(bytes.fromhex(failed["attempts"][0]["wire"]))["max_tokens"] == 1024
 
 
+# ------------------------- real-object finding (add. 79): SDK-raised length stop and HTTP status errors
+
+class LengthFinishReasonError(Exception):
+    """Same name as openai 2.36.0's: ``parse`` raises it after the response hooks have run."""
+
+
+class InternalServerError(Exception):
+    def __init__(self, status_code):
+        super().__init__(f"Error code: {status_code}")
+        self.status_code = status_code
+
+
+class RaisingChat(Chat):
+    """The schema path of the real stack: the reply bytes reach the response hooks, then the SDK
+    raises (``LengthFinishReasonError`` for a length stop, a status error for a non-200 reply)."""
+
+    def __init__(self, replies, sent, raise_with, status=200):
+        super().__init__(replies, sent)
+        self.raise_with, self.status = raise_with, status
+
+    def invoke(self, messages, **kwargs):
+        body = dict(messages=[dict(role="user", content=str(m)) for m in messages],
+                    model="proposer.gguf", temperature=0.2, seed=7, **self.extra_body, **kwargs)
+        self.sent.append(dict(self.extra_body, **kwargs))
+        msg = self.replies.pop(0)
+        http = self.client.root.http
+        wire = json.dumps(body, separators=(",", ":"), ensure_ascii=False).encode()
+        for hook in http.event_hooks["request"]:
+            hook(Req(wire))
+        for hook in http.event_hooks["response"]:
+            hook(Resp(self.status, msg.raw))
+        if self.raise_with is None:
+            return msg
+        raise self.raise_with()
+
+
+def test_sdk_length_stop_is_an_invalid_call_from_the_raw_bytes():
+    sink = []
+    chat = P.OptionBChat(RaisingChat([Msg(GOOD, "length", y=1024)], [], LengthFinishReasonError), sink)
+    out = chat.invoke(["m"])
+    assert out.content == ""
+    rec, = sink
+    assert (rec["finish_reason"], rec["length"], rec["invalid_call"], rec["completion_tokens"]) == (
+        "length", True, True, 1024)
+    assert rec["transport_attempts"] == 1 and rec["attempts"][0]["status"] == 200
+
+
+@pytest.mark.parametrize("msg", [
+    Msg(GOOD, "stop", y=40),                 # the raw bytes do not say length
+    Msg(GOOD, "length", y=1500),             # the limit was not enforced
+    Msg(GOOD, "length", usage=False),        # no usage
+])
+def test_sdk_length_stop_must_be_proven_by_the_raw_bytes(msg):
+    sink = []
+    with pytest.raises(ValueError):
+        P.OptionBChat(RaisingChat([msg], [], LengthFinishReasonError), sink).invoke(["m"])
+    assert sink == []
+
+
+def test_other_sdk_error_after_a_200_is_not_turned_into_an_invalid_call():
+    sink = []
+    with pytest.raises(KeyError):
+        P.OptionBChat(RaisingChat([Msg(GOOD, "length", y=1024)], [], KeyError), sink).invoke(["m"])
+    assert sink == []
+
+
+def test_http_status_error_keeps_the_sdk_error_and_its_attempt():
+    sink = []
+    bad = Msg("", "stop", raw=b'{"error":{"code":503}}')
+    chat = P.OptionBChat(RaisingChat([bad], [], lambda: InternalServerError(503), status=503), sink)
+    with pytest.raises(InternalServerError):  # the harness classifies it server_5xx and retries
+        chat.invoke(["m"])
+    assert sink == []
+    chat._inner.raise_with, chat._inner.status = None, 200
+    chat._inner.replies.append(Msg(GOOD, "stop"))
+    chat.invoke(["m"])  # the bounded transport retry
+    rec, = sink
+    assert [a["status"] for a in rec["attempts"]] == [503, 200]
+    assert bytes.fromhex(rec["attempts"][0]["raw"]) == b'{"error":{"code":503}}'
+
+
+def test_http_status_error_must_match_the_status_on_the_wire():
+    sink = []
+    bad = Msg("", "stop", raw=b'{"error":{"code":503}}')
+    chat = P.OptionBChat(RaisingChat([bad], [], lambda: InternalServerError(500), status=503), sink)
+    with pytest.raises(ValueError):
+        chat.invoke(["m"])
+
+
+def test_manager_sdk_length_stop_is_invalid_and_the_campaign_continues(monkeypatch):
+    sent = []
+    replies = [Msg(GOOD, "length", y=1024), Msg(GOOD, "stop")]
+
+    def build(config, temperature, seed=None, **kw):
+        head = replies[0]
+        return RaisingChat(replies, sent, LengthFinishReasonError if head.response_metadata[
+            "finish_reason"] == "length" else None)
+
+    mgr, _ = _manager(monkeypatch, [])
+    monkeypatch.setattr(lgm, "_build_chat_model", build)
+    cut = mgr.propose_next_trial(_status(0), None, NODE)
+    ok = mgr.propose_next_trial(_status(1), None, NODE)
+    assert cut.extra["parse_failed"] and cut.objective == "" and cut.extra["llm_call"]["length"]
+    assert ok.extra["structured_edit"]["new"] == "128"
+    assert [c["invalid_proposal"] for c in mgr.proposal_calls] == [True, False]
+    assert mgr.failed_call_attempts == []
+
+
 def test_n3_guard_limit_must_be_an_int():
     with pytest.raises(ValueError):
         P.ingress_guard(b'{"max_tokens":128}', limit=128.0)

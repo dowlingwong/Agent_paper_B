@@ -216,6 +216,48 @@ def tap_client(llm, tap):
     return llm.model_copy(update={"root_client": root, "client": root.chat.completions})
 
 
+def _status_of(exc):
+    """The HTTP status an SDK status error carries (``openai.APIStatusError.status_code``)."""
+    code = getattr(exc, "status_code", None)
+    if not isinstance(code, int):
+        code = getattr(getattr(exc, "response", None), "status_code", None)
+    return code if isinstance(code, int) else None
+
+
+def _is_length_stop(exc):
+    """openai 2.36.0 ``LengthFinishReasonError`` (raised by ``parse`` on a length stop)."""
+    return any(cls.__name__ == "LengthFinishReasonError" for cls in type(exc).__mro__)
+
+
+class _LengthStopMessage:
+    """The invalid-call message for a length stop the SDK refused to parse.
+
+    Built only from the sealed raw response bytes: no content (the frozen parser can never see a
+    partial prefix), and the finish reason and token usage exactly as the server sent them.
+    """
+
+    def __init__(self, reason, x, y):
+        self.content = ""
+        self.response_metadata = {"finish_reason": reason,
+                                  "token_usage": {"prompt_tokens": x, "completion_tokens": y,
+                                                  "total_tokens": x + y}}
+        self.usage_metadata = {"input_tokens": x, "output_tokens": y, "total_tokens": x + y}
+
+    def model_copy(self, update):
+        check(set(update) == {"content"} and update["content"] == "")
+        return self
+
+
+def _length_stop_message(raw):
+    body = _strict(raw)
+    check(type(body) is dict and type(body.get("choices")) is list and len(body["choices"]) == 1)
+    choice, usage = body["choices"][0], body.get("usage")
+    check(type(choice) is dict and choice.get("finish_reason") == "length" and type(usage) is dict)
+    x, y = usage.get("prompt_tokens"), usage.get("completion_tokens")
+    check(type(x) is int and type(y) is int)
+    return _LengthStopMessage("length", x, y)
+
+
 def _usage(response):
     meta = getattr(response, "response_metadata", None) or {}
     usage = meta.get("token_usage") or {}
@@ -256,8 +298,23 @@ class OptionBChat:
             if tap.refused:  # the SDK may wrap the hook's refusal; never let it look like transport
                 raise ValueError(f"§4F ingress guard refused the request: {tap.refused}") from exc
             tap.abandon()  # a transport failure; the harness's bounded retry may call invoke again
-            check(len(tap.exchanges) == start)
-            raise
+            answered = tap.exchanges[start:]
+            if not answered:
+                raise
+            check(len(answered) == 1)
+            sent, = answered
+            if sent["status"] != 200:
+                # An HTTP error status (e.g. 503): the SDK raised its own status error. Re-raise it
+                # unchanged so the harness classifies it (server_5xx) and logs the true type; the
+                # attempt (wire, status, raw bytes) stays in ``tap.attempts`` for the call record.
+                check(_status_of(exc) == sent["status"])
+                raise
+            if not _is_length_stop(exc):
+                raise
+            # Schema path: langchain-openai sends ``response_format`` through the SDK's ``parse``,
+            # which raises LengthFinishReasonError on ``finish_reason == "length"`` before any
+            # message exists. Option (b) makes that an invalid call, decided from the raw bytes.
+            response = _length_stop_message(sent["raw"])
         new = tap.exchanges[start:]
         check(tap.refused is None and tap.pending is None and len(new) == 1)
         sent, = new
