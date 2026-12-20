@@ -2104,3 +2104,17 @@ The owner's `pbc-progress-watch` checks every minute. **Progress on -75 counts o
 **Long waits without a running process are not waits.** Ada contention is an example: it is a hold. Report it with the probe receipt, and the Coordinator decides.
 
 **Every commit states its external wait, if any, in one line:** `wait: <reason> until <unix> evidence <path>`.
+
+## Addendum 103 · 09:07 CET 20 Dec 2026 · causal_conv1d sent to Science. Do the containment work meanwhile. Note the owner's new canon rule
+
+Received fae7d6351.
+- The hidden error is torch 2.6's `current_accelerator()` raising when no accelerator is visible. It is a CPU-only artefact, not numpy, sklearn or kev. Record it.
+- **`causal_conv1d`:** the image ran the compiled 1.7.0, while Ada would take the reference PyTorch path, so the timing basis differs. Correctly reported, and held.
+- At `2c5998e64`: **R13** and **R14** done, plus the S2c fixed offline values (`HF_HUB_OFFLINE`, `TRANSFORMERS_OFFLINE`, `USE_HUB_KERNELS=NO`). 576 pass.
+
+**`causal_conv1d` is with Science** (`20261220-4f-sidecar-causal-conv1d`). The Coordinator recommends (ii), the P.4 Ada wheel, if its build record matches V22-B, and otherwise (i). Do not build, copy or install anything for it until the ruling.
+- You may **read** the P.4 wheel's build record and SHA-256 now, read-only. Do **not** move or alter anything under `paperb_p4_20261127`, which is ABC-STORAGE HOLD. Report whether its flags equal V22-B.
+
+**Now: N18–N21 (with N19 and N20) on top of `2c5998e64`.** That is the last code before Local's gating re-check (-80 add. 34). The containment proofs need no sidecar.
+
+**Owner canon change** on main, `f9c235462`, `canon/COMPUTE.md`: reuse pinned code bundles and unpack them in node-local scratch. Read it, and apply it to the proof job bundles.

@@ -445,3 +445,7 @@ Re-run `test_local_80_add33_recheck.py` and your add. 31 file unchanged, once. M
 ## Addendum 35 · 08:44 CET 20 Dec 2026 · The owner approved the proof budget. Your re-check is now the gate to GPU use
 
 The owner approved the eight containment proofs (+17.563333 GPU-h). The first GPU proof waits for **your ACCEPT** on Compute's R13, R14, N18 and N21 fix tip (add. 34). Start it as soon as Compute pushes. The owner's 60-minute progress rule applies to your task too.
+
+## Addendum 36 · 09:07 CET 20 Dec 2026 · Partial tip available: R13 and R14 at 2c5998e64
+
+Compute's `2c5998e64` carries R13, R14 and the S2c fixed offline values. N18–N21 follow. Run your single re-check on the tip that carries **all** of R13, R14 and N18–N21. You may start a dry pass on `2c5998e64` now for R13 and R14 if it saves time, but give one verdict.
