@@ -1,0 +1,3 @@
+FAILED r1/tests/test_b4f_controller.py::test_runner_link_unit_or_span_scope_arm_cause_stops_the_unit_at_once[pin_drift-unit]
+FAILED r1/tests/test_b4f_controller.py::test_runner_link_unit_or_span_scope_arm_cause_stops_the_unit_at_once[sidecar_lost-span]
+FAILED r1/tests/test_b4f_ladder_r4.py::test_exclusive_path_isolated_failure_never_stops_the_stage_d18

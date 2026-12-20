@@ -1,0 +1,11 @@
+980d565d99331ac01447da30da6518a8e4391201a4e00d49f8459ecd4ec8cd5f  .scratch/local-80-add45/indep/classify_nonpass.py
+d57ad7b6512a88379eb08aba93191729c3b3b0ba693e4cb55c72e01fd7491c8f  .scratch/local-80-add45/indep/probe_causes.py
+f25d5e09f9196b834192e6d38cc888d89c2a4fb0c2759fef19f25b31e7245257  .scratch/local-80-add45/indep/stub_add45.py
+59d421e89ea56fc539f89c46acb52765f3ac1c1ac051b4d5bcd3a693e3f9e89d  .scratch/local-80-add45/indep/test_local_80_add45_controller.py
+bb5620742ceca0d3d23b923d0803ce6a46064714cc864cfe5e01a924a5744669  .scratch/local-80-add46/tip/r1/c3/b4f_ladder.py
+47f7a1e549fe646228d91f9fd07d7ab66ad56c061c77d0f8634de9cc81cf4873  .scratch/local-80-add46/tip/r1/c3/b4f_durable.py
+4376f3f16bc91ecb513b8f81284fb75c255021812737d3656bfee28e0fb5d979  .scratch/local-80-add46/tip/r1/c3/b4f_controller.py
+6b78ec234a28b1a46bfa84e484b954d64e1fda151235c015610cc930f0193ec7  .scratch/local-80-add46/tip/r1/c3/b4f_analysis.py
+27f0b5311294ef50110803b4c024b4b1705ddc06919a22dd3e93a479f0f960be  .scratch/local-80-add46/tip/r1/c3/b4f_runner.py
+95d9273a629b44875643b8dbffdc5827710c6869f0aaf718f3d5af7680525b40  .scratch/local-80-add46/tip/r1/c3/b4f_guards.py
+8a3345b8add9a35b24e751e869428ae6a6f1321f8188040e41a23fe90be1bb75  .scratch/local-80-add46/tip/r1/c3/b4f_roster.py

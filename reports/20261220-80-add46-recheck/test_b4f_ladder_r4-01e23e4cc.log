@@ -1,0 +1,81 @@
+..............F........                                                  [100%]
+=================================== FAILURES ===================================
+________ test_exclusive_path_isolated_failure_never_stops_the_stage_d18 ________
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-656/test_exclusive_path_isolated_f0')
+exclusive = (<function exclusive.<locals>.run at 0x110093b00>, <module 'r1.tests.test_b4f_timing_fixtures' from '/Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/local-80-add46/tip/r1/tests/test_b4f_timing_fixtures.py'>)
+
+    def test_exclusive_path_isolated_failure_never_stops_the_stage_d18(tmp_path, exclusive):
+        run, T = exclusive
+>       ctl, cid, fp, closed, made = run(tmp_path, {}, sidecar={"K": {"loader": T._OOMOnce(3)}})
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+r1/tests/test_b4f_ladder_r4.py:331: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+r1/tests/test_b4f_ladder_r4.py:309: in run
+    fp = T.run_unit(tmp_path, plan, **kw)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+r1/tests/test_b4f_timing_fixtures.py:293: in run_unit
+    urls[arm] = server.start()
+                ^^^^^^^^^^^^^^
+r1/c3/serve.py:255: in start
+    self.server = ThreadingHTTPServer((host, port), self.handler())
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/homebrew/Cellar/python@3.12/3.12.8/Frameworks/Python.framework/Versions/3.12/lib/python3.12/socketserver.py:457: in __init__
+    self.server_bind()
+/opt/homebrew/Cellar/python@3.12/3.12.8/Frameworks/Python.framework/Versions/3.12/lib/python3.12/http/server.py:136: in server_bind
+    socketserver.TCPServer.server_bind(self)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <http.server.ThreadingHTTPServer object at 0x10fee6090>
+
+    def server_bind(self):
+        """Called by constructor to bind the socket.
+    
+        May be overridden.
+    
+        """
+        if self.allow_reuse_address and hasattr(socket, "SO_REUSEADDR"):
+            self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        if self.allow_reuse_port and hasattr(socket, "SO_REUSEPORT"):
+            self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEPORT, 1)
+>       self.socket.bind(self.server_address)
+E       PermissionError: [Errno 1] Operation not permitted
+
+/opt/homebrew/Cellar/python@3.12/3.12.8/Frameworks/Python.framework/Versions/3.12/lib/python3.12/socketserver.py:473: PermissionError
+=============================== warnings summary ===============================
+../../card40-venv/venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+  /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/card40-venv/venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED r1/tests/test_b4f_ladder_r4.py::test_release_table_worst_case_release_is_F[x1.00]
+PASSED r1/tests/test_b4f_ladder_r4.py::test_release_table_worst_case_release_is_F[x1.25]
+PASSED r1/tests/test_b4f_ladder_r4.py::test_bounds_from_measurement_and_startup_fit
+PASSED r1/tests/test_b4f_ladder_r4.py::test_ladder_ceiling_replaces_umax_for_that_unit_only
+PASSED r1/tests/test_b4f_ladder_r4.py::test_default_path_keeps_umax_3600
+PASSED r1/tests/test_b4f_ladder_r4.py::test_ladder_admission_needs_the_ladder_reserve
+PASSED r1/tests/test_b4f_ladder_r4.py::test_ladder_ceiling_validation_and_late_admission
+PASSED r1/tests/test_b4f_ladder_r4.py::test_guard_state_writes_are_fsynced
+PASSED r1/tests/test_b4f_ladder_r4.py::test_recover_dead_unit_charges_once_and_keeps_the_first_cause
+PASSED r1/tests/test_b4f_ladder_r4.py::test_controller_recovers_the_guard_of_a_hung_unit_once_even_after_restart
+PASSED r1/tests/test_b4f_ladder_r4.py::test_term_ignoring_child_is_killed_and_the_group_confirmed_empty
+PASSED r1/tests/test_b4f_ladder_r4.py::test_late_span_invalidation_revokes_earlier_finalizations
+PASSED r1/tests/test_b4f_ladder_r4.py::test_scope_table_spellings_after_prefix_strip
+PASSED r1/tests/test_b4f_ladder_r4.py::test_exclusive_path_requires_the_controller_with_a_ladder
+PASSED r1/tests/test_b4f_ladder_r4.py::test_exclusive_analysis_scores_only_authenticated_unrevoked_starts
+PASSED r1/tests/test_b4f_ladder_r4.py::test_affordable_n_and_roster_digest
+PASSED r1/tests/test_b4f_ladder_r4.py::test_c130_L1_settle_cut_is_B_plus_release_plus_S_and_confirmed_by_F[x1.00]
+PASSED r1/tests/test_b4f_ladder_r4.py::test_c130_L1_settle_cut_is_B_plus_release_plus_S_and_confirmed_by_F[x1.25]
+PASSED r1/tests/test_b4f_ladder_r4.py::test_c130_C6_audit_guard_refuses_every_fit_after_the_cap_overrun
+PASSED r1/tests/test_b4f_ladder_r4.py::test_c130_D1_damaged_unit_journal_cuts_the_start_instead_of_crashing
+PASSED r1/tests/test_b4f_ladder_r4.py::test_c130_G1_every_guard_write_is_fsynced
+PASSED r1/tests/test_b4f_ladder_r4.py::test_over_context_prompt_refusal_ends_the_arm_as_an_unclassified_scientific_stop
+FAILED r1/tests/test_b4f_ladder_r4.py::test_exclusive_path_isolated_failure_never_stops_the_stage_d18
+1 failed, 22 passed, 1 warning in 13.80s
+rc=1

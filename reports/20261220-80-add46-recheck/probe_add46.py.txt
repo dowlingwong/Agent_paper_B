@@ -1,0 +1,36 @@
+"""Local -80 add. 46 probe at 01e23e4cc: cause scopes after prefixes, D19 service scope, ladder identities."""
+import json
+import sys
+
+sys.path.insert(0, sys.argv[1])
+from r1.c3 import b4f_controller as C  # noqa: E402
+from r1.c3 import b4f_ladder as L  # noqa: E402
+from r1.c3 import b4f_guards as G  # noqa: E402
+
+out = {"scope_of": {}, "incident_scope": {}, "ladder": {}}
+for c in ("budget_stop_overrun_attempt", "overrun_attempt", "unit_stop: budget_stop_overrun_attempt",
+          "budget_stop_audit_stop_cap_overrun", "audit_stop_cap_overrun", "kill_unconfirmed",
+          "ladder_settlement_deadline", "settlement_deadline", "unit_exited_with_active_admission",
+          "budget_stop_budget_stop_overrun_attempt", "budget_stop_held_card_seconds_deadline",
+          "interrupted", "stopped", "parent_loss", "span_invalidated_late: occupancy_invalid",
+          "no_such_cause"):
+    out["scope_of"][c] = C.scope_of(c)
+for c, d in (("sidecar_lost", {}), ("sidecar_lost", {"service_isolation_verified": True}),
+             ("sidecar_lost", {"service_isolation_verified": "true"}),
+             ("proposer_transport_loss", {"service_isolation_verified": 1}),
+             ("ladder_sidecar_lost", {"service_isolation_verified": True})):
+    out["incident_scope"][f"{c} {json.dumps(d)}"] = C.incident_scope(c, d)
+
+lad = L.make_ladder(0.0, 24464.0, 24489.0)
+j = lad.to_json()
+out["ladder"] = {
+    "F": lad.F, "release_by": lad.release_by, "release_start": lad.release_start,
+    "settle_cut": lad.settle_cut, "delta": lad.bounds.delta_s, "S": lad.bounds.S_s,
+    "release_by_eq_F": abs(lad.release_by - lad.F) < 1e-9,
+    "settle_cut_eq_F_minus_delta": abs(lad.settle_cut - (lad.F - lad.bounds.delta_s)) < 1e-9,
+    "ceiling_eq_F_minus_60_minus_tacq": abs(lad.held_card_ceiling_s - (lad.F - 60.0 - lad.t_acq)) < 1e-9,
+    "charge_bound_eq_F_minus_tacq": abs(lad.charge_bound_card_s - (lad.F - lad.t_acq)) < 1e-9,
+    "ladder_ceiling": G.LadderCeiling.from_ladder(lad).to_json(),
+    "admission_reserve_gpu_s": j["admission_reserve_gpu_s"],
+}
+print(json.dumps(out, indent=1, sort_keys=True))

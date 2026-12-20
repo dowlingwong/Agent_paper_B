@@ -1,0 +1,47 @@
+{
+ "incident_scope": {
+  "ladder_sidecar_lost {\"service_isolation_verified\": true}": "arm",
+  "proposer_transport_loss {\"service_isolation_verified\": 1}": "span",
+  "sidecar_lost {\"service_isolation_verified\": \"true\"}": "span",
+  "sidecar_lost {\"service_isolation_verified\": true}": "arm",
+  "sidecar_lost {}": "span"
+ },
+ "ladder": {
+  "F": 24468.0,
+  "S": 10.0,
+  "admission_reserve_gpu_s": 28149.0,
+  "ceiling_eq_F_minus_60_minus_tacq": true,
+  "charge_bound_eq_F_minus_tacq": true,
+  "delta": 6.0,
+  "ladder_ceiling": {
+   "F": 24468.0,
+   "admission_reserve_gpu_s": 28149.0,
+   "ceiling_card_s": 24404.0,
+   "charge_bound_card_s": 24464.0,
+   "t_acq": 4.0
+  },
+  "release_by": 24468.0,
+  "release_by_eq_F": true,
+  "release_start": 24408.0,
+  "settle_cut": 24462.0,
+  "settle_cut_eq_F_minus_delta": true
+ },
+ "scope_of": {
+  "audit_stop_cap_overrun": "unit",
+  "budget_stop_audit_stop_cap_overrun": "unit",
+  "budget_stop_budget_stop_overrun_attempt": "unit",
+  "budget_stop_held_card_seconds_deadline": "unit",
+  "budget_stop_overrun_attempt": "unit",
+  "interrupted": "unit",
+  "kill_unconfirmed": "span",
+  "ladder_settlement_deadline": "unit",
+  "no_such_cause": "span",
+  "overrun_attempt": "unit",
+  "parent_loss": "unit",
+  "settlement_deadline": "unit",
+  "span_invalidated_late: occupancy_invalid": "span",
+  "stopped": "unit",
+  "unit_exited_with_active_admission": "span",
+  "unit_stop: budget_stop_overrun_attempt": "unit"
+ }
+}

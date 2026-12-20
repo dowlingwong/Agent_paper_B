@@ -1,0 +1,83 @@
+.....................................................................    [100%]
+=============================== warnings summary ===============================
+../../card40-venv/venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+  /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/card40-venv/venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED r1/tests/test_b4f_lane.py::test_choose_is_the_published_rule
+PASSED r1/tests/test_b4f_lane.py::test_first_entry_binds_first_idle_and_anchors_in_journal
+PASSED r1/tests/test_b4f_lane.py::test_once_only_binding_never_reselects
+PASSED r1/tests/test_b4f_lane.py::test_no_idle_card_writes_no_record
+PASSED r1/tests/test_b4f_lane.py::test_fsync_order_before_return
+PASSED r1/tests/test_b4f_lane.py::test_record_loss_is_refused_not_rebound
+PASSED r1/tests/test_b4f_lane.py::test_self_consistent_replacement_record_is_refused
+PASSED r1/tests/test_b4f_lane.py::test_journal_loss_with_record_present_is_refused
+PASSED r1/tests/test_b4f_lane.py::test_damaged_journal_is_refused[edit]
+PASSED r1/tests/test_b4f_lane.py::test_damaged_journal_is_refused[drop_first]
+PASSED r1/tests/test_b4f_lane.py::test_damaged_journal_is_refused[partial]
+PASSED r1/tests/test_b4f_lane.py::test_damaged_journal_is_refused[reopen]
+PASSED r1/tests/test_b4f_lane.py::test_damaged_journal_is_refused[noncanonical]
+PASSED r1/tests/test_b4f_lane.py::test_first_k_refused_once_lane_started_even_without_a_binding
+PASSED r1/tests/test_b4f_lane.py::test_note_records_lane_events_for_the_bound_card_only
+PASSED r1/tests/test_b4f_lane.py::test_note_before_binding_refused
+PASSED r1/tests/test_b4f_lane.py::test_journal_of_another_lane_producer_or_root_refused[lane]
+PASSED r1/tests/test_b4f_lane.py::test_journal_of_another_lane_producer_or_root_refused[producer]
+PASSED r1/tests/test_b4f_lane.py::test_journal_of_another_lane_producer_or_root_refused[root]
+PASSED r1/tests/test_b4f_lane.py::test_caller_supplied_rows_are_refused
+PASSED r1/tests/test_b4f_lane.py::test_producer_called_only_under_the_lock
+PASSED r1/tests/test_b4f_lane.py::test_producer_with_other_pin_or_changed_script_refused
+PASSED r1/tests/test_b4f_lane.py::test_observed_at_is_the_binders_own_t0
+PASSED r1/tests/test_b4f_lane.py::test_probe_duration_bound[0.0-True]
+PASSED r1/tests/test_b4f_lane.py::test_probe_duration_bound[30.0-True]
+PASSED r1/tests/test_b4f_lane.py::test_probe_duration_bound[30.001-False]
+PASSED r1/tests/test_b4f_lane.py::test_probe_duration_bound[3600.0-False]
+PASSED r1/tests/test_b4f_lane.py::test_clock_anomalies_refused[times0-probe duration]
+PASSED r1/tests/test_b4f_lane.py::test_clock_anomalies_refused[times1-probe age]
+PASSED r1/tests/test_b4f_lane.py::test_clock_anomalies_refused[times2-probe age]
+PASSED r1/tests/test_b4f_lane.py::test_clock_anomalies_refused[times3-non-finite]
+PASSED r1/tests/test_b4f_lane.py::test_clock_anomalies_refused[times4-non-finite]
+PASSED r1/tests/test_b4f_lane.py::test_malformed_probe_rows_refused[bad0]
+PASSED r1/tests/test_b4f_lane.py::test_malformed_probe_rows_refused[bad1]
+PASSED r1/tests/test_b4f_lane.py::test_malformed_probe_rows_refused[bad2]
+PASSED r1/tests/test_b4f_lane.py::test_malformed_probe_rows_refused[bad3]
+PASSED r1/tests/test_b4f_lane.py::test_alias_or_incomplete_row_refused_before_and_after_binding[change0]
+PASSED r1/tests/test_b4f_lane.py::test_alias_or_incomplete_row_refused_before_and_after_binding[change1]
+PASSED r1/tests/test_b4f_lane.py::test_alias_or_incomplete_row_refused_before_and_after_binding[change2]
+PASSED r1/tests/test_b4f_lane.py::test_alias_or_incomplete_row_refused_before_and_after_binding[change3]
+PASSED r1/tests/test_b4f_lane.py::test_alias_or_incomplete_row_refused_before_and_after_binding[change4]
+PASSED r1/tests/test_b4f_lane.py::test_lock_is_exclusive_across_processes
+PASSED r1/tests/test_b4f_lane.py::test_tampered_record_refused[change0-True]
+PASSED r1/tests/test_b4f_lane.py::test_tampered_record_refused[change1-True]
+PASSED r1/tests/test_b4f_lane.py::test_tampered_record_refused[change2-False]
+PASSED r1/tests/test_b4f_lane.py::test_tampered_record_refused[change3-True]
+PASSED r1/tests/test_b4f_lane.py::test_tampered_record_refused[change4-True]
+PASSED r1/tests/test_b4f_lane.py::test_duplicate_key_record_refused
+PASSED r1/tests/test_b4f_lane.py::test_concurrent_record_is_never_overwritten
+PASSED r1/tests/test_b4f_lane.py::test_frozen_set_validated[ordered0]
+PASSED r1/tests/test_b4f_lane.py::test_frozen_set_validated[ordered1]
+PASSED r1/tests/test_b4f_lane.py::test_frozen_set_validated[ordered2]
+PASSED r1/tests/test_b4f_lane.py::test_frozen_set_validated[ordered3]
+PASSED r1/tests/test_b4f_lane.py::test_frozen_set_validated[ordered4]
+PASSED r1/tests/test_b4f_lane.py::test_construction_limits_validated[kw0]
+PASSED r1/tests/test_b4f_lane.py::test_construction_limits_validated[kw1]
+PASSED r1/tests/test_b4f_lane.py::test_construction_limits_validated[kw2]
+PASSED r1/tests/test_b4f_lane.py::test_construction_limits_validated[kw3]
+PASSED r1/tests/test_b4f_lane.py::test_construction_limits_validated[kw4]
+PASSED r1/tests/test_b4f_lane.py::test_construction_limits_validated[kw5]
+PASSED r1/tests/test_b4f_lane.py::test_construction_limits_validated[kw6]
+PASSED r1/tests/test_b4f_lane.py::test_construction_limits_validated[kw7]
+PASSED r1/tests/test_b4f_lane.py::test_construction_limits_validated[kw8]
+PASSED r1/tests/test_b4f_lane.py::test_construction_limits_validated[kw9]
+PASSED r1/tests/test_b4f_lane.py::test_construction_limits_validated[kw10]
+PASSED r1/tests/test_b4f_lane.py::test_construction_limits_validated[kw11]
+PASSED r1/tests/test_b4f_lane.py::test_construction_limits_validated[kw12]
+PASSED r1/tests/test_b4f_lane.py::test_pinned_probe_construction_validated
+PASSED r1/tests/test_b4f_lane.py::test_missing_run_root_refused
+69 passed, 1 warning in 0.21s
+rc=0

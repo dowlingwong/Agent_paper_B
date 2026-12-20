@@ -1,0 +1,391 @@
+"""Local -80 add. 45: independent attack tests of the add. 128 ladder, durable journals, controller, D14/D16
+hooks and the paired order rule at 2b14dd15f (Mac CPU only; loopback-free; no launch, GPU, contact or spend).
+
+Tests named ``test_finding_*`` assert the behaviour the r3/r4 rulings require; they FAIL on 2b14dd15f for the
+reason in their docstring. Tests named ``test_check_*`` confirm a property that holds.
+"""
+from __future__ import annotations
+
+import json
+import os
+import signal
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+import pytest
+
+from r1.c3 import b4f_analysis as A
+from r1.c3 import b4f_controller as BC
+from r1.c3 import b4f_durable as D
+from r1.c3 import b4f_guards as G
+from r1.c3 import b4f_ladder as L
+from r1.c3 import b4f_roster as R
+
+REPO = Path(__file__).resolve().parents[2]
+N = 14
+
+
+def _env():
+    return {"PYTHONPATH": str(REPO), "PYTHONDONTWRITEBYTECODE": "1"}
+
+
+def _stub(root, cid, mode, *extra):
+    return [sys.executable, "-B", "-m", "r1.tests.local_80_add45_stub", str(root), cid, mode, *map(str, extra)]
+
+
+def _cstub(root, cid, mode, *extra):  # Compute's own stand-in unit
+    return [sys.executable, "-B", "-m", "r1.tests.b4f_unit_stub", str(root), cid, mode, *map(str, extra)]
+
+
+def _cids(roster):
+    return [r["campaign_id"] for r in sorted(roster["starts"], key=lambda r: r["order"])]
+
+
+def _ladder(now, *, search=3.0, audit=4.0, F=120.0, S=1.0):
+    bounds = L.Bounds(A_s=1.0, S_s=S, delta_s=6.0)
+    return L.Ladder(t0=now, T=F, R=F + 25.0, t_acq=now, bounds=bounds, F=now + F, hard_end=now + F + 25.0,
+                    audit_deadline=now + audit, search_deadline=now + search)
+
+
+def _alive(pid):
+    try:
+        os.kill(pid, 0)
+    except ProcessLookupError:
+        return False
+    except PermissionError:
+        return True
+    return True
+
+
+def _reap(pids):
+    for pid in pids:
+        try:
+            os.kill(pid, signal.SIGKILL)
+        except (ProcessLookupError, PermissionError):
+            pass
+
+
+# ============================================================ item 4: ladder clock mapping vs the runner's order
+
+def test_finding_L1_settle_deadline_ignores_the_release_the_runner_performs_before_settlement(tmp_path):
+    """B4FUnitRunner.execute releases the card (bounded by RELEASE_S = 60 s) BEFORE it writes the settlement
+    (b4f_runner.py:1260-1281 -> settle() -> _bounded_release_unit, then link.settlement). The ladder budgets
+    B + RELEASE_S + S (= F - delta, b4f_ladder.to_json 'release_by') for that, but decide() cuts the settle
+    phase at B + S (b4f_ladder.py:172). A start whose audit completed before B and that settles 3 s later
+    (well inside the 60 s release bound) is cut 'settlement_deadline'."""
+    roster = R.build_roster(n=N)
+    cid = _cids(roster)[0]
+    ctl = BC.Controller(tmp_path, roster)
+    ctl.begin_span(0)
+    lad = _ladder(time.time(), audit=4.0, S=1.0)          # settle cut at B + S = t + 5; release_by = t + 65
+    res = ctl.supervise(cid, _stub(tmp_path, cid, "release_then_settle", 6.0), lad, env=_env())
+    ctl.close_span(0)
+    st = ctl.state()
+    detail = {"verdict": res["verdict"], "cut": st["cut"].get(cid, {}).get("first_cause")}
+    assert cid in st["finalized"], detail
+
+
+def test_finding_L2_durable_settlement_before_the_deadline_is_cut_when_the_process_exits_late(tmp_path):
+    """The settlement is durable and journaled before B + S; the process then needs a few seconds to exit.
+    The controller keeps applying the settle deadline to the live process and records a unit-scope
+    'settlement_deadline' incident, so _unit_causes cuts a start whose settlement governs (contrary to the
+    add. 128 README 'unit SIGKILL after the durable settlement: finalized; the settlement governs')."""
+    roster = R.build_roster(n=N)
+    cid = _cids(roster)[0]
+    ctl = BC.Controller(tmp_path, roster)
+    ctl.begin_span(0)
+    lad = _ladder(time.time(), audit=4.0, S=1.0)
+    res = ctl.supervise(cid, _stub(tmp_path, cid, "settle_then_linger", 8.0), lad, env=_env())
+    ctl.close_span(0)
+    st = ctl.state()
+    unit = D.DurableLog(ctl.start_root(cid) / "unit.jsonl", name=BC.UNIT_LOG).read()["records"]
+    settled_t = next(r["t"] for r in unit if r["event"] == "settlement")
+    assert settled_t < lad.audit_deadline + lad.bounds.S_s
+    assert cid in st["finalized"], {"verdict": res["verdict"], "cut": st["cut"].get(cid, {}).get("first_cause")}
+
+
+# ============================================================ item 3: no replacement, stop before the next span
+
+def test_finding_C1_restarted_controller_respawns_a_unit_that_is_still_running(tmp_path):
+    """supervise() only short-circuits on 'cut' or 'start_settled' (b4f_controller.py:255). After a controller
+    hard kill between 'unit_spawned' and the unit's exit, a restarted controller spawns the same start a second
+    time while the first process (own session, start_new_session=True) still runs: a replacement/retry and
+    two writers on a single-writer journal."""
+    roster = R.build_roster(n=N)
+    cid = _cids(roster)[0]
+
+    class Crash(Exception):
+        pass
+
+    def hook(event):
+        if event == "unit_spawned":
+            raise Crash()                                 # stands in for SIGKILL of the controller
+    ctl = BC.Controller(tmp_path, roster, crash_hook=hook)
+    ctl.begin_span(0)
+    lad = _ladder(time.time(), search=60.0, audit=70.0)
+    with pytest.raises(Crash):
+        ctl.supervise(cid, _stub(tmp_path, cid, "slow_ok", 4.0), lad, env=_env())
+    for _ in range(100):
+        if (tmp_path / "spawns.txt").exists():
+            break
+        time.sleep(0.1)
+    first = [int(x) for x in (tmp_path / "spawns.txt").read_text().split()]
+    try:
+        assert len(first) == 1 and _alive(first[0])      # the orphan is still running
+        ctl2 = BC.Controller(tmp_path, roster)
+        ctl2.supervise(cid, _stub(tmp_path, cid, "slow_ok", 2.0), lad, env=_env())
+        spawns = [int(x) for x in (tmp_path / "spawns.txt").read_text().split()]
+        assert len(spawns) == 1, f"the start was spawned {len(spawns)} times: {spawns}"
+    finally:
+        time.sleep(0.1)
+        _reap([int(x) for x in (tmp_path / "spawns.txt").read_text().split()])
+
+
+def test_finding_C2_supervise_runs_a_not_run_start_after_the_campaign_stop(tmp_path):
+    """begin_span refuses after the campaign STOP, but supervise() and close_span() do not check it (nor that
+    the start's span was begun). A start already recorded 'not_run' is spawned, settled and finalized, and
+    audit_records() then returns it as scored (finalized is checked before not_run): a replacement after
+    the STOP."""
+    roster = R.build_roster(n=N)
+    cids = _cids(roster)
+    ctl = BC.Controller(tmp_path, roster)
+    ctl.begin_span(0)
+    ctl.supervise(cids[0], _cstub(tmp_path, cids[0], "sigkill_after_seals"), _ladder(time.time(), search=60,
+                                                                                       audit=70), env=_env())
+    ctl.close_span(0)
+    assert ctl.state()["campaign_stopped"] and cids[1] in ctl.state()["not_run"]
+    refused = False
+    try:
+        ctl.supervise(cids[1], _stub(tmp_path, cids[1], "slow_ok", 0.0), _ladder(time.time(), search=60,
+                                                                                    audit=70), env=_env())
+        ctl.close_span(1)
+    except BC.ControllerError:
+        refused = True
+    spawned = (tmp_path / "spawns.txt").read_text().split() if (tmp_path / "spawns.txt").exists() else []
+    st = ctl.state()
+    assert refused and not spawned and cids[1] not in st["finalized"], {
+        "spawned": spawned, "finalized_after_stop": cids[1] in st["finalized"]}
+
+
+def test_finding_C3_group_kill_confirms_only_the_leader_before_release(tmp_path):
+    """_kill_group (b4f_controller.py:315-329) sends SIGTERM to the group and returns as soon as the LEADER
+    exits; SIGKILL to the group is sent only if the leader survives GRACE_S. A group member that ignores
+    SIGTERM (a hung sidecar/proposer request in a child) survives, and release() is called while it still
+    runs; delta's 'confirmed exit' covers the leader only."""
+    roster = R.build_roster(n=N)
+    cid = _cids(roster)[0]
+    ctl = BC.Controller(tmp_path, roster)
+    ctl.begin_span(0)
+    seen = {}
+
+    def release(c, cause):
+        pid = int((tmp_path / "child.pid").read_text())
+        seen["child"], seen["alive_at_release"] = pid, _alive(pid)
+        return {"released": True}
+    try:
+        ctl.supervise(cid, _stub(tmp_path, cid, "child_ignores_term"), _ladder(time.time(), search=2.0, audit=3.0),
+                      env=_env(), release=release)
+        assert seen.get("alive_at_release") is False, seen
+    finally:
+        if "child" in seen:
+            _reap([seen["child"]])
+
+
+# ============================================================ item 3: first-cause retention at span level
+
+def test_finding_C4_span_first_cause_uses_the_cut_append_time_not_the_cause_time(tmp_path):
+    """close_span orders cut starts by the time the 'cut' record was APPENDED (c['t'], b4f_controller.py:422),
+    not by the time of the cut's first cause. A unit stop at t=10 followed by a co-tenant incident at t=20
+    yields a campaign STOP whose first cause is the co-tenant when the cut is appended later (t >= 30)."""
+    roster = R.build_roster(n=N)
+    cids = _cids(roster)
+    now = {"t": 0.0}
+    clk = lambda: now["t"]  # noqa: E731
+    ctl = BC.Controller(tmp_path, roster, spans=[cids[:2]] + [[c] for c in cids[2:]], clock=clk)
+    ctl.begin_span(0)
+    link = ctl.unit_link(cids[1], clock=clk)
+    now["t"] = 5.0
+    link.begin(list(R.ARMS))
+    now["t"] = 10.0
+    link.unit_stop("budget_stop_held_card_seconds_deadline")
+    now["t"] = 20.0
+    ctl.incident("co_tenant_on_bound_card", span=0)
+    now["t"] = 30.0
+    ctl.close_span(0)
+    st = ctl.state()
+    assert st["first_cause"] == "budget_stop_held_card_seconds_deadline", st["first_cause"]
+
+
+# ============================================================ item 2: damage is a STOP, never a crash
+
+def test_finding_D1_non_json_compliant_journal_value_crashes_instead_of_classifying(tmp_path):
+    """DurableLog.read() parses with json.loads (accepts NaN) and then computes sha256_doc with
+    allow_nan=False, which raises ValueError, not DurabilityError (b4f_durable.py:105-113). _unit_view and
+    _unit_phase catch only DurabilityError, so a damaged unit journal crashes finalize_start / supervise
+    instead of cutting the start as uncertain_impact."""
+    roster = R.build_roster(n=N)
+    cid = _cids(roster)[0]
+    ctl = BC.Controller(tmp_path, roster)
+    ctl.begin_span(0)
+    p = ctl.start_root(cid) / "unit.jsonl"
+    p.parent.mkdir(parents=True)
+    p.write_text('{"schema":"b4f_durable_log/v1","log":"b4f_unit","seq":0,"prev":"' + "0" * 64
+                 + '","event":"begin","t":NaN,"digest":"x"}\n')
+    with pytest.raises(D.DurabilityError):
+        D.DurableLog(p, name=BC.UNIT_LOG).read()
+
+
+# ============================================================ checks that hold
+
+def test_check_kill_escalates_when_the_leader_ignores_term(tmp_path):
+    """Compute's hung-request case re-run without loopback (sandbox denies binding): the leader ignores
+    SIGTERM -> SIGKILL of the group after GRACE_S; delta below the provisional 6 s; one cut; release once."""
+    roster = R.build_roster(n=N)
+    cid = _cids(roster)[0]
+    ctl = BC.Controller(tmp_path, roster)
+    ctl.begin_span(0)
+    calls = []
+    res = ctl.supervise(cid, _stub(tmp_path, cid, "leader_ignores_term"), _ladder(time.time(), search=2.0, audit=3.0),
+                        env=_env(), release=lambda c, cause: (calls.append(cause), {"released": True})[1])
+    ctl.close_span(0)
+    assert res["returncode"] == -signal.SIGKILL and res["verdict"]["reason"] == "search_deadline"
+    assert 0.0 <= res["delta_measured_s"] < L.DELTA_PROVISIONAL_S and calls == ["search_deadline"]
+    assert ctl.state()["cut"][cid]["first_cause"] == "search_deadline" and ctl.state()["campaign_stopped"]
+
+
+def test_check_ladder_arithmetic_matches_the_report_and_release_label():
+    for (T, Rr), row in (((24464.0, 24489.0), (23786, 24392, 24468, 28149)),
+                         ((30579.0, 30604.0), (29901, 30507, 30583, 34264))):
+        lad = L.make_ladder(0.0, T, Rr)
+        assert (lad.search_deadline, lad.audit_deadline, lad.F) == row[:3]
+        assert L.admission_reserve_gpu_s(lad) == row[3]
+        assert lad.F == lad.audit_deadline + L.RELEASE_S + lad.bounds.S_s + lad.bounds.delta_s
+        # the to_json "release_by" is F - delta; Science r4 item 1: worst-case release is F
+        assert lad.to_json()["deadlines"]["release_by"]["span_s"] == lad.F - 6.0
+    assert L.A_PROVISIONAL_S == 606 and L.DELTA_PROVISIONAL_S == 6.0
+
+
+def test_check_isolated_arm_failure_settlement_keeps_other_arms():
+    """D14 is not a blanket filter: the settlement the runner writes for an isolated arm failure (status
+    'interrupted', no error, no stop; evidence built BEFORE settle() runs, so the D18 STOP persisted inside
+    settle() on the default path never enters it: b4f_runner.py:1260-1271 vs 1297-1299) carries no stop
+    field, and budget.settle only adds evidence.interrupted (b4f_guards.py:887-890)."""
+    s = {"unit_id": "u", "status": "interrupted", "charged_card_seconds": 1.0,
+         "evidence": {"attempt_id": "u__a01", "invalid_arms": ["b4f:K:u"], "error": None, "stop_reason": None,
+                      "first_stop_reason": None, "interrupted": True, "terminal_seals": {"P": "p", "L": "l", "X": "x"}}}
+    assert A.unit_stop_through_settlement(s) is None
+    for k, v in (("status", "stopped"), ("stop_reason", "x"), ("first_stop_reason", "y")):
+        t = json.loads(json.dumps(s))
+        (t if k == "status" else t["evidence"])[k] = v
+        assert A.unit_stop_through_settlement(t) is not None
+
+
+def fp_cid(T):
+    roster = R.build_roster(n=14)
+    return next(r for r in roster["starts"] if r["task"] == T.TASK)["campaign_id"]
+
+
+@pytest.mark.parametrize("n", [56, 112])
+def test_check_paired_rule_exact_position_counts_and_outcome_independence(n):
+    a = R.build_roster(n=n, order_rule=R.ORDER_RULE_PAIRED)
+    b = R.build_roster(n=n, order_rule=R.ORDER_RULE_PAIRED, seed=R.ROSTER_SEED + 1)
+    per_task = n // 7
+    for ti, task in enumerate(R.TASKS):
+        rows_a = [r["arm_order"] for r in a["starts"] if r["task"] == task]
+        rows_b = [r["arm_order"] for r in b["starts"] if r["task"] == task]
+        assert rows_a == rows_b == R.paired_balanced_orders(per_task, ti)   # inputs: per_task, task index only
+        for k in range(0, per_task, 8):
+            block = rows_a[k:k + 8]
+            for arm in R.ARMS:
+                assert [sum(1 for o in block if o[p] == arm) for p in range(4)] == [2, 2, 2, 2]
+
+
+def test_check_scope_table_unknown_is_span_and_dead_entry():
+    assert BC.scope_of("brand_new_cause") == "span"
+    # table entry budget_stop_overrun_attempt is unreachable: the budget_stop_ prefix is stripped first
+    assert BC.CAUSE_SCOPE["budget_stop_overrun_attempt"] == "unit"
+    assert BC.scope_of("budget_stop_overrun_attempt") == "span"
+
+
+def test_check_controller_path_isolated_failure_persists_no_budget_stop():
+    """D18 unreachable on the controller path for an isolated failure (b4f_runner.py:1295-1299)."""
+    src = (REPO / "r1/c3/b4f_runner.py").read_text()
+    assert "isolated_only = bool(self.controller_link is not None" in src
+
+
+# ============================================================ items 1/3: unit-level failures through settlement (real runner)
+
+def _linked_run(tmp_path, monkeypatch, runner_patch=None, guard_patch=None):
+    from r1.tests import test_b4f_timing_fixtures as T
+    roster = R.build_roster(n=N)
+    ctl = BC.Controller(tmp_path / "ctl", roster)
+    real = T.BR.B4FUnitRunner
+
+    class Linked(real):
+        def __init__(self, *a, **k):
+            k["controller_link"] = ctl.unit_link(k["unit_id"])
+            super().__init__(*a, **k)
+    if runner_patch:
+        runner_patch(Linked)
+    monkeypatch.setattr(T.BR, "B4FUnitRunner", Linked)
+    if guard_patch:
+        guard_patch(monkeypatch)
+    try:
+        fp = T.run_unit(tmp_path, {})
+    finally:
+        monkeypatch.setattr(T.BR, "B4FUnitRunner", real)
+    cid = fp_cid(T)
+    ctl.begin_span(0)
+    ctl.finalize_start(cid)
+    ctl.close_span(0)
+    unit = D.DurableLog(ctl.start_root(cid) / "unit.jsonl", name=BC.UNIT_LOG).read()["records"]
+    return ctl, cid, fp, unit
+
+
+def test_finding_C5_unit_error_after_audit_complete_is_finalized(tmp_path):
+    """'unit_error' is a unit-scope cause, but the controller raises it only when the unit exits non-zero
+    WITHOUT a settlement file (b4f_controller.py:293-295), and _unit_causes / unit_stop_through_settlement
+    do not read evidence.error. The runner journals audit_complete (b4f_runner.py:1220), then an exception
+    in settle_audit_unit (1231) sets error, settles 'interrupted' WITH the settlement written (1278-1281) and
+    only then raises (1283-1284). Replayed through the real UnitLink in the runner's order (the real-runner
+    fixture needs loopback, denied in this sandbox): the start is finalized as scorable."""
+    roster = R.build_roster(n=N)
+    cid = _cids(roster)[0]
+    ctl = BC.Controller(tmp_path, roster)
+    ctl.begin_span(0)
+    link = ctl.unit_link(cid)
+    link.begin(list(R.ARMS))
+    seals = {}
+    for arm in R.ARMS:
+        seals[arm] = arm.lower() * 64
+        link.arm_seal(arm, seals[arm], status="COMPLETE", eligible=True)
+    link.audit_begin()
+    for i in range(1, 51):
+        link.audit_fit(i)
+    link.audit_complete("a" * 64, fits=50)
+    settlement = {"unit_id": cid, "status": "interrupted", "charged_card_seconds": 10.0, "error":
+                  "RuntimeError: audit guard settlement failed",
+                  "evidence": {"attempt_id": cid + "__a01", "audit_start_sha256": "a" * 64, "terminal_seals": seals,
+                               "completed_arms": [], "invalid_arms": [], "interrupted": True,
+                               "error": "RuntimeError: audit guard settlement failed",
+                               "stop_reason": None, "first_stop_reason": None}}
+    link.settlement(settlement)   # the unit then exits 1 with the settlement present: supervise adds no incident
+    ctl.close_span(0)
+    assert A.unit_stop_through_settlement(settlement) is None
+    assert cid not in ctl.state()["finalized"], "a start whose settlement records a unit error is finalized"
+
+
+def test_finding_C6_audit_guard_stop_does_not_raise_and_is_invisible_to_the_link_gate(tmp_path):
+    """B4FAuditGuard.charge_fit sets its own STOP on a CPU-cap overrun WITHOUT raising (b4f_guards.py:1516-1520)
+    and does not refuse later fits; the linked audit-fit gate checks only the stop event and the GPU budget
+    guard (b4f_runner.py:724-726), and the settlement evidence carries only the budget guard's stop fields
+    (1267-1269). So an audit-cap STOP inside the audit leaves the unit 'complete' and the start finalized."""
+    src =(REPO / "r1/c3/b4f_runner.py").read_text()
+    gate = src[src.index("def _link_audit_fit"):src.index("def _write_unit_terminal")]
+    assert "audit_guard" not in gate                                   # the gate never reads the audit guard
+    charge = (REPO / "r1/c3/b4f_guards.py").read_text()
+    body = charge[charge.index("    def charge_fit"):charge.index("    def settle_unit")]
+    overrun = body[body.index("if overrun:"):body.index("self.state[\"charged_cpu_h\"]")]
+    assert "raise" in overrun, "audit_stop_cap_overrun is persisted without raising; later fits are charged"

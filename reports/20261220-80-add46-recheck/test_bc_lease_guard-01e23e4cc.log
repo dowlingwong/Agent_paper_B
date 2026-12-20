@@ -1,0 +1,27 @@
+.............                                                            [100%]
+=============================== warnings summary ===============================
+../../card40-venv/venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+  /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/card40-venv/venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED r1/tests/test_bc_lease_guard.py::BoundedReleaseTests::test_multi_host_release_runs_from_one_detection_instant
+PASSED r1/tests/test_bc_lease_guard.py::BoundedReleaseTests::test_refusal_and_exception_are_unconfirmed
+PASSED r1/tests/test_bc_lease_guard.py::BoundedReleaseTests::test_stalled_primary_falls_back_inside_one_deadline
+PASSED r1/tests/test_bc_lease_guard.py::BoundedReleaseTests::test_two_channel_share_one_deadline_and_confirmation_rule
+PASSED r1/tests/test_bc_lease_guard.py::DeadmanTests::test_deadman_bound_conventions_reject_over_bound
+PASSED r1/tests/test_bc_lease_guard.py::DeadmanTests::test_deadman_bound_includes_poll_rejects_poll_above_release_bound
+PASSED r1/tests/test_bc_lease_guard.py::DeadmanTests::test_deadman_confirms_only_on_evidence_and_calls_before_release
+PASSED r1/tests/test_bc_lease_guard.py::DeadmanTests::test_unconfirmed_deadman_release_keeps_poller_unreleased
+PASSED r1/tests/test_bc_lease_guard.py::AdmissionLedgerRecoveryTests::test_admission_predicate_refuses_nonfinite_negative_oversize_and_missing_callbacks
+PASSED r1/tests/test_bc_lease_guard.py::AdmissionLedgerRecoveryTests::test_directory_scan_accumulates_and_refuses_unknown_directory_or_state
+PASSED r1/tests/test_bc_lease_guard.py::AdmissionLedgerRecoveryTests::test_ledger_charged_fallback_is_parameterised
+PASSED r1/tests/test_bc_lease_guard.py::AdmissionLedgerRecoveryTests::test_ledger_reconciliation_refuses_duplicate_unknown_and_invalid
+PASSED r1/tests/test_bc_lease_guard.py::AdmissionLedgerRecoveryTests::test_recovery_requires_one_explicit_zero_exposure_receipt
+13 passed, 1 warning in 0.21s
+rc=0
