@@ -1,0 +1,13 @@
+Sun Dec 20 19:41:32 UTC 2026
+ccfb8f42e27ca9387cec94df74d3fa06bb0ac06b
+ M r1/c3/b4f_guards.py
+ M r1/c3/b4f_htcondor_limits.py
+ M r1/c3/b4f_runner.py
+ M r1/tests/test_b4f_htcondor_limits.py
+?? r1/tests/local_80_add45_stub.py
+?? r1/tests/test_b4f_accounting_version_140.py
+?? r1/tests/test_local_80_add45_controller.py
+...........................                                              [100%]
+27 passed in 1.26s
+exit 0
+Sun Dec 20 19:41:37 UTC 2026

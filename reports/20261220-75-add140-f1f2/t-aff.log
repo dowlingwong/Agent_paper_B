@@ -1,0 +1,21 @@
+Sun Dec 20 19:41:42 UTC 2026
+ccfb8f42e27ca9387cec94df74d3fa06bb0ac06b
+ M r1/c3/b4f_guards.py
+ M r1/c3/b4f_htcondor_limits.py
+ M r1/c3/b4f_runner.py
+ M r1/tests/test_b4f_htcondor_limits.py
+?? r1/tests/local_80_add45_stub.py
+?? r1/tests/test_b4f_accounting_version_140.py
+?? r1/tests/test_local_80_add45_controller.py
+........................................................................ [ 57%]
+.....................................................                    [100%]
+=============================== warnings summary ===============================
+r1/tests/test_b4f_ladder_r4.py: 80 warnings
+r1/tests/test_b4f_controller.py: 420 warnings
+  /Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/work-rbc-75-add116/r1/c3/a4_campaign_runner.py:544: DeprecationWarning: This process (pid=86240) is multi-threaded, use of fork() may lead to deadlocks in the child.
+    pid = os.fork()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+125 passed, 500 warnings in 98.34s (0:01:38)
+exit 0
+Sun Dec 20 19:43:21 UTC 2026
