@@ -187,6 +187,30 @@ class UnitLink:
             self.unit_stop("ladder_" + verdict["reason"])
         return verdict
 
+    # ---- add. 142 Q3 (INACTIVE: no launch path pauses) ----
+    def segment_paused(self, generation: int, segment_sha256: str) -> None:
+        """Journal a clean pause of segment ``generation`` (nonterminal; no settlement binding)."""
+        if self.log.events("unit_stop"):
+            raise ControllerError("a stopped start never pauses")
+        paused = [int(r["generation"]) for r in self.log.events("segment_paused")]
+        resumed = [int(r["generation"]) for r in self.log.events("segment_resumed")]
+        expected_live = 1 if not paused else max(paused) + 1
+        if int(generation) != expected_live or (int(generation) > 1 and int(generation) not in resumed):
+            raise ControllerError(f"segment_paused generation {generation} is not the live segment")
+        self._append("segment_paused", generation=int(generation), segment_sha256=str(segment_sha256))
+
+    def segment_resumed(self, generation: int, checkpoint_sha256: str) -> None:
+        """Journal the re-entry of segment ``generation`` (same attempt). A second resume of one generation is a
+        duplicate and refuses; so does a resume that is not the next after the last pause, or of a stopped start."""
+        if self.log.events("unit_stop"):
+            raise ControllerError("a stopped start is never resumed")
+        if any(int(r["generation"]) == int(generation) for r in self.log.events("segment_resumed")):
+            raise ControllerError(f"duplicate resume of segment generation {generation}")
+        paused = [int(r["generation"]) for r in self.log.events("segment_paused")]
+        if not paused or int(generation) != max(paused) + 1:
+            raise ControllerError(f"segment generation {generation} does not follow the last pause")
+        self._append("segment_resumed", generation=int(generation), checkpoint_sha256=str(checkpoint_sha256))
+
     def settlement(self, record: Mapping[str, Any]) -> str:
         """Write the unit settlement durably and journal its digest (the controller's binding)."""
         sha = D.atomic_json_durable(self.root / SETTLEMENT_NAME, record)

@@ -581,9 +581,39 @@ class B4FBudgetGuard:
 
         Any directory without ``terminal.json`` or with unknown/ambiguous state
         refuses reconciliation instead of being skipped as zero.
+
+        add. 142 step 3 (INACTIVE: only paused starts, which no launch path makes, take these branches): a
+        directory without ``terminal.json`` whose ``segments/`` hold only complete, verified paused records is an
+        OPEN segmented start, counted at its segments' charges and marked exposed (so no new attempt of that
+        start is admissible); a claimed or admitted generation without its paused record is in flight and
+        refuses. A segmented start's terminal counts the whole start (every segment plus the last), never only
+        its last segment.
         """
+        excluded = {Path(p).resolve() for p in exclude_paths if p is not None}
+        open_entries: list[dict[str, Any]] = []
+        open_paths: list[Path] = []
+        seen: set[Path] = set()
+        for root in roots:
+            base = Path(root) if root is not None else None
+            if base is None or not base.is_dir():
+                continue
+            for child in sorted(base.iterdir()):
+                try:
+                    resolved = child.resolve()
+                except OSError:
+                    continue
+                if resolved in excluded or resolved in seen or not child.is_dir():
+                    continue
+                seen.add(resolved)
+                if (child / "terminal.json").exists() or not (child / "segments").is_dir():
+                    continue
+                try:
+                    open_entries.append(self._open_segment_entry(child))
+                except B4FBudgetStop as exc:
+                    return self.reconcile_ledger([], error=f"open_segment_ambiguous:{child.name}:{exc}")
+                open_paths.append(child)
         scanned = BG.scan_attempt_directories(
-            roots, exclude_paths=exclude_paths, allow_empty=True,
+            roots, exclude_paths=tuple(exclude_paths) + tuple(open_paths), allow_empty=True,
             require_terminal_status=True)
         if not scanned["reconciled"]:
             err = str(scanned.get("reason") or "scan_error")
@@ -591,7 +621,98 @@ class B4FBudgetGuard:
                 err = err[len("ledger_error: "):]
             return self.reconcile_ledger([], error=err)
         entries = list(scanned.get("entries") or [])
-        return self.reconcile_ledger(entries)
+        for i, entry in enumerate(entries):
+            receipt = entry.get("receipt") if isinstance(entry.get("receipt"), Mapping) else {}
+            if receipt.get("kind") != "start_terminal":
+                continue
+            try:
+                entries[i] = self._segmented_terminal_entry(entry, receipt)
+            except B4FBudgetStop as exc:
+                return self.reconcile_ledger([], error=f"segmented_terminal_ambiguous:{entry.get('attempt_id')}:{exc}")
+        return self.reconcile_ledger(entries + open_entries)
+
+    @staticmethod
+    def segment_digest(record: Mapping[str, Any]) -> str:
+        """The immutable digest of one paused segment record (as written by ``_segment_bookkeeping``)."""
+        return hashlib.sha256(json.dumps(
+            {k: record[k] for k in ("unit_id", "status", "charged_card_seconds", "generation")},
+            sort_keys=True).encode()).hexdigest()
+
+    @classmethod
+    def read_segment_records(cls, attempt_dir: str | Path) -> list[dict[str, Any]]:
+        """add. 142 step 3: the verified paused records of one attempt directory, generations 1..n in order.
+        Refuses (B4FBudgetStop) a gap, a misnamed, unreadable or non-paused record, a digest mismatch, two
+        unit IDs, and a claimed or admitted generation (``segments/NNN/``) beyond n+1 or without a record
+        when it is not the last."""
+        seg_dir = Path(attempt_dir) / "segments"
+        files = sorted(seg_dir.glob("paused-*.json")) if seg_dir.is_dir() else []
+        records: list[dict[str, Any]] = []
+        for i, path in enumerate(files, start=1):
+            if path.name != f"paused-{i:03d}.json":
+                raise B4FBudgetStop(f"segment records are not contiguous at {path.name}")
+            try:
+                rec = json.loads(path.read_text(encoding="utf-8"))
+            except (OSError, json.JSONDecodeError) as exc:
+                raise B4FBudgetStop(f"unreadable segment record {path.name}") from exc
+            if (not isinstance(rec, Mapping) or rec.get("status") != "paused" or rec.get("kind") != "segment"
+                    or rec.get("generation") != i):
+                raise B4FBudgetStop(f"malformed segment record {path.name}")
+            if rec.get("segment_sha256") != cls.segment_digest(rec):
+                raise B4FBudgetStop(f"segment digest mismatch in {path.name}")
+            if records and rec.get("unit_id") != records[0].get("unit_id"):
+                raise B4FBudgetStop("segment records of two units in one attempt directory")
+            records.append(dict(rec))
+        return records
+
+    def _open_segment_entry(self, attempt_dir: Path) -> dict[str, Any]:
+        records = self.read_segment_records(attempt_dir)
+        if not records:
+            raise B4FBudgetStop("segments/ without a paused record")
+        n = len(records)
+        claimed = sorted(p.name for p in (attempt_dir / "segments").iterdir() if p.is_dir())
+        if any(not name.isdigit() or int(name) < 2 or int(name) > n for name in claimed):
+            # a resumed generation (n + 1) that is claimed or admitted but neither paused nor terminal is in
+            # flight (or the root is unknown): its charge is not yet attributable, so refuse
+            raise B4FBudgetStop(f"segment generation in flight or unknown: {claimed}")
+        unit_id = str(records[0]["unit_id"])
+        digests = [r["segment_sha256"] for r in records]
+        if unit_id in (self.state.get("closed_starts") or {}):
+            raise B4FBudgetStop("the guard has the start's terminal settlement but the directory has none")
+        known = (self.state.get("open_starts") or {}).get(unit_id)
+        if known is not None and list(known.get("segments") or []) != digests:
+            raise B4FBudgetStop("segment records differ from the guard's open start")
+        total = float(sum(max(float(r["charged_card_seconds"]), float(r.get("actual_card_seconds") or 0.0))
+                          for r in records))
+        attempt_id = attempt_dir.name
+        try:
+            original = json.loads((attempt_dir / "admission.json").read_text(encoding="utf-8"))
+            if isinstance(original, Mapping) and original.get("attempt_id"):
+                attempt_id = str(original["attempt_id"])
+        except (OSError, json.JSONDecodeError):
+            pass
+        return {"attempt_id": attempt_id, "unit_id": unit_id, "status": None, "open_segments": n,
+                "segment_sha256": digests, "actual_card_seconds": total, "charged_card_seconds": total,
+                "completed_arms": [], "outcome": None, "exposed": True, "terminal_path": None,
+                "receipt": {"kind": "open_segmented_start", "unit_id": unit_id, "segments": digests,
+                            "exposed": True}}
+
+    def _segmented_terminal_entry(self, entry: Mapping[str, Any], receipt: Mapping[str, Any]) -> dict[str, Any]:
+        term_path = entry.get("terminal_path")
+        records = self.read_segment_records(Path(str(term_path)).parent) if term_path else []
+        digests = [r["segment_sha256"] for r in records]
+        if digests != list(receipt.get("start_segments") or []):
+            raise B4FBudgetStop("the terminal's segment digests differ from the segment records")
+        last = _as_finite_float(receipt.get("actual_card_seconds"))
+        if last is None or last < 0.0:
+            raise B4FBudgetStop("the terminal's last-segment actual is not finite")
+        total = float(sum(max(float(r["charged_card_seconds"]), float(r.get("actual_card_seconds") or 0.0))
+                          for r in records)) + last
+        out = dict(entry)
+        out["actual_card_seconds"] = total
+        out["actual_gpu_h"] = total / 3600.0
+        out["exposed"] = True
+        out["start_segments"] = digests
+        return out
 
     def check_recovery_eligibility(self, unit_id: str, attempt_id: str,
                                    ledger_entries: list[Mapping[str, Any]]) -> dict[str, Any]:
@@ -1109,9 +1230,7 @@ class B4FBudgetGuard:
             record["outcome"] = None
             record["scientific_outcome_assigned"] = False
             record["uncertain"] = False
-            record["segment_sha256"] = hashlib.sha256(json.dumps(
-                {k: record[k] for k in ("unit_id", "status", "charged_card_seconds", "generation")},
-                sort_keys=True).encode()).hexdigest()
+            record["segment_sha256"] = self.segment_digest(record)
             entry = open_starts.get(str(unit_id))
             if entry is None:
                 lad = active.get("ladder") or {}
@@ -1132,6 +1251,39 @@ class B4FBudgetGuard:
         self.state.setdefault("closed_starts", {})[str(unit_id)] = {
             "status": status, "segments": list(entry["segments"]),
             "start_charged_card_seconds": record["start_charged_card_seconds"]}
+
+    def stop_open_start(self, unit_id: str, *, cause: str, generation: int,
+                        evidence: Mapping[str, Any] | None = None) -> dict[str, Any]:
+        """add. 142 Q7 (INACTIVE). A failed re-entry (the next segment was claimed but its admission refused)
+        settles the paused start ``stopped``, never ``interrupted``: the start's ONE terminal disposition, with
+        the first ``unit_stop`` cause, no outcome, every earlier segment by digest and no further charge (the
+        refused segment held no card under this guard). The STOP is persisted like every unit stop."""
+        entry = (self.state.get("open_starts") or {}).get(str(unit_id))
+        if entry is None:
+            raise B4FBudgetStop(f"cannot stop {unit_id}: no paused segment")
+        active = self.state.get("active")
+        if active is not None and str(active.get("unit_id")) == str(unit_id):
+            raise B4FBudgetStop("the segment is admitted: settle it (stopped) instead")
+        if type(generation) is not int or generation != int(entry["generation"]) + 1:
+            raise B4FBudgetStop(f"failed re-entry generation {generation!r} is not {int(entry['generation']) + 1}")
+        stop_reason = "budget_stop_" + str(cause)
+        self.state["stopped"] = True
+        self.state["stop_reason"] = stop_reason
+        self._note_stop(stop_reason)
+        ev = dict(evidence or {})
+        ev.update({"failed_recovery": True, "interrupted": True, "scientific_outcome_assigned": False,
+                   "unit_stop": str(self.state.get("first_stop_reason") or stop_reason)})
+        record: dict[str, Any] = {
+            "unit_id": str(unit_id), "status": "stopped", "charged_card_seconds": 0.0, "charged_gpu_h": 0.0,
+            "requested_card_seconds": 0.0, "overrun_clamped": False, "uncertain": True,
+            "scientific_outcome_assigned": False, "outcome": None, "evidence": ev, "settled_at": _now_iso(),
+            "actual_card_seconds": 0.0, "actual_gpu_h": 0.0, "actual_spent_gpu_h": self.actual_spent_gpu_h}
+        self._segment_bookkeeping(str(unit_id), {"held_cards": list(entry["held_cards"]),
+                                                 "segment": {"generation": int(generation)}}, record, "stopped")
+        self.state["units"].append(record)
+        self._event("segment_reentry_failed", unit_id=str(unit_id), generation=int(generation),
+                    stop_reason=stop_reason, unit_stop=ev["unit_stop"], scientific_outcome_assigned=False)
+        return dict(record)
 
     def recover_dead_unit(self, unit_id: str, *, cause: str,
                           release_confirmed_at: float | None = None,

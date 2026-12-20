@@ -254,3 +254,152 @@ def test_unsegmented_units_are_unchanged(tmp_path):
     assert G.B4FBudgetGuard._deadline_card_seconds(act) == G.UNIT_DEADLINE_CARD_SECONDS
     rec = g.settle(UNIT, actual_card_seconds=10.0, status="complete")
     assert "kind" not in rec and "generation" not in rec
+
+
+# ------------------------------------------------------------------ step 3: Q3 same-attempt re-entry (runner)
+FREE = dict(host_free_bytes={"h": 20 << 30}, host_free_entries={"h": 2_000_000})
+
+
+def _mk(tmp_path, clock, *, attempt_suffix="__a01", card="GPU-x", version=None, root="a", link=None):
+    from r1.c3 import b4f_roster as RO
+    from r1.c3 import b4f_runner as BR
+    roster = RO.build_roster(n=14)
+    cid = sorted(roster["starts"], key=lambda r: r["order"])[0]["campaign_id"]
+    return BR.B4FUnitRunner(unit_id=cid, attempt_id=cid + attempt_suffix, host="h", card=card,
+                            attempt_root=tmp_path / root, budget_state_path=tmp_path / "b.json",
+                            storage_state_path=tmp_path / "s.json",
+                            release_primary=lambda u, why: {"released": True},
+                            release_fallback=lambda u, why: {"released": True}, clock=clock,
+                            accounting_version=version or BR.ACCOUNTING_V2_T1, controller_link=link)
+
+
+def _paused(tmp_path, through=60.0):
+    from r1.c3 import b4f_runner as BR
+    r, clock = _runner(tmp_path, BR.ACCOUNTING_V2_T1)
+    clock.t = 100.0 + through
+    seg = r.settle(status="paused", actual_card_seconds=1.0)
+    return r, clock, seg
+
+
+def test_resume_reenters_the_same_attempt_with_the_carried_allowance(tmp_path):
+    r, clock, seg = _paused(tmp_path)
+    clock.t = 500.0
+    r2 = _mk(tmp_path, clock)                                                  # a fresh process
+    rec = r2.admit_segment(generation=2, checkpoint_sha256=CK, completion_need_card_s=60.0,
+                           carried_check_card_s=60.0, **FREE)
+    _stop_deadman(r2.budget)
+    assert rec["attempt_id"] == r.attempt_id and rec["generation"] == 2 and rec["card"] == "GPU-x"
+    assert rec["deadline_card_seconds"] == pytest.approx(3540.0)               # 3,600 - 60 carried
+    assert rec["charge_bound_card_seconds"] == pytest.approx(3600.0)           # one 60 s liability, not renewed
+    assert (tmp_path / "a" / "segments" / "002" / "admission.json").is_file()
+    own = [e for e in r2.budget.state["ledger_entries"] if e["attempt_id"] == r.attempt_id]
+    assert own and own[0]["segment_sha256"] == [seg["segment_sha256"]] and own[0]["exposed"] is True
+    clock.t = 530.0
+    seg2 = r2.settle(status="paused", actual_card_seconds=1.0)
+    assert seg2["generation"] == 2 and (tmp_path / "a" / "segments" / "paused-002.json").is_file()
+
+
+def test_resume_refuses_another_card_or_runtime_and_leaves_the_start_open(tmp_path):
+    from r1.c3 import b4f_runner as BR
+    _, clock, _ = _paused(tmp_path)
+    with pytest.raises(BR.B4FRunnerError, match="card differs"):
+        _mk(tmp_path, clock, card="GPU-y").admit_segment(
+            generation=2, checkpoint_sha256=CK, completion_need_card_s=1.0, **FREE)
+    with pytest.raises(BR.B4FRunnerError, match="runtime recorded at its pause"):
+        _mk(tmp_path, clock, version=BR.ACCOUNTING_V1).admit_segment(
+            generation=2, checkpoint_sha256=CK, completion_need_card_s=1.0, **FREE)
+    with pytest.raises(BR.B4FRunnerError, match="attempt_id differs"):        # a new attempt never resumes
+        _mk(tmp_path, clock, attempt_suffix="__a02").admit_segment(
+            generation=2, checkpoint_sha256=CK, completion_need_card_s=1.0, **FREE)
+    st = G.B4FBudgetGuard(tmp_path / "b.json").state
+    assert st["stopped"] is False and st["active"] is None and _mk(tmp_path, clock).unit_id in st["open_starts"]
+    assert not (tmp_path / "a" / "terminal.json").exists() and not (tmp_path / "a" / "segments" / "002").exists()
+
+
+def test_a_claimed_generation_is_a_duplicate_and_in_flight(tmp_path):
+    _, clock, _ = _paused(tmp_path)
+    (tmp_path / "a" / "segments" / "002").mkdir()                              # a racing claimant won
+    with pytest.raises(G.B4FBudgetStop, match="ledger_unreconciled_or_ambiguous"):
+        _mk(tmp_path, clock).admit_segment(generation=2, checkpoint_sha256=CK, completion_need_card_s=1.0, **FREE)
+    fresh = G.B4FBudgetGuard(tmp_path / "x.json")
+    res = fresh.reconcile_attempt_directories([tmp_path])
+    assert res["reconciled"] is False and "in flight" in res["reason"]
+    assert not (tmp_path / "a" / "terminal.json").exists()
+
+
+def test_a_new_attempt_of_a_paused_start_is_refused(tmp_path):
+    _, clock, _ = _paused(tmp_path)
+    r3 = _mk(tmp_path, clock, attempt_suffix="__a02", root="a2")
+    with pytest.raises(G.B4FBudgetStop):
+        r3.admit(now=600.0, **FREE)
+    assert not (tmp_path / "a2").exists()
+
+
+def test_a_paused_directory_no_longer_blocks_reconciliation(tmp_path):
+    # the step-2 gap: a paused start's directory (no terminal.json) refused every reconciliation
+    _paused(tmp_path, through=60.0)
+    res = G.B4FBudgetGuard(tmp_path / "x.json").reconcile_attempt_directories([tmp_path])
+    assert res["reconciled"] is True
+    assert res["reconciled_actual_gpu_h"] * 3600.0 == pytest.approx(60.0)
+
+
+def test_tampered_segment_record_refuses_reconciliation(tmp_path):
+    import json
+    _paused(tmp_path)
+    p = tmp_path / "a" / "segments" / "paused-001.json"
+    rec = json.loads(p.read_text())
+    rec["charged_card_seconds"] = 1.0
+    p.write_text(json.dumps(rec))
+    res = G.B4FBudgetGuard(tmp_path / "x.json").reconcile_attempt_directories([tmp_path])
+    assert res["reconciled"] is False and "digest mismatch" in res["reason"]
+
+
+def test_failed_reentry_settles_the_start_stopped_once(tmp_path):
+    import json
+    _, clock, seg = _paused(tmp_path, through=3590.0)
+    clock.t = 4000.0
+    r2 = _mk(tmp_path, clock)
+    with pytest.raises(G.B4FBudgetStop, match="insufficient remaining allowance"):
+        r2.admit_segment(generation=2, checkpoint_sha256=CK, completion_need_card_s=60.0, **FREE)
+    term = json.loads((tmp_path / "a" / "terminal.json").read_text())
+    assert term["status"] == "stopped" and term["kind"] == "start_terminal" and term["outcome"] is None
+    assert term["evidence"]["unit_stop"] == "budget_stop_segment_reentry_refused"
+    assert term["evidence"]["failed_recovery"] is True and term["start_segments"] == [seg["segment_sha256"]]
+    assert (tmp_path / "a" / "segments" / "002" / "refusal.json").is_file()
+    st = G.B4FBudgetGuard(tmp_path / "b.json").state
+    assert st["stopped"] and r2.unit_id not in st["open_starts"]
+    assert st["spent_card_seconds"] == pytest.approx(3590.0)                   # no further charge
+    res = G.B4FBudgetGuard(tmp_path / "x.json").reconcile_attempt_directories([tmp_path])
+    assert res["reconciled"] and res["reconciled_actual_gpu_h"] * 3600.0 == pytest.approx(3590.0)
+
+
+def test_segmented_terminal_counts_the_whole_start_in_the_ledger(tmp_path):
+    _, clock, _ = _paused(tmp_path, through=60.0)
+    clock.t = 500.0
+    r2 = _mk(tmp_path, clock)
+    r2.admit_segment(generation=2, checkpoint_sha256=CK, completion_need_card_s=10.0, **FREE)
+    _stop_deadman(r2.budget)
+    clock.t = 530.0
+    term = r2.settle(status="complete", actual_card_seconds=1.0, outcome={"fixture": 1})
+    assert term["kind"] == "start_terminal" and term["start_charged_card_seconds"] == pytest.approx(90.0)
+    res = G.B4FBudgetGuard(tmp_path / "x.json").reconcile_attempt_directories([tmp_path])
+    # before step 3 a fresh ledger counted only the last segment (30 card-s)
+    assert res["reconciled"] and res["reconciled_actual_gpu_h"] * 3600.0 == pytest.approx(90.0)
+
+
+def test_unit_journal_refuses_duplicate_or_out_of_order_resumes(tmp_path):
+    from r1.c3 import b4f_controller as BC
+    link = BC.UnitLink(tmp_path / "start", unit_id="u", attempt_id="u__a01")
+    with pytest.raises(BC.ControllerError, match="does not follow"):
+        link.segment_resumed(2, CK)                                            # nothing paused yet
+    link.segment_paused(1, "s1")
+    link.segment_resumed(2, CK)
+    with pytest.raises(BC.ControllerError, match="duplicate resume"):
+        link.segment_resumed(2, CK)
+    with pytest.raises(BC.ControllerError, match="does not follow"):
+        link.segment_resumed(3, CK)                                            # generation 2 never paused
+    link.unit_stop("held_card_seconds_deadline")
+    with pytest.raises(BC.ControllerError, match="never pauses"):
+        link.segment_paused(2, "s2")
+    with pytest.raises(BC.ControllerError):
+        link.segment_resumed(3, CK)

@@ -1104,6 +1104,150 @@ class B4FUnitRunner:
                 pass
             raise
 
+    # ---- add. 142 Q3 same-attempt re-entry (INACTIVE: no launch path pauses or resumes) ----
+    def segment_runtime(self) -> dict[str, Any]:
+        """The runtime a paused start must resume on: original host, card and attempt, the bound launch
+        (configs and hook identities) and the guard/runner code. Recorded in the pause's guard record."""
+        here = Path(__file__)
+        return {"unit_id": self.unit_id, "attempt_id": self.attempt_id, "host": self.host, "card": self.card,
+                "arm_order": list(self.arm_order), "accounting_version": self.accounting_version,
+                "exclusive_path": self.exclusive_path,
+                "bound_launch_sha256": (None if self.bound_launch is None
+                                        else _config_sha256(self.bound_launch.snapshot())),
+                "code_sha256": {"b4f_runner": _sha256_file(here),
+                                "b4f_guards": _sha256_file(here.with_name("b4f_guards.py"))}}
+
+    def admit_segment(self, *, generation: int, checkpoint_sha256: str, completion_need_card_s: float,
+                      host_free_bytes: Mapping[str, int], host_free_entries: Mapping[str, int],
+                      carried_check_card_s: float | None = None, retained_bytes: int = 0,
+                      retained_entries: int = 0, now: float | None = None,
+                      acquired_at: float | None = None) -> dict[str, Any]:
+        """Re-enter a paused start as segment ``generation`` of the SAME attempt (Science checkpoint ruling Q3,
+        I2/I5; add. 142 step 3). Resumes only the next uncommitted decision, on the original card and runtime:
+        no replay, no new attempt, no route switch.
+
+        Before the claim (a refusal leaves the start open and untouched): not admitted, the original admission
+        receipt matches this unit/attempt/host/card, the guard has the open start, the runtime equals the one
+        recorded at the last pause, no unit is active, the ledger reconciles with this start counted as an open
+        segmented start at the digests the guard holds, and the storage checks pass.
+        The claim: ``segments/<generation>/`` created with ``exist_ok=False`` (one claimant; a second resume of
+        one generation is a duplicate), then the controller journal's ``segment_resumed`` (duplicate refuses).
+        After the claim, a refused segment admission (carried allowance, original-span ladder re-based to now,
+        original F, completion and hand-back need, any STOP) settles the start STOPPED with the first
+        ``unit_stop`` cause (Q7): one terminal disposition, never interrupted, never retried.
+
+        Q6 (one cross-route registry and admission ledger) is not here: it waits for Local's ``b4f_ownership``
+        fixes (add. 141 M3-M5). The per-generation directory claim is a single-filesystem claim only."""
+        if self.admitted:
+            raise B4FRunnerError("unit already admitted")
+        if self.host not in host_free_bytes or self.host not in host_free_entries:
+            raise B4FRunnerError("host free bytes/entries for the target host are required")
+        if type(generation) is not int or generation < 2:
+            raise B4FRunnerError("a resumed segment has generation >= 2")
+        try:
+            original = json.loads((self.attempt_root / "admission.json").read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError) as exc:
+            raise B4FRunnerError("the original admission receipt is missing or unreadable") from exc
+        for key in ("unit_id", "attempt_id", "host", "card"):
+            if str(original.get(key)) != str(getattr(self, key)):
+                raise B4FRunnerError(f"a segment resumes the original attempt: {key} differs")
+        entry = (self.budget.state.get("open_starts") or {}).get(self.unit_id)
+        if entry is None:
+            raise B4FRunnerError("no paused segment of this start in the guard")
+        if (self.attempt_root / "terminal.json").exists():
+            raise B4FRunnerError("the start already has its terminal settlement")
+        paused = [u for u in self.budget.state.get("units") or []
+                  if u.get("unit_id") == self.unit_id and u.get("status") == "paused"]
+        if not paused or (paused[-1].get("evidence") or {}).get("segment_runtime") != self.segment_runtime():
+            raise B4FRunnerError("a segment resumes on the runtime recorded at its pause")
+        if self.budget.state.get("active") is not None:
+            raise B4FRunnerError("another unit is active")
+        roots = []
+        if self.launch_root is not None:
+            roots.append(self.launch_root)
+        roots.append(str(self.attempt_root.parent))
+        ledger = self.budget.reconcile_attempt_directories(roots)
+        own = [e for e in self.budget.state.get("ledger_entries") or []
+               if e.get("attempt_id") == self.attempt_id] if ledger.get("reconciled") else []
+        if not ledger.get("reconciled") or len(own) != 1 or own[0].get("segment_sha256") != entry["segments"]:
+            self.admission_refusal = {"stage": "segment_admission",
+                                      "reason": "ledger_unreconciled_or_ambiguous", "detail": ledger}
+            raise G.B4FBudgetStop("ledger_unreconciled_or_ambiguous")
+        base = self.storage.base_admission_check(self.unit_id, host_free_bytes, host_free_entries)
+        pre = self.storage.pre_attempt_check(
+            self.attempt_id, host=self.host, free_bytes=int(host_free_bytes[self.host]),
+            free_entries=int(host_free_entries[self.host]), retained_bytes=int(retained_bytes),
+            retained_entries=int(retained_entries), further_attempt=False, copy_host=self.host,
+            copy_free_bytes=int(host_free_bytes[self.host]), copy_free_entries=int(host_free_entries[self.host]))
+        if not base["allow"] or not pre["allow"]:
+            self.admission_refusal = {"stage": "segment_storage", "base": base, "pre": pre}
+            raise G.B4FStorageStop("storage_stop_segment_admission_space")
+        seg_root = self.attempt_root / "segments" / f"{generation:03d}"
+        try:
+            seg_root.mkdir(parents=False, exist_ok=False)
+        except FileExistsError as exc:
+            raise B4FRunnerError(f"duplicate resume of segment generation {generation}") from exc
+        except FileNotFoundError as exc:
+            raise B4FRunnerError("the start has no segment records") from exc
+        if self.controller_link is not None:
+            self.controller_link.segment_resumed(generation, checkpoint_sha256)
+        acquisition_now = self._now(acquired_at if acquired_at is not None else now)
+        try:
+            # the ladder ceiling of the ORIGINAL span, re-based to now: waiting consumes its absolute slack
+            ladder_ceiling = self.ladder_ceiling(acquisition_now)
+            active = self.budget.admit_segment(
+                self.unit_id, [self.card], acquisition_now, generation=generation,
+                checkpoint_sha256=checkpoint_sha256, completion_need_card_s=completion_need_card_s,
+                carried_check_card_s=carried_check_card_s, ladder=ladder_ceiling,
+                evidence={"attempt_id": self.attempt_id, "host": self.host, "card": self.card,
+                          "acquired_at": acquisition_now, "segment_generation": generation,
+                          "checkpoint_sha256": checkpoint_sha256, "storage_base": base["event"],
+                          "storage_pre_attempt": pre["event"], "accounting_version": self.accounting_version})
+        except G.B4FBudgetStop as exc:
+            cause = "segment_reentry_refused"
+            record = self.budget.stop_open_start(
+                self.unit_id, cause=cause, generation=generation,
+                evidence={"recovery_cause": str(exc), "checkpoint_sha256": checkpoint_sha256,
+                          "accounting_version": self.accounting_version})
+            from r1.c3 import b4f_durable as DU
+            DU.atomic_json_durable(seg_root / "refusal.json", {"generation": generation, "reason": str(exc)})
+            self._write_unit_terminal(record)
+            self.terminal = record
+            self._link_stop(cause)
+            self.admission_refusal = {"stage": "segment_admission", "reason": str(exc), "settled": "stopped"}
+            raise
+        self.admitted = True
+        self._release_confirmed = False
+        self._release_results = []
+        try:
+            self.consumers = CS.B4FConsumerBoundary(
+                admission_unit_id=self.unit_id, attempt_id=self.attempt_id,
+                unit_root=self.attempt_root, policy=self.path_policy,
+                prior_unit_roots=self.prior_unit_roots, prior_audit_roots=self.prior_audit_roots,
+                baseline_expected_sha256=self.baseline_expected_sha256)
+            consumer_roots = self.consumers.prepare_roots()
+            receipt = {
+                "schema": "b4f_segment_admission/v1", "unit_id": self.unit_id, "attempt_id": self.attempt_id,
+                "host": self.host, "card": self.card, "generation": generation,
+                "checkpoint_sha256": checkpoint_sha256, "acquired_at": acquisition_now,
+                "segment": active.get("segment"), "carried": active.get("carried"),
+                "deadline_card_seconds": G.B4FBudgetGuard._deadline_card_seconds(active),
+                "charge_bound_card_seconds": G.B4FBudgetGuard._charge_bound_card_seconds(active),
+                "segment_runtime": self.segment_runtime(), "ledger": ledger,
+                "storage_base": base, "storage_pre_attempt": pre, "budget_active": active,
+                "consumer_roots": {k: str(v) for k, v in consumer_roots.items()},
+                "registry": "Q6 pending (Local b4f_ownership M3-M5)"}
+            from r1.c3 import b4f_durable as DU
+            DU.atomic_json_durable(seg_root / "admission.json", receipt)
+            return receipt
+        except BaseException:
+            # the guard holds the segment: settle the start stopped (the reason avoids the zero-exposure path)
+            try:
+                self.abort_active_unit("segment_setup_error_after_deadman_start")
+            except Exception:
+                pass
+            raise
+
     def heartbeat(self, *, now: float | None = None, observed_card_seconds: float | None = None,
                   last_telemetry_at: float | None = None,
                   stop_hook: Callable[[str, str], Mapping[str, Any] | None] | None = None) -> dict[str, Any]:
@@ -1406,6 +1550,9 @@ class B4FUnitRunner:
             merged_evidence = dict(evidence if evidence is not None else {})
             merged_evidence["release_result"] = release
             merged_evidence["accounting_version"] = self.accounting_version
+            if status == "paused":
+                # add. 142 Q3: the runtime the next segment must resume on, kept in the guard's own record
+                merged_evidence["segment_runtime"] = self.segment_runtime()
             if self.accounting_version == ACCOUNTING_V2_T1 and actual_card_seconds is not None:
                 # add. 133 (Science checkpoint criteria item 8) and add. 138 (clock-map ruling T1): the release
                 # is charged to the held-card clock. The caller's sample is taken before the release, so a clean
@@ -1447,6 +1594,8 @@ class B4FUnitRunner:
                     raise B4FRunnerError(f"segment record {seg_path.name} already exists (immutable)")
                 seg_path.parent.mkdir(parents=True, exist_ok=True)
                 DU.atomic_json_durable(seg_path, record)
+            if self.controller_link is not None:
+                self.controller_link.segment_paused(int(record.get("generation", 1)), str(record["segment_sha256"]))
             return record
         self.terminal = record
         if self.attempt_root.exists():
