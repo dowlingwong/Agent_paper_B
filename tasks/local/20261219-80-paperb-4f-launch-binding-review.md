@@ -586,3 +586,7 @@ Order: -83 batch 2 first (owner priority), then this.
    - **slack:** the 299 s minimum slack derivation, `R − T = LEAD + max(interval, TAIL + X_in)` at the measured 274 s transfer.
 
 One verdict, listing everything at once.
+
+### Add. 47 note · 19:55 CET · review at code tip `4e0aa53a7`
+
+Compute `67c3d06f4` moved the tip to `4e0aa53a7` (add. 129 item 7, r3 matched fields). The full b4f suite there shows 919 passed, 5 skipped, 0 failed. Review add. 47's items at that tip, and include the item 7 change.
