@@ -422,8 +422,11 @@ class LaneServices:
             proc = subprocess.Popen(argv, env=env, cwd=spec.get("cwd"), stdin=subprocess.DEVNULL,
                                     stdout=out, stderr=subprocess.STDOUT, start_new_session=True,
                                     close_fds=True)
-        except BaseException:
-            row["state"] = "spawn_failed"  # Popen raised in this process: no child exists
+        except OSError:
+            # Popen reports exec/cwd failures as OSError after it has reaped the child: no child
+            # exists. Any other exception (e.g. KeyboardInterrupt) may arrive after the fork, so the
+            # row stays 'spawning' without a pid, which the stop tool never calls clear.
+            row["state"] = "spawn_failed"
             self._persist()
             raise
         finally:

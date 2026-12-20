@@ -617,6 +617,21 @@ def test_r11_spawn_failed_in_process_leaves_a_clear_row(tmp_path, bound_env):
     assert out["all_stopped"] is True and out["services"][0]["action"] == "spawn_failed_no_child"
 
 
+def test_r11_interrupted_spawn_is_never_called_clear(tmp_path, bound_env, monkeypatch):
+    """Only an OSError from Popen proves no child exists; any other exception may follow the fork."""
+    def interrupted(*a, **kw):
+        raise KeyboardInterrupt
+
+    monkeypatch.setattr(LS.subprocess, "Popen", interrupted)
+    s = _services(tmp_path, [_spec(tmp_path)], record_path=tmp_path / "svc.json")
+    with pytest.raises(KeyboardInterrupt):
+        s.start(bound_env)
+    row, = json.loads((tmp_path / "svc.json").read_text())["services"]
+    assert row["state"] == "spawning" and row["pid"] is None
+    out = LS.stop_from_record(tmp_path / "svc.json", term_wait_s=0.2, kill_wait_s=0.2)
+    assert out["all_stopped"] is False and out["services"][0]["action"] == "no_pid_not_clear"
+
+
 # ------------------------------------------------------------------------------- add. 86 S1-S3
 
 def test_s1_placeholder_text_is_refused_mechanically(tmp_path):
