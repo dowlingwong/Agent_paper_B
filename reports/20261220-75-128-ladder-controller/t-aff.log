@@ -1,0 +1,49 @@
+Sun Dec 20 16:14:51 UTC 2026
+889b8d0acdb829a386f896dff410cc37b3596512
+ M r1/c3/b4f_analysis.py
+ M r1/c3/b4f_guards.py
+ M r1/c3/b4f_roster.py
+ M r1/c3/b4f_runner.py
+ M r1/tests/test_b4f_timing_fixtures_r3.py
+?? r1/c3/b4f_controller.py
+?? r1/c3/b4f_durable.py
+?? r1/c3/b4f_ladder.py
+?? r1/tests/b4f_controller_crash_stub.py
+?? r1/tests/b4f_unit_stub.py
+?? r1/tests/test_b4f_controller.py
+........................................................................ [ 62%]
+............................................                             [100%]
+=============================== warnings summary ===============================
+r1/tests/test_b4f_controller.py: 380 warnings
+r1/tests/test_b4f_timing_fixtures.py: 1692 warnings
+r1/tests/test_b4f_timing_fixtures_r2.py: 1680 warnings
+r1/tests/test_b4f_timing_fixtures_r3.py: 956 warnings
+r1/tests/test_b4f_executor.py: 160 warnings
+  /Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/work-rbc-75-add116/r1/c3/a4_campaign_runner.py:544: DeprecationWarning: This process (pid=70513) is multi-threaded, use of fork() may lead to deadlocks in the child.
+    pid = os.fork()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+============================= slowest 20 durations =============================
+25.25s call     r1/tests/test_b4f_controller.py::test_controller_hard_kill_after_every_append_then_restart_records_once
+10.83s call     r1/tests/test_b4f_timing_fixtures_r3.py::test_unit_deadline_inside_the_audit_still_scores_the_start[0.25-budget_stop_independent_deadman_release]
+9.78s call     r1/tests/test_b4f_timing_fixtures.py::test_uniform_latency_changes_no_decision[3.0]
+9.27s call     r1/tests/test_b4f_timing_fixtures_r2.py::test_missed_heartbeat_releases_the_unit_through_the_deadman
+7.51s call     r1/tests/test_b4f_timing_fixtures_r3.py::test_order_dependent_loss_paired_omission_and_primary_suppression[2]
+7.40s call     r1/tests/test_b4f_timing_fixtures_r3.py::test_order_dependent_loss_paired_omission_and_primary_suppression[3]
+6.39s call     r1/tests/test_b4f_timing_fixtures.py::test_uniform_latency_changes_no_decision[1.5]
+6.28s call     r1/tests/test_b4f_timing_fixtures_r2.py::test_one_component_slowed_x3_changes_no_decision[proposer]
+5.89s setup    r1/tests/test_b4f_timing_fixtures_r3.py::test_order_dependent_loss_paired_omission_and_primary_suppression[2]
+5.41s call     r1/tests/test_b4f_timing_fixtures_r2.py::test_one_component_slowed_x3_changes_no_decision[worker]
+5.27s call     r1/tests/test_b4f_timing_fixtures_r2.py::test_one_arm_slowed_x3_changes_no_decision_in_any_arm[P]
+5.05s call     r1/tests/test_b4f_controller.py::test_hung_request_is_killed_at_the_search_deadline_within_delta
+4.79s call     r1/tests/test_b4f_timing_fixtures_r3.py::test_unit_deadline_inside_the_audit_still_scores_the_start[0.05-budget_stop_held_card_seconds_deadline]
+4.78s call     r1/tests/test_b4f_timing_fixtures_r2.py::test_one_arm_slowed_x3_changes_no_decision_in_any_arm[K]
+4.58s call     r1/tests/test_b4f_timing_fixtures_r2.py::test_one_component_slowed_x3_changes_no_decision[sidecar]
+4.22s call     r1/tests/test_b4f_timing_fixtures_r2.py::test_one_arm_slowed_x3_changes_no_decision_in_any_arm[X]
+4.21s call     r1/tests/test_b4f_timing_fixtures_r2.py::test_one_arm_slowed_x3_changes_no_decision_in_any_arm[L]
+4.19s call     r1/tests/test_b4f_timing_fixtures.py::test_stalled_proposer_and_sidecar_calls_change_no_decision
+3.72s call     r1/tests/test_b4f_timing_fixtures_r2.py::test_search_run_limit_boundary[1.5-True]
+3.22s call     r1/tests/test_b4f_timing_fixtures_r2.py::test_search_run_limit_boundary[0.5-False]
+116 passed, 4868 warnings in 281.08s (0:04:41)
+exit 0
+Sun Dec 20 16:19:33 UTC 2026

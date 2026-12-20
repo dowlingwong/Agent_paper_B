@@ -1,0 +1,458 @@
+{
+ "14/cycle24_shuffled_v1": {
+  "K_before_P": 7,
+  "positions": {
+   "K": [
+    7,
+    7,
+    0,
+    0
+   ],
+   "P": [
+    7,
+    7,
+    0,
+    0
+   ],
+   "L": [
+    0,
+    0,
+    14,
+    0
+   ],
+   "X": [
+    0,
+    0,
+    0,
+    14
+   ]
+  },
+  "mean_position": {
+   "K": 0.5,
+   "P": 0.5,
+   "L": 2.0,
+   "X": 3.0
+  },
+  "worst_task_KP_excess": 0,
+  "worst_task_mean_position_spread": 2.5,
+  "roster_sha256": "23ba6b14c56b4d0668f07464b261bc7a909dd5c7e5f22f45b16890aa08dce0fb"
+ },
+ "14/williams_mirror_pairs_v1": {
+  "K_before_P": 7,
+  "positions": {
+   "K": [
+    4,
+    3,
+    3,
+    4
+   ],
+   "P": [
+    3,
+    4,
+    4,
+    3
+   ],
+   "L": [
+    4,
+    3,
+    3,
+    4
+   ],
+   "X": [
+    3,
+    4,
+    4,
+    3
+   ]
+  },
+  "mean_position": {
+   "K": 1.5,
+   "P": 1.5,
+   "L": 1.5,
+   "X": 1.5
+  },
+  "worst_task_KP_excess": 0,
+  "worst_task_mean_position_spread": 0.0,
+  "roster_sha256": "1ee39ade8ccde08bbf597b2fbf6d5f9c06a6cb2e46760f693bfe2603bd0fef4c"
+ },
+ "21/cycle24_shuffled_v1": {
+  "K_before_P": 14,
+  "positions": {
+   "K": [
+    7,
+    14,
+    0,
+    0
+   ],
+   "P": [
+    7,
+    7,
+    7,
+    0
+   ],
+   "L": [
+    7,
+    0,
+    14,
+    0
+   ],
+   "X": [
+    0,
+    0,
+    0,
+    21
+   ]
+  },
+  "mean_position": {
+   "K": 0.6667,
+   "P": 1.0,
+   "L": 1.3333,
+   "X": 3.0
+  },
+  "worst_task_KP_excess": 1,
+  "worst_task_mean_position_spread": 2.3333,
+  "roster_sha256": "9fc6010dba994614295af900f200bc9b4ba8b538d6ec2b2c9b4ad76e0b65742a"
+ },
+ "21/williams_mirror_pairs_v1": {
+  "K_before_P": 11,
+  "positions": {
+   "K": [
+    6,
+    5,
+    5,
+    5
+   ],
+   "P": [
+    5,
+    6,
+    5,
+    5
+   ],
+   "L": [
+    5,
+    5,
+    5,
+    6
+   ],
+   "X": [
+    5,
+    5,
+    6,
+    5
+   ]
+  },
+  "mean_position": {
+   "K": 1.4286,
+   "P": 1.4762,
+   "L": 1.5714,
+   "X": 1.5238
+  },
+  "worst_task_KP_excess": 1,
+  "worst_task_mean_position_spread": 1.0,
+  "roster_sha256": "3a3ca0370a4a8b4efabf2315f3b982531e53cf975801c7002dabaef38ed76ca0"
+ },
+ "28/cycle24_shuffled_v1": {
+  "K_before_P": 21,
+  "positions": {
+   "K": [
+    7,
+    21,
+    0,
+    0
+   ],
+   "P": [
+    7,
+    7,
+    14,
+    0
+   ],
+   "L": [
+    7,
+    0,
+    14,
+    7
+   ],
+   "X": [
+    7,
+    0,
+    0,
+    21
+   ]
+  },
+  "mean_position": {
+   "K": 0.75,
+   "P": 1.25,
+   "L": 1.75,
+   "X": 2.25
+  },
+  "worst_task_KP_excess": 2,
+  "worst_task_mean_position_spread": 1.5,
+  "roster_sha256": "779909fc08c51bb9b6f23e02dc99c9d51070c7087cf91110e845b360e31d2133"
+ },
+ "28/williams_mirror_pairs_v1": {
+  "K_before_P": 14,
+  "positions": {
+   "K": [
+    7,
+    7,
+    7,
+    7
+   ],
+   "P": [
+    7,
+    7,
+    7,
+    7
+   ],
+   "L": [
+    7,
+    7,
+    7,
+    7
+   ],
+   "X": [
+    7,
+    7,
+    7,
+    7
+   ]
+  },
+  "mean_position": {
+   "K": 1.5,
+   "P": 1.5,
+   "L": 1.5,
+   "X": 1.5
+  },
+  "worst_task_KP_excess": 0,
+  "worst_task_mean_position_spread": 0.0,
+  "roster_sha256": "65780ab9c330b006e620c5b1b8563bc7532ee91d16187497e5b76ef74de4e90b"
+ },
+ "35/cycle24_shuffled_v1": {
+  "K_before_P": 28,
+  "positions": {
+   "K": [
+    14,
+    21,
+    0,
+    0
+   ],
+   "P": [
+    7,
+    14,
+    14,
+    0
+   ],
+   "L": [
+    7,
+    0,
+    14,
+    14
+   ],
+   "X": [
+    7,
+    0,
+    7,
+    21
+   ]
+  },
+  "mean_position": {
+   "K": 0.6,
+   "P": 1.2,
+   "L": 2.0,
+   "X": 2.2
+  },
+  "worst_task_KP_excess": 3,
+  "worst_task_mean_position_spread": 1.6,
+  "roster_sha256": "60cfde4d4d289e74a9c96b74b2fc37b9a84c2d46d5592877981756c3fd895841"
+ },
+ "35/williams_mirror_pairs_v1": {
+  "K_before_P": 17,
+  "positions": {
+   "K": [
+    9,
+    8,
+    9,
+    9
+   ],
+   "P": [
+    9,
+    9,
+    9,
+    8
+   ],
+   "L": [
+    9,
+    9,
+    8,
+    9
+   ],
+   "X": [
+    8,
+    9,
+    9,
+    9
+   ]
+  },
+  "mean_position": {
+   "K": 1.5143,
+   "P": 1.4571,
+   "L": 1.4857,
+   "X": 1.5429
+  },
+  "worst_task_KP_excess": 1,
+  "worst_task_mean_position_spread": 0.6,
+  "roster_sha256": "308d64f1420a515a25f2f6d76c71a21eab02e8e6687d3a04042f35ddfb61706d"
+ },
+ "42/cycle24_shuffled_v1": {
+  "K_before_P": 28,
+  "positions": {
+   "K": [
+    14,
+    28,
+    0,
+    0
+   ],
+   "P": [
+    14,
+    14,
+    14,
+    0
+   ],
+   "L": [
+    7,
+    0,
+    14,
+    21
+   ],
+   "X": [
+    7,
+    0,
+    14,
+    21
+   ]
+  },
+  "mean_position": {
+   "K": 0.6667,
+   "P": 1.0,
+   "L": 2.1667,
+   "X": 2.1667
+  },
+  "worst_task_KP_excess": 2,
+  "worst_task_mean_position_spread": 1.5,
+  "roster_sha256": "b091fe2c89362513f8ca419f4511a03cc47253fe38e12740392c6f2503355487"
+ },
+ "42/williams_mirror_pairs_v1": {
+  "K_before_P": 21,
+  "positions": {
+   "K": [
+    11,
+    10,
+    10,
+    11
+   ],
+   "P": [
+    10,
+    11,
+    11,
+    10
+   ],
+   "L": [
+    11,
+    10,
+    10,
+    11
+   ],
+   "X": [
+    10,
+    11,
+    11,
+    10
+   ]
+  },
+  "mean_position": {
+   "K": 1.5,
+   "P": 1.5,
+   "L": 1.5,
+   "X": 1.5
+  },
+  "worst_task_KP_excess": 0,
+  "worst_task_mean_position_spread": 0.0,
+  "roster_sha256": "a8ddc36820e220cca1fe09bd64dec301f37fea43ee716170c3164ef5e32d0549"
+ },
+ "364/cycle24_shuffled_v1": {
+  "K_before_P": 189,
+  "positions": {
+   "K": [
+    91,
+    105,
+    84,
+    84
+   ],
+   "P": [
+    91,
+    91,
+    98,
+    84
+   ],
+   "L": [
+    91,
+    84,
+    98,
+    91
+   ],
+   "X": [
+    91,
+    84,
+    84,
+    105
+   ]
+  },
+  "mean_position": {
+   "K": 1.4423,
+   "P": 1.4808,
+   "L": 1.5192,
+   "X": 1.5577
+  },
+  "worst_task_KP_excess": 2,
+  "worst_task_mean_position_spread": 0.1154,
+  "roster_sha256": "c21beefd5156056f8c96d58805abf1c65da7041ac9144185575bd7a9f8fe367b"
+ },
+ "364/williams_mirror_pairs_v1": {
+  "K_before_P": 182,
+  "positions": {
+   "K": [
+    91,
+    91,
+    91,
+    91
+   ],
+   "P": [
+    91,
+    91,
+    91,
+    91
+   ],
+   "L": [
+    91,
+    91,
+    91,
+    91
+   ],
+   "X": [
+    91,
+    91,
+    91,
+    91
+   ]
+  },
+  "mean_position": {
+   "K": 1.5,
+   "P": 1.5,
+   "L": 1.5,
+   "X": 1.5
+  },
+  "worst_task_KP_excess": 0,
+  "worst_task_mean_position_spread": 0.0,
+  "roster_sha256": "8d041fccae9d905c50063a00396aae15e67182f360afe1ea878e43d4c1f44b10"
+ }
+}

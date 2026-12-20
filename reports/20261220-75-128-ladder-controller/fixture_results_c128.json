@@ -1,0 +1,1463 @@
+{
+ "c128_analysis_gate": {
+  "missingness": {
+   "by_arm": {
+    "K": 11,
+    "L": 10,
+    "P": 10,
+    "X": 10
+   },
+   "by_arm_cause": {
+    "K": {
+     "budget_stop_held_card_seconds_deadline": 1,
+     "campaign_stop: budget_stop_held_card_seconds_deadline": 9,
+     "sidecar_fallback_stop": 1
+    },
+    "L": {
+     "budget_stop_held_card_seconds_deadline": 1,
+     "campaign_stop: budget_stop_held_card_seconds_deadline": 9
+    },
+    "P": {
+     "budget_stop_held_card_seconds_deadline": 1,
+     "campaign_stop: budget_stop_held_card_seconds_deadline": 9
+    },
+    "X": {
+     "budget_stop_held_card_seconds_deadline": 1,
+     "campaign_stop: budget_stop_held_card_seconds_deadline": 9
+    }
+   },
+   "by_scope": {
+    "arm": 1,
+    "campaign": 36,
+    "unit": 4
+   },
+   "total_missing_endpoints": 41
+  },
+  "primary_paired_denominators": {
+   "complete_pairs": 3,
+   "missing_pair_starts": 11,
+   "planned_starts": 14
+  },
+  "reference_paired_denominators": {
+   "K-L": {
+    "complete_pairs": 3,
+    "missing_pair_starts": 11,
+    "planned_starts": 14
+   },
+   "K-X": {
+    "complete_pairs": 3,
+    "missing_pair_starts": 11,
+    "planned_starts": 14
+   },
+   "L-X": {
+    "complete_pairs": 4,
+    "missing_pair_starts": 10,
+    "planned_starts": 14
+   },
+   "P-L": {
+    "complete_pairs": 4,
+    "missing_pair_starts": 10,
+    "planned_starts": 14
+   },
+   "P-X": {
+    "complete_pairs": 4,
+    "missing_pair_starts": 10,
+    "planned_starts": 14
+   }
+  },
+  "status": "MISSING_PRIMARY"
+ },
+ "c128_controller_crash_every_append": {
+  "appends_in_clean_run": 17,
+  "crash_points": {
+   "1": 17,
+   "10": 17,
+   "11": 17,
+   "12": 17,
+   "13": 17,
+   "14": 17,
+   "15": 17,
+   "16": 17,
+   "17": 17,
+   "2": 17,
+   "3": 17,
+   "4": 17,
+   "5": 17,
+   "6": 17,
+   "7": 17,
+   "8": 17,
+   "9": 17
+  }
+ },
+ "c128_durable_log_sigkill": {
+  "records_before_kill": 506,
+  "torn_tail_at_kill": false
+ },
+ "c128_hung_request_delta": {
+  "delta_measured_s": 3.020615,
+  "delta_provisional_s": 6.0,
+  "grace_s": 3.0,
+  "poll_s": 1.0,
+  "returncode": -9
+ },
+ "c128_ladder_table": {
+  "arm_envelope_s": 5844.1630464,
+  "bounds": {
+   "A_s": 606.0,
+   "S_s": 10.0,
+   "delta_s": 6.0
+  },
+  "table": {
+   "x1.00": {
+    "headroom": {
+     "1.0": {
+      "audit_reserve_s": 606.0,
+      "available_search_s": 23782.0,
+      "feasible": true,
+      "headroom_s": 405.347814,
+      "pace": 1.0,
+      "search_s": 23376.652186,
+      "startup_s": 0.0
+     },
+     "1.25": {
+      "audit_reserve_s": 606.0,
+      "available_search_s": 23782.0,
+      "feasible": false,
+      "headroom_s": -5438.815232,
+      "pace": 1.25,
+      "search_s": 29220.815232,
+      "startup_s": 0.0
+     },
+     "1.5": {
+      "audit_reserve_s": 606.0,
+      "available_search_s": 23782.0,
+      "feasible": false,
+      "headroom_s": -11282.978278,
+      "pace": 1.5,
+      "search_s": 35064.978278,
+      "startup_s": 0.0
+     }
+    },
+    "ladder": {
+     "R": 24489.0,
+     "T": 24464.0,
+     "admission_reserve_gpu_s": 28149.0,
+     "bounds": {
+      "A_s": 606.0,
+      "S_s": 10.0,
+      "delta_s": 6.0
+     },
+     "deadlines": {
+      "F": {
+       "acquisition_s": 24464.0,
+       "held_card_s": 24464.0,
+       "span_s": 24468.0
+      },
+      "audit_deadline": {
+       "acquisition_s": 24388.0,
+       "held_card_s": 24388.0,
+       "span_s": 24392.0
+      },
+      "hard_end": {
+       "acquisition_s": 24485.0,
+       "held_card_s": 24485.0,
+       "span_s": 24489.0
+      },
+      "release_by": {
+       "acquisition_s": 24458.0,
+       "held_card_s": 24458.0,
+       "span_s": 24462.0
+      },
+      "search_deadline": {
+       "acquisition_s": 23782.0,
+       "held_card_s": 23782.0,
+       "span_s": 23786.0
+      }
+     },
+     "held_card_ceiling_s": 24464.0,
+     "lead_s": 4.0,
+     "release_s": 60.0,
+     "schema": "b4f_deadline_ladder/v1",
+     "t0": 0.0,
+     "t_acq": 4.0,
+     "tail_s": 21.0
+    }
+   },
+   "x1.25": {
+    "headroom": {
+     "1.0": {
+      "audit_reserve_s": 606.0,
+      "available_search_s": 29897.0,
+      "feasible": true,
+      "headroom_s": 6520.347814,
+      "pace": 1.0,
+      "search_s": 23376.652186,
+      "startup_s": 0.0
+     },
+     "1.25": {
+      "audit_reserve_s": 606.0,
+      "available_search_s": 29897.0,
+      "feasible": true,
+      "headroom_s": 676.184768,
+      "pace": 1.25,
+      "search_s": 29220.815232,
+      "startup_s": 0.0
+     },
+     "1.5": {
+      "audit_reserve_s": 606.0,
+      "available_search_s": 29897.0,
+      "feasible": false,
+      "headroom_s": -5167.978278,
+      "pace": 1.5,
+      "search_s": 35064.978278,
+      "startup_s": 0.0
+     }
+    },
+    "ladder": {
+     "R": 30604.0,
+     "T": 30579.0,
+     "admission_reserve_gpu_s": 34264.0,
+     "bounds": {
+      "A_s": 606.0,
+      "S_s": 10.0,
+      "delta_s": 6.0
+     },
+     "deadlines": {
+      "F": {
+       "acquisition_s": 30579.0,
+       "held_card_s": 30579.0,
+       "span_s": 30583.0
+      },
+      "audit_deadline": {
+       "acquisition_s": 30503.0,
+       "held_card_s": 30503.0,
+       "span_s": 30507.0
+      },
+      "hard_end": {
+       "acquisition_s": 30600.0,
+       "held_card_s": 30600.0,
+       "span_s": 30604.0
+      },
+      "release_by": {
+       "acquisition_s": 30573.0,
+       "held_card_s": 30573.0,
+       "span_s": 30577.0
+      },
+      "search_deadline": {
+       "acquisition_s": 29897.0,
+       "held_card_s": 29897.0,
+       "span_s": 29901.0
+      }
+     },
+     "held_card_ceiling_s": 30579.0,
+     "lead_s": 4.0,
+     "release_s": 60.0,
+     "schema": "b4f_deadline_ladder/v1",
+     "t0": 0.0,
+     "t_acq": 4.0,
+     "tail_s": 21.0
+    }
+   }
+  }
+ },
+ "c128_order_rule_n14": {
+  "cycle24": {
+   "K_before_P": 7,
+   "mean_position": {
+    "K": 0.5,
+    "L": 2.0,
+    "P": 0.5,
+    "X": 3.0
+   },
+   "n": 14,
+   "positions": {
+    "K": [
+     7,
+     7,
+     0,
+     0
+    ],
+    "L": [
+     0,
+     0,
+     14,
+     0
+    ],
+    "P": [
+     7,
+     7,
+     0,
+     0
+    ],
+    "X": [
+     0,
+     0,
+     0,
+     14
+    ]
+   }
+  },
+  "paired": {
+   "K_before_P": 7,
+   "mean_position": {
+    "K": 1.5,
+    "L": 1.5,
+    "P": 1.5,
+    "X": 1.5
+   },
+   "n": 14,
+   "positions": {
+    "K": [
+     4,
+     3,
+     3,
+     4
+    ],
+    "L": [
+     4,
+     3,
+     3,
+     4
+    ],
+    "P": [
+     3,
+     4,
+     4,
+     3
+    ],
+    "X": [
+     3,
+     4,
+     4,
+     3
+    ]
+   }
+  }
+ },
+ "c128_order_rule_n21": {
+  "cycle24": {
+   "K_before_P": 14,
+   "mean_position": {
+    "K": 0.6666666666666666,
+    "L": 1.3333333333333333,
+    "P": 1.0,
+    "X": 3.0
+   },
+   "n": 21,
+   "positions": {
+    "K": [
+     7,
+     14,
+     0,
+     0
+    ],
+    "L": [
+     7,
+     0,
+     14,
+     0
+    ],
+    "P": [
+     7,
+     7,
+     7,
+     0
+    ],
+    "X": [
+     0,
+     0,
+     0,
+     21
+    ]
+   }
+  },
+  "paired": {
+   "K_before_P": 11,
+   "mean_position": {
+    "K": 1.4285714285714286,
+    "L": 1.5714285714285714,
+    "P": 1.4761904761904763,
+    "X": 1.5238095238095237
+   },
+   "n": 21,
+   "positions": {
+    "K": [
+     6,
+     5,
+     5,
+     5
+    ],
+    "L": [
+     5,
+     5,
+     5,
+     6
+    ],
+    "P": [
+     5,
+     6,
+     5,
+     5
+    ],
+    "X": [
+     5,
+     5,
+     6,
+     5
+    ]
+   }
+  }
+ },
+ "c128_order_rule_n28": {
+  "cycle24": {
+   "K_before_P": 21,
+   "mean_position": {
+    "K": 0.75,
+    "L": 1.75,
+    "P": 1.25,
+    "X": 2.25
+   },
+   "n": 28,
+   "positions": {
+    "K": [
+     7,
+     21,
+     0,
+     0
+    ],
+    "L": [
+     7,
+     0,
+     14,
+     7
+    ],
+    "P": [
+     7,
+     7,
+     14,
+     0
+    ],
+    "X": [
+     7,
+     0,
+     0,
+     21
+    ]
+   }
+  },
+  "paired": {
+   "K_before_P": 14,
+   "mean_position": {
+    "K": 1.5,
+    "L": 1.5,
+    "P": 1.5,
+    "X": 1.5
+   },
+   "n": 28,
+   "positions": {
+    "K": [
+     7,
+     7,
+     7,
+     7
+    ],
+    "L": [
+     7,
+     7,
+     7,
+     7
+    ],
+    "P": [
+     7,
+     7,
+     7,
+     7
+    ],
+    "X": [
+     7,
+     7,
+     7,
+     7
+    ]
+   }
+  }
+ },
+ "c128_order_rule_n35": {
+  "cycle24": {
+   "K_before_P": 28,
+   "mean_position": {
+    "K": 0.6,
+    "L": 2.0,
+    "P": 1.2,
+    "X": 2.2
+   },
+   "n": 35,
+   "positions": {
+    "K": [
+     14,
+     21,
+     0,
+     0
+    ],
+    "L": [
+     7,
+     0,
+     14,
+     14
+    ],
+    "P": [
+     7,
+     14,
+     14,
+     0
+    ],
+    "X": [
+     7,
+     0,
+     7,
+     21
+    ]
+   }
+  },
+  "paired": {
+   "K_before_P": 17,
+   "mean_position": {
+    "K": 1.5142857142857142,
+    "L": 1.4857142857142858,
+    "P": 1.457142857142857,
+    "X": 1.542857142857143
+   },
+   "n": 35,
+   "positions": {
+    "K": [
+     9,
+     8,
+     9,
+     9
+    ],
+    "L": [
+     9,
+     9,
+     8,
+     9
+    ],
+    "P": [
+     9,
+     9,
+     9,
+     8
+    ],
+    "X": [
+     8,
+     9,
+     9,
+     9
+    ]
+   }
+  }
+ },
+ "c128_order_rule_n364": {
+  "cycle24": {
+   "K_before_P": 189,
+   "mean_position": {
+    "K": 1.4423076923076923,
+    "L": 1.5192307692307692,
+    "P": 1.4807692307692308,
+    "X": 1.5576923076923077
+   },
+   "n": 364,
+   "positions": {
+    "K": [
+     91,
+     105,
+     84,
+     84
+    ],
+    "L": [
+     91,
+     84,
+     98,
+     91
+    ],
+    "P": [
+     91,
+     91,
+     98,
+     84
+    ],
+    "X": [
+     91,
+     84,
+     84,
+     105
+    ]
+   }
+  },
+  "paired": {
+   "K_before_P": 182,
+   "mean_position": {
+    "K": 1.5,
+    "L": 1.5,
+    "P": 1.5,
+    "X": 1.5
+   },
+   "n": 364,
+   "positions": {
+    "K": [
+     91,
+     91,
+     91,
+     91
+    ],
+    "L": [
+     91,
+     91,
+     91,
+     91
+    ],
+    "P": [
+     91,
+     91,
+     91,
+     91
+    ],
+    "X": [
+     91,
+     91,
+     91,
+     91
+    ]
+   }
+  }
+ },
+ "c128_runner_complete": {
+  "finalization": {
+   "attempt_id": "digits_mlp__s11300001__a01",
+   "audit_complete": true,
+   "controller_head": "14f9157895c9974c77923444aa022d6c2e464c53e0838c9f62240f3b2e2b8658",
+   "finalization_sha256": "7f3b6dfe2f9b0c428258eeac2329d44d1117c928063a57427582e34763f6e5bd",
+   "schema": "b4f_controller_finalization/v1",
+   "scorable": true,
+   "settlement_sha256": "da55975b85edf96bf73b84b810ab8def8f5ab16fe5fba498102ec230333ae26d",
+   "span": 0,
+   "span_valid": true,
+   "unit_id": "digits_mlp__s11300001",
+   "unit_stop": null
+  },
+  "unit": {
+   "events": {
+    "arm_seal": 4,
+    "audit_begin": 1,
+    "audit_complete": 1,
+    "audit_fit": 50,
+    "begin": 1,
+    "settlement": 1
+   },
+   "incidents": [],
+   "seals": {
+    "K": true,
+    "L": true,
+    "P": true,
+    "X": true
+   },
+   "stops": []
+  }
+ },
+ "c128_runner_deadline_before_audit": {
+  "cut": {
+   "causes": [
+    "held_card_seconds_deadline",
+    "settlement_status_stopped",
+    "absent_audit"
+   ],
+   "first_cause": "held_card_seconds_deadline"
+  },
+  "unit": {
+   "events": {
+    "arm_seal": 3,
+    "begin": 1,
+    "settlement": 1,
+    "unit_stop": 1
+   },
+   "incidents": [],
+   "seals": {
+    "K": true,
+    "L": true,
+    "P": true
+   },
+   "stops": [
+    "held_card_seconds_deadline"
+   ]
+  }
+ },
+ "c128_runner_deadline_inside_audit": {
+  "cut": {
+   "audit_fits": 1,
+   "causes": [
+    "held_card_seconds_deadline",
+    "settlement_status_stopped",
+    "absent_audit"
+   ],
+   "first_cause": "held_card_seconds_deadline",
+   "scope": "unit"
+  },
+  "settlement_status": "stopped",
+  "unit": {
+   "events": {
+    "arm_seal": 4,
+    "audit_begin": 1,
+    "audit_fit": 1,
+    "begin": 1,
+    "settlement": 1,
+    "unit_stop": 1
+   },
+   "incidents": [],
+   "seals": {
+    "K": true,
+    "L": true,
+    "P": true,
+    "X": true
+   },
+   "stops": [
+    "held_card_seconds_deadline"
+   ]
+  }
+ },
+ "c128_runner_isolated_sidecar_fallback": {
+  "settled": {
+   "arm_seals": {
+    "K": "ea82781a82f513989a6e88bedd9fe7f738134e067d62eaf98ce0c8c59b47dfbe",
+    "L": "5f6da7dd9ed76f412d1fdd49072120be867d38edd125da42ed2b2d7235834c34",
+    "P": "aac43501c8dd4c83ea4b67bb86bdcbbc4656fb33710d15da6b2ed706473cda96",
+    "X": "56bbbe8a84e7c1d62e79a03ee38786b31fb5d86ae6af0ff0f246c469f2f63704"
+   },
+   "attempt_id": "digits_mlp__s11300001__a01",
+   "audit_fits": 40,
+   "campaign_id": "digits_mlp__s11300001",
+   "digest": "63cd09b2f7bbe5a40b18bce7a8cc868af4ea3d986bbedefb8ef441f50a79186a",
+   "event": "start_settled",
+   "isolated_arm_incidents": [
+    {
+     "arm": "K",
+     "cause": "sidecar_fallback_stop"
+    }
+   ],
+   "log": "b4f_controller",
+   "prev": "93a265cda770d3ead99f00b0fa97808648b8ab6bab229f1b8c7401ba88bf74b3",
+   "schema": "b4f_durable_log/v1",
+   "seq": 1,
+   "settlement_sha256": "cb9102039b55c251b61bccd05b535c235b0b09ad2ba3d71ad3ef07cf24e4115b",
+   "settlement_status": "interrupted",
+   "t": 1797783865.37593
+  },
+  "unit": {
+   "events": {
+    "arm_seal": 4,
+    "audit_begin": 1,
+    "audit_complete": 1,
+    "audit_fit": 40,
+    "begin": 1,
+    "incident": 1,
+    "settlement": 1
+   },
+   "incidents": [
+    [
+     "K",
+     "sidecar_fallback_stop",
+     "arm"
+    ]
+   ],
+   "seals": {
+    "K": false,
+    "L": true,
+    "P": true,
+    "X": true
+   },
+   "stops": []
+  }
+ },
+ "c128_settlement_write_time": {
+  "max_s": 0.0028404579497873783,
+  "median_s": 0.001225834246724844,
+  "n": 20,
+  "provisional_S_s": 10.0
+ },
+ "c128_transport_to_decision_linkage": {
+  "rows": [
+   {
+    "arm": "K",
+    "cause": "proposer_transport_loss",
+    "endpoint": "MISSING",
+    "event": "RefusedRetry (lost reply, no slack for the retry)",
+    "pairs_blocked": [
+     "K-L",
+     "K-P",
+     "K-X"
+    ],
+    "primary_suppressed": true,
+    "scope": "arm",
+    "start": "other arms scored; span valid",
+    "terminal": "INFRASTRUCTURE_STOP/transport_loss"
+   },
+   {
+    "arm": "P",
+    "cause": "proposer_transport_loss",
+    "endpoint": "MISSING",
+    "event": "RefusedRetry (lost reply, no slack for the retry)",
+    "pairs_blocked": [
+     "K-P",
+     "P-L",
+     "P-X"
+    ],
+    "primary_suppressed": true,
+    "scope": "arm",
+    "start": "other arms scored; span valid",
+    "terminal": "INFRASTRUCTURE_STOP/transport_loss"
+   },
+   {
+    "arm": "L",
+    "cause": "proposer_transport_loss",
+    "endpoint": "MISSING",
+    "event": "RefusedRetry (lost reply, no slack for the retry)",
+    "pairs_blocked": [
+     "K-L",
+     "L-X",
+     "P-L"
+    ],
+    "primary_suppressed": false,
+    "scope": "arm",
+    "start": "other arms scored; span valid",
+    "terminal": "INFRASTRUCTURE_STOP/transport_loss"
+   },
+   {
+    "arm": "X",
+    "cause": "proposer_transport_loss",
+    "endpoint": "MISSING",
+    "event": "RefusedRetry (lost reply, no slack for the retry)",
+    "pairs_blocked": [
+     "K-X",
+     "L-X",
+     "P-X"
+    ],
+    "primary_suppressed": false,
+    "scope": "arm",
+    "start": "other arms scored; span valid",
+    "terminal": "INFRASTRUCTURE_STOP/transport_loss"
+   },
+   {
+    "arm": "K",
+    "cause": "proposer_service_lost",
+    "endpoint": "MISSING",
+    "event": "transport retries exhausted (3 sends lost / HTTP 5xx x3)",
+    "pairs_blocked": [
+     "K-L",
+     "K-P",
+     "K-X"
+    ],
+    "primary_suppressed": true,
+    "scope": "arm",
+    "start": "other arms scored; span valid",
+    "terminal": "INFRASTRUCTURE_STOP/service_lost"
+   },
+   {
+    "arm": "P",
+    "cause": "proposer_service_lost",
+    "endpoint": "MISSING",
+    "event": "transport retries exhausted (3 sends lost / HTTP 5xx x3)",
+    "pairs_blocked": [
+     "K-P",
+     "P-L",
+     "P-X"
+    ],
+    "primary_suppressed": true,
+    "scope": "arm",
+    "start": "other arms scored; span valid",
+    "terminal": "INFRASTRUCTURE_STOP/service_lost"
+   },
+   {
+    "arm": "L",
+    "cause": "proposer_service_lost",
+    "endpoint": "MISSING",
+    "event": "transport retries exhausted (3 sends lost / HTTP 5xx x3)",
+    "pairs_blocked": [
+     "K-L",
+     "L-X",
+     "P-L"
+    ],
+    "primary_suppressed": false,
+    "scope": "arm",
+    "start": "other arms scored; span valid",
+    "terminal": "INFRASTRUCTURE_STOP/service_lost"
+   },
+   {
+    "arm": "X",
+    "cause": "proposer_service_lost",
+    "endpoint": "MISSING",
+    "event": "transport retries exhausted (3 sends lost / HTTP 5xx x3)",
+    "pairs_blocked": [
+     "K-X",
+     "L-X",
+     "P-X"
+    ],
+    "primary_suppressed": false,
+    "scope": "arm",
+    "start": "other arms scored; span valid",
+    "terminal": "INFRASTRUCTURE_STOP/service_lost"
+   },
+   {
+    "arm": "K",
+    "cause": "arm_budget_stop",
+    "endpoint": "MISSING",
+    "event": "reservation BudgetStop (no send admitted)",
+    "pairs_blocked": [
+     "K-L",
+     "K-P",
+     "K-X"
+    ],
+    "primary_suppressed": true,
+    "scope": "arm",
+    "start": "other arms scored; span valid",
+    "terminal": "BUDGET_STOP/budget_stop"
+   },
+   {
+    "arm": "P",
+    "cause": "arm_budget_stop",
+    "endpoint": "MISSING",
+    "event": "reservation BudgetStop (no send admitted)",
+    "pairs_blocked": [
+     "K-P",
+     "P-L",
+     "P-X"
+    ],
+    "primary_suppressed": true,
+    "scope": "arm",
+    "start": "other arms scored; span valid",
+    "terminal": "BUDGET_STOP/budget_stop"
+   },
+   {
+    "arm": "L",
+    "cause": "arm_budget_stop",
+    "endpoint": "MISSING",
+    "event": "reservation BudgetStop (no send admitted)",
+    "pairs_blocked": [
+     "K-L",
+     "L-X",
+     "P-L"
+    ],
+    "primary_suppressed": false,
+    "scope": "arm",
+    "start": "other arms scored; span valid",
+    "terminal": "BUDGET_STOP/budget_stop"
+   },
+   {
+    "arm": "X",
+    "cause": "arm_budget_stop",
+    "endpoint": "MISSING",
+    "event": "reservation BudgetStop (no send admitted)",
+    "pairs_blocked": [
+     "K-X",
+     "L-X",
+     "P-X"
+    ],
+    "primary_suppressed": false,
+    "scope": "arm",
+    "start": "other arms scored; span valid",
+    "terminal": "BUDGET_STOP/budget_stop"
+   },
+   {
+    "arm": "K",
+    "cause": "sidecar_fallback_stop",
+    "endpoint": "MISSING",
+    "event": "sidecar fallback above 1 % (one fallback in <= 80 forecasts)",
+    "pairs_blocked": [
+     "K-L",
+     "K-P",
+     "K-X"
+    ],
+    "primary_suppressed": true,
+    "scope": "arm",
+    "start": "other arms scored; span valid",
+    "terminal": "STOP/fallback_stop"
+   },
+   {
+    "arm": "P",
+    "cause": "sidecar_fallback_stop",
+    "endpoint": "MISSING",
+    "event": "sidecar fallback above 1 % (one fallback in <= 80 forecasts)",
+    "pairs_blocked": [
+     "K-P",
+     "P-L",
+     "P-X"
+    ],
+    "primary_suppressed": true,
+    "scope": "arm",
+    "start": "other arms scored; span valid",
+    "terminal": "STOP/fallback_stop"
+   },
+   {
+    "arm": "L",
+    "cause": "sidecar_fallback_stop",
+    "endpoint": "MISSING",
+    "event": "sidecar fallback above 1 % (one fallback in <= 80 forecasts)",
+    "pairs_blocked": [
+     "K-L",
+     "L-X",
+     "P-L"
+    ],
+    "primary_suppressed": false,
+    "scope": "arm",
+    "start": "other arms scored; span valid",
+    "terminal": "STOP/fallback_stop"
+   },
+   {
+    "arm": "X",
+    "cause": "sidecar_fallback_stop",
+    "endpoint": "MISSING",
+    "event": "sidecar fallback above 1 % (one fallback in <= 80 forecasts)",
+    "pairs_blocked": [
+     "K-X",
+     "L-X",
+     "P-X"
+    ],
+    "primary_suppressed": false,
+    "scope": "arm",
+    "start": "other arms scored; span valid",
+    "terminal": "STOP/fallback_stop"
+   },
+   {
+    "arm": "K",
+    "cause": "sidecar_lost",
+    "endpoint": "MISSING",
+    "event": "sidecar lost",
+    "pairs_blocked": [
+     "K-L",
+     "K-P",
+     "K-X"
+    ],
+    "primary_suppressed": true,
+    "scope": "arm",
+    "start": "other arms scored; span valid",
+    "terminal": "INFRASTRUCTURE_STOP/service_lost"
+   },
+   {
+    "arm": "P",
+    "cause": "sidecar_lost",
+    "endpoint": "MISSING",
+    "event": "sidecar lost",
+    "pairs_blocked": [
+     "K-P",
+     "P-L",
+     "P-X"
+    ],
+    "primary_suppressed": true,
+    "scope": "arm",
+    "start": "other arms scored; span valid",
+    "terminal": "INFRASTRUCTURE_STOP/service_lost"
+   },
+   {
+    "arm": "L",
+    "cause": "sidecar_lost",
+    "endpoint": "MISSING",
+    "event": "sidecar lost",
+    "pairs_blocked": [
+     "K-L",
+     "L-X",
+     "P-L"
+    ],
+    "primary_suppressed": false,
+    "scope": "arm",
+    "start": "other arms scored; span valid",
+    "terminal": "INFRASTRUCTURE_STOP/service_lost"
+   },
+   {
+    "arm": "X",
+    "cause": "sidecar_lost",
+    "endpoint": "MISSING",
+    "event": "sidecar lost",
+    "pairs_blocked": [
+     "K-X",
+     "L-X",
+     "P-X"
+    ],
+    "primary_suppressed": false,
+    "scope": "arm",
+    "start": "other arms scored; span valid",
+    "terminal": "INFRASTRUCTURE_STOP/service_lost"
+   },
+   {
+    "arm": "K",
+    "cause": "run_limit_hit",
+    "endpoint": "MISSING",
+    "event": "search run over the 600 s run limit",
+    "pairs_blocked": [
+     "K-L",
+     "K-P",
+     "K-X"
+    ],
+    "primary_suppressed": true,
+    "scope": "arm",
+    "start": "other arms scored; span valid",
+    "terminal": "STOP/limit_hit"
+   },
+   {
+    "arm": "P",
+    "cause": "run_limit_hit",
+    "endpoint": "MISSING",
+    "event": "search run over the 600 s run limit",
+    "pairs_blocked": [
+     "K-P",
+     "P-L",
+     "P-X"
+    ],
+    "primary_suppressed": true,
+    "scope": "arm",
+    "start": "other arms scored; span valid",
+    "terminal": "STOP/limit_hit"
+   },
+   {
+    "arm": "L",
+    "cause": "run_limit_hit",
+    "endpoint": "MISSING",
+    "event": "search run over the 600 s run limit",
+    "pairs_blocked": [
+     "K-L",
+     "L-X",
+     "P-L"
+    ],
+    "primary_suppressed": false,
+    "scope": "arm",
+    "start": "other arms scored; span valid",
+    "terminal": "STOP/limit_hit"
+   },
+   {
+    "arm": "X",
+    "cause": "run_limit_hit",
+    "endpoint": "MISSING",
+    "event": "search run over the 600 s run limit",
+    "pairs_blocked": [
+     "K-X",
+     "L-X",
+     "P-X"
+    ],
+    "primary_suppressed": false,
+    "scope": "arm",
+    "start": "other arms scored; span valid",
+    "terminal": "STOP/limit_hit"
+   },
+   {
+    "arm": "K",
+    "cause": "pin_drift",
+    "endpoint": "MISSING",
+    "event": "served weights differ from the pin",
+    "pairs_blocked": "all",
+    "primary_suppressed": true,
+    "scope": "unit",
+    "start": "cut (all four missing), span invalid, campaign STOP",
+    "terminal": "STOP/digest_or_pin_drift"
+   },
+   {
+    "arm": "P",
+    "cause": "pin_drift",
+    "endpoint": "MISSING",
+    "event": "served weights differ from the pin",
+    "pairs_blocked": "all",
+    "primary_suppressed": true,
+    "scope": "unit",
+    "start": "cut (all four missing), span invalid, campaign STOP",
+    "terminal": "STOP/digest_or_pin_drift"
+   },
+   {
+    "arm": "L",
+    "cause": "pin_drift",
+    "endpoint": "MISSING",
+    "event": "served weights differ from the pin",
+    "pairs_blocked": "all",
+    "primary_suppressed": true,
+    "scope": "unit",
+    "start": "cut (all four missing), span invalid, campaign STOP",
+    "terminal": "STOP/digest_or_pin_drift"
+   },
+   {
+    "arm": "X",
+    "cause": "pin_drift",
+    "endpoint": "MISSING",
+    "event": "served weights differ from the pin",
+    "pairs_blocked": "all",
+    "primary_suppressed": true,
+    "scope": "unit",
+    "start": "cut (all four missing), span invalid, campaign STOP",
+    "terminal": "STOP/digest_or_pin_drift"
+   }
+  ]
+ },
+ "c128_unit_isolated_K_fallback": {
+  "controller_events": {
+   "finalized": 1,
+   "span_begin": 1,
+   "span_closed": 1,
+   "start_settled": 1,
+   "unit_exited": 1,
+   "unit_spawned": 1
+  },
+  "finalization": {
+   "attempt_id": "digits_mlp__s11300001__a01",
+   "audit_complete": true,
+   "controller_head": "d09787ee3bb8b869dc628d02f02ac3b93ae1f6e141c1115e403af95c2ef073f5",
+   "finalization_sha256": "726f08bb47beed1562502735a018f9491ca1d2eba8dd82008a9a82e522fc554d",
+   "schema": "b4f_controller_finalization/v1",
+   "scorable": true,
+   "settlement_sha256": "3f5860ba4c2d3270e4aec83b2c519bb65edf1fe970f614af8cc16543be8880a0",
+   "span": 0,
+   "span_valid": true,
+   "unit_id": "digits_mlp__s11300001",
+   "unit_stop": null
+  },
+  "mode": "isolated_K_fallback",
+  "returncode": 0,
+  "span_valid": true,
+  "unit_events": {
+   "arm_seal": 4,
+   "audit_begin": 1,
+   "audit_complete": 1,
+   "audit_fit": 50,
+   "begin": 1,
+   "incident": 1,
+   "settlement": 1
+  },
+  "unit_torn_tail": false
+ },
+ "c128_unit_ok": {
+  "controller_events": {
+   "finalized": 1,
+   "span_begin": 1,
+   "span_closed": 1,
+   "start_settled": 1,
+   "unit_exited": 1,
+   "unit_spawned": 1
+  },
+  "finalization": {
+   "attempt_id": "digits_mlp__s11300001__a01",
+   "audit_complete": true,
+   "controller_head": "b4eedca54c3a244426b53e2727174d72bef29ec177dee9c831d8af5b1a1e0d46",
+   "finalization_sha256": "3c411acdba8ba7451613e5c3776674a281305dd5ec9afc2079543122bb5c7670",
+   "schema": "b4f_controller_finalization/v1",
+   "scorable": true,
+   "settlement_sha256": "85dcc739bb217a8b96a3e2ca87036e26d68802b5451ca783564ab0d32581d421",
+   "span": 0,
+   "span_valid": true,
+   "unit_id": "digits_mlp__s11300001",
+   "unit_stop": null
+  },
+  "mode": "ok",
+  "returncode": 0,
+  "span_valid": true,
+  "unit_events": {
+   "arm_seal": 4,
+   "audit_begin": 1,
+   "audit_complete": 1,
+   "audit_fit": 50,
+   "begin": 1,
+   "settlement": 1
+  },
+  "unit_torn_tail": false
+ },
+ "c128_unit_sigkill_after_seals": {
+  "controller_events": {
+   "campaign_stop": 1,
+   "cut": 1,
+   "incident": 1,
+   "not_run": 13,
+   "span_begin": 1,
+   "span_closed": 1,
+   "span_invalid": 1,
+   "unit_exited": 1,
+   "unit_spawned": 1
+  },
+  "cut": {
+   "audit_fits": 0,
+   "causes": [
+    "parent_loss",
+    "absent_audit",
+    "absent_settlement"
+   ],
+   "first_cause": "parent_loss",
+   "scope": "unit"
+  },
+  "mode": "sigkill_after_seals",
+  "returncode": -9,
+  "span_valid": false,
+  "unit_events": {
+   "arm_seal": 2,
+   "begin": 1
+  },
+  "unit_torn_tail": false
+ },
+ "c128_unit_sigkill_after_settlement": {
+  "controller_events": {
+   "finalized": 1,
+   "span_begin": 1,
+   "span_closed": 1,
+   "start_settled": 1,
+   "unit_exited": 1,
+   "unit_spawned": 1
+  },
+  "finalization": {
+   "attempt_id": "digits_mlp__s11300001__a01",
+   "audit_complete": true,
+   "controller_head": "60981a7b77a7ebbed588dd3ffa892bc5ff3be58983b363f22a97809b3a5a44e3",
+   "finalization_sha256": "dcd4471e46a4d0ad2cf5ffa64cb5bb8e7736400960e337a043ebacacd322e19d",
+   "schema": "b4f_controller_finalization/v1",
+   "scorable": true,
+   "settlement_sha256": "85dcc739bb217a8b96a3e2ca87036e26d68802b5451ca783564ab0d32581d421",
+   "span": 0,
+   "span_valid": true,
+   "unit_id": "digits_mlp__s11300001",
+   "unit_stop": null
+  },
+  "mode": "sigkill_after_settlement",
+  "returncode": -9,
+  "span_valid": true,
+  "unit_events": {
+   "arm_seal": 4,
+   "audit_begin": 1,
+   "audit_complete": 1,
+   "audit_fit": 50,
+   "begin": 1,
+   "settlement": 1
+  },
+  "unit_torn_tail": false
+ },
+ "c128_unit_sigkill_before_settlement": {
+  "controller_events": {
+   "campaign_stop": 1,
+   "cut": 1,
+   "incident": 1,
+   "not_run": 13,
+   "span_begin": 1,
+   "span_closed": 1,
+   "span_invalid": 1,
+   "unit_exited": 1,
+   "unit_spawned": 1
+  },
+  "cut": {
+   "audit_fits": 50,
+   "causes": [
+    "parent_loss",
+    "absent_settlement"
+   ],
+   "first_cause": "parent_loss",
+   "scope": "unit"
+  },
+  "mode": "sigkill_before_settlement",
+  "returncode": -9,
+  "span_valid": false,
+  "unit_events": {
+   "arm_seal": 4,
+   "audit_begin": 1,
+   "audit_complete": 1,
+   "audit_fit": 50,
+   "begin": 1
+  },
+  "unit_torn_tail": false
+ },
+ "c128_unit_sigkill_mid_audit": {
+  "controller_events": {
+   "campaign_stop": 1,
+   "cut": 1,
+   "incident": 1,
+   "not_run": 13,
+   "span_begin": 1,
+   "span_closed": 1,
+   "span_invalid": 1,
+   "unit_exited": 1,
+   "unit_spawned": 1
+  },
+  "cut": {
+   "audit_fits": 9,
+   "causes": [
+    "parent_loss",
+    "absent_audit",
+    "absent_settlement"
+   ],
+   "first_cause": "parent_loss",
+   "scope": "unit"
+  },
+  "mode": "sigkill_mid_audit",
+  "returncode": -9,
+  "span_valid": false,
+  "unit_events": {
+   "arm_seal": 4,
+   "audit_begin": 1,
+   "audit_fit": 9,
+   "begin": 1
+  },
+  "unit_torn_tail": false
+ },
+ "c128_unit_stop_inside_audit": {
+  "controller_events": {
+   "campaign_stop": 1,
+   "cut": 1,
+   "not_run": 13,
+   "span_begin": 1,
+   "span_closed": 1,
+   "span_invalid": 1,
+   "unit_exited": 1,
+   "unit_spawned": 1
+  },
+  "cut": {
+   "audit_fits": 50,
+   "causes": [
+    "budget_stop_held_card_seconds_deadline",
+    "budget_stop_independent_deadman_release",
+    "settlement_status_stopped"
+   ],
+   "first_cause": "budget_stop_held_card_seconds_deadline",
+   "scope": "unit"
+  },
+  "mode": "stop_inside_audit",
+  "returncode": 0,
+  "span_valid": false,
+  "unit_events": {
+   "arm_seal": 4,
+   "audit_begin": 1,
+   "audit_complete": 1,
+   "audit_fit": 50,
+   "begin": 1,
+   "incident": 1,
+   "settlement": 1,
+   "unit_stop": 1
+  },
+  "unit_torn_tail": false
+ },
+ "c128_unit_torn_write": {
+  "controller_events": {
+   "campaign_stop": 1,
+   "cut": 1,
+   "incident": 1,
+   "not_run": 13,
+   "span_begin": 1,
+   "span_closed": 1,
+   "span_invalid": 1,
+   "unit_exited": 1,
+   "unit_spawned": 1
+  },
+  "cut": {
+   "audit_fits": 0,
+   "causes": [
+    "parent_loss",
+    "absent_audit",
+    "absent_settlement"
+   ],
+   "first_cause": "parent_loss",
+   "scope": "unit"
+  },
+  "mode": "torn_write",
+  "returncode": -9,
+  "span_valid": false,
+  "unit_events": {
+   "arm_seal": 2,
+   "begin": 1
+  },
+  "unit_torn_tail": true
+ }
+}
