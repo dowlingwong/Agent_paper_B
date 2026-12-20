@@ -149,6 +149,20 @@ def test_refused_retry_ends_only_that_arm_as_transport_loss(base, tmp_path, arm)
     assert T._unchanged(cmp, [o for o in base["order"] if o != arm]), cmp
 
 
+# ------------------------------------------------------------------ liveness: the independent dead-man
+
+def test_missed_heartbeat_releases_the_unit_through_the_deadman(base, tmp_path):  # noqa: F811
+    """No heartbeat loop during the arms (a stalled heartbeat thread) and a P arm of > 5 s:
+    the independent dead-man (detection 5 s, b4f_guards DETECTION_LATENCY_S) releases the unit."""
+    fp = T.run_unit(tmp_path, {"manager": {"delay_by_arm": {"P": 0.35}}}, monitor_interval_s=None)
+    cmp = _record("deadman_missed_heartbeat_P", fp, base)
+    assert fp["budget_stop_reason"] == "budget_stop_independent_deadman_release"
+    assert fp["release_called"] is True
+    assert not fp["arms"]["L"]["ran"] and not fp["arms"]["X"]["ran"]
+    assert T._no_audit(fp)
+    assert T._unchanged(cmp, ["K"], search_only=True), cmp
+
+
 # ------------------------------------------------------------------ a call that never returns
 
 def test_hanging_proposer_call_is_ended_by_the_unit_deadline_inside_the_arm(base, tmp_path):  # noqa: F811

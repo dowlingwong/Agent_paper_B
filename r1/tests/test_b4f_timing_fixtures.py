@@ -224,7 +224,7 @@ def _fingerprint(attempt_root: Path, attempt_id: str, unit_id: str, terminal: di
             "proposer_errors": term.get("proposer_errors"),
             "decisions_sha256": _digest(decisions), "n_decisions": len(decisions),
             "failed_invalid": sum(1 for d in decisions if d[1] == "failed_invalid"),
-            "n_keeps": sum(1 for d in decisions if d[1] == "keep"),  # add. 124: keeps
+            "n_keeps": sum(1 for d in decisions if d[1] == "kept"),  # add. 124: keeps (TrialDecision.KEPT)
             "opportunities": [d[0] for d in decisions],  # add. 124: the budget-index sequence
             "actions_sha256": _digest(actions), "n_actions": len(actions),
             "audit_status": audit.get("status"),
@@ -266,12 +266,14 @@ def _compare(base: dict, other: dict) -> dict:
     return out
 
 
-def run_unit(tmp_path: Path, plan: dict, *, sidecar=None, probe=None, monitor_interval_s=None) -> dict:
+def run_unit(tmp_path: Path, plan: dict, *, sidecar=None, probe=None, monitor_interval_s=1.0) -> dict:
     """One matched four-arm start; ``plan`` injects proposer/worker delays or failures.
 
-    add. 124: ``monitor_interval_s`` starts the runner's own watchdog loop (as the job wrapper's
-    heartbeat loop does), so a deadline can fire inside a running arm; its stop hook releases the
-    unit, and the fixture's primary release sets ``RELEASED`` (the lane services are stopped)."""
+    add. 124: ``monitor_interval_s`` runs the runner's own watchdog/heartbeat loop during the arms, as
+    the job wrapper's 2 s heartbeat loop does in production (default 1 s). Without it the independent
+    dead-man (5 s detection) releases a unit whose arm runs longer than 5 s; ``None`` turns it off.
+    A deadline can then fire inside a running arm; its stop hook releases the unit, and the fixture's
+    primary release sets ``RELEASED`` (the lane services are stopped)."""
     PLAN.clear()
     PLAN.update(plan)
     RELEASED.clear()
@@ -395,6 +397,7 @@ def test_base_is_complete_and_reproducible(base, tmp_path):
     for arm in base["order"]:
         a = base["arms"][arm]
         assert a["status"] == "COMPLETE" and a["counts"]["runs"] == 20 and a["audit_status"] == "COMPLETE"
+        assert a["n_keeps"] >= 1  # add. 124: the keep count is live (finite keeps)
     again = run_unit(tmp_path, {})
     cmp = _record("base_repeat", again, base)
     _record("base", base, base)
