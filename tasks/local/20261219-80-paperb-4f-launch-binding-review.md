@@ -422,3 +422,11 @@ The Coordinator chose the Ada job sub-cgroup for F3 (Compute -75 add. 95). Both 
 Your single re-check (add. 31) runs on the tip that carries this.
 - The Mac cannot exercise cgroups. For F3 on Linux, rely on Compute's Ada CPU dry-run evidence, and check its logic and receipts.
 - Mark anything you cannot run as **NOT VERIFIED**, not as passed.
+
+## Addendum 33 · 08:01 CET 20 Dec 2026 · The re-check tip is now e7bb7cf88
+
+Run your single re-check (add. 31/32) on `e7bb7cf88`, which adds the following:
+- residual 4: path 2 in a delegated user scope, `launch_contained` refusing before anything starts, and `tools/b4f_contained_launch.py`;
+- the dry-run driver fix (systemd removes an empty scope).
+
+For the Linux-only parts, use Compute's Ada CPU evidence: `02fc645f8`, r160, deadline 17/17 and host_kill 16/16. Mark anything you cannot run as NOT VERIFIED. ACCEPT or NOT ACCEPT, with every finding listed at once.

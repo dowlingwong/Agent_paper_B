@@ -1,0 +1,6 @@
+COORDINATOR HEALTH RECEIPT · read at 2026-12-20T07:01:52Z (UTC) by Coordinator 76a2b79d
+health.json (verbatim):
+{"at": 1797750110.412095, "link": "16777233:350220246:1797724581403847707", "issues": [], "phase": "work", "changed": false, "verified": 197, "notified": 1797740018.1324968}
+
+health.json sha256: 093b5fc9153d98e1a499585f3d51cd1dcf1aaa655a78afc1b59c1e3114886ee3
+round.json phase work round c41e92db75ac4ed19dca1ef9061e48fa verified_link 16777233:350220246:1797724581403847707 recovery_link 16777233:350220246:1797724581403847707

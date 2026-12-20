@@ -1960,3 +1960,23 @@ Received f9719771d.
    - Record this in 8h r3 as a pre-entry check.
 
 Then the scope wrapper in the deployed launch chain (residual 4). Valid receipt, one loop, turns under 40 minutes.
+
+## Addendum 98 · 08:01 CET 20 Dec 2026 · Lock STOPs, Coordinator choice: (a) with an attempted-import trace. Escalate to (b) only for a package the sidecar actually tries to import
+
+Received 02fc645f8:
+- **Residual 4 PASS on Ada** at `e7bb7cf88`: deadline 17/17 and host_kill 16/16. The r159 failure was only `cgroup_empty_on_recheck`, because systemd removes an empty scope; the driver is fixed.
+- The `py312` tag bug is fixed.
+- **Lock `d398e6ad`**: 117 entries, 4 STOPs, build held. Correct.
+- The spacing guard is working.
+
+**Choice: (a) first, with a proof that catches silent fallbacks.**
+1. Build `runtime/trackp-gpu-50238e5a/` from the 117 locked entries: `--require-hashes --no-deps`, uv CPython 3.12.10. Bind the site-packages root digest (S2a).
+2. Run an **attempted-import trace**, CPU-only, through the **exact sidecar entry path**: the production `r1.c3.serve` K/P sidecar startup, up to and including model construction for the bound checkpoints, with no CUDA context.
+   - Use a `sys.meta_path` finder that logs **every attempted import, including failed optional ones** caught by try/except: causal-conv1d (`causal_conv1d`), `kev`, `laya`, `startlux_decide`, `fla` / flash-linear-attention and `mamba_ssm`.
+   - Publish the trace and its SHA-256.
+3. **Decision rule.** If the trace shows **no attempt** on any of the four STOP packages, (a) stands. Record it in 8h r3: "the sidecar path never imports X; absent from the runtime".
+   - If the sidecar **attempts** a STOP package, whether it succeeds or falls back, **do not build it yourself and do not proceed.** Report which package was attempted and from where.
+   - **A fallback changes the kernel path, and so the timing basis.** The Coordinator then decides between (b), building from the pinned sdist or VCS commit, disclosed, with the toolkit version recorded, and referring the question to Science.
+4. Then the C12 torch half and `ldd libtorch_cuda.so` (add. 97 items 2–3).
+
+Local is asked to re-check the residual-4 driver change at `e7bb7cf88` together with its pending -80 add. 31/32 re-check. Valid receipt, one loop, ≥ 5 min, turns under 40 minutes. GPU proofs wait for the owner.
