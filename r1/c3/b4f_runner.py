@@ -45,6 +45,13 @@ class B4FUnitStop(RuntimeError):
     """add. 128 (controller path only): a unit stop observed between audit fits; the audit is interrupted."""
 
 
+# add. 138 (Science clock-map ruling T1): accounting versions of the held-card charge of a clean confirmed
+# release. Costs and headroom are compared only within one version; existing entries are v1 and stay so.
+ACCOUNTING_V1 = "b4f-acct-v1-pre-release-sample"
+ACCOUNTING_V2_T1 = "b4f-acct-v2-t1-through-confirmed-release"
+ACCOUNTING_VERSIONS = (ACCOUNTING_V1, ACCOUNTING_V2_T1)
+
+
 def _arm_cause(term: Mapping[str, Any]) -> str:
     """add. 128: the controller cause of an ineligible arm terminal (scope from b4f_controller.CAUSE_SCOPE)."""
     status, stop_class, error = term.get("status"), term.get("stop_class"), str(term.get("error") or "")
@@ -602,7 +609,8 @@ class B4FUnitRunner:
                  weight_gate_state_path: str | Path | None = None,
                  weight_gate_inputs: Mapping[str, Any] | None = None,
                  executor_config: Mapping[str, Any] | str | Path | None = None,
-                 lane: Any = None, controller_link: Any = None, exclusive_path: bool = False):
+                 lane: Any = None, controller_link: Any = None, exclusive_path: bool = False,
+                 accounting_version: str | None = None):
         if not unit_id or not attempt_id or not host or not card:
             raise B4FRunnerError("unit_id, attempt_id, host and card are required")
         # add. 80 C1: on an Ada lane the card is the binder's, already acquired and journaled;
@@ -702,6 +710,20 @@ class B4FUnitRunner:
         self.exclusive_path = bool(exclusive_path)
         if self.exclusive_path and (controller_link is None or getattr(controller_link, "ladder", None) is None):
             raise B4FRunnerError("the exclusive path requires the controller link with the span's ladder")
+        # add. 138 (Science clock-map ruling T1; INACTIVE on the default path). The accounting version names
+        # how a clean confirmed release is charged; it is recorded in every settlement and in clock_state so
+        # costs and headroom are compared only within one version. v1 = the pre-release sample (every existing
+        # charge, receipt and ledger entry; unchanged, never rewritten). v2-t1 = max(the telemetry-inclusive
+        # sample, cards x (confirmed release - started_at)), both values kept. The default path stays v1
+        # until an authorized change selects v2-t1; the exclusive path has charged through release since
+        # add. 133 and is v2-t1 only.
+        version = (ACCOUNTING_V2_T1 if self.exclusive_path else ACCOUNTING_V1) \
+            if accounting_version is None else str(accounting_version)
+        if version not in ACCOUNTING_VERSIONS:
+            raise B4FRunnerError(f"unknown accounting_version {version!r}")
+        if self.exclusive_path and version != ACCOUNTING_V2_T1:
+            raise B4FRunnerError("the exclusive path charges through the confirmed release (accounting v2-t1)")
+        self.accounting_version = version
 
     def ladder_ceiling(self, acquisition_now: float) -> Any:
         """The ladder ceiling of this unit on the runner's clock (add. 129 item 2). The ladder is on the span
@@ -1350,6 +1372,7 @@ class B4FUnitRunner:
                 bound = self.budget.mark_release_unconfirmed(self.unit_id, release)
                 record = {"unit_id": self.unit_id, "status": status,
                           "released": False, "settled": None,
+                          "accounting_version": self.accounting_version,
                           "release_result": release,
                           "charge_bound": bound,
                           "charge_bound_card_seconds": bound["charge_bound_card_seconds"],
@@ -1364,16 +1387,27 @@ class B4FUnitRunner:
                 return record
             merged_evidence = dict(evidence if evidence is not None else {})
             merged_evidence["release_result"] = release
-            if self.exclusive_path and actual_card_seconds is not None:
-                # add. 133 (Science checkpoint criteria item 8): release is charged to the held-card clock.
-                # The caller's sample is taken before the release, so charge through the confirmed release.
-                # INACTIVE: the default path is unchanged (finding T1 in the add. 133 clock map).
+            merged_evidence["accounting_version"] = self.accounting_version
+            if self.accounting_version == ACCOUNTING_V2_T1 and actual_card_seconds is not None:
+                # add. 133 (Science checkpoint criteria item 8) and add. 138 (clock-map ruling T1): the release
+                # is charged to the held-card clock. The caller's sample is taken before the release, so a clean
+                # confirmed release is charged max(sample, cards x (confirmed release - started_at)). Both
+                # values and the release evidence are kept in every case. Stopped, uncertain and unconfirmed
+                # units keep their conservative charges in BudgetGuard.settle (never lowered here). The
+                # 3,600 card-s watchdog deadline is not touched: a release running past it is charged, it does
+                # not extend it. INACTIVE on the default path (v1) until an authorized change selects v2-t1.
                 started = G._as_finite_float((self.budget.state.get("active") or {}).get("started_at"))
                 if started is not None:
-                    through = G.HELD_CARDS * max(0.0, self._now(None) - started)
-                    if through > float(actual_card_seconds):
+                    confirmed_at = self._now(None)
+                    through = G.HELD_CARDS * max(0.0, confirmed_at - started)
+                    sampled = float(actual_card_seconds)
+                    merged_evidence["t1_release_charge"] = {
+                        "sampled_card_seconds": sampled, "through_release_card_seconds": through,
+                        "started_at": started, "release_confirmed_at": confirmed_at,
+                        "charged_basis": "through_release" if through > sampled else "telemetry_sample"}
+                    if through > sampled:
                         merged_evidence["charged_through_release"] = {
-                            "sampled_card_seconds": float(actual_card_seconds), "through_release": through}
+                            "sampled_card_seconds": sampled, "through_release": through}
                         actual_card_seconds = through
             record = self.budget.settle(
                 self.unit_id, actual_card_seconds=actual_card_seconds, status=status,
@@ -1471,7 +1505,7 @@ class B4FUnitRunner:
         audit_unit = (a.get("units") or {}).get(self.attempt_id)
         return {
             "schema": "b4f_runner_clock_state/v1", "unit_id": self.unit_id, "attempt_id": self.attempt_id,
-            "now": now, "exclusive_path": self.exclusive_path,
+            "now": now, "exclusive_path": self.exclusive_path, "accounting_version": self.accounting_version,
             "held_card": {"started_at": None if active is None else active.get("started_at"),
                           "wall_held_card_seconds": held,
                           "observed_card_seconds": None if active is None else active.get("observed_card_seconds"),
