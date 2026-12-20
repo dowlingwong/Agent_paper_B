@@ -2273,3 +2273,20 @@ The extra A finding (the start-identity format means `_alive()` was always False
 Submit it now, under a valid health receipt and with ≥ 5 min spacing. Commit the evidence, and end the turn.
 
 The result goes to Local -80 add. 39, which also covers A–F, the run root and the new A finding. **Do not wait in-turn.**
+
+## Addendum 111 · 11:42 CET 20 Dec 2026 · Ada fully occupied by other users: the hold was correct. Finish the CPU end-to-end test with a disclosed synthetic probe. GPU proofs wait for an idle card
+
+Received bc42b5bb9. The scratch-root run **held at entry**, because foreign processes sit on all 8 cards, including 5, 6, 7 and 4. Real roots are unchanged and nothing was resubmitted. **That is the binder working as designed.**
+
+**1. Finish the CPU end-to-end test now, without a real card.** Use a second derived change in the same scratch copy:
+- the probe producer returns **one synthetic idle UUID**, `GPU-scratch-00000000`, which is not a real card. It goes through the **real parser** and the same `PinnedProbe` path;
+- disclose this change, and commit its diff with the evidence;
+- keep the stub-torch hold and the scratch roots.
+
+This exercises the segment that failed: root creation → lock → entry → acquire → services → hold → settlement → release, plus the Linux-only checks. Submit it under a valid receipt, commit, and end the turn. Local then gives its single verdict (-80 add. 39).
+
+**2. GPU proofs:** Ada contention is a **hold**, not a confirmed external wait.
+- After Local's ACCEPT and the new receipts, check the cards **at most once per 30 minutes**, read-only, with the pinned probe, ≥ 5 min apart from any other Ada contact. Commit each probe receipt.
+- Never touch, wait on or share another user's process.
+- If no card among 4–7 is idle by **18:00 CET today**, report it. The Coordinator then decides with the owner.
+- Moving to HTCondor would need Science, because the stage binds Ada.
