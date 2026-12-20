@@ -1,8 +1,8 @@
 {
  "schema": "b4f_engineering_ledger/v1",
  "task": "compute/20261219-75",
- "addendum": "120 (owner B4F-2B-180 +180 GPU-s once; 1b and 2b debits carried in)",
- "as_of_utc": "2026-12-20T13:57:42Z",
+ "addendum": "131 (owner B4F-01C-120 +120 GPU-s once for proof-01c-t95-injob; card add. 132 step 1)",
+ "as_of_utc": "2026-12-20T17:38:01Z",
  "unit": "GPU-seconds (summed actual card-seconds); GPU-h = GPU-s / 3600",
  "cap_history": [
   {
@@ -28,6 +28,10 @@
   {
    "cap_gpu_h": 64.062778,
    "source": "coord/coordinator reports/20261220-owner/OWNER_DECISION_B4F_2B_180.md (owner 20 Dec 14:38 CET; acknowledged once 0f725e3c9; card -75 add. 120): exactly +180 GPU-s (0.05 GPU-h) once, to section 4F engineering, for the single fresh attempt proof-02c-t95-external; every prior debit, reservation and separate cap preserved"
+  },
+  {
+   "cap_gpu_h": 64.096111,
+   "source": "coord/coordinator reports/20261220-owner/OWNER_DECISION_B4F_01C_120.md (owner 20 Dec 18:24 CET; published once 4f4bb5b7d, ledger clarification 451b8f96f; card -75 add. 131): exactly +120 GPU-s once, to section 4F engineering, for the single fresh in-job attempt proof-01c-t95-injob (T 95 s, R 120 s, in_job alone, zero retries, before proof-02c-t95-external); the earlier +180 (B4F-2B-180) kept once; no reservation charges, no other increase; exact seconds govern"
   }
  ],
  "spend": [
@@ -114,10 +118,10 @@
  "totals": {
   "spent_gpu_s": 3233.254,
   "spent_gpu_h": 0.898126,
-  "cap_gpu_h": 64.062778,
-  "cap_gpu_s": 230626.0,
-  "balance_vs_cap_gpu_s": 227392.746,
-  "balance_vs_cap_gpu_h": 63.164652,
+  "cap_gpu_h": 64.096111,
+  "cap_gpu_s": 230746.0,
+  "balance_vs_cap_gpu_s": 227512.746,
+  "balance_vs_cap_gpu_h": 63.197985,
   "pre_increment_quote": {
    "cap_gpu_h": 46.449445,
    "spent_gpu_h": 0.84,
@@ -125,10 +129,10 @@
    "note": "the 46.449445 quote (rows, calibration, rehearsals, qualification) had 0.002 s margin; its unspent part stays reserved for those lines and is not available to the proofs"
   },
   "proof_increment": {
-   "allowance_gpu_s": 63408,
-   "allowance_gpu_h": 17.613333,
+   "allowance_gpu_s": 63528,
+   "allowance_gpu_h": 17.646667,
    "debited_gpu_s": 209.254,
-   "remaining_gpu_s": 63198.746,
+   "remaining_gpu_s": 63318.746,
    "planned": [
     {
      "proof": "short path in_job T95",
@@ -136,6 +140,10 @@
     },
     {
      "proof": "short path external T95",
+     "R_s": 120
+    },
+    {
+     "proof": "short path in_job T95, fresh attempt proof-01c-t95-injob",
      "R_s": 120
     },
     {
@@ -167,9 +175,9 @@
      "R_s": 30604
     }
    ],
-   "planned_sum_R_s": 63348,
+   "planned_sum_R_s": 63468,
    "retry_room_s": 0,
-   "rule": "each proof debits R at admission, actual card-seconds recorded at settlement; a failed proof is not retried without a new Coordinator receipt; a retry that would exceed 64.062778 GPU-h is a STOP; proof-02c-t95-external is the only new attempt for the external T95 proof: no automatic replay, a failure is a STOP back to the owner, receipt proof-2c.txt only after exclusive isolation is verified",
+   "rule": "each proof debits R at admission, actual card-seconds recorded at settlement; a failed proof is not retried without a new Coordinator receipt; a retry that would exceed 64.096111 GPU-h is a STOP; proof-02c-t95-external is the only new attempt for the external T95 proof: no automatic replay, a failure is a STOP back to the owner, receipt proof-2c.txt only after exclusive isolation is verified; proof-01c-t95-injob is the only new in-job attempt (T 95 / R 120, in_job alone, zero retries), it runs before proof-02c-t95-external, a failure goes back to the owner with no replay, and its template is rendered on the final guarded launch path only after that code is accepted; no receipt is requested until every pre-receipt prerequisite and verified exclusive capacity hold",
    "note_proof1": "120 s debited at proof 1 admission, released by add. 109 (actual 0 card-seconds).",
    "allowance_history": [
     {
@@ -179,16 +187,22 @@
     {
      "gpu_s": 180,
      "source": "owner B4F-2B-180, 20 Dec 14:38 CET (card -75 add. 120): proof-02c-t95-external"
+    },
+    {
+     "gpu_s": 120,
+     "source": "owner B4F-01C-120, 20 Dec 18:24 CET (card -75 add. 131): proof-01c-t95-injob"
     }
    ],
    "planned_remaining_R_s": {
+    "1c": 120,
     "2c": 120,
     "3b-6b": 1780,
     "long pair": 61208,
-    "sum": 63108
+    "sum": 63228
    },
    "headroom_at_R_s": 90.746,
-   "note_proof1b_2b": "1b and 2b settled at actual card-seconds (coord/compute 37fa10a87, c6e69a7b2)"
+   "note_proof1b_2b": "1b and 2b settled at actual card-seconds (coord/compute 37fa10a87, c6e69a7b2)",
+   "note_charge_bases": "total section 4F engineering charge 3,233.254 GPU-s = 3,024 spent before the proof increment existed + 209.254 against the increment (1b 101.265 + 2b 107.989); increment left = 63,528 - 209.254 = 63,318.746 (Coordinator clarification 451b8f96f)"
   }
  },
  "proof_debits": [
