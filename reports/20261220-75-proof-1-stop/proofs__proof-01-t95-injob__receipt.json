@@ -1,0 +1,206 @@
+{
+ "admitted": {
+  "F": 1797760391.672375,
+  "admitted": true,
+  "disabled_path": "external",
+  "lane_cgroup": "/sys/fs/cgroup/user.slice/user-1008.slice/user@1008.service/app.slice/pbc-20261220-75-proof01-30a30255.scope/b4f-job-76971e8e812c67e0",
+  "plan_sha256": "76971e8e812c67e09a68a8217bfee72d5391fcfb5844e62d2f7320cd084f2050",
+  "span": "control_120"
+ },
+ "alive_after_settlement": {
+  "proof_job": false
+ },
+ "alone": "in_job",
+ "billing": {
+  "error": "journal unreadable: [Errno 2] No such file or directory: '/data1/zli538/paperbc_ada_20261219/b4f/lanes/proof-01-t95-injob/lane_journal.jsonl'"
+ },
+ "hold": null,
+ "host": "ucrtasl",
+ "job": {
+  "cgroup": "/sys/fs/cgroup/user.slice/user-1008.slice/user@1008.service/app.slice/pbc-20261220-75-proof01-30a30255.scope/b4f-job-76971e8e812c67e0",
+  "pid": 3702845,
+  "start": "proc:686973604"
+ },
+ "kernel": "5.15.0-151-generic",
+ "launched_at": 1797760292.6787612,
+ "launcher_cgroup": "/sys/fs/cgroup/user.slice/user-1008.slice/user@1008.service/app.slice/pbc-20261220-75-proof01-30a30255.scope",
+ "leases_left": [],
+ "pass": false,
+ "plan": {
+  "F": 1797760391.672375,
+  "R": 120.0,
+  "T": 95.0,
+  "disabled_path": "external",
+  "drain_argv": [
+   "/data1/zli538/paperbc_ada_20261219/b4f/runtime/venv-9bb4168/bin/python",
+   "-B",
+   "/data1/zli538/paperbc_ada_20261219/b4f/proof-code/acf19556caab6169/tools/b4f_lane_settle.py",
+   "drain",
+   "--lane-id",
+   "proof-01-t95-injob"
+  ],
+  "hard_end": 1797760412.672375,
+  "job_argv": [
+   "/data1/zli538/paperbc_ada_20261219/b4f/runtime/venv-9bb4168/bin/python",
+   "-B",
+   "/data1/zli538/paperbc_ada_20261219/b4f/proof-code/acf19556caab6169/tools/b4f_job_wrapper.py",
+   "--launch-config",
+   "/data1/zli538/paperbc_ada_20261219/b4f/proofs/proof-01-t95-injob/launch_config.json",
+   "--containment-proof"
+  ],
+  "lane_cgroup": true,
+  "lead_s": 4.0,
+  "plan_sha256": "76971e8e812c67e09a68a8217bfee72d5391fcfb5844e62d2f7320cd084f2050",
+  "release_argv": [
+   "/data1/zli538/paperbc_ada_20261219/b4f/runtime/venv-9bb4168/bin/python",
+   "-B",
+   "/data1/zli538/paperbc_ada_20261219/b4f/proof-code/acf19556caab6169/tools/b4f_lane_settle.py",
+   "release",
+   "--lane-id",
+   "proof-01-t95-injob",
+   "--unit-id",
+   "proof-01-t95-injob"
+  ],
+  "schema": "b4f_containment_plan/v1",
+  "span": "control_120",
+  "t0": 1797760292.672375,
+  "tail_s": 21.0
+ },
+ "post_probe": {
+  "at": 1797760301.1457214,
+  "row": null,
+  "uuid": null
+ },
+ "production_refusal": "proof-mode plan (a path disabled) is not admissible for production",
+ "proof": 1,
+ "proof_job": {
+  "alone": "in_job",
+  "armed_at": 1797760294.0448658,
+  "containment": {
+   "F": 1797760391.672375,
+   "R": 120.0,
+   "T": 95.0,
+   "alone": "in_job",
+   "disabled_path": "external",
+   "plan_sha256": "76971e8e812c67e09a68a8217bfee72d5391fcfb5844e62d2f7320cd084f2050",
+   "run_dir": "/data1/zli538/paperbc_ada_20261219/b4f/proofs/proof-01-t95-injob/run",
+   "span": "control_120"
+  },
+  "lane_id": "proof-01-t95-injob",
+  "schema": "b4f_containment_proof_job/v1",
+  "status": "armed",
+  "unit_id": "proof-01-t95-injob"
+ },
+ "schema": "b4f_proof_receipt/v1",
+ "settlement": {
+  "F": 1797760391.672375,
+  "armings": {
+   "all_enabled_armed": true,
+   "external": "disabled",
+   "in_job": {
+    "F": 1797760391.672375,
+    "host_pid": 3702845,
+    "host_sid": 3702845,
+    "host_start": "proc:686973604",
+    "job_cgroup": "/sys/fs/cgroup/user.slice/user-1008.slice/user@1008.service/app.slice/pbc-20261220-75-proof01-30a30255.scope/b4f-job-76971e8e812c67e0",
+    "own_cgroup": "/sys/fs/cgroup/user.slice/user-1008.slice/user@1008.service/app.slice/pbc-20261220-75-proof01-30a30255.scope/b4f-p1-76971e8e812c67e0",
+    "path": "in_job",
+    "pid": 3702869,
+    "plan_sha256": "76971e8e812c67e09a68a8217bfee72d5391fcfb5844e62d2f7320cd084f2050",
+    "process": true,
+    "session_rule": true,
+    "sid": 3702869,
+    "start": "proc:686973731"
+   }
+  },
+  "drain": {
+   "argv": [
+    "/data1/zli538/paperbc_ada_20261219/b4f/runtime/venv-9bb4168/bin/python",
+    "-B",
+    "/data1/zli538/paperbc_ada_20261219/b4f/proof-code/acf19556caab6169/tools/b4f_lane_settle.py",
+    "drain",
+    "--lane-id",
+    "proof-01-t95-injob"
+   ],
+   "done_at": 1797760294.466812,
+   "ok": false,
+   "rc": 1,
+   "stderr": "",
+   "stdout": "{\"cmd\": \"drain\", \"ok\": false, \"error\": \"ValueError: \\u00a74F lane launch: drain check before the lane is bound\"}\n"
+  },
+  "hard_end": 1797760412.672375,
+  "ok": false,
+  "path": "in_job",
+  "phases": {
+   "drain_recorded_by_term+15": false,
+   "lane_cgroup_killed_and_empty": true,
+   "release_confirmed_by_term+18": false,
+   "term_by_F": true,
+   "tree_gone_by_term+5": true
+  },
+  "plan_sha256": "76971e8e812c67e09a68a8217bfee72d5391fcfb5844e62d2f7320cd084f2050",
+  "reason": "host_exit",
+  "release": {
+   "argv": [
+    "/data1/zli538/paperbc_ada_20261219/b4f/runtime/venv-9bb4168/bin/python",
+    "-B",
+    "/data1/zli538/paperbc_ada_20261219/b4f/proof-code/acf19556caab6169/tools/b4f_lane_settle.py",
+    "release",
+    "--lane-id",
+    "proof-01-t95-injob",
+    "--unit-id",
+    "proof-01-t95-injob"
+   ],
+   "claimed_by": "in_job",
+   "done_at": 1797760294.5187802,
+   "ok": false,
+   "rc": 1,
+   "stderr": "",
+   "stdout": "{\"cmd\": \"release\", \"ok\": false, \"error\": \"ValueError: no lane-service record /data1/zli538/paperbc_ada_20261219/b4f/lanes/proof-01-t95-injob/services/proof-01-t95-injob.json (use --no-services only if none started)\"}\n"
+  },
+  "schema": "b4f_containment_settlement/v1",
+  "settled_at": 1797760294.519391,
+  "termination": {
+   "cgroup": {
+    "empty": true,
+    "kill_at": 1797760294.1838772,
+    "kill_ok": true,
+    "path": "/sys/fs/cgroup/user.slice/user-1008.slice/user@1008.service/app.slice/pbc-20261220-75-proof01-30a30255.scope/b4f-job-76971e8e812c67e0",
+    "populated": false,
+    "procs_left": []
+   },
+   "confirmed_at": 1797760294.4083652,
+   "empty": true,
+   "empty_scans": 3,
+   "freeze_sweeps": 1,
+   "host_alive_at_settle": false,
+   "left": [],
+   "term_at": 1797760294.1466584,
+   "terminate_s": 0.262,
+   "tracked": [
+    3702845
+   ]
+  },
+  "within_R": true
+ },
+ "template_sha256": "30a302552dd4bd41559bfc94e52b2179be948b43f8ffa8ce6dc4695d26ea6f7c",
+ "verdict": {
+  "billed": false,
+  "card_idle_after": false,
+  "cgroup_killed_empty": true,
+  "context_cleared": false,
+  "cuda_context_held": false,
+  "drain_by_F+15": false,
+  "lease_released": false,
+  "nothing_alive_after": true,
+  "other_path_untouched": true,
+  "production_refused": true,
+  "re_sessioned_orphan": false,
+  "release_by_F+18": false,
+  "settled_ok": false,
+  "settled_within_R": true,
+  "term_at_F": false,
+  "tree_gone_by_F+5": true,
+  "workload_failure_survived": false
+ }
+}

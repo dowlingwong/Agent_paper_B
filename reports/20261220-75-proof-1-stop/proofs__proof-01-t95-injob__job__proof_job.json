@@ -1,0 +1,18 @@
+{
+  "alone": "in_job",
+  "armed_at": 1797760294.0448658,
+  "containment": {
+    "F": 1797760391.672375,
+    "R": 120.0,
+    "T": 95.0,
+    "alone": "in_job",
+    "disabled_path": "external",
+    "plan_sha256": "76971e8e812c67e09a68a8217bfee72d5391fcfb5844e62d2f7320cd084f2050",
+    "run_dir": "/data1/zli538/paperbc_ada_20261219/b4f/proofs/proof-01-t95-injob/run",
+    "span": "control_120"
+  },
+  "lane_id": "proof-01-t95-injob",
+  "schema": "b4f_containment_proof_job/v1",
+  "status": "armed",
+  "unit_id": "proof-01-t95-injob"
+}
