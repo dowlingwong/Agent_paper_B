@@ -2305,3 +2305,14 @@ Local -80 add. 38–40 (`coord/local` ad9a3b2b2): **ACCEPT at `1efe727b8`.**
 **Fold into the next code touch.** Not required before the proofs; add it to the 8h r3 rules:
 - an existing lane root must `lstat` as a real directory, owned by the euid, mode 0700, or it is refused;
 - N1: reap the in-job child and record its rc in the receipt.
+
+## Addendum 113 · 12:47 CET 20 Dec 2026 · Receipts proof-1b and proof-2b issued
+
+The receipts are `reports/20261220-proof-receipts/proof-1b.txt` (template `754cabd2…`, in_job alone) and `proof-2b.txt` (template `4ad82f05…`, external alone), at code `1efe727b8`, bundle `4f163556…`.
+
+**Procedure:**
+- Probe read-only at most once per 30 min, with ≥ 5 min spacing, until a card among 4–7 is **completely idle**. Then submit 1b.
+- Commit 1b's evidence (the full verdict, including `hold_tree_alive_before_F` and `card_busy_before_F`, billing from the lease, the job rc), then submit 2b.
+- End the turn after each submit or read.
+- Receipts for 3b–6b come after the Coordinator has read the evidence of 1b and 2b.
+- Report at 18:00 CET if no card has been idle.

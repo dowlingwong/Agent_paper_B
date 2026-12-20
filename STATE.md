@@ -32,6 +32,8 @@ This section and the section "Queue 16 Dec" supersede every order, hold and sign
 Priorities: P0 = Paper B evidence, L1, M1, LeadingOnes, §4A, manuscript. P1 = outer-selection follow-up, M2, M3 pilot, Paper C low-cost CPU. P2 = D.3c and other extensions. If one large new experiment fits, it is §4A.
 All cards dated before 16 Dec are historical unless named above.
 
+**20 Dec 12:47 — Compute c259287ec: proof requests 1b–6b at 1efe727b8 (bundle 4f163556 read-only on Ada; six templates rendered; ledger after six short debits 5,044 charged, increment 61,208 left). Coordinator receipts proof-1b (754cabd2…, in_job alone) and proof-2b (4ad82f05…, external alone) issued; 3b–6b after their evidence. Compute -75 add. 113.** Handled tips: compute c259287ec, local ad9a3b2b2, writer f3e873569, infra 2178fc281.
+
 **20 Dec 12:37 — Local ad9a3b2b2: ACCEPT at 1efe727b8 (launcher A–F + new A start-identity + lane run root on proof and production paths; synthetic-card False item artefact only). Compute -75 add. 112: commit proof requests 1b–6b at 1efe727b8; receipts for 1b/2b first, 3b–6b after their evidence; idle-card probe ≤ 1/30 min, report 18:00 CET; lstat/ownership check and N1 at next code touch.** Handled tips: compute b4290865e, local ad9a3b2b2, writer f3e873569, infra 2178fc281.
 
 **20 Dec 12:22 — Compute b4290865e: scratch-root Ada CPU end-to-end run (synthetic idle card, real parser) as predicted — 19/20 verdict items True; card_busy_before_F False by design (no real process on a synthetic card); real roots unchanged. Local -80 add. 40: single verdict on 1efe727b8 with this evidence.** Handled tips: compute b4290865e, local 141c6c436, writer f3e873569, infra 2178fc281.
