@@ -1,0 +1,59 @@
+== host ucrtasl now 2026-12-20T18:11:18Z
+== ls out
+total 52
+drwx------ 2 zli538 zli538 4096 Dec 20 09:42 .
+drwx------ 6 zli538 zli538 4096 Dec 20 09:42 ..
+-rw------- 1 zli538 zli538    3 Dec 20 09:42 code_manifest_ok.txt
+-rw------- 1 zli538 zli538    0 Dec 20 09:42 harness_checkout.err
+-rw------- 1 zli538 zli538   41 Dec 20 09:42 harness_head.txt
+-rw------- 1 zli538 zli538  471 Dec 20 09:42 host.txt
+-rw------- 1 zli538 zli538   52 Dec 20 09:42 outer_cgroup.txt
+-rw------- 1 zli538 zli538 5602 Dec 20 09:42 roots_after.txt
+-rw------- 1 zli538 zli538 5602 Dec 20 09:42 roots_before.txt
+-rw------- 1 zli538 zli538 2883 Dec 20 09:42 runtime_probe.txt
+-rw------- 1 zli538 zli538    1 Dec 20 09:42 runtime.txt
+-rw------- 1 zli538 zli538  190 Dec 20 09:42 stamps.txt
+== runtime_probe.txt
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+  File "/data1/zli538/paperbc_ada_20261219/b4f/pbc-20261220-75-r178-ladder-01e23e4cc/code/r1/c3/b4f_executor.py", line 48, in <module>
+    from r1.c3 import a4_campaign_runner as R4
+  File "/data1/zli538/paperbc_ada_20261219/b4f/pbc-20261220-75-r178-ladder-01e23e4cc/code/r1/c3/a4_campaign_runner.py", line 43, in <module>
+    from r1.c3 import a4_live_binding as LB
+  File "/data1/zli538/paperbc_ada_20261219/b4f/pbc-20261220-75-r178-ladder-01e23e4cc/code/r1/c3/a4_live_binding.py", line 42, in <module>
+    from r1.c3.d3_controllers import LadderController
+  File "/data1/zli538/paperbc_ada_20261219/b4f/pbc-20261220-75-r178-ladder-01e23e4cc/code/r1/c3/d3_controllers.py", line 36, in <module>
+    from r1.c3.control import SKIP_DISPLAY, c3_budgets
+  File "/data1/zli538/paperbc_ada_20261219/b4f/pbc-20261220-75-r178-ladder-01e23e4cc/code/r1/c3/control.py", line 74, in <module>
+    import_harness()
+  File "/data1/zli538/paperbc_ada_20261219/b4f/pbc-20261220-75-r178-ladder-01e23e4cc/code/r1/harness.py", line 25, in import_harness
+    raise RuntimeError(f"harness src not found at {src}; set AR_HARNESS_ROOT")
+RuntimeError: harness src not found at /data1/zli538/paperbc_ada_20261219/b4f/pbc-20261220-75-r178-ladder-01e23e4cc/autoresearch_harness/src; set AR_HARNESS_ROOT
+runtime refused: /data1/zli538/paperbc_ada_20261219/b4f/runtime/venv-9bb4168/bin/python
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+  File "/data1/zli538/paperbc_ada_20261219/b4f/pbc-20261220-75-r178-ladder-01e23e4cc/code/r1/c3/b4f_executor.py", line 48, in <module>
+    from r1.c3 import a4_campaign_runner as R4
+  File "/data1/zli538/paperbc_ada_20261219/b4f/pbc-20261220-75-r178-ladder-01e23e4cc/code/r1/c3/a4_campaign_runner.py", line 43, in <module>
+    from r1.c3 import a4_live_binding as LB
+  File "/data1/zli538/paperbc_ada_20261219/b4f/pbc-20261220-75-r178-ladder-01e23e4cc/code/r1/c3/a4_live_binding.py", line 42, in <module>
+    from r1.c3.d3_controllers import LadderController
+  File "/data1/zli538/paperbc_ada_20261219/b4f/pbc-20261220-75-r178-ladder-01e23e4cc/code/r1/c3/d3_controllers.py", line 36, in <module>
+    from r1.c3.control import SKIP_DISPLAY, c3_budgets
+  File "/data1/zli538/paperbc_ada_20261219/b4f/pbc-20261220-75-r178-ladder-01e23e4cc/code/r1/c3/control.py", line 74, in <module>
+    import_harness()
+  File "/data1/zli538/paperbc_ada_20261219/b4f/pbc-20261220-75-r178-ladder-01e23e4cc/code/r1/harness.py", line 25, in import_harness
+    raise RuntimeError(f"harness src not found at {src}; set AR_HARNESS_ROOT")
+RuntimeError: harness src not found at /data1/zli538/paperbc_ada_20261219/b4f/pbc-20261220-75-r178-ladder-01e23e4cc/autoresearch_harness/src; set AR_HARNESS_ROOT
+runtime refused: /data1/zli538/paperbc_ada_20261219/b4f/runtime/trackp-gpu-50238e5a/bin/python
+== harness_checkout.err
+== candidates
+lrwxrwxrwx 1 zli538 zli538 83 Dec 19 23:07 /data1/zli538/paperbc_ada_20261219/b4f/runtime/trackp-gpu-50238e5a/bin/python -> /home/zli538/.local/share/uv/python/cpython-3.12.10-linux-x86_64-gnu/bin/python3.12
+lrwxrwxrwx 1 zli538 zli538 83 Dec 19 17:19 /data1/zli538/paperbc_ada_20261219/b4f/runtime/venv-9bb4168/bin/python -> /home/zli538/.local/share/uv/python/cpython-3.11.12-linux-x86_64-gnu/bin/python3.11
+== roots before/after
+roots unchanged
+== leftover
+/proc/3137552/cmdline
+(end)
+== job dir bytes
+50562079	/data1/zli538/paperbc_ada_20261219/b4f/pbc-20261220-75-r178-ladder-01e23e4cc

@@ -1,0 +1,44 @@
+== host ucrtasl now 2026-12-20T18:05:52Z
+== tmux
+can't find session: pbc-20261220-75-r178-ladder-01e23e4cc
+session absent
+== pane pid
+    PID     ELAPSED CMD
+== scopes
+== stamps
+started 2026-12-20T17:42:40.242425281Z 1797788560.244097611
+staging_begin 2026-12-20T17:42:40.294249515Z 1797788560.295232200
+staging_end 2026-12-20T17:42:40.662984655Z 1797788560.663810584
+== settle.rc
+cat: out/settle.rc: No such file or directory
+== delta.rc
+cat: out/delta.rc: No such file or directory
+== audit.rc
+cat: out/audit.rc: No such file or directory
+== summary.rc
+cat: out/summary.rc: No such file or directory
+== tasks.txt
+cat: out/tasks.txt: No such file or directory
+== runtime.txt
+
+== code_manifest_ok.txt
+ok
+== harness_head.txt
+9bb416805175149eb87b71f28d77530572aa4bce
+== roots_cmp.txt
+cat: out/roots_cmp.txt: No such file or directory
+== leftover_cmdlines.txt
+cat: out/leftover_cmdlines.txt: No such file or directory
+== scopes_after.txt
+cat: out/scopes_after.txt: No such file or directory
+== job_bytes.txt
+cat: out/job_bytes.txt: No such file or directory
+== logs tail
+-- settle.log
+tail: cannot open 'out/settle.log' for reading: No such file or directory
+-- delta.log
+tail: cannot open 'out/delta.log' for reading: No such file or directory
+-- audit.log
+tail: cannot open 'out/audit.log' for reading: No such file or directory
+-- summary.log
+tail: cannot open 'out/summary.log' for reading: No such file or directory

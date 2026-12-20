@@ -1,0 +1,8 @@
+42c42
+<   if [ -x "$cand" ] && env -u LD_PRELOAD PYTHONPATH="$J/code" "$cand" -B -c \
+---
+>   if [ -x "$cand" ] && env -u LD_PRELOAD PYTHONPATH="$J/code" AR_HARNESS_ROOT="$J/harness" "$cand" -B -c \
+79c79
+< { grep -l -s -e "$key" /proc/[0-9]*/cmdline || true; } > out/leftover_cmdlines.txt
+---
+> { pgrep -a -f -- "$key" || true; } > out/leftover_cmdlines.txt  # pgrep never lists itself (grep on /proc did); the job's own tmux/shell may appear and is recorded as is
