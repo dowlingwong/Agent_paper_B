@@ -1,0 +1,22 @@
+== host
+ucrtasl
+5.15.0-151-generic
+ldd (Ubuntu GLIBC 2.35-0ubuntu3.10) 2.35
+== python3.12 candidates (read-only listing)
+/usr/bin/python3
+Python 3.10.12
+/data1/zli538/paperbc_ada_20261219/b4f/pbc-20261220-75-r160-lock-50238e5a/../runtime/cpu311
+/data1/zli538/paperbc_ada_20261219/b4f/pbc-20261220-75-r160-lock-50238e5a/../runtime/pbc-20261219-75-ada51-build
+/data1/zli538/paperbc_ada_20261219/b4f/pbc-20261220-75-r160-lock-50238e5a/../runtime/uv-cache-9bb4168
+/data1/zli538/paperbc_ada_20261219/b4f/pbc-20261220-75-r160-lock-50238e5a/../runtime/venv
+/data1/zli538/paperbc_ada_20261219/b4f/pbc-20261220-75-r160-lock-50238e5a/../runtime/venv-9bb4168
+/data1/zli538/paperbc_ada_20261219/b4f/pbc-20261220-75-r160-lock-50238e5a/../runtime/wheelhouse-9bb4168
+/home/zli538/.local/share/uv/python/cpython-3.11.12-linux-x86_64-gnu
+/home/zli538/.local/share/uv/python/cpython-3.12.10-linux-x86_64-gnu
+/home/zli538/.local/share/uv/python/cpython-3.8.20-linux-x86_64-gnu
+/usr/bin/python3
+/usr/bin/python3.10
+/usr/bin/python3.10-config
+/usr/bin/python3-config
+/usr/bin/python3-futurize
+/usr/bin/python3-pasteurize

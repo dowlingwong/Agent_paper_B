@@ -1,0 +1,2 @@
+{"alone": "external", "variant": "deadline", "pass": true, "timeline": {"term_minus_F": 0.046, "gone_minus_F": 3.388, "release_minus_F": 3.42, "settled_minus_F": 3.421, "within_R": true, "reason": "deadline"}, "error": null}
+{"alone": "external", "variant": "host_kill", "pass": true, "timeline": {"term_minus_F": -5.312, "gone_minus_F": -2.038, "release_minus_F": -2.002, "settled_minus_F": -2.001, "within_R": true, "reason": "leader_exit"}, "error": null}

@@ -1,0 +1,370 @@
+{
+ "driver_cgroup": "/sys/fs/cgroup/user.slice/user-1008.slice/session-525270.scope",
+ "host": "ucrtasl",
+ "kernel": "5.15.0-151-generic",
+ "pass": false,
+ "python": "3.11.12",
+ "runs": [
+  {
+   "F": 1797748579.8924167,
+   "alone": "external",
+   "armed": {
+    "F": 1797748579.8924167,
+    "job_cgroup": "/sys/fs/cgroup/user.slice/user-1008.slice/user@1008.service/app.slice/b4f-lane-36a29c5c0569155c.scope/b4f-job-36a29c5c0569155c",
+    "own_cgroup": "/sys/fs/cgroup/user.slice/user-1008.slice/user@1008.service/app.slice/b4f-lane-36a29c5c0569155c.scope",
+    "path": "external",
+    "pid": 2218889,
+    "plan_sha256": "36a29c5c0569155cdf797d1c3d1e00ab582e19e183491dfb0e0caf7a24c191a6",
+    "sid": 2218889,
+    "start": "proc:685801726",
+    "subreaper": true
+   },
+   "checks": {
+    "all_pids_gone": true,
+    "cgroup_empty_at_settle": true,
+    "cgroup_empty_on_recheck": false,
+    "cgroup_kill_ok": true,
+    "driver_outside_scope": true,
+    "gone_by_F+5": true,
+    "launch_record_scope": true,
+    "one_release": true,
+    "other_path_untouched": true,
+    "path_outside_job_cgroup": true,
+    "release_by_F+18": true,
+    "settled_ok": true,
+    "term_at_F": true,
+    "tree_complete": true,
+    "tree_started_in_job_cgroup": true,
+    "watchdog_in_plan_scope": true,
+    "within_R": true
+   },
+   "driver_cgroup": "/sys/fs/cgroup/user.slice/user-1008.slice/session-525270.scope",
+   "driver_recheck": {
+    "alive": {
+     "child": false,
+     "daemon": false,
+     "grandchild": false,
+     "host": false
+    },
+    "populated": null,
+    "procs": null,
+    "read_at": 1797748583.6127381
+   },
+   "hard_end": 1797748600.8924167,
+   "job_cgroup": "/sys/fs/cgroup/user.slice/user-1008.slice/user@1008.service/app.slice/b4f-lane-36a29c5c0569155c.scope/b4f-job-36a29c5c0569155c",
+   "launch": {
+    "argv": [
+     "/usr/bin/systemd-run",
+     "--user",
+     "--scope",
+     "-p",
+     "Delegate=yes",
+     "--quiet",
+     "--unit=b4f-lane-36a29c5c0569155c",
+     "--",
+     "/data1/zli538/paperbc_ada_20261219/b4f/runtime/cpu311/bin/python",
+     "-I",
+     "-B",
+     "/data1/zli538/paperbc_ada_20261219/b4f/pbc-20261220-75-r159-sl-84bad2640/src/tools/b4f_containment_watchdog.py",
+     "/data1/zli538/paperbc_ada_20261219/b4f/pbc-20261220-75-r159-sl-84bad2640/out/external-deadline/run",
+     "36a29c5c0569155cdf797d1c3d1e00ab582e19e183491dfb0e0caf7a24c191a6"
+    ],
+    "job_cgroup": "/sys/fs/cgroup/user.slice/user-1008.slice/user@1008.service/app.slice/b4f-lane-36a29c5c0569155c.scope/b4f-job-36a29c5c0569155c",
+    "own_cgroup": "/sys/fs/cgroup/user.slice/user-1008.slice/user@1008.service/app.slice/b4f-lane-36a29c5c0569155c.scope",
+    "pid": 2218889,
+    "plan_sha256": "36a29c5c0569155cdf797d1c3d1e00ab582e19e183491dfb0e0caf7a24c191a6",
+    "scope_unit": "b4f-lane-36a29c5c0569155c",
+    "start": "proc:685801726"
+   },
+   "pass": false,
+   "plan_sha256": "36a29c5c0569155cdf797d1c3d1e00ab582e19e183491dfb0e0caf7a24c191a6",
+   "settlement": {
+    "F": 1797748579.8924167,
+    "armings": {
+     "all_enabled_armed": true,
+     "external": {
+      "F": 1797748579.8924167,
+      "job_cgroup": "/sys/fs/cgroup/user.slice/user-1008.slice/user@1008.service/app.slice/b4f-lane-36a29c5c0569155c.scope/b4f-job-36a29c5c0569155c",
+      "own_cgroup": "/sys/fs/cgroup/user.slice/user-1008.slice/user@1008.service/app.slice/b4f-lane-36a29c5c0569155c.scope",
+      "path": "external",
+      "pid": 2218889,
+      "plan_sha256": "36a29c5c0569155cdf797d1c3d1e00ab582e19e183491dfb0e0caf7a24c191a6",
+      "sid": 2218889,
+      "start": "proc:685801726",
+      "subreaper": true
+     },
+     "in_job": "disabled"
+    },
+    "drain": {
+     "argv": [
+      "/data1/zli538/paperbc_ada_20261219/b4f/runtime/cpu311/bin/python",
+      "-c",
+      "pass"
+     ],
+     "done_at": 1797748583.2485006,
+     "ok": true,
+     "rc": 0,
+     "stderr": "",
+     "stdout": ""
+    },
+    "hard_end": 1797748600.8924167,
+    "ok": true,
+    "path": "external",
+    "phases": {
+     "drain_recorded_by_term+15": true,
+     "lane_cgroup_killed_and_empty": true,
+     "release_confirmed_by_term+18": true,
+     "term_by_F": true,
+     "tree_gone_by_term+5": true
+    },
+    "plan_sha256": "36a29c5c0569155cdf797d1c3d1e00ab582e19e183491dfb0e0caf7a24c191a6",
+    "reason": "deadline",
+    "release": {
+     "argv": [
+      "/data1/zli538/paperbc_ada_20261219/b4f/runtime/cpu311/bin/python",
+      "-c",
+      "open('/data1/zli538/paperbc_ada_20261219/b4f/pbc-20261220-75-r159-sl-84bad2640/out/external-deadline/released', 'a').write('ok')"
+     ],
+     "claimed_by": "external",
+     "done_at": 1797748583.2650661,
+     "ok": true,
+     "rc": 0,
+     "stderr": "",
+     "stdout": ""
+    },
+    "schema": "b4f_containment_settlement/v1",
+    "settled_at": 1797748583.265612,
+    "termination": {
+     "cgroup": {
+      "empty": true,
+      "kill_at": 1797748582.994238,
+      "kill_ok": true,
+      "path": "/sys/fs/cgroup/user.slice/user-1008.slice/user@1008.service/app.slice/b4f-lane-36a29c5c0569155c.scope/b4f-job-36a29c5c0569155c",
+      "populated": false,
+      "procs_left": []
+     },
+     "confirmed_at": 1797748583.231634,
+     "empty": true,
+     "empty_scans": 3,
+     "freeze_sweeps": 1,
+     "leader_rc": -9,
+     "left": [],
+     "spawned": true,
+     "term_at": 1797748579.960912,
+     "terminate_s": 3.271,
+     "tracked": [
+      2218916,
+      2218917,
+      2218918,
+      2218919,
+      2218920,
+      2218921
+     ]
+    },
+    "within_R": true
+   },
+   "timeline": {
+    "gone_minus_F": 3.339,
+    "reason": "deadline",
+    "release_minus_F": 3.373,
+    "settled_minus_F": 3.373,
+    "term_minus_F": 0.068,
+    "within_R": true
+   },
+   "tree": {
+    "child": 2218917,
+    "daemon": 2218920,
+    "grandchild": 2218921,
+    "host": 2218916
+   },
+   "tree_in_job_cgroup_before_F": {
+    "child": "/sys/fs/cgroup/user.slice/user-1008.slice/user@1008.service/app.slice/b4f-lane-36a29c5c0569155c.scope/b4f-job-36a29c5c0569155c",
+    "daemon": "/sys/fs/cgroup/user.slice/user-1008.slice/user@1008.service/app.slice/b4f-lane-36a29c5c0569155c.scope/b4f-job-36a29c5c0569155c",
+    "grandchild": "/sys/fs/cgroup/user.slice/user-1008.slice/user@1008.service/app.slice/b4f-lane-36a29c5c0569155c.scope/b4f-job-36a29c5c0569155c",
+    "host": "/sys/fs/cgroup/user.slice/user-1008.slice/user@1008.service/app.slice/b4f-lane-36a29c5c0569155c.scope/b4f-job-36a29c5c0569155c"
+   },
+   "variant": "deadline",
+   "watchdog_cgroup": "/sys/fs/cgroup/user.slice/user-1008.slice/user@1008.service/app.slice/b4f-lane-36a29c5c0569155c.scope"
+  },
+  {
+   "F": 1797748589.6140075,
+   "alone": "external",
+   "armed": {
+    "F": 1797748589.6140075,
+    "job_cgroup": "/sys/fs/cgroup/user.slice/user-1008.slice/user@1008.service/app.slice/b4f-lane-8a8cf698cc9d18aa.scope/b4f-job-8a8cf698cc9d18aa",
+    "own_cgroup": "/sys/fs/cgroup/user.slice/user-1008.slice/user@1008.service/app.slice/b4f-lane-8a8cf698cc9d18aa.scope",
+    "path": "external",
+    "pid": 2220581,
+    "plan_sha256": "8a8cf698cc9d18aaa161ca0c641d4ed9f2cf37f591607d5ef47b779552dd33b6",
+    "sid": 2220581,
+    "start": "proc:685802698",
+    "subreaper": true
+   },
+   "checks": {
+    "all_pids_gone": true,
+    "cgroup_empty_at_settle": true,
+    "cgroup_empty_on_recheck": false,
+    "cgroup_kill_ok": true,
+    "driver_outside_scope": true,
+    "fired_before_F": true,
+    "launch_record_scope": true,
+    "one_release": true,
+    "other_path_untouched": true,
+    "path_outside_job_cgroup": true,
+    "reason": true,
+    "settled_ok": true,
+    "tree_complete": true,
+    "tree_started_in_job_cgroup": true,
+    "watchdog_in_plan_scope": true,
+    "within_R": true
+   },
+   "driver_cgroup": "/sys/fs/cgroup/user.slice/user-1008.slice/session-525270.scope",
+   "driver_recheck": {
+    "alive": {
+     "child": false,
+     "daemon": false,
+     "grandchild": false,
+     "host": false
+    },
+    "populated": null,
+    "procs": null,
+    "read_at": 1797748588.026723
+   },
+   "hard_end": 1797748610.6140075,
+   "job_cgroup": "/sys/fs/cgroup/user.slice/user-1008.slice/user@1008.service/app.slice/b4f-lane-8a8cf698cc9d18aa.scope/b4f-job-8a8cf698cc9d18aa",
+   "launch": {
+    "argv": [
+     "/usr/bin/systemd-run",
+     "--user",
+     "--scope",
+     "-p",
+     "Delegate=yes",
+     "--quiet",
+     "--unit=b4f-lane-8a8cf698cc9d18aa",
+     "--",
+     "/data1/zli538/paperbc_ada_20261219/b4f/runtime/cpu311/bin/python",
+     "-I",
+     "-B",
+     "/data1/zli538/paperbc_ada_20261219/b4f/pbc-20261220-75-r159-sl-84bad2640/src/tools/b4f_containment_watchdog.py",
+     "/data1/zli538/paperbc_ada_20261219/b4f/pbc-20261220-75-r159-sl-84bad2640/out/external-host_kill/run",
+     "8a8cf698cc9d18aaa161ca0c641d4ed9f2cf37f591607d5ef47b779552dd33b6"
+    ],
+    "job_cgroup": "/sys/fs/cgroup/user.slice/user-1008.slice/user@1008.service/app.slice/b4f-lane-8a8cf698cc9d18aa.scope/b4f-job-8a8cf698cc9d18aa",
+    "own_cgroup": "/sys/fs/cgroup/user.slice/user-1008.slice/user@1008.service/app.slice/b4f-lane-8a8cf698cc9d18aa.scope",
+    "pid": 2220581,
+    "plan_sha256": "8a8cf698cc9d18aaa161ca0c641d4ed9f2cf37f591607d5ef47b779552dd33b6",
+    "scope_unit": "b4f-lane-8a8cf698cc9d18aa",
+    "start": "proc:685802698"
+   },
+   "pass": false,
+   "plan_sha256": "8a8cf698cc9d18aaa161ca0c641d4ed9f2cf37f591607d5ef47b779552dd33b6",
+   "settlement": {
+    "F": 1797748589.6140075,
+    "armings": {
+     "all_enabled_armed": true,
+     "external": {
+      "F": 1797748589.6140075,
+      "job_cgroup": "/sys/fs/cgroup/user.slice/user-1008.slice/user@1008.service/app.slice/b4f-lane-8a8cf698cc9d18aa.scope/b4f-job-8a8cf698cc9d18aa",
+      "own_cgroup": "/sys/fs/cgroup/user.slice/user-1008.slice/user@1008.service/app.slice/b4f-lane-8a8cf698cc9d18aa.scope",
+      "path": "external",
+      "pid": 2220581,
+      "plan_sha256": "8a8cf698cc9d18aaa161ca0c641d4ed9f2cf37f591607d5ef47b779552dd33b6",
+      "sid": 2220581,
+      "start": "proc:685802698",
+      "subreaper": true
+     },
+     "in_job": "disabled"
+    },
+    "drain": {
+     "argv": [
+      "/data1/zli538/paperbc_ada_20261219/b4f/runtime/cpu311/bin/python",
+      "-c",
+      "pass"
+     ],
+     "done_at": 1797748587.6921582,
+     "ok": true,
+     "rc": 0,
+     "stderr": "",
+     "stdout": ""
+    },
+    "hard_end": 1797748610.6140075,
+    "ok": true,
+    "path": "external",
+    "phases": {
+     "drain_recorded_by_term+15": true,
+     "lane_cgroup_killed_and_empty": true,
+     "release_confirmed_by_term+18": true,
+     "term_by_F": true,
+     "tree_gone_by_term+5": true
+    },
+    "plan_sha256": "8a8cf698cc9d18aaa161ca0c641d4ed9f2cf37f591607d5ef47b779552dd33b6",
+    "reason": "leader_exit",
+    "release": {
+     "argv": [
+      "/data1/zli538/paperbc_ada_20261219/b4f/runtime/cpu311/bin/python",
+      "-c",
+      "open('/data1/zli538/paperbc_ada_20261219/b4f/pbc-20261220-75-r159-sl-84bad2640/out/external-host_kill/released', 'a').write('ok')"
+     ],
+     "claimed_by": "external",
+     "done_at": 1797748587.7073548,
+     "ok": true,
+     "rc": 0,
+     "stderr": "",
+     "stdout": ""
+    },
+    "schema": "b4f_containment_settlement/v1",
+    "settled_at": 1797748587.707919,
+    "termination": {
+     "cgroup": {
+      "empty": true,
+      "kill_at": 1797748587.4318275,
+      "kill_ok": true,
+      "path": "/sys/fs/cgroup/user.slice/user-1008.slice/user@1008.service/app.slice/b4f-lane-8a8cf698cc9d18aa.scope/b4f-job-8a8cf698cc9d18aa",
+      "populated": false,
+      "procs_left": []
+     },
+     "confirmed_at": 1797748587.6755648,
+     "empty": true,
+     "empty_scans": 3,
+     "freeze_sweeps": 1,
+     "leader_rc": -9,
+     "left": [],
+     "spawned": true,
+     "term_at": 1797748584.3656685,
+     "terminate_s": 3.31,
+     "tracked": [
+      2220807,
+      2220839,
+      2220841,
+      2220852,
+      2220864
+     ]
+    },
+    "within_R": true
+   },
+   "timeline": {
+    "gone_minus_F": -1.938,
+    "reason": "leader_exit",
+    "release_minus_F": -1.907,
+    "settled_minus_F": -1.906,
+    "term_minus_F": -5.248,
+    "within_R": true
+   },
+   "tree": {
+    "child": 2220839,
+    "daemon": 2220852,
+    "grandchild": 2220864,
+    "host": 2220807
+   },
+   "tree_in_job_cgroup_before_F": {
+    "child": "/sys/fs/cgroup/user.slice/user-1008.slice/user@1008.service/app.slice/b4f-lane-8a8cf698cc9d18aa.scope/b4f-job-8a8cf698cc9d18aa",
+    "daemon": "/sys/fs/cgroup/user.slice/user-1008.slice/user@1008.service/app.slice/b4f-lane-8a8cf698cc9d18aa.scope/b4f-job-8a8cf698cc9d18aa",
+    "grandchild": "/sys/fs/cgroup/user.slice/user-1008.slice/user@1008.service/app.slice/b4f-lane-8a8cf698cc9d18aa.scope/b4f-job-8a8cf698cc9d18aa",
+    "host": "/sys/fs/cgroup/user.slice/user-1008.slice/user@1008.service/app.slice/b4f-lane-8a8cf698cc9d18aa.scope/b4f-job-8a8cf698cc9d18aa"
+   },
+   "variant": "host_kill",
+   "watchdog_cgroup": "/sys/fs/cgroup/user.slice/user-1008.slice/user@1008.service/app.slice/b4f-lane-8a8cf698cc9d18aa.scope"
+  }
+ ],
+ "schema": "b4f_cgroup_dryrun/v1"
+}

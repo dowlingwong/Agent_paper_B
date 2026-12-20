@@ -1,0 +1,18 @@
+[
+ {
+  "line": "causal-conv1d==1.7.0",
+  "reason": "no installable wheel for cp312 linux x86_64 (pypi)"
+ },
+ {
+  "line": "kev @ git+https://github.com/jaredpalmer/kev@2074cc44256200bb37540103fa4572901faa10f3",
+  "reason": "VCS/direct reference: no index wheel, cannot be hash-locked from an index"
+ },
+ {
+  "line": "laya @ git+https://github.com/NandhaKishorM/laya@a478221bcad24d1a9c47b361c79328ebd2b100c6",
+  "reason": "VCS/direct reference: no index wheel, cannot be hash-locked from an index"
+ },
+ {
+  "line": "startlux-decide @ git+https://github.com/StartLuxLabs/StartLux-Decision@a99977d9332decc9fb27a2488b4a83b533b6cd5f",
+  "reason": "VCS/direct reference: no index wheel, cannot be hash-locked from an index"
+ }
+]

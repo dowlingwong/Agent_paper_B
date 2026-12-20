@@ -1,0 +1,6 @@
+glibc_max (2, 35) locked 117 stops 4 lock_sha256 d398e6ad7d144b870ea7efc46cf3ffb5c2966cb175b97fddd3043ea0c4d297bb
+STOP causal-conv1d==1.7.0 | no installable wheel for cp312 linux x86_64 (pypi)
+STOP kev @ git+https://github.com/jaredpalmer/kev@2074cc44256200bb37540103fa4572901faa10f3 | VCS/direct reference: no index wheel, cannot be hash-locked from an index
+STOP laya @ git+https://github.com/NandhaKishorM/laya@a478221bcad24d1a9c47b361c79328ebd2b100c6 | VCS/direct reference: no index wheel, cannot be hash-locked from an index
+STOP startlux-decide @ git+https://github.com/StartLuxLabs/StartLux-Decision@a99977d9332decc9fb27a2488b4a83b533b6cd5f | VCS/direct reference: no index wheel, cannot be hash-locked from an index
+lock_rc 0
