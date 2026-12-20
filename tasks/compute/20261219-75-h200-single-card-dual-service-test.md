@@ -2710,3 +2710,25 @@ The ruling is `reports/20261219-sci-packets/B4F_SHARE1_LADDER_R4_SCIENCE_RULING.
 7. **Remaining:** reconcile the outstanding r3 matched fields, and show the transport-accounting linkage to actual decision outcomes.
 
 Local's add. 45 review continues. **Site billing (ruling item 2) depends on the owner's reservation decision.** The Coordinator holds it.
+
+## Addendum 130 · 17:51 CET 20 Dec 2026 · Local NOT ACCEPT on the ladder/controller at 2b14dd15f (11 findings). Fix them together with add. 129 (CPU first; the one Ada CPU measurement run after these fixes)
+
+Local -80 add. 45 is `coord/local` 9b8dd48f5, `reports/20261220-80-add45-ladder-controller.md`. Read the full text and fix exactly as specified:
+- **L1:** the settle-phase deadline omits the release the runner performs before settling.
+- **L2:** a durable settlement written before the deadline does not govern.
+- **C1:** a restarted controller re-spawns a start that is still running. **No replacement.**
+- **C2:** `supervise` and `close_span` ignore the campaign STOP.
+- **C3:** the group kill confirms only the leader before release.
+- **C4:** the span's first cause is ordered by append time, not by the time of the cause.
+- **C5:** a unit error after `audit_complete` is finalized as scorable.
+- **C6:** the audit guard's own STOP is invisible inside the audit, and later fits are charged 0.
+- **C7:** `_isolated_only` is too broad, so a unit-scope arm cause persists no STOP before release.
+- **G1:** guard state, charges and the persisted STOP are not fsynced.
+- **D1:** a damaged journal value crashes the controller instead of being classified.
+
+**Order:**
+1. Make these fixes and the add. 129 code items (watchdog ceiling, release table, D18 unreachable, controller required on the exclusive path).
+2. Run Local's FINDING tests, the affected modules and the full suite once on the final code.
+3. Then do **one** Ada CPU-only run measuring A, S and δ on the fixed code. No GPU, no lease, scratch root, ≥ 5 min spacing.
+
+Commit once per stage, so the Coordinator can route the code to Local and the measurements to Science.
