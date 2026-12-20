@@ -42,7 +42,7 @@ def ingress_guard(wire, limit=LIMIT):
     not the integer ``limit``; duplicate keys at any depth; non-finite constants. ``limit`` is
     1,024 for study proposals and 128 for conformance calls.
     """
-    check(type(wire) is bytes and limit in (LIMIT, 128))
+    check(type(wire) is bytes and type(limit) is int and limit in (LIMIT, 128))
     body = json.loads(wire, object_pairs_hook=_unique, parse_constant=_no_constant)
     check(isinstance(body, dict) and [key for key in body if key in LIMIT_KEYS] == ["max_tokens"])
     check(type(body["max_tokens"]) is int and body["max_tokens"] == limit)
@@ -156,10 +156,13 @@ class WireTap:
     """
 
     def __init__(self, limit=LIMIT):
-        check(limit in (LIMIT, 128))
+        check(type(limit) is int and limit in (LIMIT, 128))
         self.limit = limit
         self.exchanges = []
         self.unanswered = []  # sent bytes of transport attempts that got no response
+        # Every attempt that passed the guard and was handed to the transport, in order (N1):
+        # {"wire", "status", "raw", "dropped"}; status/raw stay None for a dropped attempt.
+        self.attempts = []
         self.pending = None
         self.refused = None
 
@@ -167,6 +170,7 @@ class WireTap:
         """After a transport error: keep the sent bytes of an unanswered attempt, clear the slot."""
         if self.pending is not None:
             self.unanswered.append(self.pending)
+            self.attempts[-1]["dropped"] = True
             self.pending = None
 
     def on_request(self, request):
@@ -178,13 +182,24 @@ class WireTap:
             self.refused = self.refused or repr(exc)
             raise
         self.pending = wire
+        self.attempts.append(dict(wire=wire, status=None, raw=None, dropped=False))
 
     def on_response(self, response):
         check(self.pending is not None)
         raw = response.read()
         check(type(raw) is bytes)
         self.exchanges.append(dict(wire=self.pending, status=int(response.status_code), raw=raw))
+        self.attempts[-1].update(status=int(response.status_code), raw=raw)
         self.pending = None
+
+
+def seal_attempt(attempt):
+    """The sealed JSON form of one transport attempt: exact bytes as hex plus their digests."""
+    wire, raw = attempt["wire"], attempt["raw"]
+    return dict(wire=wire.hex(), wire_sha256=sha256(wire).hexdigest(), status=attempt["status"],
+                raw=None if raw is None else raw.hex(),
+                raw_sha256=None if raw is None else sha256(raw).hexdigest(),
+                dropped=bool(attempt["dropped"]))
 
 
 def tap_client(llm, tap):
@@ -224,6 +239,13 @@ class OptionBChat:
         self._tap = tap if tap is not None else WireTap()
         self._inner = (attach or tap_client)(limit_chat_model(inner), self._tap)
         self._sink = sink
+        self._sealed = 0  # attempts already sealed into a call record
+
+    def take_unsealed(self):
+        """Seal and return every attempt not yet in a call record (add. 76 N1)."""
+        attempts = self._tap.attempts[self._sealed:]
+        self._sealed = len(self._tap.attempts)
+        return [seal_attempt(a) for a in attempts]
 
     def invoke(self, messages, **kwargs):
         check(not kwargs.keys() & LIMIT_KEYS)
@@ -250,12 +272,18 @@ class OptionBChat:
               and _same(y, usage.get("completion_tokens")))
         check(type(x) is int and type(y) is int and x > 0 and 0 <= y <= LIMIT)
         invalid = reason != "stop"
+        # every transport attempt of this call, failed ones first, the answered one last (N1)
+        attempts = self.take_unsealed()
+        check(attempts and attempts[-1]["wire"] == sent["wire"].hex()
+              and attempts[-1]["raw"] == sent["raw"].hex() and attempts[-1]["status"] == 200
+              and all(a["status"] != 200 for a in attempts[:-1]))
         self._sink.append(dict(finish_reason=reason, max_tokens=LIMIT, prompt_tokens=x,
                                completion_tokens=y, length=reason == "length", invalid_call=invalid,
                                request_sha256=sha256(sent["wire"]).hexdigest(),
                                response_sha256=sha256(sent["raw"]).hexdigest(),
                                wire=sent["wire"].hex(),
-                               response=dict(status=sent["status"], raw=sent["raw"].hex())))
+                               response=dict(status=sent["status"], raw=sent["raw"].hex()),
+                               transport_attempts=len(attempts), attempts=attempts))
         return response.model_copy(update={"content": ""}) if invalid else response
 
     def __getattr__(self, name):
@@ -300,17 +328,32 @@ def manager_class():
             super().__init__(*args, **kwargs)
             self.option_b_responses = []
             self.proposal_calls = []
+            self.failed_call_attempts = []  # sealed attempts of calls that never got an answer
+            self._option_b_chats = []
 
         def _resolve_llm(self, seed=None):
             check(self._injected_llm is None)
-            return OptionBChat(super()._resolve_llm(seed=seed), self.option_b_responses)
+            chat = OptionBChat(super()._resolve_llm(seed=seed), self.option_b_responses)
+            self._option_b_chats.append(chat)
+            return chat
 
         def propose_next_trial(self, status, memory_context, node_spec, *,
                                revision_feedback=None, revision_attempt=None):
             start = len(self.option_b_responses)
-            proposal = super().propose_next_trial(
-                status, memory_context, node_spec,
-                revision_feedback=revision_feedback, revision_attempt=revision_attempt)
+            chats = len(self._option_b_chats)
+            try:
+                proposal = super().propose_next_trial(
+                    status, memory_context, node_spec,
+                    revision_feedback=revision_feedback, revision_attempt=revision_attempt)
+            except Exception as exc:
+                # N1: a call with no answered attempt leaves no call record; seal what was sent.
+                lost = [a for chat in self._option_b_chats[chats:] for a in chat.take_unsealed()]
+                if lost:
+                    self.failed_call_attempts.append(dict(
+                        budget_index=int(status.budget_index),
+                        revision=revision_feedback is not None,
+                        error=type(exc).__name__, transport_attempts=len(lost), attempts=lost))
+                raise
             responses = self.option_b_responses[start:]
             check(len(responses) == 1)
             record = dict(responses[0], budget_index=int(status.budget_index),

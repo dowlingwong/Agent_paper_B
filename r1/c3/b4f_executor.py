@@ -489,6 +489,9 @@ def _make_factory(*, cfg: Mapping[str, Any], bound: BR.BoundLaunch,
                   capture: list, runtime_state: dict, manager_factory: Any,
                   worker_factory: Any, tokenizers: Mapping[str, Any] | None) -> Callable[..., Any]:
     def build_manager(manifest: Any, seed: int, repetition: int) -> Any:
+        # add. 76 R3: the production path (no injected factory) must leave option-(b) call
+        # records; an injected manager marks a rehearsal and is named in the terminal.
+        runtime_state["option_b_required"] = manager_factory is None
         if manager_factory is not None:
             return manager_factory(manifest, seed, repetition)
         # Owner decision 19 Dec 23:32 option (b): 1,024 per study proposal (addendum 68 item 1).
@@ -712,6 +715,14 @@ def _worker_accounting(events_path: Path, runtime_state: Mapping[str, Any],
     events are counted as synthetic and never as invocations. Invocations (search and
     verification) come from ``_B4FLimitedWorker``; charged sends (transport attempts included)
     from the ``_BudgetedManager`` meter; logical proposer calls from ``B4FCampaignLimits``.
+
+    ``meters_agree`` (add. 76 R3) is true only when, in addition to the limits runs equalling the
+    metered invocations: the event stream exists and was read without error; every metered
+    search invocation has its ``worker_started`` event; every synthetic event sits at a budget
+    index with an unused ``proposal_calls`` record whose ``invalid_proposal`` is true; and the
+    charged sends are at least the answered proposal calls; and, on the production path (no
+    injected ``manager_factory``), the option-(b) manager left call records. ``proposal_manager``
+    says which manager ran. ``disagreements`` lists each failure.
     """
     limited = runtime_state.get("limited_worker")
     invocations = list(getattr(limited, "invocations", None) or [])
@@ -731,11 +742,15 @@ def _worker_accounting(events_path: Path, runtime_state: Mapping[str, Any],
         "worker_started_events": None,
         "synthetic_worker_events": None,
         "synthetic_budget_indices": None,
+        "unmatched_search_invocations": None,
         "error": None,
     }
+    events = None
     try:
-        events = _read_events(events_path)
-    except Exception as exc:  # noqa: BLE001 - recorded; the fallback rule already STOPs
+        if not Path(events_path).is_file():
+            raise B4FExecutorError(f"campaign event stream missing: {events_path}")
+        events = _read_events(Path(events_path))
+    except Exception as exc:  # noqa: BLE001 - recorded; the arm STOPs (add. 76 R3)
         out["error"] = f"{type(exc).__name__}: {exc}"
         events = None
     if events is not None:
@@ -754,7 +769,43 @@ def _worker_accounting(events_path: Path, runtime_state: Mapping[str, Any],
                 synthetic.append(index)
         out.update(worker_started_events=len(started), synthetic_worker_events=len(synthetic),
                    synthetic_budget_indices=synthetic, unmatched_search_invocations=real)
-    out["meters_agree"] = (limited is not None and out["limits_runs"] == len(invocations))
+    # add. 76 R3: the proposal records that may explain synthetic events, and the answered calls
+    # the charged-send meter must cover.
+    calls = getattr(runtime_state.get("proposal_manager"), "proposal_calls", None)
+    required = runtime_state.get("option_b_required")
+    out["proposal_manager"] = ("option_b" if required is True
+                               else "injected" if required is False else None)
+    records_missing = calls is None and required is True
+    calls = list(calls) if calls is not None else []
+    invalid_at: dict[Any, int] = {}
+    for call in calls:
+        if call.get("invalid_proposal") is True and type(call.get("budget_index")) is int:
+            invalid_at[call["budget_index"]] = invalid_at.get(call["budget_index"], 0) + 1
+    unexplained: list[Any] = []
+    for index in out["synthetic_budget_indices"] or []:
+        if index is not None and invalid_at.get(index, 0) > 0:
+            invalid_at[index] -= 1
+        else:
+            unexplained.append(index)
+    answered = len(calls)
+    sends = out["charged_sends"]
+    reasons = []
+    if limited is None:
+        reasons.append("no independent worker meter")
+    if out["limits_runs"] != len(invocations):
+        reasons.append("limits runs differ from metered worker invocations")
+    if out["error"] is not None or events is None:
+        reasons.append("event stream not read without error")
+    if out.get("unmatched_search_invocations") != []:
+        reasons.append("metered search invocation without a worker_started event")
+    if unexplained:
+        reasons.append("synthetic worker event without an invalid proposal record")
+    if (sends if type(sends) is int else 0) < answered:
+        reasons.append("charged sends fewer than answered proposal calls")
+    if records_missing:
+        reasons.append("production option-(b) manager left no call records")
+    out.update(answered_proposal_calls=answered, unexplained_synthetic_indices=unexplained,
+               disagreements=reasons, meters_agree=not reasons)
     return out
 
 
@@ -1010,6 +1061,22 @@ def arm_executor(*, campaign_id: str, arm: str, index: int, attempt_id: str,
             os.fsync(handle.fileno())
         proposal_calls = dict(P.call_summary(calls), path=str(calls_path),
                               file_sha256=_sha256_file(calls_path))
+        # add. 76 N1: attempts of calls that never got an answer are sealed beside the calls.
+        failed = list(getattr(runtime_state.get("proposal_manager"), "failed_call_attempts", None)
+                      or [])
+        failed_path = consumers.search_write(campaign_id,
+                                             search_root / "proposal_failed_attempts.jsonl")
+        with failed_path.open("w", encoding="utf-8") as handle:
+            for item in failed:
+                handle.write(json.dumps(item, sort_keys=True, allow_nan=False) + "\n")
+            handle.flush()
+            os.fsync(handle.fileno())
+        proposal_calls.update(
+            failed_calls=len(failed),
+            failed_call_transport_attempts=sum(int(i["transport_attempts"]) for i in failed),
+            answered_call_transport_attempts=sum(int(c.get("transport_attempts", 1)) for c in calls),
+            failed_attempts_path=str(failed_path),
+            failed_attempts_file_sha256=_sha256_file(failed_path))
     early_final_error = None
     if status != "COMPLETE":
         early_final_error = R4._write_early_final(runtime_state, cdir, final_path)

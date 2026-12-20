@@ -426,12 +426,155 @@ def test_accounting_separates_synthetic_worker_events(tmp_path):
     state = dict(limited_worker=SimpleNamespace(invocations=[
                      {"kind": "search", "budget_index": 0}, {"kind": "search", "budget_index": 2},
                      {"kind": "verify", "budget_index": None}]),
-                 budgeted_manager=SimpleNamespace(_meter=SimpleNamespace(sent=4)))
+                 budgeted_manager=SimpleNamespace(_meter=SimpleNamespace(sent=4)),
+                 proposal_manager=SimpleNamespace(proposal_calls=[
+                     _call(0, False), _call(1, True), _call(2, False)]))
     out = E._worker_accounting(_events(tmp_path, [0, 1, 2]), state, limits)
     assert (out["worker_invocations"], out["search_invocations"], out["verify_invocations"]) == (3, 2, 1)
     assert (out["worker_started_events"], out["synthetic_worker_events"]) == (3, 1)
     assert out["synthetic_budget_indices"] == [1] and out["unmatched_search_invocations"] == []
+    assert out["unexplained_synthetic_indices"] == [] and out["answered_proposal_calls"] == 3
     assert (out["charged_sends"], out["manager_calls"], out["meters_agree"]) == (4, 1, True)
+    assert out["disagreements"] == []
     limits.worker_run()
     assert E._worker_accounting(_events(tmp_path, [0]), state, limits)["meters_agree"] is False
     assert E._worker_accounting(tmp_path / "missing.jsonl", {}, limits)["meters_agree"] is False
+
+
+def _call(index, invalid):
+    return {"budget_index": index, "invalid_proposal": invalid}
+
+
+def _r3_state(search, calls=None, sent=None, runs=None):
+    limits = G.B4FCampaignLimits("c")
+    for _ in range(len(search) if runs is None else runs):
+        limits.worker_run()
+    state = dict(limited_worker=SimpleNamespace(invocations=[
+        {"kind": "search", "budget_index": i} for i in search]))
+    if sent is not None:
+        state["budgeted_manager"] = SimpleNamespace(_meter=SimpleNamespace(sent=sent))
+    if calls is not None:
+        state["proposal_manager"] = SimpleNamespace(proposal_calls=calls)
+    return state, limits
+
+
+@pytest.mark.parametrize("case, why", [
+    ("unmatched", "without a worker_started event"),
+    ("missing", "event stream not read"),
+    ("unreadable", "event stream not read"),
+    ("no_record", "without an invalid proposal record"),
+    ("valid_record", "without an invalid proposal record"),
+    ("one_record_two_events", "without an invalid proposal record"),
+    ("under_sent", "charged sends fewer"),
+    ("no_meter", "charged sends fewer"),
+])
+def test_r3_complete_needs_every_meter_condition(tmp_path, case, why):
+    events, search, calls, sent = [0, 1, 2], [0, 2], [_call(0, False), _call(1, True), _call(2, False)], 3
+    path = None
+    if case == "unmatched":
+        events = [0, 1]
+    elif case == "missing":
+        path = tmp_path / "absent.jsonl"
+    elif case == "unreadable":
+        path = tmp_path / "bad.jsonl"
+        path.write_text('{"event_type": "worker_started"\n')
+    elif case == "no_record":
+        calls = [_call(0, False), _call(2, False)]
+        sent = 2
+    elif case == "valid_record":
+        calls[1] = _call(1, False)
+    elif case == "one_record_two_events":
+        path = tmp_path / "twice.jsonl"
+        path.write_text("".join(json.dumps({"event_type": "worker_started",
+                                            "trial_id": f"c-s1-trial-{i:03d}"}) + "\n"
+                                for i in (0, 1, 1, 2)))
+    elif case == "under_sent":
+        sent = 2
+    elif case == "no_meter":
+        sent = None
+    state, limits = _r3_state(search, calls, sent)
+    out = E._worker_accounting(path or _events(tmp_path, events), state, limits)
+    assert out["meters_agree"] is False
+    assert any(why in reason for reason in out["disagreements"]), out["disagreements"]
+
+
+def test_r3_production_manager_requires_call_records(tmp_path):
+    state, limits = _r3_state([0], calls=None, sent=0)
+    for _ in range(5):
+        limits.manager_call()
+    state["option_b_required"] = True  # no injected manager_factory: the production manager
+    state["proposal_manager"] = SimpleNamespace()  # but it left no proposal_calls
+    out = E._worker_accounting(_events(tmp_path, [0]), state, limits)
+    assert out["meters_agree"] is False and out["proposal_manager"] == "option_b"
+    assert any("left no call records" in r for r in out["disagreements"])
+    # an injected (rehearsal) manager is named, not flagged for this
+    state["option_b_required"] = False
+    out = E._worker_accounting(_events(tmp_path, [0]), state, limits)
+    assert out["meters_agree"] is True and out["proposal_manager"] == "injected"
+
+
+def test_r3_baseline_agrees_and_revision_records_explain_repeated_synthetic(tmp_path):
+    path = tmp_path / "events.jsonl"
+    path.write_text("".join(json.dumps({"event_type": "worker_started",
+                                        "trial_id": f"c-s1-trial-{i:03d}"}) + "\n"
+                            for i in (0, 1, 1, 2)))
+    calls = [_call(0, False), _call(1, True), _call(1, True), _call(2, False)]
+    state, limits = _r3_state([0, 2], calls, sent=4)
+    out = E._worker_accounting(path, state, limits)
+    assert out["meters_agree"] is True and out["synthetic_budget_indices"] == [1, 1]
+
+
+# ---------------------------------------------------------------- add. 76 N1: every attempt sealed
+
+def test_n1_dropped_attempt_is_sealed_in_the_call_record():
+    sink, chat = [], Chat([Msg(GOOD, "stop")], [])
+    chat.lose_responses = 1
+    bchat = P.OptionBChat(chat, sink)
+    with pytest.raises(TransportError):
+        bchat.invoke(["m"])
+    bchat.invoke(["m"])  # the harness's bounded transport retry
+    rec, = sink
+    assert rec["transport_attempts"] == 2 and len(rec["attempts"]) == 2
+    lost, answered = rec["attempts"]
+    assert bytes.fromhex(lost["wire"]) == bchat._tap.unanswered[0]
+    assert lost["dropped"] is True and lost["status"] is None and lost["raw"] is None
+    assert answered["status"] == 200 and answered["wire"] == rec["wire"]
+    assert answered["raw"] == rec["response"]["raw"] and answered["dropped"] is False
+    assert lost["wire_sha256"] == P.sha256(bytes.fromhex(lost["wire"])).hexdigest()
+    assert bchat.take_unsealed() == []  # nothing is sealed twice
+
+
+def test_n1_single_attempt_record_and_no_double_sealing():
+    sink, chat = [], Chat([Msg(GOOD, "stop"), Msg(GOOD, "stop")], [])
+    bchat = P.OptionBChat(chat, sink)
+    bchat.invoke(["m"])
+    bchat.invoke(["m"])
+    assert [r["transport_attempts"] for r in sink] == [1, 1]
+    assert [len(r["attempts"]) for r in sink] == [1, 1]
+
+
+def test_n1_call_with_no_answer_is_sealed_by_the_manager(monkeypatch):
+    sent = []
+
+    def build(config, temperature, seed=None, **kw):
+        c = Chat([Msg(GOOD, "stop")], sent)
+        c.lose_responses = 1
+        return c
+
+    monkeypatch.setattr(lgm, "_build_chat_model", build)
+    mgr, _ = _manager(monkeypatch, [])
+    monkeypatch.setattr(lgm, "_build_chat_model", build)
+    with pytest.raises(TransportError):
+        mgr.propose_next_trial(_status(3), None, NODE)
+    assert mgr.proposal_calls == []
+    failed, = mgr.failed_call_attempts
+    assert failed["budget_index"] == 3 and failed["transport_attempts"] == 1
+    assert failed["attempts"][0]["dropped"] is True
+    assert json.loads(bytes.fromhex(failed["attempts"][0]["wire"]))["max_tokens"] == 1024
+
+
+def test_n3_guard_limit_must_be_an_int():
+    with pytest.raises(ValueError):
+        P.ingress_guard(b'{"max_tokens":128}', limit=128.0)
+    with pytest.raises(ValueError):
+        P.WireTap(limit=1024.0)

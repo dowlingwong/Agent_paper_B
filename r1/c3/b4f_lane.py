@@ -1,20 +1,31 @@
-"""§4F single-card lane binder (compute/20261219-75 addenda 67 and 71 B4). Inactive.
+"""§4F single-card lane binder (compute/20261219-75 addenda 67, 71 B4 and 76 R1–R2). Inactive.
 
 ``choose`` is the published add. 67 rule (``reports/20261219-75-67/selection.py`` on coord/compute
 e2ac237e7), unchanged. ``LaneBinder`` is the only caller and owns every lane-binding decision:
 
+* the state directory is the lane run root (frozen in 8h r3); it holds the binding record, the
+  append-only lane journal and the lock;
 * every operation runs under an exclusive ``flock`` with a fresh random lock epoch;
-* ``first_k`` is derived from the absence of the durable record, never passed by the caller;
+* ``entry(probe)`` calls the pinned probe producer itself, under the lock, and stamps
+  ``t0``/``t1`` with its own clock; ``observed_at = t0``; a call longer than
+  ``MAX_PROBE_DURATION_S`` or older than ``MAX_PROBE_AGE_S`` is refused, and a producer whose
+  script digest is not the frozen one is refused (add. 76 R2);
+* the binding is anchored twice (add. 76 R1): the record is written once (exclusive create, file
+  and directory fsynced), then its digest is appended to the hash-chained lane journal and
+  fsynced, before ``entry`` returns a UUID, so before any acquisition. At every entry the
+  journal must name exactly one binding whose digest and UUID equal the record's;
+* ``first_k`` holds only when there is no record **and** the journal shows no binding, no
+  acquisition and no campaign start for the lane; a lost, replaced or rewritten record is refused;
 * ``choose`` is never called once a record exists; later entries only re-check the bound UUID;
-* the record is written once (exclusive create), and the file and its directory are fsynced
-  before ``entry`` returns a UUID, so before any acquisition;
-* the record is read back and revalidated before first use and at every later entry;
-* a probe from another lock epoch, from the future or older than ``MAX_PROBE_AGE_S`` is refused;
 * a record whose UUID or ordered set is not the frozen set is refused.
 
 ``entry`` returns the bound UUID when the card is idle now, or ``None`` (hold this entry; never
 substitute). Every refusal is a ``ValueError``; the caller treats any exception as a hold.
-Nothing here probes a GPU, opens a transport or acquires a lease.
+Nothing here opens a transport or acquires a lease; the probe producer's ``execute`` is injected.
+
+Not covered in code: a restart pointed at a different, empty run root starts a fresh lane. The
+run root is fixed by the stage record (8h r3) and the runner's durable roots; that binding, not
+this module, excludes it.
 """
 from __future__ import annotations
 
@@ -28,10 +39,20 @@ import re
 import time
 from pathlib import Path
 
-SCHEMA = "b4f-lane-binding-v1"
-MAX_PROBE_AGE_S = 60.0  # candidate; frozen in 8h r3
+SCHEMA = "b4f-lane-binding-v2"
+JOURNAL_SCHEMA = "b4f-lane-journal-v1"
+MAX_PROBE_AGE_S = 60.0       # candidate; frozen in 8h r3
+MAX_PROBE_DURATION_S = 30.0  # candidate; frozen in 8h r3
+RECORD_NAME = "lane_binding.json"
+JOURNAL_NAME = "lane_journal.jsonl"
+LOCK_NAME = "lane_binding.lock"
 FIELDS = ("processes", "contexts", "excess_memory_bytes", "leases", "utilization")
+START_EVENTS = frozenset({"acquisition", "campaign_start"})
+NOTE_EVENTS = frozenset({"acquisition", "campaign_start", "release"})
 _UUID = r'GPU-[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}'
+_HEX64 = re.compile(r"[0-9a-f]{64}")
+_LANE = re.compile(r"[A-Za-z0-9][A-Za-z0-9._:-]{0,127}")
+_GENESIS_PREV = "0" * 64
 
 
 def choose(ordered, evidence, bound, first_k):
@@ -77,6 +98,13 @@ def _no_constant(name):
     _refuse(f"non-finite constant {name}")
 
 
+def _strict(raw: bytes, what: str):
+    try:
+        return json.loads(raw, object_pairs_hook=_unique, parse_constant=_no_constant)
+    except json.JSONDecodeError:
+        _refuse(f"{what} unreadable")
+
+
 def _frozen(ordered):
     if type(ordered) not in (list, tuple):
         _refuse("frozen set must be a list")
@@ -88,6 +116,10 @@ def _frozen(ordered):
     return ordered
 
 
+def _finite_float(x) -> bool:
+    return type(x) is float and math.isfinite(x)
+
+
 def _fsync_dir(path: Path) -> None:
     fd = os.open(path, os.O_RDONLY)
     try:
@@ -96,16 +128,54 @@ def _fsync_dir(path: Path) -> None:
         os.close(fd)
 
 
+class PinnedProbe:
+    """The pinned all-user probe producer (add. 76 R2).
+
+    ``script_path`` is read and its SHA-256 checked against ``sha256`` on **every** call, before
+    ``execute(script_bytes) -> bytes`` runs it (for example through the scoped Ada transport);
+    ``parse(output) -> rows`` turns the output into the per-UUID rows. The binder calls this
+    object itself, under its lock, and never accepts rows or timestamps from its caller.
+    """
+
+    def __init__(self, script_path, sha256, execute, parse):
+        if type(sha256) is not str or not _HEX64.fullmatch(sha256):
+            _refuse("probe producer digest must be a SHA-256")
+        if not callable(execute) or not callable(parse):
+            _refuse("probe producer needs execute and parse")
+        self.script_path = Path(script_path)
+        self.producer_sha256 = sha256
+        self._execute = execute
+        self._parse = parse
+
+    def __call__(self):
+        data = self.script_path.read_bytes()
+        if hashlib.sha256(data).hexdigest() != self.producer_sha256:
+            _refuse("probe producer script digest differs from the pin")
+        return self._parse(self._execute(data))
+
+
 class LaneBinder:
-    def __init__(self, state_dir, ordered, *, max_probe_age_s=MAX_PROBE_AGE_S, clock=time.time):
+    def __init__(self, run_root, ordered, *, lane_id, probe_sha256,
+                 max_probe_age_s=MAX_PROBE_AGE_S, max_probe_duration_s=MAX_PROBE_DURATION_S,
+                 clock=time.time):
         self.ordered = _frozen(ordered)
-        if (type(max_probe_age_s) is not float or not math.isfinite(max_probe_age_s)
-                or not 0 < max_probe_age_s <= MAX_PROBE_AGE_S):
+        if type(lane_id) is not str or not _LANE.fullmatch(lane_id):
+            _refuse("lane id")
+        if type(probe_sha256) is not str or not _HEX64.fullmatch(probe_sha256):
+            _refuse("probe producer digest must be a SHA-256")
+        if (not _finite_float(max_probe_age_s) or not 0 < max_probe_age_s <= MAX_PROBE_AGE_S):
             _refuse("probe age limit outside the frozen maximum")
+        if (not _finite_float(max_probe_duration_s)
+                or not 0 < max_probe_duration_s <= MAX_PROBE_DURATION_S):
+            _refuse("probe duration limit outside the frozen maximum")
+        self.lane_id = lane_id
+        self.probe_sha256 = probe_sha256
         self.max_age = max_probe_age_s
-        self.dir = Path(state_dir)
-        self.record_path = self.dir / "lane_binding.json"
-        self.lock_path = self.dir / "lane_binding.lock"
+        self.max_duration = max_probe_duration_s
+        self.dir = Path(run_root)
+        self.record_path = self.dir / RECORD_NAME
+        self.journal_path = self.dir / JOURNAL_NAME
+        self.lock_path = self.dir / LOCK_NAME
         self.ordered_sha256 = hashlib.sha256(_canon(list(self.ordered))).hexdigest()
         self._clock = clock
         self._epoch = None
@@ -113,11 +183,11 @@ class LaneBinder:
     # -- lock -------------------------------------------------------------------------------
     @contextlib.contextmanager
     def locked(self):
-        """Exclusive, non-blocking, non-reentrant. Yields the fresh lock epoch for the probe."""
+        """Exclusive, non-blocking, non-reentrant. Yields the fresh lock epoch."""
         if self._epoch is not None:
             _refuse("lock is not reentrant")
         if not self.dir.is_dir():
-            _refuse("state directory missing")
+            _refuse("lane run root missing")
         fd = os.open(self.lock_path, os.O_RDWR | os.O_CREAT, 0o600)
         try:
             try:
@@ -133,27 +203,113 @@ class LaneBinder:
         finally:
             os.close(fd)
 
-    # -- probe ------------------------------------------------------------------------------
-    def _probe(self, probe):
+    def _now(self) -> float:
+        t = self._clock()
+        if not _finite_float(t):
+            _refuse("clock returned a non-finite or non-float time")
+        return t
+
+    # -- probe (R2) -------------------------------------------------------------------------
+    def _probe(self, producer):
         if self._epoch is None:
             _refuse("not under the lane lock")
-        if type(probe) is not dict or set(probe) != {"lock_epoch", "observed_at", "rows"}:
-            _refuse("malformed probe")
-        if type(probe["lock_epoch"]) is not str or probe["lock_epoch"] != self._epoch:
-            _refuse("probe from another lock epoch")
-        at = probe["observed_at"]
-        if type(at) is not float or not math.isfinite(at):
-            _refuse("probe time missing")
-        age = self._clock() - at
+        if not isinstance(producer, PinnedProbe):
+            _refuse("probe must be the pinned producer; caller-supplied rows are refused")
+        if producer.producer_sha256 != self.probe_sha256:
+            _refuse("probe producer is not the frozen one")
+        epoch = self._epoch
+        t0 = self._now()
+        rows = producer()
+        t1 = self._now()
+        if self._epoch != epoch:
+            _refuse("lock epoch changed during the probe")
+        if not 0.0 <= t1 - t0 <= self.max_duration:
+            _refuse(f"probe duration {t1 - t0!r} s outside [0, {self.max_duration}]")
+        age = self._now() - t0
         if not 0.0 <= age <= self.max_age:
             _refuse(f"probe age {age!r} s outside [0, {self.max_age}]")
-        rows = probe["rows"]
         if type(rows) is not dict or set(rows) != set(self.ordered):
             _refuse("probe must cover exactly the frozen set")
         for u, row in rows.items():
             if type(row) is not dict or set(row) != {"uuid", "mapping_verified", *FIELDS}:
                 _refuse(f"malformed probe row {u}")
-        return rows, hashlib.sha256(_canon(probe)).hexdigest()
+        receipt = dict(lock_epoch=epoch, observed_at=t0, finished_at=t1,
+                       producer_sha256=producer.producer_sha256, rows=rows)
+        return rows, t0, hashlib.sha256(_canon(receipt)).hexdigest()
+
+    # -- journal (R1) -----------------------------------------------------------------------
+    def _read_journal(self):
+        try:
+            raw = self.journal_path.read_bytes()
+        except FileNotFoundError:
+            return []
+        if raw and not raw.endswith(b"\n"):
+            _refuse("journal has a partial last line")
+        prev = _GENESIS_PREV
+        events = []
+        for i, line in enumerate(raw.split(b"\n")[:-1] if raw else []):
+            ev = _strict(line, "journal line")
+            if (type(ev) is not dict or ev.get("schema") != JOURNAL_SCHEMA or ev.get("seq") != i
+                    or ev.get("prev") != prev or ev.get("lane_id") != self.lane_id
+                    or type(ev.get("event")) is not str):
+                _refuse(f"journal line {i} breaks the chain")
+            if line != _canon(ev):
+                _refuse(f"journal line {i} is not canonical")
+            prev = hashlib.sha256(line).hexdigest()
+            events.append(ev)
+        if events:
+            g = events[0]
+            if (g["event"] != "open" or g.get("ordered_sha256") != self.ordered_sha256
+                    or g.get("probe_sha256") != self.probe_sha256
+                    or g.get("run_root") != str(self.dir.resolve())):
+                _refuse("journal opened for another lane, set, producer or run root")
+            if any(ev["event"] == "open" for ev in events[1:]):
+                _refuse("journal reopened")
+        return events
+
+    def _append(self, events, event, **fields):
+        if self._epoch is None:
+            _refuse("not under the lane lock")
+        prev = (hashlib.sha256(_canon(events[-1])).hexdigest() if events else _GENESIS_PREV)
+        ev = dict(fields, schema=JOURNAL_SCHEMA, seq=len(events), prev=prev,
+                  lane_id=self.lane_id, event=event, lock_epoch=self._epoch, at=self._now())
+        line = _canon(ev) + b"\n"
+        created = not self.journal_path.exists()
+        fd = os.open(self.journal_path, os.O_WRONLY | os.O_APPEND | os.O_CREAT, 0o600)
+        try:
+            if os.write(fd, line) != len(line):
+                _refuse("short journal write")
+            os.fsync(fd)
+        finally:
+            os.close(fd)
+        if created:
+            _fsync_dir(self.dir)
+        after = self._read_journal()
+        if len(after) != len(events) + 1 or after[-1] != ev:
+            _refuse("journal read-back differs")
+        return after
+
+    def _open_journal(self, events):
+        if events:
+            return events
+        return self._append([], "open", ordered=list(self.ordered),
+                            ordered_sha256=self.ordered_sha256, probe_sha256=self.probe_sha256,
+                            run_root=str(self.dir.resolve()))
+
+    @staticmethod
+    def _bindings(events):
+        return [ev for ev in events if ev["event"] == "bound"]
+
+    def _anchored(self, rec, events):
+        bound = self._bindings(events)
+        if rec is None:
+            if bound:
+                _refuse("journal names a binding but the record is missing")
+            return None
+        if (len(bound) != 1 or bound[0].get("record_sha256") != rec["record_sha256"]
+                or bound[0].get("uuid") != rec["uuid"]):
+            _refuse("record is not the one anchored in the lane journal")
+        return rec
 
     # -- record -----------------------------------------------------------------------------
     def _read_record(self):
@@ -161,12 +317,9 @@ class LaneBinder:
             raw = self.record_path.read_bytes()
         except FileNotFoundError:
             return None
-        try:
-            rec = json.loads(raw, object_pairs_hook=_unique, parse_constant=_no_constant)
-        except json.JSONDecodeError:
-            _refuse("record unreadable")
-        keys = {"schema", "uuid", "ordered", "ordered_sha256", "lock_epoch", "probe_sha256",
-                "observed_at", "bound_at", "record_sha256"}
+        rec = _strict(raw, "record")
+        keys = {"schema", "lane_id", "uuid", "ordered", "ordered_sha256", "lock_epoch",
+                "probe_sha256", "producer_sha256", "observed_at", "bound_at", "record_sha256"}
         if type(rec) is not dict or set(rec) != keys or rec["schema"] != SCHEMA:
             _refuse("record schema")
         body = {k: v for k, v in rec.items() if k != "record_sha256"}
@@ -174,6 +327,8 @@ class LaneBinder:
             _refuse("record digest")
         if rec["ordered"] != list(self.ordered) or rec["ordered_sha256"] != self.ordered_sha256:
             _refuse("record frozen set differs")
+        if rec["lane_id"] != self.lane_id or rec["producer_sha256"] != self.probe_sha256:
+            _refuse("record belongs to another lane or producer")
         if type(rec["uuid"]) is not str or rec["uuid"] not in self.ordered:
             _refuse("record UUID not in the frozen set")
         return rec
@@ -199,33 +354,49 @@ class LaneBinder:
         if self.record_path.read_bytes() != data:
             _refuse("record read-back differs")
 
-    # -- the only entry point ---------------------------------------------------------------
+    # -- entry points -----------------------------------------------------------------------
     def entry(self, probe):
         """Bound UUID if usable now, else ``None`` (hold this entry). Raises on any refusal."""
-        rows, probe_sha = self._probe(probe)
-        rec = self._read_record()
-        if rec is None:  # first_k: no durable record
+        rows, observed_at, probe_sha = self._probe(probe)
+        events = self._open_journal(self._read_journal())
+        rec = self._anchored(self._read_record(), events)
+        if rec is None:  # first_k: no record, no binding, no acquisition, no campaign start
+            if any(ev["event"] in START_EVENTS for ev in events):
+                _refuse("journal shows an acquisition or campaign start; first_k refused")
             try:
                 u = choose(list(self.ordered), rows, None, True)
             except (KeyError, TypeError) as exc:
                 _refuse(f"incomplete probe ({exc!r})")
             if u is None:
                 return None
-            body = dict(schema=SCHEMA, uuid=u, ordered=list(self.ordered),
+            body = dict(schema=SCHEMA, lane_id=self.lane_id, uuid=u, ordered=list(self.ordered),
                         ordered_sha256=self.ordered_sha256, lock_epoch=self._epoch,
-                        probe_sha256=probe_sha, observed_at=probe["observed_at"],
-                        bound_at=float(self._clock()))
+                        probe_sha256=probe_sha, producer_sha256=self.probe_sha256,
+                        observed_at=observed_at, bound_at=self._now())
             body["record_sha256"] = hashlib.sha256(_canon(body)).hexdigest()
             self._write_record(body)
-            rec = self._read_record()  # revalidate before first use
+            events = self._append(events, "bound", uuid=u, record_sha256=body["record_sha256"])
+            rec = self._anchored(self._read_record(), events)  # revalidate before first use
             if rec != body:
                 _refuse("record revalidation")
         u = rec["uuid"]
         return u if _idle(rows[u], u) else None
 
+    def note(self, event, uuid, **fields):
+        """Append an acquisition, campaign start or release for the bound card (under the lock)."""
+        if event not in NOTE_EVENTS:
+            _refuse(f"unknown lane event {event!r}")
+        if set(fields) & {"schema", "seq", "prev", "lane_id", "event", "lock_epoch", "at"}:
+            _refuse("reserved journal field")
+        events = self._read_journal()
+        rec = self._anchored(self._read_record(), events)
+        if rec is None or uuid != rec["uuid"]:
+            _refuse("lane event for a card that is not the bound one")
+        self._append(events, event, uuid=uuid, **fields)
+
     def bound(self):
-        """The durable bound UUID, or ``None`` before K. Read-only; needs no lock."""
-        rec = self._read_record()
+        """The durable, journal-anchored bound UUID, or ``None`` before K. Read-only."""
+        rec = self._anchored(self._read_record(), self._read_journal())
         return None if rec is None else rec["uuid"]
 
 
