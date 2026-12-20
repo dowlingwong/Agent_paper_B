@@ -1,0 +1,62 @@
+{
+ "schema": "b4f_lane_services_specs_draft/v2",
+ "status": "DRAFT (add. 86 S1-S4). Every TO_BIND field is rendered and bound in 8h r3 final. validate_specs refuses any TO_BIND text mechanically (S1), so this draft cannot run as is.",
+ "code": "808ae025d4d60c427d5df5d7a710077c8ef4a5aa r1/c3/b4f_lane_services.py validate_specs(production=True) + _production_rules; verify_pins before every spawn",
+ "pin_tool": "python3 -B tools/b4f_tree_digest.py --tree <dir> ... --file <path> ... prints the trees_sha256 / files_sha256 JSON (schema b4f_tree_sha256/v1 for trees)",
+ "order": "start proposer, then sidecar_K, then sidecar_P (inside the lease, CUDA_VISIBLE_DEVICES = bound UUID, set by the code; specs may not set it); stop all groups at once on release",
+ "ports": "S4: fixed 18097-18099, one lane per host (single-card design). A second lane on the same host is refused at start ('port already in use before the start').",
+ "lane_services": [
+  {
+   "name": "proposer",
+   "argv": ["/data1/zli538/paperbc_ada_20261219/b4f/runtime/pbc-20261219-75-ada51-build/build/bin/llama-server",
+            "-m", "/data1/zli538/paperb_d3a_20261129/models/google_gemma-4-31B-it-Q4_K_M.gguf",
+            "--host", "127.0.0.1", "--port", "18097", "TO_BIND: the GPU serving flags of the bound proposer_manifest"],
+   "port": 18097,
+   "ready_path": "/health",
+   "ready_timeout_s": 600.0,
+   "stop_timeout_s": 15.0,
+   "exe_sha256": "7a9465659b4c5ddb25ff6e717ec7334090e432c7d797073bc3aabb97d2d55607",
+   "files_sha256": {
+    "/data1/zli538/paperb_d3a_20261129/models/google_gemma-4-31B-it-Q4_K_M.gguf": "TO_BIND: sha256 of the model file (S3; verified at every start)"
+   }
+  },
+  {
+   "name": "sidecar_K",
+   "argv": ["TO_BIND: <sidecar venv>/bin/python", "-B", "-m", "r1.c3.serve",
+            "--pin", "TO_BIND: refit_K deployed pin", "--host", "127.0.0.1", "--port", "18098", "--torch"],
+   "port": 18098,
+   "ready_path": "/health",
+   "ready_timeout_s": 600.0,
+   "stop_timeout_s": 15.0,
+   "exe_sha256": "TO_BIND: sha256 of the resolved sidecar interpreter",
+   "cwd": "TO_BIND: absolute path of the verified research checkout on Ada",
+   "env": {"PYTHONPATH": "TO_BIND: same as cwd", "PYTHONNOUSERSITE": "1"},
+   "trees_sha256": {
+    "TO_BIND: <cwd>/r1": "TO_BIND: tree digest of the served package (S2)",
+    "TO_BIND: <sidecar venv>/lib/python3.X/site-packages": "TO_BIND: tree digest of the venv site-packages (S2)"
+   },
+   "files_sha256": {"TO_BIND: refit_K pin file, if the pin is a path": "TO_BIND"}
+  },
+  {
+   "name": "sidecar_P",
+   "argv": ["TO_BIND: same interpreter as sidecar_K", "-B", "-m", "r1.c3.serve",
+            "--pin", "TO_BIND: refit_P deployed pin", "--host", "127.0.0.1", "--port", "18099", "--torch"],
+   "port": 18099,
+   "ready_path": "/health",
+   "ready_timeout_s": 600.0,
+   "stop_timeout_s": 15.0,
+   "exe_sha256": "TO_BIND: same as sidecar_K",
+   "cwd": "TO_BIND: same as sidecar_K",
+   "env": {"PYTHONPATH": "TO_BIND: same as cwd", "PYTHONNOUSERSITE": "1"},
+   "trees_sha256": "TO_BIND: same two trees as sidecar_K",
+   "files_sha256": {"TO_BIND: refit_P pin file, if the pin is a path": "TO_BIND"}
+  }
+ ],
+ "executor_config_sidecar_urls": {"K": "http://127.0.0.1:18098", "P": "http://127.0.0.1:18099"},
+ "open_items": [
+  "Unchanged from add. 84: the K/P sidecars need torch; the bound Ada runtime venv-9bb4168 has none and no sidecar venv is bound. S2 now also needs that venv's site-packages tree digest. Unmet binding condition for launch, not a code defect.",
+  "The proposer's GPU serving flags are rendered from the bound proposer_manifest (B1 flags were CPU-only).",
+  "S3 cost: the model file (31B Q4_K_M GGUF, tens of GB) and the sidecar site-packages tree (torch) are hashed before every start, inside the lease. 8h r3 should state the measured verify time on Ada; it is outside ready_timeout_s.",
+  "On release the stop is capped by RELEASE_TERM_WAIT_S 8 s + RELEASE_KILL_WAIT_S 4 s (+ checks; RELEASE_STOP_BOUND_S 14 s), whatever stop_timeout_s says."
+ ]
+}
