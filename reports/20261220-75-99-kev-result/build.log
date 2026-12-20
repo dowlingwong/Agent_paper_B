@@ -1,0 +1,135 @@
+setuptools 84.2.1 wheel 0.48.0 python 3.12.10
+running bdist_wheel
+running build
+running build_py
+creating build/lib/kev
+copying kev/serve.py -> build/lib/kev
+copying kev/mirror.py -> build/lib/kev
+copying kev/calibrate.py -> build/lib/kev
+copying kev/budget.py -> build/lib/kev
+copying kev/metrics.py -> build/lib/kev
+copying kev/data.py -> build/lib/kev
+copying kev/mlx_model.py -> build/lib/kev
+copying kev/experiment.py -> build/lib/kev
+copying kev/compare.py -> build/lib/kev
+copying kev/publish.py -> build/lib/kev
+copying kev/fused_qwen35.py -> build/lib/kev
+copying kev/cuda_graphs.py -> build/lib/kev
+copying kev/suite.py -> build/lib/kev
+copying kev/predictors.py -> build/lib/kev
+copying kev/plot.py -> build/lib/kev
+copying kev/device.py -> build/lib/kev
+copying kev/checkpoint.py -> build/lib/kev
+copying kev/anchors.py -> build/lib/kev
+copying kev/composition.py -> build/lib/kev
+copying kev/api.py -> build/lib/kev
+copying kev/contrastive.py -> build/lib/kev
+copying kev/study_v3.py -> build/lib/kev
+copying kev/shared_prefix.py -> build/lib/kev
+copying kev/jev.py -> build/lib/kev
+copying kev/train.py -> build/lib/kev
+copying kev/evaluate.py -> build/lib/kev
+copying kev/autoresearch.py -> build/lib/kev
+copying kev/transfer_v9.py -> build/lib/kev
+copying kev/rounds.py -> build/lib/kev
+copying kev/full_ft.py -> build/lib/kev
+copying kev/benchmark.py -> build/lib/kev
+copying kev/__init__.py -> build/lib/kev
+copying kev/model.py -> build/lib/kev
+running egg_info
+creating kev.egg-info
+writing kev.egg-info/PKG-INFO
+writing dependency_links to kev.egg-info/dependency_links.txt
+writing requirements to kev.egg-info/requires.txt
+writing top-level names to kev.egg-info/top_level.txt
+writing manifest file 'kev.egg-info/SOURCES.txt'
+reading manifest file 'kev.egg-info/SOURCES.txt'
+adding license file 'LICENSE'
+writing manifest file 'kev.egg-info/SOURCES.txt'
+warning: build_py: byte-compiling is disabled, skipping.
+
+installing to build/bdist.linux-x86_64/wheel
+running install
+running install_lib
+creating build/bdist.linux-x86_64/wheel
+creating build/bdist.linux-x86_64/wheel/kev
+copying build/lib/kev/serve.py -> build/bdist.linux-x86_64/wheel/./kev
+copying build/lib/kev/mirror.py -> build/bdist.linux-x86_64/wheel/./kev
+copying build/lib/kev/calibrate.py -> build/bdist.linux-x86_64/wheel/./kev
+copying build/lib/kev/budget.py -> build/bdist.linux-x86_64/wheel/./kev
+copying build/lib/kev/metrics.py -> build/bdist.linux-x86_64/wheel/./kev
+copying build/lib/kev/data.py -> build/bdist.linux-x86_64/wheel/./kev
+copying build/lib/kev/mlx_model.py -> build/bdist.linux-x86_64/wheel/./kev
+copying build/lib/kev/experiment.py -> build/bdist.linux-x86_64/wheel/./kev
+copying build/lib/kev/compare.py -> build/bdist.linux-x86_64/wheel/./kev
+copying build/lib/kev/publish.py -> build/bdist.linux-x86_64/wheel/./kev
+copying build/lib/kev/fused_qwen35.py -> build/bdist.linux-x86_64/wheel/./kev
+copying build/lib/kev/cuda_graphs.py -> build/bdist.linux-x86_64/wheel/./kev
+copying build/lib/kev/suite.py -> build/bdist.linux-x86_64/wheel/./kev
+copying build/lib/kev/predictors.py -> build/bdist.linux-x86_64/wheel/./kev
+copying build/lib/kev/plot.py -> build/bdist.linux-x86_64/wheel/./kev
+copying build/lib/kev/device.py -> build/bdist.linux-x86_64/wheel/./kev
+copying build/lib/kev/checkpoint.py -> build/bdist.linux-x86_64/wheel/./kev
+copying build/lib/kev/anchors.py -> build/bdist.linux-x86_64/wheel/./kev
+copying build/lib/kev/composition.py -> build/bdist.linux-x86_64/wheel/./kev
+copying build/lib/kev/api.py -> build/bdist.linux-x86_64/wheel/./kev
+copying build/lib/kev/contrastive.py -> build/bdist.linux-x86_64/wheel/./kev
+copying build/lib/kev/study_v3.py -> build/bdist.linux-x86_64/wheel/./kev
+copying build/lib/kev/shared_prefix.py -> build/bdist.linux-x86_64/wheel/./kev
+copying build/lib/kev/jev.py -> build/bdist.linux-x86_64/wheel/./kev
+copying build/lib/kev/train.py -> build/bdist.linux-x86_64/wheel/./kev
+copying build/lib/kev/evaluate.py -> build/bdist.linux-x86_64/wheel/./kev
+copying build/lib/kev/autoresearch.py -> build/bdist.linux-x86_64/wheel/./kev
+copying build/lib/kev/transfer_v9.py -> build/bdist.linux-x86_64/wheel/./kev
+copying build/lib/kev/rounds.py -> build/bdist.linux-x86_64/wheel/./kev
+copying build/lib/kev/full_ft.py -> build/bdist.linux-x86_64/wheel/./kev
+copying build/lib/kev/benchmark.py -> build/bdist.linux-x86_64/wheel/./kev
+copying build/lib/kev/__init__.py -> build/bdist.linux-x86_64/wheel/./kev
+copying build/lib/kev/model.py -> build/bdist.linux-x86_64/wheel/./kev
+warning: install_lib: byte-compiling is disabled, skipping.
+
+running install_egg_info
+Copying kev.egg-info to build/bdist.linux-x86_64/wheel/./kev-0.1.0-py3.12.egg-info
+running install_scripts
+creating build/bdist.linux-x86_64/wheel/kev-0.1.0.dist-info/WHEEL
+creating '/data1/zli538/paperbc_ada_20261219/b4f/runtime/wheelhouse-50238e5a/.tmp-dw1uoi42/kev-0.1.0-py3-none-any.whl' and adding 'build/bdist.linux-x86_64/wheel' to it
+adding 'kev/__init__.py'
+adding 'kev/anchors.py'
+adding 'kev/api.py'
+adding 'kev/autoresearch.py'
+adding 'kev/benchmark.py'
+adding 'kev/budget.py'
+adding 'kev/calibrate.py'
+adding 'kev/checkpoint.py'
+adding 'kev/compare.py'
+adding 'kev/composition.py'
+adding 'kev/contrastive.py'
+adding 'kev/cuda_graphs.py'
+adding 'kev/data.py'
+adding 'kev/device.py'
+adding 'kev/evaluate.py'
+adding 'kev/experiment.py'
+adding 'kev/full_ft.py'
+adding 'kev/fused_qwen35.py'
+adding 'kev/jev.py'
+adding 'kev/metrics.py'
+adding 'kev/mirror.py'
+adding 'kev/mlx_model.py'
+adding 'kev/model.py'
+adding 'kev/plot.py'
+adding 'kev/predictors.py'
+adding 'kev/publish.py'
+adding 'kev/rounds.py'
+adding 'kev/serve.py'
+adding 'kev/shared_prefix.py'
+adding 'kev/study_v3.py'
+adding 'kev/suite.py'
+adding 'kev/train.py'
+adding 'kev/transfer_v9.py'
+adding 'kev-0.1.0.dist-info/licenses/LICENSE'
+adding 'kev-0.1.0.dist-info/METADATA'
+adding 'kev-0.1.0.dist-info/WHEEL'
+adding 'kev-0.1.0.dist-info/top_level.txt'
+adding 'kev-0.1.0.dist-info/RECORD'
+removing build/bdist.linux-x86_64/wheel
+built kev-0.1.0-py3-none-any.whl

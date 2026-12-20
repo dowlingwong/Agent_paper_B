@@ -1,0 +1,11 @@
+2026-12-20T07:30:35Z start
+2026-12-20T07:30:35Z n22_done
+2026-12-20T07:33:32Z fetched
+2026-12-20T07:33:33Z build rc 0 (unshare -rn)
+2026-12-20T07:33:33Z install_kev rc 0
+2026-12-20T07:33:33Z pip_check rc 1
+2026-12-20T07:33:37Z s2a_kev rc 0
+2026-12-20T07:33:38Z trace_start
+2026-12-20T07:33:46Z trace rc 0
+2026-12-20T07:33:50Z s2a_kev_after rc 0
+2026-12-20T07:33:50Z status pass

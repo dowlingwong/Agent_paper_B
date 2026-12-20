@@ -1,0 +1,11 @@
+== id
+1008
+== loginctl show-user 1008 -p Linger
+Linger=yes
+== logind KillUserProcesses property
+b false
+== logind.conf lines
+/etc/systemd/logind.conf:20:#KillUserProcesses=no
+/etc/systemd/logind.conf:21:#KillOnlyUsers=
+/etc/systemd/logind.conf:22:#KillExcludeUsers=root
+grep: /etc/systemd/logind.conf.d/*.conf: No such file or directory
