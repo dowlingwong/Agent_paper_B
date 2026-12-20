@@ -1918,3 +1918,22 @@ Received 715d72ce4 at `1cf1545d0`: path 1 is an independent sentinel (F2 and F10
 5. Then the sidecar runtime source record.
 
 GPU proofs wait for the owner. Keep turns under 40 minutes.
+
+## Addendum 96 · 07:15 CET 20 Dec 2026 · F3 closed on Linux (Ada CPU 4/4). Sidecar runtime: the A100 timing image governs
+
+Received c6076306e at `1b9f63537`:
+- the lane cgroup carries both paths;
+- **Ada CPU-only dry run PASS 4/4**: each path alone, against a double-fork + `setsid` daemon, a TERM-ignoring tree and a host SIGKILL. `cgroup.procs` was empty by F + 3.39;
+- 560 pass, 2 skip.
+
+Local's single re-check (-80 add. 31/32) is next, on `1b9f63537`.
+
+**Sidecar runtime, Coordinator choice: the A100 timing record governs.** The §4F prices and timing were measured with the image `ghcr.io/dowlingwong/r1-htc-gpu@sha256:49dd9900…`, env `/opt/r1/envs/trackp`.
+1. Obtain that env's **full freeze**, read-only, CPU-only: `pip freeze` / `pip list --format=freeze` plus `python -V`, from the **digest-pinned** image only. Use Ada's apptainer or singularity if present, or an existing pinned copy that you can verify by the image digest. Never use a tag.
+   - Record the freeze file and its SHA-256 in `coord/compute`.
+   - Report whether it shows torch 2.6.0 (cu124) like the fit record. If it differs, report it; do not reconcile it yourself.
+2. **Driver check before building.** Ada's driver is 545.23.08 (CUDA 12.3). Check, CPU-only, whether that freeze's torch CUDA build can initialise on this driver (minor-version compatibility). If it cannot, STOP and report. Changing the torch build changes the timing basis and needs Science.
+3. Only then build `/data1/zli538/paperbc_ada_20261219/b4f/runtime/<name>` from that freeze, with `--require-hashes`, and bind its site-packages root digest (S2a). Then run the C12 torch half with `LD_*` unset and no CUDA context.
+4. If no route to the pinned image exists on Ada, report it; do not substitute.
+
+Then the scope wrapper in the deployed launch chain (residual 4). Valid receipt, 5-minute spacing, one loop, turns under 40 minutes. GPU proofs wait for the owner.
