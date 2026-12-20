@@ -1,0 +1,95 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.12.8, pytest-9.2.0, pluggy-1.7.0 -- /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/card40-venv/venv/bin/python
+rootdir: /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/local-80-add43/tip
+configfile: pyproject.toml
+plugins: anyio-4.14.2, langsmith-0.8.3
+collecting ... collected 34 items
+
+r1/tests/test_b4f_lane_launch.py::test_r7_unparseable_process_id_line_refuses PASSED [  2%]
+r1/tests/test_b4f_lane_launch.py::test_n5_subclass_of_pinned_probe_refused PASSED [  5%]
+r1/tests/test_b4f_lane_launch.py::test_c1_execute_and_parse_bound_by_identity PASSED [  8%]
+r1/tests/test_b4f_lane_launch.py::test_c1_production_factories_bind_the_pinned_objects PASSED [ 11%]
+r1/tests/test_b4f_lane_launch.py::test_binder_refuses_half_bound_identity PASSED [ 14%]
+r1/tests/test_b4f_lane_launch.py::test_c1_session_acquire_journal_and_release PASSED [ 17%]
+r1/tests/test_b4f_lane_launch.py::test_c1_busy_at_first_entry_holds_without_record PASSED [ 20%]
+r1/tests/test_b4f_lane_launch.py::test_c1_failed_acquisition_leaves_no_lease_and_no_acquisition PASSED [ 23%]
+r1/tests/test_b4f_lane_launch.py::test_c1_our_own_lease_makes_the_card_busy_for_another_lane PASSED [ 26%]
+r1/tests/test_b4f_lane_launch.py::test_c1_campaign_start_and_release_need_an_acquired_card PASSED [ 29%]
+r1/tests/test_b4f_lane_launch.py::test_c2_durable_start_refuses_first_k[registry] PASSED [ 32%]
+r1/tests/test_b4f_lane_launch.py::test_c2_durable_start_refuses_first_k[attempt] PASSED [ 35%]
+r1/tests/test_b4f_lane_launch.py::test_c2_durable_start_refuses_first_k[moved_root] PASSED [ 38%]
+r1/tests/test_b4f_lane_launch.py::test_c2_local_tail_truncation_plus_record_loss_is_refused PASSED [ 41%]
+r1/tests/test_b4f_lane_launch.py::test_c2_other_lanes_do_not_count PASSED [ 44%]
+r1/tests/test_b4f_lane_launch.py::test_c2_missing_registry_counts_as_evidence PASSED [ 47%]
+r1/tests/test_b4f_lane_launch.py::test_c2_journal_starts_on_the_submit_host PASSED [ 50%]
+r1/tests/test_b4f_lane_launch.py::test_c1_wrapper_runs_a_unit_on_the_bound_card PASSED [ 52%]
+r1/tests/test_b4f_lane_launch.py::test_c1_wrapper_holds_when_the_bound_card_is_busy PASSED [ 55%]
+r1/tests/test_b4f_lane_launch.py::test_c1_wrapper_admission_refusal_releases_the_lane PASSED [ 58%]
+r1/tests/test_b4f_lane_launch.py::test_add88_ada_lane_duration_is_the_span_T_not_3599 PASSED [ 61%]
+r1/tests/test_b4f_lane_launch.py::test_add88_wrapper_binds_the_sealed_plan PASSED [ 64%]
+r1/tests/test_b4f_lane_launch.py::test_add88_wrapper_arms_the_in_job_deadman_before_any_work PASSED [ 67%]
+r1/tests/test_b4f_lane_launch.py::test_add88_wrapper_refuses_to_start_unarmed PASSED [ 70%]
+r1/tests/test_b4f_lane_launch.py::test_c1_wrapper_refuses_configured_card_and_ada_without_lane PASSED [ 73%]
+r1/tests/test_b4f_lane_launch.py::test_c1_wrapper_refuses_attempt_root_outside_the_lane PASSED [ 76%]
+r1/tests/test_b4f_lane_launch.py::test_c1_runner_refuses_a_card_that_is_not_the_lane_card PASSED [ 79%]
+r1/tests/test_b4f_lane_launch.py::test_c6_bytecode_rule_needs_the_environment PASSED [ 82%]
+r1/tests/test_b4f_lane_launch.py::test_c6_wrapper_main_sets_the_environment PASSED [ 85%]
+r1/tests/test_b4f_lane_launch.py::test_r8_dotted_lane_id_refused_and_whole_suffix_compared PASSED [ 88%]
+r1/tests/test_b4f_lane_launch.py::test_r9_ada_refusal_keys_on_the_executing_host_and_the_ada_root PASSED [ 91%]
+r1/tests/test_b4f_lane_launch.py::test_c8_marker_outside_the_run_root_is_written_before_the_lease PASSED [ 94%]
+r1/tests/test_b4f_lane_launch.py::test_c8_hold_writes_no_marker PASSED   [ 97%]
+r1/tests/test_b4f_lane_launch.py::test_c8_renamed_run_root_cannot_reopen_first_k PASSED [100%]
+
+=============================== warnings summary ===============================
+../../card40-venv/venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+  /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/card40-venv/venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+==================================== PASSES ====================================
+________________ test_c1_wrapper_runs_a_unit_on_the_bound_card _________________
+----------------------------- Captured stdout call -----------------------------
+{"b4f_heartbeat": {"action": "continue", "attempt_id": "digits_mlp__s11300001__a01", "card_seconds": 0.0, "job_id": null, "job_key": null, "monotonic": 1000.0, "observed_card_seconds": 0.0, "schema": "b4f_job_heartbeat/v1", "seq": 1, "stop_reason": null, "unit_id": "digits_mlp__s11300001", "utc": "2026-12-20T14:31:11Z"}}
+__________ test_add88_wrapper_arms_the_in_job_deadman_before_any_work __________
+----------------------------- Captured stdout call -----------------------------
+{"b4f_heartbeat": {"action": "continue", "attempt_id": "digits_mlp__s11300001__a01", "card_seconds": 0.0, "job_id": null, "job_key": null, "monotonic": 1000.0, "observed_card_seconds": 0.0, "schema": "b4f_job_heartbeat/v1", "seq": 1, "stop_reason": null, "unit_id": "digits_mlp__s11300001", "utc": "2026-12-20T14:31:11Z"}}
+=========================== short test summary info ============================
+PASSED r1/tests/test_b4f_lane_launch.py::test_r7_unparseable_process_id_line_refuses
+PASSED r1/tests/test_b4f_lane_launch.py::test_n5_subclass_of_pinned_probe_refused
+PASSED r1/tests/test_b4f_lane_launch.py::test_c1_execute_and_parse_bound_by_identity
+PASSED r1/tests/test_b4f_lane_launch.py::test_c1_production_factories_bind_the_pinned_objects
+PASSED r1/tests/test_b4f_lane_launch.py::test_binder_refuses_half_bound_identity
+PASSED r1/tests/test_b4f_lane_launch.py::test_c1_session_acquire_journal_and_release
+PASSED r1/tests/test_b4f_lane_launch.py::test_c1_busy_at_first_entry_holds_without_record
+PASSED r1/tests/test_b4f_lane_launch.py::test_c1_failed_acquisition_leaves_no_lease_and_no_acquisition
+PASSED r1/tests/test_b4f_lane_launch.py::test_c1_our_own_lease_makes_the_card_busy_for_another_lane
+PASSED r1/tests/test_b4f_lane_launch.py::test_c1_campaign_start_and_release_need_an_acquired_card
+PASSED r1/tests/test_b4f_lane_launch.py::test_c2_durable_start_refuses_first_k[registry]
+PASSED r1/tests/test_b4f_lane_launch.py::test_c2_durable_start_refuses_first_k[attempt]
+PASSED r1/tests/test_b4f_lane_launch.py::test_c2_durable_start_refuses_first_k[moved_root]
+PASSED r1/tests/test_b4f_lane_launch.py::test_c2_local_tail_truncation_plus_record_loss_is_refused
+PASSED r1/tests/test_b4f_lane_launch.py::test_c2_other_lanes_do_not_count
+PASSED r1/tests/test_b4f_lane_launch.py::test_c2_missing_registry_counts_as_evidence
+PASSED r1/tests/test_b4f_lane_launch.py::test_c2_journal_starts_on_the_submit_host
+PASSED r1/tests/test_b4f_lane_launch.py::test_c1_wrapper_runs_a_unit_on_the_bound_card
+PASSED r1/tests/test_b4f_lane_launch.py::test_c1_wrapper_holds_when_the_bound_card_is_busy
+PASSED r1/tests/test_b4f_lane_launch.py::test_c1_wrapper_admission_refusal_releases_the_lane
+PASSED r1/tests/test_b4f_lane_launch.py::test_add88_ada_lane_duration_is_the_span_T_not_3599
+PASSED r1/tests/test_b4f_lane_launch.py::test_add88_wrapper_binds_the_sealed_plan
+PASSED r1/tests/test_b4f_lane_launch.py::test_add88_wrapper_arms_the_in_job_deadman_before_any_work
+PASSED r1/tests/test_b4f_lane_launch.py::test_add88_wrapper_refuses_to_start_unarmed
+PASSED r1/tests/test_b4f_lane_launch.py::test_c1_wrapper_refuses_configured_card_and_ada_without_lane
+PASSED r1/tests/test_b4f_lane_launch.py::test_c1_wrapper_refuses_attempt_root_outside_the_lane
+PASSED r1/tests/test_b4f_lane_launch.py::test_c1_runner_refuses_a_card_that_is_not_the_lane_card
+PASSED r1/tests/test_b4f_lane_launch.py::test_c6_bytecode_rule_needs_the_environment
+PASSED r1/tests/test_b4f_lane_launch.py::test_c6_wrapper_main_sets_the_environment
+PASSED r1/tests/test_b4f_lane_launch.py::test_r8_dotted_lane_id_refused_and_whole_suffix_compared
+PASSED r1/tests/test_b4f_lane_launch.py::test_r9_ada_refusal_keys_on_the_executing_host_and_the_ada_root
+PASSED r1/tests/test_b4f_lane_launch.py::test_c8_marker_outside_the_run_root_is_written_before_the_lease
+PASSED r1/tests/test_b4f_lane_launch.py::test_c8_hold_writes_no_marker
+PASSED r1/tests/test_b4f_lane_launch.py::test_c8_renamed_run_root_cannot_reopen_first_k
+======================== 34 passed, 1 warning in 2.11s =========================
+rc=0

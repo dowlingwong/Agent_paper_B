@@ -1,0 +1,171 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.12.8, pytest-9.2.0, pluggy-1.7.0 -- /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/card40-venv/venv/bin/python
+rootdir: /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/local-80-add43/tip
+configfile: pyproject.toml
+plugins: anyio-4.14.2, langsmith-0.8.3
+collecting ... collected 63 items
+
+r1/tests/test_b4f_proof_launch.py::test_render_binds_pins_and_is_deterministic PASSED [  1%]
+r1/tests/test_b4f_proof_launch.py::test_render_refuses[kw0-proof-] PASSED [  3%]
+r1/tests/test_b4f_proof_launch.py::test_render_refuses[kw1-span] PASSED  [  4%]
+r1/tests/test_b4f_proof_launch.py::test_render_refuses[kw2-alone] PASSED [  6%]
+r1/tests/test_b4f_proof_launch.py::test_render_refuses_wrong_runtime_digest_and_existing_root PASSED [  7%]
+r1/tests/test_b4f_proof_launch.py::test_run_refuses_a_template_that_is_not_the_receipted_one PASSED [  9%]
+r1/tests/test_b4f_proof_launch.py::test_hold_service_ready_hostile_tree_and_workload_failure FAILED [ 11%]
+r1/tests/test_b4f_proof_launch.py::test_hold_service_cuda_failure_is_not_ready PASSED [ 12%]
+r1/tests/test_b4f_proof_launch.py::test_billing_from_the_c8_marker_to_the_release PASSED [ 14%]
+r1/tests/test_b4f_proof_launch.py::test_verdict_all_pass[in_job] PASSED  [ 15%]
+r1/tests/test_b4f_proof_launch.py::test_verdict_all_pass[external] PASSED [ 17%]
+r1/tests/test_b4f_proof_launch.py::test_verdict_single_failures[card_idle_after:post_probe.row.processes] PASSED [ 19%]
+r1/tests/test_b4f_proof_launch.py::test_verdict_single_failures[term_at_F:settlement.termination.term_at] PASSED [ 20%]
+r1/tests/test_b4f_proof_launch.py::test_verdict_single_failures[cuda_context_held:hold.ready_at] PASSED [ 22%]
+r1/tests/test_b4f_proof_launch.py::test_verdict_single_failures[hold_tree_alive_before_F:pre_F.members.daemon.alive] PASSED [ 23%]
+r1/tests/test_b4f_proof_launch.py::test_verdict_single_failures[hold_tree_alive_before_F:pre_F.members.grandchild] PASSED [ 25%]
+r1/tests/test_b4f_proof_launch.py::test_verdict_single_failures[hold_tree_alive_before_F:pre_F.alive_checked_at0] PASSED [ 26%]
+r1/tests/test_b4f_proof_launch.py::test_verdict_single_failures[hold_tree_alive_before_F:pre_F.alive_checked_at1] PASSED [ 28%]
+r1/tests/test_b4f_proof_launch.py::test_verdict_single_failures[card_busy_before_F:pre_F.probe.row.processes] PASSED [ 30%]
+r1/tests/test_b4f_proof_launch.py::test_verdict_single_failures[card_busy_before_F:pre_F.probe.row.contexts] PASSED [ 31%]
+r1/tests/test_b4f_proof_launch.py::test_verdict_single_failures[card_busy_before_F:pre_F.probe.row.mapping_verified] PASSED [ 33%]
+r1/tests/test_b4f_proof_launch.py::test_verdict_single_failures[card_busy_before_F:pre_F.probe.finished_at] PASSED [ 34%]
+r1/tests/test_b4f_proof_launch.py::test_verdict_single_failures[('card_busy_before_F', 'hold_on_billed_card'):pre_F.probe] PASSED [ 36%]
+r1/tests/test_b4f_proof_launch.py::test_verdict_single_failures[nothing_alive_after:alive_after_settlement.daemon] PASSED [ 38%]
+r1/tests/test_b4f_proof_launch.py::test_verdict_single_failures[nothing_alive_after:alive_after_settlement.failing_workload] PASSED [ 39%]
+r1/tests/test_b4f_proof_launch.py::test_verdict_single_failures[other_path_inert:inert.other_records_present] PASSED [ 41%]
+r1/tests/test_b4f_proof_launch.py::test_verdict_single_failures[other_path_inert:inert.release.claimed_by] PASSED [ 42%]
+r1/tests/test_b4f_proof_launch.py::test_verdict_single_failures[other_path_inert:inert.release.adopted_by] PASSED [ 44%]
+r1/tests/test_b4f_proof_launch.py::test_verdict_single_failures[other_path_inert:inert.claim.path] PASSED [ 46%]
+r1/tests/test_b4f_proof_launch.py::test_verdict_single_failures[other_path_inert:settlement.path] PASSED [ 47%]
+r1/tests/test_b4f_proof_launch.py::test_verdict_single_failures[other_path_inert:settlement.release.adopted_by] PASSED [ 49%]
+r1/tests/test_b4f_proof_launch.py::test_verdict_single_failures[other_path_inert:pre_F.other_path.processes] PASSED [ 50%]
+r1/tests/test_b4f_proof_launch.py::test_verdict_single_failures[other_path_inert:inert.other_path_after.processes] PASSED [ 52%]
+r1/tests/test_b4f_proof_launch.py::test_verdict_single_failures[other_path_inert:pre_F.other_path.scope.ActiveState] PASSED [ 53%]
+r1/tests/test_b4f_proof_launch.py::test_verdict_single_failures[other_path_inert:inert.other_path_after.scope.rc] PASSED [ 55%]
+r1/tests/test_b4f_proof_launch.py::test_verdict_single_failures[other_path_inert:inert.run_dir_names] PASSED [ 57%]
+r1/tests/test_b4f_proof_launch.py::test_verdict_single_failures[production_refused:production_refusal] PASSED [ 58%]
+r1/tests/test_b4f_proof_launch.py::test_verdict_single_failures[hold_on_billed_card:hold.cuda_visible_devices] PASSED [ 60%]
+r1/tests/test_b4f_proof_launch.py::test_verdict_single_failures[hold_on_billed_card:hold.device_uuid] PASSED [ 61%]
+r1/tests/test_b4f_proof_launch.py::test_verdict_single_failures[hold_on_billed_card:post_probe.uuid] PASSED [ 63%]
+r1/tests/test_b4f_proof_launch.py::test_verdict_single_failures[hold_on_billed_card:bound_uuid] PASSED [ 65%]
+r1/tests/test_b4f_proof_launch.py::test_verdict_single_failures[hold_on_billed_card:billing.marker_uuid] PASSED [ 66%]
+r1/tests/test_b4f_proof_launch.py::test_verdict_single_failures[hold_on_billed_card:services.rows.0.pid] PASSED [ 68%]
+r1/tests/test_b4f_proof_launch.py::test_verdict_single_failures[hold_on_billed_card:services.rows.0.start_identity] PASSED [ 69%]
+r1/tests/test_b4f_proof_launch.py::test_verdict_single_failures[hold_on_billed_card:services.uuid] PASSED [ 71%]
+r1/tests/test_b4f_proof_launch.py::test_verdict_single_failures[billed:billing.marker_at0] PASSED [ 73%]
+r1/tests/test_b4f_proof_launch.py::test_verdict_single_failures[billed:billing.release_at] PASSED [ 74%]
+r1/tests/test_b4f_proof_launch.py::test_verdict_single_failures[billed:billing.marker_lines] PASSED [ 76%]
+r1/tests/test_b4f_proof_launch.py::test_verdict_single_failures[billed:billing.card_seconds] PASSED [ 77%]
+r1/tests/test_b4f_proof_launch.py::test_verdict_single_failures[billed:billing.marker_at1] PASSED [ 79%]
+r1/tests/test_b4f_proof_launch.py::test_verdict_external_alone_mutations PASSED [ 80%]
+r1/tests/test_b4f_proof_launch.py::test_hold_identity_format_matches_the_hold_record SKIPPED [ 82%]
+r1/tests/test_b4f_proof_launch.py::test_path_processes_unknown_is_never_none_found PASSED [ 84%]
+r1/tests/test_b4f_proof_launch.py::test_pre_F_observation_live_members_and_probe PASSED [ 85%]
+r1/tests/test_b4f_proof_launch.py::test_pre_F_observation_returns_at_once_after_an_early_settlement PASSED [ 87%]
+r1/tests/test_b4f_proof_launch.py::test_path_processes_sees_the_disabled_paths_process SKIPPED [ 88%]
+r1/tests/test_b4f_proof_launch.py::test_inert_record_lists_the_run_dir_and_the_release PASSED [ 90%]
+r1/tests/test_b4f_proof_launch.py::test_lane_before_reads_freshness_without_creating[None] PASSED [ 92%]
+r1/tests/test_b4f_proof_launch.py::test_lane_before_reads_freshness_without_creating[root] PASSED [ 93%]
+r1/tests/test_b4f_proof_launch.py::test_lane_before_reads_freshness_without_creating[marker] PASSED [ 95%]
+r1/tests/test_b4f_proof_launch.py::test_lane_before_reads_freshness_without_creating[lease] PASSED [ 96%]
+r1/tests/test_b4f_proof_launch.py::test_lane_before_reads_freshness_without_creating[prefix] PASSED [ 98%]
+r1/tests/test_b4f_proof_launch.py::test_run_rechecks_the_proof_prefix_before_any_write PASSED [100%]
+
+=================================== FAILURES ===================================
+__________ test_hold_service_ready_hostile_tree_and_workload_failure ___________
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-592/test_hold_service_ready_hostil0')
+
+    def test_hold_service_ready_hostile_tree_and_workload_failure(tmp_path):
+        port = 18190 + os.getpid() % 50
+        proc, recp = _hold(tmp_path, TORCH_OK, port)
+        rec = {}
+        try:
+            body = None
+            end = time.time() + 20
+            while time.time() < end and body is None:
+                try:
+                    opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))  # loopback, no proxy
+                    with opener.open(f"http://127.0.0.1:{port}/ready", timeout=1) as r:
+                        assert r.status == 200
+                        body = json.loads(r.read())
+                except OSError:
+                    time.sleep(0.1)
+>           assert body and body["cuda_ok"] is True and body["memory_allocated_after_clear"] == 0
+E           assert (None)
+
+r1/tests/test_b4f_proof_launch.py:168: AssertionError
+=============================== warnings summary ===============================
+../../card40-venv/venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+  /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/card40-venv/venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED r1/tests/test_b4f_proof_launch.py::test_render_binds_pins_and_is_deterministic
+PASSED r1/tests/test_b4f_proof_launch.py::test_render_refuses[kw0-proof-]
+PASSED r1/tests/test_b4f_proof_launch.py::test_render_refuses[kw1-span]
+PASSED r1/tests/test_b4f_proof_launch.py::test_render_refuses[kw2-alone]
+PASSED r1/tests/test_b4f_proof_launch.py::test_render_refuses_wrong_runtime_digest_and_existing_root
+PASSED r1/tests/test_b4f_proof_launch.py::test_run_refuses_a_template_that_is_not_the_receipted_one
+PASSED r1/tests/test_b4f_proof_launch.py::test_hold_service_cuda_failure_is_not_ready
+PASSED r1/tests/test_b4f_proof_launch.py::test_billing_from_the_c8_marker_to_the_release
+PASSED r1/tests/test_b4f_proof_launch.py::test_verdict_all_pass[in_job]
+PASSED r1/tests/test_b4f_proof_launch.py::test_verdict_all_pass[external]
+PASSED r1/tests/test_b4f_proof_launch.py::test_verdict_single_failures[card_idle_after:post_probe.row.processes]
+PASSED r1/tests/test_b4f_proof_launch.py::test_verdict_single_failures[term_at_F:settlement.termination.term_at]
+PASSED r1/tests/test_b4f_proof_launch.py::test_verdict_single_failures[cuda_context_held:hold.ready_at]
+PASSED r1/tests/test_b4f_proof_launch.py::test_verdict_single_failures[hold_tree_alive_before_F:pre_F.members.daemon.alive]
+PASSED r1/tests/test_b4f_proof_launch.py::test_verdict_single_failures[hold_tree_alive_before_F:pre_F.members.grandchild]
+PASSED r1/tests/test_b4f_proof_launch.py::test_verdict_single_failures[hold_tree_alive_before_F:pre_F.alive_checked_at0]
+PASSED r1/tests/test_b4f_proof_launch.py::test_verdict_single_failures[hold_tree_alive_before_F:pre_F.alive_checked_at1]
+PASSED r1/tests/test_b4f_proof_launch.py::test_verdict_single_failures[card_busy_before_F:pre_F.probe.row.processes]
+PASSED r1/tests/test_b4f_proof_launch.py::test_verdict_single_failures[card_busy_before_F:pre_F.probe.row.contexts]
+PASSED r1/tests/test_b4f_proof_launch.py::test_verdict_single_failures[card_busy_before_F:pre_F.probe.row.mapping_verified]
+PASSED r1/tests/test_b4f_proof_launch.py::test_verdict_single_failures[card_busy_before_F:pre_F.probe.finished_at]
+PASSED r1/tests/test_b4f_proof_launch.py::test_verdict_single_failures[('card_busy_before_F', 'hold_on_billed_card'):pre_F.probe]
+PASSED r1/tests/test_b4f_proof_launch.py::test_verdict_single_failures[nothing_alive_after:alive_after_settlement.daemon]
+PASSED r1/tests/test_b4f_proof_launch.py::test_verdict_single_failures[nothing_alive_after:alive_after_settlement.failing_workload]
+PASSED r1/tests/test_b4f_proof_launch.py::test_verdict_single_failures[other_path_inert:inert.other_records_present]
+PASSED r1/tests/test_b4f_proof_launch.py::test_verdict_single_failures[other_path_inert:inert.release.claimed_by]
+PASSED r1/tests/test_b4f_proof_launch.py::test_verdict_single_failures[other_path_inert:inert.release.adopted_by]
+PASSED r1/tests/test_b4f_proof_launch.py::test_verdict_single_failures[other_path_inert:inert.claim.path]
+PASSED r1/tests/test_b4f_proof_launch.py::test_verdict_single_failures[other_path_inert:settlement.path]
+PASSED r1/tests/test_b4f_proof_launch.py::test_verdict_single_failures[other_path_inert:settlement.release.adopted_by]
+PASSED r1/tests/test_b4f_proof_launch.py::test_verdict_single_failures[other_path_inert:pre_F.other_path.processes]
+PASSED r1/tests/test_b4f_proof_launch.py::test_verdict_single_failures[other_path_inert:inert.other_path_after.processes]
+PASSED r1/tests/test_b4f_proof_launch.py::test_verdict_single_failures[other_path_inert:pre_F.other_path.scope.ActiveState]
+PASSED r1/tests/test_b4f_proof_launch.py::test_verdict_single_failures[other_path_inert:inert.other_path_after.scope.rc]
+PASSED r1/tests/test_b4f_proof_launch.py::test_verdict_single_failures[other_path_inert:inert.run_dir_names]
+PASSED r1/tests/test_b4f_proof_launch.py::test_verdict_single_failures[production_refused:production_refusal]
+PASSED r1/tests/test_b4f_proof_launch.py::test_verdict_single_failures[hold_on_billed_card:hold.cuda_visible_devices]
+PASSED r1/tests/test_b4f_proof_launch.py::test_verdict_single_failures[hold_on_billed_card:hold.device_uuid]
+PASSED r1/tests/test_b4f_proof_launch.py::test_verdict_single_failures[hold_on_billed_card:post_probe.uuid]
+PASSED r1/tests/test_b4f_proof_launch.py::test_verdict_single_failures[hold_on_billed_card:bound_uuid]
+PASSED r1/tests/test_b4f_proof_launch.py::test_verdict_single_failures[hold_on_billed_card:billing.marker_uuid]
+PASSED r1/tests/test_b4f_proof_launch.py::test_verdict_single_failures[hold_on_billed_card:services.rows.0.pid]
+PASSED r1/tests/test_b4f_proof_launch.py::test_verdict_single_failures[hold_on_billed_card:services.rows.0.start_identity]
+PASSED r1/tests/test_b4f_proof_launch.py::test_verdict_single_failures[hold_on_billed_card:services.uuid]
+PASSED r1/tests/test_b4f_proof_launch.py::test_verdict_single_failures[billed:billing.marker_at0]
+PASSED r1/tests/test_b4f_proof_launch.py::test_verdict_single_failures[billed:billing.release_at]
+PASSED r1/tests/test_b4f_proof_launch.py::test_verdict_single_failures[billed:billing.marker_lines]
+PASSED r1/tests/test_b4f_proof_launch.py::test_verdict_single_failures[billed:billing.card_seconds]
+PASSED r1/tests/test_b4f_proof_launch.py::test_verdict_single_failures[billed:billing.marker_at1]
+PASSED r1/tests/test_b4f_proof_launch.py::test_verdict_external_alone_mutations
+PASSED r1/tests/test_b4f_proof_launch.py::test_path_processes_unknown_is_never_none_found
+PASSED r1/tests/test_b4f_proof_launch.py::test_pre_F_observation_live_members_and_probe
+PASSED r1/tests/test_b4f_proof_launch.py::test_pre_F_observation_returns_at_once_after_an_early_settlement
+PASSED r1/tests/test_b4f_proof_launch.py::test_inert_record_lists_the_run_dir_and_the_release
+PASSED r1/tests/test_b4f_proof_launch.py::test_lane_before_reads_freshness_without_creating[None]
+PASSED r1/tests/test_b4f_proof_launch.py::test_lane_before_reads_freshness_without_creating[root]
+PASSED r1/tests/test_b4f_proof_launch.py::test_lane_before_reads_freshness_without_creating[marker]
+PASSED r1/tests/test_b4f_proof_launch.py::test_lane_before_reads_freshness_without_creating[lease]
+PASSED r1/tests/test_b4f_proof_launch.py::test_lane_before_reads_freshness_without_creating[prefix]
+PASSED r1/tests/test_b4f_proof_launch.py::test_run_rechecks_the_proof_prefix_before_any_write
+SKIPPED [1] r1/tests/test_b4f_proof_launch.py:351: Linux /proc format check (Ada)
+SKIPPED [1] r1/tests/test_b4f_proof_launch.py:442: ps refused in this sandbox; /proc scan runs on Ada
+FAILED r1/tests/test_b4f_proof_launch.py::test_hold_service_ready_hostile_tree_and_workload_failure
+============= 1 failed, 60 passed, 2 skipped, 1 warning in 21.06s ==============
+rc=1

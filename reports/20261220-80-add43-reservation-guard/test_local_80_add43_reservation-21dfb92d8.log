@@ -1,0 +1,98 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.12.8, pytest-9.2.0, pluggy-1.7.0 -- /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/card40-venv/venv/bin/python
+rootdir: /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/local-80-add43/tip
+configfile: pyproject.toml
+plugins: anyio-4.14.2, langsmith-0.8.3
+collecting ... collected 37 items
+
+r1/tests/test_local_80_add43_reservation.py::test_CHECK_proof_job_matching_reservation_holds_after_both_guard_steps PASSED [  2%]
+r1/tests/test_local_80_add43_reservation.py::test_CHECK_proof_job_idle_5_with_reservation_6_stops_before_any_marker PASSED [  5%]
+r1/tests/test_local_80_add43_reservation.py::test_CHECK_proof_job_stop_paths_clean_up_and_record[expires_before_hard_end] PASSED [  8%]
+r1/tests/test_local_80_add43_reservation.py::test_CHECK_proof_job_stop_paths_clean_up_and_record[nvml_other_card] PASSED [ 10%]
+r1/tests/test_local_80_add43_reservation.py::test_CHECK_proof_job_stop_paths_clean_up_and_record[no_services] PASSED [ 13%]
+r1/tests/test_local_80_add43_reservation.py::test_CHECK_proof_job_on_this_mac_with_real_readers_is_a_stop_not_a_pass PASSED [ 16%]
+r1/tests/test_local_80_add43_reservation.py::test_CHECK_production_wrapper_matching_reservation_completes PASSED [ 18%]
+r1/tests/test_local_80_add43_reservation.py::test_CHECK_production_wrapper_mismatch_stops_without_runner_or_lease PASSED [ 21%]
+r1/tests/test_local_80_add43_reservation.py::test_CHECK_reservation_refused_off_ada_and_malformed PASSED [ 24%]
+r1/tests/test_local_80_add43_reservation.py::test_CHECK_real_read_identity_matches_and_queries_by_the_reservation PASSED [ 27%]
+r1/tests/test_local_80_add43_reservation.py::test_CHECK_real_read_identity_mismatches_stop[kw0-driver information UUID] PASSED [ 29%]
+r1/tests/test_local_80_add43_reservation.py::test_CHECK_real_read_identity_mismatches_stop[kw1-driver information device minor] PASSED [ 32%]
+r1/tests/test_local_80_add43_reservation.py::test_CHECK_real_read_identity_mismatches_stop[kw2-device minor 5] PASSED [ 35%]
+r1/tests/test_local_80_add43_reservation.py::test_CHECK_real_read_identity_mismatches_stop[kw3-exactly one GPU] PASSED [ 37%]
+r1/tests/test_local_80_add43_reservation.py::test_CHECK_real_read_identity_mismatches_stop[kw4-returned 2 rows] PASSED [ 40%]
+r1/tests/test_local_80_add43_reservation.py::test_CHECK_real_read_identity_mismatches_stop[kw5-nvidia-smi query PCI] PASSED [ 43%]
+r1/tests/test_local_80_add43_reservation.py::test_CHECK_real_read_identity_mismatches_stop[kw6-not character device 195:7] PASSED [ 45%]
+r1/tests/test_local_80_add43_reservation.py::test_CHECK_real_read_identity_mismatches_stop[kw7-not character device] PASSED [ 48%]
+r1/tests/test_local_80_add43_reservation.py::test_CHECK_real_read_identity_mismatches_stop[kw8-not character device] PASSED [ 51%]
+r1/tests/test_local_80_add43_reservation.py::test_CHECK_real_read_identity_mismatches_stop[kw9-could not be verified|integer] PASSED [ 54%]
+r1/tests/test_local_80_add43_reservation.py::test_CHECK_identity_reader_exception_is_a_stop_not_a_crash PASSED [ 56%]
+r1/tests/test_local_80_add43_reservation.py::test_CHECK_our_pid_on_reserved_and_another_card_stops PASSED [ 59%]
+r1/tests/test_local_80_add43_reservation.py::test_CHECK_uuid_right_pci_wrong_in_nvml_stops PASSED [ 62%]
+r1/tests/test_local_80_add43_reservation.py::test_CHECK_service_env_check_label_missing_stops PASSED [ 64%]
+r1/tests/test_local_80_add43_reservation.py::test_CHECK_record_changed_between_steps_stops PASSED [ 67%]
+r1/tests/test_local_80_add43_reservation.py::test_CHECK_reservation_expiring_during_service_start_stops_at_binding PASSED [ 70%]
+r1/tests/test_local_80_add43_reservation.py::test_CHECK_record_type_confusion_stops[over0-device minor] PASSED [ 72%]
+r1/tests/test_local_80_add43_reservation.py::test_CHECK_record_type_confusion_stops[over1-finite epoch] PASSED [ 75%]
+r1/tests/test_local_80_add43_reservation.py::test_CHECK_record_type_confusion_stops[over2-physical GPU UUID] PASSED [ 78%]
+r1/tests/test_local_80_add43_reservation.py::test_CHECK_record_type_confusion_stops[over3-reservation id] PASSED [ 81%]
+r1/tests/test_local_80_add43_reservation.py::test_CHECK_record_type_confusion_stops[over4-schema] PASSED [ 83%]
+r1/tests/test_local_80_add43_reservation.py::test_CHECK_hard_end_boundary_is_inclusive_and_one_ms_short_stops PASSED [ 86%]
+r1/tests/test_local_80_add43_reservation.py::test_CHECK_foreign_rows_never_reach_the_evidence PASSED [ 89%]
+r1/tests/test_local_80_add43_reservation.py::test_NOTE_N1_descendant_of_a_service_on_another_card_is_not_examined PASSED [ 91%]
+r1/tests/test_local_80_add43_reservation.py::test_NOTE_N2_need_until_is_hard_end_not_the_post_release_idle_check PASSED [ 94%]
+r1/tests/test_local_80_add43_reservation.py::test_NOTE_N3_evidence_write_failure_on_the_stop_path_is_not_a_reservation_stop PASSED [ 97%]
+r1/tests/test_local_80_add43_reservation.py::test_NOTE_N4_guard_is_inactive_without_the_config_key PASSED [100%]
+
+=============================== warnings summary ===============================
+../../card40-venv/venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+  /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/card40-venv/venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+==================================== PASSES ====================================
+_________ test_CHECK_production_wrapper_matching_reservation_completes _________
+----------------------------- Captured stdout call -----------------------------
+{"b4f_heartbeat": {"action": "continue", "attempt_id": "digits_mlp__s11300001__a01", "card_seconds": 0.0, "job_id": null, "job_key": null, "monotonic": 1000.0, "observed_card_seconds": 0.0, "schema": "b4f_job_heartbeat/v1", "seq": 1, "stop_reason": null, "unit_id": "digits_mlp__s11300001", "utc": "2026-12-20T14:31:07Z"}}
+=========================== short test summary info ============================
+PASSED r1/tests/test_local_80_add43_reservation.py::test_CHECK_proof_job_matching_reservation_holds_after_both_guard_steps
+PASSED r1/tests/test_local_80_add43_reservation.py::test_CHECK_proof_job_idle_5_with_reservation_6_stops_before_any_marker
+PASSED r1/tests/test_local_80_add43_reservation.py::test_CHECK_proof_job_stop_paths_clean_up_and_record[expires_before_hard_end]
+PASSED r1/tests/test_local_80_add43_reservation.py::test_CHECK_proof_job_stop_paths_clean_up_and_record[nvml_other_card]
+PASSED r1/tests/test_local_80_add43_reservation.py::test_CHECK_proof_job_stop_paths_clean_up_and_record[no_services]
+PASSED r1/tests/test_local_80_add43_reservation.py::test_CHECK_proof_job_on_this_mac_with_real_readers_is_a_stop_not_a_pass
+PASSED r1/tests/test_local_80_add43_reservation.py::test_CHECK_production_wrapper_matching_reservation_completes
+PASSED r1/tests/test_local_80_add43_reservation.py::test_CHECK_production_wrapper_mismatch_stops_without_runner_or_lease
+PASSED r1/tests/test_local_80_add43_reservation.py::test_CHECK_reservation_refused_off_ada_and_malformed
+PASSED r1/tests/test_local_80_add43_reservation.py::test_CHECK_real_read_identity_matches_and_queries_by_the_reservation
+PASSED r1/tests/test_local_80_add43_reservation.py::test_CHECK_real_read_identity_mismatches_stop[kw0-driver information UUID]
+PASSED r1/tests/test_local_80_add43_reservation.py::test_CHECK_real_read_identity_mismatches_stop[kw1-driver information device minor]
+PASSED r1/tests/test_local_80_add43_reservation.py::test_CHECK_real_read_identity_mismatches_stop[kw2-device minor 5]
+PASSED r1/tests/test_local_80_add43_reservation.py::test_CHECK_real_read_identity_mismatches_stop[kw3-exactly one GPU]
+PASSED r1/tests/test_local_80_add43_reservation.py::test_CHECK_real_read_identity_mismatches_stop[kw4-returned 2 rows]
+PASSED r1/tests/test_local_80_add43_reservation.py::test_CHECK_real_read_identity_mismatches_stop[kw5-nvidia-smi query PCI]
+PASSED r1/tests/test_local_80_add43_reservation.py::test_CHECK_real_read_identity_mismatches_stop[kw6-not character device 195:7]
+PASSED r1/tests/test_local_80_add43_reservation.py::test_CHECK_real_read_identity_mismatches_stop[kw7-not character device]
+PASSED r1/tests/test_local_80_add43_reservation.py::test_CHECK_real_read_identity_mismatches_stop[kw8-not character device]
+PASSED r1/tests/test_local_80_add43_reservation.py::test_CHECK_real_read_identity_mismatches_stop[kw9-could not be verified|integer]
+PASSED r1/tests/test_local_80_add43_reservation.py::test_CHECK_identity_reader_exception_is_a_stop_not_a_crash
+PASSED r1/tests/test_local_80_add43_reservation.py::test_CHECK_our_pid_on_reserved_and_another_card_stops
+PASSED r1/tests/test_local_80_add43_reservation.py::test_CHECK_uuid_right_pci_wrong_in_nvml_stops
+PASSED r1/tests/test_local_80_add43_reservation.py::test_CHECK_service_env_check_label_missing_stops
+PASSED r1/tests/test_local_80_add43_reservation.py::test_CHECK_record_changed_between_steps_stops
+PASSED r1/tests/test_local_80_add43_reservation.py::test_CHECK_reservation_expiring_during_service_start_stops_at_binding
+PASSED r1/tests/test_local_80_add43_reservation.py::test_CHECK_record_type_confusion_stops[over0-device minor]
+PASSED r1/tests/test_local_80_add43_reservation.py::test_CHECK_record_type_confusion_stops[over1-finite epoch]
+PASSED r1/tests/test_local_80_add43_reservation.py::test_CHECK_record_type_confusion_stops[over2-physical GPU UUID]
+PASSED r1/tests/test_local_80_add43_reservation.py::test_CHECK_record_type_confusion_stops[over3-reservation id]
+PASSED r1/tests/test_local_80_add43_reservation.py::test_CHECK_record_type_confusion_stops[over4-schema]
+PASSED r1/tests/test_local_80_add43_reservation.py::test_CHECK_hard_end_boundary_is_inclusive_and_one_ms_short_stops
+PASSED r1/tests/test_local_80_add43_reservation.py::test_CHECK_foreign_rows_never_reach_the_evidence
+PASSED r1/tests/test_local_80_add43_reservation.py::test_NOTE_N1_descendant_of_a_service_on_another_card_is_not_examined
+PASSED r1/tests/test_local_80_add43_reservation.py::test_NOTE_N2_need_until_is_hard_end_not_the_post_release_idle_check
+PASSED r1/tests/test_local_80_add43_reservation.py::test_NOTE_N3_evidence_write_failure_on_the_stop_path_is_not_a_reservation_stop
+PASSED r1/tests/test_local_80_add43_reservation.py::test_NOTE_N4_guard_is_inactive_without_the_config_key
+======================== 37 passed, 1 warning in 1.96s =========================
+rc=0

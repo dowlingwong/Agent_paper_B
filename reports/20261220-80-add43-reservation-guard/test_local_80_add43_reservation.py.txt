@@ -1,0 +1,463 @@
+"""Local -80 add. 43: review of the reservation admission guard at 21dfb92d8 (r1/c3/b4f_reservation.py and its
+wiring in b4f_lane_launch / b4f_job_wrapper / b4f_proof_launch). Mac CPU only; no device, lease or remote host.
+
+Compute's file drives the guard through LaneSession.acquire. These tests add what it does not cover:
+- the two real entry points (B4FContainmentProofJob.run, B4FJobWrapper.run) with a `reservation` launch config,
+  i.e. the guard as constructed by `_reservation_guard` (need_until = F + TAIL_S = hard_end);
+- the production identity reader `read_identity` with injected run/read_text/stat (real parsers);
+- NVML and record edge cases, privacy of the evidence, and the "no other change" item.
+
+CHECK: a property the card or the Science ruling (item 6) requires, holding at 21dfb92d8.
+NOTE: behaviour that is not a defect against item 6 but matters for the receipt or later wiring (no gate).
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import stat
+import time
+from pathlib import Path
+
+import pytest
+
+from r1.c3 import b4f_containment as CT
+from r1.c3 import b4f_reservation as RES
+from r1.tests.test_b4f_busy import U, output
+from r1.tests.test_b4f_lane_launch import Clock, Feed, _lane, _load_wrapper, _wrapper_config
+from r1.tests.test_b4f_proof_job import _cfg, _proof_plan
+
+CARD = {5: (U[5], "00000000:A1:00.0", 7), 6: (U[6], "00000000:C1:00.0", 5)}
+
+
+@pytest.fixture(autouse=True)
+def _in_process_path2_leader(monkeypatch):
+    """As in test_b4f_lane_launch (add. 99 N21): path 2 is played inside pytest, so only the leader check is
+    stubbed; nothing in the reservation guard depends on it."""
+    monkeypatch.setattr(CT, "check_host_is_leader", lambda run_dir, digest: None)
+FOREIGN_PID, SECRET = 31337, "SECRETUSER"
+
+
+def _write_record(tmp_path, index, start, end, name="reservation.json", **over):
+    uuid, pci, minor = CARD[index]
+    rec = {"schema": RES.SCHEMA, "reservation_id": "ada-res-w1", "uuid": uuid, "pci": pci, "minor": minor,
+           "not_before": start, "not_after": end} | over
+    raw = json.dumps(rec, sort_keys=True).encode()
+    p = tmp_path / name
+    p.write_bytes(raw)
+    return {"path": str(p), "sha256": hashlib.sha256(raw).hexdigest()}
+
+
+def _ident(index):
+    uuid, pci, minor = CARD[index]
+    return {"query": {"uuid": uuid, "pci": pci}, "smi_q": {"pci": pci, "uuid": uuid, "minor": minor},
+            "driver": {"uuid": uuid, "pci": pci, "minor": minor},
+            "node": {"path": f"/dev/nvidia{minor}", "char": True, "major": 195, "minor": minor}}
+
+
+class FakeServices:
+    """Stands in for LaneServices: start() binds rows to the given UUID (as the real start verifies via /proc)."""
+
+    def __init__(self, pids=(4101,)):
+        self.pids, self.rows, self.stops, self.uuid = pids, [], 0, None
+
+    def start(self, uuid):
+        assert os.environ.get("CUDA_VISIBLE_DEVICES") == uuid
+        self.uuid = uuid
+        self.rows = [{"name": f"svc{i}", "pid": p, "environ_cuda_visible_devices": uuid,
+                      "environ_check": "exactly_bound_uuid"} for i, p in enumerate(self.pids)]
+        return list(self.rows)
+
+    def record(self):
+        return {"uuid": self.uuid, "started": list(self.rows), "stopped": [],
+                "running": [] if self.stops else [r["name"] for r in self.rows]}
+
+    def stop(self):
+        self.stops += 1
+        return []
+
+    def stop_for_release(self):
+        return self.stop()
+
+
+def _patch_readers(monkeypatch, index, apps=None):
+    """Production readers replaced by fakes reporting the card at ``index``; NVML reports our pids there."""
+    uuid, pci, _ = CARD[index]
+    seen = {"identity": [], "apps": []}
+
+    def identity(u, p):
+        seen["identity"].append((u, p))
+        return _ident(index)
+
+    def compute_apps(pids):
+        seen["apps"].append(list(pids))
+        return apps(pids) if apps else [{"pid": q, "uuid": uuid, "pci": pci} for q in pids]
+
+    monkeypatch.setattr(RES, "read_identity", identity)
+    monkeypatch.setattr(RES, "read_compute_apps", compute_apps)
+    return seen
+
+
+def _evidence(root):
+    p = Path(root) / RES.EVIDENCE_NAME
+    return [json.loads(x) for x in p.read_text().splitlines()] if p.exists() else []
+
+
+def _idle5_busy_feed():  # index 5 busy -> first idle is 6
+    return Feed(output(used={5: 900}, apps=[(5, 11)], pids=[(5, 11, "C")]))
+
+
+# ------------------------------------------------------------------------------- (1) proof job entry point
+def _proof_job(tmp_path, monkeypatch, *, reservation, services=True, plan_disabled="in_job"):
+    monkeypatch.delenv("CUDA_VISIBLE_DEVICES", raising=False)
+    w = _load_wrapper()
+    session, _, registry = _lane(tmp_path, _idle5_busy_feed())
+    run_dir, digest, plan = _proof_plan(tmp_path, "short_364", plan_disabled)
+    cfg = _cfg(tmp_path, run_dir, digest)
+    svc = FakeServices()
+    if reservation is not None:
+        cfg["reservation"] = reservation(plan)
+    job = w.B4FContainmentProofJob(cfg, hold=lambda s: None)
+    job.lane_session = session
+    if services:
+        job.lane_services = svc  # no cfg lane_services: run() keeps this instance (lane.services = it)
+    job.containment_environ = {"B4F_CONTAINMENT_RUN_DIR": str(run_dir), "B4F_CONTAINMENT_PLAN_SHA256": digest}
+    return w, job, session, registry, plan, svc
+
+
+def test_CHECK_proof_job_matching_reservation_holds_after_both_guard_steps(tmp_path, monkeypatch):
+    """Proof path, external alone: reserved 6 = first idle (5 busy). The real job wiring runs before_lease and
+    after_binding (NVML of the hold service pid) before 'holding'; need_until is wired as F + TAIL_S."""
+    w, job, session, registry, plan, svc = _proof_job(
+        tmp_path, monkeypatch,
+        reservation=lambda p: _write_record(tmp_path, 6, time.time() - 60, p.hard_end + 600))
+    seen = _patch_readers(monkeypatch, 6)
+    states = []
+    job.hold = lambda s: (states.append(json.loads((tmp_path / "proof-root" / "proof_job.json").read_bytes())),
+                          setattr(job, "clock", lambda: plan.F + 31))
+    rec = job.run()
+    assert states and states[0]["status"] == "holding" and states[0]["uuid"] == U[6]
+    ev = _evidence(session.binder.dir)
+    assert [(e["step"], e["ok"]) for e in ev] == [("before_lease", True), ("after_binding", True)]
+    assert ev[1]["pids"] == [4101] and seen["identity"] == [(U[6], CARD[6][1])] and seen["apps"] == [[4101]]
+    g = w._reservation_guard(job.reservation, session, job.containment)
+    assert g.need_until == plan.F + CT.TAIL_S == pytest.approx(plan.hard_end)
+    assert rec["status"] == "path_failed"  # the hold loop ran (the fake path never ends the tree)
+
+
+def test_CHECK_proof_job_idle_5_with_reservation_6_stops_before_any_marker(tmp_path, monkeypatch):
+    """Item 6: reserving 6 cannot skip an idle 5. Here 5 is idle, so the binder selects 5 and the job STOPs with
+    status reservation_stop; no marker, no lease, no service start, no acquisition."""
+    monkeypatch.delenv("CUDA_VISIBLE_DEVICES", raising=False)
+    w = _load_wrapper()
+    session, _, registry = _lane(tmp_path, Feed(output()))  # all idle -> 5
+    run_dir, digest, plan = _proof_plan(tmp_path, "short_364", "in_job")
+    cfg = _cfg(tmp_path, run_dir, digest, reservation=_write_record(tmp_path, 6, time.time() - 60,
+                                                                     plan.hard_end + 600))
+    svc = FakeServices()
+    _patch_readers(monkeypatch, 6)
+    job = w.B4FContainmentProofJob(cfg, hold=lambda s: pytest.fail("held a card"))
+    job.lane_session = session
+    job.lane_services = svc
+    job.containment_environ = {"B4F_CONTAINMENT_RUN_DIR": str(run_dir), "B4F_CONTAINMENT_PLAN_SHA256": digest}
+    with pytest.raises(RES.ReservationStop, match="not the reserved card"):
+        job.run()
+    rec = json.loads((tmp_path / "proof-root" / "proof_job.json").read_bytes())
+    assert rec["status"] == "reservation_stop" and svc.uuid is None
+    assert not [p for p in registry.glob("*") if p.is_file()] and session.uuid is None
+    assert session.binder.bound() == U[5]
+    assert "acquisition" not in [e["event"] for e in session.binder._read_journal()]
+
+
+@pytest.mark.parametrize("case", ["expires_before_hard_end", "nvml_other_card", "no_services"])
+def test_CHECK_proof_job_stop_paths_clean_up_and_record(tmp_path, monkeypatch, case):
+    """need_until wiring (record ending 1 s before hard_end), an NVML binding on another card, and a proof job
+    without services: each is a STOP with reservation_stop recorded, services stopped, lease removed."""
+    end = (lambda p: p.hard_end - 1.0) if case == "expires_before_hard_end" else (lambda p: p.hard_end + 600)
+    w, job, session, registry, plan, svc = _proof_job(
+        tmp_path, monkeypatch, services=case != "no_services",
+        reservation=lambda p: _write_record(tmp_path, 6, time.time() - 60, end(p)))
+    apps = (lambda pids: [{"pid": q, "uuid": U[5], "pci": CARD[5][1]} for q in pids]) \
+        if case == "nvml_other_card" else None
+    _patch_readers(monkeypatch, 6, apps=apps)
+    job.hold = lambda s: pytest.fail("held a card")
+    with pytest.raises(RES.ReservationStop):
+        job.run()
+    rec = json.loads((tmp_path / "proof-root" / "proof_job.json").read_bytes())
+    assert rec["status"] == "reservation_stop"
+    assert not [p for p in registry.glob("*") if p.is_file()] and session.uuid is None
+    if case == "nvml_other_card":
+        assert svc.stops == 1
+    if case == "expires_before_hard_end":
+        assert "protected interval" in rec["reason"] and svc.uuid is None
+
+
+def test_CHECK_proof_job_on_this_mac_with_real_readers_is_a_stop_not_a_pass(tmp_path, monkeypatch):
+    """No monkeypatched readers: the production readers (nvidia-smi absent here) cannot verify -> STOP."""
+    w, job, session, registry, plan, svc = _proof_job(
+        tmp_path, monkeypatch,
+        reservation=lambda p: _write_record(tmp_path, 6, time.time() - 60, p.hard_end + 600))
+    monkeypatch.setenv("PATH", str(tmp_path / "no-bin"))
+    with pytest.raises(RES.ReservationStop, match="could not be verified"):
+        job.run()
+    assert json.loads((tmp_path / "proof-root" / "proof_job.json").read_bytes())["status"] == "reservation_stop"
+    assert not [p for p in registry.glob("*") if p.is_file()]
+
+
+# ------------------------------------------------------------------------------- (1) production entry point
+def _prod(tmp_path, monkeypatch, res_index, readers_index):
+    monkeypatch.delenv("CUDA_VISIBLE_DEVICES", raising=False)
+    w = _load_wrapper()
+    session, _, registry = _lane(tmp_path, _idle5_busy_feed())
+    cfg = _wrapper_config(tmp_path, session)
+    plan = CT.load_plan(Path(cfg["containment"]["run_dir"]), cfg["containment"]["plan_sha256"])
+    cfg["reservation"] = _write_record(tmp_path, res_index, time.time() - 60, plan.hard_end + 600)
+    arms = []
+    wrapper = w.B4FJobWrapper(cfg, release_primary=lambda u, r: {"released": True},
+                              release_fallback=lambda u, r: {"released": True},
+                              arm_executor=lambda **kw: arms.append(kw["campaign_id"]),
+                              audit_executor=lambda **kw: None, clock=Clock(), heartbeat_interval_s=0.02)
+    wrapper.lane_session = session
+    wrapper.lane_services = FakeServices()
+    _patch_readers(monkeypatch, readers_index)
+    return w, wrapper, session, registry, arms
+
+
+def test_CHECK_production_wrapper_matching_reservation_completes(tmp_path, monkeypatch):
+    w, wrapper, session, registry, arms = _prod(tmp_path, monkeypatch, 6, 6)
+    terminal = wrapper.run()
+    assert terminal["status"] == "complete" and wrapper.runner.card == U[6] and len(arms) == 4
+    assert [(e["step"], e["ok"]) for e in _evidence(session.binder.dir)] == [
+        ("before_lease", True), ("after_binding", True)]
+
+
+def test_CHECK_production_wrapper_mismatch_stops_without_runner_or_lease(tmp_path, monkeypatch):
+    """Reservation 5 busy -> binder selects 6 -> STOP propagates out of run(); not a 'held' terminal."""
+    w, wrapper, session, registry, arms = _prod(tmp_path, monkeypatch, 5, 5)
+    with pytest.raises(RES.ReservationStop, match="not the reserved card"):
+        wrapper.run()
+    assert wrapper.runner is None and arms == [] and not list(registry.iterdir())
+    assert wrapper.terminal is None or wrapper.terminal.get("status") != "held"
+    assert session.binder.bound() == U[6]
+
+
+def test_CHECK_reservation_refused_off_ada_and_malformed(tmp_path):
+    w = _load_wrapper()
+    for bad in ({"path": "rel.json", "sha256": "0" * 64}, {"path": "/a", "sha256": "0" * 63},
+                {"path": "/a", "sha256": "0" * 64, "x": 1}, ["/a", "0" * 64]):
+        with pytest.raises(w.B4FLaunchBindingError, match="reservation must be exactly"):
+            w._reservation_config({"reservation": bad})
+    assert w._reservation_config({}) is None
+
+
+# ------------------------------------------------------------------------------- (2) real identity reader
+QUERY = "GPU-5357dc5f-5d1d-af80-a3f4-3eb5aeb38f0d, 00000000:A1:00.0\n"
+SMI_Q = ("\n==============NVSMI LOG==============\n\nAttached GPUs                             : 8\n"
+         "GPU 00000000:A1:00.0\n    Product Name                          : NVIDIA L40S\n"
+         "    GPU UUID                              : GPU-5357dc5f-5d1d-af80-a3f4-3eb5aeb38f0d\n"
+         "    Minor Number                          : 7\n")
+DRIVER = ("Model: \t\t NVIDIA L40S\nIRQ:   \t\t 300\nGPU UUID: \t GPU-5357dc5f-5d1d-af80-a3f4-3eb5aeb38f0d\n"
+          "Video BIOS: \t 95.02.59.00.09\nBus Type: \t PCIe\nDMA Size: \t 47 bits\nDMA Mask: \t 0x7fffffffffff\n"
+          "Bus Location: \t 0000:a1:00.0\nDevice Minor: \t 7\nGPU Excluded:\t No\n")
+
+
+class _NodeStat:
+    def __init__(self, mode, rdev):
+        self.st_mode, self.st_rdev = mode, rdev
+
+
+def _node(major=195, minor=7, mode=stat.S_IFCHR | 0o666):
+    return _NodeStat(mode, os.makedev(major, minor))
+
+
+def _reader(query=QUERY, smi_q=SMI_Q, driver=DRIVER, node=None):
+    calls = []
+
+    def run(argv):
+        calls.append(argv)
+        return query if "--query-gpu=uuid,pci.bus_id" in argv else smi_q
+
+    def read_text(p):
+        calls.append(p)
+        assert p == "/proc/driver/nvidia/gpus/0000:a1:00.0/information"
+        return driver
+
+    return dict(run=run, read_text=read_text, stat_node=lambda p: calls.append(p) or (node or _node())), calls
+
+
+def _admit_with(tmp_path, reader_kw):
+    rec = _write_record(tmp_path, 5, 0.0, 1e12)
+    g = RES.AdmissionGuard(rec["path"], rec["sha256"], run_root=tmp_path, clock=lambda: 1000.0,
+                           identity=lambda u, p: RES.read_identity(u, p, **reader_kw))
+    return g.before_lease(U[5])
+
+
+def test_CHECK_real_read_identity_matches_and_queries_by_the_reservation(tmp_path):
+    kw, calls = _reader()
+    out = _admit_with(tmp_path, kw)
+    assert out["minor"] == 7 and out["identity"]["node"] == {"path": "/dev/nvidia7", "char": True,
+                                                             "major": 195, "minor": 7}
+    assert ["nvidia-smi", "--query-gpu=uuid,pci.bus_id", "--format=csv,noheader", "-i", U[5]] in calls
+    assert ["nvidia-smi", "-q", "-i", U[5]] in calls and "/dev/nvidia7" in calls
+
+
+@pytest.mark.parametrize("kw,match", [
+    (dict(driver=DRIVER.replace("5357dc5f", "3b36edea")), "driver information UUID"),
+    (dict(driver=DRIVER.replace("Device Minor: \t 7", "Device Minor: \t 5")), "driver information device minor"),
+    (dict(smi_q=SMI_Q.replace("Minor Number                          : 7",
+                              "Minor Number                          : 5")), "device minor 5"),
+    (dict(smi_q=SMI_Q + SMI_Q), "exactly one GPU"),
+    (dict(query=QUERY + QUERY), "returned 2 rows"),
+    (dict(query=QUERY.replace("A1", "C1")), "nvidia-smi query PCI"),
+    (dict(node=_node(minor=5)), "not character device 195:7"),
+    (dict(node=_node(mode=stat.S_IFBLK | 0o666)), "not character device"),
+    (dict(node=_node(major=10)), "not character device"),
+    (dict(driver=DRIVER.replace("Device Minor: \t 7", "Device Minor: \t seven")), "could not be verified|integer"),
+])
+def test_CHECK_real_read_identity_mismatches_stop(tmp_path, kw, match):
+    reader, _ = _reader(**kw)
+    with pytest.raises(RES.ReservationStop, match=match):
+        _admit_with(tmp_path, reader)
+    assert _evidence(tmp_path)[-1]["ok"] is False
+
+
+def test_CHECK_identity_reader_exception_is_a_stop_not_a_crash(tmp_path):
+    kw, _ = _reader()
+    kw["run"] = lambda argv: (_ for _ in ()).throw(FileNotFoundError("nvidia-smi"))
+    with pytest.raises(RES.ReservationStop, match="could not be verified"):
+        _admit_with(tmp_path, kw)
+
+
+# ------------------------------------------------------------------------------- (2) NVML and record edges
+def _admitted_guard(tmp_path, apps, environ=None):
+    rec = _write_record(tmp_path, 5, 0.0, 1e12)
+    g = RES.AdmissionGuard(rec["path"], rec["sha256"], run_root=tmp_path, clock=lambda: 1000.0,
+                           identity=lambda u, p: _ident(5), compute_apps=apps,
+                           environ=lambda: environ if environ is not None else {"CUDA_VISIBLE_DEVICES": U[5]})
+    g.before_lease(U[5])
+    return g
+
+
+class _Svc:
+    def __init__(self, pids=(4101,), uuid=U[5]):
+        self.rows = [{"name": f"s{p}", "pid": p, "environ_cuda_visible_devices": uuid,
+                      "environ_check": "exactly_bound_uuid"} for p in pids]
+
+    def record(self):
+        return {"started": self.rows}
+
+
+def test_CHECK_our_pid_on_reserved_and_another_card_stops(tmp_path):
+    g = _admitted_guard(tmp_path, lambda pids: [{"pid": 4101, "uuid": U[5], "pci": CARD[5][1]},
+                                                 {"pid": 4101, "uuid": U[6], "pci": CARD[6][1]}])
+    with pytest.raises(RES.ReservationStop, match="not the reserved card"):
+        g.after_binding(U[5], _Svc())
+
+
+def test_CHECK_uuid_right_pci_wrong_in_nvml_stops(tmp_path):
+    g = _admitted_guard(tmp_path, lambda pids: [{"pid": 4101, "uuid": U[5], "pci": CARD[6][1]}])
+    with pytest.raises(RES.ReservationStop):
+        g.after_binding(U[5], _Svc())
+
+
+def test_CHECK_service_env_check_label_missing_stops(tmp_path):
+    g = _admitted_guard(tmp_path, lambda pids: [{"pid": 4101, "uuid": U[5], "pci": CARD[5][1]}])
+    svc = _Svc()
+    svc.rows[0].pop("environ_check")
+    with pytest.raises(RES.ReservationStop, match="environment is not bound"):
+        g.after_binding(U[5], svc)
+
+
+def test_CHECK_record_changed_between_steps_stops(tmp_path):
+    g = _admitted_guard(tmp_path, lambda pids: [{"pid": 4101, "uuid": U[5], "pci": CARD[5][1]}])
+    Path(g.path).write_bytes(Path(g.path).read_bytes() + b" ")
+    with pytest.raises(RES.ReservationStop, match="pinned digest"):
+        g.after_binding(U[5], _Svc())
+
+
+def test_CHECK_reservation_expiring_during_service_start_stops_at_binding(tmp_path):
+    rec = _write_record(tmp_path, 5, 0.0, 1500.0)
+    t = {"now": 1000.0}
+    g = RES.AdmissionGuard(rec["path"], rec["sha256"], run_root=tmp_path, clock=lambda: t["now"],
+                           identity=lambda u, p: _ident(5),
+                           compute_apps=lambda pids: [{"pid": 4101, "uuid": U[5], "pci": CARD[5][1]}],
+                           environ=lambda: {"CUDA_VISIBLE_DEVICES": U[5]})
+    g.before_lease(U[5])
+    t["now"] = 1500.0
+    with pytest.raises(RES.ReservationStop, match="expired"):
+        g.after_binding(U[5], _Svc())
+
+
+@pytest.mark.parametrize("over,match", [
+    ({"minor": True}, "device minor"), ({"not_after": True}, "finite epoch"),
+    ({"uuid": "GPU-5357DC5F-5D1D-AF80-A3F4-3EB5AEB38F0D"}, "physical GPU UUID"),
+    ({"reservation_id": ""}, "reservation id"), ({"schema": "b4f-ada-reservation-v0"}, "schema"),
+])
+def test_CHECK_record_type_confusion_stops(tmp_path, over, match):
+    rec = _write_record(tmp_path, 5, 0.0, 1e12, **over)
+    with pytest.raises(RES.ReservationStop, match=match):
+        RES.load_reservation(rec["path"], rec["sha256"], now=1000.0)
+
+
+def test_CHECK_hard_end_boundary_is_inclusive_and_one_ms_short_stops(tmp_path):
+    rec = _write_record(tmp_path, 5, 0.0, 2000.0)
+    assert RES.load_reservation(rec["path"], rec["sha256"], now=1000.0, need_until=2000.0)["uuid"] == U[5]
+    with pytest.raises(RES.ReservationStop, match="protected interval"):
+        RES.load_reservation(rec["path"], rec["sha256"], now=1000.0, need_until=2000.001)
+    with pytest.raises(RES.ReservationStop, match="protected interval"):
+        RES.load_reservation(rec["path"], rec["sha256"], now=1000.0, need_until=float("nan"))
+
+
+# ------------------------------------------------------------------------------- privacy
+def test_CHECK_foreign_rows_never_reach_the_evidence(tmp_path):
+    text = (f"{FOREIGN_PID}, {U[5]}, 00000000:A1:00.0\n"
+            f"4101, {U[5]}, 00000000:A1:00.0\n")
+    g = _admitted_guard(tmp_path, lambda pids: RES.parse_compute_apps(text, pids))
+    g.after_binding(U[5], _Svc())
+    blob = (tmp_path / RES.EVIDENCE_NAME).read_text()
+    assert str(FOREIGN_PID) not in blob and SECRET not in blob
+    # a malformed foreign row is a STOP whose message carries no row content
+    bad = f"{FOREIGN_PID}, {U[5]}, {SECRET}\n4101, {U[5]}, 00000000:A1:00.0\n"
+    rows = RES.parse_compute_apps(bad, [4101])  # foreign PCI is never parsed
+    assert rows == [{"pid": 4101, "uuid": U[5], "pci": "00000000:A1:00.0"}]
+    with pytest.raises(RES.ReservationStop) as exc:
+        RES.parse_compute_apps(f"{SECRET}, x, y\n", [4101])
+    assert SECRET not in str(exc.value)
+
+
+# ------------------------------------------------------------------------------- NOTES (no gate)
+def test_NOTE_N1_descendant_of_a_service_on_another_card_is_not_examined(tmp_path):
+    """NVML rows are filtered to the service pids themselves. A descendant of a service holding a context on
+    another card is not looked at (it inherits CUDA_VISIBLE_DEVICES, so only code that overrides it could do
+    this; the services' code is pinned). Recorded as a note for the wiring, not a gate on item 6."""
+    child = 4199
+    g = _admitted_guard(tmp_path, lambda pids: RES.parse_compute_apps(
+        f"4101, {U[5]}, 00000000:A1:00.0\n{child}, {U[6]}, 00000000:C1:00.0\n", pids))
+    out = g.after_binding(U[5], _Svc())
+    assert out["pids"] == [4101]
+
+
+def test_NOTE_N2_need_until_is_hard_end_not_the_post_release_idle_check(tmp_path, monkeypatch):
+    """need_until = F + TAIL_S = t0 + R. Item 3's protection also covers the post-release idle verification and
+    the written hand-back, after hard_end. A record with not_after == hard_end is admitted."""
+    w, job, session, registry, plan, svc = _proof_job(
+        tmp_path, monkeypatch, reservation=lambda p: _write_record(tmp_path, 6, time.time() - 60, p.hard_end))
+    _patch_readers(monkeypatch, 6)
+    job.hold = lambda s: setattr(job, "clock", lambda: plan.F + 31)
+    assert job.run()["status"] == "path_failed"  # admitted with zero margin after hard_end
+
+
+def test_NOTE_N3_evidence_write_failure_on_the_stop_path_is_not_a_reservation_stop(tmp_path):
+    """If the run root cannot take the evidence line, the OSError replaces the ReservationStop. The proof job's
+    `except RES.ReservationStop` then does not write reservation_stop; the job still fails closed (rc 1)."""
+    rec = _write_record(tmp_path, 5, 0.0, 1e12)
+    g = RES.AdmissionGuard(rec["path"], rec["sha256"], run_root=tmp_path / "missing", clock=lambda: 1000.0,
+                           identity=lambda u, p: _ident(5))
+    with pytest.raises(OSError):
+        g.before_lease(U[6])
+
+
+def test_NOTE_N4_guard_is_inactive_without_the_config_key():
+    """The guard only runs if the 2c launch config carries `reservation`; render() does not require it."""
+    src = (Path(__file__).resolve().parents[2] / "tools" / "b4f_proof_launch.py").read_text()
+    assert "reservation: dict | None = None" in src and "if reservation is not None:" in src

@@ -1,0 +1,43 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.12.8, pytest-9.2.0, pluggy-1.7.0 -- /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/card40-venv/venv/bin/python
+rootdir: /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/local-80-add43/tip
+configfile: pyproject.toml
+plugins: anyio-4.14.2, langsmith-0.8.3
+collecting ... collected 11 items
+
+r1/tests/test_b4f_proof_job.py::test_production_wrapper_still_refuses_a_proof_plan PASSED [  9%]
+r1/tests/test_b4f_proof_job.py::test_proof_job_refuses_a_production_plan_and_useful_work PASSED [ 18%]
+r1/tests/test_b4f_proof_job.py::test_r13_proof_job_on_linux_refuses_a_plan_without_the_lane_cgroup[in_job] PASSED [ 27%]
+r1/tests/test_b4f_proof_job.py::test_r13_proof_job_on_linux_refuses_a_plan_without_the_lane_cgroup[external] PASSED [ 36%]
+r1/tests/test_b4f_proof_job.py::test_external_alone_requires_the_watchdog_spawn_and_admission PASSED [ 45%]
+r1/tests/test_b4f_proof_job.py::test_external_alone_holds_the_bound_card_and_never_arms_in_job PASSED [ 54%]
+r1/tests/test_b4f_proof_job.py::test_in_job_alone_arms_the_deadman_without_the_external_path PASSED [ 63%]
+r1/tests/test_b4f_proof_job.py::test_settlement_drain_and_release_after_the_job_is_gone PASSED [ 72%]
+r1/tests/test_b4f_proof_job.py::test_settlement_drain_reports_a_busy_bound_card PASSED [ 81%]
+r1/tests/test_b4f_proof_job.py::test_settle_release_refuses_when_a_service_is_not_stopped PASSED [ 90%]
+r1/tests/test_b4f_proof_job.py::test_held_when_the_bound_card_is_busy PASSED [100%]
+
+=============================== warnings summary ===============================
+../../card40-venv/venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+  /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/card40-venv/venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED r1/tests/test_b4f_proof_job.py::test_production_wrapper_still_refuses_a_proof_plan
+PASSED r1/tests/test_b4f_proof_job.py::test_proof_job_refuses_a_production_plan_and_useful_work
+PASSED r1/tests/test_b4f_proof_job.py::test_r13_proof_job_on_linux_refuses_a_plan_without_the_lane_cgroup[in_job]
+PASSED r1/tests/test_b4f_proof_job.py::test_r13_proof_job_on_linux_refuses_a_plan_without_the_lane_cgroup[external]
+PASSED r1/tests/test_b4f_proof_job.py::test_external_alone_requires_the_watchdog_spawn_and_admission
+PASSED r1/tests/test_b4f_proof_job.py::test_external_alone_holds_the_bound_card_and_never_arms_in_job
+PASSED r1/tests/test_b4f_proof_job.py::test_in_job_alone_arms_the_deadman_without_the_external_path
+PASSED r1/tests/test_b4f_proof_job.py::test_settlement_drain_and_release_after_the_job_is_gone
+PASSED r1/tests/test_b4f_proof_job.py::test_settlement_drain_reports_a_busy_bound_card
+PASSED r1/tests/test_b4f_proof_job.py::test_settle_release_refuses_when_a_service_is_not_stopped
+PASSED r1/tests/test_b4f_proof_job.py::test_held_when_the_bound_card_is_busy
+======================== 11 passed, 1 warning in 1.29s =========================
+rc=0

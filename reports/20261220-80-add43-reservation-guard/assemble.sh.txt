@@ -1,0 +1,40 @@
+#!/bin/zsh
+# Assemble the -80 add. 43 verdict onto origin/coord/local with a private index (worktree index untouched).
+set -eu
+W=/Users/wongdowling/Documents/agent_paper_B-workers/local
+D=/Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/local-80-add43
+O="$D/out"
+NAME=20261220-80-add43-reservation-guard
+A="$D/art/dir"
+rm -rf "$A"; mkdir -p "$A"
+for t in test_local_80_add43_reservation test_b4f_reservation test_b4f_lane_launch test_b4f_proof_job test_b4f_proof_launch test_b4f_occupancy; do
+  cp "$O/$t.log" "$A/$t-21dfb92d8.log"
+done
+cp "$O/b4f-tests.log" "$A/b4f-tests-21dfb92d8.log"
+cp "$O/nonpass.txt" "$A/nonpass-21dfb92d8.txt"
+comm -3 "$D/../local-80-add42/out/nonpass.txt" "$O/nonpass.txt" > "$A/nonpass-diff-vs-182da5b23.txt"
+sed -E "s#$D/##" "$O/SHA256SUMS-inputs" > "$A/inputs-SHA256SUMS"
+cp "$D/indep/test_local_80_add43_reservation.py" "$A/test_local_80_add43_reservation.py.txt"
+cp "$D/run_add43.sh" "$A/run_add43.sh.txt"
+cp "$D/assemble.sh" "$A/assemble.sh.txt"
+git -C "$W" diff 182da5b23a8201c23903b05b6068bb3e3c22cb3a 21dfb92d855151d34904294229c5020db6444153 --stat > "$A/diff-182da5b23-21dfb92d8-stat.txt"
+git -C "$W" diff 1efe727b8 21dfb92d855151d34904294229c5020db6444153 --stat -- r1/c3 tools > "$A/diff-1efe727b8-21dfb92d8-code-stat.txt"
+( cd "$A" && find . -type f ! -name SHA256SUMS | sort | xargs shasum -a 256 ) > "$A/SHA256SUMS"
+BASE=$(git -C "$W" rev-parse origin/coord/local)
+export GIT_INDEX_FILE="$D/private.index"
+rm -f "$GIT_INDEX_FILE"
+git -C "$W" read-tree "$BASE"
+blob=$(git -C "$W" hash-object -w "$D/art/REPORT.md")
+git -C "$W" update-index --add --cacheinfo "100644,$blob,reports/$NAME.md"
+( cd "$A" && find . -type f | sort ) | while read -r rel; do
+  rel=${rel#./}
+  b=$(git -C "$W" hash-object -w "$A/$rel")
+  git -C "$W" update-index --add --cacheinfo "100644,$b,reports/$NAME/$rel"
+done
+tree=$(git -C "$W" write-tree)
+c=$(git -C "$W" commit-tree "$tree" -p "$BASE" -F "$D/commit-msg.txt")
+unset GIT_INDEX_FILE
+echo "$c" > "$D/commit.txt"
+echo "base $BASE"
+echo "commit $c"
+git -C "$W" diff --stat "$BASE" "$c" | tail -3

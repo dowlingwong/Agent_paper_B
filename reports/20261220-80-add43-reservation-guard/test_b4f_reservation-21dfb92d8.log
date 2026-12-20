@@ -1,0 +1,95 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.12.8, pytest-9.2.0, pluggy-1.7.0 -- /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/card40-venv/venv/bin/python
+rootdir: /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/local-80-add43/tip
+configfile: pyproject.toml
+plugins: anyio-4.14.2, langsmith-0.8.3
+collecting ... collected 37 items
+
+r1/tests/test_b4f_reservation.py::test_matching_path_admits_reserved_first_idle_card PASSED [  2%]
+r1/tests/test_b4f_reservation.py::test_no_admission_is_unchanged_behaviour PASSED [  5%]
+r1/tests/test_b4f_reservation.py::test_selected_card_not_reserved_stops_without_marker_or_lease PASSED [  8%]
+r1/tests/test_b4f_reservation.py::test_no_substitution_after_a_stop PASSED [ 10%]
+r1/tests/test_b4f_reservation.py::test_reserved_card_busy_moves_binder_on_then_stops PASSED [ 13%]
+r1/tests/test_b4f_reservation.py::test_identity_mismatch_stops[over0-nvidia-smi query PCI] PASSED [ 16%]
+r1/tests/test_b4f_reservation.py::test_identity_mismatch_stops[over1-nvidia-smi -q UUID] PASSED [ 18%]
+r1/tests/test_b4f_reservation.py::test_identity_mismatch_stops[over2-nvidia-smi -q device minor 5] PASSED [ 21%]
+r1/tests/test_b4f_reservation.py::test_identity_mismatch_stops[over3-driver information device minor 5] PASSED [ 24%]
+r1/tests/test_b4f_reservation.py::test_identity_mismatch_stops[over4-driver information PCI] PASSED [ 27%]
+r1/tests/test_b4f_reservation.py::test_identity_mismatch_stops[over5-not character device 195:7] PASSED [ 29%]
+r1/tests/test_b4f_reservation.py::test_identity_mismatch_stops[over6-not character device] PASSED [ 32%]
+r1/tests/test_b4f_reservation.py::test_identity_mismatch_stops[over7-not character device] PASSED [ 35%]
+r1/tests/test_b4f_reservation.py::test_identity_reader_failure_is_a_stop PASSED [ 37%]
+r1/tests/test_b4f_reservation.py::test_stale_identity_reading_stops PASSED [ 40%]
+r1/tests/test_b4f_reservation.py::test_reservation_window_stops[800.0-None-not yet active] PASSED [ 43%]
+r1/tests/test_b4f_reservation.py::test_reservation_window_stops[5000.0-None-expired] PASSED [ 45%]
+r1/tests/test_b4f_reservation.py::test_reservation_window_stops[1000.0-6000.0-ends before the protected] PASSED [ 48%]
+r1/tests/test_b4f_reservation.py::test_missing_or_altered_reservation_record_stops PASSED [ 51%]
+r1/tests/test_b4f_reservation.py::test_worker_binding_mismatch_stops_and_cleans_up[wrapper_env] PASSED [ 54%]
+r1/tests/test_b4f_reservation.py::test_worker_binding_mismatch_stops_and_cleans_up[service_env] PASSED [ 56%]
+r1/tests/test_b4f_reservation.py::test_worker_binding_mismatch_stops_and_cleans_up[nvml_other_card] PASSED [ 59%]
+r1/tests/test_b4f_reservation.py::test_worker_binding_mismatch_stops_and_cleans_up[nvml_absent] PASSED [ 62%]
+r1/tests/test_b4f_reservation.py::test_worker_binding_mismatch_stops_and_cleans_up[no_services] PASSED [ 64%]
+r1/tests/test_b4f_reservation.py::test_after_binding_without_before_lease_stops PASSED [ 67%]
+r1/tests/test_b4f_reservation.py::test_stop_is_not_a_hold PASSED         [ 70%]
+r1/tests/test_b4f_reservation.py::test_record_validation[over0-physical GPU UUID] PASSED [ 72%]
+r1/tests/test_b4f_reservation.py::test_record_validation[over1-nvidia-smi form] PASSED [ 75%]
+r1/tests/test_b4f_reservation.py::test_record_validation[over2-device minor] PASSED [ 78%]
+r1/tests/test_b4f_reservation.py::test_record_validation[over3-window is empty] PASSED [ 81%]
+r1/tests/test_b4f_reservation.py::test_record_validation[over4-schema] PASSED [ 83%]
+r1/tests/test_b4f_reservation.py::test_record_duplicate_key_and_nan PASSED [ 86%]
+r1/tests/test_b4f_reservation.py::test_read_identity_from_captured_formats PASSED [ 89%]
+r1/tests/test_b4f_reservation.py::test_parsers_refuse_ambiguity PASSED   [ 91%]
+r1/tests/test_b4f_reservation.py::test_compute_apps_keeps_only_our_pids PASSED [ 94%]
+r1/tests/test_b4f_reservation.py::test_wrapper_reservation_config_validation PASSED [ 97%]
+r1/tests/test_b4f_reservation.py::test_reservation_module_is_in_the_proof_code_manifest PASSED [100%]
+
+=============================== warnings summary ===============================
+../../card40-venv/venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+  /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/card40-venv/venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED r1/tests/test_b4f_reservation.py::test_matching_path_admits_reserved_first_idle_card
+PASSED r1/tests/test_b4f_reservation.py::test_no_admission_is_unchanged_behaviour
+PASSED r1/tests/test_b4f_reservation.py::test_selected_card_not_reserved_stops_without_marker_or_lease
+PASSED r1/tests/test_b4f_reservation.py::test_no_substitution_after_a_stop
+PASSED r1/tests/test_b4f_reservation.py::test_reserved_card_busy_moves_binder_on_then_stops
+PASSED r1/tests/test_b4f_reservation.py::test_identity_mismatch_stops[over0-nvidia-smi query PCI]
+PASSED r1/tests/test_b4f_reservation.py::test_identity_mismatch_stops[over1-nvidia-smi -q UUID]
+PASSED r1/tests/test_b4f_reservation.py::test_identity_mismatch_stops[over2-nvidia-smi -q device minor 5]
+PASSED r1/tests/test_b4f_reservation.py::test_identity_mismatch_stops[over3-driver information device minor 5]
+PASSED r1/tests/test_b4f_reservation.py::test_identity_mismatch_stops[over4-driver information PCI]
+PASSED r1/tests/test_b4f_reservation.py::test_identity_mismatch_stops[over5-not character device 195:7]
+PASSED r1/tests/test_b4f_reservation.py::test_identity_mismatch_stops[over6-not character device]
+PASSED r1/tests/test_b4f_reservation.py::test_identity_mismatch_stops[over7-not character device]
+PASSED r1/tests/test_b4f_reservation.py::test_identity_reader_failure_is_a_stop
+PASSED r1/tests/test_b4f_reservation.py::test_stale_identity_reading_stops
+PASSED r1/tests/test_b4f_reservation.py::test_reservation_window_stops[800.0-None-not yet active]
+PASSED r1/tests/test_b4f_reservation.py::test_reservation_window_stops[5000.0-None-expired]
+PASSED r1/tests/test_b4f_reservation.py::test_reservation_window_stops[1000.0-6000.0-ends before the protected]
+PASSED r1/tests/test_b4f_reservation.py::test_missing_or_altered_reservation_record_stops
+PASSED r1/tests/test_b4f_reservation.py::test_worker_binding_mismatch_stops_and_cleans_up[wrapper_env]
+PASSED r1/tests/test_b4f_reservation.py::test_worker_binding_mismatch_stops_and_cleans_up[service_env]
+PASSED r1/tests/test_b4f_reservation.py::test_worker_binding_mismatch_stops_and_cleans_up[nvml_other_card]
+PASSED r1/tests/test_b4f_reservation.py::test_worker_binding_mismatch_stops_and_cleans_up[nvml_absent]
+PASSED r1/tests/test_b4f_reservation.py::test_worker_binding_mismatch_stops_and_cleans_up[no_services]
+PASSED r1/tests/test_b4f_reservation.py::test_after_binding_without_before_lease_stops
+PASSED r1/tests/test_b4f_reservation.py::test_stop_is_not_a_hold
+PASSED r1/tests/test_b4f_reservation.py::test_record_validation[over0-physical GPU UUID]
+PASSED r1/tests/test_b4f_reservation.py::test_record_validation[over1-nvidia-smi form]
+PASSED r1/tests/test_b4f_reservation.py::test_record_validation[over2-device minor]
+PASSED r1/tests/test_b4f_reservation.py::test_record_validation[over3-window is empty]
+PASSED r1/tests/test_b4f_reservation.py::test_record_validation[over4-schema]
+PASSED r1/tests/test_b4f_reservation.py::test_record_duplicate_key_and_nan
+PASSED r1/tests/test_b4f_reservation.py::test_read_identity_from_captured_formats
+PASSED r1/tests/test_b4f_reservation.py::test_parsers_refuse_ambiguity
+PASSED r1/tests/test_b4f_reservation.py::test_compute_apps_keeps_only_our_pids
+PASSED r1/tests/test_b4f_reservation.py::test_wrapper_reservation_config_validation
+PASSED r1/tests/test_b4f_reservation.py::test_reservation_module_is_in_the_proof_code_manifest
+======================== 37 passed, 1 warning in 1.11s =========================
+rc=0
