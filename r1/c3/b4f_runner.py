@@ -68,7 +68,7 @@ PINNED_LAUNCH_HOOKS = {
 # 0b18c777ec4b2206ea6bd7a98a20b8a09e3ec6f4e3b2c4b857ab12b9fda9a110 and the add. 76 value
 # b8aa2e875984a613ab863ddc4ed5b308b95bd1d428b2a9e3942aed3672479e42.
 PINNED_EXECUTOR_MODULE_SHA256 = (
-    "199c0fc865f01ba0f363ffbba331707d63bc78d00c65efa2488fff6723e17789")
+    "c609d31d14d82dc7a556e34c13c59be06933f03c50066031c0728d401d07a578")
 PINNED_LAUNCH_HOOK_IDENTITIES = {
     "arm_executor": {
         "spec": PRODUCTION_ARM_EXECUTOR,
@@ -575,9 +575,19 @@ class B4FUnitRunner:
                  audit_state_path: str | Path | None = None,
                  weight_gate_state_path: str | Path | None = None,
                  weight_gate_inputs: Mapping[str, Any] | None = None,
-                 executor_config: Mapping[str, Any] | str | Path | None = None):
+                 executor_config: Mapping[str, Any] | str | Path | None = None,
+                 lane: Any = None):
         if not unit_id or not attempt_id or not host or not card:
             raise B4FRunnerError("unit_id, attempt_id, host and card are required")
+        # add. 80 C1: on an Ada lane the card is the binder's, already acquired and journaled;
+        # the runner journals each campaign start and the confirmed release on the same lane.
+        self.lane = lane
+        if lane is not None:
+            from r1.c3 import b4f_lane_launch as LL
+            if type(lane) is not LL.LaneSession or lane.uuid is None or lane.uuid != str(card):
+                raise B4FRunnerError("lane session must hold the bound card before the runner")
+            if Path(attempt_root).resolve().parent != lane.attempts_root.resolve():
+                raise B4FRunnerError("attempt_root must sit directly under the lane's attempts root")
         if not str(attempt_id).startswith(str(unit_id) + "__a"):
             raise B4FRunnerError("attempt_id must be '<unit_id>__a<NN>'")
         self.unit_id = str(unit_id)
@@ -750,6 +760,14 @@ class B4FUnitRunner:
         self._release_results.append(result)
         if result.get("released"):
             self._release_confirmed = True
+            if self.lane is not None and self.lane.uuid is not None:
+                # add. 80 C1: journal the confirmed release, then drop the lease entry. A failure
+                # here leaves the entry in place, so the card stays busy for every lane (fail-closed).
+                try:
+                    self.lane.release(self.unit_id, result)
+                except Exception as exc:
+                    result = dict(result, lane_release_error=f"{type(exc).__name__}: {exc}")
+                    self._release_results[-1] = result
         return result
 
     def abort_active_unit(self, reason: str) -> dict[str, Any]:
@@ -1060,6 +1078,8 @@ class B4FUnitRunner:
                 campaign_id = f"b4f:{arm}:{self.unit_id}"
                 limits = (self.consumers.campaign_limits(arm)
                           if self.consumers is not None else None)
+                if self.lane is not None:
+                    self.lane.campaign_start(campaign_id)  # journaled before the campaign runs
                 result = arm_fn(campaign_id=campaign_id, arm=arm, index=index,
                        attempt_id=self.attempt_id, consumers=self.consumers,
                        limits=limits, refit_guard=self.refit_guard,

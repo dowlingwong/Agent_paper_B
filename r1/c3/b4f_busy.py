@@ -123,7 +123,9 @@ def parse(output: bytes, *, inventory=None, idle_memory_mib=IDLE_MEMORY_MIB) -> 
             seen_bus.add(bus)
             current = buses[bus]
             continue
-        m = _PIDS_PID.match(line)
+        m = _PIDS_PID.fullmatch(line.rstrip())
+        if m is None and "Process ID" in line:  # e.g. "Process ID : N/A" (add. 80 R7)
+            _refuse(f"unparseable PIDS process line: {line!r}")
         if m:
             if current is None:
                 _refuse("process entry before any gpu block")

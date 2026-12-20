@@ -46,19 +46,19 @@ def rows(**busy):
     return out
 
 
-class Producer(L.PinnedProbe):
-    """A pinned producer over a synthetic script; records each call."""
+def Producer(script_path, r=None, clock=None, dt=0.0, sha=PSHA):
+    """A pinned producer (the exact type, add. 80 N5) over a synthetic script; records each call."""
 
-    def __init__(self, script_path, r=None, clock=None, dt=0.0, sha=PSHA):
-        self.rows, self.clock, self.dt, self.calls = r if r is not None else rows(), clock, dt, 0
-        super().__init__(script_path, sha, self._run, json.loads)
+    def run(data):
+        assert data == Path_read(p.script_path)
+        p.calls += 1
+        if p.clock is not None and p.dt:
+            p.clock.t += p.dt
+        return json.dumps(p.rows).encode()
 
-    def _run(self, data):
-        assert data == Path_read(self.script_path)
-        self.calls += 1
-        if self.clock is not None and self.dt:
-            self.clock.t += self.dt
-        return json.dumps(self.rows).encode()
+    p = L.PinnedProbe(script_path, sha, run, json.loads)
+    p.rows, p.clock, p.dt, p.calls = r if r is not None else rows(), clock, dt, 0
+    return p
 
 
 def Path_read(p):

@@ -137,6 +137,11 @@ def _bytecode_rule_refusal() -> str | None:
         return f"sys.pycache_prefix is set ({sys.pycache_prefix!r}); bytecode would be read from outside the root"
     if not sys.dont_write_bytecode:
         return "bytecode writing is enabled; the launch must run with -B / PYTHONDONTWRITEBYTECODE=1"
+    if os.environ.get("PYTHONDONTWRITEBYTECODE") != "1":
+        # add. 80 C6: -B covers this process only; every child Python inherits the environment.
+        return "PYTHONDONTWRITEBYTECODE=1 is not set in the environment (children would write bytecode)"
+    if os.environ.get("PYTHONPYCACHEPREFIX"):
+        return "PYTHONPYCACHEPREFIX is set in the environment; children would read bytecode from outside the root"
     return None
 
 
@@ -145,6 +150,69 @@ def _valid_data_cache_path(rel: str) -> bool:
     return (len(parts) >= 4 and parts[0] == "nodes" and parts[2] == "data_cache"
             and all(p not in ("", ".", "..") for p in parts) and "__pycache__" not in parts
             and ".git" not in parts and not rel.endswith((".pyc", ".pyo", ".py", ".pth")))
+
+
+def declared_openml_cache_files(task: str, data_cache_sha256: Mapping[str, str] | None) -> int:
+    """Addendum 80 R6: an ``openml_*`` task needs >= 1 declared cache file; no network fetch.
+
+    The declared map (``harness_data_cache_sha256``) must name at least one file under
+    ``nodes/<task>/data_cache/``; :func:`verify_harness_tree` then admits exactly those files,
+    each by its own SHA-256. Returns the number of declared files for the task (0 if not OpenML).
+    """
+    task = str(task)
+    prefix = f"nodes/{task}/data_cache/"
+    n = sum(1 for rel in dict(data_cache_sha256 or {}) if str(rel).startswith(prefix))
+    if task.startswith("openml_") and n == 0:
+        raise B4FHarnessRefusal(
+            f"OpenML task {task!r} has no declared data-cache file under {prefix} "
+            "(executor_config.harness_data_cache_sha256); a network fetch is never allowed")
+    return n
+
+
+def _cache_file_map(path: Path) -> dict[str, str]:
+    """Per-file SHA-256 of a data-cache directory; links and special files refuse."""
+    if path.is_symlink() or not path.is_dir():
+        raise G6.AuditStop(f"audit data cache {path} missing or not a plain directory")
+    out: dict[str, str] = {}
+    for item in sorted(path.rglob("*")):
+        if item.is_symlink():
+            raise G6.AuditStop(f"audit data cache {path} contains a link: {item}")
+        if item.is_dir():
+            continue
+        if not item.is_file():
+            raise G6.AuditStop(f"audit data cache {path} contains a special file: {item}")
+        out[item.relative_to(path).as_posix()] = hashlib.sha256(item.read_bytes()).hexdigest()
+    return out
+
+
+def b4f_audit_cache_stager(harness_root: str | Path) -> Callable[[Path], Callable[[], None] | None]:
+    """Addendum 80 R6: the §4F ``prepare_cache`` for ``r1.c3.audit.run_config``.
+
+    Supplying it replaces ``run_config``'s fallback to the L8 pilot cache path. For an OpenML node
+    the copied ``data_cache`` must equal, file by file, the harness tree's
+    ``nodes/<node>/data_cache`` (which :func:`verify_harness_tree` has just admitted only by the
+    declared per-file digests); the returned checker re-verifies the copy after every seed.
+    """
+    root = Path(harness_root)
+
+    def stage(node_dir: Path):
+        node = Path(node_dir).name
+        if not node.startswith("openml_"):
+            return None
+        source = _cache_file_map(root / "nodes" / node / "data_cache")
+        if not source:
+            raise G6.AuditStop(f"{node}: the harness data cache is empty")
+        target = Path(node_dir) / "data_cache"
+        if _cache_file_map(target) != source:
+            raise G6.AuditStop(f"{node}: copied audit data cache differs from the verified harness cache")
+
+        def check() -> None:
+            if _cache_file_map(target) != source:
+                raise G6.AuditStop(f"{node}: audit data cache changed during the fit")
+
+        return check
+
+    return stage
 
 
 def verify_harness_tree(root: str | Path, *, expected_commit: str = B4F_HARNESS_COMMIT,
@@ -335,11 +403,19 @@ def check_imported_harness(d3_manifest: Any, *, harness_root: str | Path | None,
         digests[rel] = got
     tree = verify_harness_tree(root, expected_commit=expected_commit, expected_tree=expected_tree,
                                data_cache_sha256=data_cache_sha256)
-    status = _harness_git(root, "status", "--porcelain=v1", "--untracked-files=all",
-                          "--ignore-submodules=none")
-    if status.strip():
-        first = status.strip().splitlines()[0]
-        raise B4FHarnessRefusal(f"harness checkout {root} is not clean (first entry: {first!r})")
+    status = _harness_git(root, "status", "--porcelain=v1", "-z", "--untracked-files=all",
+                          "--ignore-submodules=none", text=False)
+    # Addendum 80 R6: a declared data-cache file is untracked where the pin carries no ignore rule
+    # for it (breast_w, credit_approval, ionosphere, wdbc); verify_harness_tree has just verified
+    # each such file by its own SHA-256, so exactly those "??" entries are admitted, nothing else.
+    declared = {str(rel) for rel in dict(data_cache_sha256 or {})}
+    for rec in status.split(b"\0"):
+        if not rec:
+            continue
+        entry = rec.decode("utf-8", "surrogateescape")
+        if entry.startswith("?? ") and entry[3:] in declared:
+            continue
+        raise B4FHarnessRefusal(f"harness checkout {root} is not clean (first entry: {entry!r})")
     return {"root": str(root), "commit": tree["commit"], "dirty": False,
             "tree": tree["tree"], "verified_files": tree["verified_files"],
             "data_cache_files": tree["data_cache_files"], "bytecode_rule": tree["bytecode_rule"],
@@ -1124,6 +1200,12 @@ def arm_executor(*, campaign_id: str, arm: str, index: int, attempt_id: str,
     harness_record = check_imported_harness(
         d3_manifest, harness_root=cfg.get("harness_root"),
         data_cache_sha256=cfg.get("harness_data_cache_sha256"))
+    # Addendum 80 R6: caches come only from the verified harness tree (no D.3 cache root).
+    if d3_manifest.data_cache_root is not None:
+        raise B4FHarnessRefusal(
+            f"D.3 manifest data_cache_root {d3_manifest.data_cache_root!r} must be null for §4F; "
+            "OpenML caches come only from the declared files in the verified harness tree")
+    declared_openml_cache_files(roster_row["task"], cfg.get("harness_data_cache_sha256"))
     _validate_proposer_reset(cfg, roster_row)
     routing_full, routes = _routing(cfg, refit_guard)
     task = str(roster_row["task"])
@@ -1358,10 +1440,11 @@ def production_audit_environment_probe() -> dict[str, Any]:
 
     Runs before any audit fit, label read, cache open or search read.  The launch
     binding supplies the pinned worker interpreter, harness checkout, required
-    modules and (when OpenML tasks are audits) the data-cache root through the
-    declared environment variables.  Missing/unusable prerequisites refuse with
-    ``B4FEnvironmentRefusal`` so the runner can settle a zero-fit
-    ``environment_refusal`` and exercise only the single stage-wide retry.
+    modules through the declared environment variables.  OpenML data caches come
+    only from the verified harness tree (addendum 80 R6); a separate cache root
+    (the former ``B4F_AUDIT_DATA_CACHE_ROOT``) is refused.  Missing/unusable
+    prerequisites refuse with ``B4FEnvironmentRefusal`` so the runner can settle a
+    zero-fit ``environment_refusal`` and exercise only the single stage-wide retry.
     """
     python = os.environ.get("B4F_AUDIT_PYTHON")
     harness_root = os.environ.get("B4F_AUDIT_HARNESS_ROOT")
@@ -1371,9 +1454,9 @@ def production_audit_environment_probe() -> dict[str, Any]:
         raise G.B4FEnvironmentRefusal("audit harness root missing or not a directory")
     raw_modules = os.environ.get("B4F_AUDIT_REQUIRED_MODULES", "numpy")
     modules = [m.strip() for m in raw_modules.split(",") if m.strip()]
-    cache_root = os.environ.get("B4F_AUDIT_DATA_CACHE_ROOT")
-    if cache_root and not os.path.isdir(cache_root):
-        raise G.B4FEnvironmentRefusal("audit data cache root missing or not a directory")
+    if "B4F_AUDIT_DATA_CACHE_ROOT" in os.environ:
+        raise G.B4FEnvironmentRefusal(
+            "B4F_AUDIT_DATA_CACHE_ROOT is not used by §4F; caches come only from the harness tree")
     code = (
         "import importlib, sys\n"
         "for module in sys.argv[1:]:\n"
@@ -1397,7 +1480,7 @@ def production_audit_environment_probe() -> dict[str, Any]:
         "python": python,
         "harness_root": harness_root,
         "required_modules": modules,
-        "data_cache_root": cache_root,
+        "data_cache": "harness_tree_declared_files",
     }
 
 
@@ -1445,7 +1528,9 @@ def production_audit_runner(node: str, files: Mapping[str, str],
     key = (harness_root, str(scratch), worker_python)
     runner = _PRODUCTION_AUDIT_RUNNERS.get(key)
     if runner is None:
-        runner = G6.harness_runner(scratch)
+        # Addendum 80 R6: always stage caches through the verifying stager, so run_config's
+        # fallback to the L8 pilot cache path is never reached.
+        runner = G6.harness_runner(scratch, prepare_cache=b4f_audit_cache_stager(harness_root))
         _PRODUCTION_AUDIT_RUNNERS[key] = runner
     previous = os.environ.get("AR_HARNESS_ROOT")
     os.environ["AR_HARNESS_ROOT"] = harness_root
@@ -1494,7 +1579,7 @@ def _environment_refusal_reason(cfg: Any, runner_fn: Any,
     return None
 
 
-def _check_audit_harness(cfg: Mapping[str, Any], runner_fn: Any) -> dict[str, Any]:
+def _check_audit_harness(cfg: Mapping[str, Any], runner_fn: Any, task: str | None = None) -> dict[str, Any]:
     """Addendum 78 R5: the hardened check on the audit harness root before the first fit.
 
     The audit root is ``B4F_AUDIT_HARNESS_ROOT`` (required with the production
@@ -1518,8 +1603,11 @@ def _check_audit_harness(cfg: Mapping[str, Any], runner_fn: Any) -> dict[str, An
     if not arm_root or Path(root).resolve() != Path(arm_root).resolve():
         raise B4FHarnessRefusal(
             f"audit harness root {Path(root).resolve()} does not resolve to the arm root {arm_root!r}")
-    record = verify_harness_tree(root, data_cache_sha256=cfg.get("harness_data_cache_sha256"))
-    return {**record, "source": source, "runner": "production" if production else "injected"}
+    declared = cfg.get("harness_data_cache_sha256")
+    n_cache = declared_openml_cache_files(task, declared) if task is not None else None  # add. 80 R6
+    record = verify_harness_tree(root, data_cache_sha256=declared)
+    return {**record, "source": source, "runner": "production" if production else "injected",
+            "task_data_cache_files": n_cache}
 
 
 def _guard_search_read(consumers: Any, arm: str, path: Path) -> Path:
@@ -1570,7 +1658,7 @@ def audit_executor(*, unit_id: str, attempt_id: str, attempt_root: str | Path,
         raise G.B4FEnvironmentRefusal(refusal)
     # Addendum 78 R5: hardened audit-root check before any cache open, search read or fit.
     try:
-        audit_harness = _check_audit_harness(cfg, runner_fn)
+        audit_harness = _check_audit_harness(cfg, runner_fn, task)
     except B4FHarnessRefusal as exc:
         refusal_path = consumers.audit_write(
             consumers.campaign_id("K"),

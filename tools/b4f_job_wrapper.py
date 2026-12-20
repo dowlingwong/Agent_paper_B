@@ -108,8 +108,21 @@ def load_callable(spec: str | None, *, what: str,
         raise B4FLaunchBindingError(str(exc)) from exc
 
 
+def _bind_visible_card(uuid: str) -> None:
+    """The acquisition on an Ada lane: every child sees only the bound card (by UUID)."""
+    os.environ["CUDA_VISIBLE_DEVICES"] = uuid
+
+
+def _release_unstarted_lane(lane: Any, unit_id: str) -> None:
+    """Admission refused before any start: journal the release and drop the lease entry."""
+    if lane is not None and lane.uuid is not None:
+        lane.release(unit_id, {"released": True, "reason": "admission refused before any start"})
+
+
 class B4FJobWrapper:
     """Bind launch config, release callbacks, runner, heartbeats and final receipt."""
+
+    lane_session = None  # tests inject a LaneSession built on a temporary lanes parent
 
     REQUIRED_CONFIG = (
         "unit_id", "attempt_id", "host", "card", "attempt_root", "heartbeat_path",
@@ -132,7 +145,16 @@ class B4FJobWrapper:
                  deadman_poll_interval_s: float = 1.0):
         if not isinstance(launch_config, Mapping):
             raise B4FLaunchBindingError("launch_config must be a mapping")
-        missing = [key for key in self.REQUIRED_CONFIG if key not in launch_config]
+        # add. 80 C1: on Ada the card is chosen only by the lane binder; a configured card is refused.
+        self.ada_lane = launch_config.get("placement") == "ada_lane"
+        required = [k for k in self.REQUIRED_CONFIG if not (self.ada_lane and k == "card")]
+        if self.ada_lane:
+            required.append("lane_id")
+            if "card" in launch_config:
+                raise B4FLaunchBindingError("placement ada_lane: the card comes from the lane binder")
+        elif "ada" in str(launch_config.get("host", "")).lower():
+            raise B4FLaunchBindingError("an Ada launch must use placement ada_lane")
+        missing = [key for key in required if key not in launch_config]
         if missing:
             raise B4FLaunchBindingError(f"launch_config missing: {', '.join(missing)}")
         if (launch_config.get("executor_config") is None
@@ -287,9 +309,30 @@ class B4FJobWrapper:
             raise B4FLaunchBindingError(
                 "launch_config missing required storage bindings: " +
                 ", ".join(missing_storage))
-        runner = R.B4FUnitRunner(
+        lane = None
+        card = cfg.get("card")
+        if self.ada_lane:
+            from r1.c3 import b4f_lane_launch as LL
+            lane = self.lane_session or LL.LaneSession(LL.production_binder(cfg["lane_id"]),
+                                                       LL.production_probe())
+            if Path(cfg["attempt_root"]).resolve().parent != lane.attempts_root.resolve():
+                raise B4FLaunchBindingError("attempt_root must be <lane run root>/attempts/<attempt>")
+            card = lane.acquire(cfg["unit_id"], acquire_card=_bind_visible_card)
+            if card is None:  # bound card busy now: hold this entry, never substitute
+                self.terminal = {"status": "held", "reason": "bound card busy at entry",
+                                 "unit_id": cfg["unit_id"], "lane_id": cfg["lane_id"]}
+                return self.terminal
+        try:
+            runner = self._build_runner(cfg, card, lane)
+        except BaseException:
+            _release_unstarted_lane(lane, cfg["unit_id"])
+            raise
+        return self._run_admitted(runner, cfg, lane)
+
+    def _build_runner(self, cfg, card, lane):
+        return R.B4FUnitRunner(
             unit_id=cfg["unit_id"], attempt_id=cfg["attempt_id"], host=cfg["host"],
-            card=cfg["card"], attempt_root=cfg["attempt_root"],
+            card=card, lane=lane, attempt_root=cfg["attempt_root"],
             launch_root=cfg.get("launch_root"), roster_row=cfg.get("roster_row"),
             budget_state_path=cfg.get("budget_state_path"),
             storage_state_path=cfg.get("storage_state_path"),
@@ -308,6 +351,8 @@ class B4FJobWrapper:
             weight_gate_state_path=cfg.get("weight_gate_state_path"),
             weight_gate_inputs=cfg.get("weight_gate_inputs"),
             executor_config=self.bound_launch)
+
+    def _run_admitted(self, runner, cfg, lane):
         self.runner = runner
         # Call sites: storage admission, budget admission (dead-man start) and root creation.
         acquired_at = cfg.get("job_started_at", self._started_at)
@@ -334,6 +379,8 @@ class B4FJobWrapper:
                     runner.abort_active_unit("wrapper_failure_before_settlement")
                 except Exception:
                     pass
+            elif not runner.admitted:
+                _release_unstarted_lane(lane, cfg["unit_id"])
             raise
         self.terminal = terminal
         _atomic_json(runner.attempt_root / "wrapper.json", {
@@ -352,6 +399,9 @@ class B4FJobWrapper:
             "launch_config_sha256": self.bound_launch.launch_config_sha256,
             "terminal": terminal,
             "runner": runner.snapshot(),
+            "lane": None if lane is None else {
+                "lane_id": lane.binder.lane_id, "run_root": str(lane.binder.dir),
+                "bound_uuid": lane.binder.bound(), "probe_sha256": lane.binder.probe_sha256},
         })
         return terminal
 
@@ -361,6 +411,10 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--launch-config", required=True)
     parser.add_argument("--heartbeat-interval-s", type=float, default=2.0)
     args = parser.parse_args(argv)
+    # add. 80 C6: no bytecode anywhere in the harness root, for this process and every child.
+    os.environ["PYTHONDONTWRITEBYTECODE"] = "1"
+    os.environ.pop("PYTHONPYCACHEPREFIX", None)
+    sys.dont_write_bytecode = True
     config = json.loads(Path(args.launch_config).read_text())
     wrapper = B4FJobWrapper(config, heartbeat_interval_s=args.heartbeat_interval_s)
     try:

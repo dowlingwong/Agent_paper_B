@@ -231,8 +231,13 @@ def _audit_runner_factory(events: dict):
     return runner
 
 
-@pytest.mark.parametrize("task_name", ["digits_mlp", "openml_climate"])
+@pytest.mark.parametrize("task_name", ["digits_mlp", "openml_climate", "openml_climate:undeclared",
+                                       "openml_climate:d3_root"])
 def test_b4f_executor_end_to_end_fixture_start(tmp_path, sidecars, task_name):
+    # Addendum 80 R6 cache mode after ":"; a bare OpenML task (also from test_b4f_endpoint) runs
+    # with a declared cache file.
+    task_name, _, cache = task_name.partition(":")
+    cache = cache or ("declared" if task_name.startswith("openml_") else None)
     urls, digests = sidecars
     roster = R.build_roster(n=14)
     roster_row = next(row for row in roster["starts"] if row["task"] == task_name)
@@ -283,6 +288,17 @@ def test_b4f_executor_end_to_end_fixture_start(tmp_path, sidecars, task_name):
         "audit_environment_probe": lambda: {"ok": True},
         "base_dir": str(REPO),
     }
+    # Addendum 80 R6: an OpenML task needs a declared cache file in the verified harness tree. The
+    # clean test harness has none, so one ignored file (the pin's data_cache/.gitignore is "*") is
+    # planted for the run, declared by its digest, and removed afterwards.
+    planted = None
+    if cache in ("declared", "d3_root"):
+        planted = HARNESS / "nodes" / task_name / "data_cache" / "b4f-r6-fixture.arff"
+        planted.write_bytes(b"@relation b4f_r6_fixture\n")
+        config["harness_data_cache_sha256"] = {
+            planted.relative_to(HARNESS).as_posix(): hashlib.sha256(planted.read_bytes()).hexdigest()}
+    if cache == "d3_root":
+        config["d3_manifest"] = dict(_d3_doc(), data_cache_root=str(tmp_path / "cache_root"))
     # Pre-settle the one-time K/P refit consumption receipts matching the routing table.
     refit_state = tmp_path / "refit.json"
     refit_guard = G.B4FRefitGuard(refit_state)
@@ -322,10 +338,25 @@ def test_b4f_executor_end_to_end_fixture_start(tmp_path, sidecars, task_name):
     runner.admit(host_free_bytes={"c03-001-175.gridka.de": 20 * G.GIB},
                  host_free_entries={"c03-001-175.gridka.de": 2_000_000},
                  now=time.monotonic(), acquired_at=time.monotonic())
-    terminal = runner.execute()
+    try:
+        if cache in ("undeclared", "d3_root"):
+            match = ("no declared data-cache file" if cache == "undeclared"
+                     else "data_cache_root .* must be null")
+            with pytest.raises(BR.B4FRunnerError, match=match):
+                runner.execute()
+            assert not list((attempt_root / "search").rglob("history.jsonl"))  # no worker ran
+            return
+        terminal = runner.execute()
+    finally:
+        if planted is not None:
+            planted.unlink()
     assert terminal["status"] == "complete", terminal
     assert terminal["completed_arms"] == [
         f"b4f:{arm}:{unit_id}" for arm in roster_row["arm_order"]]
+    if cache == "declared":
+        p_harness = json.loads((attempt_root / "search" / "P" / attempt_id / "terminal.json")
+                               .read_text())["harness"]
+        assert p_harness["data_cache_files"] == 1
     # Audit stops at the non-finite X gain: start 10 + K 10 + P 10 + L 10 + X 1 = 41 fits
     # (cached hits are still charged fits but do not call the audit runner again).
     assert runner.audit_guard.state["fits_used"] == 41

@@ -157,7 +157,17 @@ class PinnedProbe:
 class LaneBinder:
     def __init__(self, run_root, ordered, *, lane_id, probe_sha256,
                  max_probe_age_s=MAX_PROBE_AGE_S, max_probe_duration_s=MAX_PROBE_DURATION_S,
-                 clock=time.time):
+                 clock=time.time, execute=None, parse=None, prior_starts=None):
+        """``execute``/``parse`` (both or neither): the producer must carry exactly these objects
+        (identity). ``prior_starts() -> list``: the runner's durable start evidence for this lane
+        (attempt directories, lease registry entries); any entry refuses ``first_k`` (add. 80 C2).
+        The production launcher (``b4f_lane_launch``) always passes all three."""
+        if (execute is None) != (parse is None) or (execute is not None and not (
+                callable(execute) and callable(parse))):
+            _refuse("execute and parse must be bound together")
+        if prior_starts is not None and not callable(prior_starts):
+            _refuse("prior_starts must be callable")
+        self._execute, self._parse, self._prior_starts = execute, parse, prior_starts
         self.ordered = _frozen(ordered)
         if type(lane_id) is not str or not _LANE.fullmatch(lane_id):
             _refuse("lane id")
@@ -213,10 +223,13 @@ class LaneBinder:
     def _probe(self, producer):
         if self._epoch is None:
             _refuse("not under the lane lock")
-        if not isinstance(producer, PinnedProbe):
+        if type(producer) is not PinnedProbe:  # add. 80 N5: no subclass may override __call__
             _refuse("probe must be the pinned producer; caller-supplied rows are refused")
         if producer.producer_sha256 != self.probe_sha256:
             _refuse("probe producer is not the frozen one")
+        if self._execute is not None and (producer._execute is not self._execute
+                                          or producer._parse is not self._parse):
+            _refuse("probe execute/parse are not the bound ones")  # add. 80 C1 (identity)
         epoch = self._epoch
         t0 = self._now()
         rows = producer()
@@ -363,6 +376,13 @@ class LaneBinder:
         if rec is None:  # first_k: no record, no binding, no acquisition, no campaign start
             if any(ev["event"] in START_EVENTS for ev in events):
                 _refuse("journal shows an acquisition or campaign start; first_k refused")
+            if self._prior_starts is not None:
+                starts = self._prior_starts()
+                if type(starts) is not list:
+                    _refuse("prior_starts must return a list")
+                if starts:
+                    _refuse(f"durable records show a start for this lane; first_k refused: "
+                            f"{starts[:4]!r}")
             try:
                 u = choose(list(self.ordered), rows, None, True)
             except (KeyError, TypeError) as exc:
