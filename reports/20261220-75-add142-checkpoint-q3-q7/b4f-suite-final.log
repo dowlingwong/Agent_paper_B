@@ -1,0 +1,40 @@
+Sun Dec 20 20:30:33 UTC 2026
+c5f968ba527180037d8ab02d44699961d005af9b
+?? r1/tests/local_80_add45_stub.py
+?? r1/tests/test_local_80_add45_controller.py
+........................................................................ [  7%]
+..............................s...s....................s................ [ 14%]
+........................................................................ [ 21%]
+........................................................................ [ 28%]
+........................................................................ [ 35%]
+........................................................................ [ 42%]
+........................................................................ [ 50%]
+........................................................................ [ 57%]
+........................................................................ [ 64%]
+........................................................................ [ 71%]
+......................................................................s. [ 78%]
+..s..................................................................... [ 85%]
+........................................................................ [ 92%]
+.......................................................................  [100%]
+=============================== warnings summary ===============================
+r1/tests/test_b4f_controller.py: 420 warnings
+r1/tests/test_b4f_endpoint.py: 124 warnings
+r1/tests/test_b4f_executor.py: 160 warnings
+r1/tests/test_b4f_ladder_r4.py: 80 warnings
+r1/tests/test_b4f_option_b_live.py: 3 warnings
+r1/tests/test_b4f_timing_fixtures_r2.py: 1680 warnings
+r1/tests/test_b4f_timing_fixtures_r3.py: 956 warnings
+r1/tests/test_b4f_timing_fixtures.py: 1692 warnings
+  /Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/work-rbc-75-add116/r1/c3/a4_campaign_runner.py:544: DeprecationWarning: This process (pid=86342) is multi-threaded, use of fork() may lead to deadlocks in the child.
+    pid = os.fork()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+SKIPPED [1] r1/tests/test_b4f_containment_cgroup.py:192: needs a delegated, writable cgroup v2 (Ada scope)
+SKIPPED [1] r1/tests/test_b4f_containment_cgroup.py:233: needs a delegated, writable cgroup v2 (Ada scope)
+SKIPPED [1] r1/tests/test_b4f_containment.py:320: F3 membership relies on the host child subreaper (Linux); macOS has none and the middle process exits before a 50 ms snapshot: OPEN on the Mac, to be proven on Linux
+SKIPPED [1] r1/tests/test_b4f_proof_launch.py:351: Linux /proc format check (Ada)
+SKIPPED [1] r1/tests/test_b4f_proof_launch.py:442: ps refused in this sandbox; /proc scan runs on Ada
+1002 passed, 5 skipped, 5115 warnings in 440.88s (0:07:20)
+exit 0
+Sun Dec 20 20:37:55 UTC 2026

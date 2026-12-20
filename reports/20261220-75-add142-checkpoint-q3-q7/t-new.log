@@ -1,10 +1,12 @@
-Sun Dec 20 20:17:00 UTC 2026
-4d09ff18fb0c34e98706082b67f9ed15049e22a6
+Sun Dec 20 20:28:16 UTC 2026
+81cb94493acf36b17e3dd343ce6d63f9183e80df
+ M r1/c3/b4f_controller.py
+ M r1/c3/b4f_guards.py
  M r1/c3/b4f_runner.py
  M r1/tests/test_b4f_segments_142.py
 ?? r1/tests/local_80_add45_stub.py
 ?? r1/tests/test_local_80_add45_controller.py
-.....................                                                    [100%]
-21 passed in 0.95s
+..............................                                           [100%]
+30 passed in 2.15s
 exit 0
-Sun Dec 20 20:17:02 UTC 2026
+Sun Dec 20 20:28:19 UTC 2026
