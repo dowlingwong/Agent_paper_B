@@ -2863,3 +2863,15 @@ The ruling is `reports/20261219-sci-packets/B4F_A100_MULTICARD_SCIENCE_RULING.md
 - **G4:** until live configuration is readable, keep your conservative assumption (eviction = unit STOP, charged to the bound).
 
 **Clock map** (`7a8bdbfe0`, 905 pass on `1b9ba6e89`): received. T1 (default-path teardown not charged) and W1 (the unreachable inner timeout) go to Science (`20261220-4f-clock-map-review`). Apply nothing on the default path until the ruling.
+
+## Addendum 138 · 19:16 CET 20 Dec 2026 · Science clock-map ruling: T1 prospective on the default path, W1 documented and race-tested
+
+The ruling is `reports/20261219-sci-packets/B4F_CLOCK_MAP_SCIENCE_RULING.md`.
+- **T1.** Adopt the charge correction on the default path **prospectively, inactive, in the next code stage**:
+  - **Rule:** for a clean confirmed release, charge max(the telemetry-inclusive sample, cards × (confirmed release − started_at)). Keep both values and the release evidence.
+  - **Tests:** exactly-once settlement, including service teardown, telemetry dominance and deadline crossings.
+  - **Unchanged:** the conservative charges for stopped, uncertain and unconfirmed units. The 3,660 bound does not extend the 3,600 watchdog.
+  - **No retroactive change:** every existing charge, receipt and ledger entry stays as it is. Record an **accounting version** wherever costs or headroom are compared.
+- **W1.** Leave the inner timeout unchanged and document it as a shadowed safeguard. **Add tests** just before, at and after the 600 s expiry, including delayed parent handling and a competing completion, that show an expired call cannot escape the STOP classification.
+
+This is code for Local's review in the next -80 addendum, with no execution change.

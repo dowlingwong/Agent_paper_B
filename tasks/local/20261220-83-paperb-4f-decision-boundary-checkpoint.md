@@ -93,3 +93,9 @@ Before batch 2, do the -80 add. 46 re-check of Compute's fixes at `01e23e4cc`, a
 4. the dropped-state finding: name every field whose loss changes the G1 record, not just the decisions.
 
 The independent technical review and the Science review follow the complete matrix (batches 1 and 2), not each batch.
+
+## Addendum 5 · 19:16 CET 20 Dec 2026 · Science clock-map ruling, item K: binding for batch 2
+
+The ruling is `reports/20261219-sci-packets/B4F_CLOCK_MAP_SCIENCE_RULING.md`, item K. Trace `worker_seconds_used` and `input_hash` **through the real K controller**, including indirect effects on prompts, caching, randomness, selection and eligibility. Keep the raw differences.
+
+Run repeated uninterrupted, zero-pause and fresh-process split comparisons **under controlled timing perturbations**. Clock variation may be excluded from the scientific comparison only after noninterference is demonstrated. A decision-effective value must match exactly at every corresponding decision. **If it does not, equivalence is blocked**: report it, and any deterministic replacement goes to Science prospectively. Physical accounting and deadlines stay live.
