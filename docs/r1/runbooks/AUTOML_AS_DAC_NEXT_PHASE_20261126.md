@@ -148,6 +148,22 @@ more starts per task or return to design review. Keep the primary comparison des
 - **Evaluation.** First on released, unsealed CPU fixtures: uninterrupted versus fresh-process split runs for K, P, L and X with identical inputs and seeds, covering pauses, boundaries, slowdown, duplicate resume, interrupted writes, in-flight loss, deadline, OOM, audit and STOP. Report the first divergence, missingness, incremental costs, negative tests and order effects. Independent technical review and Science review come before any execution change. CPU agreement alone does not prove GPU equivalence.
 - **Assignments.** Local -83 (checkpoint), Compute -75 add. 133 (clocks, alongside add. 132), Science `20261220-4f-segment-checkpoint-criteria`. No GPU release, additional spending, Ada contact, reservation or new GPU proof. The 01c/02c IDs, old results, caps, §4A and D.3c are unchanged.
 
+**20 Dec · B4F-A100-20 (owner).** The [decision](https://github.com/dowlingwong/Agent_paper_B/blob/dd326ebec2ba924770fd840baf46876ed2a9ce13/reports/20261220-owner/OWNER_DECISION_B4F_A100_20.md) replaces the single-lane-only placement restriction for independent starts. The scientific target, decision budgets, order balancing and the B4F-SEGMENT-20 recovery criteria stay.
+
+- **Routes.** TOpAS HTCondor A100 through the existing DeepThought submit route, with Ada kept as fallback. Ada-specific proofs are not carried across platforms, and single-use attempts are not duplicated.
+- **Placement.** Multiple cards may process distinct starts concurrently. All four arms of a start stay on the same validated hardware and runtime. Assignment is prebound independently of outcomes. There is one durable atomic claim per start across both routes, and no pooling of platforms without Science's acceptance of comparability. Queues, pending submissions, leases, receipts and charges are reconciled before any recovery or route switch.
+- **Caps.** No budget increase. Each cap is enforced globally across all lanes and sites:
+  - engineering 64.096111 GPU-h displayed (exact seconds govern);
+  - production 260 GPU-h;
+  - refits 2 GPU-h;
+  - audits 48 CPU-h.
+
+  The worst-case outstanding liability is reserved atomically before dispatch. Actual charges are counted once. No new retry, double reservation or borrowing.
+- **Protection.** Use only eligible capacity, without displacing users. §4A jobs, services, storage, the relay and transfer headroom are protected. No administrator contact.
+- **Launch.** Once the applicable stage passes Science and the existing technical, PLAN, resource and isolation checks hold, it launches within scope without another routine owner vote, and eligible lanes are refilled as capacity permits. A STOP is never bypassed. Design review is distinct from stage acceptance.
+- **Checkpoint.** The first scheduled Coordinator review on 24 Dec 2026 (Berlin) records an internal checkpoint, as [registered](https://github.com/dowlingwong/Agent_paper_B/blob/dd326ebec2ba924770fd840baf46876ed2a9ce13/reports/20261224-checkpoint/CHECKPOINT_REGISTRATION.md). It is a review, not a STOP.
+- **Assignments.** Compute -75 add. 135 (A100 migration), Local -83 add. 2 (lanes, eviction, aggregate admission), Science `20261220-4f-a100-multicard-review`.
+
 #### B D.3c recovery
 
 Retain the [prior Linux STOP](https://github.com/dowlingwong/Agent_paper_B/blob/10d9b4a3f0e2641b83940f73ce5fedf4100b6c08/reports/20261215-10-linux-receipts-b-stop.md).
