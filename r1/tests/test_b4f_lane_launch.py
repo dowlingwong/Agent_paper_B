@@ -266,6 +266,7 @@ def _sealed_plan(tmp_path, span, useful_s=None, *, disabled_path=None, admit=Tru
     run_dir = tmp_path / f"containment-{next(_PLAN_IDS)}"
     run_dir.mkdir()
     plan = CT.make_plan(span, time.time(), job_argv=["b4f_job_wrapper"], release_argv=["true"],
+                        drain_argv=["true"],  # add. 93 F9: production needs a bound drain
                         T=useful_s, disabled_path=disabled_path)
     digest = CT.seal_plan(run_dir, plan)
     if admit:

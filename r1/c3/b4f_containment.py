@@ -257,18 +257,24 @@ class TreeTracker:
         self.seen: dict[int, str] = {}
         self.exclude = {os.getpid()}
 
+    def _same(self, pid: int) -> bool:
+        """add. 93 F7: a tracked pid counts only while its current start identity is the recorded one."""
+        ident = self.seen.get(pid)
+        return ident is None or start_identity(pid) == ident
+
     def snapshot(self) -> None:
         rows = process_table()
         children: dict[int, list[int]] = {}
         for pid, ppid, _ in rows:
             children.setdefault(ppid, []).append(pid)
         members = set()
-        stack = [self.root_pid] + list(self.seen)
+        # add. 93 F7: descend only from pids whose start identity still matches (never a reused pid)
+        stack = [p for p in [self.root_pid] + list(self.seen) if self._same(p)]
         if self.reaper_pid is not None:
             stack += children.get(self.reaper_pid, [])
         while stack:
             p = stack.pop()
-            if p in members or p in self.exclude:
+            if p in members or p in self.exclude or not self._same(p):
                 continue
             members.add(p)
             stack.extend(children.get(p, []))
@@ -316,18 +322,62 @@ def _is_zombie(pid: int) -> bool:
     return info is None or info[3] == 5  # SZOMB
 
 
+REAPED: dict[int, int] = {}  # add. 93 F6: wait status of every child reaped here, by pid
+
+
 def reap_children() -> None:
     while True:
         try:
-            pid, _ = os.waitpid(-1, os.WNOHANG)
+            pid, status = os.waitpid(-1, os.WNOHANG)
         except ChildProcessError:
             return
         if pid == 0:
             return
+        REAPED[pid] = status
+
+
+def child_status(pid: int) -> int | None:
+    """add. 93 F6: the wait status of our child ``pid`` (reaped here or now), or None while it runs."""
+    if pid in REAPED:
+        return REAPED[pid]
+    try:
+        got, status = os.waitpid(pid, os.WNOHANG)
+    except ChildProcessError:
+        return REAPED.get(pid)
+    if got == pid:
+        REAPED[pid] = status
+        return status
+    return None
+
+
+def exit_code(status: int | None) -> int | None:
+    """Exit code, or minus the signal number for a signalled child (as ``Popen.returncode``)."""
+    return None if status is None else os.waitstatus_to_exitcode(status)
+
+
+EMPTY_SCANS = 3  # add. 93 F1: consecutive fresh empty scans before a tree counts as gone
+
+
+def _sweep(tracker: TreeTracker, sig: int, until: float, clock: Callable[[], float]) -> list[int]:
+    """Fresh snapshot -> signal every live member, repeated until a fresh scan is empty (or ``until``)."""
+    while True:
+        reap_children()
+        tracker.snapshot()
+        alive = tracker.alive()
+        if not alive or clock() >= until:
+            return alive
+        tracker.signal_all(sig)
+        time.sleep(0.02)
 
 
 def terminate_tree(tracker: TreeTracker, clock: Callable[[], float] = time.time) -> dict[str, Any]:
-    """SIGTERM, GRACE_S, SIGKILL, confirm empty within ESCALATION_S."""
+    """SIGTERM, GRACE_S, then freeze and kill to a fixpoint, confirmed by fresh empty scans (add. 93 F1).
+
+    After the grace, every member is stopped (SIGSTOP) until a fresh scan finds no new member, so no
+    member can fork while the kill sweep runs; then SIGKILL is repeated over fresh scans until
+    ``EMPTY_SCANS`` consecutive fresh scans are empty, within ESCALATION_S. ``left`` always comes from a
+    fresh scan; ``empty`` is reported only after the consecutive empty scans.
+    """
     tracker.snapshot()
     t_start = clock()
     tracker.signal_all(signal.SIGTERM)
@@ -337,19 +387,37 @@ def terminate_tree(tracker: TreeTracker, clock: Callable[[], float] = time.time)
         if not tracker.alive():
             break
         time.sleep(0.05)
-    tracker.snapshot()
-    if tracker.alive():
-        tracker.signal_all(signal.SIGKILL)
-    while clock() < t_start + GRACE_S + ESCALATION_S:
+    end_by = t_start + GRACE_S + ESCALATION_S
+    frozen_n, sweeps = -1, 0
+    while clock() < end_by:  # freeze to a fixpoint: no new member appears between two scans
         reap_children()
-        if not tracker.alive():
+        tracker.snapshot()
+        alive = tracker.alive()
+        tracker.signal_all(signal.SIGSTOP)
+        sweeps += 1
+        if len(tracker.seen) == frozen_n or not alive:
             break
-        time.sleep(0.05)
+        frozen_n = len(tracker.seen)
+        time.sleep(0.01)
+    empty_scans, left = 0, []
+    while clock() < end_by:
+        left = _sweep(tracker, signal.SIGKILL, end_by, clock)
+        if left:
+            empty_scans = 0
+            continue
+        empty_scans += 1
+        if empty_scans >= EMPTY_SCANS:
+            break
+        time.sleep(0.02)
     reap_children()
-    left = tracker.alive()
+    tracker.snapshot()
+    left = tracker.alive()  # fresh
+    if left:
+        empty_scans = 0
     end = clock()
     # add. 92 proof standard: timestamped evidence (TERM at F; whole tree gone by F + 5).
-    return {"tracked": sorted(tracker.seen), "left": left, "empty": not left,
+    return {"tracked": sorted(tracker.seen), "left": left, "empty": not left and empty_scans >= EMPTY_SCANS,
+            "empty_scans": empty_scans, "freeze_sweeps": sweeps,
             "terminate_s": round(end - t_start, 3), "term_at": t_start, "confirmed_at": end}
 
 
@@ -367,19 +435,76 @@ def run_bounded(argv: tuple[str, ...], timeout_s: float) -> dict[str, Any]:
         return {"argv": list(argv), "rc": None, "ok": False, "error": repr(exc)}
 
 
-def settle(run_dir: Path, path: str, plan: Plan, digest: str, reason: str, term: dict[str, Any],
-           clock: Callable[[], float] = time.time) -> dict[str, Any]:
-    """Drain check, release, durable settlement (O_EXCL per path)."""
-    drain = run_bounded(plan.drain_argv, DRAIN_S)
-    drain["done_at"] = clock()  # add. 92: GPU drained by F + 15
+def armings(run_dir: Path, plan: Plan, digest: str) -> dict[str, Any]:
+    """add. 93 F4: the arming records of every enabled path, on this digest. Production needs both."""
+    out: dict[str, Any] = {}
+    for p in PATHS:
+        if p == plan.disabled_path:
+            out[p] = "disabled"
+            continue
+        try:
+            rec = json.loads((Path(run_dir) / f"armed.{p}.json").read_bytes())
+        except (OSError, ValueError):
+            out[p] = None
+            continue
+        out[p] = rec if isinstance(rec, dict) and rec.get("plan_sha256") == digest and rec.get("F") == plan.F \
+            else None
+    out["all_enabled_armed"] = all(out[p] is not None for p in PATHS)
+    return out
+
+
+def _release_once(run_dir: Path, path: str, plan: Plan, clock: Callable[[], float]) -> dict[str, Any]:
+    """add. 93 F8: exactly one release per run. The first path to claim ``release.claim`` (O_EXCL) runs
+    the bound release and records ``release.json`` (O_EXCL); a later path runs nothing and adopts that
+    record, waiting at most CONFIRM_S for it."""
+    run_dir = Path(run_dir)
+    try:
+        _write_excl(run_dir / "release.claim", _canon({"path": path, "pid": os.getpid(), "at": clock()}), 0o444)
+    except FileExistsError:
+        end = clock() + CONFIRM_S
+        while clock() < end:
+            try:
+                rec = json.loads((run_dir / "release.json").read_bytes())
+                return dict(rec, adopted_by=path)
+            except (OSError, ValueError):
+                time.sleep(0.05)
+        return {"ok": False, "adopted_by": path, "error": "release claimed by the other path, no record in time",
+                "done_at": clock()}
     release = run_bounded(plan.release_argv, CONFIRM_S)
     release["done_at"] = clock()  # add. 92: release confirmed by F + 18
+    release["claimed_by"] = path
+    _write_excl(run_dir / "release.json", _canon(release), 0o444)
+    return release
+
+
+def settle(run_dir: Path, path: str, plan: Plan, digest: str, reason: str, term: dict[str, Any],
+           clock: Callable[[], float] = time.time) -> dict[str, Any]:
+    """Drain check, exactly-once release, durable settlement (O_EXCL per path).
+
+    add. 93 F9: ``ok`` needs the whole tree confirmed gone, a recorded (non-skipped) drain, a confirmed
+    release, every phase inside its bound (TERM no later than F + JITTER_S, tree gone by TERM + 5, drain
+    by TERM + 15, release by TERM + 18) and the settlement within R. F4: and every enabled path armed."""
+    drain = run_bounded(plan.drain_argv, DRAIN_S)
+    drain["done_at"] = clock()  # add. 92: GPU drained by F + 15
+    release = _release_once(Path(run_dir), path, plan, clock)
     end = clock()
+    arms = armings(Path(run_dir), plan, digest)
+    t = term.get("term_at")
+    phases = {
+        "term_by_F": t is not None and t <= plan.F + JITTER_S,
+        "tree_gone_by_term+5": t is not None and bool(term.get("empty"))
+        and term.get("confirmed_at", math.inf) <= t + GRACE_S + ESCALATION_S + 1e-6,
+        "drain_recorded_by_term+15": t is not None and drain["ok"] and not drain.get("skipped")
+        and drain["done_at"] <= t + GRACE_S + ESCALATION_S + DRAIN_S + 1e-6,
+        "release_confirmed_by_term+18": t is not None and bool(release.get("ok"))
+        and release.get("done_at", math.inf) <= t + GRACE_S + ESCALATION_S + DRAIN_S + CONFIRM_S + 1e-6,
+    }
+    within_R = end + SKEW_BILLING_S <= plan.hard_end + 1e-9
     rec = {"schema": SETTLEMENT_SCHEMA, "path": path, "plan_sha256": digest, "reason": reason,
            "F": plan.F, "hard_end": plan.hard_end,
            "termination": term, "drain": drain, "release": release, "settled_at": end,
-           "within_R": end + SKEW_BILLING_S <= plan.hard_end + 1e-9,
-           "ok": bool(term.get("empty")) and drain["ok"] and release["ok"]}
+           "armings": arms, "phases": phases, "within_R": within_R,
+           "ok": all(phases.values()) and within_R and arms["all_enabled_armed"] and not term.get("error")}
     _write_excl(Path(run_dir) / f"settled.{path}.json", _canon(rec), 0o444)
     return rec
 
@@ -459,6 +584,8 @@ def admit(run_dir: Path, digest: str, *, production: bool = True) -> dict[str, A
     plan = load_plan(Path(run_dir), digest)
     if production and plan.disabled_path is not None:
         raise ContainmentError("proof-mode plan (a path disabled) is not admissible for production")
+    if production and not plan.drain_argv:
+        raise ContainmentError("a production plan needs a bound drain_argv (add. 93 F9)")
     if plan.disabled_path != "external":
         armed = json.loads((Path(run_dir) / "armed.external.json").read_bytes())
         if armed.get("plan_sha256") != digest:

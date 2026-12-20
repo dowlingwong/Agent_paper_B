@@ -25,6 +25,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from r1.c3 import b4f_containment as C  # noqa: E402
 
 PR_SET_CHILD_SUBREAPER = 36
+ARM_WAIT_S = 30.0  # add. 93 F4: a production job must arm path 1 within this bound (every T >= 95 s)
 
 
 def _subreaper() -> bool:
@@ -51,32 +52,52 @@ def main(argv: list[str]) -> int:
     admitted = run_dir / "admitted.json"
     while not admitted.exists():
         if time.time() >= F:
-            term = {"tracked": [], "left": [], "empty": True, "terminate_s": 0.0, "spawned": False}
+            now = time.time()
+            term = {"tracked": [], "left": [], "empty": True, "empty_scans": C.EMPTY_SCANS,
+                    "terminate_s": 0.0, "term_at": now, "confirmed_at": now, "spawned": False}
             C.settle(run_dir, "external", plan, digest, "not_admitted", term)
             return 0
         time.sleep(C.POLL_S)
-    out = open(run_dir / "job.out", "ab")
-    job = subprocess.Popen(list(plan.job_argv), start_new_session=True, close_fds=True,
-                           stdin=subprocess.DEVNULL, stdout=out, stderr=subprocess.STDOUT,
-                           env={**os.environ, "B4F_CONTAINMENT_RUN_DIR": str(run_dir),
-                                "B4F_CONTAINMENT_PLAN_SHA256": digest})
-    leader_start = C.start_identity(job.pid)
-    C._write_excl(run_dir / "job.external.json",
-                  C._canon({"leader_pid": job.pid, "leader_start": leader_start, "sid": job.pid}), 0o444)
-    tracker = C.TreeTracker(job.pid, job.pid, reaper_pid=me if reaper else None)
-    reason = "deadline"
-    while time.time() < F:
-        tracker.snapshot()
-        if job.poll() is not None:
-            reason = "leader_exit"
-            break
-        C.reap_children()
-        time.sleep(min(C.POLL_S, max(0.0, F - time.time())))
-    term = C.terminate_tree(tracker)
-    term["leader_rc"] = job.poll()
-    term["spawned"] = True
-    C.settle(run_dir, "external", plan, digest, reason, term)
-    return 0
+    # add. 93 F5: from admission on, every exit (spawn failure, any exception) ends in terminate ->
+    # drain -> release -> durable settlement, with the error recorded.
+    job, tracker, reason, error = None, None, "deadline", None
+    in_job_needed = plan.disabled_path is None  # production: path 1 must arm too (F4)
+    arm_by = min(F, time.time() + ARM_WAIT_S)
+    try:
+        out = open(run_dir / "job.out", "ab")
+        job = subprocess.Popen(list(plan.job_argv), start_new_session=True, close_fds=True,
+                               stdin=subprocess.DEVNULL, stdout=out, stderr=subprocess.STDOUT,
+                               env={**os.environ, "B4F_CONTAINMENT_RUN_DIR": str(run_dir),
+                                    "B4F_CONTAINMENT_PLAN_SHA256": digest})
+        tracker = C.TreeTracker(job.pid, job.pid, reaper_pid=me if reaper else None)
+        leader_start = C.start_identity(job.pid)
+        C._write_excl(run_dir / "job.external.json",
+                      C._canon({"leader_pid": job.pid, "leader_start": leader_start, "sid": job.pid}), 0o444)
+        while time.time() < F:
+            tracker.snapshot()
+            if C.child_status(job.pid) is not None:  # F6: never Popen.poll after a waitpid(-1)
+                reason = "leader_exit"
+                break
+            if in_job_needed and time.time() >= arm_by and not (run_dir / "armed.in_job.json").exists():
+                reason = "in_job_not_armed"  # F4: no useful work without both paths
+                break
+            C.reap_children()
+            time.sleep(min(C.POLL_S, max(0.0, F - time.time())))
+    except BaseException as exc:  # noqa: BLE001 - recorded in the settlement
+        reason, error = "watchdog_error", f"{type(exc).__name__}: {exc}"
+    finally:
+        if tracker is not None:
+            term = C.terminate_tree(tracker)
+        else:
+            now = time.time()
+            term = {"tracked": [], "left": [], "empty": True, "empty_scans": C.EMPTY_SCANS,
+                    "terminate_s": 0.0, "term_at": now, "confirmed_at": now}
+        term["spawned"] = job is not None
+        term["leader_rc"] = None if job is None else C.exit_code(C.child_status(job.pid))
+        if error is not None:
+            term["error"] = error
+        C.settle(run_dir, "external", plan, digest, reason, term)
+    return 0 if error is None else 1
 
 
 if __name__ == "__main__":

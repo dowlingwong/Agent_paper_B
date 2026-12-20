@@ -54,6 +54,7 @@ def _plan(tmp: Path, mode: str, disabled: str | None, T: float | None = None):
     argv = [sys.executable, "-B", str(script), mode, str(tmp / "pids"), str(REPO)]
     plan = C.make_plan("t27", time.time(), job_argv=argv, T=T,
                        release_argv=[sys.executable, "-c", f"open({str(marker)!r}, 'w').write('ok')"],
+                       drain_argv=[sys.executable, "-c", "pass"],  # add. 93 F9: a recorded drain
                        disabled_path=disabled, spans=TEST_SPANS)
     run = tmp / "run"
     run.mkdir()
