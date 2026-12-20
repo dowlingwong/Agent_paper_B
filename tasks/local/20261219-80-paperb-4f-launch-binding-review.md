@@ -465,3 +465,18 @@ Also read proof 1 and proof 2's evidence when Compute commits it. ACCEPT or NOT 
 ## Addendum 38 · 10:55 CET 20 Dec 2026 · Next: re-check A–F once on Compute's launcher fix tip
 
 The Coordinator revoked receipts 1 and 2. No GPU proof runs on `be3470c1a`. Compute -75 add. 108 fixes A–F in `b4f_proof_launch.py`. Re-run your add. 37 file unchanged plus Compute's launcher tests, once. If proof 1 or 2 had already been submitted, also apply your retroactive checks to its committed evidence. ACCEPT or NOT ACCEPT, with every finding listed at once.
+
+## Addendum 39 · 11:00 CET 20 Dec 2026 · The re-check scope adds the lane run-root creation
+
+Proof 1 failed before acquisition because no code creates `b4f/lanes/<lane_id>` (Compute 12cca11b1). There was zero GPU spend. The Coordinator ruled that `production_binder` creates it, under these conditions:
+- an exclusive `mkdir` (0700), with fsync of the parent, under the lanes-parent lock;
+- only when `durable_starts` is empty and no marker exists;
+- never recreated;
+- a missing root with start evidence is refused.
+
+Your single re-check (add. 38) now covers A–F **and** this creation. In particular:
+- that creating the root cannot itself become start evidence that blocks the lane;
+- that a pre-existing root, or a moved root, still refuses `first_k` re-selection;
+- the production path as well as the proof path.
+
+Use Compute's Ada CPU end-to-end bind run as Linux evidence. ACCEPT or NOT ACCEPT, with every finding listed at once.

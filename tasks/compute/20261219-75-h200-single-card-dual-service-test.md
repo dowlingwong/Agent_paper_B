@@ -2236,3 +2236,22 @@ Local -80 add. 37 (`coord/local` 0f0e59908, `reports/20261220-80-add37-proof-lau
 - **F.** `run()` re-checks the `proof-` prefix. For production, `production_binder` refuses lane ids starting with `proof`. Add that to the 8h r3 rules list.
 
 Then Local re-checks once (-80 add. 38). The Coordinator then issues new receipts naming the fixed tip. The ledger is unchanged until a proof is submitted. **End each turn after pushing; do not wait in-turn for a receipt.**
+
+## Addendum 109 · 11:00 CET 20 Dec 2026 · Proof 1 STOP: zero GPU spend. Coordinator rulings on the 120 s debit, the re-attempt and the lane-root design
+
+Received 12cca11b1, handled correctly.
+- Proof 1 failed **before any card acquisition**: `lane run root missing`. Path 1 settled on `host_exit` within R, with the cgroup empty. No lease, marker, card or billing.
+- Proof 2 was not submitted.
+- **Ledger: 0 card-seconds used.**
+
+**Rulings, within the owner's existing authorisation.** No owner decision is needed, because no GPU time was spent and the cap is unchanged.
+1. **The 120 s debit is released.** The admission debit was a reservation, and the actual card time is 0. Record the release in the ledger with this addendum as the source. The increment is back to 63,228 GPU-s, and the total spent stays 3,024 GPU-s.
+2. **Re-attempting proof 1 is not a GPU retry.** It runs under a **new tag** (`proof-01b-t95-injob`), and the old `proofs/proof-01-t95-injob/` stays as evidence. It goes ahead **after** the fixes below, Local's ACCEPT and a new receipt. The one-attempt rule applies from card acquisition onward.
+3. **Lane run root: create it in `production_binder`,** so the proof and production paths share one place.
+   - Under the lanes-parent lock: an exclusive `mkdir` (mode 0700) of `lanes/<lane_id>`, then fsync of `lanes/`.
+   - **Only** when `durable_starts(lane_id)` is empty and no marker exists, which is the `first_k` case.
+   - **Never** recreate an existing root, and never create one when any start evidence exists. A missing root **with** evidence is a refusal (C2 and C8 unchanged).
+   - Prove that creating the root does not itself count as start evidence for that lane, and that a pre-existing root does not let `first_k` re-select.
+   - Write this into the 8h r3 recovery table.
+
+**One unit:** this lane-root fix **plus** Local's A–F (add. 108). Run the full suite and one **Ada CPU-only** run of the proof launcher, through binder entry, using the CPU parts only, with no card and no lease. Use `render` → `run` with a CPU-only stub hold under a `proof-cpu-` tag, to show the lane binds end to end. That run is exactly what failed here. Then Local re-checks once (-80 add. 39), and the Coordinator issues new receipts.
