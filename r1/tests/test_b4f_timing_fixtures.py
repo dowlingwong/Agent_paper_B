@@ -18,6 +18,7 @@ import functools
 import hashlib
 import json
 import os
+import threading
 import time
 from pathlib import Path
 
@@ -49,6 +50,21 @@ class APITimeoutError(Exception):
     exceeds the client timeout (``transport_retry.py:108-109`` does not retry timeouts)."""
 
 
+class APIConnectionError(Exception):
+    """Stand-in with the OpenAI SDK class name: the proposer server went away (services released)."""
+
+
+class InternalServerError(Exception):
+    """Stand-in for the SDK status error left after the harness's bounded retries of an HTTP 503
+    (``transport_retry.py`` retries ``server_5xx`` three times, then re-raises the last error)."""
+    status_code = 503
+
+
+# add. 124: set by the fixture's release hook (the unit's bounded release stops the lane services).
+RELEASED = threading.Event()
+HANGING = threading.Event()  # set while an injected proposer call hangs
+
+
 def _arm_of(node_dir) -> str:
     parts = Path(node_dir).parts
     return parts[parts.index("search") + 1] if "search" in parts else "?"
@@ -75,7 +91,7 @@ def _worker_factory(node_dir, seed):
 
         def run_trial(self, proposal, node_spec, budget_index):
             plan = PLAN.get("worker", {})
-            time.sleep(plan.get("delay", 0.0))
+            time.sleep((plan.get("delay_by_arm") or {}).get(arm, plan.get("delay", 0.0)))
             if plan.get("arm") == arm and plan.get("index") == budget_index:
                 if plan.get("kind") == "stall":
                     time.sleep(plan["stall_s"])
@@ -96,7 +112,8 @@ def _worker_factory(node_dir, seed):
                 git_commit_before="b", git_commit_after="a")
 
         def run_trial_at_seed(self, proposal, node_spec, budget_index, *, train_seed, split_seed=None):
-            time.sleep(PLAN.get("worker", {}).get("delay", 0.0))
+            plan = PLAN.get("worker", {})
+            time.sleep((plan.get("delay_by_arm") or {}).get(arm, plan.get("delay", 0.0)))
             self.runs += 1
             rel, text, metric_name = self._apply(proposal, node_spec)
             h = int(hashlib.sha256(f"{text}|{train_seed}|{split_seed}".encode()).hexdigest()[:8], 16)
@@ -138,12 +155,24 @@ def _manager_factory(order, built):
         def propose_next_trial(*args, **kwargs):
             calls["n"] += 1
             plan = PLAN.get("manager", {})
-            time.sleep(plan.get("delay", 0.0))
+            time.sleep((plan.get("delay_by_arm") or {}).get(arm, plan.get("delay", 0.0)))
             if plan.get("arm") == arm and plan.get("call") == calls["n"]:
                 if plan["kind"] == "stall":
                     time.sleep(plan["stall_s"])
                 elif plan["kind"] == "timeout":
                     raise APITimeoutError("Request timed out (injected)")
+                elif plan["kind"] == "http_5xx_exhausted":  # add. 124: retries exhausted on 503
+                    raise InternalServerError("Error code: 503 (injected, after 3 attempts)")
+                elif plan["kind"] == "refused_retry":  # add. 124: the send reservation refused a retry
+                    from r1.c3 import b4f_proposals as P
+                    raise P.RefusedRetry({"injected": True})
+                elif plan["kind"] == "hang_until_release":
+                    # add. 124: no client request timeout in the pinned stack (timeout=None); the call
+                    # waits until the unit's bounded release stops the services, then the connection drops.
+                    HANGING.set()
+                    if not RELEASED.wait(plan.get("max_wait_s", 30.0)):
+                        raise AssertionError("fixture: the release never came")
+                    raise APIConnectionError("Connection error (services released, injected)")
             return inner(*args, **kwargs)
 
         manager.propose_next_trial = propose_next_trial
@@ -195,6 +224,8 @@ def _fingerprint(attempt_root: Path, attempt_id: str, unit_id: str, terminal: di
             "proposer_errors": term.get("proposer_errors"),
             "decisions_sha256": _digest(decisions), "n_decisions": len(decisions),
             "failed_invalid": sum(1 for d in decisions if d[1] == "failed_invalid"),
+            "n_keeps": sum(1 for d in decisions if d[1] == "keep"),  # add. 124: keeps
+            "opportunities": [d[0] for d in decisions],  # add. 124: the budget-index sequence
             "actions_sha256": _digest(actions), "n_actions": len(actions),
             "audit_status": audit.get("status"),
             "audit_gains_sha256": _digest(audit.get("audit_raw_gains")),
@@ -218,7 +249,8 @@ def _fingerprint(attempt_root: Path, attempt_id: str, unit_id: str, terminal: di
 
 DECISION_KEYS = ("ran", "status", "stop_class", "retry_allowed", "ended_on", "endpoint_status", "counts",
                  "sidecar_calls_attempted", "fallback_calls", "proposer_errors", "decisions_sha256",
-                 "n_decisions", "failed_invalid", "actions_sha256", "n_actions", "audit_status",
+                 "n_decisions", "failed_invalid", "n_keeps", "opportunities", "actions_sha256", "n_actions",
+                 "audit_status",
                  "audit_gains_sha256", "final_config_sha256")
 
 
@@ -234,10 +266,16 @@ def _compare(base: dict, other: dict) -> dict:
     return out
 
 
-def run_unit(tmp_path: Path, plan: dict, *, sidecar=None, probe=None) -> dict:
-    """One matched four-arm start; ``plan`` injects proposer/worker delays or failures."""
+def run_unit(tmp_path: Path, plan: dict, *, sidecar=None, probe=None, monitor_interval_s=None) -> dict:
+    """One matched four-arm start; ``plan`` injects proposer/worker delays or failures.
+
+    add. 124: ``monitor_interval_s`` starts the runner's own watchdog loop (as the job wrapper's
+    heartbeat loop does), so a deadline can fire inside a running arm; its stop hook releases the
+    unit, and the fixture's primary release sets ``RELEASED`` (the lane services are stopped)."""
     PLAN.clear()
     PLAN.update(plan)
+    RELEASED.clear()
+    HANGING.clear()
     sidecar = sidecar or {}
     roster = R.build_roster(n=14)
     row = next(r for r in roster["starts"] if r["task"] == TASK)
@@ -293,7 +331,7 @@ def run_unit(tmp_path: Path, plan: dict, *, sidecar=None, probe=None) -> dict:
         storage_state_path=tmp_path / "storage.json", refit_state_path=refit_state,
         audit_state_path=tmp_path / "audit.json", weight_gate_state_path=tmp_path / "weight_gate.json",
         weight_gate_inputs=weight_inputs,
-        release_primary=lambda unit, reason: {"released": True, "channel": "primary"},
+        release_primary=lambda unit, reason: (RELEASED.set(), {"released": True, "channel": "primary"})[1],
         release_fallback=lambda unit, reason: {"released": True, "channel": "fallback"},
         arm_executor=E.arm_executor, audit_executor=E.audit_executor, executor_config=config,
         deadman_poll_interval_s=0.05,
@@ -304,17 +342,21 @@ def run_unit(tmp_path: Path, plan: dict, *, sidecar=None, probe=None) -> dict:
                  host_free_entries={"c03-001-175.gridka.de": 2_000_000},
                  now=time.monotonic(), acquired_at=time.monotonic())
     raised = None
+    if monitor_interval_s is not None:
+        runner.start_monitor(monitor_interval_s)
     try:
         terminal = runner.execute()
     except BR.B4FRunnerError as exc:
         raised = f"{type(exc).__name__}: {exc}"
         terminal = dict(runner.terminal or {})
     finally:
+        if monitor_interval_s is not None:
+            runner.stop_monitor()
         for server in servers:
             server.stop()
         PLAN.clear()
     fp = _fingerprint(attempt_root, attempt_id, unit_id, terminal, order)
-    fp.update(order=order, managers_built=built, runner_raised=raised,
+    fp.update(order=order, managers_built=built, runner_raised=raised, release_called=RELEASED.is_set(),
               budget_stop_reason=runner.budget.state.get("stop_reason"),
               budget_uncertain_card_s=runner.budget.state.get("uncertain_card_seconds"))
     return fp
