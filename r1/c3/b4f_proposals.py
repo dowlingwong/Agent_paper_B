@@ -12,10 +12,83 @@ import json
 LIMIT = 1024
 LIMIT_KEYS = frozenset({"max_tokens", "max_completion_tokens", "n_predict", "max_new_tokens"})
 
+# add. 83 item 3: the joint prompt/decode bound, retries included (full-context reservation).
+# Manager model of the priced quote (8h r3 quote.py), in integer nanoseconds per arm:
+#   0.301912 n + 0.001358400 X + 0.028934645 Y      (n sends, X prompt, Y generated tokens)
+CONTEXT = 32768           # proposer context per slot (x + y <= CONTEXT; bound in the server flags)
+CALLS = 80                # matched manager-call cap per arm (20/80/80)
+NS_PER_SEND = 301_912_000
+NS_PER_PROMPT_TOKEN = 1_358_400
+NS_PER_GENERATED_TOKEN = 28_934_645
+
+
+def send_cost_ns(x, y):
+    """Modelled manager time of one send with ``x`` prompt and ``y`` generated tokens."""
+    return NS_PER_SEND + NS_PER_PROMPT_TOKEN * x + NS_PER_GENERATED_TOKEN * y
+
+
+# Decode is dearer than prompt, so over {x + y <= CONTEXT, 0 <= y <= LIMIT} the maximum is at
+# y = LIMIT, x = CONTEXT - LIMIT: any send costs at most WORST_SEND_NS, whether or not it is answered.
+assert NS_PER_GENERATED_TOKEN > NS_PER_PROMPT_TOKEN
+WORST_SEND_NS = send_cost_ns(CONTEXT - LIMIT, LIMIT)
+# = quote.py manager(80, 80*32768 - 80*1024, 80*1024): X = 2,539,520, Y = 81,920 (the priced arm).
+ARM_BUDGET_NS = CALLS * WORST_SEND_NS
+
 
 def check(ok):
     if not ok:
         raise ValueError("invalid §4F proposal trace")
+
+
+class SendReservation:
+    """Per-arm full-context reservation over every send, transport retries included (add. 83 item 3).
+
+    Each send is charged ``WORST_SEND_NS`` before it may leave; an answered send is re-charged at its
+    actual ``send_cost_ns(x, y)`` from the sealed usage (never more); an unanswered send keeps the
+    worst case. A send is refused (``BudgetStop("proposal_send_reservation")``) unless
+    ``spent + WORST_SEND_NS * (CALLS - completed) <= ARM_BUDGET_NS`` and ``completed < CALLS``.
+    Invariant: ``spent + WORST_SEND_NS * (calls still to start) <= ARM_BUDGET_NS``, so the modelled
+    manager time of all sends of the arm never exceeds the priced arm (X <= 2,539,520 and
+    Y <= 81,920 in the linear model). A first send always fits; a retry needs slack left by earlier
+    answered calls that cost less than the worst case.
+    """
+
+    def __init__(self):
+        self.spent_ns = 0
+        self.completed = 0  # calls that ended: answered, or abandoned with no answer
+        self.sends = 0
+        self.open_sends = 0  # sends of the call in progress
+        self.refusals = 0
+
+    def reserve(self):
+        if self.completed >= CALLS or self.spent_ns + WORST_SEND_NS * (CALLS - self.completed) > ARM_BUDGET_NS:
+            self.refusals += 1
+            from r1.c3.a4_campaign_runner import BudgetStop
+            raise BudgetStop("proposal_send_reservation")
+        self.spent_ns += WORST_SEND_NS
+        self.sends += 1
+        self.open_sends += 1
+
+    def answered(self, x, y):
+        check(self.open_sends >= 1 and type(x) is int and type(y) is int)
+        check(x > 0 and 0 <= y <= LIMIT and x + y <= CONTEXT)
+        self.spent_ns += send_cost_ns(x, y) - WORST_SEND_NS
+        self.open_sends = 0
+        self.completed += 1
+
+    def abandoned(self):
+        """The call ended without an answer: its sends stay charged at the worst case."""
+        if self.open_sends:
+            self.open_sends = 0
+            self.completed += 1
+
+    def snapshot(self):
+        return dict(spent_ns=self.spent_ns, completed=self.completed, sends=self.sends,
+                    open_sends=self.open_sends, refusals=self.refusals,
+                    worst_send_ns=WORST_SEND_NS, arm_budget_ns=ARM_BUDGET_NS,
+                    within_budget=self.spent_ns + WORST_SEND_NS * max(0, CALLS - self.completed
+                                                                      - (1 if self.open_sends else 0))
+                    <= ARM_BUDGET_NS)
 
 
 def serialize(template):
@@ -93,7 +166,9 @@ def consume(template, wire, response, validate):
     check(reason in ("stop", "length"))
     usage = body["usage"]
     x, y = usage["prompt_tokens"], usage["completion_tokens"]
-    check(type(x) is int and type(y) is int and x > 0 and 0 < y <= LIMIT and x+y <= 32768)
+    # 0 <= y as in the live client (OptionBChat); a length stop has y > 0 by construction
+    check(type(x) is int and type(y) is int and x > 0 and 0 <= y <= LIMIT and x+y <= CONTEXT)
+    check(reason != "length" or y > 0)
     check(usage.get("total_tokens", x+y) == x+y)
     text = choice["message"]["content"]
     check(type(text) is str)
@@ -102,11 +177,34 @@ def consume(template, wire, response, validate):
                       request_sha256=sha256(wire).hexdigest())
 
 
-def replay(rows, render, validate, expected_calls, expected_seal):
-    """Recompute blinded per-campaign counters from the sealed ordered raw stream."""
-    check(type(expected_calls) is int and 0 <= expected_calls <= 80 and len(rows) == expected_calls)
+def _replay_attempts(attempts, answered_wire=None, answered_raw=None):
+    """Every sealed send of one call: 1,024 on the wire; only the last may be answered (200)."""
+    check(isinstance(attempts, list))
+    for k, a in enumerate(attempts):
+        check(isinstance(a, dict))
+        ingress_guard(bytes.fromhex(a["wire"]), LIMIT)
+        last = k == len(attempts) - 1
+        if answered_wire is not None and last:
+            check(a["status"] == 200 and a["wire"] == answered_wire and a["raw"] == answered_raw)
+        else:
+            check(a["status"] != 200)  # no free retry after an answer, a length stop included
+    return len(attempts)
+
+
+def replay(rows, render, validate, expected_calls, expected_seal, failed=()):
+    """Recompute blinded per-campaign counters from the sealed ordered raw stream.
+
+    Add. 83 item 3: the 1,024 limit is re-checked on every sealed send (retries included); a length
+    stop yields no edit and no worker; rates use the r5 denominator (answered + failed calls); the
+    joint prompt/decode bound is recomputed from the sends (``spent_ns <= ARM_BUDGET_NS``).
+    """
+    failed = list(failed)
+    check(type(expected_calls) is int and 0 <= expected_calls and len(rows) == expected_calls)
+    attempted = expected_calls + len(failed)
+    check(attempted <= CALLS)
     chain = sha256(b"b4f-option-b-v1")
     totals = dict(prompt=0, generated=0, length=0, invalid=0)
+    sends, spent = 0, 0
     for i, row in enumerate(rows):
         check(type(row["index"]) is int and row["index"] == i)
         wire = bytes.fromhex(row["wire"])
@@ -114,12 +212,24 @@ def replay(rows, render, validate, expected_calls, expected_seal):
         check(row["edit"] == edit)
         if edit is None:
             check(row["worker"] is False)
+        n = 1 if "attempts" not in row else _replay_attempts(row["attempts"], row["wire"],
+                                                             row["response"]["raw"])
+        sends += n
+        spent += (n - 1) * WORST_SEND_NS + send_cost_ns(counts["prompt"], counts["generated"])
         for key in totals:
             totals[key] += counts[key]
         chain.update(sha256(json.dumps(row, sort_keys=True, allow_nan=False).encode()).digest())
     check(chain.hexdigest() == expected_seal)
-    return dict(totals, calls=expected_calls,
-                **{k+"_rate": totals[k]/expected_calls if expected_calls else None
+    for f in failed:
+        n = _replay_attempts(f["attempts"])
+        check(int(f["transport_attempts"]) == n)
+        sends += n
+        spent += n * WORST_SEND_NS
+    check(spent <= ARM_BUDGET_NS)
+    return dict(totals, calls=expected_calls, attempted_calls=attempted, failed_calls=len(failed),
+                sends=sends, retries=sends - expected_calls - sum(1 for f in failed if f["attempts"]),
+                spent_ns=spent, arm_budget_ns=ARM_BUDGET_NS,
+                **{k+"_rate": totals[k]/attempted if attempted else None
                    for k in ("length", "invalid")})
 
 
@@ -165,6 +275,9 @@ class WireTap:
         self.attempts = []
         self.pending = None
         self.refused = None
+        # add. 83 item 3: when set (by OptionBChat), each send needs one permit, granted only after
+        # the send was reserved; an SDK-internal resend without a permit is refused before the socket.
+        self.permits = None
 
     def abandon(self):
         """After a transport error: keep the sent bytes of an unanswered attempt, clear the slot."""
@@ -177,10 +290,13 @@ class WireTap:
         wire = request.content
         try:
             check(self.pending is None and type(wire) is bytes)
+            check(self.permits is None or self.permits > 0)
             ingress_guard(wire, self.limit)
         except ValueError as exc:
             self.refused = self.refused or repr(exc)
             raise
+        if self.permits is not None:
+            self.permits -= 1
         self.pending = wire
         self.attempts.append(dict(wire=wire, status=None, raw=None, dropped=False))
 
@@ -277,8 +393,10 @@ class OptionBChat:
     the wire and raises before anything reaches the parser.
     """
 
-    def __init__(self, inner, sink, *, tap=None, attach=None):
+    def __init__(self, inner, sink, *, tap=None, attach=None, reservation=None):
         self._tap = tap if tap is not None else WireTap()
+        self._tap.permits = 0  # add. 83 item 3: every send needs a reservation first
+        self._reservation = reservation if reservation is not None else SendReservation()
         self._inner = (attach or tap_client)(limit_chat_model(inner), self._tap)
         self._sink = sink
         self._sealed = 0  # attempts already sealed into a call record
@@ -292,9 +410,12 @@ class OptionBChat:
     def invoke(self, messages, **kwargs):
         check(not kwargs.keys() & LIMIT_KEYS)
         tap, start = self._tap, len(self._tap.exchanges)
+        self._reservation.reserve()  # BudgetStop before anything is sent when it does not fit
+        tap.permits = 1
         try:
             response = self._inner.invoke(messages, **kwargs)
         except Exception as exc:
+            tap.permits = 0
             if tap.refused:  # the SDK may wrap the hook's refusal; never let it look like transport
                 raise ValueError(f"§4F ingress guard refused the request: {tap.refused}") from exc
             tap.abandon()  # a transport failure; the harness's bounded retry may call invoke again
@@ -315,6 +436,7 @@ class OptionBChat:
             # which raises LengthFinishReasonError on ``finish_reason == "length"`` before any
             # message exists. Option (b) makes that an invalid call, decided from the raw bytes.
             response = _length_stop_message(sent["raw"])
+        tap.permits = 0
         new = tap.exchanges[start:]
         check(tap.refused is None and tap.pending is None and len(new) == 1)
         sent, = new
@@ -328,6 +450,7 @@ class OptionBChat:
         check(reason == choice.get("finish_reason") and _same(x, usage.get("prompt_tokens"))
               and _same(y, usage.get("completion_tokens")))
         check(type(x) is int and type(y) is int and x > 0 and 0 <= y <= LIMIT)
+        self._reservation.answered(x, y)  # x + y <= CONTEXT, else the call is refused here
         invalid = reason != "stop"
         # every transport attempt of this call, failed ones first, the answered one last (N1)
         attempts = self.take_unsealed()
@@ -387,10 +510,12 @@ def manager_class():
             self.proposal_calls = []
             self.failed_call_attempts = []  # sealed attempts of calls that never got an answer
             self._option_b_chats = []
+            self.send_reservation = SendReservation()  # add. 83 item 3: one per arm (manager)
 
         def _resolve_llm(self, seed=None):
             check(self._injected_llm is None)
-            chat = OptionBChat(super()._resolve_llm(seed=seed), self.option_b_responses)
+            chat = OptionBChat(super()._resolve_llm(seed=seed), self.option_b_responses,
+                               reservation=self.send_reservation)
             self._option_b_chats.append(chat)
             return chat
 
@@ -402,19 +527,23 @@ def manager_class():
                 proposal = super().propose_next_trial(
                     status, memory_context, node_spec,
                     revision_feedback=revision_feedback, revision_attempt=revision_attempt)
-            except Exception as exc:
+            except BaseException as exc:  # BudgetStop (the send reservation) is a BaseException
                 # N1: a call with no answered attempt leaves no call record; seal what was sent.
+                answered = len(self.option_b_responses) > start
                 lost = [a for chat in self._option_b_chats[chats:] for a in chat.take_unsealed()]
-                if lost:
+                self.send_reservation.abandoned()
+                if lost or not answered:
                     self.failed_call_attempts.append(dict(
                         budget_index=int(status.budget_index),
                         revision=revision_feedback is not None,
-                        error=type(exc).__name__, transport_attempts=len(lost), attempts=lost))
+                        error=type(exc).__name__, transport_attempts=len(lost), attempts=lost,
+                        answered=answered, reservation=self.send_reservation.snapshot()))
                 raise
             responses = self.option_b_responses[start:]
             check(len(responses) == 1)
             record = dict(responses[0], budget_index=int(status.budget_index),
-                          revision=revision_feedback is not None, index=len(self.proposal_calls))
+                          revision=revision_feedback is not None, index=len(self.proposal_calls),
+                          reservation=self.send_reservation.snapshot())
             record["invalid_proposal"] = record["invalid_call"] or _manager_invalid(proposal)
             self.proposal_calls.append(record)
             return apply_call_record(proposal, record)
@@ -429,19 +558,68 @@ def option_b_manager(manifest, seed, repetition):
                            repetition=int(repetition), proposal_schema=manifest.proposal_schema)
 
 
-def call_summary(calls):
-    """Per-arm token use, length and invalid rates with explicit denominators (no outcomes)."""
-    n = len(calls)
-    summary = dict(limit=LIMIT, denominator="proposal calls answered by the proposer", calls=n,
-                   prompt_tokens=sum(c["prompt_tokens"] for c in calls),
-                   generated_tokens=sum(c["completion_tokens"] for c in calls),
-                   length=sum(bool(c["length"]) for c in calls),
-                   invalid=sum(bool(c["invalid_call"]) for c in calls),
-                   invalid_proposals=sum(bool(c["invalid_proposal"]) for c in calls),
-                   revisions=sum(bool(c["revision"]) for c in calls))
-    summary.update(length_rate=summary["length"]/n if n else None,
-                   invalid_rate=summary["invalid"]/n if n else None,
-                   invalid_proposal_rate=summary["invalid_proposals"]/n if n else None,
-                   records_sha256=sha256(json.dumps(list(calls), sort_keys=True,
-                                                    allow_nan=False).encode()).hexdigest())
+DENOMINATOR = "attempted proposal calls (answered + failed); prediction r5 §2"
+
+
+def _sends(record):
+    attempts = record.get("attempts")
+    if isinstance(attempts, list):
+        check(int(record.get("transport_attempts", len(attempts))) == len(attempts))
+        return attempts
+    return None
+
+
+def call_summary(calls, failed=(), reservation=None):
+    """Per-arm (blinded) accounting with the r5 denominator: **all attempted proposal calls**.
+
+    attempted = answered + failed. A failed call got no answer: a transport loss or an HTTP error
+    after the bounded retries, or a send refused by the reservation (0 sends). Sends are transport
+    attempts; retries are sends beyond the first of a call. Length stops and all invalid proposals
+    (a length stop counted once) are divided separately by the attempted calls; rates are
+    undefined (None) at 0 attempted calls. Every answered call must carry integer usage: missing
+    usage raises, so nothing can be certified from it (add. 83 item 3).
+    """
+    calls, failed = list(calls), list(failed)
+    for c in calls:
+        check(type(c.get("prompt_tokens")) is int and type(c.get("completion_tokens")) is int)
+        check(c["prompt_tokens"] > 0 and 0 <= c["completion_tokens"] <= LIMIT)
+        check(c.get("max_tokens", LIMIT) == LIMIT)
+    answered, n_failed = len(calls), len(failed)
+    attempted = answered + n_failed
+    sends = [int(c.get("transport_attempts", 1)) for c in calls]
+    failed_sends = [int(f["transport_attempts"]) for f in failed]
+    check(all(s >= 1 for s in sends) and all(s >= 0 for s in failed_sends))
+    all_attempts = [a for r in calls + failed for a in (_sends(r) or [])]
+    summary = dict(
+        limit=LIMIT, denominator=DENOMINATOR,
+        attempted_calls=attempted, answered_calls=answered, failed_calls=n_failed,
+        calls=answered,  # kept for older readers: answered calls
+        sends=sum(sends) + sum(failed_sends),
+        retries=sum(s - 1 for s in sends) + sum(max(0, s - 1) for s in failed_sends),
+        failed_call_sends=sum(failed_sends),
+        refused_before_send=sum(1 for s in failed_sends if s == 0),
+        http_error_sends=sum(1 for a in all_attempts if a.get("status") not in (None, 200)),
+        dropped_sends=sum(1 for a in all_attempts if a.get("dropped")),
+        prompt_tokens=sum(c["prompt_tokens"] for c in calls),
+        generated_tokens=sum(c["completion_tokens"] for c in calls),
+        length=sum(bool(c["length"]) for c in calls),
+        invalid=sum(bool(c["invalid_call"]) for c in calls),
+        invalid_proposals=sum(bool(c["invalid_proposal"]) for c in calls),
+        revisions=sum(bool(c["revision"]) for c in calls),
+        usage_complete=True)
+    summary.update(length_rate=summary["length"]/attempted if attempted else None,
+                   invalid_rate=summary["invalid"]/attempted if attempted else None,
+                   invalid_proposal_rate=summary["invalid_proposals"]/attempted if attempted else None,
+                   failed_call_rate=n_failed/attempted if attempted else None,
+                   records_sha256=sha256(json.dumps(calls, sort_keys=True,
+                                                    allow_nan=False).encode()).hexdigest(),
+                   failed_records_sha256=sha256(json.dumps(failed, sort_keys=True,
+                                                           allow_nan=False).encode()).hexdigest())
+    if reservation is not None:
+        # every send was reserved (a reservation may exceed the sends when nothing left the client)
+        check(reservation["sends"] >= summary["sends"] and reservation["within_budget"] is True)
+        # a call refused by the reservation before any send never opened, so it never completed
+        check(reservation["open_sends"] == 0
+              and reservation["completed"] == attempted - summary["refused_before_send"])
+        summary["reservation"] = dict(reservation)
     return summary

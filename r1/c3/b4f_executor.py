@@ -1366,7 +1366,8 @@ def arm_executor(*, campaign_id: str, arm: str, index: int, attempt_id: str,
     if not worker_accounting["meters_agree"] and status == "COMPLETE":
         status, retry_allowed, stop_class, error = "STOP", False, "worker_accounting", "B4FWorkerAccounting"
     proposal_calls = None
-    calls = getattr(runtime_state.get("proposal_manager"), "proposal_calls", None)
+    manager = runtime_state.get("proposal_manager")
+    calls = getattr(manager, "proposal_calls", None)
     if calls is not None:
         calls_path = consumers.search_write(campaign_id, search_root / "proposal_calls.jsonl")
         with calls_path.open("w", encoding="utf-8") as handle:
@@ -1374,11 +1375,8 @@ def arm_executor(*, campaign_id: str, arm: str, index: int, attempt_id: str,
                 handle.write(json.dumps(call, sort_keys=True, allow_nan=False) + "\n")
             handle.flush()
             os.fsync(handle.fileno())
-        proposal_calls = dict(P.call_summary(calls), path=str(calls_path),
-                              file_sha256=_sha256_file(calls_path))
         # add. 76 N1: attempts of calls that never got an answer are sealed beside the calls.
-        failed = list(getattr(runtime_state.get("proposal_manager"), "failed_call_attempts", None)
-                      or [])
+        failed = list(getattr(manager, "failed_call_attempts", None) or [])
         failed_path = consumers.search_write(campaign_id,
                                              search_root / "proposal_failed_attempts.jsonl")
         with failed_path.open("w", encoding="utf-8") as handle:
@@ -1386,8 +1384,20 @@ def arm_executor(*, campaign_id: str, arm: str, index: int, attempt_id: str,
                 handle.write(json.dumps(item, sort_keys=True, allow_nan=False) + "\n")
             handle.flush()
             os.fsync(handle.fileno())
+        # add. 83 item 3: r5 denominator (attempted calls), send/retry reconciliation, reservation.
+        reservation = getattr(manager, "send_reservation", None)
+        try:
+            proposal_calls = dict(
+                P.call_summary(calls, failed,
+                               None if reservation is None else reservation.snapshot()),
+                certifiable=True)
+        except (ValueError, KeyError, TypeError) as exc:  # missing usage / unreconciled sends
+            proposal_calls = dict(certifiable=False, accounting_error=f"{type(exc).__name__}: {exc}")
+            if status == "COMPLETE":
+                status, retry_allowed, stop_class, error = (
+                    "STOP", False, "proposal_accounting", "B4FProposalAccounting")
+        proposal_calls.update(path=str(calls_path), file_sha256=_sha256_file(calls_path))
         proposal_calls.update(
-            failed_calls=len(failed),
             failed_call_transport_attempts=sum(int(i["transport_attempts"]) for i in failed),
             answered_call_transport_attempts=sum(int(c.get("transport_attempts", 1)) for c in calls),
             failed_attempts_path=str(failed_path),

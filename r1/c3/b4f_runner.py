@@ -67,10 +67,11 @@ PINNED_LAUNCH_HOOKS = {
 # ae158f3f9090632b4c21bbdefe853e9d423c926b7c57ff8caebe55b16f0cb3cb, the add. 75 value
 # 0b18c777ec4b2206ea6bd7a98a20b8a09e3ec6f4e3b2c4b857ab12b9fda9a110 and the add. 76 value
 # b8aa2e875984a613ab863ddc4ed5b308b95bd1d428b2a9e3942aed3672479e42, the add. 80 value
-# c609d31d14d82dc7a556e34c13c59be06933f03c50066031c0728d401d07a578.
-# Addendum 82 C7: complete four-file OpenML map and the bound map digest.
+# c609d31d14d82dc7a556e34c13c59be06933f03c50066031c0728d401d07a578, the add. 82 value
+# f2086cbd6b1deda368f048d42dbff50939d3ae7a54859c0465ca441e6cd7f25c.
+# Addendum 83 item 3: r5 attempted-call denominator, send reservation, accounting STOP.
 PINNED_EXECUTOR_MODULE_SHA256 = (
-    "f2086cbd6b1deda368f048d42dbff50939d3ae7a54859c0465ca441e6cd7f25c")
+    "c5eed2f974b6d325ae27cfabf0545c5315642240dd4f28eab03b43ea43bb4bfc")
 PINNED_LAUNCH_HOOK_IDENTITIES = {
     "arm_executor": {
         "spec": PRODUCTION_ARM_EXECUTOR,

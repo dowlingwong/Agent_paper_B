@@ -248,10 +248,22 @@ def test_untapped_client_fails_closed():
     assert sink == []
 
 
+def slack():
+    """A reservation after two cheap answered calls: their slack pays for one retry (add. 83 item 3).
+
+    One cheap call leaves WORST_SEND_NS - cost < WORST_SEND_NS of slack, not enough for a retry.
+    """
+    res = P.SendReservation()
+    for _ in range(2):
+        res.reserve()
+        res.answered(1000, 100)
+    return res
+
+
 def test_transport_retry_keeps_unanswered_attempt():
     sink, chat = [], Chat([Msg(GOOD, "stop")], [])
     chat.lose_responses = 1
-    bchat = P.OptionBChat(chat, sink)
+    bchat = P.OptionBChat(chat, sink, reservation=slack())
     with pytest.raises(TransportError):
         bchat.invoke(["m"])
     assert sink == [] and len(bchat._tap.unanswered) == 1 and bchat._tap.pending is None
@@ -529,7 +541,7 @@ def test_r3_baseline_agrees_and_revision_records_explain_repeated_synthetic(tmp_
 def test_n1_dropped_attempt_is_sealed_in_the_call_record():
     sink, chat = [], Chat([Msg(GOOD, "stop")], [])
     chat.lose_responses = 1
-    bchat = P.OptionBChat(chat, sink)
+    bchat = P.OptionBChat(chat, sink, reservation=slack())
     with pytest.raises(TransportError):
         bchat.invoke(["m"])
     bchat.invoke(["m"])  # the harness's bounded transport retry
@@ -571,6 +583,35 @@ def test_n1_call_with_no_answer_is_sealed_by_the_manager(monkeypatch):
     assert failed["budget_index"] == 3 and failed["transport_attempts"] == 1
     assert failed["attempts"][0]["dropped"] is True
     assert json.loads(bytes.fromhex(failed["attempts"][0]["wire"]))["max_tokens"] == 1024
+
+
+def test_add83_reservation_refusal_sends_nothing_and_is_an_attempted_call(monkeypatch):
+    from r1.c3.a4_campaign_runner import BudgetStop
+    mgr, sent = _manager(monkeypatch, [Msg(GOOD, "stop"), Msg(GOOD, "stop")])
+    ok = mgr.propose_next_trial(_status(0), None, NODE)
+    assert ok.extra["llm_call"]["reservation"]["sends"] == 1
+    res = mgr.send_reservation
+    res.spent_ns = P.ARM_BUDGET_NS - P.WORST_SEND_NS * (P.CALLS - res.completed) + 1  # no room left
+    with pytest.raises(BudgetStop, match="proposal_send_reservation"):
+        mgr.propose_next_trial(_status(1), None, NODE)
+    assert len(sent) == 1  # the refused call never reached the transport
+    failed, = mgr.failed_call_attempts
+    assert failed["transport_attempts"] == 0 and failed["answered"] is False
+    assert failed["error"] == "BudgetStop" and failed["reservation"]["refusals"] == 1
+    res.spent_ns -= 1  # restore a state that is within the budget for the reconciliation
+    s = P.call_summary(mgr.proposal_calls, mgr.failed_call_attempts, res.snapshot())
+    assert (s["attempted_calls"], s["answered_calls"], s["refused_before_send"], s["sends"]) == (2, 1, 1, 1)
+
+
+def test_add83_manager_answered_calls_reconcile_with_the_reservation(monkeypatch):
+    mgr, sent = _manager(monkeypatch, [Msg(GOOD, "stop"), Msg(GOOD, "length", y=1024), Msg("x", "stop")])
+    for i in range(3):
+        mgr.propose_next_trial(_status(i), None, NODE)
+    s = P.call_summary(mgr.proposal_calls, mgr.failed_call_attempts, mgr.send_reservation.snapshot())
+    assert (s["attempted_calls"], s["sends"], s["retries"], s["length"], s["invalid_proposals"]) == (3, 3, 0, 1, 2)
+    assert s["reservation"]["completed"] == 3 and s["reservation"]["within_budget"]
+    assert s["reservation"]["spent_ns"] == sum(P.send_cost_ns(c["prompt_tokens"], c["completion_tokens"])
+                                               for c in mgr.proposal_calls)
 
 
 # ------------------------- real-object finding (add. 79): SDK-raised length stop and HTTP status errors
@@ -642,7 +683,8 @@ def test_other_sdk_error_after_a_200_is_not_turned_into_an_invalid_call():
 def test_http_status_error_keeps_the_sdk_error_and_its_attempt():
     sink = []
     bad = Msg("", "stop", raw=b'{"error":{"code":503}}')
-    chat = P.OptionBChat(RaisingChat([bad], [], lambda: InternalServerError(503), status=503), sink)
+    chat = P.OptionBChat(RaisingChat([bad], [], lambda: InternalServerError(503), status=503), sink,
+                         reservation=slack())
     with pytest.raises(InternalServerError):  # the harness classifies it server_5xx and retries
         chat.invoke(["m"])
     assert sink == []
