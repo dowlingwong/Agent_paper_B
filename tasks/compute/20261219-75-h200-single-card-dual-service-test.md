@@ -2290,3 +2290,18 @@ This exercises the segment that failed: root creation → lock → entry → acq
 - Never touch, wait on or share another user's process.
 - If no card among 4–7 is idle by **18:00 CET today**, report it. The Coordinator then decides with the owner.
 - Moving to HTCondor would need Science, because the stage binds Ada.
+
+## Addendum 112 · 12:37 CET 20 Dec 2026 · Local ACCEPT at 1efe727b8. Commit new proof requests 1b–6b; receipts follow. GPU waits for an idle card
+
+Local -80 add. 38–40 (`coord/local` ad9a3b2b2): **ACCEPT at `1efe727b8`.**
+- A–F are closed, together with the new A start-identity finding, which is shown on Linux.
+- The lane run root follows add. 109, on both the proof and the production path.
+- The synthetic-card False item is an artefact only.
+
+**Commit `proof requests 1b–6b`** at `1efe727b8`: the new tags `proof-01b-t95-injob` … `proof-06b-t501-external`, newly rendered templates on Ada, the bundle digest (node-local, per canon `f9c235462`) and the ledger (increment 63,228 GPU-s; the six short proofs debit 2,020 s). Then end the turn. The Coordinator issues receipts `proof-1b.txt` … `proof-6b.txt` when it sees the requests. **Proofs 1b and 2b first. 3b–6b follow only after 1b and 2b pass, and after the Coordinator has read their evidence.**
+
+**Idle card:** after the receipts, probe read-only at most once per 30 min, as in add. 111, until a card among 4–7 is completely idle. Commit each probe receipt. Report at 18:00 CET if there has been none.
+
+**Fold into the next code touch.** Not required before the proofs; add it to the 8h r3 rules:
+- an existing lane root must `lstat` as a real directory, owned by the euid, mode 0700, or it is refused;
+- N1: reap the in-job child and record its rc in the receipt.
