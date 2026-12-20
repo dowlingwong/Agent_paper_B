@@ -1,0 +1,486 @@
+"""Local -80 add. 28: independent review of Compute's add. 84 unit at 8fd1bb809 (C10, C11, recovery row). CPU only.
+
+Naming as before: test_closed_* assert the intended behaviour; test_FINDING_* pass while a defect exists (they
+must fail once it is fixed); test_NOTE_* document a limit.
+Services are REAL child processes (own session, real signals, real environment written by the child itself);
+only the TCP/HTTP readiness probes are replaced (this sandbox refuses loopback binds): a service "listens on its
+port" while the child that wrote ``<port>.pid`` is alive. No device, lease registry, model, server or remote host.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import signal
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+import pytest
+
+from r1.c3 import b4f_guards as G
+from r1.c3 import b4f_lane_services as LS
+from r1.c3 import bc_lease_guard as BG
+from r1.tests.test_b4f_busy import U
+from r1.tests.test_local_80_add26_independent import _ev
+from r1.tests.test_local_80_add27_independent import CHILD, Svc, _wrapper
+
+REPO = Path(__file__).resolve().parents[2]
+EXE_SHA = hashlib.sha256(Path(sys.executable).resolve().read_bytes()).hexdigest()
+
+
+def pinned(svc, name, port, mode="ok", **kw):
+    """The add. 27 fixture spec, made C11-compliant (ready_path is already set there)."""
+    return svc.spec(name, port, mode, exe_sha256=EXE_SHA, **kw)
+
+
+def _alive(pid):
+    try:
+        os.kill(pid, 0)
+    except ProcessLookupError:
+        return False
+    try:  # a reaped-or-zombie child of ours no longer runs
+        return os.waitpid(pid, os.WNOHANG) == (0, 0)
+    except ChildProcessError:
+        return True
+
+
+def _record(w):
+    return json.loads(Path(w.lane_services.record_path).read_text())
+
+
+# ======================================================================== C11 (production specs)
+
+@pytest.mark.parametrize("drop", ["ready_path", "exe_sha256"])
+def test_closed_c11_wrapper_refuses_a_spec_without_ready_path_or_exe_pin(tmp_path, monkeypatch, drop):
+    svc = Svc(tmp_path, monkeypatch)
+    spec = pinned(svc, "proposer", 42001)
+    spec[drop] = None
+    with pytest.raises(Exception, match=drop):
+        _wrapper(tmp_path, monkeypatch, svc, [spec])
+
+
+def test_closed_c11_a_wrong_exe_pin_refuses_the_start_and_leaves_no_lease(tmp_path, monkeypatch):
+    svc = Svc(tmp_path, monkeypatch)
+    _, w, session, registry = _wrapper(tmp_path, monkeypatch, svc,
+                                       [svc.spec("proposer", 42002, exe_sha256="0" * 64)])
+    try:
+        with pytest.raises(LS.LaneServiceError, match="not the pinned one"):
+            w.run()
+        assert os.listdir(registry) == [] and w.lane_services.procs == {}
+    finally:
+        svc.cleanup(w.lane_services.procs.values())
+
+
+def test_NOTE_c11_draft_spec_placeholders_pass_validation_when_they_sit_in_argv():
+    """The draft proposer argv carries 'TO_BIND: the GPU serving flags ...' as one argv element; validate_specs
+    accepts it (any non-empty string), so only the exe_sha256 placeholder of the sidecars is caught by the code.
+    The final 8h r3 render must contain no TO_BIND text; a one-line refusal in the binder would make that
+    mechanical."""
+    draft = {"name": "proposer", "argv": ["/x/llama-server", "-m", "/x/m.gguf", "--port", "18097",
+                                          "TO_BIND: the GPU serving flags"],
+             "port": 18097, "ready_path": "/health", "exe_sha256": "7a9465659b4c5ddb25ff6e717ec7334090e432c7"
+                                                                   "d797073bc3aabb97d2d55607"}
+    assert LS.validate_specs([draft], production=True)[0]["argv"][-1].startswith("TO_BIND")
+    with pytest.raises(LS.LaneServiceError):
+        LS.validate_specs([dict(draft, exe_sha256="TO_BIND: sha256")], production=True)
+
+
+# ======================================================================== C9 closures re-run with pinned specs
+
+def test_closed_c9_pinned_services_are_started_verified_and_stopped(tmp_path, monkeypatch):
+    svc = Svc(tmp_path, monkeypatch)
+    seen = []
+
+    def arm(**k):
+        seen.append(all(svc.port_open(p) for p in (42011, 42012, 42013)))
+
+    specs = [pinned(svc, "proposer", 42011), pinned(svc, "sidecar_K", 42012), pinned(svc, "sidecar_P", 42013)]
+    _, w, session, registry = _wrapper(tmp_path, monkeypatch, svc, specs, arm_executor=arm)
+    try:
+        t = w.run()
+        assert t["status"] == "complete" and seen == [True] * 4
+        rec = t["lane_services"]
+        assert all(r["group_gone"] and r["port_closed"] for r in rec["stopped"]) and rec["running"] == []
+        assert not any(_alive(r["pid"]) for r in rec["started"]) and os.listdir(registry) == []
+        assert [r["state"] for r in _record(w)["services"]] == ["stopped"] * 3
+    finally:
+        svc.cleanup(w.lane_services.procs.values())
+
+
+def test_closed_c9_pinned_failed_acquisition_note_stops_services_and_drops_the_lease(tmp_path, monkeypatch):
+    svc = Svc(tmp_path, monkeypatch)
+    _, w, session, registry = _wrapper(tmp_path, monkeypatch, svc,
+                                       [pinned(svc, "proposer", 42021), pinned(svc, "sidecar_K", 42022)])
+    orig = session.binder.note
+
+    def note(event, *a, **k):
+        if event == "acquisition":
+            raise OSError("journal write failed (disk full)")
+        return orig(event, *a, **k)
+
+    monkeypatch.setattr(session.binder, "note", note)
+    try:
+        with pytest.raises(OSError, match="disk full"):
+            w.run()
+        assert os.listdir(registry) == [] and _ev(session) == ["open", "bound"]
+        assert not any(svc.port_open(p) for p in (42021, 42022)) and w.lane_services.procs == {}
+    finally:
+        svc.cleanup(w.lane_services.procs.values())
+
+
+def test_closed_c9_pinned_failed_note_with_an_unverified_stop_keeps_the_lease(tmp_path, monkeypatch):
+    svc = Svc(tmp_path, monkeypatch)
+    _, w, session, registry = _wrapper(tmp_path, monkeypatch, svc, [pinned(svc, "proposer", 42025)])
+    orig = session.binder.note
+
+    def note(event, *a, **k):
+        if event == "acquisition":
+            raise OSError("journal write failed")
+        return orig(event, *a, **k)
+
+    def stuck(self, **k):
+        raise LS.LaneServiceError("lane services not verified stopped: ['proposer']")
+
+    monkeypatch.setattr(session.binder, "note", note)
+    monkeypatch.setattr(LS.LaneServices, "stop", stuck)
+    try:
+        with pytest.raises((LS.LaneServiceError, OSError)):
+            w.run()
+        assert len(os.listdir(registry)) == 1 and _ev(session) == ["open", "bound"] and session.uuid is None
+    finally:
+        svc.cleanup(w.lane_services.procs.values())
+
+
+def test_closed_c9_pinned_runner_build_failure_stops_services_and_releases(tmp_path, monkeypatch):
+    svc = Svc(tmp_path, monkeypatch)
+    _, w, session, registry = _wrapper(tmp_path, monkeypatch, svc, [pinned(svc, "proposer", 42031)])
+    monkeypatch.setattr(w, "_build_runner", lambda *a, **k: (_ for _ in ()).throw(RuntimeError("build")))
+    try:
+        with pytest.raises(RuntimeError, match="build"):
+            w.run()
+        assert w.lane_services.record()["running"] == [] and os.listdir(registry) == []
+        assert _ev(session)[-1] == "release"
+    finally:
+        svc.cleanup(w.lane_services.procs.values())
+
+
+# ======================================================================== C10 (releases reach the services)
+
+def test_closed_c10_record_is_durable_with_pid_pgid_identity_before_the_acquisition_note(tmp_path, monkeypatch):
+    svc = Svc(tmp_path, monkeypatch)
+    _, w, session, registry = _wrapper(tmp_path, monkeypatch, svc,
+                                       [pinned(svc, "proposer", 42041), pinned(svc, "sidecar_K", 42042)])
+    orig = session.binder.note
+    at_note = []
+
+    def note(event, *a, **k):
+        if event == "acquisition":
+            at_note.append(json.loads(Path(w.lane_services.record_path).read_text()))
+        return orig(event, *a, **k)
+
+    monkeypatch.setattr(session.binder, "note", note)
+    try:
+        assert w.run()["status"] == "complete"
+        rec = at_note[0]
+        assert rec["schema"] == LS.RECORD_SCHEMA and rec["uuid"] == session.binder.bound()
+        assert Path(w.lane_services.record_path).parent == session.binder.dir / "services"
+        rows = rec["services"]
+        assert [r["name"] for r in rows] == ["proposer", "sidecar_K"]
+        assert all(r["pid"] == r["pgid"] and r["start_identity"] and r["state"] == "verified" for r in rows)
+        assert all(r["exe_sha256"] == EXE_SHA for r in rows)
+    finally:
+        svc.cleanup(w.lane_services.procs.values())
+
+
+def test_closed_c10_every_runner_release_runs_after_the_services_are_gone(tmp_path, monkeypatch):
+    """Replaces add. 27 RESIDUAL_c9 (confirmed release preceded the stop): now the bound command sees no service."""
+    svc = Svc(tmp_path, monkeypatch)
+    state_at_release = []
+
+    def rel(u, r):
+        procs = list(w.lane_services.procs.values())
+        state_at_release.append(([p.poll() is None for p in procs], [x["state"] for x in _record(w)["services"]],
+                                 [svc.port_open(p) for p in (42051, 42052)]))
+        return {"released": True}
+
+    _, w, session, registry = _wrapper(tmp_path, monkeypatch, svc,
+                                       [pinned(svc, "proposer", 42051), pinned(svc, "sidecar_K", 42052)],
+                                       release_primary=rel)
+    try:
+        assert w.run()["status"] == "complete"
+        assert state_at_release and all(a == [] or not any(a) for a, _, _ in state_at_release)
+        assert all(s == ["stopped", "stopped"] and o == [False, False] for _, s, o in state_at_release)
+    finally:
+        svc.cleanup(w.lane_services.procs.values())
+
+
+def test_closed_c10_unconfirmed_release_still_stops_the_services_and_keeps_the_lease(tmp_path, monkeypatch):
+    """Replaces the second half of add. 27 RESIDUAL_c9: with no channel confirming, the services no longer stay up."""
+    svc = Svc(tmp_path, monkeypatch)
+    no = lambda u, r: {"released": False}  # noqa: E731
+    _, w, session, registry = _wrapper(tmp_path, monkeypatch, svc, [pinned(svc, "proposer", 42061)],
+                                       release_primary=no, release_fallback=no)
+    try:
+        try:
+            w.run()
+        except Exception:  # noqa: BLE001 - the unconfirmed release is the expected failure
+            pass
+        assert not svc.port_open(42061) and all(p.poll() is not None for p in w.lane_services.procs.values())
+        assert os.listdir(registry) != []                  # lease kept (fail-closed)
+    finally:
+        svc.cleanup(w.lane_services.procs.values())
+
+
+def test_closed_c10_deadman_callback_stops_the_services_before_its_command(tmp_path, monkeypatch):
+    """Invoke the budget guard's own dead-man callbacks mid-arm (as the poller would) and look at the card."""
+    svc = Svc(tmp_path, monkeypatch)
+    seen = []
+
+    def rel(u, r):
+        seen.append((r, svc.port_open(42071), [x["state"] for x in _record(w)["services"]]))
+        return {"released": True}
+
+    def arm(**k):
+        if not any(x[0] == "deadman-probe" for x in seen):
+            w.runner.budget.deadman_primary_release(w.runner.unit_id, "deadman-probe")
+            w.runner.budget.deadman_fallback_release(w.runner.unit_id, "deadman-probe")
+
+    _, w, session, registry = _wrapper(tmp_path, monkeypatch, svc, [pinned(svc, "proposer", 42071)],
+                                       release_primary=rel, release_fallback=rel, arm_executor=arm)
+    try:
+        try:
+            w.run()
+        except Exception:  # noqa: BLE001
+            pass
+        probes = [x for x in seen if x[0] == "deadman-probe"]
+        assert len(probes) == 2 and all(o is False and s == ["stopped"] for _, o, s in probes)
+    finally:
+        svc.cleanup(w.lane_services.procs.values())
+
+
+def test_closed_c10_a_failed_stop_turns_a_confirmed_command_into_an_unconfirmed_release(tmp_path, monkeypatch):
+    svc = Svc(tmp_path, monkeypatch)
+    calls = []
+    _, w, session, registry = _wrapper(tmp_path, monkeypatch, svc, [pinned(svc, "proposer", 42081)],
+                                       release_primary=lambda u, r: calls.append(r) or {"released": True},
+                                       release_fallback=lambda u, r: calls.append(r) or {"released": True})
+    w.lane_services = LS.LaneServices([pinned(svc, "proposer", 42081)], production=True)
+
+    def stuck(self):
+        raise LS.LaneServiceError("not verified stopped")
+
+    monkeypatch.setattr(LS.LaneServices, "stop_for_release", stuck)
+    out = w.release_primary("u", "r")
+    assert calls == ["r"] and out["released"] is False and out["lane_services_stop"]["ok"] is False
+
+
+def test_NOTE_c10_release_share_is_checked_against_the_whole_bound_not_the_primary_half(tmp_path):
+    """The wrapper admits release.primary.timeout_s <= 54 - 22 = 32 s. With a fallback configured,
+    bc_lease_guard._two_channel_until gives the primary channel only bound/2 = 27 s, and every wrapped call spends
+    up to RELEASE_STOP_BOUND_S = 22 s on the stop first. A slow stop (SIGTERM ignored -> 15 s + kill) therefore
+    leaves the primary command about 5 s of its admitted 32 s: the primary is abandoned as 'stalled' and the
+    release rests on the fallback; after a failed stop the fallback repeats the 22 s stop and also has about 5 s.
+    Fail-closed (an unconfirmed release keeps the lease and the dead-man retries), so not a blocker; the check
+    should use the per-channel budget (or the stop should run once, before the two-channel sequence)."""
+    bound = G.RELEASE_CALL_BOUND_SECONDS
+    assert bound == 54 and LS.RELEASE_STOP_BOUND_S == 22
+    admitted_primary_cmd = bound - LS.RELEASE_STOP_BOUND_S
+    primary_channel = bound / 2.0                         # has_fallback branch of _two_channel_until
+    assert "bound / 2.0 if has_fallback" in Path(BG.__file__).read_text()
+    assert LS.RELEASE_STOP_BOUND_S + admitted_primary_cmd > primary_channel
+    assert primary_channel - LS.RELEASE_STOP_BOUND_S == 5.0
+
+
+# ======================================================================== C10 stop tool (wrapper gone)
+
+DRIVER = r'''
+import json, os, sys, time
+from pathlib import Path
+sys.path.insert(0, os.getcwd())
+from r1.c3 import b4f_lane_services as LS
+svcdir, record, uuid, exe_sha, child, crash_at = sys.argv[1:7]
+crash_at = int(crash_at)
+
+def port_open(port):
+    f = Path(svcdir) / f"{port}.pid"
+    if not f.exists():
+        return False
+    try:
+        os.kill(int(f.read_text()), 0)
+        return True
+    except ProcessLookupError:
+        return False
+
+LS._port_open = port_open
+LS._http_ok = lambda port, path: port_open(port)
+calls = []
+
+def identity(pid):
+    calls.append(pid)
+    if len(calls) == crash_at:     # the wrapper is SIGKILLed right after this spawn (OOM, scope kill)
+        os._exit(9)
+    return LS.proc_identity(pid)
+
+os.environ["CUDA_VISIBLE_DEVICES"] = uuid
+specs = [{"name": n, "argv": [sys.executable, "-B", child, svcdir, str(p), "ok"], "port": p,
+          "ready_path": "/health", "exe_sha256": exe_sha, "ready_timeout_s": 20.0, "stop_timeout_s": 3.0}
+         for n, p in (("proposer", 42091), ("sidecar_K", 42092))]
+s = LS.LaneServices(specs, record_path=record, identity=identity, production=True, unit_id="u1",
+                    read_environ=lambda pid: (Path(svcdir) / f"{pid}.env").read_bytes())
+s.start(uuid)
+print("STARTED")
+'''
+
+
+def _pids_of_children(svcdir):
+    out = {}
+    for f in Path(svcdir).glob("*.pid"):
+        out[int(f.stem)] = int(f.read_text())
+    return out
+
+
+def _kill_all(pids):
+    for pid in pids:
+        try:
+            os.killpg(pid, signal.SIGKILL)
+        except (ProcessLookupError, PermissionError):
+            pass
+
+
+def _run_driver(tmp_path, crash_at):
+    svcdir = tmp_path / "svc"
+    svcdir.mkdir()
+    child = tmp_path / "child.py"
+    child.write_text(CHILD)
+    driver = tmp_path / "driver.py"
+    driver.write_text(DRIVER)
+    run_root = tmp_path / "lane-run-root"
+    record = run_root / "services" / "u1.json"
+    p = subprocess.run([sys.executable, "-B", str(driver), str(svcdir), str(record), U[6], EXE_SHA, str(child),
+                        str(crash_at)], cwd=str(REPO), capture_output=True, text=True, timeout=120)
+    deadline = time.monotonic() + 10
+    while time.monotonic() < deadline and len(_pids_of_children(svcdir)) < crash_at:
+        time.sleep(0.05)
+    return p, svcdir, run_root, record
+
+
+def _tool(run_root, monkeypatch, svcdir):
+    """Run the CLI's main() in-process with the same pid-file port probe the services use."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("_stop_tool", REPO / "tools" / "b4f_lane_services_stop.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+
+    def port_open(port):
+        f = Path(svcdir) / f"{port}.pid"
+        return f.exists() and _alive(int(f.read_text()))
+
+    monkeypatch.setattr(LS, "_port_open", port_open)
+    return mod.main(["--run-root", str(run_root), "--unit-id", "u1", "--term-wait-s", "2", "--kill-wait-s", "2"])
+
+
+def test_FINDING_c10_wrapper_killed_between_spawn_and_record_leaves_a_service_the_stop_tool_never_sees(
+        tmp_path, monkeypatch, capsys):
+    """_start_one: Popen (service now on the card) -> identity() -> append row -> _persist(). A kill of the wrapper
+    in that window (OOM killer, scope stop, SIGKILL) leaves a running service that is not in the record. Here the
+    second spawn is lost: the record names only the proposer. The recovery row then runs
+    `b4f_lane_services_stop.py`: it stops the proposer, sees every *recorded* port closed and exits 0 -- 'continue
+    with the out-of-band release' -- while sidecar_K still runs on the card. With crash_at=1 the record is the
+    empty pre-spawn one and the tool also exits 0 (vacuously all_stopped), although the recovery row says an exit 0
+    means every service is gone and 'no record' means nothing was spawned.
+    Fix: persist an intent row (name, port, argv, state 'spawning') before each Popen and have the tool exit 1 on
+    any row without a pid (the lease stays; the Coordinator decides); or record the expected service names in the
+    pre-spawn record and refuse exit 0 while any is missing."""
+    p, svcdir, run_root, record = _run_driver(tmp_path, crash_at=2)
+    pids = _pids_of_children(svcdir)
+    try:
+        assert p.returncode == 9 and "STARTED" not in p.stdout
+        rec = json.loads(record.read_text())
+        assert [r["name"] for r in rec["services"]] == ["proposer"]          # sidecar_K is not recorded
+        assert set(pids) == {42091, 42092} and all(_alive(x) for x in pids.values())
+        rc = _tool(run_root, monkeypatch, svcdir)
+        out = json.loads(capsys.readouterr().out.strip().splitlines()[-1])
+        assert rc == 0 and out["all_stopped"] is True                          # "safe to release"
+        assert not _alive(pids[42091]) and _alive(pids[42092])                 # ... but a service still runs
+    finally:
+        _kill_all(pids.values())
+
+
+def test_FINDING_c10_empty_pre_spawn_record_with_a_live_service_exits_0(tmp_path, monkeypatch, capsys):
+    p, svcdir, run_root, record = _run_driver(tmp_path, crash_at=1)
+    pids = _pids_of_children(svcdir)
+    try:
+        assert p.returncode == 9 and json.loads(record.read_text())["services"] == []
+        assert set(pids) == {42091} and _alive(pids[42091])
+        rc = _tool(run_root, monkeypatch, svcdir)
+        out = json.loads(capsys.readouterr().out.strip().splitlines()[-1])
+        assert rc == 0 and out["all_stopped"] is True and _alive(pids[42091])
+    finally:
+        _kill_all(pids.values())
+
+
+GROUP = r'''
+import os, sys, time
+r = os.fork()
+if r == 0:
+    open(sys.argv[1], "w").write(str(os.getpid()))
+    time.sleep(600)
+time.sleep(0.5)
+os._exit(0)
+'''
+
+
+def test_closed_c10_stop_tool_kills_a_group_whose_leader_is_gone(tmp_path, monkeypatch):
+    script = tmp_path / "group.py"
+    script.write_text(GROUP)
+    gfile = tmp_path / "grandchild.pid"
+    leader = subprocess.Popen([sys.executable, "-B", str(script), str(gfile)], start_new_session=True)
+    ident = LS.proc_identity(leader.pid)
+    leader.wait(timeout=10)                             # leader exits and is reaped; its group lives on
+    deadline = time.monotonic() + 5
+    while not gfile.exists() and time.monotonic() < deadline:
+        time.sleep(0.05)
+    grand = int(gfile.read_text())
+    rec = tmp_path / "rec.json"
+    rec.write_text(json.dumps({"schema": LS.RECORD_SCHEMA, "unit_id": "u", "uuid": U[6], "host": LS.HOST,
+                               "services": [{"name": "proposer", "pid": leader.pid, "pgid": leader.pid,
+                                             "port": 42101, "start_identity": ident, "state": "verified"}]}))
+    monkeypatch.setattr(LS, "_port_open", lambda port: False)
+    try:
+        assert LS._group_alive(leader.pid) and _alive(grand)
+        out = LS.stop_from_record(rec, term_wait_s=2, kill_wait_s=2)
+        assert out["all_stopped"] is True and not LS._group_alive(leader.pid)
+        assert json.loads(rec.read_text())["services"][0]["state"] == "stopped"
+    finally:
+        _kill_all([leader.pid])
+
+
+def test_closed_c10_stop_tool_never_signals_a_live_process_with_another_start_identity(tmp_path, monkeypatch):
+    other = subprocess.Popen([sys.executable, "-B", "-c", "import time; time.sleep(600)"], start_new_session=True)
+    rec = tmp_path / "rec.json"
+    rec.write_text(json.dumps({"schema": LS.RECORD_SCHEMA, "unit_id": "u", "uuid": U[6], "host": LS.HOST,
+                               "services": [{"name": "proposer", "pid": other.pid, "pgid": other.pid,
+                                             "port": 42111, "start_identity": "darwin:1.000000",
+                                             "state": "verified"}]}))
+    monkeypatch.setattr(LS, "_port_open", lambda port: False)
+    try:
+        out = LS.stop_from_record(rec, term_wait_s=1, kill_wait_s=1)
+        assert out["services"][0]["action"] == "pid_reused_not_signalled" and other.poll() is None
+    finally:
+        other.kill()
+        other.wait(timeout=5)
+
+
+def test_closed_c10_stop_tool_refuses_a_foreign_or_missing_record(tmp_path, monkeypatch, capsys):
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("_stop_tool2", REPO / "tools" / "b4f_lane_services_stop.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    assert mod.main(["--run-root", str(tmp_path), "--unit-id", "nope"]) == 1
+    (tmp_path / "services").mkdir()
+    (tmp_path / "services" / "x.json").write_text(json.dumps({"schema": "other", "services": []}))
+    assert mod.main(["--run-root", str(tmp_path), "--unit-id", "x"]) == 1
+    (tmp_path / "services" / "y.json").write_text("{not json")
+    assert mod.main(["--run-root", str(tmp_path), "--unit-id", "y"]) == 1

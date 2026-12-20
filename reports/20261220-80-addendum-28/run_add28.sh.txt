@@ -1,0 +1,26 @@
+#!/bin/zsh
+# -80 add. 28: independent tests at a given research SHA (tip exported by local-80-add24/run_pre.sh). CPU only.
+set -u
+SHA="$1"
+W=/Users/wongdowling/Documents/agent_paper_B-workers/local
+D="$W/.scratch/local-80-add28"
+F="$W/.scratch/local-80-final"
+TIP="$W/.scratch/local-80-add24/tip-$SHA"
+OUT="$D/out-$SHA"
+PY="$W/.scratch/card40-venv/venv/bin/python"
+mkdir -p "$OUT"
+test -d "$TIP/r1" || { echo "run run_pre.sh first"; exit 2; }
+cp "$W"/.scratch/local-80-add26/indep/*.py "$TIP/r1/tests/"
+cp "$W"/.scratch/local-80-add27/indep/*.py "$TIP/r1/tests/"
+cp "$D"/indep/*.py "$TIP/r1/tests/"
+export LOCAL80_WT2="$F/wt2" LOCAL80_P2="$(cat "$F/p2.txt")" LOCAL80_TREE2="$(cat "$F/tree2.txt")"
+export AR_HARNESS_ROOT="$F/wt2"
+export PYTHONPATH="$F/wt2/src"
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1
+unset PYTHONPYCACHEPREFIX
+cd "$TIP"
+"$PY" -B -m pytest -p no:cacheprovider -v -rA r1/tests/test_local_80_add28_independent.py > "$OUT/add28-independent.log" 2>&1
+echo "rc=$?" >> "$OUT/add28-independent.log"
+echo "post-run wt2 status:" >> "$OUT/add28-independent.log"
+git -C "$F/wt2" status --porcelain=v1 --untracked-files=all --ignored=matching >> "$OUT/add28-independent.log"
+grep -E '^(FAILED|ERROR)|passed|failed|^E ' "$OUT/add28-independent.log" | head -60

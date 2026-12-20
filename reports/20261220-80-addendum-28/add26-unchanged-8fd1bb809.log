@@ -1,0 +1,587 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.12.8, pytest-9.2.0, pluggy-1.7.0 -- /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/card40-venv/venv/bin/python
+rootdir: /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/local-80-add24/tip-8fd1bb8099b6b425cdb34b04b0271792f67b2579
+configfile: pyproject.toml
+plugins: anyio-4.14.2, langsmith-0.8.3
+collecting ... collected 41 items
+
+r1/tests/test_local_80_add26_independent.py::test_closed_r6_gate_refuses_each_primary_task_without_its_own_declared_file[openml_breast_w] FAILED [  2%]
+r1/tests/test_local_80_add26_independent.py::test_closed_r6_gate_refuses_each_primary_task_without_its_own_declared_file[openml_climate] FAILED [  4%]
+r1/tests/test_local_80_add26_independent.py::test_closed_r6_gate_refuses_each_primary_task_without_its_own_declared_file[openml_credit_approval] FAILED [  7%]
+r1/tests/test_local_80_add26_independent.py::test_closed_r6_gate_refuses_each_primary_task_without_its_own_declared_file[openml_ionosphere] FAILED [  9%]
+r1/tests/test_local_80_add26_independent.py::test_closed_r6_gate_refuses_each_primary_task_without_its_own_declared_file[openml_sonar] FAILED [ 12%]
+r1/tests/test_local_80_add26_independent.py::test_ok_r6_gate_non_openml_task_needs_nothing PASSED [ 14%]
+r1/tests/test_local_80_add26_independent.py::test_closed_r6_arm_checks_precede_any_consumer_write PASSED [ 17%]
+r1/tests/test_local_80_add26_independent.py::test_closed_r6_audit_probe_refuses_the_old_cache_root PASSED [ 19%]
+r1/tests/test_local_80_add26_independent.py::test_closed_r6_production_audit_runner_always_passes_the_stager PASSED [ 21%]
+r1/tests/test_local_80_add26_independent.py::test_closed_r6_run_config_skips_the_L8_fallback_when_a_stager_is_given PASSED [ 24%]
+r1/tests/test_local_80_add26_independent.py::test_closed_r6_stager_equal_copy_then_every_seed_rechecked PASSED [ 26%]
+r1/tests/test_local_80_add26_independent.py::test_closed_r6_stager_refuses_differing_copy_links_and_empty_source PASSED [ 29%]
+r1/tests/test_local_80_add26_independent.py::test_NOTE_stager_compares_with_the_live_harness_bytes_not_the_declared_digests PASSED [ 31%]
+r1/tests/test_local_80_add26_independent.py::test_closed_r6_status_admits_exactly_the_declared_untracked_files PASSED [ 34%]
+r1/tests/test_local_80_add26_independent.py::test_RESIDUAL_r6_one_declared_file_passes_the_gate_and_sklearn_then_goes_to_the_network FAILED [ 36%]
+r1/tests/test_local_80_add26_independent.py::test_closed_c1_production_factories_bind_the_pinned_objects PASSED [ 39%]
+r1/tests/test_local_80_add26_independent.py::test_closed_c1_identity_refuses_before_the_producer_runs[execute_wrapper] PASSED [ 41%]
+r1/tests/test_local_80_add26_independent.py::test_closed_c1_identity_refuses_before_the_producer_runs[parse_partial] PASSED [ 43%]
+r1/tests/test_local_80_add26_independent.py::test_closed_c1_identity_refuses_before_the_producer_runs[both_other] PASSED [ 46%]
+r1/tests/test_local_80_add26_independent.py::test_closed_c1_execute_and_parse_must_come_together PASSED [ 48%]
+r1/tests/test_local_80_add26_independent.py::test_closed_c1_acquire_order_entry_lease_acquire_note PASSED [ 51%]
+r1/tests/test_local_80_add26_independent.py::test_closed_c1_a_lease_is_busy_for_every_other_lane PASSED [ 53%]
+r1/tests/test_local_80_add26_independent.py::test_closed_c1_failed_acquire_card_removes_the_lease_and_keeps_the_binding[exc0] PASSED [ 56%]
+r1/tests/test_local_80_add26_independent.py::test_closed_c1_failed_acquire_card_removes_the_lease_and_keeps_the_binding[exc1] PASSED [ 58%]
+r1/tests/test_local_80_add26_independent.py::test_closed_c1_failed_note_removes_the_lease PASSED [ 60%]
+r1/tests/test_local_80_add26_independent.py::test_closed_c1_hold_writes_nothing PASSED [ 63%]
+r1/tests/test_local_80_add26_independent.py::test_closed_c1_runner_type_checks_and_release_error_keeps_the_lease PASSED [ 65%]
+r1/tests/test_local_80_add26_independent.py::test_closed_c1_every_child_of_the_unit_sees_only_the_bound_uuid PASSED [ 68%]
+r1/tests/test_local_80_add26_independent.py::test_FINDING_c1_ada_refusal_keys_on_the_config_host_string FAILED [ 70%]
+r1/tests/test_local_80_add26_independent.py::test_FINDING_c2_dotted_lane_id_hides_its_own_registry_entry FAILED [ 73%]
+r1/tests/test_local_80_add26_independent.py::test_RESIDUAL_c2_renamed_run_root_reopens_first_k_and_journal_starts_has_no_caller FAILED [ 75%]
+r1/tests/test_local_80_add26_independent.py::test_NOTE_c2_prefix_rule_blocks_a_lane_whose_id_prefixes_another PASSED [ 78%]
+r1/tests/test_local_80_add26_independent.py::test_ok_c2_unreadable_or_missing_evidence_counts PASSED [ 80%]
+r1/tests/test_local_80_add26_independent.py::test_closed_r7_every_unparseable_process_id_line_refuses[Process ID                        : N/A] PASSED [ 82%]
+r1/tests/test_local_80_add26_independent.py::test_closed_r7_every_unparseable_process_id_line_refuses[Process ID                        : 4242 x] PASSED [ 85%]
+r1/tests/test_local_80_add26_independent.py::test_closed_r7_every_unparseable_process_id_line_refuses[Process ID                        : -1] PASSED [ 87%]
+r1/tests/test_local_80_add26_independent.py::test_closed_r7_every_unparseable_process_id_line_refuses[Process ID                        :] PASSED [ 90%]
+r1/tests/test_local_80_add26_independent.py::test_closed_r7_every_unparseable_process_id_line_refuses[Process ID                        : 4242.0] PASSED [ 92%]
+r1/tests/test_local_80_add26_independent.py::test_ok_r7_trailing_whitespace_still_parses PASSED [ 95%]
+r1/tests/test_local_80_add26_independent.py::test_closed_n5_subclass_without_override_is_refused PASSED [ 97%]
+r1/tests/test_local_80_add26_independent.py::test_closed_c6_wrapper_main_environment_reaches_a_child PASSED [100%]
+
+=================================== FAILURES ===================================
+_ test_closed_r6_gate_refuses_each_primary_task_without_its_own_declared_file[openml_breast_w] _
+
+task = 'openml_breast_w'
+
+    @pytest.mark.parametrize("task", PRIMARY)
+    def test_closed_r6_gate_refuses_each_primary_task_without_its_own_declared_file(task):
+        for bad in (None, {}, {f"nodes/{t}/data_cache/x.gz": "0" * 64 for t in PRIMARY if t != task},
+                    {f"nodes/{task}/data_cachex/x.gz": "0" * 64}, {f"nodes/{task}x/data_cache/x.gz": "0" * 64},
+                    {f"nodes/{task}/data_cache": "0" * 64}):
+            with pytest.raises(E.B4FHarnessRefusal, match="no declared data-cache file"):
+                E.declared_openml_cache_files(task, bad)
+>       assert E.declared_openml_cache_files(task, {f"nodes/{task}/data_cache/a/b.gz": "0" * 64}) == 1
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+r1/tests/test_local_80_add26_independent.py:53: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+task = 'openml_breast_w'
+data_cache_sha256 = {'nodes/openml_breast_w/data_cache/a/b.gz': '0000000000000000000000000000000000000000000000000000000000000000'}
+
+    def declared_openml_cache_files(task: str, data_cache_sha256: Mapping[str, str] | None) -> int:
+        """Addendum 80 R6: an ``openml_*`` task needs >= 1 declared cache file; no network fetch.
+    
+        The declared map (``harness_data_cache_sha256``) must name at least one file under
+        ``nodes/<task>/data_cache/``; :func:`verify_harness_tree` then admits exactly those files,
+        each by its own SHA-256. Returns the number of declared files for the task (0 if not OpenML).
+        """
+        task = str(task)
+        prefix = f"nodes/{task}/data_cache/"
+        rels = sorted(str(rel)[len(prefix):] for rel in dict(data_cache_sha256 or {})
+                      if str(rel).startswith(prefix))
+        n = len(rels)
+        if task.startswith("openml_") and n == 0:
+            raise B4FHarnessRefusal(
+                f"OpenML task {task!r} has no declared data-cache file under {prefix} "
+                "(executor_config.harness_data_cache_sha256); a network fetch is never allowed")
+        if task.startswith("openml_"):
+            # add. 82 C7: the complete sklearn cache, exactly the four paths fetch_openml reads
+            # (description, features, qualities for one data id, plus one ARFF download).
+            kinds: dict[str, list[str]] = {}
+            for rel in rels:
+                for kind, pattern in _OPENML_CACHE_PATHS.items():
+                    m = pattern.fullmatch(rel)
+                    if m:
+                        kinds.setdefault(kind, []).append(m.group(1))
+                        break
+                else:
+                    kinds.setdefault("other", []).append(rel)
+            ids = {i for k in ("data", "features", "qualities") for i in kinds.get(k, [])}
+            if (n != 4 or "other" in kinds or any(len(kinds.get(k, [])) != 1 for k in _OPENML_CACHE_PATHS)
+                    or len(ids) != 1):
+>               raise B4FHarnessRefusal(
+                    f"OpenML task {task!r}: incomplete data-cache map; exactly the four sklearn files "
+                    f"(data, features, qualities, download) are required, got {rels}")
+E               r1.c3.b4f_executor.B4FHarnessRefusal: OpenML task 'openml_breast_w': incomplete data-cache map; exactly the four sklearn files (data, features, qualities, download) are required, got ['a/b.gz']
+
+r1/c3/b4f_executor.py:187: B4FHarnessRefusal
+_ test_closed_r6_gate_refuses_each_primary_task_without_its_own_declared_file[openml_climate] _
+
+task = 'openml_climate'
+
+    @pytest.mark.parametrize("task", PRIMARY)
+    def test_closed_r6_gate_refuses_each_primary_task_without_its_own_declared_file(task):
+        for bad in (None, {}, {f"nodes/{t}/data_cache/x.gz": "0" * 64 for t in PRIMARY if t != task},
+                    {f"nodes/{task}/data_cachex/x.gz": "0" * 64}, {f"nodes/{task}x/data_cache/x.gz": "0" * 64},
+                    {f"nodes/{task}/data_cache": "0" * 64}):
+            with pytest.raises(E.B4FHarnessRefusal, match="no declared data-cache file"):
+                E.declared_openml_cache_files(task, bad)
+>       assert E.declared_openml_cache_files(task, {f"nodes/{task}/data_cache/a/b.gz": "0" * 64}) == 1
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+r1/tests/test_local_80_add26_independent.py:53: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+task = 'openml_climate'
+data_cache_sha256 = {'nodes/openml_climate/data_cache/a/b.gz': '0000000000000000000000000000000000000000000000000000000000000000'}
+
+    def declared_openml_cache_files(task: str, data_cache_sha256: Mapping[str, str] | None) -> int:
+        """Addendum 80 R6: an ``openml_*`` task needs >= 1 declared cache file; no network fetch.
+    
+        The declared map (``harness_data_cache_sha256``) must name at least one file under
+        ``nodes/<task>/data_cache/``; :func:`verify_harness_tree` then admits exactly those files,
+        each by its own SHA-256. Returns the number of declared files for the task (0 if not OpenML).
+        """
+        task = str(task)
+        prefix = f"nodes/{task}/data_cache/"
+        rels = sorted(str(rel)[len(prefix):] for rel in dict(data_cache_sha256 or {})
+                      if str(rel).startswith(prefix))
+        n = len(rels)
+        if task.startswith("openml_") and n == 0:
+            raise B4FHarnessRefusal(
+                f"OpenML task {task!r} has no declared data-cache file under {prefix} "
+                "(executor_config.harness_data_cache_sha256); a network fetch is never allowed")
+        if task.startswith("openml_"):
+            # add. 82 C7: the complete sklearn cache, exactly the four paths fetch_openml reads
+            # (description, features, qualities for one data id, plus one ARFF download).
+            kinds: dict[str, list[str]] = {}
+            for rel in rels:
+                for kind, pattern in _OPENML_CACHE_PATHS.items():
+                    m = pattern.fullmatch(rel)
+                    if m:
+                        kinds.setdefault(kind, []).append(m.group(1))
+                        break
+                else:
+                    kinds.setdefault("other", []).append(rel)
+            ids = {i for k in ("data", "features", "qualities") for i in kinds.get(k, [])}
+            if (n != 4 or "other" in kinds or any(len(kinds.get(k, [])) != 1 for k in _OPENML_CACHE_PATHS)
+                    or len(ids) != 1):
+>               raise B4FHarnessRefusal(
+                    f"OpenML task {task!r}: incomplete data-cache map; exactly the four sklearn files "
+                    f"(data, features, qualities, download) are required, got {rels}")
+E               r1.c3.b4f_executor.B4FHarnessRefusal: OpenML task 'openml_climate': incomplete data-cache map; exactly the four sklearn files (data, features, qualities, download) are required, got ['a/b.gz']
+
+r1/c3/b4f_executor.py:187: B4FHarnessRefusal
+_ test_closed_r6_gate_refuses_each_primary_task_without_its_own_declared_file[openml_credit_approval] _
+
+task = 'openml_credit_approval'
+
+    @pytest.mark.parametrize("task", PRIMARY)
+    def test_closed_r6_gate_refuses_each_primary_task_without_its_own_declared_file(task):
+        for bad in (None, {}, {f"nodes/{t}/data_cache/x.gz": "0" * 64 for t in PRIMARY if t != task},
+                    {f"nodes/{task}/data_cachex/x.gz": "0" * 64}, {f"nodes/{task}x/data_cache/x.gz": "0" * 64},
+                    {f"nodes/{task}/data_cache": "0" * 64}):
+            with pytest.raises(E.B4FHarnessRefusal, match="no declared data-cache file"):
+                E.declared_openml_cache_files(task, bad)
+>       assert E.declared_openml_cache_files(task, {f"nodes/{task}/data_cache/a/b.gz": "0" * 64}) == 1
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+r1/tests/test_local_80_add26_independent.py:53: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+task = 'openml_credit_approval'
+data_cache_sha256 = {'nodes/openml_credit_approval/data_cache/a/b.gz': '0000000000000000000000000000000000000000000000000000000000000000'}
+
+    def declared_openml_cache_files(task: str, data_cache_sha256: Mapping[str, str] | None) -> int:
+        """Addendum 80 R6: an ``openml_*`` task needs >= 1 declared cache file; no network fetch.
+    
+        The declared map (``harness_data_cache_sha256``) must name at least one file under
+        ``nodes/<task>/data_cache/``; :func:`verify_harness_tree` then admits exactly those files,
+        each by its own SHA-256. Returns the number of declared files for the task (0 if not OpenML).
+        """
+        task = str(task)
+        prefix = f"nodes/{task}/data_cache/"
+        rels = sorted(str(rel)[len(prefix):] for rel in dict(data_cache_sha256 or {})
+                      if str(rel).startswith(prefix))
+        n = len(rels)
+        if task.startswith("openml_") and n == 0:
+            raise B4FHarnessRefusal(
+                f"OpenML task {task!r} has no declared data-cache file under {prefix} "
+                "(executor_config.harness_data_cache_sha256); a network fetch is never allowed")
+        if task.startswith("openml_"):
+            # add. 82 C7: the complete sklearn cache, exactly the four paths fetch_openml reads
+            # (description, features, qualities for one data id, plus one ARFF download).
+            kinds: dict[str, list[str]] = {}
+            for rel in rels:
+                for kind, pattern in _OPENML_CACHE_PATHS.items():
+                    m = pattern.fullmatch(rel)
+                    if m:
+                        kinds.setdefault(kind, []).append(m.group(1))
+                        break
+                else:
+                    kinds.setdefault("other", []).append(rel)
+            ids = {i for k in ("data", "features", "qualities") for i in kinds.get(k, [])}
+            if (n != 4 or "other" in kinds or any(len(kinds.get(k, [])) != 1 for k in _OPENML_CACHE_PATHS)
+                    or len(ids) != 1):
+>               raise B4FHarnessRefusal(
+                    f"OpenML task {task!r}: incomplete data-cache map; exactly the four sklearn files "
+                    f"(data, features, qualities, download) are required, got {rels}")
+E               r1.c3.b4f_executor.B4FHarnessRefusal: OpenML task 'openml_credit_approval': incomplete data-cache map; exactly the four sklearn files (data, features, qualities, download) are required, got ['a/b.gz']
+
+r1/c3/b4f_executor.py:187: B4FHarnessRefusal
+_ test_closed_r6_gate_refuses_each_primary_task_without_its_own_declared_file[openml_ionosphere] _
+
+task = 'openml_ionosphere'
+
+    @pytest.mark.parametrize("task", PRIMARY)
+    def test_closed_r6_gate_refuses_each_primary_task_without_its_own_declared_file(task):
+        for bad in (None, {}, {f"nodes/{t}/data_cache/x.gz": "0" * 64 for t in PRIMARY if t != task},
+                    {f"nodes/{task}/data_cachex/x.gz": "0" * 64}, {f"nodes/{task}x/data_cache/x.gz": "0" * 64},
+                    {f"nodes/{task}/data_cache": "0" * 64}):
+            with pytest.raises(E.B4FHarnessRefusal, match="no declared data-cache file"):
+                E.declared_openml_cache_files(task, bad)
+>       assert E.declared_openml_cache_files(task, {f"nodes/{task}/data_cache/a/b.gz": "0" * 64}) == 1
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+r1/tests/test_local_80_add26_independent.py:53: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+task = 'openml_ionosphere'
+data_cache_sha256 = {'nodes/openml_ionosphere/data_cache/a/b.gz': '0000000000000000000000000000000000000000000000000000000000000000'}
+
+    def declared_openml_cache_files(task: str, data_cache_sha256: Mapping[str, str] | None) -> int:
+        """Addendum 80 R6: an ``openml_*`` task needs >= 1 declared cache file; no network fetch.
+    
+        The declared map (``harness_data_cache_sha256``) must name at least one file under
+        ``nodes/<task>/data_cache/``; :func:`verify_harness_tree` then admits exactly those files,
+        each by its own SHA-256. Returns the number of declared files for the task (0 if not OpenML).
+        """
+        task = str(task)
+        prefix = f"nodes/{task}/data_cache/"
+        rels = sorted(str(rel)[len(prefix):] for rel in dict(data_cache_sha256 or {})
+                      if str(rel).startswith(prefix))
+        n = len(rels)
+        if task.startswith("openml_") and n == 0:
+            raise B4FHarnessRefusal(
+                f"OpenML task {task!r} has no declared data-cache file under {prefix} "
+                "(executor_config.harness_data_cache_sha256); a network fetch is never allowed")
+        if task.startswith("openml_"):
+            # add. 82 C7: the complete sklearn cache, exactly the four paths fetch_openml reads
+            # (description, features, qualities for one data id, plus one ARFF download).
+            kinds: dict[str, list[str]] = {}
+            for rel in rels:
+                for kind, pattern in _OPENML_CACHE_PATHS.items():
+                    m = pattern.fullmatch(rel)
+                    if m:
+                        kinds.setdefault(kind, []).append(m.group(1))
+                        break
+                else:
+                    kinds.setdefault("other", []).append(rel)
+            ids = {i for k in ("data", "features", "qualities") for i in kinds.get(k, [])}
+            if (n != 4 or "other" in kinds or any(len(kinds.get(k, [])) != 1 for k in _OPENML_CACHE_PATHS)
+                    or len(ids) != 1):
+>               raise B4FHarnessRefusal(
+                    f"OpenML task {task!r}: incomplete data-cache map; exactly the four sklearn files "
+                    f"(data, features, qualities, download) are required, got {rels}")
+E               r1.c3.b4f_executor.B4FHarnessRefusal: OpenML task 'openml_ionosphere': incomplete data-cache map; exactly the four sklearn files (data, features, qualities, download) are required, got ['a/b.gz']
+
+r1/c3/b4f_executor.py:187: B4FHarnessRefusal
+_ test_closed_r6_gate_refuses_each_primary_task_without_its_own_declared_file[openml_sonar] _
+
+task = 'openml_sonar'
+
+    @pytest.mark.parametrize("task", PRIMARY)
+    def test_closed_r6_gate_refuses_each_primary_task_without_its_own_declared_file(task):
+        for bad in (None, {}, {f"nodes/{t}/data_cache/x.gz": "0" * 64 for t in PRIMARY if t != task},
+                    {f"nodes/{task}/data_cachex/x.gz": "0" * 64}, {f"nodes/{task}x/data_cache/x.gz": "0" * 64},
+                    {f"nodes/{task}/data_cache": "0" * 64}):
+            with pytest.raises(E.B4FHarnessRefusal, match="no declared data-cache file"):
+                E.declared_openml_cache_files(task, bad)
+>       assert E.declared_openml_cache_files(task, {f"nodes/{task}/data_cache/a/b.gz": "0" * 64}) == 1
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+r1/tests/test_local_80_add26_independent.py:53: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+task = 'openml_sonar'
+data_cache_sha256 = {'nodes/openml_sonar/data_cache/a/b.gz': '0000000000000000000000000000000000000000000000000000000000000000'}
+
+    def declared_openml_cache_files(task: str, data_cache_sha256: Mapping[str, str] | None) -> int:
+        """Addendum 80 R6: an ``openml_*`` task needs >= 1 declared cache file; no network fetch.
+    
+        The declared map (``harness_data_cache_sha256``) must name at least one file under
+        ``nodes/<task>/data_cache/``; :func:`verify_harness_tree` then admits exactly those files,
+        each by its own SHA-256. Returns the number of declared files for the task (0 if not OpenML).
+        """
+        task = str(task)
+        prefix = f"nodes/{task}/data_cache/"
+        rels = sorted(str(rel)[len(prefix):] for rel in dict(data_cache_sha256 or {})
+                      if str(rel).startswith(prefix))
+        n = len(rels)
+        if task.startswith("openml_") and n == 0:
+            raise B4FHarnessRefusal(
+                f"OpenML task {task!r} has no declared data-cache file under {prefix} "
+                "(executor_config.harness_data_cache_sha256); a network fetch is never allowed")
+        if task.startswith("openml_"):
+            # add. 82 C7: the complete sklearn cache, exactly the four paths fetch_openml reads
+            # (description, features, qualities for one data id, plus one ARFF download).
+            kinds: dict[str, list[str]] = {}
+            for rel in rels:
+                for kind, pattern in _OPENML_CACHE_PATHS.items():
+                    m = pattern.fullmatch(rel)
+                    if m:
+                        kinds.setdefault(kind, []).append(m.group(1))
+                        break
+                else:
+                    kinds.setdefault("other", []).append(rel)
+            ids = {i for k in ("data", "features", "qualities") for i in kinds.get(k, [])}
+            if (n != 4 or "other" in kinds or any(len(kinds.get(k, [])) != 1 for k in _OPENML_CACHE_PATHS)
+                    or len(ids) != 1):
+>               raise B4FHarnessRefusal(
+                    f"OpenML task {task!r}: incomplete data-cache map; exactly the four sklearn files "
+                    f"(data, features, qualities, download) are required, got {rels}")
+E               r1.c3.b4f_executor.B4FHarnessRefusal: OpenML task 'openml_sonar': incomplete data-cache map; exactly the four sklearn files (data, features, qualities, download) are required, got ['a/b.gz']
+
+r1/c3/b4f_executor.py:187: B4FHarnessRefusal
+_ test_RESIDUAL_r6_one_declared_file_passes_the_gate_and_sklearn_then_goes_to_the_network _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10c312c60>
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-376/test_RESIDUAL_r6_one_declared_0')
+
+    @real
+    def test_RESIDUAL_r6_one_declared_file_passes_the_gate_and_sklearn_then_goes_to_the_network(monkeypatch, tmp_path):
+        """The gate asks for >= 1 declared file per OpenML task. A map naming only the ARFF passes the gate, the tree
+        check and the status check; fetch_openml (sklearn 1.10, download_if_missing=True by default, as in the node's
+        benchmark.py) then requests the missing description JSON from openml.org. The no-network property therefore
+        rests on the frozen map being complete (4 files per task, as in Compute's proposal), not on the code."""
+        arff = BW_FOUR[3]
+        try:
+            m = _plant([arff])
+            assert _check(monkeypatch, m)["data_cache_files"] == 1
+>           assert E.declared_openml_cache_files("openml_breast_w", m) == 1
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+r1/tests/test_local_80_add26_independent.py:236: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+task = 'openml_breast_w'
+data_cache_sha256 = {'nodes/openml_breast_w/data_cache/openml/openml.org/data/v1/download/52350/breast-w.arff.gz': '7454461c5d2e17ba97e6c2637b536c5f9173ed81db38bd24b6c2f7d6398a67d8'}
+
+    def declared_openml_cache_files(task: str, data_cache_sha256: Mapping[str, str] | None) -> int:
+        """Addendum 80 R6: an ``openml_*`` task needs >= 1 declared cache file; no network fetch.
+    
+        The declared map (``harness_data_cache_sha256``) must name at least one file under
+        ``nodes/<task>/data_cache/``; :func:`verify_harness_tree` then admits exactly those files,
+        each by its own SHA-256. Returns the number of declared files for the task (0 if not OpenML).
+        """
+        task = str(task)
+        prefix = f"nodes/{task}/data_cache/"
+        rels = sorted(str(rel)[len(prefix):] for rel in dict(data_cache_sha256 or {})
+                      if str(rel).startswith(prefix))
+        n = len(rels)
+        if task.startswith("openml_") and n == 0:
+            raise B4FHarnessRefusal(
+                f"OpenML task {task!r} has no declared data-cache file under {prefix} "
+                "(executor_config.harness_data_cache_sha256); a network fetch is never allowed")
+        if task.startswith("openml_"):
+            # add. 82 C7: the complete sklearn cache, exactly the four paths fetch_openml reads
+            # (description, features, qualities for one data id, plus one ARFF download).
+            kinds: dict[str, list[str]] = {}
+            for rel in rels:
+                for kind, pattern in _OPENML_CACHE_PATHS.items():
+                    m = pattern.fullmatch(rel)
+                    if m:
+                        kinds.setdefault(kind, []).append(m.group(1))
+                        break
+                else:
+                    kinds.setdefault("other", []).append(rel)
+            ids = {i for k in ("data", "features", "qualities") for i in kinds.get(k, [])}
+            if (n != 4 or "other" in kinds or any(len(kinds.get(k, [])) != 1 for k in _OPENML_CACHE_PATHS)
+                    or len(ids) != 1):
+>               raise B4FHarnessRefusal(
+                    f"OpenML task {task!r}: incomplete data-cache map; exactly the four sklearn files "
+                    f"(data, features, qualities, download) are required, got {rels}")
+E               r1.c3.b4f_executor.B4FHarnessRefusal: OpenML task 'openml_breast_w': incomplete data-cache map; exactly the four sklearn files (data, features, qualities, download) are required, got ['openml/openml.org/data/v1/download/52350/breast-w.arff.gz']
+
+r1/c3/b4f_executor.py:187: B4FHarnessRefusal
+__________ test_FINDING_c1_ada_refusal_keys_on_the_config_host_string __________
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-376/test_FINDING_c1_ada_refusal_ke0')
+
+    def test_FINDING_c1_ada_refusal_keys_on_the_config_host_string(tmp_path):
+        """A non-lane launch with a configured card is refused only if the config's host string contains 'ada'. The
+        launch configs use the alias 'ada_server'; Ada's own hostname is 'ucrtasl' (STATE 20 Dec 01:20). A config that
+        names the machine by hostname (or any alias without 'ada') bypasses the lane binder and runs on a configured
+        card. The refusal should key on the executing host or on the Ada root (e.g. LL.ADA_ROOT), not on free text."""
+        from r1.tests.test_b4f_lane_launch import _wrapper_config
+        wrapper_mod = _load_wrapper()
+        s, *_ = _session(tmp_path, "lane-a")
+        cfg = _wrapper_config(tmp_path, s, card=U[5])
+        for k in ("placement", "lane_id"):
+            cfg.pop(k)
+        cfg.update(host="ucrtasl", copy_host="ucrtasl", host_free_bytes={"ucrtasl": 1 << 34},
+                   host_free_entries={"ucrtasl": 2_000_000})
+        kw = dict(release_primary=lambda u, r: {"released": True}, release_fallback=lambda u, r: {"released": True},
+                  arm_executor=lambda **k: None, audit_executor=lambda **k: None)
+>       w = wrapper_mod.B4FJobWrapper(cfg, **kw)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+r1/tests/test_local_80_add26_independent.py:479: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <_b4f_wrapper_l26.B4FJobWrapper object at 0x10c2c35c0>
+launch_config = {'executor_config': {'schema': 'paperb_b4f_executor_config/v1', 'proposer_manifest': {'proposer': {}}, 'audit_environm... 0x10c5f47c0>}, 'unit_id': 'digits_mlp__s11300001', 'attempt_id': 'digits_mlp__s11300001__a01', 'host': 'ucrtasl', ...}
+release_primary = <function test_FINDING_c1_ada_refusal_keys_on_the_config_host_string.<locals>.<lambda> at 0x10c5f4720>
+release_fallback = <function test_FINDING_c1_ada_refusal_keys_on_the_config_host_string.<locals>.<lambda> at 0x10c5f4860>
+arm_executor = <function test_FINDING_c1_ada_refusal_keys_on_the_config_host_string.<locals>.<lambda> at 0x10c5f4680>
+audit_executor = <function test_FINDING_c1_ada_refusal_keys_on_the_config_host_string.<locals>.<lambda> at 0x10c5f4400>
+telemetry_probe = None, clock = None, heartbeat_interval_s = 2.0
+deadman_poll_interval_s = 1.0
+
+    def __init__(self, launch_config: Mapping[str, Any], *,
+                 release_primary: Callable[[str, str], Any] | None = None,
+                 release_fallback: Callable[[str, str], Any] | None = None,
+                 arm_executor: Callable[..., Any] | None = None,
+                 audit_executor: Callable[..., Any] | None = None,
+                 telemetry_probe: Callable[[], Mapping[str, Any]] | None = None,
+                 clock: Callable[[], float] | None = None,
+                 heartbeat_interval_s: float = 2.0,
+                 deadman_poll_interval_s: float = 1.0):
+        if not isinstance(launch_config, Mapping):
+            raise B4FLaunchBindingError("launch_config must be a mapping")
+        # add. 80 C1: on Ada the card is chosen only by the lane binder; a configured card is refused.
+        self.ada_lane = launch_config.get("placement") == "ada_lane"
+        required = [k for k in self.REQUIRED_CONFIG if not (self.ada_lane and k == "card")]
+        self.lane_services = None
+        if self.ada_lane:
+            required.append("lane_id")
+            if "card" in launch_config:
+                raise B4FLaunchBindingError("placement ada_lane: the card comes from the lane binder")
+            if launch_config.get("lane_services") is not None:  # add. 82 C9; add. 84 C11
+                try:
+                    LS.validate_specs(launch_config["lane_services"], production=True)
+                except LS.LaneServiceError as exc:
+                    raise B4FLaunchBindingError(str(exc)) from exc
+        else:
+            why = _ada_reason(launch_config)
+            if why is not None:
+>               raise B4FLaunchBindingError(f"an Ada launch must use placement ada_lane ({why})")
+E               _b4f_wrapper_l26.B4FLaunchBindingError: an Ada launch must use placement ada_lane (config host 'ucrtasl' names Ada)
+
+tools/b4f_job_wrapper.py:192: B4FLaunchBindingError
+_________ test_FINDING_c2_dotted_lane_id_hides_its_own_registry_entry __________
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-376/test_FINDING_c2_dotted_lane_id0')
+
+    def test_FINDING_c2_dotted_lane_id_hides_its_own_registry_entry(tmp_path):
+        """_LANE admits '.', and b4f_busy.parse accepts '<uuid>.<lane id with dots>'. durable_starts reads the lane id
+        as name.partition('.')[2].split('.')[0], so the lane 'b4f.L1' never sees its own lease. With journal and
+        record lost (the C2 case) and the lane's own lease still present, first_k then binds a DIFFERENT card:
+        the mid-lane substitution the registry evidence is meant to stop. Fix: name.partition('.')[2] == lane_id
+        (or forbid '.' in lane ids)."""
+        for lane, refused in (("b4f-L1", True), ("b4f.L1", False)):
+            sub = tmp_path / lane
+            sub.mkdir()
+            parent, registry = _dirs(sub)
+            (registry / f"{U[5]}.{lane}").write_text("{}")
+>           starts = LL.durable_starts(lane, lanes_parent=parent, registry=registry)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+r1/tests/test_local_80_add26_independent.py:499: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+r1/c3/b4f_lane_launch.py:72: in durable_starts
+    root = run_root(lane_id, lanes_parent)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+r1/c3/b4f_lane_launch.py:64: in run_root
+    _refuse("lane id")
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+why = 'lane id'
+
+    def _refuse(why):
+>       raise ValueError(f"§4F lane launch: {why}")
+E       ValueError: §4F lane launch: lane id
+
+r1/c3/b4f_lane_launch.py:55: ValueError
+_ test_RESIDUAL_c2_renamed_run_root_reopens_first_k_and_journal_starts_has_no_caller _
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-376/test_RESIDUAL_c2_renamed_run_r0')
+
+    def test_RESIDUAL_c2_renamed_run_root_reopens_first_k_and_journal_starts_has_no_caller(tmp_path):
+        """After a released unit, renaming the run root to a name that does not start with the lane id removes all
+        three on-host evidences (registry empty after release, attempts moved away, no prefixed sibling). first_k is
+        then allowed and binds another card if the old one is busy. journal_starts (compute journal, submit host) would
+        catch it, but nothing on the launch or submit path calls it at 232e8b6f4. Needs the call wired in (or a durable
+        per-lane marker outside the run root), or an 8h r3 rule forbidding moves plus the submit-host check."""
+        s, registry, _, feed = _session(tmp_path, "lane-a")
+        u = s.acquire("u1")
+        (s.attempts_root / "u1__a01").mkdir(parents=True)
+        s.campaign_start("b4f:K:u1")
+        s.release("u1", {"released": True})
+        parent = s.binder.dir.parent
+        assert LL.durable_starts("lane-a", lanes_parent=parent, registry=registry)
+        (parent / "lane-a").rename(parent / "old-lane-a")
+>       assert LL.durable_starts("lane-a", lanes_parent=parent, registry=registry) == []
+E       AssertionError: assert ['marker:lane-a'] == []
+E         
+E         Left contains one more item: 'marker:lane-a'
+E         
+E         Full diff: (-: missing in left side, +: extra in left side)
+E         - []
+E         + [
+E         +     'marker:lane-a',
+E         + ]
+
+r1/tests/test_local_80_add26_independent.py:525: AssertionError
+=============================== warnings summary ===============================
+../../card40-venv/venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+  /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/card40-venv/venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+==================================== PASSES ====================================
+_______ test_closed_c1_every_child_of_the_unit_sees_only_the_bound_uuid ________
+----------------------------- Captured stdout call -----------------------------
+{"b4f_heartbeat": {"action": "continue", "attempt_id": "digits_mlp__s11300001__a01", "card_seconds": 0.0, "job_id": null, "job_key": null, "monotonic": 1000.0, "observed_card_seconds": 0.0, "schema": "b4f_job_heartbeat/v1", "seq": 1, "stop_reason": null, "unit_id": "digits_mlp__s11300001", "utc": "2026-12-20T03:24:11Z"}}
+{"b4f_heartbeat": {"action": "continue", "attempt_id": "digits_mlp__s11300001__a01", "card_seconds": 0.0, "job_id": null, "job_key": null, "monotonic": 1000.0, "observed_card_seconds": 0.0, "schema": "b4f_job_heartbeat/v1", "seq": 2, "stop_reason": null, "unit_id": "digits_mlp__s11300001", "utc": "2026-12-20T03:24:11Z"}}
+{"b4f_heartbeat": {"action": "continue", "attempt_id": "digits_mlp__s11300001__a01", "card_seconds": 0.0, "job_id": null, "job_key": null, "monotonic": 1000.0, "observed_card_seconds": 0.0, "schema": "b4f_job_heartbeat/v1", "seq": 3, "stop_reason": null, "unit_id": "digits_mlp__s11300001", "utc": "2026-12-20T03:24:11Z"}}
+{"b4f_heartbeat": {"action": "continue", "attempt_id": "digits_mlp__s11300001__a01", "card_seconds": 0.0, "job_id": null, "job_key": null, "monotonic": 1000.0, "observed_card_seconds": 0.0, "schema": "b4f_job_heartbeat/v1", "seq": 4, "stop_reason": null, "unit_id": "digits_mlp__s11300001", "utc": "2026-12-20T03:24:11Z"}}
+{"b4f_heartbeat": {"action": "continue", "attempt_id": "digits_mlp__s11300001__a01", "card_seconds": 0.0, "job_id": null, "job_key": null, "monotonic": 1000.0, "observed_card_seconds": 0.0, "schema": "b4f_job_heartbeat/v1", "seq": 5, "stop_reason": null, "unit_id": "digits_mlp__s11300001", "utc": "2026-12-20T03:24:11Z"}}
+=========================== short test summary info ============================
+PASSED r1/tests/test_local_80_add26_independent.py::test_ok_r6_gate_non_openml_task_needs_nothing
+PASSED r1/tests/test_local_80_add26_independent.py::test_closed_r6_arm_checks_precede_any_consumer_write
+PASSED r1/tests/test_local_80_add26_independent.py::test_closed_r6_audit_probe_refuses_the_old_cache_root
+PASSED r1/tests/test_local_80_add26_independent.py::test_closed_r6_production_audit_runner_always_passes_the_stager
+PASSED r1/tests/test_local_80_add26_independent.py::test_closed_r6_run_config_skips_the_L8_fallback_when_a_stager_is_given
+PASSED r1/tests/test_local_80_add26_independent.py::test_closed_r6_stager_equal_copy_then_every_seed_rechecked
+PASSED r1/tests/test_local_80_add26_independent.py::test_closed_r6_stager_refuses_differing_copy_links_and_empty_source
+PASSED r1/tests/test_local_80_add26_independent.py::test_NOTE_stager_compares_with_the_live_harness_bytes_not_the_declared_digests
+PASSED r1/tests/test_local_80_add26_independent.py::test_closed_r6_status_admits_exactly_the_declared_untracked_files
+PASSED r1/tests/test_local_80_add26_independent.py::test_closed_c1_production_factories_bind_the_pinned_objects
+PASSED r1/tests/test_local_80_add26_independent.py::test_closed_c1_identity_refuses_before_the_producer_runs[execute_wrapper]
+PASSED r1/tests/test_local_80_add26_independent.py::test_closed_c1_identity_refuses_before_the_producer_runs[parse_partial]
+PASSED r1/tests/test_local_80_add26_independent.py::test_closed_c1_identity_refuses_before_the_producer_runs[both_other]
+PASSED r1/tests/test_local_80_add26_independent.py::test_closed_c1_execute_and_parse_must_come_together
+PASSED r1/tests/test_local_80_add26_independent.py::test_closed_c1_acquire_order_entry_lease_acquire_note
+PASSED r1/tests/test_local_80_add26_independent.py::test_closed_c1_a_lease_is_busy_for_every_other_lane
+PASSED r1/tests/test_local_80_add26_independent.py::test_closed_c1_failed_acquire_card_removes_the_lease_and_keeps_the_binding[exc0]
+PASSED r1/tests/test_local_80_add26_independent.py::test_closed_c1_failed_acquire_card_removes_the_lease_and_keeps_the_binding[exc1]
+PASSED r1/tests/test_local_80_add26_independent.py::test_closed_c1_failed_note_removes_the_lease
+PASSED r1/tests/test_local_80_add26_independent.py::test_closed_c1_hold_writes_nothing
+PASSED r1/tests/test_local_80_add26_independent.py::test_closed_c1_runner_type_checks_and_release_error_keeps_the_lease
+PASSED r1/tests/test_local_80_add26_independent.py::test_closed_c1_every_child_of_the_unit_sees_only_the_bound_uuid
+PASSED r1/tests/test_local_80_add26_independent.py::test_NOTE_c2_prefix_rule_blocks_a_lane_whose_id_prefixes_another
+PASSED r1/tests/test_local_80_add26_independent.py::test_ok_c2_unreadable_or_missing_evidence_counts
+PASSED r1/tests/test_local_80_add26_independent.py::test_closed_r7_every_unparseable_process_id_line_refuses[Process ID                        : N/A]
+PASSED r1/tests/test_local_80_add26_independent.py::test_closed_r7_every_unparseable_process_id_line_refuses[Process ID                        : 4242 x]
+PASSED r1/tests/test_local_80_add26_independent.py::test_closed_r7_every_unparseable_process_id_line_refuses[Process ID                        : -1]
+PASSED r1/tests/test_local_80_add26_independent.py::test_closed_r7_every_unparseable_process_id_line_refuses[Process ID                        :]
+PASSED r1/tests/test_local_80_add26_independent.py::test_closed_r7_every_unparseable_process_id_line_refuses[Process ID                        : 4242.0]
+PASSED r1/tests/test_local_80_add26_independent.py::test_ok_r7_trailing_whitespace_still_parses
+PASSED r1/tests/test_local_80_add26_independent.py::test_closed_n5_subclass_without_override_is_refused
+PASSED r1/tests/test_local_80_add26_independent.py::test_closed_c6_wrapper_main_environment_reaches_a_child
+FAILED r1/tests/test_local_80_add26_independent.py::test_closed_r6_gate_refuses_each_primary_task_without_its_own_declared_file[openml_breast_w]
+FAILED r1/tests/test_local_80_add26_independent.py::test_closed_r6_gate_refuses_each_primary_task_without_its_own_declared_file[openml_climate]
+FAILED r1/tests/test_local_80_add26_independent.py::test_closed_r6_gate_refuses_each_primary_task_without_its_own_declared_file[openml_credit_approval]
+FAILED r1/tests/test_local_80_add26_independent.py::test_closed_r6_gate_refuses_each_primary_task_without_its_own_declared_file[openml_ionosphere]
+FAILED r1/tests/test_local_80_add26_independent.py::test_closed_r6_gate_refuses_each_primary_task_without_its_own_declared_file[openml_sonar]
+FAILED r1/tests/test_local_80_add26_independent.py::test_RESIDUAL_r6_one_declared_file_passes_the_gate_and_sklearn_then_goes_to_the_network
+FAILED r1/tests/test_local_80_add26_independent.py::test_FINDING_c1_ada_refusal_keys_on_the_config_host_string
+FAILED r1/tests/test_local_80_add26_independent.py::test_FINDING_c2_dotted_lane_id_hides_its_own_registry_entry
+FAILED r1/tests/test_local_80_add26_independent.py::test_RESIDUAL_c2_renamed_run_root_reopens_first_k_and_journal_starts_has_no_caller
+=================== 9 failed, 32 passed, 1 warning in 2.86s ====================
+rc=1
+post-run wt2 status:
