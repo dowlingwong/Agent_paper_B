@@ -15,13 +15,22 @@ entry only after the runner confirmed the card release. Every call holds the lan
 
 ``first_k`` (C2) is refused not only by the lane journal but also when the runner's durable records
 show a start for the lane (``durable_starts``): a registry entry for the lane, a non-empty attempts
-directory, or another directory under the lanes parent carrying this lane id (a moved or copied
-run root). The submit host additionally checks the compute journal (``journal_starts``).
+directory, another directory under the lanes parent carrying this lane id (a moved or copied
+run root), or the lane's durable marker (add. 82 C8). The submit host may additionally check the
+compute journal (``journal_starts``); nothing depends on it.
+
+Add. 82 C8: at every acquisition, under the lane lock and before the lease exists, one line is
+appended (fsynced) to ``<registry parent>/lane-markers/<lane_id>`` (production:
+``b4f/lane-markers/<lane_id>``). The marker sits outside the run root, is append-only and is never
+removed by any code; its existence is start evidence, so a renamed or moved run root cannot reopen
+``first_k``. Add. 82 C9: ``LaneSession.release`` first stops the lane's GPU services
+(``b4f_lane_services``) and refuses (lease kept, card busy) unless all of them are verified stopped.
 """
 from __future__ import annotations
 
 import json
 import os
+import time
 from pathlib import Path
 
 from r1.c3 import b4f_busy as B
@@ -30,9 +39,16 @@ from r1.c3 import b4f_lane as L
 ADA_ROOT = Path("/data1/zli538/paperbc_ada_20261219/b4f")
 LANES_PARENT = ADA_ROOT / "lanes"                    # frozen in 8h r3 (exists, empty, mode 700)
 REGISTRY = ADA_ROOT / "leases"                       # = the registry listed by b4f_busy_probe.sh
+MARKERS_NAME = "lane-markers"
+LANE_MARKERS = ADA_ROOT / MARKERS_NAME               # add. 82 C8 = markers_dir(REGISTRY)
 PROBE_SCRIPT = Path(__file__).with_name("b4f_busy_probe.sh")
 PROBE_SHA256 = "3085c2790927e63e8b98ba68a7c43bdf2e82c29921f344cf4278400ae32f0aab"
 ATTEMPTS_NAME = "attempts"
+
+
+def markers_dir(registry: Path) -> Path:
+    """The lane-marker directory sits next to the lease registry (production: b4f/lane-markers)."""
+    return Path(registry).parent / MARKERS_NAME
 
 
 def _refuse(why):
@@ -50,13 +66,21 @@ def run_root(lane_id: str, lanes_parent: Path = LANES_PARENT) -> Path:
 
 
 def durable_starts(lane_id: str, *, lanes_parent: Path = LANES_PARENT,
-                   registry: Path = REGISTRY) -> list[str]:
-    """Evidence that this lane has started before (C2). Unreadable roots count as evidence."""
+                   registry: Path = REGISTRY, markers: Path | None = None) -> list[str]:
+    """Evidence that this lane has started before (C2, C8). Unreadable roots count as evidence."""
     found: list[str] = []
     root = run_root(lane_id, lanes_parent)
+    marker = (markers_dir(registry) if markers is None else Path(markers)) / lane_id
+    try:
+        os.lstat(marker)
+        found.append(f"marker:{marker.name}")
+    except FileNotFoundError:
+        pass
+    except OSError as exc:
+        found.append(f"marker unreadable:{exc!r}")
     try:
         for name in sorted(os.listdir(registry)):
-            if name.partition(".")[2].split(".")[0] == lane_id:
+            if name.partition(".")[2] == lane_id:  # add. 82 R8: the whole suffix
                 found.append(f"registry:{name}")
     except FileNotFoundError:
         found.append(f"registry missing:{registry}")
@@ -94,6 +118,30 @@ def production_binder(lane_id: str, *, lanes_parent: Path = LANES_PARENT,
                         **kwargs)
 
 
+def _append_marker(markers: Path, lane_id: str, uuid: str, unit_id: str) -> Path:
+    """Add. 82 C8: append-only, fsynced start marker outside the run root; never removed."""
+    markers = Path(markers)
+    try:
+        markers.mkdir(mode=0o700)
+        L._fsync_dir(markers.parent)
+    except FileExistsError:
+        pass
+    path = markers / lane_id
+    created = not path.exists()
+    line = json.dumps({"lane_id": lane_id, "uuid": uuid, "unit_id": unit_id, "at": time.time()},
+                      sort_keys=True, separators=(",", ":")).encode() + b"\n"
+    fd = os.open(path, os.O_WRONLY | os.O_APPEND | os.O_CREAT, 0o600)
+    try:
+        if os.write(fd, line) != len(line):
+            _refuse("short lane-marker write")
+        os.fsync(fd)
+    finally:
+        os.close(fd)
+    if created:
+        L._fsync_dir(markers)
+    return path
+
+
 def _create_lease(registry: Path, uuid: str, lane_id: str, unit_id: str) -> Path:
     path = Path(registry) / f"{uuid}.{lane_id}"
     data = json.dumps({"uuid": uuid, "lane_id": lane_id, "unit_id": unit_id},
@@ -112,12 +160,15 @@ class LaneSession:
     """One lane on the launch path. ``binder`` and ``probe`` come from the production factories;
     tests inject both (with their own execute/parse bound by identity in the binder)."""
 
-    def __init__(self, binder: L.LaneBinder, probe: L.PinnedProbe, *, registry: Path = REGISTRY):
+    def __init__(self, binder: L.LaneBinder, probe: L.PinnedProbe, *, registry: Path = REGISTRY,
+                 markers: Path | None = None):
         if type(binder) is not L.LaneBinder or type(probe) is not L.PinnedProbe:
             _refuse("binder and probe must be the pinned types")
         self.binder, self.probe, self.registry = binder, probe, Path(registry)
+        self.markers = markers_dir(registry) if markers is None else Path(markers)
         self.uuid: str | None = None
         self.lease: Path | None = None
+        self.services = None  # add. 82 C9: set by the job wrapper (b4f_lane_services.LaneServices)
 
     @property
     def attempts_root(self) -> Path:
@@ -131,6 +182,7 @@ class LaneSession:
             u = self.binder.entry(self.probe)
             if u is None:
                 return None
+            _append_marker(self.markers, self.binder.lane_id, u, unit_id)  # C8: before the lease
             self.lease = _create_lease(self.registry, u, self.binder.lane_id, unit_id)
             try:
                 if acquire_card is not None:
@@ -154,6 +206,10 @@ class LaneSession:
         """After the runner confirmed the card release: journal it, then drop the lease entry."""
         if self.uuid is None or self.lease is None:
             _refuse("release without an acquired card")
+        if self.services is not None:
+            # add. 82 C9: every GPU service of the unit is stopped and verified gone before the
+            # release is journaled; any failure raises and leaves the lease (card stays busy).
+            self.services.stop()
         with self.binder.locked():
             self.binder.note("release", self.uuid, unit_id=unit_id,
                              released=bool((release_result or {}).get("released", True)))

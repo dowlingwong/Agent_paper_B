@@ -402,3 +402,101 @@ def test_c6_wrapper_main_sets_the_environment(monkeypatch, tmp_path):
     import os
     assert wrapper_mod.sys.dont_write_bytecode is True
     assert os.environ["PYTHONDONTWRITEBYTECODE"] == "1" and "PYTHONPYCACHEPREFIX" not in os.environ
+
+
+# ------------------------------------------------------------------------------- add. 82 R8, R9, C8
+
+def test_r8_dotted_lane_id_refused_and_whole_suffix_compared(tmp_path):
+    """Local add. 26 R8 case: with a dotted id the lane's own lease was invisible to durable_starts."""
+    for bad in ("b4f.L1", "lane.a", "a.", "lane-a.old"):
+        with pytest.raises(ValueError, match="lane id"):
+            LL.run_root(bad, tmp_path)
+        with pytest.raises(ValueError, match="lane id"):
+            L.LaneBinder(tmp_path / "x", list(B.FROZEN_ORDER), lane_id=bad, probe_sha256=LL.PROBE_SHA256)
+    feed = Feed(output())
+    session, parent, registry = _lane(tmp_path, feed, lane_id="b4f-L1")
+    (registry / f"{U[5]}.b4f-L1").write_text("{}")       # the lane's own lease, journal and record lost
+    (registry / f"{U[6]}.b4f-L10").write_text("{}")      # another lane: not this lane's evidence
+    assert LL.durable_starts("b4f-L1", lanes_parent=parent, registry=registry) == [f"registry:{U[5]}.b4f-L1"]
+    with pytest.raises(ValueError, match="durable records show a start"):
+        session.acquire("u2")
+    assert not session.binder.record_path.exists()
+
+
+def _non_lane_config(tmp_path, session, host):
+    cfg = _wrapper_config(tmp_path, session, card=U[5])
+    for k in ("placement", "lane_id"):
+        cfg.pop(k)
+    cfg.update(host=host, copy_host=host, host_free_bytes={host: 1 << 34}, host_free_entries={host: 2_000_000})
+    return cfg
+
+
+def test_r9_ada_refusal_keys_on_the_executing_host_and_the_ada_root(tmp_path, monkeypatch):
+    wrapper_mod = _load_wrapper()
+    session, *_ = _lane(tmp_path, Feed())
+    kw = dict(release_primary=lambda u, r: {"released": True}, release_fallback=lambda u, r: {"released": True},
+              arm_executor=lambda **k: None, audit_executor=lambda **k: None)
+    # Ada's own hostname in the config (Local's add. 26 case) and the alias are both refused
+    for host in ("ucrtasl", "UCRTASL.local", "ada_server"):
+        with pytest.raises(wrapper_mod.B4FLaunchBindingError, match="placement ada_lane"):
+            wrapper_mod.B4FJobWrapper(_non_lane_config(tmp_path, session, host), **kw)
+    # any config host string, when the wrapper actually runs on Ada
+    monkeypatch.setattr(wrapper_mod.socket, "gethostname", lambda: "ucrtasl")
+    with pytest.raises(wrapper_mod.B4FLaunchBindingError, match="executing host"):
+        wrapper_mod.B4FJobWrapper(_non_lane_config(tmp_path, session, "deepthought"), **kw)
+    monkeypatch.undo()
+    # any config host string, when the Ada run root exists on this host
+    monkeypatch.setattr(wrapper_mod.LL, "ADA_ROOT", tmp_path)
+    with pytest.raises(wrapper_mod.B4FLaunchBindingError, match="Ada run root"):
+        wrapper_mod.B4FJobWrapper(_non_lane_config(tmp_path, session, "deepthought"), **kw)
+    monkeypatch.undo()
+    # elsewhere a non-lane launch stays possible; lane_services needs a lane
+    w = wrapper_mod.B4FJobWrapper(_non_lane_config(tmp_path, session, "c03-001-175.gridka.de"), **kw)
+    assert w.ada_lane is False and w.config["card"] == U[5]
+    with pytest.raises(wrapper_mod.B4FLaunchBindingError, match="lane_services needs placement ada_lane"):
+        wrapper_mod.B4FJobWrapper(dict(_non_lane_config(tmp_path, session, "c03-001-175.gridka.de"),
+                                       lane_services=[{"name": "a", "argv": ["x"], "port": 1}]), **kw)
+
+
+def test_c8_marker_outside_the_run_root_is_written_before_the_lease(tmp_path):
+    feed = Feed(output(), output())
+    session, parent, registry = _lane(tmp_path, feed)
+    marker = LL.markers_dir(registry) / "lane-a"
+    assert session.markers == tmp_path / "lane-markers" and LL.LANE_MARKERS == LL.markers_dir(LL.REGISTRY)
+    seen = []
+    u = session.acquire("unit-1", acquire_card=lambda u: seen.append(marker.read_bytes()))
+    assert len(seen) == 1 and json.loads(seen[0])["uuid"] == u  # the marker existed inside the lease
+    assert oct(marker.stat().st_mode & 0o777) == "0o600"
+    session.release("unit-1", {"released": True})
+    assert session.acquire("unit-2") == u
+    lines = [json.loads(x) for x in marker.read_bytes().splitlines()]
+    assert [(x["lane_id"], x["uuid"], x["unit_id"]) for x in lines] == [
+        ("lane-a", u, "unit-1"), ("lane-a", u, "unit-2")]
+    session.release("unit-2", {"released": True})
+    assert marker.is_file() and not list(registry.iterdir())  # never removed by a release
+
+
+def test_c8_hold_writes_no_marker(tmp_path):
+    busy = {i: 900 for i in (4, 5, 6, 7)}
+    feed = Feed(output(used=busy, apps=[(i, 20 + i) for i in (4, 5, 6, 7)],
+                       pids=[(i, 20 + i, "C") for i in (4, 5, 6, 7)]))
+    session, _, registry = _lane(tmp_path, feed)
+    assert session.acquire("unit-1") is None
+    assert not (LL.markers_dir(registry) / "lane-a").exists()
+
+
+def test_c8_renamed_run_root_cannot_reopen_first_k(tmp_path):
+    """Local add. 26 C8 case: after a released unit the run root is renamed; the marker still refuses."""
+    feed = Feed(output(), output())
+    session, parent, registry = _lane(tmp_path, feed)
+    u = session.acquire("u1")
+    (session.attempts_root / "u1__a01").mkdir(parents=True)
+    session.campaign_start("b4f:K:u1")
+    session.release("u1", {"released": True})
+    (parent / "lane-a").rename(parent / "old-lane-a")
+    assert LL.durable_starts("lane-a", lanes_parent=parent, registry=registry) == ["marker:lane-a"]
+    idx = {v: k for k, v in U.items()}[u]
+    fresh, _, _ = _lane(tmp_path, Feed(output(used={idx: 900}, apps=[(idx, 9)], pids=[(idx, 9, "C")])))
+    with pytest.raises(ValueError, match="durable records show a start"):
+        fresh.acquire("u2")
+    assert not fresh.binder.record_path.exists()

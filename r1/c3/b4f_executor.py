@@ -36,6 +36,7 @@ import importlib
 import json
 import math
 import os
+import re
 import stat
 import subprocess
 import sys
@@ -161,12 +162,62 @@ def declared_openml_cache_files(task: str, data_cache_sha256: Mapping[str, str] 
     """
     task = str(task)
     prefix = f"nodes/{task}/data_cache/"
-    n = sum(1 for rel in dict(data_cache_sha256 or {}) if str(rel).startswith(prefix))
+    rels = sorted(str(rel)[len(prefix):] for rel in dict(data_cache_sha256 or {})
+                  if str(rel).startswith(prefix))
+    n = len(rels)
     if task.startswith("openml_") and n == 0:
         raise B4FHarnessRefusal(
             f"OpenML task {task!r} has no declared data-cache file under {prefix} "
             "(executor_config.harness_data_cache_sha256); a network fetch is never allowed")
+    if task.startswith("openml_"):
+        # add. 82 C7: the complete sklearn cache, exactly the four paths fetch_openml reads
+        # (description, features, qualities for one data id, plus one ARFF download).
+        kinds: dict[str, list[str]] = {}
+        for rel in rels:
+            for kind, pattern in _OPENML_CACHE_PATHS.items():
+                m = pattern.fullmatch(rel)
+                if m:
+                    kinds.setdefault(kind, []).append(m.group(1))
+                    break
+            else:
+                kinds.setdefault("other", []).append(rel)
+        ids = {i for k in ("data", "features", "qualities") for i in kinds.get(k, [])}
+        if (n != 4 or "other" in kinds or any(len(kinds.get(k, [])) != 1 for k in _OPENML_CACHE_PATHS)
+                or len(ids) != 1):
+            raise B4FHarnessRefusal(
+                f"OpenML task {task!r}: incomplete data-cache map; exactly the four sklearn files "
+                f"(data, features, qualities, download) are required, got {rels}")
     return n
+
+
+_OPENML_CACHE_PATHS = {
+    "data": re.compile(r"openml/openml\.org/api/v1/json/data/([0-9]+)\.gz"),
+    "features": re.compile(r"openml/openml\.org/api/v1/json/data/features/([0-9]+)\.gz"),
+    "qualities": re.compile(r"openml/openml\.org/api/v1/json/data/qualities/([0-9]+)\.gz"),
+    "download": re.compile(r"openml/openml\.org/data/v1/download/([0-9]+)/[^/]+\.arff\.gz"),
+}
+
+
+def data_cache_map_sha256(data_cache_sha256: Mapping[str, str] | None) -> str:
+    """Canonical digest of the declared map (sorted keys, compact JSON)."""
+    return hashlib.sha256(json.dumps(dict(data_cache_sha256 or {}), sort_keys=True,
+                                     separators=(",", ":")).encode()).hexdigest()
+
+
+def bound_data_cache_map(cfg: Mapping[str, Any]) -> dict[str, str]:
+    """add. 82 C7: the declared map, only if its digest equals ``harness_data_cache_map_sha256``.
+
+    A non-empty map without the bound digest, or a digest that differs, refuses.
+    """
+    mapping = dict(cfg.get("harness_data_cache_sha256") or {})
+    want = cfg.get("harness_data_cache_map_sha256")
+    if not mapping and want is None:
+        return mapping
+    got = data_cache_map_sha256(mapping)
+    if want != got:
+        raise B4FHarnessRefusal(
+            f"executor_config.harness_data_cache_map_sha256 {want!r} is not the declared map's digest {got}")
+    return mapping
 
 
 def _cache_file_map(path: Path) -> dict[str, str]:
@@ -1197,15 +1248,16 @@ def arm_executor(*, campaign_id: str, arm: str, index: int, attempt_id: str,
     # Launch path (addendum 75): refuse before any consumer write, sidecar,
     # manager or worker unless the imported harness is the pinned clean root.
     # Addendum 78 R4/N4: hardened tree check; the terminal records tree and verified-file count.
+    cache_map = bound_data_cache_map(cfg)  # add. 82 C7: the map digest is bound in the config
     harness_record = check_imported_harness(
         d3_manifest, harness_root=cfg.get("harness_root"),
-        data_cache_sha256=cfg.get("harness_data_cache_sha256"))
+        data_cache_sha256=cache_map)
     # Addendum 80 R6: caches come only from the verified harness tree (no D.3 cache root).
     if d3_manifest.data_cache_root is not None:
         raise B4FHarnessRefusal(
             f"D.3 manifest data_cache_root {d3_manifest.data_cache_root!r} must be null for §4F; "
             "OpenML caches come only from the declared files in the verified harness tree")
-    declared_openml_cache_files(roster_row["task"], cfg.get("harness_data_cache_sha256"))
+    declared_openml_cache_files(roster_row["task"], cache_map)
     _validate_proposer_reset(cfg, roster_row)
     routing_full, routes = _routing(cfg, refit_guard)
     task = str(roster_row["task"])
@@ -1603,7 +1655,7 @@ def _check_audit_harness(cfg: Mapping[str, Any], runner_fn: Any, task: str | Non
     if not arm_root or Path(root).resolve() != Path(arm_root).resolve():
         raise B4FHarnessRefusal(
             f"audit harness root {Path(root).resolve()} does not resolve to the arm root {arm_root!r}")
-    declared = cfg.get("harness_data_cache_sha256")
+    declared = bound_data_cache_map(cfg)  # add. 82 C7
     n_cache = declared_openml_cache_files(task, declared) if task is not None else None  # add. 80 R6
     record = verify_harness_tree(root, data_cache_sha256=declared)
     return {**record, "source": source, "runner": "production" if production else "injected",

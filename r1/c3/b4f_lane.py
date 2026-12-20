@@ -51,7 +51,9 @@ START_EVENTS = frozenset({"acquisition", "campaign_start"})
 NOTE_EVENTS = frozenset({"acquisition", "campaign_start", "release"})
 _UUID = r'GPU-[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}'
 _HEX64 = re.compile(r"[0-9a-f]{64}")
-_LANE = re.compile(r"[A-Za-z0-9][A-Za-z0-9._:-]{0,127}")
+# add. 82 R8: no "." in a lane id. A lease entry is "<uuid>.<lane id>"; a dotted lane id would make
+# the registry suffix ambiguous (durable_starts compares the whole suffix as well).
+_LANE = re.compile(r"[A-Za-z0-9][A-Za-z0-9_:-]{0,127}")
 _GENESIS_PREV = "0" * 64
 
 

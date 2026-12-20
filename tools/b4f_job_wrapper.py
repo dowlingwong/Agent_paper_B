@@ -44,12 +44,34 @@ _REPO_ROOT = Path(__file__).resolve().parents[1]
 if str(_REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(_REPO_ROOT))
 
+import socket
+
 from r1.c3 import b4f_guards as G
+from r1.c3 import b4f_lane_launch as LL
+from r1.c3 import b4f_lane_services as LS
 from r1.c3 import b4f_runner as R
+
+ADA_HOSTNAMES = frozenset({"ucrtasl"})  # Ada's own hostname (STATE 20 Dec 01:20); alias ada_server
 
 
 class B4FLaunchBindingError(RuntimeError):
     """The launch binding is incomplete or inconsistent."""
+
+
+def _ada_reason(launch_config: Mapping[str, Any]) -> str | None:
+    """add. 82 R9: why this launch is on Ada, keyed on where the wrapper actually runs.
+
+    Any one suffices: the executing host is Ada (``socket.gethostname()``), the Ada run root
+    exists here (``LL.ADA_ROOT``), or the config names Ada (an "ada" alias or Ada's hostname).
+    """
+    if socket.gethostname().split(".")[0].lower() in ADA_HOSTNAMES:
+        return f"executing host {socket.gethostname()!r} is Ada"
+    if LL.ADA_ROOT.exists():
+        return f"the Ada run root {LL.ADA_ROOT} exists on this host"
+    host = str(launch_config.get("host", ""))
+    if "ada" in host.lower() or host.split(".")[0].lower() in ADA_HOSTNAMES:
+        return f"config host {host!r} names Ada"
+    return None
 
 
 def _atomic_json(path: Path, data: Mapping[str, Any]) -> None:
@@ -123,6 +145,7 @@ class B4FJobWrapper:
     """Bind launch config, release callbacks, runner, heartbeats and final receipt."""
 
     lane_session = None  # tests inject a LaneSession built on a temporary lanes parent
+    environ_reader = None  # tests on hosts without /proc inject a process-environment reader
 
     REQUIRED_CONFIG = (
         "unit_id", "attempt_id", "host", "card", "attempt_root", "heartbeat_path",
@@ -148,12 +171,22 @@ class B4FJobWrapper:
         # add. 80 C1: on Ada the card is chosen only by the lane binder; a configured card is refused.
         self.ada_lane = launch_config.get("placement") == "ada_lane"
         required = [k for k in self.REQUIRED_CONFIG if not (self.ada_lane and k == "card")]
+        self.lane_services = None
         if self.ada_lane:
             required.append("lane_id")
             if "card" in launch_config:
                 raise B4FLaunchBindingError("placement ada_lane: the card comes from the lane binder")
-        elif "ada" in str(launch_config.get("host", "")).lower():
-            raise B4FLaunchBindingError("an Ada launch must use placement ada_lane")
+            if launch_config.get("lane_services") is not None:  # add. 82 C9
+                try:
+                    LS.validate_specs(launch_config["lane_services"])
+                except LS.LaneServiceError as exc:
+                    raise B4FLaunchBindingError(str(exc)) from exc
+        else:
+            why = _ada_reason(launch_config)
+            if why is not None:
+                raise B4FLaunchBindingError(f"an Ada launch must use placement ada_lane ({why})")
+            if "lane_services" in launch_config:
+                raise B4FLaunchBindingError("lane_services needs placement ada_lane")
         missing = [key for key in required if key not in launch_config]
         if missing:
             raise B4FLaunchBindingError(f"launch_config missing: {', '.join(missing)}")
@@ -312,12 +345,21 @@ class B4FJobWrapper:
         lane = None
         card = cfg.get("card")
         if self.ada_lane:
-            from r1.c3 import b4f_lane_launch as LL
+            if self.lane_session is None and cfg.get("lane_services") is None:
+                # add. 82 C9: on the production path the proposer and the K/P sidecars are started
+                # by this wrapper, inside the lease, on the bound card (tests inject a session).
+                raise B4FLaunchBindingError("placement ada_lane: lane_services is required")
             lane = self.lane_session or LL.LaneSession(LL.production_binder(cfg["lane_id"]),
                                                        LL.production_probe())
             if Path(cfg["attempt_root"]).resolve().parent != lane.attempts_root.resolve():
                 raise B4FLaunchBindingError("attempt_root must be <lane run root>/attempts/<attempt>")
-            card = lane.acquire(cfg["unit_id"], acquire_card=_bind_visible_card)
+            if cfg.get("lane_services") is not None:
+                kw = {} if self.environ_reader is None else {"read_environ": self.environ_reader}
+                self.lane_services = LS.LaneServices(
+                    cfg["lane_services"], log_dir=lane.binder.dir / "service-logs" / str(cfg["unit_id"]),
+                    **kw)
+            lane.services = self.lane_services
+            card = lane.acquire(cfg["unit_id"], acquire_card=self._acquire_card)
             if card is None:  # bound card busy now: hold this entry, never substitute
                 self.terminal = {"status": "held", "reason": "bound card busy at entry",
                                  "unit_id": cfg["unit_id"], "lane_id": cfg["lane_id"]}
@@ -328,6 +370,12 @@ class B4FJobWrapper:
             _release_unstarted_lane(lane, cfg["unit_id"])
             raise
         return self._run_admitted(runner, cfg, lane)
+
+    def _acquire_card(self, uuid: str) -> None:
+        """Inside the lease: bind the visible card, then start and verify the lane's GPU services."""
+        _bind_visible_card(uuid)
+        if self.lane_services is not None:
+            self.lane_services.start(uuid)
 
     def _build_runner(self, cfg, card, lane):
         return R.B4FUnitRunner(
@@ -382,6 +430,8 @@ class B4FJobWrapper:
             elif not runner.admitted:
                 _release_unstarted_lane(lane, cfg["unit_id"])
             raise
+        if self.lane_services is not None:  # add. 82 C9: the start/environ/stop checks
+            terminal = dict(terminal, lane_services=self.lane_services.record())
         self.terminal = terminal
         _atomic_json(runner.attempt_root / "wrapper.json", {
             "schema": "b4f_job_wrapper_receipt/v1",
@@ -401,7 +451,8 @@ class B4FJobWrapper:
             "runner": runner.snapshot(),
             "lane": None if lane is None else {
                 "lane_id": lane.binder.lane_id, "run_root": str(lane.binder.dir),
-                "bound_uuid": lane.binder.bound(), "probe_sha256": lane.binder.probe_sha256},
+                "bound_uuid": lane.binder.bound(), "probe_sha256": lane.binder.probe_sha256,
+                "services": None if self.lane_services is None else self.lane_services.record()},
         })
         return terminal
 

@@ -1,7 +1,8 @@
 """§4F OpenML data caches (compute/20261219-75 add. 80 R6). CPU only; synthetic git checkouts.
 
 * an ``openml_*`` task needs >= 1 declared cache file under ``nodes/<task>/data_cache/`` (arm and
-  audit); no network fetch;
+  audit); no network fetch; add. 82 C7: exactly the four sklearn files (data, features, qualities,
+  download) for one data id, and the map digest bound in ``harness_data_cache_map_sha256``;
 * a declared cache file that is untracked (no ignore rule in the pin) is admitted by the launch
   clean check only by its own SHA-256; anything else untracked still refuses;
 * the production audit runner stages caches through the verifying stager, so ``run_config``'s
@@ -10,6 +11,7 @@
 from __future__ import annotations
 
 import hashlib
+import json
 import os
 import sys
 from pathlib import Path
@@ -24,6 +26,9 @@ from r1.tests.test_b4f_harness_check import harness  # noqa: F401  (fixture)
 
 TASK = "openml_breast_w"
 REL = f"nodes/{TASK}/data_cache/org/openml/www/datasets/15/dataset.arff"
+BW = f"nodes/{TASK}/data_cache/openml/openml.org"
+FOUR = [f"{BW}/api/v1/json/data/15.gz", f"{BW}/api/v1/json/data/features/15.gz",
+        f"{BW}/api/v1/json/data/qualities/15.gz", f"{BW}/data/v1/download/52350/breast-w.arff.gz"]
 
 
 def _sha(data: bytes) -> str:
@@ -52,8 +57,42 @@ def test_openml_task_needs_a_declared_cache_file():
         E.declared_openml_cache_files(TASK, {"nodes/openml_sonar/data_cache/a.arff": "0" * 64})
     with pytest.raises(E.B4FHarnessRefusal, match="no declared data-cache file"):  # prefix is exact
         E.declared_openml_cache_files(TASK, {f"nodes/{TASK}_x/data_cache/a.arff": "0" * 64})
-    assert E.declared_openml_cache_files(TASK, {REL: "0" * 64}) == 1
+    assert E.declared_openml_cache_files(TASK, {r: "0" * 64 for r in FOUR}) == 4
     assert E.declared_openml_cache_files("digits_mlp", None) == 0
+
+
+@pytest.mark.parametrize("bad", ["one_file", "three_of_four", "extra_fifth", "wrong_kind", "ids_differ",
+                                 "two_downloads", "not_sklearn_layout"])
+def test_c7_openml_map_must_be_exactly_the_four_sklearn_files(bad):
+    four = {r: "0" * 64 for r in FOUR}
+    m = {"one_file": {FOUR[3]: "0" * 64},
+         "three_of_four": {r: "0" * 64 for r in FOUR[:3]},
+         "extra_fifth": dict(four, **{f"{BW}/api/v1/json/data/16.gz": "0" * 64}),
+         "wrong_kind": dict({r: "0" * 64 for r in FOUR[:3]}, **{f"{BW}/data/v1/download/52350/x.csv": "0" * 64}),
+         "ids_differ": dict({r: "0" * 64 for r in FOUR[1:]}, **{f"{BW}/api/v1/json/data/16.gz": "0" * 64}),
+         "two_downloads": dict({r: "0" * 64 for r in FOUR[:3]},
+                               **{f"{BW}/data/v1/download/52350/a.arff.gz": "0" * 64,
+                                  f"{BW}/data/v1/download/52351/b.arff.gz": "0" * 64}),
+         "not_sklearn_layout": {REL: "0" * 64}}[bad]
+    with pytest.raises(E.B4FHarnessRefusal, match="incomplete data-cache map"):
+        E.declared_openml_cache_files(TASK, m)
+
+
+def test_c7_map_digest_is_bound_in_the_executor_config():
+    four = {r: "0" * 64 for r in FOUR}
+    digest = E.data_cache_map_sha256(four)
+    assert digest == hashlib.sha256(json.dumps(four, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+    assert E.bound_data_cache_map({"harness_data_cache_sha256": four,
+                                   "harness_data_cache_map_sha256": digest}) == four
+    for bad in (None, "0" * 64, E.data_cache_map_sha256({})):
+        with pytest.raises(E.B4FHarnessRefusal, match="harness_data_cache_map_sha256"):
+            E.bound_data_cache_map({"harness_data_cache_sha256": four, "harness_data_cache_map_sha256": bad})
+    changed = dict(four, **{FOUR[0]: "1" * 64})
+    with pytest.raises(E.B4FHarnessRefusal, match="harness_data_cache_map_sha256"):
+        E.bound_data_cache_map({"harness_data_cache_sha256": changed, "harness_data_cache_map_sha256": digest})
+    assert E.bound_data_cache_map({}) == {}
+    with pytest.raises(E.B4FHarnessRefusal):
+        E.bound_data_cache_map({"harness_data_cache_map_sha256": digest})
 
 
 # ------------------------------------------------------------------------------- launch clean check
@@ -176,5 +215,10 @@ def test_audit_harness_check_refuses_an_undeclared_openml_task(tmp_path, monkeyp
     with pytest.raises(E.B4FHarnessRefusal, match="no declared data-cache file"):
         E._check_audit_harness(cfg, None, TASK)
     assert called == []
-    rec = E._check_audit_harness(dict(cfg, harness_data_cache_sha256={REL: "0" * 64}), None, TASK)
-    assert rec["task_data_cache_files"] == 1 and called == [1]
+    four = {r: "0" * 64 for r in FOUR}
+    with pytest.raises(E.B4FHarnessRefusal, match="harness_data_cache_map_sha256"):  # C7: digest unbound
+        E._check_audit_harness(dict(cfg, harness_data_cache_sha256=four), None, TASK)
+    assert called == []
+    rec = E._check_audit_harness(dict(cfg, harness_data_cache_sha256=four,
+                                      harness_data_cache_map_sha256=E.data_cache_map_sha256(four)), None, TASK)
+    assert rec["task_data_cache_files"] == 4 and called == [1]

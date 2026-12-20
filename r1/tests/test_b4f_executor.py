@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import shutil
 import sys
 import time
 from collections.abc import Mapping
@@ -288,15 +289,23 @@ def test_b4f_executor_end_to_end_fixture_start(tmp_path, sidecars, task_name):
         "audit_environment_probe": lambda: {"ok": True},
         "base_dir": str(REPO),
     }
-    # Addendum 80 R6: an OpenML task needs a declared cache file in the verified harness tree. The
-    # clean test harness has none, so one ignored file (the pin's data_cache/.gitignore is "*") is
-    # planted for the run, declared by its digest, and removed afterwards.
+    # Addendum 80 R6 / 82 C7: an OpenML task needs the complete declared sklearn cache (four files)
+    # in the verified harness tree, and the map digest bound in the config. The clean test harness
+    # has none, so four ignored files (the pin's data_cache/.gitignore is "*") are planted for the
+    # run, declared by their digests, and removed afterwards.
     planted = None
     if cache in ("declared", "d3_root"):
-        planted = HARNESS / "nodes" / task_name / "data_cache" / "b4f-r6-fixture.arff"
-        planted.write_bytes(b"@relation b4f_r6_fixture\n")
-        config["harness_data_cache_sha256"] = {
-            planted.relative_to(HARNESS).as_posix(): hashlib.sha256(planted.read_bytes()).hexdigest()}
+        planted = HARNESS / "nodes" / task_name / "data_cache" / "openml"
+        declared = {}
+        for rel in ("openml.org/api/v1/json/data/1467.gz", "openml.org/api/v1/json/data/features/1467.gz",
+                    "openml.org/api/v1/json/data/qualities/1467.gz",
+                    "openml.org/data/v1/download/1586232/climate-model-simulation-crashes.arff.gz"):
+            f = planted / rel
+            f.parent.mkdir(parents=True, exist_ok=True)
+            f.write_bytes(f"b4f r6 fixture {rel}\n".encode())
+            declared[f.relative_to(HARNESS).as_posix()] = hashlib.sha256(f.read_bytes()).hexdigest()
+        config["harness_data_cache_sha256"] = declared
+        config["harness_data_cache_map_sha256"] = E.data_cache_map_sha256(declared)
     if cache == "d3_root":
         config["d3_manifest"] = dict(_d3_doc(), data_cache_root=str(tmp_path / "cache_root"))
     # Pre-settle the one-time K/P refit consumption receipts matching the routing table.
@@ -349,14 +358,14 @@ def test_b4f_executor_end_to_end_fixture_start(tmp_path, sidecars, task_name):
         terminal = runner.execute()
     finally:
         if planted is not None:
-            planted.unlink()
+            shutil.rmtree(planted)
     assert terminal["status"] == "complete", terminal
     assert terminal["completed_arms"] == [
         f"b4f:{arm}:{unit_id}" for arm in roster_row["arm_order"]]
     if cache == "declared":
         p_harness = json.loads((attempt_root / "search" / "P" / attempt_id / "terminal.json")
                                .read_text())["harness"]
-        assert p_harness["data_cache_files"] == 1
+        assert p_harness["data_cache_files"] == 4
     # Audit stops at the non-finite X gain: start 10 + K 10 + P 10 + L 10 + X 1 = 41 fits
     # (cached hits are still charged fits but do not call the audit runner again).
     assert runner.audit_guard.state["fits_used"] == 41
