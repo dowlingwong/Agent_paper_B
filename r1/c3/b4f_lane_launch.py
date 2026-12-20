@@ -108,8 +108,71 @@ def journal_starts(round_json: Path, lane_id: str) -> list[dict]:
     return [i for i in data.get("intents", []) if lane_id in str(i.get("key", ""))]
 
 
+LANES_LOCK_WAIT_S = 10.0
+PROOF_PREFIX = "proof-"  # add. 107 decision point 1 (a): reserved for containment proof lanes
+
+
+def lane_space_check(lane_id: str, *, proof: bool) -> None:
+    """Add. 107/108 F: a proof lane id starts with ``proof-``; a production lane id may neither start with
+    ``proof`` nor be a prefix of ``proof-`` (``p`` ... ``proof``: ``durable_starts`` would read every proof root
+    as its own start evidence). Enforced where a card is acquired (``ensure_run_root``)."""
+    if proof:
+        if not lane_id.startswith(PROOF_PREFIX):
+            _refuse(f"a proof lane id starts with {PROOF_PREFIX!r}: {lane_id!r}")
+    elif lane_id.startswith("proof") or PROOF_PREFIX.startswith(lane_id):
+        _refuse(f"lane id {lane_id!r} is in the reserved proof space; production refuses it")
+
+
+def ensure_run_root(lane_id: str, *, lanes_parent: Path = LANES_PARENT, registry: Path = REGISTRY,
+                    proof: bool = False) -> dict:
+    """Compute -75 add. 109 (proof-1 STOP): the lane run root is created here, for proof and production alike.
+
+    Under the lanes-parent lock (``flock`` on the lanes-parent directory itself, so no entry is added to it):
+    an existing root is never recreated (returned as is; the binder's journal and record govern it); a missing
+    root is created (exclusive ``mkdir``, mode 0700, then fsync of the lanes parent) only in the first_k case,
+    i.e. when ``durable_starts(lane_id)`` is empty (no marker, lease, attempts or prefix-colliding entry). A
+    missing root with any start evidence is a refusal (C2, C8 unchanged). The root's own name is not start
+    evidence for its lane: ``durable_starts`` counts only *other* lanes-parent entries starting with the id."""
+    import fcntl
+    root = run_root(lane_id, lanes_parent)
+    lane_space_check(lane_id, proof=proof)
+    parent = Path(lanes_parent)
+    if not parent.is_dir():
+        _refuse(f"lanes parent {parent} missing (frozen in 8h r3; never created here)")
+    fd = os.open(parent, os.O_RDONLY)
+    try:
+        end = time.monotonic() + LANES_LOCK_WAIT_S
+        while True:
+            try:
+                fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                break
+            except BlockingIOError:
+                if time.monotonic() >= end:
+                    _refuse("lanes-parent lock held elsewhere")
+                time.sleep(0.05)
+        try:
+            if os.path.lexists(root):
+                return {"path": str(root), "created": False}
+            starts = durable_starts(lane_id, lanes_parent=parent, registry=registry)
+            if starts:
+                _refuse(f"lane run root missing with start evidence; refused (C2/C8): {starts[:4]!r}")
+            os.mkdir(root, 0o700)
+            L._fsync_dir(parent)
+            return {"path": str(root), "created": True}
+        finally:
+            fcntl.flock(fd, fcntl.LOCK_UN)
+    finally:
+        os.close(fd)
+
+
 def production_binder(lane_id: str, *, lanes_parent: Path = LANES_PARENT,
-                      registry: Path = REGISTRY, clock=None) -> L.LaneBinder:
+                      registry: Path = REGISTRY, clock=None, create_root: bool = False,
+                      proof: bool = False) -> L.LaneBinder:
+    """The lane binder of the launch path. ``create_root=True`` (the job wrappers that acquire a card) first
+    runs ``ensure_run_root`` (add. 109) with the lane-space rule (``proof=True`` only for the containment proof
+    job); read-only users (drain, release, the proof launcher's observations) never create a root."""
+    if create_root:
+        ensure_run_root(lane_id, lanes_parent=lanes_parent, registry=registry, proof=proof)
     kwargs = {} if clock is None else {"clock": clock}
     return L.LaneBinder(run_root(lane_id, lanes_parent), list(B.FROZEN_ORDER), lane_id=lane_id,
                         probe_sha256=PROBE_SHA256, execute=B.run_local, parse=B.parse,

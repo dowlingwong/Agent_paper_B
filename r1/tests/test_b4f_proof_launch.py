@@ -469,52 +469,26 @@ def test_inert_record_lists_the_run_dir_and_the_release(tmp_path):
                                                                       "release.takeover"]
 
 
-def test_lane_root_created_once_c2_safe_and_the_binder_locks(tmp_path):
-    """Proof-1 STOP option (a): the launcher creates the proof lane's run root; first_k stays admissible."""
-    from r1.c3 import b4f_lane_launch as LL
-    lanes, reg = tmp_path / "lanes", tmp_path / "leases"
-    lanes.mkdir(mode=0o700)
-    reg.mkdir()
-    lid = "proof-01b-t95-injob"
-    binder = LL.production_binder(lid, lanes_parent=lanes, registry=reg)
-    with pytest.raises(ValueError, match="lane run root missing"):  # the proof-1 failure, reproduced
-        with binder.locked():
-            pass
-    root = P.lane_root_precheck(lid, lanes_parent=lanes, registry=reg)
-    made = P.make_lane_root(lid, lanes_parent=lanes, registry=reg)
-    assert made["path"] == str(root) == str(lanes / lid) and made["mode"] == "0o700"
-    assert made["durable_starts_after"] == []  # the root itself is not start evidence (C2)
-    with binder.locked():  # the binder now finds its run root
-        assert binder.bound() is None  # before K: nothing bound, first_k admissible
-    with pytest.raises(P.ProofLaunchError, match="used once"):
-        P.lane_root_precheck(lid, lanes_parent=lanes, registry=reg)
-    with pytest.raises(FileExistsError):
-        P.make_lane_root(lid, lanes_parent=lanes, registry=reg)
-
-
-@pytest.mark.parametrize("evidence", ["marker", "lease", "prefix"])
-def test_lane_root_precheck_refuses_start_evidence_before_any_write(tmp_path, evidence):
+@pytest.mark.parametrize("evidence", [None, "root", "marker", "lease", "prefix"])
+def test_lane_before_reads_freshness_without_creating(tmp_path, evidence):
+    """Add. 109: the launcher only reads; the job's production_binder(create_root=True) creates the root."""
     lanes, reg = tmp_path / "lanes", tmp_path / "leases"
     lanes.mkdir()
     reg.mkdir()
-    lid = "proof-02b-t95-external"
-    if evidence == "marker":
+    lid = "proof-01b-t95-injob"
+    if evidence == "root":
+        (lanes / lid).mkdir()
+    elif evidence == "marker":
         (tmp_path / "lane-markers").mkdir()
         (tmp_path / "lane-markers" / lid).write_text("{}\n")
     elif evidence == "lease":
         (reg / f"GPU-x.{lid}").write_text("{}")
-    else:
+    elif evidence == "prefix":
         (lanes / f"{lid}-old").mkdir()
-    with pytest.raises(P.ProofLaunchError, match="start evidence"):
-        P.lane_root_precheck(lid, lanes_parent=lanes, registry=reg)
-    assert not (lanes / lid).exists()
-
-
-def test_lane_root_precheck_refuses_a_missing_lanes_parent(tmp_path):
-    reg = tmp_path / "leases"
-    reg.mkdir()
-    with pytest.raises(P.ProofLaunchError, match="lanes parent"):
-        P.lane_root_precheck("proof-03b", lanes_parent=tmp_path / "nope", registry=reg)
+    got = P.lane_before(lid, lanes_parent=lanes, registry=reg)
+    assert got["root_exists"] is (evidence == "root")
+    assert bool(got["durable_starts"]) is (evidence in ("marker", "lease", "prefix"))
+    assert (lanes / lid).exists() is (evidence == "root")  # never created by the launcher
 
 
 def test_run_rechecks_the_proof_prefix_before_any_write(tmp_path):

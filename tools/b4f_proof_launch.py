@@ -365,31 +365,12 @@ def _billing(journal: Path, unit_id: str, marker: Path | None = None) -> dict:
     return out
 
 
-def lane_root_precheck(lane_id: str, *, lanes_parent: Path = LL.LANES_PARENT, registry: Path = LL.REGISTRY) -> Path:
-    """Proof-1 STOP (add. 107), option (a): before any write, the proof lane must be fresh. No C2/C8 start
-    evidence (marker, lease, attempts, prefix-colliding lanes entry) and no run root yet."""
-    starts = LL.durable_starts(lane_id, lanes_parent=lanes_parent, registry=registry)
-    if starts:
-        raise ProofLaunchError(f"lane {lane_id} shows start evidence; a proof lane is used once: {starts[:4]!r}")
+def lane_before(lane_id: str, *, lanes_parent: Path = LL.LANES_PARENT, registry: Path = LL.REGISTRY) -> dict:
+    """Read-only, before the job: the proof lane is fresh (no root, no C2/C8 start evidence). The root itself
+    is created by the job's ``production_binder(..., create_root=True)`` (add. 109), never by this launcher."""
     root = LL.run_root(lane_id, lanes_parent)
-    if os.path.lexists(root):
-        raise ProofLaunchError(f"lane run root {root} exists already; a proof lane is used once")
-    if not Path(lanes_parent).is_dir():
-        raise ProofLaunchError(f"lanes parent {lanes_parent} missing (frozen in 8h r3; never created here)")
-    return root
-
-
-def make_lane_root(lane_id: str, *, lanes_parent: Path = LL.LANES_PARENT, registry: Path = LL.REGISTRY) -> dict:
-    """Proof-1 STOP (add. 107), option (a): the launcher creates the proof lane's run root exclusively (mode 0700)
-    and fsyncs the lanes parent, before the job, so ``LaneBinder.locked()`` finds it. The root's own name is not
-    start evidence for its lane (``durable_starts`` counts only other entries that start with the lane id), so
-    first_k stays admissible; the binder writes record, journal and lock inside it as in production."""
-    root = LL.run_root(lane_id, lanes_parent)
-    os.mkdir(root, 0o700)  # exclusive: refuses an existing root
-    LL.L._fsync_dir(Path(lanes_parent))
-    st = os.lstat(root)
-    return {"path": str(root), "mode": oct(st.st_mode & 0o777), "created_at": time.time(),
-            "durable_starts_after": LL.durable_starts(lane_id, lanes_parent=lanes_parent, registry=registry)}
+    return {"root": str(root), "root_exists": os.path.lexists(root),
+            "durable_starts": LL.durable_starts(lane_id, lanes_parent=lanes_parent, registry=registry)}
 
 
 def run(template_path: Path, want_sha256: str, *, popen=subprocess.Popen) -> dict:
@@ -408,7 +389,9 @@ def run(template_path: Path, want_sha256: str, *, popen=subprocess.Popen) -> dic
     LL.run_root(lane_id)  # the lane id rule
     if alone not in OTHER or p.get("disabled_path") != OTHER[alone]:
         raise ProofLaunchError("the template's alone path and the plan's disabled path disagree")
-    lane_root_precheck(lane_id)  # proof-1 STOP option (a): a fresh lane, checked before any write
+    fresh = lane_before(lane_id)  # a proof lane is used once: refused before any write if not fresh
+    if fresh["root_exists"] or fresh["durable_starts"]:
+        raise ProofLaunchError(f"proof lane {lane_id} is not fresh (a proof lane is used once): {fresh!r}")
     proof_root = Path(cfg["proof_root"]).parent
     proof_root.parent.mkdir(mode=0o700, exist_ok=True)
     proof_root.mkdir(mode=0o700)  # one proof per root (refuses an existing one)
@@ -417,7 +400,7 @@ def run(template_path: Path, want_sha256: str, *, popen=subprocess.Popen) -> dic
     rec: dict = {"schema": RECEIPT_SCHEMA, "proof": tpl["proof"], "alone": alone, "template_sha256": got,
                  "host": os.uname().nodename, "kernel": os.uname().release,
                  "launcher_cgroup": str(C.cgroup_of("self"))}
-    rec["lane_run_root"] = make_lane_root(lane_id)
+    rec["lane_before"] = fresh
     plan = C.make_plan(p["span"], time.time(), job_argv=p["job_argv"], release_argv=p["release_argv"],
                        drain_argv=p["drain_argv"], disabled_path=p["disabled_path"], lane_cgroup=True)
     digest = C.seal_plan(run_dir, plan)

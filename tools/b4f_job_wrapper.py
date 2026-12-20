@@ -512,8 +512,8 @@ class B4FJobWrapper:
                 # add. 82 C9: on the production path the proposer and the K/P sidecars are started
                 # by this wrapper, inside the lease, on the bound card (tests inject a session).
                 raise B4FLaunchBindingError("placement ada_lane: lane_services is required")
-            lane = self.lane_session or LL.LaneSession(LL.production_binder(cfg["lane_id"]),
-                                                       LL.production_probe())
+            lane = self.lane_session or LL.LaneSession(LL.production_binder(cfg["lane_id"], create_root=True),
+                                                       LL.production_probe())  # add. 109: root in first_k
             if Path(cfg["attempt_root"]).resolve().parent != lane.attempts_root.resolve():
                 raise B4FLaunchBindingError("attempt_root must be <lane run root>/attempts/<attempt>")
             if cfg.get("lane_services") is not None:
@@ -748,7 +748,9 @@ class B4FContainmentProofJob:
         cfg = self.config
         deadman = self._check_admission()
         self._write_record(status="armed", alone=self.alone, armed_at=self.clock())
-        lane = self.lane_session or LL.LaneSession(LL.production_binder(cfg["lane_id"]), LL.production_probe())
+        lane = self.lane_session or LL.LaneSession(
+            LL.production_binder(cfg["lane_id"], create_root=True, proof=True),  # add. 109; proof- space only
+            LL.production_probe())
         if cfg.get("lane_services") is not None:
             kw = {} if self.environ_reader is None else {"read_environ": self.environ_reader}
             self.lane_services = LS.LaneServices(
