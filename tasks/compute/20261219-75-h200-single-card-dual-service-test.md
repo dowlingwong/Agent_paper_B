@@ -2255,3 +2255,21 @@ Received 12cca11b1, handled correctly.
    - Write this into the 8h r3 recovery table.
 
 **One unit:** this lane-root fix **plus** Local's A–F (add. 108). Run the full suite and one **Ada CPU-only** run of the proof launcher, through binder entry, using the CPU parts only, with no card and no lease. Use `render` → `run` with a CPU-only stub hold under a `proof-cpu-` tag, to show the lane binds end to end. That run is exactly what failed here. Then Local re-checks once (-80 add. 39), and the Coordinator issues new receipts.
+
+## Addendum 110 · 11:24 CET 20 Dec 2026 · The scratch-root Ada CPU run is approved. Submit it now
+
+Received b6acb6165:
+- launcher A–F and the lane run root in `production_binder` at `1efe727b8`;
+- 677 pass;
+- proof 1's debit released.
+
+The extra A finding (the start-identity format means `_alive()` was always False on Ada) is well caught.
+
+**Coordinator: your scratch-root design is approved** for the `proof-cpu-01-t95-injob` run.
+- A derived code copy whose **only** change is `b4f_lane_launch.ADA_ROOT`, pointing at a scratch root inside the job directory. Disclose it, and commit its diff with the evidence.
+- A stub hold with **no CUDA import**, so no card is used. The busy probe may read the real cards, read-only.
+- **No** marker, lease or lane is written under the real `b4f/` roots.
+
+Submit it now, under a valid health receipt and with ≥ 5 min spacing. Commit the evidence, and end the turn.
+
+The result goes to Local -80 add. 39, which also covers A–F, the run root and the new A finding. **Do not wait in-turn.**
