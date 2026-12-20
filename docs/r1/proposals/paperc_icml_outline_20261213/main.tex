@@ -75,7 +75,7 @@ For a keep decision, write $m$ for the expected immediate advantage of keeping o
 \section{Methods and tests}
 
 \paragraph{Timing a measurement.}
-First isolate information arrival in a finite search. Two controllers have three calls. Both keep an initial gain of $1/4$. The next two proposals offer a known $1/8$ and a hidden fair gain of $+1$ or $-1$. Verification can provide a noisy sign of the latter. The one-step rule prices a run using the remaining opportunities but values verification for the current choice. The planner also values using the signal later. We vary cost, delivery and accuracy over the same 32 equally likely cases.
+First isolate information arrival in a finite search. Each of three proposals costs one call, even if skipped. Executing a proposal costs one run. Both controllers spend a run on the first edit and keep its gain of $1/4$. The second offers a sure $1/8$. The third pays $+1$ or $-1$ with equal probability, but its screening score is identical in both cases. Only while considering the first edit can a controller buy a noisy sign of the third edit's payoff. It pays in runs when it asks, even if the answer comes late. The one-step rule prices a run using the remaining opportunities but values verification for the current choice. The planner also values using the signal later. For each hidden sign, exactly $16q$ of 16 signals are correct at accuracy $q$. We weight all 32 cases equally and vary one of cost, delivery and accuracy at a time. Ties favor declining a check, skipping a run and discarding an edit.
 
 \paragraph{Timing a computation.}
 Next remove measurement error. In LeadingOnes and OneMax the controller chooses how many bits to flip. A candidate at least as fit as its parent replaces it. LeadingOnes rewards the length of the initial string of ones. OneMax counts all ones. In modified ToySGD the controller chooses a learning rate on a scalar quadratic with momentum. We compare exact greedy choices, two-step planning and optimal actions for the entire remaining horizon. A warning can use only the present state.
@@ -86,9 +86,17 @@ We fixed two separate tests before scoring. For Q2 we average gains from one int
 We then hide the transition law. A synthetic world can change when information arrives, how likely a useful proposal is, or what it pays on the retained model. We predicted gains for a single active mechanism and a small loss when two opposed each other. The joint success criterion required improvement in both groups and overall. We fitted one linear rule per budget and training sample, locked the actions, then evaluated them on held-out laws by averaging over every possible cue. We retain the original test separately from a post hoc comparison with the best use of these cues.
 
 \section{Results on information timing}
-At fixed run prices of $1/16$ and $1/8$, with an uninformative check and four available runs, the two policies agreed on every action in all 32 cases at each price. Under a cap of three runs the one-step policy earned $3/8$ throughout. A one-run check with accuracy $3/4$ before the second proposal raised the planner's mean to $9/16$. It took the safe gain on a negative signal and tried the risky edit on a positive signal. The planner gained on 12 cases, tied on 16 and lost on four false positives.
+First we subtracted a fixed price per run from terminal gain. With four runs and an uninformative check, both rules took the safe edit at price $1/16$ and skipped it at $1/8$, where it broke even. They agreed on every action in all 32 cases at each price.
 
-Delivery before only the last choice reduced the advantage from $3/16$ to $1/8$. Delivery after that choice or charging two runs erased it. With early delivery at one run, accuracies $1/2$, $9/16$, $5/8$ and $1$ gave advantages of $0$, $0$, $1/16$ and $7/16$. These are exact policy differences in a finite development example. The intervention changes verification. Both policies kept the initial candidate in every case.
+Next we maximized terminal gain under a cap of three runs. The one-step rule declined verification because it could never change the first keep decision. It took the safe edit and earned $1/4+1/8=3/8$. The planner spent its second run on a check with accuracy $3/4$. With the answer before the safe edit, it spent the last run on that edit after a negative signal and on the risky edit after a positive signal.
+
+The 16 negative signals gave ties. Among positive signals, 12 correct calls gained $7/8$ each over the safe edit and four false positives lost $9/8$ each. The mean advantage was
+\[
+  \frac{12(7/8)-4(9/8)}{32}=\frac{3}{16},
+\]
+bringing the planner's mean to $9/16$. The counts exhaust the specified distribution.
+
+If the answer arrived only before the last choice, the planner had to pass up the safe edit to save a run. It lost the safe $1/8$ on all 16 negative signals, reducing its mean advantage to $1/8$. Delivery after that choice or charging two runs erased it. With early delivery at one run, accuracies $1/2$, $9/16$, $5/8$ and $1$ gave advantages of $0$, $0$, $1/16$ and $7/16$. These are exact policy differences in a finite development example. The intervention changes verification. Both policies kept the initial candidate in every case.
 
 \input{exact-controls}
 \input{switches}
