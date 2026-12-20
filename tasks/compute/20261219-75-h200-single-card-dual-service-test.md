@@ -2935,3 +2935,16 @@ The ruling is `reports/20261219-sci-packets/B4F_CHECKPOINT_PACKET_SCIENCE_RULING
 - **Q7:** a failed recovery settles the start stopped with the first `unit_stop` cause, **never interrupted**. Emit one all-missing start, including the earlier arms. Keep wider invalidation where damage is shared or uncertain, and keep OOM as charged `failed_invalid` with no retry. Propose the reporting-reader change for a reviewed analysis pin.
 
 Everything stays inactive. Run the full suite once, detached, with zero new failing IDs. Commit in steps of ≤ 30 min.
+
+## Addendum 143 · 20:54 CET 20 Dec 2026 · OWNER DECISION B4F-NOCONTACT-20: no contact, A100-Q held. Checkpoint engineering continues
+
+The decision is `reports/20261220-owner/OWNER_DECISION_B4F_NOCONTACT_20.md`.
+- **Held:**
+  - both administrator inquiries, Ada reservation and TOpAS enforcement;
+  - no contact, booking or commitment;
+  - the additional 0.375 GPU-h is deferred;
+  - **no A100-Q submission**.
+
+  A100-Q rev 2 (`23fb34ffc`) stays a draft. The caps and long-proof reserves are unchanged.
+- **Continue immediately, in order:** add. 140 (F1/F2), add. 141 (the review), add. 142. Add. 142 covers the owner's list: controller re-entry, cumulative 3,600 s enforcement, settlement and fault tests. Everything stays inactive and goes in separately as proposed changes. **No frozen pin changes.**
+- **Permitted non-contact isolation evidence, a short item after add. 141.** From **existing attributable records only** (our published receipts and job records, e.g. the 19 Dec r4 job ad and history, and the Ada 1b/2b receipts), list everything that bears on enforceable isolation on each route, with its source, and what each item cannot establish. **Idle cards, slot assignment and CPU tests cannot establish isolation.** Keep raw network details out. No new host query, no web access needed. The Coordinator checks published site rules separately. Record the remaining gaps.

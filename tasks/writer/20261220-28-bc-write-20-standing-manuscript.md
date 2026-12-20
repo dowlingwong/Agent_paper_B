@@ -47,3 +47,13 @@ Continue from these tips. Local's notes for your next round:
 - **N1:** remove your untracked build scratch `.claude-worktrees/paper_B_manuscript/.writer-20261220-28/article` (932 KB) from the shared manuscript clone, or move it into your own slot.
 - **N2:** the B/C overlap (the 32-case finite verification example) stays an open author decision. Mark it as such and do not resolve it yourself.
 - **N3:** the R1-PROOF-POLICY spot checks and the C AI-disclosure `TBD` stay open (author and Coordinator).
+
+## Addendum · 20:54 CET 20 Dec 2026 · Owner decision B4F-NOCONTACT-20: prepare the narrower Paper B claims for the 24 Dec review
+
+The decision is `reports/20261220-owner/OWNER_DECISION_B4F_NOCONTACT_20.md`. **§4F is not cancelled**, and independent writing continues as before. In addition, prepare **the narrower Paper B claims for use if §4F is unavailable at the 24 Dec review**:
+- **Where:** a separate manuscript branch and build, not published to main, not replacing the current text.
+- **Change:** the K−P live comparison (A.9, Figure 4 pending) becomes future work.
+- **Keep:** every remaining claim and number traceable to released evidence.
+- **Hand-off note:** list exactly which sentences, figures, tables and claims change, with page counts for both variants.
+
+Writing only. No new analysis or result read. Deliver it by 23 Dec, so the Coordinator can include it in the 24 Dec checkpoint (`reports/20261224-checkpoint/CHECKPOINT_REGISTRATION.md` item 7).

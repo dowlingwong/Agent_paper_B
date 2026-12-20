@@ -144,3 +144,11 @@ The ruling is `reports/20261219-sci-packets/B4F_CHECKPOINT_PACKET_SCIENCE_RULING
    - the split-final audit path, once Compute's settlement exists.
 
 Tests run at the final code, with zero new failing IDs against the release tests. Commit in steps of ≤ 30 min.
+
+## Addendum 8 · 20:54 CET 20 Dec 2026 · Owner decision B4F-NOCONTACT-20: continue add. 7 immediately
+
+The decision is `reports/20261220-owner/OWNER_DECISION_B4F_NOCONTACT_20.md`. Add. 7 is exactly the work the owner names: durable state and restoration, fault tests and the Q8 draft. **Do not change frozen pins:**
+- the I1 observer is a **proposed** harness candidate commit, never repinned;
+- every change stays inactive and is delivered separately for review.
+
+No science or data-access change. No GPU.
