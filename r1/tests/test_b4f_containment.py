@@ -70,6 +70,17 @@ def _wait(path: Path, timeout: float) -> dict:
     raise AssertionError(f"{path.name} not written within {timeout} s")
 
 
+def _timeline_ok(rec: dict, plan) -> None:
+    """Add. 92 proof standard: TERM at F, tree gone by F + 5, drain by F + 15, release by F + 18, within R."""
+    term = rec["termination"]
+    assert rec["F"] == plan.F and rec["hard_end"] == plan.hard_end
+    assert plan.F <= term["term_at"] <= plan.F + 1.0
+    assert term["confirmed_at"] <= plan.F + 5.0
+    assert rec["drain"]["done_at"] <= plan.F + 15.0
+    assert rec["release"]["done_at"] <= plan.F + 18.0
+    assert rec["settled_at"] <= plan.hard_end and rec["within_R"]
+
+
 def _pids(tmp: Path) -> list[int]:
     for _ in range(50):
         p = tmp / "pids"
@@ -135,6 +146,7 @@ def test_external_path_alone_kills_hostile_tree_at_F(tmp_path):
     rec = _wait(run / "settled.external.json", plan.F - time.time() + C.TAIL_S)
     assert rec["reason"] == "deadline" and rec["ok"] and rec["termination"]["empty"]
     assert rec["within_R"] and rec["settled_at"] <= plan.F + C.GRACE_S + C.ESCALATION_S + C.CONFIRM_S + 1
+    _timeline_ok(rec, plan)
     assert marker.read_text() == "ok"
     for pid in pids + [job["leader_pid"]]:
         assert not _alive(pid), pid
@@ -173,6 +185,7 @@ def test_in_job_path_alone_kills_tree_at_F(tmp_path):
     pids = _pids(tmp_path)
     rec = _wait(run / "settled.in_job.json", plan.F - time.time() + C.TAIL_S)
     assert rec["reason"] == "deadline" and rec["ok"] and rec["termination"]["empty"] and rec["within_R"]
+    _timeline_ok(rec, plan)
     assert job.wait(5) is not None
     for pid in pids:
         assert not _alive(pid), pid

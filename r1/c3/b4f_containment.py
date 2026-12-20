@@ -347,8 +347,10 @@ def terminate_tree(tracker: TreeTracker, clock: Callable[[], float] = time.time)
         time.sleep(0.05)
     reap_children()
     left = tracker.alive()
+    end = clock()
+    # add. 92 proof standard: timestamped evidence (TERM at F; whole tree gone by F + 5).
     return {"tracked": sorted(tracker.seen), "left": left, "empty": not left,
-            "terminate_s": round(clock() - t_start, 3)}
+            "terminate_s": round(end - t_start, 3), "term_at": t_start, "confirmed_at": end}
 
 
 def run_bounded(argv: tuple[str, ...], timeout_s: float) -> dict[str, Any]:
@@ -369,9 +371,12 @@ def settle(run_dir: Path, path: str, plan: Plan, digest: str, reason: str, term:
            clock: Callable[[], float] = time.time) -> dict[str, Any]:
     """Drain check, release, durable settlement (O_EXCL per path)."""
     drain = run_bounded(plan.drain_argv, DRAIN_S)
+    drain["done_at"] = clock()  # add. 92: GPU drained by F + 15
     release = run_bounded(plan.release_argv, CONFIRM_S)
+    release["done_at"] = clock()  # add. 92: release confirmed by F + 18
     end = clock()
     rec = {"schema": SETTLEMENT_SCHEMA, "path": path, "plan_sha256": digest, "reason": reason,
+           "F": plan.F, "hard_end": plan.hard_end,
            "termination": term, "drain": drain, "release": release, "settled_at": end,
            "within_R": end + SKEW_BILLING_S <= plan.hard_end + 1e-9,
            "ok": bool(term.get("empty")) and drain["ok"] and release["ok"]}
