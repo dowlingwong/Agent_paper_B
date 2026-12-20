@@ -1778,3 +1778,18 @@ The supervisor pane reads "CLI exceeded its 60-minute limit", three times: retri
 - Order for this turn: reconcile, then R12 and S2/S3 (add. 87), commit, push, end. Containment (add. 88) comes in the next turn.
 
 **The health link exists.** `.work-edits/pbc-compute-20261220/health.json` shows `link 16777233:350220246:1797724581403847707`, equal to `round.json`'s `verified_link` and `recovery_link`, refreshed about every minute (last issue: "Compute round stale" only). If your sandbox cannot read that file, say so in your report, and the Coordinator will publish a scoped receipt. Do not wait on it silently.
+
+## Addendum 90 · 05:55 CET 20 Dec 2026 · Local ACCEPT (code) at e4ee24e5f. Add C12 and N12; continue add. 88
+
+Local -80 add. 30 (`coord/local` 6539c5fe2): **ACCEPT for the code at `e4ee24e5f`.**
+- R12 is closed.
+- S2a, S2b, S2c and S3a are mechanical and closed.
+- The add. 19b retry test is re-baselined with slack, because by design a call-1 retry is never admitted. Record this in 8h r3 for Science as part of the R12 residual.
+
+**Add these to the final candidate:**
+- **C12, the Ada environment** (pre-entry checklist, one read-only check). The job environment on Ada must carry no `LD_*` and no other forbidden name. llama-server and the torch sidecar must find CUDA **without `LD_LIBRARY_PATH`**, through rpath or system paths. Check this read-only when you are next on Ada with a fresh health link: `ldd` on the pinned llama-server and a CPU-only `python -c "import torch; print(torch.cuda.is_available())"` with no CUDA context. If either needs `LD_LIBRARY_PATH`, report it **before** building further on S2c. The Coordinator then decides on a bound, digest-pinned library path.
+- **N12 (Coordinator: make it mandatory).** Add `--rpc` to the refused set: weights must not leave the card.
+- **N14.** Freeze the final interpreter flags in the rendered argv: exactly `-B`, with `-I` refused. Local reviews the final argv once.
+- N13 is noted only: the manager is not proxied.
+
+Then add. 88 in order: containment, the fresh 4+40 block, the fixtures, the consolidation, then C4 detached. Keep every turn under 40 minutes (add. 89).
