@@ -1,0 +1,59 @@
+\paragraph{Why the average is insufficient.}
+The fitted rule received no group label. We grouped its locked actions only for scoring. In Figure~\ref{fig:intervals} the fitted rule gained in every training sample on single mechanisms. It gained in 11 samples and lost in 21 on opposing mechanisms. With no active mechanism it lost in all 32. A positive overall mean therefore depends on which mechanisms the controller encounters. These 32 draws vary the training data for a common test distribution. They tell us nothing about the frequency of such mechanisms in real searches.
+
+\section{Can a fitted rule distinguish real choices?}
+
+\paragraph{How often is the immediate choice close?}
+In an initial development study, the predicted gain lay within half a task noise unit of zero for 889 of 1,200 decisions in 60 digits searches (74.08\%, campaign-cluster 95\% interval 71.18--76.79\%). This counts opportunities near a threshold. A close choice could still have little effect on final accuracy. We next checked whether we could restore a search at the same decision. All 12 same-action checks passed.
+\label{sec:development}
+
+\paragraph{Paired model edits.}
+A root is one independently initialized search. On digit classification we selected one decision uniformly across the run budget in each of 24 development searches. Each search could use 20 runs and 80 calls. Every trial spent one of each, so here the two remaining budgets track the same progress. We restored the same state, forced keep or discard and followed the default policy (N0) in each branch. Two paired repetitions yielded 48 pairs and 96 branches. We averaged quality differences over ten paired audit seeds. Keeping minus discarding averaged $+0.000168$ in immediate accuracy and $+0.001114$ in terminal accuracy. Those means describe forced choices, while selecting the right action requires a prediction before the branches run.
+
+At 15 decisions, at most ten runs remained. We fitted two depth-one trees on the 24 root averages. Both saw the same standardized immediate forecast, remaining fractions of runs and calls, trial index and measurement tie indicator. One predicted the immediate difference and the other the terminal difference. Positive predictions keep and negative ones discard. A zero copies the immediate reference, which keeps only on a strictly positive forecast.
+
+\begin{table}[ht]
+\centering
+\caption{Late digits decisions on development roots. Each row uses the same 15 candidates. A difference counts a disagreement with the terminal tree.}
+\label{tab:digits}
+\small
+\begin{tabular*}{\columnwidth}{@{}l@{\extracolsep{\fill}}rr@{}}
+\toprule
+Rule & Keeps & Differences\\
+\midrule
+Terminal tree & 15 & 0\\
+Immediate reference & 1 & 14\\
+Immediate tree & 11 & 4\\
+Always keep & 15 & 0\\
+Always discard & 0 & 15\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\PCQTwoReading
+
+The immediate tree also retained its split feature in just 14 of 24 leave-one-root-out fits, below the required 16. The measured terminal differences varied in sign even though the terminal tree's decisions did not. Among the 15 late roots the average over repetitions was positive for 11, zero for three and negative for one. The three zeros are ties in paired terminal audits. The ten ties in search scores refer to the measurement available at the time of the choice.
+
+\paragraph{Changing a learning rate.}
+We also tested whether a neural training checkpoint permits a fair comparison of alternative actions. We split the CIFAR-10 training batches into 45,000 training and 5,000 validation examples, leaving the test set untouched. We trained for five epochs at a prefix rate of 0.001 or 0.01. From each saved state we tried rates 0.001, 0.01 and 0.05 at epoch six, then used 0.01 through epoch ten in every branch. We charged 0.242 GPU-hours for the pilot, including reserved time. Each prefix needed at least 18 eligible roots. We checked whether the nine columns of the proposed design were linearly independent. Divergence would score a loss of 20 at affected endpoints.
+\input{sgddl_pilot}
+
+\section{Discussion and limitations}
+
+\paragraph{When should we spend a call?}
+On OneMax the warning earned more per decision than a blind allocation on greedy paths. Yet waiting for it produced exactly the same gain as acting at the first opportunity. The blind comparison averages over visits by greedy. An online controller instead faces a sequence of opportunities and can miss them all. On ToySGD it paid to wait on average even though some flagged switches were harmful. An untested timing rule might do better. We charged a call as a scarce opportunity in these tests. A reduction in loss does not by itself establish a saving in wall time.
+
+\paragraph{What would a learned trigger have to predict?}
+We propose training a predictor called Kev to estimate the gain from a particular planner under a specified continuation. Learning immediate edit quality alone supplies no such label. We would lock both recommendations on independent paired branches and score signed gains including agreements. In a separate whole-search comparison, Kev would have to compete under the same call allowance as a simple stage rule, a random trigger and an uncertainty rule. One checkpoint per run cannot test timing. The neural pilot supplies no held-out comparison, and the stopped digits design supplies no fresh estimate.
+
+\paragraph{Why a successful fork would still leave Q1 open.}
+After a switch the search can reach states absent from the training paths. A deployment comparison needs fresh starts, a common proposer and immediate forecast, matched information and caps, and a budget-aware reference. It must charge every verification and audit available to the controller. An independent terminal audit would compare the final models on the same fresh seeds. Uncertainty then belongs to paired starts. An inconclusive estimate would leave equivalence unresolved.
+
+\paragraph{Scope.}
+The grids cover particular transitions and action sets. In the mixture we chose the distribution of clues and knew exactly how they arose. In practice the controller may see neither those clues nor a stable mapping to outcomes. Even if better signals increase the best attainable value, a fixed predictor can misuse them. The real development studies cannot tell us whether the missing ingredient is better information, better estimation or a different continuation. No experiment here compares reinforcement learning with matched supervised and planning alternatives.
+
+\paragraph{What would distinguish learning methods?}
+A gain from a known two-step calculation would give little reason to learn from long trajectories. A separate comparison would first require reliable replay, adequate stakes and evidence that later search can change a decision. We would compare a frozen policy trained on returns with the strongest eligible sequential alternative on new paired searches. Both would get the same observations, interaction data, tuning allowance and deployment budgets. Training would include the cost of collecting paired continuations. Only a comparison at adequate precision could support preferring a cheaper method on grounds of equivalent performance.
+
+\paragraph{Conclusion.}
+A warning can locate useful interventions and still fail to improve on calling immediately. We saw both that tie and a strict timing gain in controlled problems. In the fitted synthetic comparison, opposing mechanisms left the gain unresolved and noise induced harmful switches in the null case. Whether a learned trigger can spend a limited planning budget better than a simple timing rule in real search remains an empirical question.

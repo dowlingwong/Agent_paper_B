@@ -1,0 +1,193 @@
+% Paper C working draft. Requires amsmath and amssymb. No main-text clearance.
+\section{When can the rest of the search change a decision?}
+\label{sec:pc-margin}
+
+These appendix derivations received an independent AI check. A separate spot check remains open. The development results in the main text stand on their reported comparisons.
+
+\paragraph{One decision.}
+The candidate has already run. At this point (E2) the controller can
+keep it ($a=1$) or discard it ($a=0$). Let $x$ contain the information
+available before that choice, including the measured scores, search
+history and remaining run and proposal budgets. The current run has
+already been charged. Future proposals and independent audits are hidden.
+
+Consider two copies of this search at the same decision. Let $I_a$
+be the expected accuracy of the incumbent over fresh audit seeds just
+after action $a$. Let $Y_a^\pi$ be the same quantity at termination
+after following a fixed rule $\pi$ from then on. The controller's
+measured score can differ from either quantity. Subtracting the same
+starting accuracy in both copies leaves every paired difference
+unchanged. The terminal incumbent may differ across copies because the rule can respond to
+different histories. Each copy inherits the same remaining caps and
+stops under the same conditions. We assume both interventions are legal,
+their outcomes are well defined and integrable, and neither copy affects
+the other. Expectations condition on the same $x$ and average over
+remaining uncertainty, including any randomness in the rule. No
+independence between the paired outcomes is needed.
+
+\paragraph{Immediate and terminal margins.}
+Suppressing $x$ on the left, define
+\begin{align*}
+ m &= \mathbb{E}[I_1-I_0\mid x],\\
+ q^\pi &= \mathbb{E}[Y_1^\pi-Y_0^\pi\mid x],\\
+ C^\pi &= \mathbb{E}[(Y_1^\pi-I_1)-(Y_0^\pi-I_0)\mid x].
+\end{align*}
+Adding the immediate difference to the difference in subsequent gains
+cancels the two intermediate qualities. Hence
+\[
+ q^\pi(x)=m(x)+C^\pi(x).
+\]
+The continuation term measures how much more progress remains after
+keeping the edit than after discarding it. Both branches can improve
+substantially while this difference is small.
+
+\paragraph{What can a reversal cost?}
+For this comparison only, suppose we know the conditional margins.
+The immediate rule chooses $a_m=\mathbf{1}\{m>0\}$. The rule that
+maximizes terminal quality for this single intervention chooses
+$a_q=\mathbf{1}\{q^\pi>0\}$. Both discard on a tie. Given $x$, action
+$a$ has expected terminal quality $\mathbb{E}[Y_0^\pi\mid x]+a q^\pi$.
+Subtracting the value of the immediate choice from the better value gives
+\begin{align*}
+ L^\pi(x)&=(a_q-a_m)q^\pi\\
+ &= |q^\pi|\,\mathbf{1}\!\left\{
+   \mathbf{1}[m>0]\ne\mathbf{1}[q^\pi>0]\right\}.
+\end{align*}
+On a disagreement the sign of the action difference matches the sign of
+the terminal margin whenever that margin is nonzero. A terminal tie
+costs nothing even if the choices differ. An immediate tie can be costly
+when keeping leads to higher terminal quality.
+
+\paragraph{A sufficient condition for agreement.}
+If $|C^\pi|<|m|$, then $m\ne0$ and $q^\pi$ has the sign of $m$.
+For $m>0$, $q^\pi\ge m-|C^\pi|>0$. For $m<0$,
+$q^\pi\le m+|C^\pi|<0$. When $|C^\pi|=|m|$, the choice changes
+only for $m>0$ and $C^\pi=-m$. The terminal rule then discards on
+a tie. A larger effect in the same direction as $m$ reinforces the choice.
+
+\paragraph{How far past the boundary?}
+On a reversal from keep to discard, $m>0$ and $C^\pi\le -m$.
+On a reversal from discard to keep, $m\le0$ and $C^\pi>-m$.
+In either case $|q^\pi|=|C^\pi|-|m|$. Since agreement costs zero,
+\[
+ 0\le L^\pi(x)\le \max\{0,|C^\pi|-|m|\}.
+\]
+The upper bound is attained on every reversal. A large effect that
+reinforces the immediate choice can leave the bound loose.
+
+\paragraph{A change in the next proposal.}
+Let $m>0$ and allow one more proposal and run. A useful edit gains
+$g>0$ on either model and a neutral edit gains zero. Assume both
+gains are feasible and known when the edit arrives. The continuation
+runs the proposal and keeps only the useful edit. If its probability
+is $p_K$ after keeping and $p_D$ after discarding, the expected
+subsequent gains are $p_K g$ and $p_D g$. Hence
+\[
+ q^\pi=m-(p_D-p_K)g.
+\]
+Discarding strictly improves terminal quality exactly when
+$(p_D-p_K)g>m$. With equal probabilities the immediate margin survives.
+
+\paragraph{How much of a possible gain can the controller see?}
+A small gain can have two explanations. The cues may hide which
+choice is better, or the fitted rule may misuse a useful cue. We
+can separate these effects when we know how the cues arise.
+
+Write $T$ for the hidden world and $X$ for the information available
+before the choice. In the synthetic example $X$ contains the immediate
+margin, remaining budgets and noisy clues. Let
+\[
+ Q=\mathbb E[Y_1^\pi-Y_0^\pi\mid X,T],
+ \qquad \bar Q=\mathbb E[Q\mid X].
+\]
+Both expectations use the same continuation. Even a controller that
+knows $T$ must act before it sees the next draw. Suppose both actions
+are free at this point, and let $b=\mathbf{1}\{m>0\}$.
+For any action $a$ based on $X$ and possibly $T$, define the gain
+over the immediate rule by $G(a)=\mathbb E[(a-b)Q]$.
+Write $[u]_+=\max(u,0)$. The best gains with and without the world
+identity are
+\begin{align*}
+ G_{\rm full}&=\mathbb E\big[[Q]_+-bQ\big],\\
+ G_{\rm obs}&=\mathbb E\big[[\bar Q]_+-b\bar Q\big].
+\end{align*}
+Indeed, for each visible history the expected return from keeping
+exceeds that from discarding by $\bar Q$. Choosing its positive
+sign maximizes conditional value. With the world revealed the same
+argument uses $Q$. For a fixed fitted rule $f(X)$ this gives
+\[
+ G_{\rm full}\ge G_{\rm obs}\ge\max\{0,G(f)\}.
+\]
+The immediate action is feasible in both cases. The fitted rule can
+lose value. Decomposing the entire opportunity gives
+\begin{align*}
+ G_{\rm full}={}&(G_{\rm full}-G_{\rm obs})\\
+                &+(G_{\rm obs}-G(f))+G(f).
+\end{align*}
+The first gap measures the cost of hidden information. The second
+measures the shortfall of the fitted rule given its inputs. The last
+term is the signed improvement a user would obtain at this decision.
+
+For example, consider two equally likely worlds with the same
+observations, $m=0$ and terminal margins $+h$ and $-h$ for $h>0$.
+Knowing the world is worth $h/2$. With no distinguishing cue the
+expected margin is zero. No amount of training on those inputs can
+recover the difference. A cue that names the correct world with
+symmetric accuracy $p>1/2$ lets the controller gain $(p-1/2)h$
+by keeping only on a positive signal. This example also explains
+why we must average the margins of indistinguishable worlds
+\emph{before} choosing. Optimizing separately in each hidden world
+would credit the controller with information it lacks.
+
+\paragraph{What a paired fork measures (Q2).}
+For any binary rule $a$ fixed from $x$, write its loss against the
+best single intervention as $\ell^\pi(a)=(a_q-a)q^\pi$. Thus
+$L^\pi(x)=\ell^\pi(a_m)$. Let $a_1$ be the frozen terminal rule and
+$c$ a frozen comparator. At each sampled decision,
+\[
+ \ell^\pi(c)-\ell^\pi(a_1)=(a_1-c)q^\pi.
+\]
+Take $\pi$ to be the default rule N0. Average the paired terminal
+audit differences (keep minus discard) over repetitions to get
+$\bar D$. Assume faithful restores, the specified continuation law
+and unbiased fresh audits independent of selection. In the sampled
+population require $\mathbb E[\bar D\mid x]=q^\pi(x)$. Lock actions
+before the fork. Conditioning on $x$ and averaging then gives
+\begin{align*}
+ Z(c)&=(a_1-c)\bar D,\\
+ \mathbb E[Z(c)]&=\mathbb E[\ell^\pi(c)-\ell^\pi(a_1)].
+\end{align*}
+Give each eligible root equal weight and draw one eligible late
+decision uniformly within it. Agreements contribute zero. A harmful
+switch reduces the mean. Against always keep, only discards can
+contribute. Against always discard, only keeps can contribute.
+
+\paragraph{What if every decision changed hands?}
+Consider a finite search with the same starting law, budgets,
+observation and transition laws, and terminal objective. Let $x$
+now include the full observable history and remaining horizon.
+At every free E2 choice use the exact sign of $q^{\mathrm{N0}}$
+for that history, including histories the new policy can reach
+outside the reference sample. Keep N0 at all other decisions.
+Assume its continuation is defined everywhere needed and computing
+the choice changes neither resources nor information.
+
+At the last choice the better action under N0 is at least as good
+in expectation as N0's own action or mixture. Suppose the new
+policy's expected value is at least N0's at every successor.
+After the chosen action it therefore achieves at least the value
+of taking that action and reverting to N0. Maximizing that value
+weakly improves on N0 at the current choice. At unchanged decisions
+the same inequality follows by averaging over successors. Backward
+induction gives at least N0's expected terminal gain from the start.
+This comparison covers neither a fitted rule with errors nor the
+stronger budget-aware reference in Q1.
+
+\paragraph{What we would test.}
+A controller sees an estimate $\widehat m$. Changing its decision may
+correct an error in that estimate. To ask whether later gains help us
+choose, we would lock both recommendations before seeing either
+continuation, compare against a model trained on immediate gains with
+the same inputs and capacity, and audit terminal quality on fresh
+seeds. The signed payoff counts losses on mistaken switches. A test of
+a policy that makes every decision requires new searches from the start.
