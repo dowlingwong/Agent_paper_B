@@ -32,6 +32,8 @@ This section and the section "Queue 16 Dec" supersede every order, hold and sign
 Priorities: P0 = Paper B evidence, L1, M1, LeadingOnes, §4A, manuscript. P1 = outer-selection follow-up, M2, M3 pilot, Paper C low-cost CPU. P2 = D.3c and other extensions. If one large new experiment fits, it is §4A.
 All cards dated before 16 Dec are historical unless named above.
 
+**20 Dec 15:23 — Compute a0032c72c: reservation request rev 2 + admission guard 21dfb92d8 (inactive; 778 b4f pass) + 1b portability (index 5 = index 6 on every named attribute; implementation changed by the guard). Science 20261220-4f-ada-reservation-draft-r2 (rev 2 + 1b carry-over); Local -80 add. 43 (guard).** Handled tips: compute a0032c72c, local 5b0bafe9b, writer f3e873569, infra 2178fc281.
+
 **20 Dec 15:10 — Science reservation-draft REVISE (filed): two conditional windows only (W3 indicative, production excluded); W2 transition ≤ 74 min 56 s; no holiday restoration exception; exclusion to the identified reservation/workload (not just uid); mandatory dated policy + denial evidence; protection through written hand-back; reservation charges and payer confirmed before commitment (charging full W1+W2 would exceed the allowance by 33,401.254 GPU-s); admission guard selected UUID = reservation UUID at actual binding; 1b carry-over to index 5 needs a portability comparison, else index 6 or fresh in-job proof. Compute -75 add. 122.** Handled tips unchanged.
 
 **20 Dec 15:09 — Local 5b0bafe9b: occupancy diagnostic/monitor/rule at 182da5b23 ACCEPT (F1–F4, M1, M2 closed; matches missing-data rule r3). Still inactive; F6 tolerance OPEN blocks exposure. Science reservation-draft check pending.** Handled tips: compute f573782de, local 5b0bafe9b, writer f3e873569, infra 2178fc281.

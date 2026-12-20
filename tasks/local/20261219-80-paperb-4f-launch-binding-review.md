@@ -517,3 +517,15 @@ Compute `26afb9be5` fixes your F1–F4, plus M1 and M2, at `182da5b23` (still in
 Compute reports 64 of its own tests passing. In your file, 5 FINDING tests now fail for the fix reason.
 
 Check the four findings, and check that the fixes match Science's accepted missing-data rule r3 (`B4F_MISSING_DATA_RULE_R3_SCIENCE_RULING.md`): whole-span invalidation on uncertain overlap, U > T with no fallback, and F6 still OPEN, which blocks exposure. Give one verdict, ACCEPT or NOT ACCEPT, listing everything at once.
+
+## Addendum 43 · 15:23 CET 20 Dec 2026 · Review the reservation admission guard at 21dfb92d8 once
+
+Compute `a0032c72c` adds the admission guard required by Science (`B4F_ADA_RESERVATION_DRAFT_SCIENCE_RULING.md` item 6) at `21dfb92d8`, inactive. The first-idle order is kept. The selected UUID must equal the active reservation UUID, with a matching PCI address, device minor and actual worker binding **before use**. A missing, stale or mismatched identity is a STOP with no substitution. Compute reports 37 new tests and the full b4f suite at 778 passed, 0 failed.
+
+Check:
+- (1) that the guard is enforced at the actual binding (`CUDA_VISIBLE_DEVICES` / NVML of the hold and services), not only at selection;
+- (2) the matching path and every mismatch path, including a stale reservation and missing identity;
+- (3) that an idle index 5 is never skipped in favour of the reserved card, and that no substitution path exists;
+- (4) that nothing else changed in containment, settle, release or the occupancy code you accepted at 182da5b23.
+
+Give one verdict, ACCEPT or NOT ACCEPT, listing everything at once.
