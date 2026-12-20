@@ -1,0 +1,20 @@
+{
+  "alone": "in_job",
+  "armed_at": 1797762716.7172241,
+  "at": 1797762717.1492577,
+  "containment": {
+    "F": 1797762814.3268588,
+    "R": 120.0,
+    "T": 95.0,
+    "alone": "in_job",
+    "disabled_path": "external",
+    "plan_sha256": "030a1bdc1769b3b92200bf73ccda95aff75de199e7ae943b096cbc0886c96aa7",
+    "run_dir": "/data1/zli538/paperbc_ada_20261219/b4f/pbc-20261220-75-proofcpu01-1efe727b/scratch-b4f/proofs/proof-cpu-01-t95-injob/run",
+    "span": "control_120"
+  },
+  "lane_id": "proof-cpu-01-t95-injob",
+  "reason": "bound card busy at entry",
+  "schema": "b4f_containment_proof_job/v1",
+  "status": "held",
+  "unit_id": "proof-cpu-01-t95-injob"
+}

@@ -1,0 +1,193 @@
+{
+ "admitted": {
+  "F": 1797762814.3268588,
+  "admitted": true,
+  "disabled_path": "external",
+  "lane_cgroup": "/sys/fs/cgroup/user.slice/user-1008.slice/user@1008.service/app.slice/pbc-20261220-75-proofcpu01-1efe727b.scope/b4f-job-030a1bdc1769b3b9",
+  "plan_sha256": "030a1bdc1769b3b92200bf73ccda95aff75de199e7ae943b096cbc0886c96aa7",
+  "span": "control_120"
+ },
+ "after_settlement": {
+  "proof_job": {
+   "gone": true,
+   "now": "proc:687215869",
+   "pid": 4002306,
+   "recorded": "proc:687215869"
+  }
+ },
+ "alive_after_settlement": {
+  "proof_job": false
+ },
+ "alone": "in_job",
+ "billing": {
+  "acquisition_at": null,
+  "marker_at": null,
+  "marker_error": "marker unreadable: [Errno 2] No such file or directory: '/data1/zli538/paperbc_ada_20261219/b4f/pbc-20261220-75-proofcpu01-1efe727b/scratch-b4f/lane-markers/proof-cpu-01-t95-injob'",
+  "marker_lines": 0,
+  "marker_uuid": null,
+  "release_at": null,
+  "release_by": null,
+  "uuid": null
+ },
+ "bound_uuid": null,
+ "hold": null,
+ "host": "ucrtasl",
+ "inert": {
+  "claim": null,
+  "other_path_after": {
+   "path": "external",
+   "processes": [],
+   "scope": {
+    "ActiveState": "inactive",
+    "LoadState": "not-found",
+    "rc": 0,
+    "unit": "b4f-lane-030a1bdc1769b3b9.scope"
+   }
+  },
+  "other_records_present": [],
+  "release": null,
+  "run_dir_names": [
+   "admitted.json",
+   "armed.in_job.json",
+   "cgroup.job.json",
+   "disarmed.in_job.json",
+   "plan.json"
+  ]
+ },
+ "job": {
+  "cgroup": "/sys/fs/cgroup/user.slice/user-1008.slice/user@1008.service/app.slice/pbc-20261220-75-proofcpu01-1efe727b.scope/b4f-job-030a1bdc1769b3b9",
+  "pid": 4002306,
+  "start": "proc:687215869"
+ },
+ "kernel": "5.15.0-151-generic",
+ "lane_before": {
+  "durable_starts": [],
+  "root": "/data1/zli538/paperbc_ada_20261219/b4f/pbc-20261220-75-proofcpu01-1efe727b/scratch-b4f/lanes/proof-cpu-01-t95-injob",
+  "root_exists": false
+ },
+ "launched_at": 1797762715.3332984,
+ "launcher_cgroup": "/sys/fs/cgroup/user.slice/user-1008.slice/user@1008.service/app.slice/pbc-20261220-75-proofcpu01-1efe727b.scope",
+ "leases_left": [],
+ "pass": false,
+ "plan": {
+  "F": 1797762814.3268588,
+  "R": 120.0,
+  "T": 95.0,
+  "disabled_path": "external",
+  "drain_argv": [
+   "/data1/zli538/paperbc_ada_20261219/b4f/runtime/venv-9bb4168/bin/python",
+   "-B",
+   "/data1/zli538/paperbc_ada_20261219/b4f/pbc-20261220-75-proofcpu01-1efe727b/code-derived/tools/b4f_lane_settle.py",
+   "drain",
+   "--lane-id",
+   "proof-cpu-01-t95-injob"
+  ],
+  "hard_end": 1797762835.3268588,
+  "job_argv": [
+   "/data1/zli538/paperbc_ada_20261219/b4f/runtime/venv-9bb4168/bin/python",
+   "-B",
+   "/data1/zli538/paperbc_ada_20261219/b4f/pbc-20261220-75-proofcpu01-1efe727b/code-derived/tools/b4f_job_wrapper.py",
+   "--launch-config",
+   "/data1/zli538/paperbc_ada_20261219/b4f/pbc-20261220-75-proofcpu01-1efe727b/scratch-b4f/proofs/proof-cpu-01-t95-injob/launch_config.json",
+   "--containment-proof"
+  ],
+  "lane_cgroup": true,
+  "lead_s": 4.0,
+  "plan_sha256": "030a1bdc1769b3b92200bf73ccda95aff75de199e7ae943b096cbc0886c96aa7",
+  "release_argv": [
+   "/data1/zli538/paperbc_ada_20261219/b4f/runtime/venv-9bb4168/bin/python",
+   "-B",
+   "/data1/zli538/paperbc_ada_20261219/b4f/pbc-20261220-75-proofcpu01-1efe727b/code-derived/tools/b4f_lane_settle.py",
+   "release",
+   "--lane-id",
+   "proof-cpu-01-t95-injob",
+   "--unit-id",
+   "proof-cpu-01-t95-injob"
+  ],
+  "schema": "b4f_containment_plan/v1",
+  "span": "control_120",
+  "t0": 1797762715.3268588,
+  "tail_s": 21.0
+ },
+ "post_probe": {
+  "at": 1797762872.458981,
+  "row": null,
+  "uuid": null
+ },
+ "pre_F": {
+  "alive_checked_at": 1797762809.3271372,
+  "bound_uuid": null,
+  "finished_at": 1797762809.9355218,
+  "hold_error": "FileNotFoundError(2, 'No such file or directory')",
+  "members": {},
+  "other_path": {
+   "path": "external",
+   "processes": [],
+   "scope": {
+    "ActiveState": "inactive",
+    "LoadState": "not-found",
+    "rc": 0,
+    "unit": "b4f-lane-030a1bdc1769b3b9.scope"
+   }
+  },
+  "probe": {
+   "finished_at": 1797762809.8586397,
+   "producer_sha256": "3085c2790927e63e8b98ba68a7c43bdf2e82c29921f344cf4278400ae32f0aab",
+   "row": null,
+   "started_at": 1797762809.3276258,
+   "uuid": null
+  },
+  "settled_already": false,
+  "started_at": 1797762809.3269625
+ },
+ "production_refusal": "proof-mode plan (a path disabled) is not admissible for production",
+ "proof": 1,
+ "proof_job": {
+  "alone": "in_job",
+  "armed_at": 1797762716.7172241,
+  "at": 1797762717.1492577,
+  "containment": {
+   "F": 1797762814.3268588,
+   "R": 120.0,
+   "T": 95.0,
+   "alone": "in_job",
+   "disabled_path": "external",
+   "plan_sha256": "030a1bdc1769b3b92200bf73ccda95aff75de199e7ae943b096cbc0886c96aa7",
+   "run_dir": "/data1/zli538/paperbc_ada_20261219/b4f/pbc-20261220-75-proofcpu01-1efe727b/scratch-b4f/proofs/proof-cpu-01-t95-injob/run",
+   "span": "control_120"
+  },
+  "lane_id": "proof-cpu-01-t95-injob",
+  "reason": "bound card busy at entry",
+  "schema": "b4f_containment_proof_job/v1",
+  "status": "held",
+  "unit_id": "proof-cpu-01-t95-injob"
+ },
+ "schema": "b4f_proof_receipt/v1",
+ "services": {
+  "error": "services record unreadable: [Errno 2] No such file or directory: '/data1/zli538/paperbc_ada_20261219/b4f/pbc-20261220-75-proofcpu01-1efe727b/scratch-b4f/lanes/proof-cpu-01-t95-injob/services/proof-cpu-01-t95-injob.json'"
+ },
+ "settlement": null,
+ "template_sha256": "bd0fac652867ee85f148768f28fcb948efd2f8e49385ba42e6b67912c2da2dba",
+ "verdict": {
+  "billed": false,
+  "card_busy_before_F": false,
+  "card_idle_after": false,
+  "cgroup_killed_empty": false,
+  "context_cleared": false,
+  "cuda_context_held": false,
+  "drain_by_F+15": false,
+  "hold_on_billed_card": false,
+  "hold_tree_alive_before_F": false,
+  "lease_released": false,
+  "nothing_alive_after": false,
+  "other_path_inert": false,
+  "production_refused": true,
+  "re_sessioned_orphan": false,
+  "release_by_F+18": false,
+  "settled_ok": false,
+  "settled_within_R": false,
+  "term_at_F": false,
+  "tree_gone_by_F+5": false,
+  "workload_failure_survived": false
+ }
+}
