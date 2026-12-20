@@ -1,0 +1,73 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.12.8, pytest-9.2.0, pluggy-1.7.0 -- /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/card40-venv/venv/bin/python
+rootdir: /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/local-80-add34/tip-59629ee80aaca5dd718facf761c6a8393206adf9
+configfile: pyproject.toml
+plugins: anyio-4.14.2, langsmith-0.8.3
+collecting ... collected 1 item
+
+r1/tests/test_local_80_add31c_c12_start.py::test_FINDING_C12_library_added_after_validation_is_not_checked_at_start FAILED
+
+=================================== FAILURES ===================================
+___ test_FINDING_C12_library_added_after_validation_is_not_checked_at_start ____
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-484/test_FINDING_C12_library_added0')
+bound_env = 'GPU-3b36edea-1a09-a37e-aa42-8277c7319e77'
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10c7eb5f0>
+
+    def test_FINDING_C12_library_added_after_validation_is_not_checked_at_start(tmp_path, bound_env, monkeypatch):
+        monkeypatch.setattr(TLS, "_free_port", lambda: 18098)   # this sandbox refuses loopback bind; no socket needed
+        exe, model, spec = _llama_build(tmp_path)
+        s = LS.LaneServices([spec], production=True, log_dir=tmp_path / "logs")   # validation passes here
+        (exe.parent / "libcudart.so.12").write_bytes(b"not the system CUDA runtime")  # later, unbound
+        with pytest.raises(LS.LaneServiceError, match="libcudart"):
+            LS.validate_specs([spec], production=True)                          # validation would refuse it
+        calls = []
+    
+        def fake_popen(argv, **kw):
+            calls.append((argv, kw.get("cwd")))
+            raise _Spawned()
+    
+        monkeypatch.setattr(LS.subprocess, "Popen", fake_popen)
+        monkeypatch.setattr(LS, "_port_open", lambda port: False)
+        with pytest.raises(_Spawned):
+>           s.start(bound_env)
+
+r1/tests/test_local_80_add31c_c12_start.py:37: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+r1/c3/b4f_lane_services.py:495: in start
+    self._start_one(spec, uuid)
+r1/c3/b4f_lane_services.py:510: in _start_one
+    pins = verify_pins(spec)  # add. 86 S2/S3: bound files and trees, re-hashed at each start
+           ^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+spec = {'name': 'proposer', 'argv': ['/private/tmp/claude-501/pytest-of-wongdowling/pytest-484/test_FINDING_C12_library_added...ytest-484/test_FINDING_C12_library_added0/model.gguf', '--port', '18097'], 'port': 18098, 'ready_path': '/health', ...}
+
+    def verify_pins(spec: Mapping[str, Any]) -> dict[str, Any]:
+        """Re-hash every bound file and tree of one spec (at each start); raise on any difference."""
+        seen = {"files": {}, "trees": {}}
+        for path, want in spec.get("files_sha256", {}).items():
+            got = file_sha256(path)
+            if got != want:
+                raise LaneServiceError(f"{spec['name']}: {path} sha256 {got} is not the bound {want}")
+            seen["files"][path] = got
+        for path, want in spec.get("trees_sha256", {}).items():
+            got = tree_sha256(path)
+            if got != want:
+>               raise LaneServiceError(f"{spec['name']}: tree {path} digest {got} is not the bound {want}")
+E               r1.c3.b4f_lane_services.LaneServiceError: proposer: tree /private/tmp/claude-501/pytest-of-wongdowling/pytest-484/test_FINDING_C12_library_added0/bin digest 5558b5d8dac9879298d2a99253e92dec8d6c0decb6a631608cc9da446fc7a022 is not the bound 6ad6ece9aa670355ab1168b616822f3353168542afda0512f4ed5a59350c7bb0
+
+r1/c3/b4f_lane_services.py:408: LaneServiceError
+=============================== warnings summary ===============================
+../../card40-venv/venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+  /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/card40-venv/venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED r1/tests/test_local_80_add31c_c12_start.py::test_FINDING_C12_library_added_after_validation_is_not_checked_at_start
+========================= 1 failed, 1 warning in 1.83s =========================
+rc=1

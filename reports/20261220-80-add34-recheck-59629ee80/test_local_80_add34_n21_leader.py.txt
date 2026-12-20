@@ -1,0 +1,136 @@
+"""Local -80 add. 34: independent N21 probe (the arming wrapper must be the job leader that path 2 spawned).
+
+Mac, local processes only, both paths enabled, the real external watchdog (``start_external_watchdog``).
+The host arms path 1 inside a try block and records either ARMED or REFUSED with the error text.
+EXPECT tests assert the fixed behaviour: a leader that is the wrapper itself (direct argv or ``sh -c 'exec ...'``)
+arms; a wrapper behind a shell without ``exec`` (``sh -c '...; true'``) or behind a launcher that spawns it as
+a child is refused before any workload, and path 1 is not armed.
+"""
+from __future__ import annotations
+
+import json
+import os
+import shlex
+import signal
+import sys
+import time
+from pathlib import Path
+
+import pytest
+
+from r1.c3 import b4f_containment as C
+
+REPO = Path(__file__).resolve().parents[2]
+SPANS = {"t27": 27.0}
+
+HOST = r'''
+import os, sys, time
+out, repo = sys.argv[1], sys.argv[2]
+open(out + ".pids", "a").write(str(os.getpid()) + "\n")
+sys.path.insert(0, repo)
+from r1.c3 import b4f_containment as C
+try:
+    d = C.InJobDeadman(os.environ["B4F_CONTAINMENT_RUN_DIR"], os.environ["B4F_CONTAINMENT_PLAN_SHA256"])
+    d.arm()
+except Exception as exc:
+    open(out + ".arm", "w").write("REFUSED " + type(exc).__name__ + ": " + str(exc))
+    sys.exit(3)
+open(out + ".arm", "w").write("ARMED")
+time.sleep(600)
+'''
+
+LAUNCHER = r'''
+import subprocess, sys
+p = subprocess.Popen(sys.argv[1:])
+sys.exit(p.wait())
+'''
+
+
+def _plan(tmp: Path, shape: str):
+    host = tmp / "host.py"
+    host.write_text(HOST)
+    out = tmp / "o"
+    base = [sys.executable, "-B", str(host), str(out), str(REPO)]
+    if shape == "direct":
+        argv = base
+    elif shape == "sh_exec":
+        argv = ["/bin/sh", "-c", "exec " + shlex.join(base)]
+    elif shape == "sh_true":
+        argv = ["/bin/sh", "-c", shlex.join(base) + "; true"]
+    elif shape == "launcher":
+        launcher = tmp / "launcher.py"
+        launcher.write_text(LAUNCHER)
+        argv = [sys.executable, "-B", str(launcher), *base]
+    else:
+        raise ValueError(shape)
+    marker = tmp / "released"
+    plan = C.make_plan("t27", time.time(), job_argv=argv, T=None,
+                       release_argv=[sys.executable, "-c", f"open({str(marker)!r}, 'a').write('ok\\n')"],
+                       drain_argv=(), disabled_path=None, spans=SPANS)
+    run = tmp / "run"
+    run.mkdir()
+    digest = C.seal_plan(run, plan)
+    return run, digest, plan, out
+
+
+def _wait(path: Path, timeout: float):
+    end = time.time() + timeout
+    while time.time() < end:
+        if path.exists():
+            try:
+                return path.read_text()
+            except OSError:
+                pass
+        time.sleep(0.1)
+    return None
+
+
+@pytest.fixture
+def tmp(tmp_path):
+    yield tmp_path
+    p = tmp_path / "o.pids"
+    if p.exists():
+        for x in p.read_text().split():
+            try:
+                os.kill(int(x), signal.SIGKILL)
+            except OSError:
+                pass
+
+
+def _run(tmp: Path, shape: str):
+    run, digest, plan, out = _plan(tmp, shape)
+    wd = C.start_external_watchdog(run, digest)
+    C.wait_armed(run, "external")
+    C.admit(run, digest, production=False)
+    arm = _wait(Path(str(out) + ".arm"), 15)
+    armed_in_job = (run / "armed.in_job.json").exists()
+    settled = None
+    s = run / "settled.external.json"
+    end = plan.F + C.TAIL_S + 5
+    while time.time() < end and not s.exists():
+        time.sleep(0.2)
+    if s.exists():
+        settled = json.loads(s.read_bytes())
+    print("N21PROBE", json.dumps({"shape": shape, "arm": arm, "armed_in_job": armed_in_job,
+                                  "reason": settled and settled.get("reason"),
+                                  "ok": settled and settled.get("ok")}))
+    try:
+        wd.wait(10)
+    except Exception:  # noqa: BLE001
+        wd.kill()
+    return arm, armed_in_job, settled
+
+
+@pytest.mark.parametrize("shape", ["direct", "sh_exec"])
+def test_EXPECT_N21_wrapper_that_is_the_leader_arms(tmp, shape):
+    arm, armed_in_job, settled = _run(tmp, shape)
+    assert arm == "ARMED" and armed_in_job
+    assert settled is not None
+
+
+@pytest.mark.parametrize("shape", ["sh_true", "launcher"])
+def test_EXPECT_N21_wrapper_that_is_not_the_leader_is_refused(tmp, shape):
+    arm, armed_in_job, settled = _run(tmp, shape)
+    assert arm is not None and arm.startswith("REFUSED") and "N21" in arm
+    assert not armed_in_job
+    assert settled is not None and settled.get("ok") is not True

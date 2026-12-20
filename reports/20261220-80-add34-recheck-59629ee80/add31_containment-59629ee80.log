@@ -1,0 +1,365 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.12.8, pytest-9.2.0, pluggy-1.7.0 -- /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/card40-venv/venv/bin/python
+rootdir: /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/local-80-add34/tip-59629ee80aaca5dd718facf761c6a8393206adf9
+configfile: pyproject.toml
+plugins: anyio-4.14.2, langsmith-0.8.3
+collecting ... collected 20 items
+
+r1/tests/test_local_80_add31_containment.py::test_FINDING_L1_deadline_kill_recorded_as_leader_rc_0 FAILED
+r1/tests/test_local_80_add31_containment.py::test_FINDING_L2_production_run_settles_ok_although_path1_never_armed FAILED
+r1/tests/test_local_80_add31_containment.py::test_FINDING_L3_in_job_path_alone_starved_by_a_gil_holding_main_thread FAILED
+r1/tests/test_local_80_add31_containment.py::test_CONTRAST_L3_external_path_alone_kills_the_gil_holding_job FAILED
+r1/tests/test_local_80_add31_containment.py::test_FINDING_L4_in_job_path_alone_misses_a_double_fork_daemon FAILED
+r1/tests/test_local_80_add31_containment.py::test_FINDING_L5_in_job_fork_race_child_survives_an_empty_settlement FAILED
+r1/tests/test_local_80_add31_containment.py::test_PROBE_L5_external_fork_race[1] L5PROBE {"trial": 1, "empty": true, "kids": 308, "survivors": 0}
+PASSED
+r1/tests/test_local_80_add31_containment.py::test_PROBE_L5_external_fork_race[2] L5PROBE {"trial": 2, "empty": true, "kids": 309, "survivors": 0}
+PASSED
+r1/tests/test_local_80_add31_containment.py::test_PROBE_L5_external_fork_race[3] L5PROBE {"trial": 3, "empty": true, "kids": 314, "survivors": 0}
+PASSED
+r1/tests/test_local_80_add31_containment.py::test_PROBE_L5_in_job_fork_race_repeat[1] L5PROBE-injob {"trial": 1, "empty": true, "kids": 317, "survivors": 0}
+PASSED
+r1/tests/test_local_80_add31_containment.py::test_PROBE_L5_in_job_fork_race_repeat[2] L5PROBE-injob {"trial": 2, "empty": true, "kids": 319, "survivors": 0}
+PASSED
+r1/tests/test_local_80_add31_containment.py::test_PROBE_L5_in_job_fork_race_repeat[3] L5PROBE-injob {"trial": 3, "empty": true, "kids": 319, "survivors": 0}
+PASSED
+r1/tests/test_local_80_add31_containment.py::test_FINDING_L10_in_job_path_dies_with_its_host_leaving_the_tree_unguarded FAILED
+r1/tests/test_local_80_add31_containment.py::test_CONTRAST_L10_external_path_alone_settles_the_crashed_job FAILED
+r1/tests/test_local_80_add31_containment.py::test_FINDING_L6_reused_tracked_pid_adopts_an_unrelated_processes_children FAILED
+r1/tests/test_local_80_add31_containment.py::test_FINDING_L7_both_paths_run_the_release_when_the_job_ignores_SIGTERM FAILED
+r1/tests/test_local_80_add31_containment.py::test_FINDING_L7_external_path_kills_path_1_before_it_settles FAILED
+r1/tests/test_local_80_add31_containment.py::test_FINDING_L8_production_plan_without_drain_is_admitted_and_settles_ok FAILED
+r1/tests/test_local_80_add31_containment.py::test_FINDING_L8_settlement_past_R_is_still_ok FAILED
+r1/tests/test_local_80_add31_containment.py::test_FINDING_L9_job_spawn_failure_kills_the_watchdog_without_settlement_or_release FAILED
+
+=================================== FAILURES ===================================
+____________ test_FINDING_L1_deadline_kill_recorded_as_leader_rc_0 _____________
+
+tmp = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-486/test_FINDING_L1_deadline_kill_0')
+
+    def test_FINDING_L1_deadline_kill_recorded_as_leader_rc_0(tmp):
+        """terminate_tree's reap_children() (waitpid(-1)) reaps the leader before job.poll(); Popen.poll then
+        hits ECHILD and reports returncode 0.  A leader killed at F is settled as leader_rc 0."""
+        run, digest, plan, _ = _plan(tmp, "hang", "in_job", arm=False)
+        wd = C.start_external_watchdog(run, digest)
+        C.wait_armed(run, "external")
+        C.admit(run, digest, production=False)
+        rec = _wait(run / "settled.external.json", plan.F - time.time() + C.TAIL_S)
+        assert rec is not None and rec["reason"] == "deadline" and rec["termination"]["empty"]
+>       assert rec["termination"]["leader_rc"] == 0          # FINDING: the leader was killed by a signal
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       assert -15 == 0
+
+r1/tests/test_local_80_add31_containment.py:152: AssertionError
+_____ test_FINDING_L2_production_run_settles_ok_although_path1_never_armed _____
+
+tmp = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-486/test_FINDING_L2_production_run0')
+
+    def test_FINDING_L2_production_run_settles_ok_although_path1_never_armed(tmp):
+        """admit() docstring: 'the external watchdog's settlement fails the run if it [path 1] never did [arm]'.
+        The watchdog never reads armed.in_job.json: a production plan whose job never arms settles ok."""
+        run, digest, plan, marker = _plan(tmp, "noarm_hang", None, arm=False)
+        wd = C.start_external_watchdog(run, digest)
+        C.wait_armed(run, "external")
+>       C.admit(run, digest, production=True)                # both-paths production admission passes
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+r1/tests/test_local_80_add31_containment.py:163: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+run_dir = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-486/test_FINDING_L2_production_run0/run')
+digest = 'af5d649f5b1964bac49efe620c05dab7fb34a4a89c47570e795e074b095d62c6'
+production = True
+
+    def admit(run_dir: Path, digest: str, *, production: bool = True) -> dict[str, Any]:
+        """Refuse unless the plan is sealed and the external path is armed on the same digest.
+    
+        The in-job path arms inside the job (it records ``armed.in_job.json``); the job must refuse to start
+        work until it has armed, and the external watchdog's settlement fails the run if it never did.
+        """
+        plan = load_plan(Path(run_dir), digest)
+        if production and plan.disabled_path is not None:
+            raise ContainmentError("proof-mode plan (a path disabled) is not admissible for production")
+        if production and not plan.drain_argv:
+>           raise ContainmentError("a production plan needs a bound drain_argv (add. 93 F9)")
+E           r1.c3.b4f_containment.ContainmentError: a production plan needs a bound drain_argv (add. 93 F9)
+
+r1/c3/b4f_containment.py:993: ContainmentError
+____ test_FINDING_L3_in_job_path_alone_starved_by_a_gil_holding_main_thread ____
+
+tmp = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-486/test_FINDING_L3_in_job_path_al0')
+
+    def test_FINDING_L3_in_job_path_alone_starved_by_a_gil_holding_main_thread(tmp):
+        """Path 1 is a Python thread.  A main thread inside C code that holds the GIL (here the re engine)
+        prevents it from running at F: no termination, no release, no settlement while the job runs on."""
+        run, digest, plan, marker = _plan(tmp, "gil", "external", arm=True)
+        job = _start_injob(run, digest, plan)
+        assert C.wait_armed(run, "in_job")["F"] == plan.F
+        rec = _wait(run / "settled.in_job.json", plan.F - time.time() + C.TAIL_S + 3)
+>       assert rec is None                                    # FINDING: nothing settled by F + TAIL_S + 3
+        ^^^^^^^^^^^^^^^^^^
+E       AssertionError: assert {'F': 1797755062.313031, 'armings': {'all_enabled_armed': True, 'external': 'disabled', 'in_job': {'F': 1797755062.313031, 'host_pid': 68669, 'host_sid': 68669, 'host_start': 'darwin:1797755056.313543', ...}}, 'drain': {'argv': [], 'done_at': 1797755062.395221, 'ok': True, 'rc': None, ...}, 'hard_end': 1797755083.313031, ...} is None
+
+r1/tests/test_local_80_add31_containment.py:180: AssertionError
+________ test_CONTRAST_L3_external_path_alone_kills_the_gil_holding_job ________
+
+tmp = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-486/test_CONTRAST_L3_external_path0')
+
+    def test_CONTRAST_L3_external_path_alone_kills_the_gil_holding_job(tmp):
+        run, digest, plan, marker = _plan(tmp, "gil", "in_job", arm=False)
+        wd = C.start_external_watchdog(run, digest)
+        C.wait_armed(run, "external")
+        C.admit(run, digest, production=False)
+        rec = _wait(run / "settled.external.json", plan.F - time.time() + C.TAIL_S)
+>       assert rec is not None and rec["ok"] and rec["termination"]["empty"] and rec["within_R"]
+E       AssertionError: assert ({'F': 1797755068.484284, 'armings': {'all_enabled_armed': True, 'external': {'F': 1797755068.484284, 'job_cgroup': None, 'own_cgroup': None, 'path': 'external', ...}, 'in_job': 'disabled'}, 'drain': {'argv': [], 'done_at': 1797755068.568304, 'ok': True, 'rc': None, ...}, 'hard_end': 1797755089.484284, ...} is not None and False)
+
+r1/tests/test_local_80_add31_containment.py:193: AssertionError
+________ test_FINDING_L4_in_job_path_alone_misses_a_double_fork_daemon _________
+
+tmp = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-486/test_FINDING_L4_in_job_path_al0')
+
+    def test_FINDING_L4_in_job_path_alone_misses_a_double_fork_daemon(tmp):
+        """Path 1 tracks descendants only through processes it has already seen (ppid walk), its session and
+        its group.  A double-fork + setsid daemon whose middle process exits at once is never seen; at F the
+        path settles empty/ok and the daemon lives on.  (Linux: re-parented to init or the nearest subreaper;
+        path 1 does not set PR_SET_CHILD_SUBREAPER.)"""
+        run, digest, plan, marker = _plan(tmp, "daemon", "external", arm=True)
+        job = _start_injob(run, digest, plan)
+        C.wait_armed(run, "in_job")
+        rec = _wait(run / "settled.in_job.json", plan.F - time.time() + C.TAIL_S)
+>       assert rec is not None and rec["termination"]["empty"] and rec["ok"]
+E       AssertionError: assert ({'F': 1797755074.6764228, 'armings': {'all_enabled_armed': True, 'external': 'disabled', 'in_job': {'F': 1797755074.6764228, 'host_pid': 68779, 'host_sid': 68779, 'host_start': 'darwin:1797755068.676906', ...}}, 'drain': {'argv': [], 'done_at': 1797755074.761756, 'ok': True, 'rc': None, ...}, 'hard_end': 1797755095.6764228, ...} is not None and True and False)
+
+r1/tests/test_local_80_add31_containment.py:209: AssertionError
+_____ test_FINDING_L5_in_job_fork_race_child_survives_an_empty_settlement ______
+
+tmp = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-486/test_FINDING_L5_in_job_fork_ra0')
+
+    def test_FINDING_L5_in_job_fork_race_child_survives_an_empty_settlement(tmp):
+        """Path 1 excludes its own process from every signal until after settle(), so the job's own main
+        thread keeps running (here: forking) through termination, drain and release; terminate_tree takes its
+        last snapshot before SIGKILL and computes 'left' without a fresh snapshot.  Children started in that
+        window are never signalled and the settlement says empty."""
+        run, digest, plan, _ = _plan(tmp, "forkrace", "external", arm=True)
+        job = _start_injob(run, digest, plan)
+        C.wait_armed(run, "in_job")
+        rec = _wait(run / "settled.in_job.json", plan.F - time.time() + C.TAIL_S)
+        assert rec is not None and rec["termination"]["empty"]
+        time.sleep(0.5)
+        left = _survivors(tmp)
+>       assert left, "no fork-race survivor this run (race not hit)"
+E       AssertionError: no fork-race survivor this run (race not hit)
+E       assert []
+
+r1/tests/test_local_80_add31_containment.py:233: AssertionError
+__ test_FINDING_L10_in_job_path_dies_with_its_host_leaving_the_tree_unguarded __
+
+tmp = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-486/test_FINDING_L10_in_job_path_d0')
+
+    def test_FINDING_L10_in_job_path_dies_with_its_host_leaving_the_tree_unguarded(tmp):
+        """Path 1 lives in the job process (since 7da1e8917: the wrapper).  When that process dies (OOM kill,
+        segfault, SIGKILL) path 1 dies with it: at F there is no termination, no release, no settlement, and a
+        TERM-ignoring descendant runs on (Science: 'survival of workload failure without assistance from the
+        disabled path')."""
+        run, digest, plan, marker = _plan(tmp, "crash", "external", arm=True)
+        job = _start_injob(run, digest, plan)
+        C.wait_armed(run, "in_job")
+        assert job.wait(5) == -signal.SIGKILL
+        rec = _wait(run / "settled.in_job.json", plan.F - time.time() + C.TAIL_S)
+        kids = _read_pids(tmp / "pids.kids")
+>       assert rec is None and not marker.exists()                # FINDING: nothing settled, nothing released
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: assert ({'F': 1797755149.5824409, 'armings': {'all_enabled_armed': True, 'external': 'disabled', 'in_job': {'F': 1797755149.5824409, 'host_pid': 71587, 'host_sid': 71587, 'host_start': 'darwin:1797755143.582983', ...}}, 'drain': {'argv': [], 'done_at': 1797755147.359552, 'ok': True, 'rc': None, ...}, 'hard_end': 1797755170.5824409, ...} is None)
+
+r1/tests/test_local_80_add31_containment.py:277: AssertionError
+________ test_CONTRAST_L10_external_path_alone_settles_the_crashed_job _________
+
+tmp = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-486/test_CONTRAST_L10_external_pat0')
+
+    def test_CONTRAST_L10_external_path_alone_settles_the_crashed_job(tmp):
+        run, digest, plan, marker = _plan(tmp, "crash", "in_job", arm=False)
+        wd = C.start_external_watchdog(run, digest)
+        C.wait_armed(run, "external")
+        C.admit(run, digest, production=False)
+        rec = _wait(run / "settled.external.json", 10)
+>       assert rec is not None and rec["reason"] == "leader_exit" and rec["ok"] and rec["termination"]["empty"]
+E       AssertionError: assert ({'F': 1797755153.489027, 'armings': {'all_enabled_armed': True, 'external': {'F': 1797755153.489027, 'job_cgroup': None, 'own_cgroup': None, 'path': 'external', ...}, 'in_job': 'disabled'}, 'drain': {'argv': [], 'done_at': 1797755151.700757, 'ok': True, 'rc': None, ...}, 'hard_end': 1797755174.489027, ...} is not None and 'leader_exit' == 'leader_exit'
+E         
+E           leader_exit and False)
+
+r1/tests/test_local_80_add31_containment.py:288: AssertionError
+__ test_FINDING_L6_reused_tracked_pid_adopts_an_unrelated_processes_children ___
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10aa526f0>
+
+    def test_FINDING_L6_reused_tracked_pid_adopts_an_unrelated_processes_children(monkeypatch):
+        """snapshot() walks children of every pid in ``seen`` without re-checking its start identity.  If a
+        tracked pid exits and is reused by an unrelated process, that process's children join the tree and are
+        killed at F."""
+        table = [(500, 1, 500), (100, 1, 900), (101, 100, 900)]   # 100 is now someone else's process
+        idents = {500: "s500", 100: "NEW-100", 101: "s101"}
+        monkeypatch.setattr(C, "process_table", lambda: table)
+        monkeypatch.setattr(C, "start_identity", lambda pid: idents.get(pid))
+        monkeypatch.setattr(C, "_sid", lambda pid: {500: 500, 100: 900, 101: 900}.get(pid))
+        monkeypatch.setattr(C, "_is_zombie", lambda pid: False)
+        t = C.TreeTracker(500, 500)
+        t.exclude = set()
+        t.seen = {500: "s500", 100: "OLD-100"}                    # 100 was a job worker that has exited
+        t.snapshot()
+        assert 100 not in t.alive()                               # identity check protects the reused pid ...
+>       assert 101 in t.alive()                                   # FINDING: ... but not its unrelated child
+        ^^^^^^^^^^^^^^^^^^^^^^^
+E       assert 101 in [500]
+E        +  where [500] = alive()
+E        +    where alive = <r1.c3.b4f_containment.TreeTracker object at 0x10aa538f0>.alive
+
+r1/tests/test_local_80_add31_containment.py:309: AssertionError
+___ test_FINDING_L7_both_paths_run_the_release_when_the_job_ignores_SIGTERM ____
+
+tmp = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-486/test_FINDING_L7_both_paths_run0')
+
+    def test_FINDING_L7_both_paths_run_the_release_when_the_job_ignores_SIGTERM(tmp):
+        """Production shape, TERM-ignoring job (the hostile tree of Compute's own proofs): both paths settle
+        within ~0.1 s of each other and the release runs twice, concurrently; nothing claims it first."""
+>       a, b, releases = _both_paths(tmp, "hang_ign")
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+r1/tests/test_local_80_add31_containment.py:332: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+r1/tests/test_local_80_add31_containment.py:317: in _both_paths
+    C.admit(run, digest, production=True)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+run_dir = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-486/test_FINDING_L7_both_paths_run0/run')
+digest = '08eceeb8d7a94044bfecdf8e8d1fae4988d2d717fe181c91504824c46e2e60ed'
+production = True
+
+    def admit(run_dir: Path, digest: str, *, production: bool = True) -> dict[str, Any]:
+        """Refuse unless the plan is sealed and the external path is armed on the same digest.
+    
+        The in-job path arms inside the job (it records ``armed.in_job.json``); the job must refuse to start
+        work until it has armed, and the external watchdog's settlement fails the run if it never did.
+        """
+        plan = load_plan(Path(run_dir), digest)
+        if production and plan.disabled_path is not None:
+            raise ContainmentError("proof-mode plan (a path disabled) is not admissible for production")
+        if production and not plan.drain_argv:
+>           raise ContainmentError("a production plan needs a bound drain_argv (add. 93 F9)")
+E           r1.c3.b4f_containment.ContainmentError: a production plan needs a bound drain_argv (add. 93 F9)
+
+r1/c3/b4f_containment.py:993: ContainmentError
+_________ test_FINDING_L7_external_path_kills_path_1_before_it_settles _________
+
+tmp = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-486/test_FINDING_L7_external_path_0')
+
+    def test_FINDING_L7_external_path_kills_path_1_before_it_settles(tmp):
+        """Production shape, ordinary job: the external SIGTERM kills the process that hosts path 1, so path 1
+        never writes its settlement; which path settles depends on a race at F."""
+>       a, b, releases = _both_paths(tmp, "hang")
+                         ^^^^^^^^^^^^^^^^^^^^^^^^
+
+r1/tests/test_local_80_add31_containment.py:340: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+r1/tests/test_local_80_add31_containment.py:317: in _both_paths
+    C.admit(run, digest, production=True)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+run_dir = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-486/test_FINDING_L7_external_path_0/run')
+digest = 'c8c834fe3e8332675aaed487a10efcc2451d103830c97b1904f29f39b9efe54d'
+production = True
+
+    def admit(run_dir: Path, digest: str, *, production: bool = True) -> dict[str, Any]:
+        """Refuse unless the plan is sealed and the external path is armed on the same digest.
+    
+        The in-job path arms inside the job (it records ``armed.in_job.json``); the job must refuse to start
+        work until it has armed, and the external watchdog's settlement fails the run if it never did.
+        """
+        plan = load_plan(Path(run_dir), digest)
+        if production and plan.disabled_path is not None:
+            raise ContainmentError("proof-mode plan (a path disabled) is not admissible for production")
+        if production and not plan.drain_argv:
+>           raise ContainmentError("a production plan needs a bound drain_argv (add. 93 F9)")
+E           r1.c3.b4f_containment.ContainmentError: a production plan needs a bound drain_argv (add. 93 F9)
+
+r1/c3/b4f_containment.py:993: ContainmentError
+___ test_FINDING_L8_production_plan_without_drain_is_admitted_and_settles_ok ___
+
+tmp = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-486/test_FINDING_L8_production_pla0')
+
+    def test_FINDING_L8_production_plan_without_drain_is_admitted_and_settles_ok(tmp):
+        run, digest, plan, _ = _plan(tmp, "noarm_hang", None, arm=False, job_argv=["/usr/bin/true"])
+        assert plan.drain_argv == ()
+        term = {"tracked": [], "left": [], "empty": True}
+        rec = C.settle(run, "external", plan, digest, "deadline", term)
+>       assert rec["drain"].get("skipped") is True and rec["ok"] is True   # FINDING: GPU drain never checked
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: assert (True is True and False is True)
+E        +  where True = <built-in method get of dict object at 0x10a9ae000>('skipped')
+E        +    where <built-in method get of dict object at 0x10a9ae000> = {'argv': [], 'rc': None, 'ok': True, 'skipped': True, ...}.get
+
+r1/tests/test_local_80_add31_containment.py:350: AssertionError
+________________ test_FINDING_L8_settlement_past_R_is_still_ok _________________
+
+tmp = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-486/test_FINDING_L8_settlement_pas0')
+
+    def test_FINDING_L8_settlement_past_R_is_still_ok(tmp):
+        run, digest, plan, _ = _plan(tmp, "noarm_hang", None, arm=False, job_argv=["/usr/bin/true"])
+        term = {"tracked": [], "left": [], "empty": True}
+        rec = C.settle(run, "external", plan, digest, "deadline", term, clock=lambda: plan.hard_end + 60)
+>       assert rec["within_R"] is False and rec["ok"] is True                # FINDING
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       assert (False is False and False is True)
+
+r1/tests/test_local_80_add31_containment.py:357: AssertionError
+_ test_FINDING_L9_job_spawn_failure_kills_the_watchdog_without_settlement_or_release _
+
+tmp = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-486/test_FINDING_L9_job_spawn_fail0')
+
+    def test_FINDING_L9_job_spawn_failure_kills_the_watchdog_without_settlement_or_release(tmp):
+        run, digest, plan, marker = _plan(tmp, "x", "in_job", arm=False, job_argv=[str(tmp / "missing-exe")])
+        wd = C.start_external_watchdog(run, digest)
+        C.wait_armed(run, "external")
+        C.admit(run, digest, production=False)
+        rc = wd.wait(plan.F - time.time() + C.TAIL_S)
+        assert rc == 1                                            # uncaught FileNotFoundError
+>       assert not (run / "settled.external.json").exists()      # FINDING: no durable settlement
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: assert not True
+E        +  where True = exists()
+E        +    where exists = (PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-486/test_FINDING_L9_job_spawn_fail0/run') / 'settled.external.json').exists
+
+r1/tests/test_local_80_add31_containment.py:368: AssertionError
+=============================== warnings summary ===============================
+../../card40-venv/venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+  /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/card40-venv/venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED r1/tests/test_local_80_add31_containment.py::test_PROBE_L5_external_fork_race[1]
+PASSED r1/tests/test_local_80_add31_containment.py::test_PROBE_L5_external_fork_race[2]
+PASSED r1/tests/test_local_80_add31_containment.py::test_PROBE_L5_external_fork_race[3]
+PASSED r1/tests/test_local_80_add31_containment.py::test_PROBE_L5_in_job_fork_race_repeat[1]
+PASSED r1/tests/test_local_80_add31_containment.py::test_PROBE_L5_in_job_fork_race_repeat[2]
+PASSED r1/tests/test_local_80_add31_containment.py::test_PROBE_L5_in_job_fork_race_repeat[3]
+FAILED r1/tests/test_local_80_add31_containment.py::test_FINDING_L1_deadline_kill_recorded_as_leader_rc_0
+FAILED r1/tests/test_local_80_add31_containment.py::test_FINDING_L2_production_run_settles_ok_although_path1_never_armed
+FAILED r1/tests/test_local_80_add31_containment.py::test_FINDING_L3_in_job_path_alone_starved_by_a_gil_holding_main_thread
+FAILED r1/tests/test_local_80_add31_containment.py::test_CONTRAST_L3_external_path_alone_kills_the_gil_holding_job
+FAILED r1/tests/test_local_80_add31_containment.py::test_FINDING_L4_in_job_path_alone_misses_a_double_fork_daemon
+FAILED r1/tests/test_local_80_add31_containment.py::test_FINDING_L5_in_job_fork_race_child_survives_an_empty_settlement
+FAILED r1/tests/test_local_80_add31_containment.py::test_FINDING_L10_in_job_path_dies_with_its_host_leaving_the_tree_unguarded
+FAILED r1/tests/test_local_80_add31_containment.py::test_CONTRAST_L10_external_path_alone_settles_the_crashed_job
+FAILED r1/tests/test_local_80_add31_containment.py::test_FINDING_L6_reused_tracked_pid_adopts_an_unrelated_processes_children
+FAILED r1/tests/test_local_80_add31_containment.py::test_FINDING_L7_both_paths_run_the_release_when_the_job_ignores_SIGTERM
+FAILED r1/tests/test_local_80_add31_containment.py::test_FINDING_L7_external_path_kills_path_1_before_it_settles
+FAILED r1/tests/test_local_80_add31_containment.py::test_FINDING_L8_production_plan_without_drain_is_admitted_and_settles_ok
+FAILED r1/tests/test_local_80_add31_containment.py::test_FINDING_L8_settlement_past_R_is_still_ok
+FAILED r1/tests/test_local_80_add31_containment.py::test_FINDING_L9_job_spawn_failure_kills_the_watchdog_without_settlement_or_release
+============= 14 failed, 6 passed, 1 warning in 102.46s (0:01:42) ==============
+rc=1

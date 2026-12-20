@@ -1,0 +1,132 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.12.8, pytest-9.2.0, pluggy-1.7.0 -- /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/card40-venv/venv/bin/python
+rootdir: /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/local-80-add34/tip-59629ee80aaca5dd718facf761c6a8393206adf9
+configfile: pyproject.toml
+plugins: anyio-4.14.2, langsmith-0.8.3
+collecting ... collected 5 items
+
+r1/tests/test_local_80_add33_recheck.py::test_CONTRAST_N18_host_death_settles_at_once PASSED
+r1/tests/test_local_80_add33_recheck.py::test_NOTE_N18_a_forked_worker_holding_the_pipe_delays_host_death_detection_to_F FAILED
+r1/tests/test_local_80_add33_recheck.py::test_NOTE_N19_disarm_leaves_a_live_descendant_unguarded_by_path_1 FAILED
+r1/tests/test_local_80_add33_recheck.py::test_NOTE_N20_a_claimer_that_dies_before_release_json_leaves_no_release FAILED
+r1/tests/test_local_80_add33_recheck.py::test_FINDING_C12a_library_added_after_validation_passes_the_start_time_pin_check FAILED
+
+=================================== FAILURES ===================================
+_ test_NOTE_N18_a_forked_worker_holding_the_pipe_delays_host_death_detection_to_F _
+
+tmp = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-485/test_NOTE_N18_a_forked_worker_0')
+
+    def test_NOTE_N18_a_forked_worker_holding_the_pipe_delays_host_death_detection_to_F(tmp):
+        """The sentinel detects host death only by EOF on the control pipe.  A fork()ed child inherits the
+        write end (os.pipe fds are non-inheritable across exec, not across fork), so after the host dies the
+        sentinel sees no EOF and fires only at F: containment holds, but the card and the tree are held
+        for the rest of the span (up to ~30,579 s on the long rows) instead of being settled at once."""
+        run, digest, plan, marker = _plan(tmp, "fork_then_die", "t45")
+        job = _start(run, digest, plan)
+        assert job.wait(10) == -signal.SIGKILL
+        t_dead = time.time()
+>       assert _wait(run / "settled.in_job.json", plan.F - t_dead - 2) is None   # not settled before F
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       assert {'F': 1797755066.7982788, 'armings': {'all_enabled_armed': True, 'external': 'disabled', 'in_job': {'F': 1797755066.7982788, 'host_pid': 68531, 'host_sid': 68531, 'host_start': 'darwin:1797755042.798845', ...}}, 'drain': {'argv': ['/Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/card40-venv/venv/bin/python', '-c', 'pass'], 'done_at': 1797755047.0614011, 'ok': True, 'rc': 0, ...}, 'hard_end': 1797755087.7982788, ...} is None
+E        +  where {'F': 1797755066.7982788, 'armings': {'all_enabled_armed': True, 'external': 'disabled', 'in_job': {'F': 1797755066.7982788, 'host_pid': 68531, 'host_sid': 68531, 'host_start': 'darwin:1797755042.798845', ...}}, 'drain': {'argv': ['/Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/card40-venv/venv/bin/python', '-c', 'pass'], 'done_at': 1797755047.0614011, 'ok': True, 'rc': 0, ...}, 'hard_end': 1797755087.7982788, ...} = _wait((PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-485/test_NOTE_N18_a_forked_worker_0/run') / 'settled.in_job.json'), ((1797755066.7982788 - 1797755043.962451) - 2))
+E        +    where 1797755066.7982788 = Plan(span='t45', R=45.0, T=20.0, t0=1797755042.7982788, F=1797755066.7982788, hard_end=1797755087.7982788, release_argv=('/Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/card40-venv/venv/bin/python', '-c', "open('/private/tmp/claude-501/pytest-of-wongdowling/pytest-485/test_NOTE_N18_a_forked_worker_0/released', 'a').write('ok\\n')"), drain_argv=('/Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/card40-venv/venv/bin/python', '-c', 'pass'), disabled_path='external', job_argv=('/Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/card40-venv/venv/bin/python', '-B', '/private/tmp/claude-501/pytest-of-wongdowling/pytest-485/test_NOTE_N18_a_forked_worker_0/host.py', 'fork_then_die', '/private/tmp/claude-501/pytest-of-wongdowling/pytest-485/test_NOTE_N18_a_forked_worker_0/pids', '/Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/local-80-add34/tip-59629ee80aaca5dd718facf761c6a8393206adf9'), lane_cgroup=False).F
+
+r1/tests/test_local_80_add33_recheck.py:122: AssertionError
+______ test_NOTE_N19_disarm_leaves_a_live_descendant_unguarded_by_path_1 _______
+
+tmp = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-485/test_NOTE_N19_disarm_leaves_a_0')
+
+    def test_NOTE_N19_disarm_leaves_a_live_descendant_unguarded_by_path_1(tmp):
+        """disarm() ends the sentinel without checking the host's tree.  run()'s finally disarms on every
+        exit, including a workload exception; a descendant left alive is then path 2's alone."""
+        run, digest, plan, marker = _plan(tmp, "child_then_disarm")
+        job = _start(run, digest, plan)
+>       assert job.wait(10) == 1
+E       AssertionError: assert -15 == 1
+E        +  where -15 = wait(10)
+E        +    where wait = <Popen: returncode: -15 args: ['/Users/wongdowling/Documents/agent_paper_B-w...>.wait
+
+r1/tests/test_local_80_add33_recheck.py:135: AssertionError
+___ test_NOTE_N20_a_claimer_that_dies_before_release_json_leaves_no_release ____
+
+tmp = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-485/test_NOTE_N20_a_claimer_that_d0')
+
+    def test_NOTE_N20_a_claimer_that_dies_before_release_json_leaves_no_release(tmp):
+        """_release_once: the first path O_EXCL-claims release.claim; a later path only adopts release.json.
+        If the claimer dies between claim and record, the other path waits CONFIRM_S and runs no release."""
+        run, digest, plan, marker = _plan(tmp, "die")
+        dead = subprocess.Popen([sys.executable, "-c", "pass"])
+        dead.wait()
+        C._write_excl(run / "release.claim", C._canon({"path": "external", "pid": dead.pid, "at": time.time()}), 0o444)
+        rel = C._release_once(run, "in_job", plan, time.time)
+>       assert rel["ok"] is False and "claimed by the other path" in rel["error"]
+E       assert (True is False)
+
+r1/tests/test_local_80_add33_recheck.py:152: AssertionError
+_ test_FINDING_C12a_library_added_after_validation_passes_the_start_time_pin_check _
+
+tmp = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-485/test_FINDING_C12a_library_adde0')
+
+    def test_FINDING_C12a_library_added_after_validation_passes_the_start_time_pin_check(tmp):
+        """The bin/ listing runs only in validate_specs (LaneServices.__init__, wrapper construction); at
+        start, verify_pins re-hashes only the bound files.  A library placed in bin/ (the RUNPATH cwd) between
+        validation and the in-lease start is loaded unbound.  The Python services avoid this by binding their
+        cwd as a whole tree (S2b), which verify_pins re-hashes at each start."""
+        exe, spec = _llama_build(tmp)
+>       [checked] = LS.validate_specs([spec], production=True)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+r1/tests/test_local_80_add33_recheck.py:181: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+r1/c3/b4f_lane_services.py:269: in validate_specs
+    _production_rules(rendered)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+spec = {'name': 'proposer', 'argv': ['/private/tmp/claude-501/pytest-of-wongdowling/pytest-485/test_FINDING_C12a_library_adde...ytest-485/test_FINDING_C12a_library_adde0/model.gguf', '--port', '18097'], 'port': 18097, 'ready_path': '/health', ...}
+
+    def _production_rules(spec: Mapping[str, Any]) -> None:
+        """Add. 86 S2/S3: what a production spec must bind, by service kind."""
+        name, argv = spec["name"], spec["argv"]
+        exe = Path(argv[0]).name
+        if exe == "llama-server":  # S3: the -m model file by its digest, verified at start
+            model = _flag_value(argv, "-m")
+            if model is None or not os.path.isabs(model) or model not in spec["files_sha256"]:
+                raise LaneServiceError(f"{name}: llama-server needs one absolute -m model bound in files_sha256")
+            # add. 87 S3a: no other model-loading flag, in any spelling
+            for arg in argv[1:]:
+                flag = arg.split("=", 1)[0]
+                if flag in _LLAMA_MODEL_FLAGS or flag.startswith(_LLAMA_MODEL_PREFIXES):
+                    raise LaneServiceError(f"{name}: llama-server model-loading flag {flag!r} is refused; "
+                                           "only the single bound -m is admitted")
+            # add. 93 C12 (a): the pinned build's RUNPATH has an empty element (= the cwd), so the cwd is the
+            # build's bin/ (the directory of argv[0]), and every shared library there (libllama*, libggml*,
+            # libggml-cuda*, libmtmd* ...) is bound in files_sha256 and verified at start.
+            bindir = os.path.dirname(argv[0])
+            if spec["cwd"] != bindir:
+                raise LaneServiceError(f"{name}: llama-server cwd must be the build's bin/ {bindir!r} (C12)")
+            # add. 99 R14: bin/ is bound as a whole tree (like S2b), so verify_pins re-hashes every entry of it
+            # (including any library added after validation) at each start, not only at validation.
+            if bindir not in spec["trees_sha256"]:
+>               raise LaneServiceError(f"{name}: the build's bin/ {bindir} must be bound as a whole tree in "
+                                       "trees_sha256 (add. 99 R14)")
+E               r1.c3.b4f_lane_services.LaneServiceError: proposer: the build's bin/ /private/tmp/claude-501/pytest-of-wongdowling/pytest-485/test_FINDING_C12a_library_adde0/bin must be bound as a whole tree in trees_sha256 (add. 99 R14)
+
+r1/c3/b4f_lane_services.py:306: LaneServiceError
+=============================== warnings summary ===============================
+../../card40-venv/venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+  /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/card40-venv/venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED r1/tests/test_local_80_add33_recheck.py::test_CONTRAST_N18_host_death_settles_at_once
+FAILED r1/tests/test_local_80_add33_recheck.py::test_NOTE_N18_a_forked_worker_holding_the_pipe_delays_host_death_detection_to_F
+FAILED r1/tests/test_local_80_add33_recheck.py::test_NOTE_N19_disarm_leaves_a_live_descendant_unguarded_by_path_1
+FAILED r1/tests/test_local_80_add33_recheck.py::test_NOTE_N20_a_claimer_that_dies_before_release_json_leaves_no_release
+FAILED r1/tests/test_local_80_add33_recheck.py::test_FINDING_C12a_library_added_after_validation_passes_the_start_time_pin_check
+==================== 4 failed, 1 passed, 1 warning in 7.91s ====================
+rc=1

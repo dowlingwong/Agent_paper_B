@@ -1,0 +1,24 @@
+#!/bin/zsh
+# Local -80 add. 34: the new Local probes (N21 leader, N19/N20 CHECK) on an exported tip.
+set -u
+SHA="$1"
+W=/Users/wongdowling/Documents/agent_paper_B-workers/local
+D="$W/.scratch/local-80-add34"
+TIP="$D/tip-$SHA"
+OUT="$D/out-$SHA"
+PY="$W/.scratch/card40-venv/venv/bin/python"
+test -d "$TIP/r1" || { echo "run run_add34.sh first"; exit 2; }
+cp "$D"/indep/test_local_80_add34_*.py "$TIP/r1/tests/"
+shasum -a 256 "$D"/indep/test_local_80_add34_*.py > "$OUT/add34-tests-SHA256SUMS"
+export AR_HARNESS_ROOT="$W/.scratch/local-80-add24/h9"
+export PYTHONPATH="$W/.scratch/local-80-add24/h9/src"
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1
+unset PYTHONPYCACHEPREFIX
+cd "$TIP"
+for t in add34_n21_leader add34_n19_n20_check; do
+  "$PY" -B -m pytest -p no:cacheprovider -v -rA -s "r1/tests/test_local_80_$t.py" > "$OUT/$t.log" 2>&1
+  echo "rc=$?" >> "$OUT/$t.log"
+  echo "### $t"
+  grep -E '^(PASSED|FAILED|ERROR) |passed|failed|^E ' "$OUT/$t.log" | cut -c1-260 | head -20
+  grep -o -E '(N21PROBE|N19CHECK|N20CHECK).*' "$OUT/$t.log" | cut -c1-400
+done

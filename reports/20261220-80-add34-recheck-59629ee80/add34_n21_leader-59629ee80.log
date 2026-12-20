@@ -1,0 +1,33 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.12.8, pytest-9.2.0, pluggy-1.7.0 -- /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/card40-venv/venv/bin/python
+rootdir: /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/local-80-add34/tip-59629ee80aaca5dd718facf761c6a8393206adf9
+configfile: pyproject.toml
+plugins: anyio-4.14.2, langsmith-0.8.3
+collecting ... collected 4 items
+
+r1/tests/test_local_80_add34_n21_leader.py::test_EXPECT_N21_wrapper_that_is_the_leader_arms[direct] N21PROBE {"shape": "direct", "arm": "ARMED", "armed_in_job": true, "reason": "deadline", "ok": false}
+PASSED
+r1/tests/test_local_80_add34_n21_leader.py::test_EXPECT_N21_wrapper_that_is_the_leader_arms[sh_exec] N21PROBE {"shape": "sh_exec", "arm": "ARMED", "armed_in_job": true, "reason": "deadline", "ok": false}
+PASSED
+r1/tests/test_local_80_add34_n21_leader.py::test_EXPECT_N21_wrapper_that_is_not_the_leader_is_refused[sh_true] N21PROBE {"shape": "sh_true", "arm": "REFUSED ContainmentError: N21: the arming host is not the job leader spawned by path 2 (pid 74463, sid 74462, ppid 74462, watchdog 74461); the deployed job_argv must exec the wrapper, never 'sh -c ...; true'", "armed_in_job": false, "reason": "leader_exit", "ok": false}
+PASSED
+r1/tests/test_local_80_add34_n21_leader.py::test_EXPECT_N21_wrapper_that_is_not_the_leader_is_refused[launcher] N21PROBE {"shape": "launcher", "arm": "REFUSED ContainmentError: N21: the arming host is not the job leader spawned by path 2 (pid 74481, sid 74480, ppid 74480, watchdog 74479); the deployed job_argv must exec the wrapper, never 'sh -c ...; true'", "armed_in_job": false, "reason": "leader_exit", "ok": false}
+PASSED
+
+=============================== warnings summary ===============================
+../../card40-venv/venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+  /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/card40-venv/venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED r1/tests/test_local_80_add34_n21_leader.py::test_EXPECT_N21_wrapper_that_is_the_leader_arms[direct]
+PASSED r1/tests/test_local_80_add34_n21_leader.py::test_EXPECT_N21_wrapper_that_is_the_leader_arms[sh_exec]
+PASSED r1/tests/test_local_80_add34_n21_leader.py::test_EXPECT_N21_wrapper_that_is_not_the_leader_is_refused[sh_true]
+PASSED r1/tests/test_local_80_add34_n21_leader.py::test_EXPECT_N21_wrapper_that_is_not_the_leader_is_refused[launcher]
+======================== 4 passed, 1 warning in 14.20s =========================
+rc=0

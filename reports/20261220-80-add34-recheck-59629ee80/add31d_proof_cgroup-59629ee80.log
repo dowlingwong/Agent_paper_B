@@ -1,0 +1,67 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.12.8, pytest-9.2.0, pluggy-1.7.0 -- /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/card40-venv/venv/bin/python
+rootdir: /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/local-80-add34/tip-59629ee80aaca5dd718facf761c6a8393206adf9
+configfile: pyproject.toml
+plugins: anyio-4.14.2, langsmith-0.8.3
+collecting ... collected 1 item
+
+r1/tests/test_local_80_add31d_proof_cgroup.py::test_FINDING_proof_plan_without_lane_cgroup_is_admitted_on_linux FAILED
+
+=================================== FAILURES ===================================
+_______ test_FINDING_proof_plan_without_lane_cgroup_is_admitted_on_linux _______
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-483/test_FINDING_proof_plan_withou0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10c20a8d0>
+
+    def test_FINDING_proof_plan_without_lane_cgroup_is_admitted_on_linux(tmp_path, monkeypatch):
+        monkeypatch.setattr(C, "_LINUX", True)
+        plan = C.make_plan("t27", time.time(), job_argv=["/usr/bin/true"], release_argv=[sys.executable, "-c", "pass"],
+                           drain_argv=[sys.executable, "-c", "pass"], disabled_path="external", spans=SPANS)
+        run = tmp_path / "run"
+        run.mkdir()
+        digest = C.seal_plan(run, plan)
+        assert plan.lane_cgroup is False
+>       rec = C.admit(run, digest, production=False)                 # FINDING: no refusal on Linux
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+r1/tests/test_local_80_add31d_proof_cgroup.py:26: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+run_dir = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-483/test_FINDING_proof_plan_withou0/run')
+digest = 'ba7a3367a01bf25d76bf08f0a5ab013f1a6fdf7548131f515f56a233ccddcffb'
+production = False
+
+    def admit(run_dir: Path, digest: str, *, production: bool = True) -> dict[str, Any]:
+        """Refuse unless the plan is sealed and the external path is armed on the same digest.
+    
+        The in-job path arms inside the job (it records ``armed.in_job.json``); the job must refuse to start
+        work until it has armed, and the external watchdog's settlement fails the run if it never did.
+        """
+        plan = load_plan(Path(run_dir), digest)
+        if production and plan.disabled_path is not None:
+            raise ContainmentError("proof-mode plan (a path disabled) is not admissible for production")
+        if production and not plan.drain_argv:
+            raise ContainmentError("a production plan needs a bound drain_argv (add. 93 F9)")
+        job_cg = None
+        if plan.lane_cgroup:  # add. 95: refuse unless the job sub-cgroup exists, is empty and has cgroup.kill
+            job_cg, _ = load_job_cgroup(Path(run_dir), digest)
+            if not cgroup_empty(job_cg):
+                raise ContainmentError("lane cgroup: the job sub-cgroup is not empty before admission")
+        elif _LINUX:  # add. 99 R13: every Linux plan, proof or production; the non-cgroup branch is Mac-only
+>           raise ContainmentError("every plan on Linux (Ada) needs the lane cgroup (add. 95/99 R13): plan lane_cgroup")
+E           r1.c3.b4f_containment.ContainmentError: every plan on Linux (Ada) needs the lane cgroup (add. 95/99 R13): plan lane_cgroup
+
+r1/c3/b4f_containment.py:1000: ContainmentError
+=============================== warnings summary ===============================
+../../card40-venv/venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+  /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/card40-venv/venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED r1/tests/test_local_80_add31d_proof_cgroup.py::test_FINDING_proof_plan_without_lane_cgroup_is_admitted_on_linux
+========================= 1 failed, 1 warning in 0.11s =========================
+rc=1

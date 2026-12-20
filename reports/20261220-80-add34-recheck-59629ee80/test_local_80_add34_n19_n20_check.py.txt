@@ -1,0 +1,60 @@
+"""Local -80 add. 34: CHECK versions of the add. 33 N19 and N20 NOTE tests (same fixtures, imported unchanged).
+
+The NOTE tests assert the old behaviour and fail at their first assertion once fixed; these assert the
+fixed behaviour end to end. Mac, local processes only.
+"""
+from __future__ import annotations
+
+import time
+
+from test_local_80_add33_recheck import C, _alive, _pids, _plan, _start, _wait, tmp  # noqa: F401
+import subprocess
+import sys
+
+
+def test_CHECK_N19_disarm_with_a_live_descendant_fires_and_kills_the_tree(tmp):
+    run, digest, plan, marker = _plan(tmp, "child_then_disarm")
+    job = _start(run, digest, plan)
+    job.wait(15)
+    assert not (run / "disarmed.in_job.json").exists()
+    s = _wait(run / "settled.in_job.json", 15)
+    assert s is not None
+    assert s["reason"] == "disarm_tree_alive"
+    kids = _pids(tmp / "pids")
+    assert kids
+    time.sleep(1.0)
+    assert not any(_alive(p) for p in kids)
+    print("N19CHECK", {"reason": s["reason"], "alive_at_disarm": s.get("term", {}).get("alive_at_disarm"),
+                       "ok": s.get("ok"), "release_ok": s.get("release", {}).get("ok"),
+                       "released": marker.exists()})
+
+
+def test_CHECK_N20_dead_claimant_is_taken_over_exactly_once(tmp):
+    run, digest, plan, marker = _plan(tmp, "die")
+    dead = subprocess.Popen([sys.executable, "-c", "pass"])
+    dead.wait()
+    C._write_excl(run / "release.claim", C._canon({"path": "external", "pid": dead.pid, "at": time.time()}), 0o444)
+    rel = C._release_once(run, "in_job", plan, time.time)
+    assert rel["ok"] is True and rel.get("taken_over_from", {}).get("pid") == dead.pid
+    assert (run / "release.takeover").exists()
+    assert marker.exists()
+    # a second waiter (the other path) now adopts the record and runs nothing
+    rel2 = C._release_once(run, "external", plan, time.time)
+    assert rel2.get("adopted_by") == "external" and rel2.get("claimed_by") == "in_job"
+    print("N20CHECK", {"marker": marker.read_text()})
+
+
+def test_CHECK_N20_live_claimant_is_never_taken_over(tmp):
+    run, digest, plan, marker = _plan(tmp, "die")
+    live = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(30)"])
+    try:
+        C._write_excl(run / "release.claim",
+                      C._canon({"path": "external", "pid": live.pid, "start": C.start_identity(live.pid),
+                                "at": time.time()}), 0o444)
+        rel = C._release_once(run, "in_job", plan, time.time)
+        assert rel["ok"] is False and "claimed by the other path" in rel["error"]
+        assert not (run / "release.takeover").exists()
+        assert not marker.exists()
+    finally:
+        live.kill()
+        live.wait()

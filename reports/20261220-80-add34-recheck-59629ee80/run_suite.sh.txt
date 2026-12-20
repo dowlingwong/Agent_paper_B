@@ -1,0 +1,24 @@
+#!/bin/zsh
+# Local -80 add. 34: the b4f suite on the final fix tip only (Tier 2). Run after run_add34.sh.
+set -u
+SHA="$1"
+W=/Users/wongdowling/Documents/agent_paper_B-workers/local
+D="$W/.scratch/local-80-add34"
+TIP="$D/tip-$SHA"
+OUT="$D/out-$SHA"
+PY="$W/.scratch/card40-venv/venv/bin/python"
+test -d "$TIP/r1" || { echo "run run_add34.sh first"; exit 2; }
+export AR_HARNESS_ROOT="$W/.scratch/local-80-add24/h9"
+export PYTHONPATH="$W/.scratch/local-80-add24/h9/src"
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1
+unset PYTHONPYCACHEPREFIX
+cd "$TIP"
+"$PY" -B -m pytest -p no:cacheprovider -q -rA r1/tests/test_b4f*.py > "$OUT/b4f-tests.log" 2>&1
+echo "b4f rc=$?" >> "$OUT/b4f-tests.log"
+tail -3 "$OUT/b4f-tests.log"
+grep -E '^(FAILED|ERROR) ' "$OUT/b4f-tests.log" | sed -E 's/ - .*//' | sort > "$OUT/nonpass.txt"
+wc -l < "$OUT/nonpass.txt"
+grep -c -E '^E +PermissionError' "$OUT/b4f-tests.log"
+comm -13 "$W/.scratch/local-80-add31/nonpass-e7bb7cf88.txt" "$OUT/nonpass.txt" > "$OUT/new-nonpass.txt"
+echo "new non-passes vs e7bb7cf88:"
+cat "$OUT/new-nonpass.txt"

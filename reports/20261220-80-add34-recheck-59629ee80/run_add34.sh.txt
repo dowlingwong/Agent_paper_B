@@ -1,0 +1,32 @@
+#!/bin/zsh
+# Local -80 add. 34: one re-check of R13, R14, N18, N21 (+N19, N20) on Compute's fix tip.
+# Mac CPU only, local processes, on a git archive export. Harness 9bb4168 (h9), as since add. 24.
+# The five Local test files are copied UNCHANGED from the add. 31/33 run (hashes recorded).
+set -u
+SHA="$1"
+W=/Users/wongdowling/Documents/agent_paper_B-workers/local
+D="$W/.scratch/local-80-add34"
+SRC="$W/.scratch/local-80-add31/tip-e7bb7cf88/r1/tests"
+TIP="$D/tip-$SHA"
+OUT="$D/out-$SHA"
+PY="$W/.scratch/card40-venv/venv/bin/python"
+mkdir -p "$OUT" "$TIP"
+git -C "$W" archive "$SHA" | tar -x -C "$TIP" 2>/dev/null
+test -f "$TIP/r1/c3/b4f_containment.py" || { echo "archive failed or containment module missing"; exit 2; }
+for f in test_local_80_add31_containment.py test_local_80_add31b_drain_bound.py test_local_80_add31c_c12_start.py test_local_80_add31d_proof_cgroup.py test_local_80_add33_recheck.py; do
+  cp "$SRC/$f" "$TIP/r1/tests/$f"
+done
+shasum -a 256 "$TIP"/r1/tests/test_local_80_add3*.py > "$OUT/local-tests-SHA256SUMS"
+export AR_HARNESS_ROOT="$W/.scratch/local-80-add24/h9"
+export PYTHONPATH="$W/.scratch/local-80-add24/h9/src"
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1
+unset PYTHONPYCACHEPREFIX
+cd "$TIP"
+TESTS=(add31d_proof_cgroup add31c_c12_start add33_recheck add31_containment add31b_drain_bound)
+if [ $# -ge 2 ]; then TESTS=("${@:2}"); fi
+for t in $TESTS; do
+  "$PY" -B -m pytest -p no:cacheprovider -v -rA -s "r1/tests/test_local_80_$t.py" > "$OUT/$t.log" 2>&1
+  echo "rc=$?" >> "$OUT/$t.log"
+  echo "### $t"
+  grep -E '^(PASSED|FAILED|ERROR) |passed|failed' "$OUT/$t.log" | cut -c1-200
+done

@@ -1,0 +1,2 @@
+FAILED r1/tests/test_b4f_lane_services.py::test_add100_offline_and_no_hub_kernels_are_fixed_values
+FAILED r1/tests/test_b4f_lane_services.py::test_r14_llama_server_bin_is_bound_as_a_whole_tree_and_verified_at_start

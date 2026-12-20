@@ -1,0 +1,103 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.12.8, pytest-9.2.0, pluggy-1.7.0 -- /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/card40-venv/venv/bin/python
+rootdir: /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/local-80-add34/tip-59629ee80aaca5dd718facf761c6a8393206adf9
+configfile: pyproject.toml
+plugins: anyio-4.14.2, langsmith-0.8.3
+collecting ... collected 9 items
+
+r1/tests/test_local_80_add31b_drain_bound.py::test_CHECK_L2_production_run_without_path1_arming_settles_not_ok PASSED
+r1/tests/test_local_80_add31b_drain_bound.py::test_CHECK_L4_in_job_path_alone_kills_the_double_fork_daemon L4CHECK {"daemons": [71735], "alive": [true], "ok": true, "phases": {"drain_recorded_by_term+15": true, "release_confirmed_by_term+18": true, "term_by_F": true, "tree_gone_by_term+5": true}}
+FAILED
+r1/tests/test_local_80_add31b_drain_bound.py::test_CHECK_CONTRAST_L3_external_path_alone_kills_the_gil_holding_job PASSED
+r1/tests/test_local_80_add31b_drain_bound.py::test_CHECK_L3_in_job_path_alone_settles_the_gil_holding_job PASSED
+r1/tests/test_local_80_add31b_drain_bound.py::test_CHECK_L10_in_job_path_alone_settles_after_host_death PASSED
+r1/tests/test_local_80_add31b_drain_bound.py::test_CHECK_CONTRAST_L10_external_path_alone_settles_the_crashed_job PASSED
+r1/tests/test_local_80_add31b_drain_bound.py::test_CHECK_L7_term_ignoring_job_exactly_one_release L7CHECK {"releases": 1, "a_ok": true, "b_ok": true, "a_claimed": "external", "b_claimed": "external", "a_adopted": null, "b_adopted": "in_job"}
+PASSED
+r1/tests/test_local_80_add31b_drain_bound.py::test_CHECK_L7_ordinary_job_path_1_survives_and_settles L7CHECK-hang {"releases": 1, "a_ok": true, "b": true, "b_ok": true, "b_reason": "deadline"}
+PASSED
+r1/tests/test_local_80_add31b_drain_bound.py::test_PROBE_N_host_not_leader_path2_treats_the_sentinel_as_a_member FAILED
+
+=================================== FAILURES ===================================
+_________ test_CHECK_L4_in_job_path_alone_kills_the_double_fork_daemon _________
+
+tmp = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-487/test_CHECK_L4_in_job_path_alon0')
+
+    def test_CHECK_L4_in_job_path_alone_kills_the_double_fork_daemon(tmp):
+        run, digest, plan, marker = _plan(tmp, "daemon", "external", arm=True)
+        job = B._start_injob(run, digest, plan)
+        C.wait_armed(run, "in_job")
+        rec = B._wait(run / "settled.in_job.json", plan.F - time.time() + C.TAIL_S)
+        time.sleep(0.5)
+        daemons = B._read_pids(tmp / "pids.daemon")
+        print("L4CHECK", json.dumps({"daemons": daemons, "alive": [B._alive(p) for p in daemons],
+                                     "ok": rec and rec["ok"], "phases": rec and rec["phases"]}))
+        assert rec is not None and rec["termination"]["empty"] and rec["ok"] and rec["within_R"]
+>       assert daemons and not any(B._alive(p) for p in daemons)
+E       assert ([71735] and not True)
+E        +  where True = any(<generator object test_CHECK_L4_in_job_path_alone_kills_the_double_fork_daemon.<locals>.<genexpr> at 0x108e56400>)
+
+r1/tests/test_local_80_add31b_drain_bound.py:80: AssertionError
+______ test_PROBE_N_host_not_leader_path2_treats_the_sentinel_as_a_member ______
+
+tmp = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-487/test_PROBE_N_host_not_leader_p0')
+
+    def test_PROBE_N_host_not_leader_path2_treats_the_sentinel_as_a_member(tmp):
+        """_exclude_sentinel honours only a record whose host_pid is the leader.  If the job argv does not
+        exec the arming process (a shell, a launcher script), the sentinel is a descendant of a member and
+        path 2's terminate_tree signals it (TERM ignored, then SIGSTOP and SIGKILL)."""
+        script = tmp / "hostile.py"
+        script.write_text(B.HOSTILE)
+        inner = f"{sys.executable} -B {script} hang {tmp / 'pids'} {B.REPO} arm; true"
+>       run, plan, armed, a, b, releases = _both(tmp, "hang", job_argv=["/bin/sh", "-c", inner])
+                                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+r1/tests/test_local_80_add31b_drain_bound.py:161: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+r1/tests/test_local_80_add31b_drain_bound.py:47: in _both
+    armed = C.wait_armed(run, "in_job", 15)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+run_dir = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-487/test_PROBE_N_host_not_leader_p0/run')
+path = 'in_job', timeout_s = 15, proc = None
+
+    def wait_armed(run_dir: Path, path: str, timeout_s: float = 10.0,
+                   proc: subprocess.Popen | None = None) -> dict[str, Any]:
+        p = Path(run_dir) / f"armed.{path}.json"
+        end = time.time() + timeout_s
+        while time.time() < end:
+            if p.exists():
+                try:
+                    return json.loads(p.read_bytes())
+                except ValueError:
+                    pass
+            if proc is not None and proc.poll() is not None:
+                raise ContainmentError(f"path {path} refused to arm (exit {proc.returncode})")
+            time.sleep(0.05)
+>       raise ContainmentError(f"path {path} did not arm within {timeout_s} s")
+E       r1.c3.b4f_containment.ContainmentError: path in_job did not arm within 15 s
+
+r1/c3/b4f_containment.py:980: ContainmentError
+=============================== warnings summary ===============================
+../../card40-venv/venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+  /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/card40-venv/venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED r1/tests/test_local_80_add31b_drain_bound.py::test_CHECK_L2_production_run_without_path1_arming_settles_not_ok
+PASSED r1/tests/test_local_80_add31b_drain_bound.py::test_CHECK_CONTRAST_L3_external_path_alone_kills_the_gil_holding_job
+PASSED r1/tests/test_local_80_add31b_drain_bound.py::test_CHECK_L3_in_job_path_alone_settles_the_gil_holding_job
+PASSED r1/tests/test_local_80_add31b_drain_bound.py::test_CHECK_L10_in_job_path_alone_settles_after_host_death
+PASSED r1/tests/test_local_80_add31b_drain_bound.py::test_CHECK_CONTRAST_L10_external_path_alone_settles_the_crashed_job
+PASSED r1/tests/test_local_80_add31b_drain_bound.py::test_CHECK_L7_term_ignoring_job_exactly_one_release
+PASSED r1/tests/test_local_80_add31b_drain_bound.py::test_CHECK_L7_ordinary_job_path_1_survives_and_settles
+FAILED r1/tests/test_local_80_add31b_drain_bound.py::test_CHECK_L4_in_job_path_alone_kills_the_double_fork_daemon
+FAILED r1/tests/test_local_80_add31b_drain_bound.py::test_PROBE_N_host_not_leader_path2_treats_the_sentinel_as_a_member
+============== 2 failed, 7 passed, 1 warning in 64.91s (0:01:04) ===============
+rc=1
