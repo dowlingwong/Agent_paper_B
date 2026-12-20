@@ -2447,3 +2447,35 @@ Recorded in `reports/20261220-owner/OWNER_DECISION_B4F_2B_180.md`. Read it in fu
 - 3b–6b stay held. §4A is protected: no change to its jobs, hosts or queue position.
 
 Commit the facts in one report and end the turn. The Coordinator decides the route with Science and Local and issues `proof-2c.txt` only after exclusivity is verified.
+
+## Addendum 121 · 15:02 CET 20 Dec 2026 · Science prefers route B (an Ada administrator reservation). Draft the exact reservation request for the owner, and verify the card identity read-only
+
+The ruling is `reports/20261219-sci-packets/B4F_ISOLATION_ROUTE_SCIENCE_RULING.md`. Neither route is cleared today. **Route B is preferred** if the administrator can give its guarantees without disruption. Route A (TOpAS) would need the containment redesigned and every proof run again, and 1b would not carry over to it.
+
+**Commit `ADA_RESERVATION_REQUEST_DRAFT.md`**, written for the owner to send. The Coordinator puts it to the owner; you contact no one. It must contain:
+1. **The card:**
+   - choose one of cards 4–7 by your frozen order;
+   - give its full UUID, PCI bus address and verified `/dev/nvidia<minor>` (major 195), verified **anew** read-only, since index 6 mapped to `/dev/nvidia5` before;
+   - confirm the other cards are unchanged.
+2. **The windows, in exact UTC, each with setup and cleanup margins:**
+   - **W1**: 2c, then 3b–6b, serial;
+   - **W2**: the long pair, serial, F = t0 + 30,583 and R = 30,604 per path;
+   - **W3**: production, a placeholder whose length comes from the 8h r3 plan.
+
+   Propose start times that do not touch §4A.
+3. **The enforcement asked for:**
+   - **Wording:** a durable device-node restriction or a comprehensive cgroup device denial for every other uid, session, container and privileged workload, surviving node recreation. `chmod` alone is defeated by `NVreg_ModifyDeviceFiles=1`. Default compute mode is kept, and both services are kept.
+   - **Before the window:** no outstanding foreign handles at its start.
+   - **Hand-back:** the outer reservation holds through our post-release idle check, independently of our release.
+   - **Restoration:** state the restoration step afterwards.
+4. **What Compute will verify read-only at each use:**
+   - the effective policy on the bound minor;
+   - the other cards unchanged;
+   - clean entry, with occupancy zero;
+   - controlled denial evidence, if the administrator provides a test, and **no probing of other users**;
+   - hand-back and restoration.
+
+   Keep dated evidence for every use.
+5. **Budget note:** the ledger charges our marker-to-release card-seconds only. State plainly whether reserved but unused hours would be billed or would count, so the owner can decide.
+
+No GPU and no submission. Keep 2c and 3b–6b held.
