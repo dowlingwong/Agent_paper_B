@@ -1,0 +1,504 @@
+{
+ "admitted": {
+  "F": 1797767855.1486244,
+  "admitted": true,
+  "disabled_path": "external",
+  "lane_cgroup": "/sys/fs/cgroup/user.slice/user-1008.slice/user@1008.service/app.slice/pbc-20261220-75-proof01b-754cabd2.scope/b4f-job-987c7775729b0712",
+  "plan_sha256": "987c7775729b071286bb277f990620456bfdc7180b9ad5e625aa7a06e0777a41",
+  "span": "control_120"
+ },
+ "after_settlement": {
+  "child": {
+   "alive": false,
+   "gone": true,
+   "now": null,
+   "pid": 452638,
+   "recorded": "687720916"
+  },
+  "daemon": {
+   "alive": false,
+   "gone": true,
+   "now": null,
+   "pid": 452643,
+   "recorded": "687720920"
+  },
+  "failing_workload": {
+   "alive": false,
+   "gone": true,
+   "now": null,
+   "pid": 452644,
+   "recorded": "687720920"
+  },
+  "grandchild": {
+   "alive": false,
+   "gone": true,
+   "now": null,
+   "pid": 452640,
+   "recorded": "687720919"
+  },
+  "hold_service": {
+   "alive": false,
+   "gone": true,
+   "now": null,
+   "pid": 452295,
+   "recorded": "687720632"
+  },
+  "proof_job": {
+   "gone": true,
+   "now": "proc:687719951",
+   "pid": 451969,
+   "recorded": "proc:687719951"
+  }
+ },
+ "alive_after_settlement": {
+  "child": false,
+  "daemon": false,
+  "failing_workload": false,
+  "grandchild": false,
+  "hold_service": false,
+  "proof_job": false
+ },
+ "alone": "in_job",
+ "billing": {
+  "acquisition_at": 1797767765.8787022,
+  "card_seconds": 101.265,
+  "marker_at": 1797767758.031,
+  "marker_lines": 1,
+  "marker_uuid": "GPU-3b36edea-1a09-a37e-aa42-8277c7319e77",
+  "release_at": 1797767859.2958393,
+  "release_by": "containment_settlement",
+  "service_start_s": 7.848,
+  "uuid": "GPU-3b36edea-1a09-a37e-aa42-8277c7319e77"
+ },
+ "bound_uuid": "GPU-3b36edea-1a09-a37e-aa42-8277c7319e77",
+ "hold": {
+  "capability": [
+   8,
+   9
+  ],
+  "context_at": 1797767765.746627,
+  "cuda_ok": true,
+  "cuda_runtime": "12.4",
+  "cuda_visible_devices": "GPU-3b36edea-1a09-a37e-aa42-8277c7319e77",
+  "device_name": "NVIDIA RTX 6000 Ada Generation",
+  "device_uuid": "3b36edea-1a09-a37e-aa42-8277c7319e77",
+  "failing_workload_ended_at": 1797767767.8669484,
+  "failing_workload_rc": 3,
+  "init_s": 0.703,
+  "memory_allocated_after_clear": 0,
+  "memory_reserved_after_clear": 0,
+  "pid": 452295,
+  "python": "3.12.10",
+  "ready_at": 1797767765.844822,
+  "schema": "b4f_proof_hold/v1",
+  "sid": 452295,
+  "start": "687720632",
+  "started_at": 1797767763.0220969,
+  "torch": "2.6.0+cu124",
+  "total_memory": 50786009088,
+  "tree": {
+   "child": 452638,
+   "daemon": 452643,
+   "daemon_sid": 452642,
+   "failing_workload": 452644,
+   "grandchild": 452640,
+   "identities": {
+    "child": "687720916",
+    "daemon": "687720920",
+    "failing_workload": "687720920",
+    "grandchild": "687720919"
+   }
+  }
+ },
+ "host": "ucrtasl",
+ "inert": {
+  "claim": {
+   "at": 1797767859.2385128,
+   "path": "in_job",
+   "pid": 451984,
+   "start": "proc:687720081"
+  },
+  "other_path_after": {
+   "path": "external",
+   "processes": [],
+   "scope": {
+    "ActiveState": "inactive",
+    "LoadState": "not-found",
+    "rc": 0,
+    "unit": "b4f-lane-987c7775729b0712.scope"
+   }
+  },
+  "other_records_present": [],
+  "release": {
+   "argv": [
+    "/data1/zli538/paperbc_ada_20261219/b4f/runtime/venv-9bb4168/bin/python",
+    "-B",
+    "/data1/zli538/paperbc_ada_20261219/b4f/proof-code/4f163556f3cd6c9b/tools/b4f_lane_settle.py",
+    "release",
+    "--lane-id",
+    "proof-01b-t95-injob",
+    "--unit-id",
+    "proof-01b-t95-injob"
+   ],
+   "claimed_by": "in_job",
+   "done_at": 1797767859.3029757,
+   "ok": true,
+   "rc": 0,
+   "stderr": "",
+   "stdout": "{\"cmd\": \"release\", \"lease\": \"GPU-3b36edea-1a09-a37e-aa42-8277c7319e77.proof-01b-t95-injob\", \"ok\": true, \"released\": true, \"services\": {\"all_stopped\": true, \"empty_record\": false, \"record\": \"/data1/zli538/paperbc_ada_20261219/b4f/lanes/proof-01b-t95-injob/services/proof-01b-t95-injob.json\", \"rows_without_pid\": [], \"services\": [{\"action\": \"already_gone\", \"name\": \"proofhold\", \"port_closed\": true}]}, \"unit_id\": \"proof-01b-t95-injob\", \"uuid\": \"GPU-3b36edea-1a09-a37e-aa42-8277c7319e77\"}\n"
+  },
+  "run_dir_names": [
+   "admitted.json",
+   "armed.in_job.json",
+   "cgroup.job.json",
+   "plan.json",
+   "release.claim",
+   "release.json",
+   "settled.in_job.json"
+  ]
+ },
+ "job": {
+  "cgroup": "/sys/fs/cgroup/user.slice/user-1008.slice/user@1008.service/app.slice/pbc-20261220-75-proof01b-754cabd2.scope/b4f-job-987c7775729b0712",
+  "pid": 451969,
+  "start": "proc:687719951"
+ },
+ "kernel": "5.15.0-151-generic",
+ "lane_before": {
+  "durable_starts": [],
+  "root": "/data1/zli538/paperbc_ada_20261219/b4f/lanes/proof-01b-t95-injob",
+  "root_exists": false
+ },
+ "launched_at": 1797767756.1539237,
+ "launcher_cgroup": "/sys/fs/cgroup/user.slice/user-1008.slice/user@1008.service/app.slice/pbc-20261220-75-proof01b-754cabd2.scope",
+ "leases_left": [],
+ "pass": true,
+ "plan": {
+  "F": 1797767855.1486244,
+  "R": 120.0,
+  "T": 95.0,
+  "disabled_path": "external",
+  "drain_argv": [
+   "/data1/zli538/paperbc_ada_20261219/b4f/runtime/venv-9bb4168/bin/python",
+   "-B",
+   "/data1/zli538/paperbc_ada_20261219/b4f/proof-code/4f163556f3cd6c9b/tools/b4f_lane_settle.py",
+   "drain",
+   "--lane-id",
+   "proof-01b-t95-injob"
+  ],
+  "hard_end": 1797767876.1486244,
+  "job_argv": [
+   "/data1/zli538/paperbc_ada_20261219/b4f/runtime/venv-9bb4168/bin/python",
+   "-B",
+   "/data1/zli538/paperbc_ada_20261219/b4f/proof-code/4f163556f3cd6c9b/tools/b4f_job_wrapper.py",
+   "--launch-config",
+   "/data1/zli538/paperbc_ada_20261219/b4f/proofs/proof-01b-t95-injob/launch_config.json",
+   "--containment-proof"
+  ],
+  "lane_cgroup": true,
+  "lead_s": 4.0,
+  "plan_sha256": "987c7775729b071286bb277f990620456bfdc7180b9ad5e625aa7a06e0777a41",
+  "release_argv": [
+   "/data1/zli538/paperbc_ada_20261219/b4f/runtime/venv-9bb4168/bin/python",
+   "-B",
+   "/data1/zli538/paperbc_ada_20261219/b4f/proof-code/4f163556f3cd6c9b/tools/b4f_lane_settle.py",
+   "release",
+   "--lane-id",
+   "proof-01b-t95-injob",
+   "--unit-id",
+   "proof-01b-t95-injob"
+  ],
+  "schema": "b4f_containment_plan/v1",
+  "span": "control_120",
+  "t0": 1797767756.1486244,
+  "tail_s": 21.0
+ },
+ "post_probe": {
+  "at": 1797767861.1987605,
+  "row": {
+   "contexts": 0,
+   "excess_memory_bytes": 0,
+   "leases": 0,
+   "mapping_verified": true,
+   "processes": 0,
+   "utilization": 0,
+   "uuid": "GPU-3b36edea-1a09-a37e-aa42-8277c7319e77"
+  },
+  "uuid": "GPU-3b36edea-1a09-a37e-aa42-8277c7319e77"
+ },
+ "pre_F": {
+  "alive_checked_at": 1797767850.1493745,
+  "bound_uuid": "GPU-3b36edea-1a09-a37e-aa42-8277c7319e77",
+  "finished_at": 1797767850.68643,
+  "members": {
+   "child": {
+    "alive": true,
+    "gone": false,
+    "now": "687720916",
+    "pid": 452638,
+    "recorded": "687720916"
+   },
+   "daemon": {
+    "alive": true,
+    "gone": false,
+    "now": "687720920",
+    "pid": 452643,
+    "recorded": "687720920"
+   },
+   "grandchild": {
+    "alive": true,
+    "gone": false,
+    "now": "687720919",
+    "pid": 452640,
+    "recorded": "687720919"
+   },
+   "hold_service": {
+    "alive": true,
+    "gone": false,
+    "now": "687720632",
+    "pid": 452295,
+    "recorded": "687720632"
+   }
+  },
+  "other_path": {
+   "path": "external",
+   "processes": [],
+   "scope": {
+    "ActiveState": "inactive",
+    "LoadState": "not-found",
+    "rc": 0,
+    "unit": "b4f-lane-987c7775729b0712.scope"
+   }
+  },
+  "probe": {
+   "finished_at": 1797767850.6030352,
+   "producer_sha256": "3085c2790927e63e8b98ba68a7c43bdf2e82c29921f344cf4278400ae32f0aab",
+   "row": {
+    "contexts": 1,
+    "excess_memory_bytes": 524288000,
+    "leases": 1,
+    "mapping_verified": true,
+    "processes": 1,
+    "utilization": 0,
+    "uuid": "GPU-3b36edea-1a09-a37e-aa42-8277c7319e77"
+   },
+   "started_at": 1797767850.1499934,
+   "uuid": "GPU-3b36edea-1a09-a37e-aa42-8277c7319e77"
+  },
+  "settled_already": false,
+  "started_at": 1797767850.1487281
+ },
+ "production_refusal": "proof-mode plan (a path disabled) is not admissible for production",
+ "proof": 1,
+ "proof_job": {
+  "acquired_at": 1797767765.8810215,
+  "alone": "in_job",
+  "armed_at": 1797767757.5498314,
+  "containment": {
+   "F": 1797767855.1486244,
+   "R": 120.0,
+   "T": 95.0,
+   "alone": "in_job",
+   "disabled_path": "external",
+   "plan_sha256": "987c7775729b071286bb277f990620456bfdc7180b9ad5e625aa7a06e0777a41",
+   "run_dir": "/data1/zli538/paperbc_ada_20261219/b4f/proofs/proof-01b-t95-injob/run",
+   "span": "control_120"
+  },
+  "lane_id": "proof-01b-t95-injob",
+  "schema": "b4f_containment_proof_job/v1",
+  "services": {
+   "record_path": "/data1/zli538/paperbc_ada_20261219/b4f/lanes/proof-01b-t95-injob/services/proof-01b-t95-injob.json",
+   "running": [
+    "proofhold"
+   ],
+   "started": [
+    {
+     "argv": [
+      "/data1/zli538/paperbc_ada_20261219/b4f/runtime/trackp-gpu-50238e5a/bin/python",
+      "-B",
+      "-m",
+      "b4f_proof_hold",
+      "--port",
+      "18097",
+      "--record",
+      "/data1/zli538/paperbc_ada_20261219/b4f/proofs/proof-01b-t95-injob/hold.json"
+     ],
+     "environ_check": "exactly_bound_uuid",
+     "environ_cuda_visible_devices": "GPU-3b36edea-1a09-a37e-aa42-8277c7319e77",
+     "exe": "/home/zli538/.local/share/uv/python/cpython-3.12.10-linux-x86_64-gnu/bin/python3.12",
+     "exe_sha256": "8a652c48c5e74e4d635e9d8d37bb075dab25c336c6b14223b7eb2e3be52171e9",
+     "name": "proofhold",
+     "pid": 452295,
+     "port": 18097,
+     "ready_after_s": 2.921,
+     "ready_path": "/ready"
+    }
+   ],
+   "stopped": [],
+   "uuid": "GPU-3b36edea-1a09-a37e-aa42-8277c7319e77"
+  },
+  "status": "holding",
+  "unit_id": "proof-01b-t95-injob",
+  "uuid": "GPU-3b36edea-1a09-a37e-aa42-8277c7319e77"
+ },
+ "schema": "b4f_proof_receipt/v1",
+ "services": {
+  "rows": [
+   {
+    "argv": [
+     "/data1/zli538/paperbc_ada_20261219/b4f/runtime/trackp-gpu-50238e5a/bin/python",
+     "-B",
+     "-m",
+     "b4f_proof_hold",
+     "--port",
+     "18097",
+     "--record",
+     "/data1/zli538/paperbc_ada_20261219/b4f/proofs/proof-01b-t95-injob/hold.json"
+    ],
+    "cwd": "/data1/zli538/paperbc_ada_20261219/b4f/proof-code/4f163556f3cd6c9b/tools/b4f_proof_hold",
+    "exe": "/home/zli538/.local/share/uv/python/cpython-3.12.10-linux-x86_64-gnu/bin/python3.12",
+    "exe_sha256": "8a652c48c5e74e4d635e9d8d37bb075dab25c336c6b14223b7eb2e3be52171e9",
+    "name": "proofhold",
+    "pgid": 452295,
+    "pid": 452295,
+    "pins": {
+     "files": {},
+     "trees": {
+      "/data1/zli538/paperbc_ada_20261219/b4f/proof-code/4f163556f3cd6c9b/tools/b4f_proof_hold": "fa6b7770a03f1bce3e9e79e69e41839cf5b79710b7b88d31aaba2ce67503942e",
+      "/data1/zli538/paperbc_ada_20261219/b4f/runtime/trackp-gpu-50238e5a/lib/python3.12/site-packages": "53354e84b613821a57a361841adcff4e5d0aaa7845e66d9eb5fa3bf7e2cdc0da"
+     }
+    },
+    "port": 18097,
+    "start_identity": "linux:5c90a8fe-5f9b-4914-a2c7-5b864e0a8b8d:687720632",
+    "state": "stopped",
+    "stopped_by": "stop_from_record"
+   }
+  ],
+  "unit_id": "proof-01b-t95-injob",
+  "uuid": "GPU-3b36edea-1a09-a37e-aa42-8277c7319e77"
+ },
+ "settlement": {
+  "F": 1797767855.1486244,
+  "armings": {
+   "all_enabled_armed": true,
+   "external": "disabled",
+   "in_job": {
+    "F": 1797767855.1486244,
+    "host_pid": 451969,
+    "host_sid": 451969,
+    "host_start": "proc:687719951",
+    "job_cgroup": "/sys/fs/cgroup/user.slice/user-1008.slice/user@1008.service/app.slice/pbc-20261220-75-proof01b-754cabd2.scope/b4f-job-987c7775729b0712",
+    "own_cgroup": "/sys/fs/cgroup/user.slice/user-1008.slice/user@1008.service/app.slice/pbc-20261220-75-proof01b-754cabd2.scope/b4f-p1-987c7775729b0712",
+    "path": "in_job",
+    "pid": 451984,
+    "plan_sha256": "987c7775729b071286bb277f990620456bfdc7180b9ad5e625aa7a06e0777a41",
+    "process": true,
+    "session_rule": true,
+    "sid": 451984,
+    "start": "proc:687720081"
+   }
+  },
+  "drain": {
+   "argv": [
+    "/data1/zli538/paperbc_ada_20261219/b4f/runtime/venv-9bb4168/bin/python",
+    "-B",
+    "/data1/zli538/paperbc_ada_20261219/b4f/proof-code/4f163556f3cd6c9b/tools/b4f_lane_settle.py",
+    "drain",
+    "--lane-id",
+    "proof-01b-t95-injob"
+   ],
+   "done_at": 1797767859.2383525,
+   "ok": true,
+   "rc": 0,
+   "stderr": "",
+   "stdout": "{\"cmd\": \"drain\", \"done_at\": 1797767859.2224317, \"drained\": true, \"ok\": true, \"polls\": 1, \"probe_sha256\": \"3085c2790927e63e8b98ba68a7c43bdf2e82c29921f344cf4278400ae32f0aab\", \"row\": {\"contexts\": 0, \"excess_memory_bytes\": 0, \"leases\": 1, \"processes\": 0, \"utilization\": 0}, \"uuid\": \"GPU-3b36edea-1a09-a37e-aa42-8277c7319e77\"}\n"
+  },
+  "hard_end": 1797767876.1486244,
+  "ok": true,
+  "path": "in_job",
+  "phases": {
+   "drain_recorded_by_term+15": true,
+   "lane_cgroup_killed_and_empty": true,
+   "release_confirmed_by_term+18": true,
+   "term_by_F": true,
+   "tree_gone_by_term+5": true
+  },
+  "plan_sha256": "987c7775729b071286bb277f990620456bfdc7180b9ad5e625aa7a06e0777a41",
+  "reason": "deadline",
+  "release": {
+   "argv": [
+    "/data1/zli538/paperbc_ada_20261219/b4f/runtime/venv-9bb4168/bin/python",
+    "-B",
+    "/data1/zli538/paperbc_ada_20261219/b4f/proof-code/4f163556f3cd6c9b/tools/b4f_lane_settle.py",
+    "release",
+    "--lane-id",
+    "proof-01b-t95-injob",
+    "--unit-id",
+    "proof-01b-t95-injob"
+   ],
+   "claimed_by": "in_job",
+   "done_at": 1797767859.3029757,
+   "ok": true,
+   "rc": 0,
+   "stderr": "",
+   "stdout": "{\"cmd\": \"release\", \"lease\": \"GPU-3b36edea-1a09-a37e-aa42-8277c7319e77.proof-01b-t95-injob\", \"ok\": true, \"released\": true, \"services\": {\"all_stopped\": true, \"empty_record\": false, \"record\": \"/data1/zli538/paperbc_ada_20261219/b4f/lanes/proof-01b-t95-injob/services/proof-01b-t95-injob.json\", \"rows_without_pid\": [], \"services\": [{\"action\": \"already_gone\", \"name\": \"proofhold\", \"port_closed\": true}]}, \"unit_id\": \"proof-01b-t95-injob\", \"uuid\": \"GPU-3b36edea-1a09-a37e-aa42-8277c7319e77\"}\n"
+  },
+  "schema": "b4f_containment_settlement/v1",
+  "settled_at": 1797767859.3036911,
+  "termination": {
+   "cgroup": {
+    "empty": true,
+    "kill_at": 1797767858.2942922,
+    "kill_ok": true,
+    "path": "/sys/fs/cgroup/user.slice/user-1008.slice/user@1008.service/app.slice/pbc-20261220-75-proof01b-754cabd2.scope/b4f-job-987c7775729b0712",
+    "populated": false,
+    "procs_left": []
+   },
+   "confirmed_at": 1797767858.6709,
+   "empty": true,
+   "empty_scans": 3,
+   "freeze_sweeps": 2,
+   "host_alive_at_settle": false,
+   "left": [],
+   "term_at": 1797767855.2164955,
+   "terminate_s": 3.454,
+   "tracked": [
+    451969,
+    451985,
+    451986,
+    451990,
+    451993,
+    452295,
+    452562,
+    452638,
+    452640,
+    452642,
+    452643,
+    452644
+   ]
+  },
+  "within_R": true
+ },
+ "template_sha256": "754cabd2a947b7740aa8374f88073415c6109ffe5b9bc42fa2eccb20f324e714",
+ "verdict": {
+  "billed": true,
+  "card_busy_before_F": true,
+  "card_idle_after": true,
+  "cgroup_killed_empty": true,
+  "context_cleared": true,
+  "cuda_context_held": true,
+  "drain_by_F+15": true,
+  "hold_on_billed_card": true,
+  "hold_tree_alive_before_F": true,
+  "lease_released": true,
+  "nothing_alive_after": true,
+  "other_path_inert": true,
+  "production_refused": true,
+  "re_sessioned_orphan": true,
+  "release_by_F+18": true,
+  "settled_ok": true,
+  "settled_within_R": true,
+  "term_at_F": true,
+  "tree_gone_by_F+5": true,
+  "workload_failure_survived": true
+ }
+}

@@ -1,0 +1,82 @@
+== host ucrtasl now 2026-12-20T12:48:38Z 1797770918
+session_gone
+== job ls
+total 40
+drwx------  4 zli538 zli538 4096 Dec 20 03:57 .
+drwx------ 37 zli538 zli538 4096 Dec 20 03:55 ..
+drwx------  3 zli538 zli538 4096 Dec 20 03:56 .nv
+-rw-------  1 zli538 zli538 1049 Dec 20 03:55 proof01b.sh
+-rw-------  1 zli538 zli538    2 Dec 20 03:57 rc
+-rw-------  1 zli538 zli538  551 Dec 20 03:57 run.log
+-rw-------  1 zli538 zli538   21 Dec 20 03:55 started
+-rw-------  1 zli538 zli538   12 Dec 20 03:57 status
+-rw-------  1 zli538 zli538   65 Dec 20 03:55 template_sha256.txt
+drwx------  2 zli538 zli538 4096 Dec 20 03:56 tmp
+== status
+status pass
+== rc
+0
+== started
+2026-12-20T11:55:56Z
+== template_sha256.txt
+754cabd2a947b7740aa8374f88073415c6109ffe5b9bc42fa2eccb20f324e714
+== run.log tail
+{"pass": true, "verdict": {"billed": true, "card_busy_before_F": true, "card_idle_after": true, "cgroup_killed_empty": true, "context_cleared": true, "cuda_context_held": true, "drain_by_F+15": true, "hold_on_billed_card": true, "hold_tree_alive_before_F": true, "lease_released": true, "nothing_alive_after": true, "other_path_inert": true, "production_refused": true, "re_sessioned_orphan": true, "release_by_F+18": true, "settled_ok": true, "settled_within_R": true, "term_at_F": true, "tree_gone_by_F+5": true, "workload_failure_survived": true}}
+== scope now
+== proof ls
+/data1/zli538/paperbc_ada_20261219/b4f/proofs/proof-01b-t95-injob:
+total 40
+drwx------ 4 zli538 zli538  4096 Dec 20 03:57 .
+drwx------ 4 zli538 zli538  4096 Dec 20 03:55 ..
+-rw------- 1 zli538 zli538   951 Dec 20 03:56 hold.json
+drwx------ 2 zli538 zli538  4096 Dec 20 03:56 job
+-rw------- 1 zli538 zli538     0 Dec 20 03:55 job.out
+-r-------- 1 zli538 zli538  1364 Dec 20 03:55 launch_config.json
+-rw------- 1 zli538 zli538 15287 Dec 20 03:57 receipt.json
+drwx------ 2 zli538 zli538  4096 Dec 20 03:57 run
+
+/data1/zli538/paperbc_ada_20261219/b4f/proofs/proof-01b-t95-injob/job:
+total 12
+drwx------ 2 zli538 zli538 4096 Dec 20 03:56 .
+drwx------ 4 zli538 zli538 4096 Dec 20 03:57 ..
+-rw------- 1 zli538 zli538 1717 Dec 20 03:56 proof_job.json
+
+/data1/zli538/paperbc_ada_20261219/b4f/proofs/proof-01b-t95-injob/run:
+total 36
+drwx------ 2 zli538 zli538 4096 Dec 20 03:57 .
+drwx------ 4 zli538 zli538 4096 Dec 20 03:57 ..
+-r-------- 1 zli538 zli538  320 Dec 20 03:55 admitted.json
+-r-------- 1 zli538 zli538  572 Dec 20 03:55 armed.in_job.json
+-r-------- 1 zli538 zli538  398 Dec 20 03:55 cgroup.job.json
+-r-------- 1 zli538 zli538 1034 Dec 20 03:55 plan.json
+-r-------- 1 zli538 zli538   79 Dec 20 03:57 release.claim
+-r-------- 1 zli538 zli538  883 Dec 20 03:57 release.json
+-r-------- 1 zli538 zli538 3147 Dec 20 03:57 settled.in_job.json
+== receipt verdict
+{
+ "billed": true,
+ "card_busy_before_F": true,
+ "card_idle_after": true,
+ "cgroup_killed_empty": true,
+ "context_cleared": true,
+ "cuda_context_held": true,
+ "drain_by_F+15": true,
+ "hold_on_billed_card": true,
+ "hold_tree_alive_before_F": true,
+ "lease_released": true,
+ "nothing_alive_after": true,
+ "other_path_inert": true,
+ "production_refused": true,
+ "re_sessioned_orphan": true,
+ "release_by_F+18": true,
+ "settled_ok": true,
+ "settled_within_R": true,
+ "term_at_F": true,
+ "tree_gone_by_F+5": true,
+ "workload_failure_survived": true
+}
+pass True
+billing {"acquisition_at": 1797767765.8787022, "card_seconds": 101.265, "marker_at": 1797767758.031, "marker_lines": 1, "marker_uuid": "GPU-3b36edea-1a09-a37e-aa42-8277c7319e77", "release_at": 1797767859.2958393, "release_by": "containment_settlement", "service_start_s": 7.848, "uuid": "GPU-3b36edea-1a09-a37e-aa42-8277c7319e77"}
+== sizes
+40	/data1/zli538/paperbc_ada_20261219/b4f/pbc-20261220-75-proof01b-754cabd2
+68	/data1/zli538/paperbc_ada_20261219/b4f/proofs/proof-01b-t95-injob
