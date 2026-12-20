@@ -57,3 +57,10 @@ The ruling is `reports/20261219-sci-packets/B4F_SEGMENT_CHECKPOINT_CRITERIA_SCIE
 - **Item 7:** the missingness rules.
 
 Your first evidence batch must include the stability of the uninterrupted control.
+
+## Addendum 2 · 18:46 CET 20 Dec 2026 · OWNER DECISION B4F-A100-20: add lanes, eviction and aggregate admission to the tests. Do not wait for pool availability
+
+The decision is `reports/20261220-owner/OWNER_DECISION_B4F_A100_20.md`, item 2. Continue the prototype and the fresh-process comparisons independently. **Add** to the CPU matrix:
+- **single ownership across lanes and routes:** one durable atomic claim per start, with a concurrent-claim negative test;
+- **crash and eviction reconciliation:** an HTCondor-style eviction mid-decision and between decisions, and lost or late completion;
+- **aggregate admission:** a global reservation of the worst-case outstanding liability across concurrent lanes (queued work, startup, pauses, restore, eviction, hand-back), with no double reservation, and actual charges counted once.

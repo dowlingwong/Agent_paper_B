@@ -2786,3 +2786,27 @@ The ruling is `reports/20261219-sci-packets/B4F_SEGMENT_CHECKPOINT_CRITERIA_SCIE
 - Count uncertain occupancy conservatively until hand-back is confirmed. Report gross and incremental costs.
 - Keep the original t0, rung, F, B, `B − A` and `F + 21 ≤ t0 + R_span`. **Waiting consumes absolute deadline slack.**
 - No automatic rung escalation. **Segmentation alone cannot clear the held-time deficit.**
+
+## Addendum 135 · 18:46 CET 20 Dec 2026 · OWNER DECISION B4F-A100-20: advance the TOpAS HTCondor A100 migration now as a short separate work item. Keep Ada as fallback
+
+The decision is `reports/20261220-owner/OWNER_DECISION_B4F_A100_20.md`. Read it in full. It replaces the single-lane-only placement restriction for independent starts. Add. 132 step 5 (collect the Ada CPU A/S/δ run) and add. 133/134 (clocks) continue. This is a **separate short item**, not a merge into them.
+1. **Access.** The owner verified read-only collector access at 18:42, through deepthought, to pool `c03-001-140.gridka.de`, nodes 167, 175 and 179. No A100 was spare then. **Do not assume your sandbox has the same access.** Resolve it through the existing authorized DeepThought submit route used for §4A, as recorded in your §4A custody reports. If your sandbox cannot reach it, report exactly what is missing and stop that sub-item. **No new credentials, no administrator contact.**
+2. **Prepare, CPU and read-only first:**
+   - device assignment and isolation: `AssignedGPUs`, device hiding and cgroups inside a job; observe it, do not assume it;
+   - the pinned runtime for A100 (sm_80): image, sidecar, kev and causal_conv1d builds, and digests. Reuse the V22 sm_80 evidence where it applies;
+   - accounting from HTCondor job records;
+   - the watchdog, eviction and hand-back checks.
+
+   **Do not carry Ada-specific proofs, such as 1b or 01c/02c, across platforms**, and do not duplicate single-use attempts.
+3. **Multi-card and global caps.**
+   - Distinct starts may run on separate cards concurrently, but all four arms of a start stay on the same validated hardware and runtime.
+   - Assignment is prebound, independently of outcomes.
+   - **One durable atomic claim per start across both routes.**
+   - **No pooling of platforms** without Science's acceptance of comparability.
+   - Each cap is enforced **globally** across lanes and sites, by atomically reserving the worst-case outstanding liability before dispatch: queued work, startup, pauses, restore, eviction and hand-back. Count actual charges once.
+4. **Protection.**
+   - Use only eligible capacity; never displace users.
+   - Protect §4A jobs, services, storage, the relay and transfer headroom.
+   - Reconcile queues, pending submissions, leases, receipts and charges before any recovery or route switch.
+
+Commit a short migration plan with read-only facts and a gap list in one commit within 30 min, then continue. **No GPU submission until Science accepts the applicable stage and the existing gates hold.** Science design review: `20261220-4f-a100-multicard-review`.
