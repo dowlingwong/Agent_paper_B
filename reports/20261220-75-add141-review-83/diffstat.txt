@@ -1,0 +1,19 @@
+ ...DECISION_BOUNDARY_CHECKPOINT_BATCH2_20261220.md | 232 ++++++
+ ...ION_BOUNDARY_CHECKPOINT_FEASIBILITY_20261220.md | 234 ++++++
+ r1/c3/b4f_checkpoint.py                            | 459 +++++++++++
+ r1/c3/b4f_ownership.py                             | 352 ++++++++
+ r1/tests/local_83_compare.py                       |  53 ++
+ r1/tests/local_83_driver.py                        | 900 +++++++++++++++++++++
+ r1/tests/local_83_exposure.py                      |  77 ++
+ r1/tests/local_83_ktrace.py                        | 170 ++++
+ r1/tests/local_83_optionb.py                       | 282 +++++++
+ r1/tests/local_83_ownership_cli.py                 |  45 ++
+ r1/tests/test_local_83_checkpoint.py               | 399 +++++++++
+ r1/tests/test_local_83_dropped_fields.py           |  92 +++
+ r1/tests/test_local_83_exposure.py                 |  81 ++
+ r1/tests/test_local_83_ktrace.py                   | 254 ++++++
+ r1/tests/test_local_83_missingness.py              | 145 ++++
+ r1/tests/test_local_83_optionb.py                  | 222 +++++
+ r1/tests/test_local_83_ownership.py                | 297 +++++++
+ r1/tests/test_local_83_unit_pause.py               | 193 +++++
+ 18 files changed, 4487 insertions(+)

@@ -1,0 +1,14 @@
+#!/bin/bash
+# add. 141: assemble the review directory and checksums
+set -euo pipefail
+D=/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/work-rbc-75-add141
+R=$D/report
+cp "$D/t-local83.log" "$D/t-probe.log" "$D/diffstat.txt" "$R/"
+cp "$D/probe/test_compute_141_probe.py" "$R/test_compute_141_probe.py.txt"
+for f in tests.sh probe.sh export.sh assemble.sh; do cp "$D/$f" "$R/$f.txt"; done
+cd "$R"
+rm -f SHA256SUMS
+shasum -a 256 REVIEW.md t-local83.log t-probe.log diffstat.txt test_compute_141_probe.py.txt tests.sh.txt probe.sh.txt export.sh.txt assemble.sh.txt > SHA256SUMS
+cat SHA256SUMS
+git -C /Users/wongdowling/Documents/agent_paper_B-workers/compute fetch -q origin
+git -C /Users/wongdowling/Documents/agent_paper_B-workers/compute rev-parse origin/coord/compute origin/coord/coordinator

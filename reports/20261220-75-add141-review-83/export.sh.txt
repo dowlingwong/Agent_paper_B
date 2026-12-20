@@ -1,0 +1,18 @@
+#!/bin/bash
+# add. 141: archive export of Local -83 code ce5cfafdc (no worktree, no branch)
+set -euo pipefail
+G="git -C /Users/wongdowling/Documents/agent_paper_B-workers/compute"
+O=/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/work-rbc-75-add141
+S=ce5cfafdc15ead02fd99a5a03d34f3e8ee9e680f
+test "$($G rev-parse "$S^{commit}")" = "$S"
+mkdir -p "$O/tip"
+$G archive -o "$O/tip.tar" "$S" r1 paperC/seeds docs/r1/reports/d3_g2_20261127 docs/r1/authorizations docs/r1/proposals results/r1 pyproject.toml
+tar -xf "$O/tip.tar" -C "$O/tip"
+rm -f "$O/tip.tar"
+$G diff 1b9ba6e89b6692e0054ead7c735eed704d633d6e "$S" --stat > "$O/diffstat.txt"
+$G diff 1b9ba6e89b6692e0054ead7c735eed704d633d6e "$S" -- r1/c3 > "$O/c3.diff"
+$G show 64c1ec009:reports/20261220-83-decision-boundary-checkpoint-packet.md > "$O/packet.md"
+$G show origin/coord/coordinator:reports/20261219-sci-packets/B4F_CHECKPOINT_PACKET_SCIENCE_RULING.md > "$O/ruling.md" || echo "no ruling file"
+ls "$O/tip/r1/tests" | grep -c local_83
+cat "$O/diffstat.txt" | tail -3
+wc -l "$O/c3.diff"

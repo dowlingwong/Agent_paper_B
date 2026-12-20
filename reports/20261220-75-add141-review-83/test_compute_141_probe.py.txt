@@ -1,0 +1,104 @@
+"""Compute -75 add. 141: independent probes of Local -83 prototypes at ce5cfafdc (b4f_checkpoint, b4f_ownership).
+Each probe asserts the behaviour AS IT IS at ce5cfafdc; a probe flips once the matching finding is fixed.
+CPU only; Local's files are imported, never edited."""
+from __future__ import annotations
+
+import json
+import os
+from pathlib import Path
+
+import pytest
+
+from r1.c3 import b4f_checkpoint as CK
+from r1.c3 import b4f_ownership as OW
+
+BINDING = {k: f"v-{k}" for k in CK.BINDING_KEYS}
+STATE = {k: {} for k in CK.STATE_SECTIONS}
+STATE["stop"] = {"terminal": False, "reason": None}
+STATE["limits"] = {"counts": {"manager_calls": 11}}
+
+
+def _ckpt(root: Path, segment: int = 0, previous: str | None = None, fault: str | None = None):
+    led = root.parent / "ledger.jsonl"
+    led.write_bytes(b'{"budget_index":1}\n')
+    return CK.write_checkpoint(root, segment=segment, binding=BINDING, state=STATE, files={"ledger": led},
+                               boundary={"next_index": 2, "ledger_records": 1, "forecast_ledger_count": None},
+                               trigger=CK.ProspectiveTrigger(pause_at=(2,)), previous_digest=previous,
+                               inject_fault=fault)
+
+
+def _released_claim(root: Path, doc) -> CK.ResumeClaim:
+    CK.record_release(root, doc, owned={"lease": True}, release_started_ns=0, release_ended_ns=1, cost={})
+    return CK.ResumeClaim(root, doc, claimant="probe", expected_binding_sha256=CK.sha256_json(BINDING))
+
+
+def test_p1_reconcile_once_treats_absent_observations_as_agreement(tmp_path):
+    root = tmp_path / "ck"
+    doc = _ckpt(root)
+    claim = _released_claim(root, CK.load_checkpoint(root))
+    rec = CK.reconcile_once(claim, observed={})          # nothing observed: ledger, guards, owners, jobs
+    assert rec["problems"] == []                          # passes: absence is taken as agreement (fail-open)
+
+
+def test_p2_carry_allowances_accepts_a_nan_counter(tmp_path):
+    doc = {"state": {"limits": {"counts": {"manager_calls": 11}}, "budget_guard": {}, "charges": {}}}
+    out = CK.carry_allowances(doc, {"limits": {"counts": {"manager_calls": float("nan")}}})
+    assert out["limits.counts.manager_calls"] != out["limits.counts.manager_calls"]   # NaN accepted
+    with pytest.raises(CK.CheckpointStop):
+        CK.carry_allowances(doc, {"limits": {"counts": {"manager_calls": 10}}})
+
+
+def test_p3_no_replay_guard_accepts_a_skip_past_the_next_decision():
+    g = CK.NoReplayGuard(5)
+    g.check(7, "trial")                                   # decisions 5 and 6 skipped: not refused
+    assert g.seen == [7]
+
+
+def test_p4_crash_before_pointer_is_reported_as_duplicate_resume_not_as_an_unpublished_checkpoint(tmp_path):
+    root = tmp_path / "ck"
+    d0 = _ckpt(root, 0)
+    _released_claim(root, CK.load_checkpoint(root))              # segment 1 resumed from ckpt-000
+    with pytest.raises(CK.CheckpointStop):
+        _ckpt(root, 1, previous=d0["checkpoint_sha256"], fault="before_pointer")
+    assert (root / "ckpt-001").is_dir()                          # published directory, no pointer
+    doc = CK.load_checkpoint(root)                               # loads ckpt-000 silently
+    assert doc["segment"] == 0
+    with pytest.raises(CK.CheckpointStop) as exc:
+        CK.ResumeClaim(root, doc, claimant="p2", expected_binding_sha256=CK.sha256_json(BINDING))
+    assert exc.value.reason == "duplicate_resume"                # safe, but the cause is mislabelled
+
+
+def test_p5_reacquire_after_fence_needs_no_reconciliation(tmp_path):
+    reg = OW.OwnershipRegistry(tmp_path / "reg", prebound_routes={"s": ("ada", "topas")})
+    lease = reg.acquire("s", route="ada", lane="w1", owner="o1")
+    reg.fence_out("s", evidence={"old_owner_terminated": True})
+    new = reg.acquire("s", route="ada", lane="w2", owner="o2")   # no queues/receipts/charges reconciliation
+    assert new.generation == lease.generation + 1
+    with pytest.raises(CK.CheckpointStop):
+        reg.release(new, reconciled={})                          # release does require it
+
+
+def test_p6_aggregate_cancel_has_no_generation_fence(tmp_path):
+    adm = OW.AggregateAdmission(tmp_path / "adm.json", cap_s=100.0)
+    comps = dict.fromkeys(OW.LIABILITY_COMPONENTS, 10.0)
+    adm.reserve("s", lane="w1", route="ada", generation=1, components=comps)
+    adm.transfer("s", lane="w2", route="ada", generation=2)      # the start now runs under generation 2
+    out = adm.cancel("s", reason="stale owner says not_run")     # no generation given or checked
+    assert out["cancelled"] and adm.snapshot()["reserved_total_s"] == 0.0
+    adm.reserve("t", lane="w3", route="ada", generation=1, components=comps)   # headroom reused while s runs
+
+
+def test_p7_classify_eviction_treats_absent_effect_fields_as_clean(tmp_path):
+    root = tmp_path / "ck"
+    doc = _ckpt(root)
+    obs = {"ledger_records": 1, "ledger_sha256": doc["files"]["ledger"]["sha256"], "handback_verified": True}
+    out = OW.classify_eviction(at="between", checkpoint=doc, observed=obs)   # no commit/pending/late fields
+    assert out["classification"] == "pause"
+
+
+def test_p8_registry_lock_is_a_local_flock(tmp_path):
+    # one registry = one directory + fcntl.flock: an atomic claim only among processes sharing that file
+    # system and flock semantics; two sites (Ada, TOpAS) cannot share it without one authority host
+    import inspect
+    src = inspect.getsource(OW._locked)
+    assert "fcntl.flock" in src

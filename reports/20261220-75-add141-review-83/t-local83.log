@@ -1,0 +1,20 @@
+Sun Dec 20 19:55:07 UTC 2026
+export of ce5cfafdc15ead02fd99a5a03d34f3e8ee9e680f
+9bb416805175149eb87b71f28d77530572aa4bce
+........................................................................ [ 47%]
+........................................................................ [ 95%]
+.......                                                                  [100%]
+============================= slowest 10 durations =============================
+63.06s call     r1/tests/test_local_83_dropped_fields.py::test_dropped_field_matrix[5-X]
+62.74s call     r1/tests/test_local_83_dropped_fields.py::test_dropped_field_matrix[5-K]
+60.77s call     r1/tests/test_local_83_dropped_fields.py::test_dropped_field_matrix[15-K]
+57.74s call     r1/tests/test_local_83_dropped_fields.py::test_dropped_field_matrix[15-X]
+56.81s call     r1/tests/test_local_83_dropped_fields.py::test_dropped_field_matrix[5-P]
+56.43s call     r1/tests/test_local_83_dropped_fields.py::test_dropped_field_matrix[15-P]
+55.58s call     r1/tests/test_local_83_dropped_fields.py::test_dropped_field_matrix[5-L]
+53.85s call     r1/tests/test_local_83_dropped_fields.py::test_dropped_field_matrix[15-L]
+8.08s call     r1/tests/test_local_83_optionb.py::test_worst_case_refused_retry_is_preserved_across_a_pause
+5.57s call     r1/tests/test_local_83_unit_pause.py::test_oom_split_equals_uninterrupted[around_oom-L]
+151 passed in 706.57s (0:11:46)
+exit 0
+Sun Dec 20 20:06:54 UTC 2026

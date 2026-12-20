@@ -1,0 +1,11 @@
+#!/bin/bash
+# add. 141: Compute probes against the ce5cfafdc export (CPU only)
+set -u
+W=/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor
+O=$W/work-rbc-75-add141
+PY=/Users/wongdowling/Documents/agent_paper_B-workers/compute/.venv/bin/python
+export PYTHONPATH=$O/tip PYTHONDONTWRITEBYTECODE=1
+LOG=$O/t-probe.log
+cd "$O/probe" || exit 9
+{ date -u; "$PY" -B -m pytest -q -p no:cacheprovider -rs --rootdir "$O/probe" "$O/probe/test_compute_141_probe.py"; echo "exit $?"; date -u; } > "$LOG" 2>&1
+tail -30 "$LOG"
