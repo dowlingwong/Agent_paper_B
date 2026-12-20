@@ -1,0 +1,57 @@
+--- /Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/work-rbc-75-r174/orig_b4f_lane_launch.py	2026-12-20 11:45:40
++++ /Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/work-rbc-75-r174/b4f_lane_launch.derived.py	2026-12-20 11:45:40
+@@ -36,7 +36,7 @@
+ from r1.c3 import b4f_busy as B
+ from r1.c3 import b4f_lane as L
+ 
+-ADA_ROOT = Path("/data1/zli538/paperbc_ada_20261219/b4f")
++ADA_ROOT = Path("/data1/zli538/paperbc_ada_20261219/b4f/pbc-20261220-75-proofcpu02-1efe727b/scratch-b4f")  # add. 111 DERIVED COPY: scratch root (change 1 of 2)
+ LANES_PARENT = ADA_ROOT / "lanes"                    # frozen in 8h r3 (exists, empty, mode 700)
+ REGISTRY = ADA_ROOT / "leases"                       # = the registry listed by b4f_busy_probe.sh
+ MARKERS_NAME = "lane-markers"
+--- /Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/work-rbc-75-r174/orig_b4f_busy.py	2026-12-20 11:45:40
++++ /Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/work-rbc-75-r174/b4f_busy.derived.py	2026-12-20 11:45:40
+@@ -28,12 +28,10 @@
+ from r1.c3 import b4f_lane as L
+ 
+ # Frozen order 5, 6, 7, 4 (add. 67 fallback rule); uuid -> (index, pci.bus_id).
+-FROZEN_INVENTORY = {
+-    "GPU-5357dc5f-5d1d-af80-a3f4-3eb5aeb38f0d": (5, "00000000:A1:00.0"),
+-    "GPU-3b36edea-1a09-a37e-aa42-8277c7319e77": (6, "00000000:C1:00.0"),
+-    "GPU-3719bd35-06de-4674-7c7a-e56136fed589": (7, "00000000:E1:00.0"),
+-    "GPU-379470db-a02e-893a-57a0-71b119173890": (4, "00000000:81:00.0"),
+-}
++# add. 111 DERIVED COPY (change 2 of 2, scratch CPU run only): one synthetic idle card, not a real card.
++_SYN_UUID, _SYN_INDEX, _SYN_BUS = "GPU-00000000-0000-0000-0000-000000000000", 99, "00000000:FF:00.0"
++_SCRATCH_REGISTRY = "/data1/zli538/paperbc_ada_20261219/b4f/pbc-20261220-75-proofcpu02-1efe727b/scratch-b4f/leases"
++FROZEN_INVENTORY = {_SYN_UUID: (_SYN_INDEX, _SYN_BUS)}
+ FROZEN_ORDER = tuple(FROZEN_INVENTORY)
+ IDLE_MEMORY_MIB = 5
+ MIB = 1 << 20
+@@ -157,12 +155,17 @@
+ 
+ 
+ def run_local(script_bytes: bytes, *, timeout_s: float = L.MAX_PROBE_DURATION_S - 5.0) -> bytes:
+-    """Run the pinned script on this host (the launch host); non-zero exit or timeout refuses."""
+-    try:
+-        proc = subprocess.run(["bash", "-s"], input=script_bytes, capture_output=True,
+-                              timeout=timeout_s, env={"PATH": "/usr/bin:/bin", "LC_ALL": "C"})
+-    except (OSError, subprocess.SubprocessError) as exc:
+-        _refuse(f"probe did not run: {type(exc).__name__}: {exc}")
+-    if proc.returncode != 0:
+-        _refuse(f"probe exited {proc.returncode}: {proc.stderr[-200:]!r}")
+-    return proc.stdout
++    """add. 111 DERIVED COPY (change 2 of 2): the pinned script (digest already checked by PinnedProbe)
++    is NOT executed. Returns the synthetic idle card in the script's output format, with the LEASES
++    section listed from the scratch registry like `ls -1A`; parse() reads it unchanged."""
++    import os
++    if not os.path.isdir(_SCRATCH_REGISTRY):
++        _refuse("scratch registry missing")
++    names = sorted(os.listdir(_SCRATCH_REGISTRY))
++    lines = ["BEGIN_GPUS", f"{_SYN_INDEX}, {_SYN_UUID}, {_SYN_BUS}, 0, 0", "END_GPUS",
++             "BEGIN_APPS", "END_APPS",
++             "BEGIN_PIDS", "", "==============NVSMI LOG==============", "",
++             "Attached GPUs                             : 1", f"GPU {_SYN_BUS}",
++             "    Processes                             : None", "", "END_PIDS",
++             "BEGIN_LEASES", *names, "END_LEASES", "END_PROBE"]
++    return ("\n".join(lines) + "\n").encode("ascii")

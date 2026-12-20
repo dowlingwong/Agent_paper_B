@@ -1,0 +1,31 @@
+{
+ "bound": "GPU-00000000-0000-0000-0000-000000000000",
+ "lease": [
+  "GPU-00000000-0000-0000-0000-000000000000.proof-cpu-02-t95-injob"
+ ],
+ "lease_after_release": [],
+ "literal_uuid_refused": "\u00a74F busy probe: gpu row identity malformed: '99, GPU-scratch-00000000, 00000000:FF:00.0, 0, 0'",
+ "marker": "{\"at\":1797763602.730294,\"lane_id\":\"proof-cpu-02-t95-injob\",\"unit_id\":\"proof-cpu-02-t95-injob\",\"uuid\":\"GPU-00000000-0000-0000-0000-000000000000\"}\n",
+ "probe_rows": {
+  "GPU-00000000-0000-0000-0000-000000000000": {
+   "contexts": 0,
+   "excess_memory_bytes": 0,
+   "leases": 0,
+   "mapping_verified": true,
+   "processes": 0,
+   "utilization": 0,
+   "uuid": "GPU-00000000-0000-0000-0000-000000000000"
+  }
+ },
+ "row_while_leased": {
+  "contexts": 0,
+  "excess_memory_bytes": 0,
+  "leases": 1,
+  "mapping_verified": true,
+  "processes": 0,
+  "utilization": 0,
+  "uuid": "GPU-00000000-0000-0000-0000-000000000000"
+ },
+ "second_lane_entry": "GPU-00000000-0000-0000-0000-000000000000"
+}
+SMOKE OK /tmp/claude-501/r174smoke-g26z3qex
