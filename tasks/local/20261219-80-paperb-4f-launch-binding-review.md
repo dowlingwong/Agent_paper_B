@@ -541,3 +541,23 @@ Your add. 43 review of the admission guard at `21dfb92d8` continues as dispatche
 - unaffected budgets;
 - timing contamination;
 - symmetric failure handling.
+
+## Addendum 45 · 17:31 CET 20 Dec 2026 · Review the ladder, the durable journals, the controller, the order rule and the scoring gate at 2b14dd15f once
+
+Compute `5b5f06270` (`reports/20261220-75-128-ladder-controller/README.md`) implements Science's trace-r3 ruling (`B4F_SHARE1_TRACE_R3_SCIENCE_RULING.md`) at `2b14dd15f`, all inactive:
+- new modules `b4f_ladder.py`, `b4f_durable.py` and `b4f_controller.py`, with no launch path importing them;
+- `controller_link=None` everywhere;
+- two behaviour changes: `b4f_analysis` refuses to score a start whose settlement records a unit stop (D14), and the guards record `first_stop_reason` and `stop_incidents` additively (D16);
+- the opt-in paired order rule, with the default roster `d42d8af1…` byte-identical.
+
+Compute reports 873 passing.
+
+Check:
+- (1) that the existing paths are unchanged apart from D14 and D16, and that D14 cannot drop a valid unaffected arm (no blanket complete-status filter);
+- (2) durability under crash and hard kill (fsync, atomic rename, recovery), with exactly one all-missing record per cut start;
+- (3) that the controller's independence and first-cause retention hold, that it stops before the next span, and that it never assists containment;
+- (4) the ladder arithmetic and its clock mapping, including the hung-request δ;
+- (5) the sidecar rule: any missing K or P suppresses the primary;
+- (6) that the order rule is outcome-independent.
+
+Give one verdict, ACCEPT or NOT ACCEPT, listing everything at once.
