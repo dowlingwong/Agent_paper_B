@@ -135,6 +135,11 @@ def _bind_visible_card(uuid: str) -> None:
     os.environ["CUDA_VISIBLE_DEVICES"] = uuid
 
 
+def services_record_path(run_root: Path, unit_id: str) -> Path:
+    """Add. 84 C10: the durable lane-service record of one unit, inside the lane run root."""
+    return Path(run_root) / "services" / f"{unit_id}.json"
+
+
 def _release_unstarted_lane(lane: Any, unit_id: str) -> None:
     """Admission refused before any start: journal the release and drop the lease entry."""
     if lane is not None and lane.uuid is not None:
@@ -176,9 +181,9 @@ class B4FJobWrapper:
             required.append("lane_id")
             if "card" in launch_config:
                 raise B4FLaunchBindingError("placement ada_lane: the card comes from the lane binder")
-            if launch_config.get("lane_services") is not None:  # add. 82 C9
+            if launch_config.get("lane_services") is not None:  # add. 82 C9; add. 84 C11
                 try:
-                    LS.validate_specs(launch_config["lane_services"])
+                    LS.validate_specs(launch_config["lane_services"], production=True)
                 except LS.LaneServiceError as exc:
                     raise B4FLaunchBindingError(str(exc)) from exc
         else:
@@ -253,12 +258,20 @@ class B4FJobWrapper:
                 if not (0.0 < spec_timeout <= G.RELEASE_CALL_BOUND_SECONDS):
                     raise B4FLaunchBindingError(
                         f"release.{channel}.timeout_s must fit inside the shared release bound")
-        self.release_primary = release_primary or command_release(
+        if self.ada_lane and isinstance(release_cfg, Mapping):  # add. 84 C10: the stop's share
+            for channel in ("primary", "fallback"):
+                spec = release_cfg.get(channel)
+                if isinstance(spec, Mapping) and spec.get("timeout_s") is not None and \
+                        float(spec["timeout_s"]) > G.RELEASE_CALL_BOUND_SECONDS - LS.RELEASE_STOP_BOUND_S:
+                    raise B4FLaunchBindingError(
+                        f"release.{channel}.timeout_s must leave {LS.RELEASE_STOP_BOUND_S} s of the "
+                        "shared release bound for the lane-service stop")
+        self.release_primary = self._services_first(release_primary or command_release(
             release_cfg.get("primary") if isinstance(release_cfg, Mapping) else None,
-            name="primary", job_id=job_id)
-        self.release_fallback = release_fallback or command_release(
+            name="primary", job_id=job_id))
+        self.release_fallback = self._services_first(release_fallback or command_release(
             release_cfg.get("fallback") if isinstance(release_cfg, Mapping) else None,
-            name="fallback", job_id=job_id)
+            name="fallback", job_id=job_id))
         self.clock = clock or time.monotonic
         self._started_at = self.clock()
         self.heartbeat_interval_s = float(heartbeat_interval_s)
@@ -285,6 +298,33 @@ class B4FJobWrapper:
         self.last_heartbeat: dict[str, Any] | None = None
         self.runner: R.B4FUnitRunner | None = None
         self.terminal: dict[str, Any] | None = None
+
+    def _services_first(self, release: Callable[[str, str], Any]) -> Callable[[str, str], Any]:
+        """Add. 84 C10: every release callback stops the lane services before the bound command.
+
+        The runner's stop hook, its bounded release and the in-process dead-man all receive these
+        wrapped callbacks. The bound command still runs when the stop fails (it ends the job's own
+        GPU use), but the release then counts as unconfirmed: the lease stays, the card stays busy
+        and the dead-man keeps trying, which retries the stop first.
+        """
+        def release_after_services(unit_id: str, reason: str) -> Any:
+            services = self.lane_services
+            stop: dict[str, Any] | None = None
+            if services is not None:
+                try:
+                    stop = {"stopped": services.stop_for_release(), "ok": True}
+                except Exception as exc:  # noqa: BLE001 - recorded; the release stays unconfirmed
+                    stop = {"ok": False, "error": f"{type(exc).__name__}: {exc}"}
+            result = release(unit_id, reason)
+            if stop is None:
+                return result
+            out = dict(result) if isinstance(result, Mapping) else {"released": bool(result)}
+            out["lane_services_stop"] = stop
+            if not stop["ok"]:
+                out["released"] = False
+            return out
+
+        return release_after_services
 
     def _write_heartbeat(self, result: Mapping[str, Any], sample: Mapping[str, Any]) -> None:
         self.heartbeats_written += 1
@@ -357,7 +397,8 @@ class B4FJobWrapper:
                 kw = {} if self.environ_reader is None else {"read_environ": self.environ_reader}
                 self.lane_services = LS.LaneServices(
                     cfg["lane_services"], log_dir=lane.binder.dir / "service-logs" / str(cfg["unit_id"]),
-                    **kw)
+                    record_path=services_record_path(lane.binder.dir, str(cfg["unit_id"])),
+                    production=True, unit_id=str(cfg["unit_id"]), **kw)
             lane.services = self.lane_services
             card = lane.acquire(cfg["unit_id"], acquire_card=self._acquire_card)
             if card is None:  # bound card busy now: hold this entry, never substitute

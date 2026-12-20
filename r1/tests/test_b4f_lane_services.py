@@ -46,6 +46,16 @@ def _free_port() -> int:
         return s.getsockname()[1]
 
 
+def _exe_sha() -> str:
+    import hashlib
+    return hashlib.sha256(Path(sys.executable).resolve().read_bytes()).hexdigest()
+
+
+def _prod(spec):
+    """Add. 84 C11: production specs carry ready_path and exe_sha256."""
+    return dict(spec, exe_sha256=_exe_sha())
+
+
 def _spec(tmp_path, name="proposer", mode="ok", **extra):
     script = tmp_path / "svc_server.py"
     script.write_text(SERVER)
@@ -253,7 +263,7 @@ def test_c9_wrapper_starts_services_inside_the_lease_and_records_them(tmp_path, 
     wrapper_mod = _load_wrapper()
     feed = Feed(output(used={5: 900}, apps=[(5, 11)], pids=[(5, 11, "C")]))
     session, parent, registry = _lane(tmp_path, feed)
-    specs = [_spec(tmp_path, "proposer"), _spec(tmp_path, "sidecar_K"), _spec(tmp_path, "sidecar_P")]
+    specs = [_prod(_spec(tmp_path, n)) for n in ("proposer", "sidecar_K", "sidecar_P")]
     ports = {}
     seen = []
 
@@ -292,7 +302,7 @@ def test_c9_failed_service_start_leaves_no_lease_and_no_acquisition(tmp_path, mo
     wrapper_mod = _load_wrapper()
     session, parent, registry = _lane(tmp_path, Feed(output()))
     w = wrapper_mod.B4FJobWrapper(
-        _wrapper_config(tmp_path, session, lane_services=[_spec(tmp_path, mode="exit")]),
+        _wrapper_config(tmp_path, session, lane_services=[_prod(_spec(tmp_path, mode="exit"))]),
         release_primary=lambda u, r: {"released": True}, release_fallback=lambda u, r: {"released": True},
         arm_executor=lambda **kw: None, audit_executor=lambda **kw: None)
     w.lane_session = session
@@ -314,3 +324,205 @@ def test_c9_production_path_requires_lane_services(tmp_path):
     with pytest.raises(wrapper_mod.B4FLaunchBindingError, match="non-empty list"):
         wrapper_mod.B4FJobWrapper(_wrapper_config(tmp_path, session, lane_services=[]),
                                   arm_executor=lambda **kw: None, audit_executor=lambda **kw: None)
+
+
+# ------------------------------------------------------------------------------- add. 84 C11
+
+@pytest.mark.parametrize("drop", ["ready_path", "exe_sha256"])
+def test_c11_production_specs_need_ready_path_and_exe_sha256(tmp_path, drop):
+    spec = _prod(_spec(tmp_path))
+    LS.validate_specs([spec], production=True)
+    bad = {k: v for k, v in spec.items() if k != drop}
+    LS.validate_specs([bad])  # development use stays possible
+    with pytest.raises(LS.LaneServiceError, match="production lane service needs"):
+        LS.validate_specs([bad], production=True)
+    wrapper_mod = _load_wrapper()
+    session, *_ = _lane(tmp_path, Feed(output()))
+    with pytest.raises(wrapper_mod.B4FLaunchBindingError, match="production lane service needs"):
+        wrapper_mod.B4FJobWrapper(_wrapper_config(tmp_path, session, lane_services=[bad]),
+                                  arm_executor=lambda **kw: None, audit_executor=lambda **kw: None)
+
+
+# ------------------------------------------------------------------------------- add. 84 C10
+
+def test_c10_durable_record_exists_before_the_acquisition_note(tmp_path, monkeypatch):
+    monkeypatch.delenv("CUDA_VISIBLE_DEVICES", raising=False)
+    wrapper_mod = _load_wrapper()
+    session, parent, registry = _lane(tmp_path, Feed(output(used={5: 900}, apps=[(5, 11)],
+                                                            pids=[(5, 11, "C")])))
+    specs = [_prod(_spec(tmp_path, n)) for n in ("proposer", "sidecar_K")]
+    w = wrapper_mod.B4FJobWrapper(
+        _wrapper_config(tmp_path, session, lane_services=specs),
+        release_primary=lambda u, r: {"released": True}, release_fallback=lambda u, r: {"released": True},
+        arm_executor=lambda **kw: None, audit_executor=lambda **kw: None, clock=Clock(),
+        heartbeat_interval_s=0.02)
+    w.lane_session = session
+    w.environ_reader = lambda pid: f"CUDA_VISIBLE_DEVICES={U[6]}".encode()
+    seen = {}
+    real_note = session.binder.note
+
+    def note(event, uuid, **fields):
+        if event == "acquisition":
+            path = wrapper_mod.services_record_path(session.binder.dir, "digits_mlp__s11300001")
+            seen["rec"] = json.loads(path.read_text())
+        return real_note(event, uuid, **fields)
+
+    monkeypatch.setattr(session.binder, "note", note)
+    terminal = w.run()
+    rec = seen["rec"]
+    assert rec["schema"] == LS.RECORD_SCHEMA and rec["uuid"] == U[6]
+    assert rec["unit_id"] == "digits_mlp__s11300001"
+    assert [r["name"] for r in rec["services"]] == ["proposer", "sidecar_K"]
+    assert all(r["state"] == "verified" and r["pid"] == r["pgid"] and r["start_identity"]
+               for r in rec["services"])
+    final = json.loads(Path(terminal["lane_services"]["record_path"]).read_text())
+    assert all(r["state"] == "stopped" for r in final["services"])
+
+
+def test_c10_every_release_callback_stops_the_services_first(tmp_path, monkeypatch):
+    monkeypatch.setenv("CUDA_VISIBLE_DEVICES", U[6])
+    wrapper_mod = _load_wrapper()
+    session, *_ = _lane(tmp_path, Feed(output()))
+    specs = [_prod(_spec(tmp_path, n)) for n in ("proposer", "sidecar_K", "sidecar_P")]
+    calls = []
+
+    def bound_command(u, r):  # the bound release command sees no lane service left
+        calls.append((u, r, [_port_open(sp["port"]) for sp in specs]))
+        return {"released": True}
+
+    w = wrapper_mod.B4FJobWrapper(
+        _wrapper_config(tmp_path, session, lane_services=specs),
+        release_primary=bound_command, release_fallback=bound_command,
+        arm_executor=lambda **kw: None, audit_executor=lambda **kw: None)
+    w.lane_services = _services(tmp_path, specs, record_path=tmp_path / "svc.json")
+    w.lane_services.start(U[6])
+    assert all(_port_open(sp["port"]) for sp in specs)
+    out = w.release_primary("unit-1", "deadman")
+    assert calls == [("unit-1", "deadman", [False, False, False])]
+    assert out["released"] is True and out["lane_services_stop"]["ok"] is True
+    assert [r["name"] for r in out["lane_services_stop"]["stopped"]] == ["sidecar_P", "sidecar_K", "proposer"]
+    assert w.release_fallback("unit-1", "fallback")["released"] is True  # idempotent second channel
+
+
+def test_c10_runner_and_deadman_are_built_with_the_wrapped_callbacks(tmp_path, monkeypatch):
+    monkeypatch.delenv("CUDA_VISIBLE_DEVICES", raising=False)
+    wrapper_mod = _load_wrapper()
+    session, parent, registry = _lane(tmp_path, Feed(output(used={5: 900}, apps=[(5, 11)],
+                                                            pids=[(5, 11, "C")])))
+    seen = []
+    w = wrapper_mod.B4FJobWrapper(
+        _wrapper_config(tmp_path, session, lane_services=[_prod(_spec(tmp_path, "proposer"))]),
+        release_primary=lambda u, r: {"released": True}, release_fallback=lambda u, r: {"released": True},
+        arm_executor=lambda **kw: seen.append((w.runner.release_primary, w.runner.release_fallback,
+                                               w.runner.budget.deadman_primary_release,
+                                               w.runner.budget.deadman_fallback_release)),
+        audit_executor=lambda **kw: None, clock=Clock(), heartbeat_interval_s=0.02)
+    w.lane_session = session
+    w.environ_reader = lambda pid: f"CUDA_VISIBLE_DEVICES={U[6]}".encode()
+    w.run()
+    assert w.release_primary.__name__ == w.release_fallback.__name__ == "release_after_services"
+    assert seen and all(p is w.release_primary and f is w.release_fallback and
+                        dp is w.release_primary and df is w.release_fallback for p, f, dp, df in seen)
+
+
+def test_c10_unverified_stop_makes_the_release_unconfirmed_but_still_runs_the_command(tmp_path,
+                                                                                       monkeypatch):
+    monkeypatch.setenv("CUDA_VISIBLE_DEVICES", U[6])
+    wrapper_mod = _load_wrapper()
+    session, *_ = _lane(tmp_path, Feed(output()))
+    specs = [_prod(_spec(tmp_path))]
+    calls = []
+    w = wrapper_mod.B4FJobWrapper(
+        _wrapper_config(tmp_path, session, lane_services=specs),
+        release_primary=lambda u, r: calls.append(r) or {"released": True},
+        release_fallback=lambda u, r: {"released": True},
+        arm_executor=lambda **kw: None, audit_executor=lambda **kw: None)
+    w.lane_services = _services(tmp_path, specs)
+    w.lane_services.start(U[6])
+    monkeypatch.setattr(LS, "_port_open", lambda port: True)
+    out = w.release_primary("unit-1", "deadman")
+    assert calls == ["deadman"] and out["released"] is False
+    assert "not verified stopped" in out["lane_services_stop"]["error"]
+    monkeypatch.undo()
+    assert w.release_primary("unit-1", "deadman")["released"] is True  # the retry stops them
+    assert w.lane_services.record()["running"] == []
+
+
+def test_c10_release_command_must_leave_room_for_the_service_stop(tmp_path):
+    from r1.c3 import b4f_guards as G
+    wrapper_mod = _load_wrapper()
+    session, *_ = _lane(tmp_path, Feed(output()))
+    too_long = G.RELEASE_CALL_BOUND_SECONDS - LS.RELEASE_STOP_BOUND_S + 1.0
+    release = {"primary": {"kind": "command", "argv": ["true"], "timeout_s": too_long}}
+    with pytest.raises(wrapper_mod.B4FLaunchBindingError, match="lane-service stop"):
+        wrapper_mod.B4FJobWrapper(
+            _wrapper_config(tmp_path, session, lane_services=[_prod(_spec(tmp_path))], release=release),
+            arm_executor=lambda **kw: None, audit_executor=lambda **kw: None)
+    assert LS.RELEASE_STOP_BOUND_S < G.RELEASE_CALL_BOUND_SECONDS
+
+
+def test_c10_parallel_stop_fits_the_release_share(tmp_path, bound_env):
+    specs = [_spec(tmp_path, n, mode="ignore_term", stop_timeout_s=1.0) for n in ("a", "b", "c")]
+    s = _services(tmp_path, specs)
+    s.start(bound_env)
+    t0 = time.monotonic()
+    rec = s.stop(term_wait_s=1.0, kill_wait_s=5.0)
+    assert time.monotonic() - t0 < 2.5  # one shared wait, not one per service
+    assert all(r["group_gone"] and r["port_closed"] and r["returncode"] == -signal.SIGKILL for r in rec)
+
+
+ORPHAN = r'''
+import json, os, sys
+sys.path.insert(0, sys.argv[1])
+from r1.c3 import b4f_lane_services as LS
+uuid, record, specs = sys.argv[2], sys.argv[3], json.loads(sys.argv[4])
+s = LS.LaneServices(specs, read_environ=lambda pid: ("CUDA_VISIBLE_DEVICES=" + uuid).encode(),
+                    record_path=record, production=True, unit_id="u1")
+s.start(uuid)
+os._exit(0)  # the wrapper dies without any release: the services stay up in their own sessions
+'''
+
+
+def _wait_closed(port, timeout=10.0):
+    t0 = time.monotonic()
+    while _port_open(port) and time.monotonic() - t0 < timeout:
+        time.sleep(0.05)
+    return not _port_open(port)
+
+
+def test_c10_stop_tool_stops_orphaned_services_from_the_record(tmp_path, bound_env):
+    import subprocess
+    root = Path(__file__).resolve().parents[2]
+    specs = [_prod(_spec(tmp_path, "proposer")), _prod(_spec(tmp_path, "sidecar_K", mode="ignore_term"))]
+    record = tmp_path / "run" / "services" / "u1.json"
+    script = tmp_path / "orphan.py"
+    script.write_text(ORPHAN)
+    subprocess.run([sys.executable, "-B", str(script), str(root), U[6], str(record), json.dumps(specs)],
+                   check=True, timeout=60)
+    assert all(_port_open(sp["port"]) for sp in specs)  # orphaned, still serving
+    tool = [sys.executable, "-B", str(root / "tools" / "b4f_lane_services_stop.py")]
+    r = subprocess.run(tool + ["--run-root", str(tmp_path / "run"), "--unit-id", "u1",
+                               "--term-wait-s", "1", "--kill-wait-s", "5"],
+                       capture_output=True, text=True, timeout=60)
+    out = json.loads(r.stdout)
+    assert r.returncode == 0 and out["all_stopped"] is True, r.stdout + r.stderr
+    assert all(x["action"] == "signalled" for x in out["services"])
+    assert all(_wait_closed(sp["port"]) for sp in specs)
+    assert all(row["state"] == "stopped" for row in json.loads(record.read_text())["services"])
+    again = subprocess.run(tool + ["--record", str(record)], capture_output=True, text=True, timeout=60)
+    assert again.returncode == 0 and all(x["action"] == "already_stopped"
+                                         for x in json.loads(again.stdout)["services"])
+    missing = subprocess.run(tool + ["--record", str(tmp_path / "none.json")], capture_output=True,
+                             text=True, timeout=60)
+    assert missing.returncode == 1 and json.loads(missing.stdout)["error"] == "no record"
+
+
+def test_c10_stop_from_record_never_signals_a_reused_pid(tmp_path):
+    record = tmp_path / "u1.json"
+    record.write_text(json.dumps({"schema": LS.RECORD_SCHEMA, "unit_id": "u1", "uuid": U[6], "host": LS.HOST,
+                                  "services": [{"name": "proposer", "pid": os.getpid(), "pgid": os.getpgid(0),
+                                                "port": _free_port(), "start_identity": "darwin:1.000000",
+                                                "state": "verified"}]}))
+    out = LS.stop_from_record(record, term_wait_s=0.2, kill_wait_s=0.2)
+    assert out["all_stopped"] is True  # we are still alive: nothing was signalled
+    assert out["services"][0]["action"] == "pid_reused_not_signalled"
