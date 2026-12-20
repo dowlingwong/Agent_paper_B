@@ -164,6 +164,31 @@ more starts per task or return to design review. Keep the primary comparison des
 - **Checkpoint.** The first scheduled Coordinator review on 24 Dec 2026 (Berlin) records an internal checkpoint, as [registered](https://github.com/dowlingwong/Agent_paper_B/blob/dd326ebec2ba924770fd840baf46876ed2a9ce13/reports/20261224-checkpoint/CHECKPOINT_REGISTRATION.md). It is a review, not a STOP.
 - **Assignments.** Compute -75 add. 135 (A100 migration), Local -83 add. 2 (lanes, eviction, aggregate admission), Science `20261220-4f-a100-multicard-review`.
 
+**20 Dec · B4F-PLACEMENT-20 (owner).** The [approval](https://github.com/dowlingwong/Agent_paper_B/blob/d2054c204e3208b8ba0e63ba296afcd0d58122ca/reports/20261220-owner/OWNER_APPROVAL_B4F_PLACEMENT_20.md) sets the §4F resource allocation. It follows B4F-NOCONTACT-20: both administrator inquiries are held, the extra 0.375 GPU-h is deferred, and there is no A100-Q submission.
+
+| Resource | Use | Never |
+|---|---|---|
+| TASL-7 RTX 4090 (owner reports exclusive use) | Preferred dedicated host for the GPU watchdog, containment and lightweight recovery checks. Non-invasive preflight and scoped preparation now (Compute -75 add. 145) | The two-service production stack: the co-resident peak of 30,709 MiB exceeds 24,564 MiB |
+| CPU cluster | Authorized long simulations, fault injection, recovery equivalence. Local owns the checkpoint implementation (-83 add. 9); Compute owns remote scheduling and accounting | — |
+| Ada RTX 6000 | Primary for production, parallel across independent starts | Using Ada-only attempts elsewhere |
+| HTCondor A100 | Approved expansion or fallback | Pooling without an accepted comparability bridge |
+
+Eligible work is dispatched as soon as its gates pass, with no further routine placement vote:
+- Science, technical, PLAN, identity, isolation and budget gates;
+- Science's disposition of host-specific checks comes through review `20261220-4f-isolation-reassessment`.
+
+Placement alone does not transfer proofs, replace W2 or unfreeze held stages. No new budget, borrowing, administrator contact or interference. §4A stays protected, and the 24 Dec review stands.
+
+**Starts and gates at 20 Dec 21:10 CET.** **No §4F start has run.**
+
+| Item | Status | Open gates |
+|---|---|---|
+| TASL-7 preflight (non-invasive) | **Authorized now** | Compute's access route to TASL-7 is to be verified |
+| TASL-7 GPU watchdog/containment checks | Held | Science disposition (pending review), technical clearance, PLAN row, fresh identities, verified isolation, a budget line within the existing caps |
+| Ada 01c/02c, 3b–6b, long pair | Held | Exclusive capacity (reservation request held), pre-receipt prerequisites |
+| Ada production, A100 | Held | All proof stages, deployed equivalence, the §4F evidence stage |
+| CPU checkpoint work | **Running** | Local -83, Compute -75 add. 140–142 |
+
 #### B D.3c recovery
 
 Retain the [prior Linux STOP](https://github.com/dowlingwong/Agent_paper_B/blob/10d9b4a3f0e2641b83940f73ce5fedf4100b6c08/reports/20261215-10-linux-receipts-b-stop.md).
