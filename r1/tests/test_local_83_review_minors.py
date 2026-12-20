@@ -299,6 +299,26 @@ def test_m5_admission_refuses_a_non_authority_host(tmp_path):
     assert exc.value.reason == "not_authority_host"
 
 
+@pytest.mark.parametrize("round_", range(3))
+def test_m5_concurrent_first_use_never_reads_a_partial_authority(tmp_path, round_):
+    """Tier 2 found it: racing first users of a fresh registry / ledger read a half-written AUTHORITY file."""
+    from r1.tests.test_local_83_ownership import race
+    starts = [f"s{i:02d}" for i in range(12)]
+    prebound = {s: ["ada", "topas"] for s in starts}
+    jobs = []
+    for i, s in enumerate(starts):
+        if i % 2:
+            jobs.append({"op": "reserve", "who": f"r{i}", "admission": str(tmp_path / "adm.json"), "cap_s": 1e6,
+                         "authority_host": HOST, "start_id": s, "lane": f"l{i}", "route": "ada",
+                         "components": COMPONENTS})
+        else:
+            jobs.append({"op": "acquire", "who": f"a{i}", "registry": str(tmp_path / "reg"), "prebound": prebound,
+                         "authority_host": HOST, "start_id": s, "route": "ada", "lane": f"l{i}"})
+    out = race(tmp_path, jobs)
+    assert all(o["ok"] for o in out), [o for o in out if not o["ok"]]
+    assert not [p for p in tmp_path.rglob(".*AUTHORITY*")], "temporary authority files left behind"
+
+
 # ----------------------------------------------------------------------------- M6 carry_allowances
 
 @pytest.mark.parametrize("bad", [float("nan"), float("inf"), -math.inf])

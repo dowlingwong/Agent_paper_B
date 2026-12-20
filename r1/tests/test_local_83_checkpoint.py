@@ -144,7 +144,9 @@ def test_checkpoint_enabled_zero_pause_control(tmp_path, fulls, arm):
     out = drive(tmp_path, "zero", {"mode": "segment", "arm": arm, "root": str(tmp_path / "zero"),
                                    "ckpt_root": str(tmp_path / "ckpt"), "pause_at": []})
     assert out["status"] == "complete"
-    assert not (tmp_path / "ckpt").exists() or not any((tmp_path / "ckpt").iterdir())
+    # No checkpoint, release, claim or reconcile record; only the add. 10 M1 ``LIVE`` pointer naming this segment.
+    assert sorted(p.name for p in (tmp_path / "ckpt").iterdir()) == ["LIVE"]
+    assert json.loads((tmp_path / "ckpt" / "LIVE").read_text())["writer"] == "segment"
     diffs = {k: v for k, v in compare(fulls[arm]["outcome"], out["outcome"]).items() if v is not None}
     _record(f"control-zero-pause-{arm}", diffs)
     assert set(diffs) <= ALLOWED, diffs

@@ -93,16 +93,22 @@ def _bind_authority(path: Path, *, authority_host: str, this_host: str | None) -
     if here != authority_host:
         raise CheckpointStop("not_authority_host", f"this host {here!r} is not the authority host {authority_host!r}")
     path.parent.mkdir(parents=True, exist_ok=True)
-    try:
-        fd = os.open(str(path), os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
-    except FileExistsError:
-        pass
-    else:
+    if not path.exists():
+        # Publish complete contents atomically: a concurrent reader sees no file or the whole file, never a
+        # partly written one (link(2) fails if the name exists, so the first publisher wins).
+        tmp = path.with_name(f".{path.name}.{os.getpid()}.{os.urandom(4).hex()}")
+        fd = os.open(str(tmp), os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
         try:
             os.write(fd, CK.canonical({"schema": AUTHORITY_SCHEMA, "authority_host": authority_host}))
             os.fsync(fd)
         finally:
             os.close(fd)
+        try:
+            os.link(tmp, path)
+        except FileExistsError:
+            pass
+        finally:
+            os.unlink(tmp)
         CK._fsync_dir(path.parent)
     try:
         bound = _read_json(path)["authority_host"]
