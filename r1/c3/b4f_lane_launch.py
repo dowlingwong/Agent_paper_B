@@ -189,7 +189,11 @@ class LaneSession:
                     acquire_card(u)
                 self.binder.note("acquisition", u, unit_id=unit_id, lease=self.lease.name)
             except BaseException:
-                self.lease.unlink()  # nothing was started on the card
+                if self.services is not None:
+                    # add. 82 C9: no service outlives the lease. Stop and verify whatever was
+                    # started (a no-op if nothing runs); if that fails, the lease stays (card busy).
+                    self.services.stop()
+                self.lease.unlink()  # nothing runs on the card
                 L._fsync_dir(self.registry)
                 self.lease = None
                 raise

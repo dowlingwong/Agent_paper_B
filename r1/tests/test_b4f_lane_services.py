@@ -207,6 +207,45 @@ def test_c9_release_stops_services_before_journaling_and_keeps_the_lease_on_fail
     assert not (registry / f"{u}.lane-a").exists()
 
 
+def test_c9_failed_acquisition_note_stops_started_services_then_drops_the_lease(tmp_path, bound_env,
+                                                                                monkeypatch):
+    session, parent, registry = _lane(tmp_path, Feed(output(used={5: 900}, apps=[(5, 11)],
+                                                            pids=[(5, 11, "C")])))
+    specs = [_spec(tmp_path, "proposer"), _spec(tmp_path, "sidecar_K")]
+    session.services = _services(tmp_path, specs)
+    real_note = session.binder.note
+
+    def note(event, uuid, **fields):
+        if event == "acquisition":
+            raise OSError("journal append failed")
+        return real_note(event, uuid, **fields)
+
+    monkeypatch.setattr(session.binder, "note", note)
+    with pytest.raises(OSError, match="journal append failed"):
+        session.acquire("unit-1", acquire_card=session.services.start)
+    assert not any(_port_open(sp["port"]) for sp in specs)  # no service outlives the lease
+    assert session.services.record()["running"] == [] and not list(registry.iterdir())
+    assert session.uuid is None and [e["event"] for e in session.binder._read_journal()] == ["open", "bound"]
+
+
+def test_c9_unverified_stop_after_a_failed_start_keeps_the_lease(tmp_path, bound_env):
+    session, parent, registry = _lane(tmp_path, Feed(output(used={5: 900}, apps=[(5, 11)],
+                                                            pids=[(5, 11, "C")])))
+
+    class Svc:  # start failed and its own clean-up could not verify the stop
+        def stop(self):
+            raise LS.LaneServiceError("lane services not verified stopped: ['proposer']")
+
+    def start(u):
+        raise LS.LaneServiceError("proposer: not ready within 600 s")
+
+    session.services = Svc()
+    with pytest.raises(LS.LaneServiceError, match="not verified stopped"):
+        session.acquire("unit-1", acquire_card=start)
+    assert [p.name for p in registry.iterdir()] == [f"{U[6]}.lane-a"]  # fail-closed: card stays busy
+    assert [e["event"] for e in session.binder._read_journal()] == ["open", "bound"]
+
+
 # ------------------------------------------------------------------------------- wrapper integration
 
 def test_c9_wrapper_starts_services_inside_the_lease_and_records_them(tmp_path, monkeypatch):
