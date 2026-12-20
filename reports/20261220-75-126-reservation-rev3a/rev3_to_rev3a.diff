@@ -1,0 +1,94 @@
+--- rev3/ADA_RESERVATION_REQUEST_DRAFT.md
++++ rev3a/ADA_RESERVATION_REQUEST_DRAFT.md
+@@ -1,5 +1,15 @@
+-# DRAFT rev 3 · Ada GPU reservation request (for the owner to send; NOT sent; HELD)
++# DRAFT rev 3a · Ada GPU reservation request (for the owner to send; NOT sent; HELD)
+ 
++**Rev 3a** (compute/20261219-75 add. 126, 20 Dec 2026) is rev 3 (`coord/compute` e53fee134, sha256 `48e3ec6b…`) with
++**only the W1 table amended**, as Science ruling `20261220-4f-ada-reservation-draft-r3` specifies:
++- six serial hourly slots, with a fresh in-job proof first;
++- the amended table needs written administrator confirmation;
++- W2 is unchanged.
++
++The W1 variant applies **only if the owner authorizes the additional proof**. The diff to rev 3 is
++`rev3_to_rev3a.diff`. Everything below the W1 section is rev 3's text, apart from the two marked lines in the owner
++and Coordinator sections.
++
+ Prepared by Compute (compute/20261219-75 add. 124 item 2, 20 Dec 2026). Rev 2 was add. 122 (coord/compute a0032c72c), rev 1 add. 121 (f573782de).
+ - **Rev 3** applies the Science ruling `20261220-4f-ada-reservation-draft-r2` (REVISE; `B4F_ADA_RESERVATION_DRAFT_R2_SCIENCE_RULING.md`): the expiry text verbatim, per-proof checks, per-window written hand-back and restoration evidence, and "missed deadline = no start; redating grants no retry".
+ - **Held.** Under B4F-SHARE-1 and the Science timing-sensitivity ruling (add. 124), route B is kept for timing-sensitive operations, which today means all remaining ones. The request stays held until the Coordinator puts it to the owner.
+@@ -58,7 +68,7 @@
+ 
+ | Window | Setup from | Use | Cleanup until | Total | Content |
+ |---|---|---|---|---|---|
+-| **W1** | Tue 22 Dec 2026 **07:30:00Z** | 08:00:00Z → 14:00:00Z | **14:30:00Z** | 7 h 00 min (25,200 s) | proof 2c (R 120 s), then 3b–6b serial (R 364, 364, 526, 526 s) |
++| **W1** | Tue 22 Dec 2026 **07:30:00Z** | 08:00:00Z → 14:00:00Z, **six serial hourly slots** (table below) | **14:30:00Z** | 7 h 00 min (25,200 s) | a fresh in-job proof (R 120 s), then proof 2c (R 120 s), then 3b–6b serial (R 364, 364, 526, 526 s); total R **2,020 s** |
+ | **W2** | Wed 23 Dec 2026 **05:30:00Z** | path 1 t0 ≤ 06:00:00Z, R end ≤ 14:30:04Z; **path 2 t0 ≤ 15:45:00Z**, R end ≤ Thu 24 Dec 00:15:04Z; idle check and written hand-back ≤ 00:50:00Z | Thu 24 Dec **01:20:00Z** | 19 h 50 min (71,400 s) | long pair, serial: per path F = t0 + 30,583 s, R = 30,604 s |
+ 
+ - **Please confirm the exact dates before anything is committed.** If you cannot meet these dates, propose
+@@ -67,9 +77,27 @@
+ - **A missed deadline means no start, and redating grants no retry.** A proof whose latest start time inside a
+   window has passed does not start. A new dated window only moves a proof that has not started. It never gives a
+   second attempt to a proof that has started, failed or been stopped.
+-- **W1 detail.** The use span is 6 h for 5 proofs, ≤ 1 h each. Each hour covers read-only entry checks, the receipt,
+-  the job, settlement, the evidence read and the post-release idle check, with each Ada contact ≥ 5 min apart. The
+-  last hour is slack for receipt latency. The R values inside W1 sum to 1,900 s.
++- **W1 detail (rev 3a).** The use span is 6 h for six proofs, in **six serial hourly slots** with **no spare hour**:
++
++  | Slot (UTC) | Proof | R | Latest start t0 (proposed: slot end − R − 15 min) |
++  |---|---|---|---|
++  | 08:00–09:00 | fresh in-job proof (new unique ID, T 95 / R 120) | 120 s | 08:43:00Z |
++  | 09:00–10:00 | 2c, external alone (T 95 / R 120); only after a verified PASS of the fresh proof | 120 s | 09:43:00Z |
++  | 10:00–11:00 | 3b, in-job (T 339) | 364 s | 10:38:56Z |
++  | 11:00–12:00 | 4b, external (T 339) | 364 s | 11:38:56Z |
++  | 12:00–13:00 | 5b, in-job (T 501) | 526 s | 12:36:14Z |
++  | 13:00–14:00 | 6b, external (T 501) | 526 s | 13:36:14Z |
++
++  - 3b–6b remain subject to their existing holds. A held proof does not start, and its slot is not reused.
++  - Each slot covers, with each Ada contact ≥ 5 min apart and the settlement and cleanup margins kept:
++    - the per-proof read-only checks (§4 items 1–4);
++    - the receipt, the job and settlement;
++    - the evidence read and the post-release idle check (§4 item 5).
++  - The R values inside W1 sum to **2,020 s**.
++  - **A missed deadline means no start, and redating grants no retry.** A proof whose latest start has passed does
++    not start in W1. A later proof does not move into an earlier slot.
++  - **This amended table needs your written confirmation** before W1 is committed. It replaces the five-proof
++    table of rev 3.
+ - **W2 detail.** The two long proofs run strictly one after the other. **From the latest first settlement
+   (14:30:04Z) to the latest second start (15:45:00Z) there are at most 74 min 56 s.** That interval holds the
+   post-release idle check, the evidence read and the next receipt. **If path 2 has not started by 15:45:00Z, it does
+@@ -213,6 +241,8 @@
+   (`b4f-engineering-ledger.json`, "summed actual card-seconds"). The planned proofs consume **63,108 of the
+   63,198.746 GPU-s** left in the proof increment, leaving **90.746 GPU-s**. **The internal ledger does not settle
+   site billing.**
++- **(rev 3a)** With the fresh in-job proof (R 120), planned R becomes **63,228 GPU-s** against 63,198.746 GPU-s.
++  That needs owner authority for **at least 29.254 GPU-s more, plus applicable overhead**, before commitment.
+ - **If the site charges the reserved windows in full**, W1 + W2 = 25,200 + 71,400 = **96,600 GPU-s**. That
+   **exceeds the remaining allowance by 33,401.254 GPU-s**. A cap increase would go to the owner before any
+   commitment. Compute does not assume one.
+@@ -252,6 +282,8 @@
+   - invalidated affected timing;
+   - symmetric missing-pair treatment;
+   - the guard's matching and mismatch paths (done: 22ad4eeb4).
++- **(rev 3a) Fresh in-job proof required** (Science r3 ruling, add. 126): carry-over is not established. Every
++  pre-receipt prerequisite now applies **before the first new receipt**. See `PRE_RECEIPT_PREREQUISITES.md`.
+ - **1b carry-over to index 5.** The matched comparison of 1b's pinned receipt and dependencies against the final
+   guarded launch is `PORTABILITY_1B_VS_FINAL_GUARDED_LAUNCH.md` (add. 124 item 3).
+   - **Result: not shown.** The code after admission, the guard's timing, the service bindings and the hardware
+@@ -270,6 +302,16 @@
+ - Preserved: the owner pause, the 2b FAIL/STOP, the consumed receipt and its evidence, §4A protection, zero
+   retries. Only `proof-02c-t95-external` (T = 95, R = 120) has new authority. 3b–6b stay held. No shared fallback.
+ 
++## Changes from rev 3 (Science ruling `20261220-4f-ada-reservation-draft-r3`, ACCEPT for owner consideration)
++
++| Ruling point | Rev 3 | Rev 3a |
++|---|---|---|
++| W1 content | five proofs (2c, 3b–6b), ≤ 1 h each, last hour slack; R 1,900 s | **six serial hourly slots**: fresh in-job proof → 2c → 3b → 4b → 5b → 6b (3b–6b under their holds); **no spare hour**; R **2,020 s**; a proposed latest t0 per slot |
++| Confirmation | dates confirmed in writing | the **amended table** needs written administrator confirmation |
++| Deadlines | missed deadline = no start; redating grants no retry | kept and applied per slot |
++| W2 | — | **unchanged** |
++| Owner / Coordinator notes | — | planned R 63,228 GPU-s (≥ 29.254 GPU-s more plus overhead); all pre-receipt prerequisites before the first new receipt (`PRE_RECEIPT_PREREQUISITES.md`) |
++
+ ## Changes from rev 2 (Science ruling `20261220-4f-ada-reservation-draft-r2`)
+ 
+ | Ruling point | Rev 2 | Rev 3 |
