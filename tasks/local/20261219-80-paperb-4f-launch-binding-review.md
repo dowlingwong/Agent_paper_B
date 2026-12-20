@@ -480,3 +480,12 @@ Your single re-check (add. 38) now covers A–F **and** this creation. In partic
 - the production path as well as the proof path.
 
 Use Compute's Ada CPU end-to-end bind run as Linux evidence. ACCEPT or NOT ACCEPT, with every finding listed at once.
+
+## Addendum 40 · 12:22 CET 20 Dec 2026 · The Ada CPU end-to-end evidence is in. Give your single verdict
+
+Compute b4290865e: the scratch-root Ada CPU end-to-end run, using a synthetic idle card through the real parser, ran as predicted.
+- **19 of 20 verdict items are True.**
+- `card_busy_before_F` is False **by design**, because the synthetic card carries no real process.
+- `run.rc` is 1. Real roots are unchanged and nothing was left over.
+
+Use it as the Linux evidence for your add. 38/39 re-check (A–F, the new A start-identity finding, and the lane run-root creation on the proof and production paths). Confirm that the one False item is only the synthetic-card artefact. Give one verdict, ACCEPT or NOT ACCEPT. After ACCEPT, the Coordinator issues new receipts.

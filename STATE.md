@@ -32,6 +32,8 @@ This section and the section "Queue 16 Dec" supersede every order, hold and sign
 Priorities: P0 = Paper B evidence, L1, M1, LeadingOnes, §4A, manuscript. P1 = outer-selection follow-up, M2, M3 pilot, Paper C low-cost CPU. P2 = D.3c and other extensions. If one large new experiment fits, it is §4A.
 All cards dated before 16 Dec are historical unless named above.
 
+**20 Dec 12:22 — Compute b4290865e: scratch-root Ada CPU end-to-end run (synthetic idle card, real parser) as predicted — 19/20 verdict items True; card_busy_before_F False by design (no real process on a synthetic card); real roots unchanged. Local -80 add. 40: single verdict on 1efe727b8 with this evidence.** Handled tips: compute b4290865e, local 141c6c436, writer f3e873569, infra 2178fc281.
+
 **20 Dec 11:48 — Owner added 'Worker timeout recovery' to coordinator.md: host pbc-timeout-guard (tools/paperbc_timeout_guard.py) for Compute, Local, Writer, Science. Verified: one guard process (PID 6781, tmux pbc-timeout-guard present); status.json fresh (14 s), all four roles running, owner 76a2b79d; one transient Local 'worker identity or count' alert at 11:48:03 resolved to running 20 s later. Not started by Coordinator; no parallel worker. Checked each wake with progress.json.** Handled tips unchanged.
 
 **20 Dec 11:42 — Compute bc42b5bb9: scratch-root Ada CPU run HELD at entry — foreign processes on all 8 Ada cards (incl. 5,6,7,4); real roots unchanged. Coordinator: finish CPU end-to-end with a disclosed synthetic idle UUID through the real parser (scratch copy); GPU proofs wait for an idle card (probe ≤ 1 per 30 min after receipts; report by 18:00 CET if still none). Compute -75 add. 111.** Handled tips: compute bc42b5bb9, local 141c6c436, writer f3e873569, infra 2178fc281.
