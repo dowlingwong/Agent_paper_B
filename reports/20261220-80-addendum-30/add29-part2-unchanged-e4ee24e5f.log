@@ -1,0 +1,507 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.12.8, pytest-9.2.0, pluggy-1.7.0 -- /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/card40-venv/venv/bin/python
+rootdir: /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/local-80-add24/tip-e4ee24e5f22a2c0159a075efe7d5bbbef9c620ed
+configfile: pyproject.toml
+plugins: anyio-4.14.2, langsmith-0.8.3
+collecting ... collected 18 items
+
+r1/tests/test_local_80_add29_part2.py::test_ok_s1_placeholder_refused_anywhere_in_a_spec[argv] PASSED [  5%]
+r1/tests/test_local_80_add29_part2.py::test_ok_s1_placeholder_refused_anywhere_in_a_spec[env] PASSED [ 11%]
+r1/tests/test_local_80_add29_part2.py::test_ok_s1_placeholder_refused_anywhere_in_a_spec[ready_path] PASSED [ 16%]
+r1/tests/test_local_80_add29_part2.py::test_ok_s3_bound_model_passes_and_unbound_model_refused PASSED [ 22%]
+r1/tests/test_local_80_add29_part2.py::test_GAP_s3_other_model_flags_pass_the_production_rule[extra0] FAILED [ 27%]
+r1/tests/test_local_80_add29_part2.py::test_GAP_s3_other_model_flags_pass_the_production_rule[extra1] FAILED [ 33%]
+r1/tests/test_local_80_add29_part2.py::test_GAP_s3_other_model_flags_pass_the_production_rule[extra2] FAILED [ 38%]
+r1/tests/test_local_80_add29_part2.py::test_GAP_s3_other_model_flags_pass_the_production_rule[extra3] FAILED [ 44%]
+r1/tests/test_local_80_add29_part2.py::test_GAP_s3_other_model_flags_pass_the_production_rule[extra4] FAILED [ 50%]
+r1/tests/test_local_80_add29_part2.py::test_ok_s2_compliant_python_spec_passes FAILED [ 55%]
+r1/tests/test_local_80_add29_part2.py::test_GAP_s2_one_subdirectory_of_site_packages_satisfies_the_venv_rule FAILED [ 61%]
+r1/tests/test_local_80_add29_part2.py::test_note_s2_interpreter_flags_before_m_are_not_restricted[flag0] FAILED [ 66%]
+r1/tests/test_local_80_add29_part2.py::test_note_s2_interpreter_flags_before_m_are_not_restricted[flag1] FAILED [ 72%]
+r1/tests/test_local_80_add29_part2.py::test_note_s2_interpreter_flags_before_m_are_not_restricted[flag2] FAILED [ 77%]
+r1/tests/test_local_80_add29_part2.py::test_GAP_s2_a_top_level_module_in_cwd_shadows_an_import_and_is_outside_every_bound_tree PASSED [ 83%]
+r1/tests/test_local_80_add29_part2.py::test_ok_s2_tree_digest_sees_pycache_and_mode PASSED [ 88%]
+r1/tests/test_local_80_add29_part2.py::test_note_s2_inherited_environment_is_not_filtered FAILED [ 94%]
+r1/tests/test_local_80_add29_part2.py::test_ok_n8_stop_bound_fits_the_primary_half PASSED [100%]
+
+=================================== FAILURES ===================================
+________ test_GAP_s3_other_model_flags_pass_the_production_rule[extra0] ________
+
+extra = ('--model', '/m/unbound.gguf')
+
+    @pytest.mark.parametrize("extra", [
+        ("--model", "/m/unbound.gguf"),          # same option as -m in llama.cpp; the last one wins
+        ("-hf", "org/repo:Q4_K_M"),              # model fetched from a hub
+        ("-mu", "https://example.invalid/x.gguf"),
+        ("--lora", "/m/adapter.gguf"),           # extra weights applied to the bound model
+        ("-md", "/m/draft.gguf"),                # a second (draft) model
+    ])
+    def test_GAP_s3_other_model_flags_pass_the_production_rule(extra):
+>       out = LS.validate_specs([llama(*extra)], production=True)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+r1/tests/test_local_80_add29_part2.py:65: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+r1/c3/b4f_lane_services.py:259: in validate_specs
+    _production_rules(rendered)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+spec = {'name': 'proposer', 'argv': ['/opt/llama/llama-server', '-m', '/m/proposer.gguf', '--model', '/m/unbound.gguf', '--port', ...], 'port': 18097, 'ready_path': '/health', ...}
+
+    def _production_rules(spec: Mapping[str, Any]) -> None:
+        """Add. 86 S2/S3: what a production spec must bind, by service kind."""
+        name, argv = spec["name"], spec["argv"]
+        exe = Path(argv[0]).name
+        if exe == "llama-server":  # S3: the -m model file by its digest, verified at start
+            model = _flag_value(argv, "-m")
+            if model is None or not os.path.isabs(model) or model not in spec["files_sha256"]:
+                raise LaneServiceError(f"{name}: llama-server needs one absolute -m model bound in files_sha256")
+            # add. 87 S3a: no other model-loading flag, in any spelling
+            for arg in argv[1:]:
+                flag = arg.split("=", 1)[0]
+                if flag in _LLAMA_MODEL_FLAGS or flag.startswith(_LLAMA_MODEL_PREFIXES):
+>                   raise LaneServiceError(f"{name}: llama-server model-loading flag {flag!r} is refused; "
+                                           "only the single bound -m is admitted")
+E                   r1.c3.b4f_lane_services.LaneServiceError: proposer: llama-server model-loading flag '--model' is refused; only the single bound -m is admitted
+
+r1/c3/b4f_lane_services.py:285: LaneServiceError
+________ test_GAP_s3_other_model_flags_pass_the_production_rule[extra1] ________
+
+extra = ('-hf', 'org/repo:Q4_K_M')
+
+    @pytest.mark.parametrize("extra", [
+        ("--model", "/m/unbound.gguf"),          # same option as -m in llama.cpp; the last one wins
+        ("-hf", "org/repo:Q4_K_M"),              # model fetched from a hub
+        ("-mu", "https://example.invalid/x.gguf"),
+        ("--lora", "/m/adapter.gguf"),           # extra weights applied to the bound model
+        ("-md", "/m/draft.gguf"),                # a second (draft) model
+    ])
+    def test_GAP_s3_other_model_flags_pass_the_production_rule(extra):
+>       out = LS.validate_specs([llama(*extra)], production=True)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+r1/tests/test_local_80_add29_part2.py:65: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+r1/c3/b4f_lane_services.py:259: in validate_specs
+    _production_rules(rendered)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+spec = {'name': 'proposer', 'argv': ['/opt/llama/llama-server', '-m', '/m/proposer.gguf', '-hf', 'org/repo:Q4_K_M', '--port', ...], 'port': 18097, 'ready_path': '/health', ...}
+
+    def _production_rules(spec: Mapping[str, Any]) -> None:
+        """Add. 86 S2/S3: what a production spec must bind, by service kind."""
+        name, argv = spec["name"], spec["argv"]
+        exe = Path(argv[0]).name
+        if exe == "llama-server":  # S3: the -m model file by its digest, verified at start
+            model = _flag_value(argv, "-m")
+            if model is None or not os.path.isabs(model) or model not in spec["files_sha256"]:
+                raise LaneServiceError(f"{name}: llama-server needs one absolute -m model bound in files_sha256")
+            # add. 87 S3a: no other model-loading flag, in any spelling
+            for arg in argv[1:]:
+                flag = arg.split("=", 1)[0]
+                if flag in _LLAMA_MODEL_FLAGS or flag.startswith(_LLAMA_MODEL_PREFIXES):
+>                   raise LaneServiceError(f"{name}: llama-server model-loading flag {flag!r} is refused; "
+                                           "only the single bound -m is admitted")
+E                   r1.c3.b4f_lane_services.LaneServiceError: proposer: llama-server model-loading flag '-hf' is refused; only the single bound -m is admitted
+
+r1/c3/b4f_lane_services.py:285: LaneServiceError
+________ test_GAP_s3_other_model_flags_pass_the_production_rule[extra2] ________
+
+extra = ('-mu', 'https://example.invalid/x.gguf')
+
+    @pytest.mark.parametrize("extra", [
+        ("--model", "/m/unbound.gguf"),          # same option as -m in llama.cpp; the last one wins
+        ("-hf", "org/repo:Q4_K_M"),              # model fetched from a hub
+        ("-mu", "https://example.invalid/x.gguf"),
+        ("--lora", "/m/adapter.gguf"),           # extra weights applied to the bound model
+        ("-md", "/m/draft.gguf"),                # a second (draft) model
+    ])
+    def test_GAP_s3_other_model_flags_pass_the_production_rule(extra):
+>       out = LS.validate_specs([llama(*extra)], production=True)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+r1/tests/test_local_80_add29_part2.py:65: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+r1/c3/b4f_lane_services.py:259: in validate_specs
+    _production_rules(rendered)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+spec = {'name': 'proposer', 'argv': ['/opt/llama/llama-server', '-m', '/m/proposer.gguf', '-mu', 'https://example.invalid/x.gguf', '--port', ...], 'port': 18097, 'ready_path': '/health', ...}
+
+    def _production_rules(spec: Mapping[str, Any]) -> None:
+        """Add. 86 S2/S3: what a production spec must bind, by service kind."""
+        name, argv = spec["name"], spec["argv"]
+        exe = Path(argv[0]).name
+        if exe == "llama-server":  # S3: the -m model file by its digest, verified at start
+            model = _flag_value(argv, "-m")
+            if model is None or not os.path.isabs(model) or model not in spec["files_sha256"]:
+                raise LaneServiceError(f"{name}: llama-server needs one absolute -m model bound in files_sha256")
+            # add. 87 S3a: no other model-loading flag, in any spelling
+            for arg in argv[1:]:
+                flag = arg.split("=", 1)[0]
+                if flag in _LLAMA_MODEL_FLAGS or flag.startswith(_LLAMA_MODEL_PREFIXES):
+>                   raise LaneServiceError(f"{name}: llama-server model-loading flag {flag!r} is refused; "
+                                           "only the single bound -m is admitted")
+E                   r1.c3.b4f_lane_services.LaneServiceError: proposer: llama-server model-loading flag '-mu' is refused; only the single bound -m is admitted
+
+r1/c3/b4f_lane_services.py:285: LaneServiceError
+________ test_GAP_s3_other_model_flags_pass_the_production_rule[extra3] ________
+
+extra = ('--lora', '/m/adapter.gguf')
+
+    @pytest.mark.parametrize("extra", [
+        ("--model", "/m/unbound.gguf"),          # same option as -m in llama.cpp; the last one wins
+        ("-hf", "org/repo:Q4_K_M"),              # model fetched from a hub
+        ("-mu", "https://example.invalid/x.gguf"),
+        ("--lora", "/m/adapter.gguf"),           # extra weights applied to the bound model
+        ("-md", "/m/draft.gguf"),                # a second (draft) model
+    ])
+    def test_GAP_s3_other_model_flags_pass_the_production_rule(extra):
+>       out = LS.validate_specs([llama(*extra)], production=True)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+r1/tests/test_local_80_add29_part2.py:65: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+r1/c3/b4f_lane_services.py:259: in validate_specs
+    _production_rules(rendered)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+spec = {'name': 'proposer', 'argv': ['/opt/llama/llama-server', '-m', '/m/proposer.gguf', '--lora', '/m/adapter.gguf', '--port', ...], 'port': 18097, 'ready_path': '/health', ...}
+
+    def _production_rules(spec: Mapping[str, Any]) -> None:
+        """Add. 86 S2/S3: what a production spec must bind, by service kind."""
+        name, argv = spec["name"], spec["argv"]
+        exe = Path(argv[0]).name
+        if exe == "llama-server":  # S3: the -m model file by its digest, verified at start
+            model = _flag_value(argv, "-m")
+            if model is None or not os.path.isabs(model) or model not in spec["files_sha256"]:
+                raise LaneServiceError(f"{name}: llama-server needs one absolute -m model bound in files_sha256")
+            # add. 87 S3a: no other model-loading flag, in any spelling
+            for arg in argv[1:]:
+                flag = arg.split("=", 1)[0]
+                if flag in _LLAMA_MODEL_FLAGS or flag.startswith(_LLAMA_MODEL_PREFIXES):
+>                   raise LaneServiceError(f"{name}: llama-server model-loading flag {flag!r} is refused; "
+                                           "only the single bound -m is admitted")
+E                   r1.c3.b4f_lane_services.LaneServiceError: proposer: llama-server model-loading flag '--lora' is refused; only the single bound -m is admitted
+
+r1/c3/b4f_lane_services.py:285: LaneServiceError
+________ test_GAP_s3_other_model_flags_pass_the_production_rule[extra4] ________
+
+extra = ('-md', '/m/draft.gguf')
+
+    @pytest.mark.parametrize("extra", [
+        ("--model", "/m/unbound.gguf"),          # same option as -m in llama.cpp; the last one wins
+        ("-hf", "org/repo:Q4_K_M"),              # model fetched from a hub
+        ("-mu", "https://example.invalid/x.gguf"),
+        ("--lora", "/m/adapter.gguf"),           # extra weights applied to the bound model
+        ("-md", "/m/draft.gguf"),                # a second (draft) model
+    ])
+    def test_GAP_s3_other_model_flags_pass_the_production_rule(extra):
+>       out = LS.validate_specs([llama(*extra)], production=True)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+r1/tests/test_local_80_add29_part2.py:65: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+r1/c3/b4f_lane_services.py:259: in validate_specs
+    _production_rules(rendered)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+spec = {'name': 'proposer', 'argv': ['/opt/llama/llama-server', '-m', '/m/proposer.gguf', '-md', '/m/draft.gguf', '--port', ...], 'port': 18097, 'ready_path': '/health', ...}
+
+    def _production_rules(spec: Mapping[str, Any]) -> None:
+        """Add. 86 S2/S3: what a production spec must bind, by service kind."""
+        name, argv = spec["name"], spec["argv"]
+        exe = Path(argv[0]).name
+        if exe == "llama-server":  # S3: the -m model file by its digest, verified at start
+            model = _flag_value(argv, "-m")
+            if model is None or not os.path.isabs(model) or model not in spec["files_sha256"]:
+                raise LaneServiceError(f"{name}: llama-server needs one absolute -m model bound in files_sha256")
+            # add. 87 S3a: no other model-loading flag, in any spelling
+            for arg in argv[1:]:
+                flag = arg.split("=", 1)[0]
+                if flag in _LLAMA_MODEL_FLAGS or flag.startswith(_LLAMA_MODEL_PREFIXES):
+>                   raise LaneServiceError(f"{name}: llama-server model-loading flag {flag!r} is refused; "
+                                           "only the single bound -m is admitted")
+E                   r1.c3.b4f_lane_services.LaneServiceError: proposer: llama-server model-loading flag '-md' is refused; only the single bound -m is admitted
+
+r1/c3/b4f_lane_services.py:285: LaneServiceError
+___________________ test_ok_s2_compliant_python_spec_passes ____________________
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-403/test_ok_s2_compliant_python_sp0')
+
+    def test_ok_s2_compliant_python_spec_passes(tmp_path):
+>       LS.validate_specs([py(tmp_path)], production=True)
+
+r1/tests/test_local_80_add29_part2.py:71: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+r1/c3/b4f_lane_services.py:259: in validate_specs
+    _production_rules(rendered)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+spec = {'name': 'sidecar_K', 'argv': ['/private/tmp/claude-501/pytest-of-wongdowling/pytest-403/test_ok_s2_compliant_python_sp0/venv/bin/python', '-B', '-m', 'r1.c3.serve'], 'port': 18098, 'ready_path': '/ready', ...}
+
+    def _production_rules(spec: Mapping[str, Any]) -> None:
+        """Add. 86 S2/S3: what a production spec must bind, by service kind."""
+        name, argv = spec["name"], spec["argv"]
+        exe = Path(argv[0]).name
+        if exe == "llama-server":  # S3: the -m model file by its digest, verified at start
+            model = _flag_value(argv, "-m")
+            if model is None or not os.path.isabs(model) or model not in spec["files_sha256"]:
+                raise LaneServiceError(f"{name}: llama-server needs one absolute -m model bound in files_sha256")
+            # add. 87 S3a: no other model-loading flag, in any spelling
+            for arg in argv[1:]:
+                flag = arg.split("=", 1)[0]
+                if flag in _LLAMA_MODEL_FLAGS or flag.startswith(_LLAMA_MODEL_PREFIXES):
+                    raise LaneServiceError(f"{name}: llama-server model-loading flag {flag!r} is refused; "
+                                           "only the single bound -m is admitted")
+            return
+        if exe.startswith("python"):  # S2: venv, cwd, PYTHONPATH into the verified tree
+            module = _flag_value(argv, "-m")
+            cwd, env, trees = spec["cwd"], spec["env"], spec["trees_sha256"]
+            if module is None or "-B" not in argv[1:argv.index("-m")] or "-I" in argv:
+                raise LaneServiceError(f"{name}: a Python service runs '<venv python> -B -m <module>'")
+            if cwd is None or env.get("PYTHONPATH") != cwd or env.get("PYTHONNOUSERSITE") != "1":
+                raise LaneServiceError(f"{name}: a Python service needs cwd, PYTHONPATH = cwd and "
+                                       "PYTHONNOUSERSITE=1")
+            package = os.path.join(cwd, module.split(".")[0])
+            # add. 87 S2b: cwd is a dedicated directory holding only the package; bound as a whole tree
+            if cwd not in trees:
+>               raise LaneServiceError(f"{name}: the dedicated cwd {cwd} must be bound as a whole tree "
+                                       "in trees_sha256")
+E               r1.c3.b4f_lane_services.LaneServiceError: sidecar_K: the dedicated cwd /private/tmp/claude-501/pytest-of-wongdowling/pytest-403/test_ok_s2_compliant_python_sp0/tree must be bound as a whole tree in trees_sha256
+
+r1/c3/b4f_lane_services.py:299: LaneServiceError
+____ test_GAP_s2_one_subdirectory_of_site_packages_satisfies_the_venv_rule _____
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-403/test_GAP_s2_one_subdirectory_o0')
+
+    def test_GAP_s2_one_subdirectory_of_site_packages_satisfies_the_venv_rule(tmp_path):
+        venv, cwd = tmp_path / "venv", tmp_path / "tree"
+        trees = {str(cwd / "r1"): H, str(venv / "lib" / "python3.11" / "site-packages" / "six_only"): H}
+>       LS.validate_specs([py(tmp_path, trees)], production=True)  # torch and the rest are unbound
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+r1/tests/test_local_80_add29_part2.py:77: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+r1/c3/b4f_lane_services.py:259: in validate_specs
+    _production_rules(rendered)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+spec = {'name': 'sidecar_K', 'argv': ['/private/tmp/claude-501/pytest-of-wongdowling/pytest-403/test_GAP_s2_one_subdirectory_o0/venv/bin/python', '-B', '-m', 'r1.c3.serve'], 'port': 18098, 'ready_path': '/ready', ...}
+
+    def _production_rules(spec: Mapping[str, Any]) -> None:
+        """Add. 86 S2/S3: what a production spec must bind, by service kind."""
+        name, argv = spec["name"], spec["argv"]
+        exe = Path(argv[0]).name
+        if exe == "llama-server":  # S3: the -m model file by its digest, verified at start
+            model = _flag_value(argv, "-m")
+            if model is None or not os.path.isabs(model) or model not in spec["files_sha256"]:
+                raise LaneServiceError(f"{name}: llama-server needs one absolute -m model bound in files_sha256")
+            # add. 87 S3a: no other model-loading flag, in any spelling
+            for arg in argv[1:]:
+                flag = arg.split("=", 1)[0]
+                if flag in _LLAMA_MODEL_FLAGS or flag.startswith(_LLAMA_MODEL_PREFIXES):
+                    raise LaneServiceError(f"{name}: llama-server model-loading flag {flag!r} is refused; "
+                                           "only the single bound -m is admitted")
+            return
+        if exe.startswith("python"):  # S2: venv, cwd, PYTHONPATH into the verified tree
+            module = _flag_value(argv, "-m")
+            cwd, env, trees = spec["cwd"], spec["env"], spec["trees_sha256"]
+            if module is None or "-B" not in argv[1:argv.index("-m")] or "-I" in argv:
+                raise LaneServiceError(f"{name}: a Python service runs '<venv python> -B -m <module>'")
+            if cwd is None or env.get("PYTHONPATH") != cwd or env.get("PYTHONNOUSERSITE") != "1":
+                raise LaneServiceError(f"{name}: a Python service needs cwd, PYTHONPATH = cwd and "
+                                       "PYTHONNOUSERSITE=1")
+            package = os.path.join(cwd, module.split(".")[0])
+            # add. 87 S2b: cwd is a dedicated directory holding only the package; bound as a whole tree
+            if cwd not in trees:
+>               raise LaneServiceError(f"{name}: the dedicated cwd {cwd} must be bound as a whole tree "
+                                       "in trees_sha256")
+E               r1.c3.b4f_lane_services.LaneServiceError: sidecar_K: the dedicated cwd /private/tmp/claude-501/pytest-of-wongdowling/pytest-403/test_GAP_s2_one_subdirectory_o0/tree must be bound as a whole tree in trees_sha256
+
+r1/c3/b4f_lane_services.py:299: LaneServiceError
+______ test_note_s2_interpreter_flags_before_m_are_not_restricted[flag0] _______
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-403/test_note_s2_interpreter_flags0')
+flag = ('-E',)
+
+    @pytest.mark.parametrize("flag", [("-E",), ("-X", "pycache_prefix=/tmp/x"), ("-W", "ignore")])
+    def test_note_s2_interpreter_flags_before_m_are_not_restricted(tmp_path, flag):
+>       LS.validate_specs([py(tmp_path, argv_extra=flag)], production=True)
+
+r1/tests/test_local_80_add29_part2.py:82: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+r1/c3/b4f_lane_services.py:259: in validate_specs
+    _production_rules(rendered)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+spec = {'name': 'sidecar_K', 'argv': ['/private/tmp/claude-501/pytest-of-wongdowling/pytest-403/test_note_s2_interpreter_flags0/venv/bin/python', '-B', '-E', '-m', 'r1.c3.serve'], 'port': 18098, 'ready_path': '/ready', ...}
+
+    def _production_rules(spec: Mapping[str, Any]) -> None:
+        """Add. 86 S2/S3: what a production spec must bind, by service kind."""
+        name, argv = spec["name"], spec["argv"]
+        exe = Path(argv[0]).name
+        if exe == "llama-server":  # S3: the -m model file by its digest, verified at start
+            model = _flag_value(argv, "-m")
+            if model is None or not os.path.isabs(model) or model not in spec["files_sha256"]:
+                raise LaneServiceError(f"{name}: llama-server needs one absolute -m model bound in files_sha256")
+            # add. 87 S3a: no other model-loading flag, in any spelling
+            for arg in argv[1:]:
+                flag = arg.split("=", 1)[0]
+                if flag in _LLAMA_MODEL_FLAGS or flag.startswith(_LLAMA_MODEL_PREFIXES):
+                    raise LaneServiceError(f"{name}: llama-server model-loading flag {flag!r} is refused; "
+                                           "only the single bound -m is admitted")
+            return
+        if exe.startswith("python"):  # S2: venv, cwd, PYTHONPATH into the verified tree
+            module = _flag_value(argv, "-m")
+            cwd, env, trees = spec["cwd"], spec["env"], spec["trees_sha256"]
+            if module is None or "-B" not in argv[1:argv.index("-m")] or "-I" in argv:
+                raise LaneServiceError(f"{name}: a Python service runs '<venv python> -B -m <module>'")
+            if cwd is None or env.get("PYTHONPATH") != cwd or env.get("PYTHONNOUSERSITE") != "1":
+                raise LaneServiceError(f"{name}: a Python service needs cwd, PYTHONPATH = cwd and "
+                                       "PYTHONNOUSERSITE=1")
+            package = os.path.join(cwd, module.split(".")[0])
+            # add. 87 S2b: cwd is a dedicated directory holding only the package; bound as a whole tree
+            if cwd not in trees:
+>               raise LaneServiceError(f"{name}: the dedicated cwd {cwd} must be bound as a whole tree "
+                                       "in trees_sha256")
+E               r1.c3.b4f_lane_services.LaneServiceError: sidecar_K: the dedicated cwd /private/tmp/claude-501/pytest-of-wongdowling/pytest-403/test_note_s2_interpreter_flags0/tree must be bound as a whole tree in trees_sha256
+
+r1/c3/b4f_lane_services.py:299: LaneServiceError
+______ test_note_s2_interpreter_flags_before_m_are_not_restricted[flag1] _______
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-403/test_note_s2_interpreter_flags1')
+flag = ('-X', 'pycache_prefix=/tmp/x')
+
+    @pytest.mark.parametrize("flag", [("-E",), ("-X", "pycache_prefix=/tmp/x"), ("-W", "ignore")])
+    def test_note_s2_interpreter_flags_before_m_are_not_restricted(tmp_path, flag):
+>       LS.validate_specs([py(tmp_path, argv_extra=flag)], production=True)
+
+r1/tests/test_local_80_add29_part2.py:82: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+r1/c3/b4f_lane_services.py:259: in validate_specs
+    _production_rules(rendered)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+spec = {'name': 'sidecar_K', 'argv': ['/private/tmp/claude-501/pytest-of-wongdowling/pytest-403/test_note_s2_interpreter_flag...env/bin/python', '-B', '-X', 'pycache_prefix=/tmp/x', '-m', 'r1.c3.serve'], 'port': 18098, 'ready_path': '/ready', ...}
+
+    def _production_rules(spec: Mapping[str, Any]) -> None:
+        """Add. 86 S2/S3: what a production spec must bind, by service kind."""
+        name, argv = spec["name"], spec["argv"]
+        exe = Path(argv[0]).name
+        if exe == "llama-server":  # S3: the -m model file by its digest, verified at start
+            model = _flag_value(argv, "-m")
+            if model is None or not os.path.isabs(model) or model not in spec["files_sha256"]:
+                raise LaneServiceError(f"{name}: llama-server needs one absolute -m model bound in files_sha256")
+            # add. 87 S3a: no other model-loading flag, in any spelling
+            for arg in argv[1:]:
+                flag = arg.split("=", 1)[0]
+                if flag in _LLAMA_MODEL_FLAGS or flag.startswith(_LLAMA_MODEL_PREFIXES):
+                    raise LaneServiceError(f"{name}: llama-server model-loading flag {flag!r} is refused; "
+                                           "only the single bound -m is admitted")
+            return
+        if exe.startswith("python"):  # S2: venv, cwd, PYTHONPATH into the verified tree
+            module = _flag_value(argv, "-m")
+            cwd, env, trees = spec["cwd"], spec["env"], spec["trees_sha256"]
+            if module is None or "-B" not in argv[1:argv.index("-m")] or "-I" in argv:
+                raise LaneServiceError(f"{name}: a Python service runs '<venv python> -B -m <module>'")
+            if cwd is None or env.get("PYTHONPATH") != cwd or env.get("PYTHONNOUSERSITE") != "1":
+                raise LaneServiceError(f"{name}: a Python service needs cwd, PYTHONPATH = cwd and "
+                                       "PYTHONNOUSERSITE=1")
+            package = os.path.join(cwd, module.split(".")[0])
+            # add. 87 S2b: cwd is a dedicated directory holding only the package; bound as a whole tree
+            if cwd not in trees:
+>               raise LaneServiceError(f"{name}: the dedicated cwd {cwd} must be bound as a whole tree "
+                                       "in trees_sha256")
+E               r1.c3.b4f_lane_services.LaneServiceError: sidecar_K: the dedicated cwd /private/tmp/claude-501/pytest-of-wongdowling/pytest-403/test_note_s2_interpreter_flags1/tree must be bound as a whole tree in trees_sha256
+
+r1/c3/b4f_lane_services.py:299: LaneServiceError
+______ test_note_s2_interpreter_flags_before_m_are_not_restricted[flag2] _______
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-403/test_note_s2_interpreter_flags2')
+flag = ('-W', 'ignore')
+
+    @pytest.mark.parametrize("flag", [("-E",), ("-X", "pycache_prefix=/tmp/x"), ("-W", "ignore")])
+    def test_note_s2_interpreter_flags_before_m_are_not_restricted(tmp_path, flag):
+>       LS.validate_specs([py(tmp_path, argv_extra=flag)], production=True)
+
+r1/tests/test_local_80_add29_part2.py:82: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+r1/c3/b4f_lane_services.py:259: in validate_specs
+    _production_rules(rendered)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+spec = {'name': 'sidecar_K', 'argv': ['/private/tmp/claude-501/pytest-of-wongdowling/pytest-403/test_note_s2_interpreter_flags2/venv/bin/python', '-B', '-W', 'ignore', '-m', 'r1.c3.serve'], 'port': 18098, 'ready_path': '/ready', ...}
+
+    def _production_rules(spec: Mapping[str, Any]) -> None:
+        """Add. 86 S2/S3: what a production spec must bind, by service kind."""
+        name, argv = spec["name"], spec["argv"]
+        exe = Path(argv[0]).name
+        if exe == "llama-server":  # S3: the -m model file by its digest, verified at start
+            model = _flag_value(argv, "-m")
+            if model is None or not os.path.isabs(model) or model not in spec["files_sha256"]:
+                raise LaneServiceError(f"{name}: llama-server needs one absolute -m model bound in files_sha256")
+            # add. 87 S3a: no other model-loading flag, in any spelling
+            for arg in argv[1:]:
+                flag = arg.split("=", 1)[0]
+                if flag in _LLAMA_MODEL_FLAGS or flag.startswith(_LLAMA_MODEL_PREFIXES):
+                    raise LaneServiceError(f"{name}: llama-server model-loading flag {flag!r} is refused; "
+                                           "only the single bound -m is admitted")
+            return
+        if exe.startswith("python"):  # S2: venv, cwd, PYTHONPATH into the verified tree
+            module = _flag_value(argv, "-m")
+            cwd, env, trees = spec["cwd"], spec["env"], spec["trees_sha256"]
+            if module is None or "-B" not in argv[1:argv.index("-m")] or "-I" in argv:
+                raise LaneServiceError(f"{name}: a Python service runs '<venv python> -B -m <module>'")
+            if cwd is None or env.get("PYTHONPATH") != cwd or env.get("PYTHONNOUSERSITE") != "1":
+                raise LaneServiceError(f"{name}: a Python service needs cwd, PYTHONPATH = cwd and "
+                                       "PYTHONNOUSERSITE=1")
+            package = os.path.join(cwd, module.split(".")[0])
+            # add. 87 S2b: cwd is a dedicated directory holding only the package; bound as a whole tree
+            if cwd not in trees:
+>               raise LaneServiceError(f"{name}: the dedicated cwd {cwd} must be bound as a whole tree "
+                                       "in trees_sha256")
+E               r1.c3.b4f_lane_services.LaneServiceError: sidecar_K: the dedicated cwd /private/tmp/claude-501/pytest-of-wongdowling/pytest-403/test_note_s2_interpreter_flags2/tree must be bound as a whole tree in trees_sha256
+
+r1/c3/b4f_lane_services.py:299: LaneServiceError
+______________ test_note_s2_inherited_environment_is_not_filtered ______________
+
+    def test_note_s2_inherited_environment_is_not_filtered():
+        """``_start_one`` builds ``dict(os.environ, **spec env, CUDA_VISIBLE_DEVICES=uuid)``; the forbidden
+        names are refused only in the spec, so the wrapper's own PYTHONHOME/LD_PRELOAD would pass through."""
+        src = Path(LS.__file__).read_text()
+>       assert 'env = dict(os.environ, **spec.get("env", {}), CUDA_VISIBLE_DEVICES=uuid)' in src
+E       assert 'env = dict(os.environ, **spec.get("env", {}), CUDA_VISIBLE_DEVICES=uuid)' in '"""§4F lane GPU services (compute/20261219-75 addendum 82 C9). Inactive until launch.\n\nThe processes that use the GPU for one unit, the llama-server proposer and the Kev K/P sidecars,\nrun on the lane\'s card only. The job wrapper starts them **inside the lease**: in the\n``acquire_card`` callback of ``LaneSession.acquire``, after the lease entry exists and\n``CUDA_VISIBLE_DEVICES`` is the UUID the binder returned, and before ``acquisition`` is journaled.\nFor each configured service, in order:\n\n* argv is the launch-config list (no shell); the environment is the wrapper\'s own with\n  ``CUDA_VISIBLE_DEVICES`` set to the bound UUID; the process gets its own session (process group);\n* readiness: a TCP connect to ``127.0.0.1:<port>`` and, when ``ready_path`` is given, an HTTP GET\n  answering 200, within ``ready_timeout_s``; the process must still be alive;\n* ``/proc/<pid>/environ`` must hold exactly one ``CUDA_VISIBLE_DEVICES=`` entry, equal to the bound\n  UUID (the check ``a4_run.py`` makes for §4A);\n* argv[0] is hashed and must equal ``exe_sha256`` when the spec pins it.\n\nA failed start stops everything already started and raises; ``acquire`` then removes the lease and...tonic()\n        while any(_group_alive(int(r["pgid"])) for r in live) and time.monotonic() - t0 < wait_s:\n            time.sleep(0.05)\n    for r in targets:\n        results.append({"name": r["name"], "action": "signalled",\n                        "group_gone": not _group_alive(int(r["pgid"]))})\n    ok = bool(rec["services"])  # add. 86 R11: an empty record is never an all-clear\n    for row, res in ((row, next(x for x in results if x["name"] == row["name"]))\n                     for row in rec["services"]):\n        closed = not _port_open(int(row["port"]))\n        res["port_closed"] = closed\n        gone = res.get("group_gone", True)\n        if row["name"] in unknown:\n            ok = False  # state stays as recorded; the lease stays (Coordinator decides)\n        elif gone and closed:\n            if row.get("state") != "spawn_failed":\n                row["state"] = "stopped"\n                row.setdefault("stopped_by", "stop_from_record")\n        else:\n            ok = False\n    _write_json_durably(path, rec)\n    return {"record": str(path), "all_stopped": ok, "services": results,\n            "empty_record": not rec["services"], "rows_without_pid": unknown}\n'
+
+r1/tests/test_local_80_add29_part2.py:115: AssertionError
+=============================== warnings summary ===============================
+../../card40-venv/venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+  /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/card40-venv/venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED r1/tests/test_local_80_add29_part2.py::test_ok_s1_placeholder_refused_anywhere_in_a_spec[argv]
+PASSED r1/tests/test_local_80_add29_part2.py::test_ok_s1_placeholder_refused_anywhere_in_a_spec[env]
+PASSED r1/tests/test_local_80_add29_part2.py::test_ok_s1_placeholder_refused_anywhere_in_a_spec[ready_path]
+PASSED r1/tests/test_local_80_add29_part2.py::test_ok_s3_bound_model_passes_and_unbound_model_refused
+PASSED r1/tests/test_local_80_add29_part2.py::test_GAP_s2_a_top_level_module_in_cwd_shadows_an_import_and_is_outside_every_bound_tree
+PASSED r1/tests/test_local_80_add29_part2.py::test_ok_s2_tree_digest_sees_pycache_and_mode
+PASSED r1/tests/test_local_80_add29_part2.py::test_ok_n8_stop_bound_fits_the_primary_half
+FAILED r1/tests/test_local_80_add29_part2.py::test_GAP_s3_other_model_flags_pass_the_production_rule[extra0]
+FAILED r1/tests/test_local_80_add29_part2.py::test_GAP_s3_other_model_flags_pass_the_production_rule[extra1]
+FAILED r1/tests/test_local_80_add29_part2.py::test_GAP_s3_other_model_flags_pass_the_production_rule[extra2]
+FAILED r1/tests/test_local_80_add29_part2.py::test_GAP_s3_other_model_flags_pass_the_production_rule[extra3]
+FAILED r1/tests/test_local_80_add29_part2.py::test_GAP_s3_other_model_flags_pass_the_production_rule[extra4]
+FAILED r1/tests/test_local_80_add29_part2.py::test_ok_s2_compliant_python_spec_passes
+FAILED r1/tests/test_local_80_add29_part2.py::test_GAP_s2_one_subdirectory_of_site_packages_satisfies_the_venv_rule
+FAILED r1/tests/test_local_80_add29_part2.py::test_note_s2_interpreter_flags_before_m_are_not_restricted[flag0]
+FAILED r1/tests/test_local_80_add29_part2.py::test_note_s2_interpreter_flags_before_m_are_not_restricted[flag1]
+FAILED r1/tests/test_local_80_add29_part2.py::test_note_s2_interpreter_flags_before_m_are_not_restricted[flag2]
+FAILED r1/tests/test_local_80_add29_part2.py::test_note_s2_inherited_environment_is_not_filtered
+=================== 11 failed, 7 passed, 1 warning in 0.27s ====================
+rc=1

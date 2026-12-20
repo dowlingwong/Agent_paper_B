@@ -1,0 +1,16 @@
+#!/bin/zsh
+# Print the b4f code digests at an exported tip, its git tree id, and the Local test-set summary lines. Read-only.
+set -u
+SHA="$1"
+W=/Users/wongdowling/Documents/agent_paper_B-workers/local
+S="$W/.scratch"
+TIP="$S/local-80-add24/tip-$SHA"
+( cd "$TIP" && shasum -a 256 r1/c3/b4f_executor.py r1/c3/b4f_lane_services.py r1/c3/b4f_proposals.py r1/c3/b4f_runner.py \
+    r1/tests/test_b4f_lane_services.py r1/tests/test_b4f_option_b_live.py r1/tests/test_b4f_proposals.py \
+    tools/b4f_job_wrapper.py tools/b4f_tree_digest.py tools/b4f_lane_services_stop.py r1/c3/b4f_lane.py \
+    r1/c3/b4f_lane_launch.py r1/c3/bc_lease_guard.py r1/c3/b4f_analysis.py r1/c3/a4_campaign_runner.py )
+git -C "$W" rev-parse "$SHA^{tree}"
+for f in "$S/local-80-add24/out-$SHA/independent-tests.log" "$S/local-80-add26/out-$SHA/add26-independent.log" \
+         "$S/local-80-add27/out-$SHA/add27-independent.log" "$S/local-80-add28/out-$SHA/add28-independent.log"; do
+  grep -E '^=+ .*(passed|failed)' "$f"
+done

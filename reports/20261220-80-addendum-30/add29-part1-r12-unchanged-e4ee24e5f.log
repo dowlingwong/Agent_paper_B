@@ -1,0 +1,410 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.12.8, pytest-9.2.0, pluggy-1.7.0 -- /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/card40-venv/venv/bin/python
+rootdir: /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/local-80-add24/tip-e4ee24e5f22a2c0159a075efe7d5bbbef9c620ed
+configfile: pyproject.toml
+plugins: anyio-4.14.2, langsmith-0.8.3
+collecting ... collected 12 items
+
+r1/tests/test_local_80_add29_independent.py::test_harness_default_policy_retries_transport_loss PASSED [  8%]
+r1/tests/test_local_80_add29_independent.py::test_FINDING_r12_one_transient_loss_on_call_1_ends_the_arm_as_a_scientific_budget_stop[503] FAILED [ 16%]
+r1/tests/test_local_80_add29_independent.py::test_FINDING_r12_one_transient_loss_on_call_1_ends_the_arm_as_a_scientific_budget_stop[reset] FAILED [ 25%]
+r1/tests/test_local_80_add29_independent.py::test_contrast_r12_same_loss_without_the_harness_retry_is_retryable_infrastructure[503] PASSED [ 33%]
+r1/tests/test_local_80_add29_independent.py::test_contrast_r12_same_loss_without_the_harness_retry_is_retryable_infrastructure[reset] PASSED [ 41%]
+r1/tests/test_local_80_add29_independent.py::test_FINDING_r12_a_retry_on_call_1_or_2_never_fits_whatever_the_token_use[1-0] FAILED [ 50%]
+r1/tests/test_local_80_add29_independent.py::test_FINDING_r12_a_retry_on_call_1_or_2_never_fits_whatever_the_token_use[2000-100] FAILED [ 58%]
+r1/tests/test_local_80_add29_independent.py::test_FINDING_r12_a_retry_on_call_1_or_2_never_fits_whatever_the_token_use[6000-400] FAILED [ 66%]
+r1/tests/test_local_80_add29_independent.py::test_FINDING_r12_a_retry_on_call_1_or_2_never_fits_whatever_the_token_use[24000-800] FAILED [ 75%]
+r1/tests/test_local_80_add29_independent.py::test_FINDING_r12_slack_for_one_retry_needs_two_cheap_or_many_typical_calls PASSED [ 83%]
+r1/tests/test_local_80_add29_independent.py::test_FINDING_r12_a_budget_stop_terminal_is_not_eligible PASSED [ 91%]
+r1/tests/test_local_80_add29_independent.py::test_ok_accounting_of_the_refused_retry_reconciles FAILED [100%]
+
+=================================== FAILURES ===================================
+_ test_FINDING_r12_one_transient_loss_on_call_1_ends_the_arm_as_a_scientific_budget_stop[503] _
+
+loss = '503'
+
+    @pytest.mark.parametrize("loss", ["503", "reset"])
+    def test_FINDING_r12_one_transient_loss_on_call_1_ends_the_arm_as_a_scientific_budget_stop(loss):
+        res = P.SendReservation()
+        c, sink = chat(res)
+        MODE["script"] = [loss]  # one transient loss, then the server answers
+        with pytest.raises(R4.BudgetStop) as ei:
+>           one_call(c)
+
+r1/tests/test_local_80_add29_independent.py:80: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+r1/tests/test_local_80_add29_independent.py:67: in one_call
+    return invoke_with_retry(lambda: c.invoke([HumanMessage(content="hi")]), policy, sleep=lambda s: None)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../local-80-final/wt2/src/autoresearch/llm/transport_retry.py:146: in invoke_with_retry
+    result = call()
+             ^^^^^^
+r1/tests/test_local_80_add29_independent.py:67: in <lambda>
+    return invoke_with_retry(lambda: c.invoke([HumanMessage(content="hi")]), policy, sleep=lambda s: None)
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+r1/c3/b4f_proposals.py:441: in invoke
+    self._reservation.reserve()  # BudgetStop before anything is sent when it does not fit
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <r1.c3.b4f_proposals.SendReservation object at 0x10f0bc770>
+
+    def reserve(self):
+        if self.completed >= CALLS:
+            self.refusals += 1
+            self.last_refusal = "calls_exhausted"
+            from r1.c3.a4_campaign_runner import BudgetStop
+            raise BudgetStop("proposal_send_reservation")
+        if self.spent_ns + WORST_SEND_NS * (CALLS - self.completed) > ARM_BUDGET_NS:
+            check(self.open_sends >= 1)  # the invariant: a first send always fits
+            self.refusals += 1
+            self.refused_retries += 1
+            self.last_refusal = "retry"
+>           raise RefusedRetry(self.snapshot())
+E           r1.c3.b4f_proposals.RefusedRetry: proposal_send_reservation refused a retry after a transport loss
+
+r1/c3/b4f_proposals.py:94: RefusedRetry
+----------------------------- Captured stderr call -----------------------------
+2026-12-20T05:26:43 [INFO] langchain_openai.chat_models._client_utils: langchain-openai detected HTTP_PROXY, HTTPS_PROXY, ALL_PROXY, http_proxy, https_proxy, all_proxy and no explicit `http_socket_options` / `http_client` / `http_async_client` / `openai_proxy`; skipping the custom `httpx` transport so httpx's env-proxy auto-detection applies. Pass `http_socket_options=[...]` to opt back into kernel-level TCP keepalive tuning on top of the env proxy.
+2026-12-20T05:26:44 [INFO] httpx: HTTP Request: POST http://127.0.0.1:9/v1/chat/completions "HTTP/1.1 503 Service Unavailable"
+------------------------------ Captured log call -------------------------------
+INFO     langchain_openai.chat_models._client_utils:_client_utils.py:282 langchain-openai detected HTTP_PROXY, HTTPS_PROXY, ALL_PROXY, http_proxy, https_proxy, all_proxy and no explicit `http_socket_options` / `http_client` / `http_async_client` / `openai_proxy`; skipping the custom `httpx` transport so httpx's env-proxy auto-detection applies. Pass `http_socket_options=[...]` to opt back into kernel-level TCP keepalive tuning on top of the env proxy.
+INFO     httpx:_client.py:1025 HTTP Request: POST http://127.0.0.1:9/v1/chat/completions "HTTP/1.1 503 Service Unavailable"
+_ test_FINDING_r12_one_transient_loss_on_call_1_ends_the_arm_as_a_scientific_budget_stop[reset] _
+
+loss = 'reset'
+
+    @pytest.mark.parametrize("loss", ["503", "reset"])
+    def test_FINDING_r12_one_transient_loss_on_call_1_ends_the_arm_as_a_scientific_budget_stop(loss):
+        res = P.SendReservation()
+        c, sink = chat(res)
+        MODE["script"] = [loss]  # one transient loss, then the server answers
+        with pytest.raises(R4.BudgetStop) as ei:
+>           one_call(c)
+
+r1/tests/test_local_80_add29_independent.py:80: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+r1/tests/test_local_80_add29_independent.py:67: in one_call
+    return invoke_with_retry(lambda: c.invoke([HumanMessage(content="hi")]), policy, sleep=lambda s: None)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../local-80-final/wt2/src/autoresearch/llm/transport_retry.py:146: in invoke_with_retry
+    result = call()
+             ^^^^^^
+r1/tests/test_local_80_add29_independent.py:67: in <lambda>
+    return invoke_with_retry(lambda: c.invoke([HumanMessage(content="hi")]), policy, sleep=lambda s: None)
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+r1/c3/b4f_proposals.py:441: in invoke
+    self._reservation.reserve()  # BudgetStop before anything is sent when it does not fit
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <r1.c3.b4f_proposals.SendReservation object at 0x10fc8c8f0>
+
+    def reserve(self):
+        if self.completed >= CALLS:
+            self.refusals += 1
+            self.last_refusal = "calls_exhausted"
+            from r1.c3.a4_campaign_runner import BudgetStop
+            raise BudgetStop("proposal_send_reservation")
+        if self.spent_ns + WORST_SEND_NS * (CALLS - self.completed) > ARM_BUDGET_NS:
+            check(self.open_sends >= 1)  # the invariant: a first send always fits
+            self.refusals += 1
+            self.refused_retries += 1
+            self.last_refusal = "retry"
+>           raise RefusedRetry(self.snapshot())
+E           r1.c3.b4f_proposals.RefusedRetry: proposal_send_reservation refused a retry after a transport loss
+
+r1/c3/b4f_proposals.py:94: RefusedRetry
+_ test_FINDING_r12_a_retry_on_call_1_or_2_never_fits_whatever_the_token_use[1-0] _
+
+x = 1, y = 0
+
+    @pytest.mark.parametrize("x,y", [(1, 0), (2000, 100), (6000, 400), (24000, 800)])
+    def test_FINDING_r12_a_retry_on_call_1_or_2_never_fits_whatever_the_token_use(x, y):
+        res = P.SendReservation()
+        MODE.update(x=x, y=y)
+        c, sink = chat(res)
+        one_call(c)  # call 1 answered at (x, y)
+        MODE["script"] = ["503"]
+        with pytest.raises(R4.BudgetStop):
+>           one_call(c)  # call 2: one transient loss
+            ^^^^^^^^^^^
+
+r1/tests/test_local_80_add29_independent.py:106: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+r1/tests/test_local_80_add29_independent.py:67: in one_call
+    return invoke_with_retry(lambda: c.invoke([HumanMessage(content="hi")]), policy, sleep=lambda s: None)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../local-80-final/wt2/src/autoresearch/llm/transport_retry.py:146: in invoke_with_retry
+    result = call()
+             ^^^^^^
+r1/tests/test_local_80_add29_independent.py:67: in <lambda>
+    return invoke_with_retry(lambda: c.invoke([HumanMessage(content="hi")]), policy, sleep=lambda s: None)
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+r1/c3/b4f_proposals.py:441: in invoke
+    self._reservation.reserve()  # BudgetStop before anything is sent when it does not fit
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <r1.c3.b4f_proposals.SendReservation object at 0x10fdf1af0>
+
+    def reserve(self):
+        if self.completed >= CALLS:
+            self.refusals += 1
+            self.last_refusal = "calls_exhausted"
+            from r1.c3.a4_campaign_runner import BudgetStop
+            raise BudgetStop("proposal_send_reservation")
+        if self.spent_ns + WORST_SEND_NS * (CALLS - self.completed) > ARM_BUDGET_NS:
+            check(self.open_sends >= 1)  # the invariant: a first send always fits
+            self.refusals += 1
+            self.refused_retries += 1
+            self.last_refusal = "retry"
+>           raise RefusedRetry(self.snapshot())
+E           r1.c3.b4f_proposals.RefusedRetry: proposal_send_reservation refused a retry after a transport loss
+
+r1/c3/b4f_proposals.py:94: RefusedRetry
+----------------------------- Captured stderr call -----------------------------
+2026-12-20T05:26:44 [INFO] httpx: HTTP Request: POST http://127.0.0.1:9/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-20T05:26:44 [INFO] httpx: HTTP Request: POST http://127.0.0.1:9/v1/chat/completions "HTTP/1.1 503 Service Unavailable"
+------------------------------ Captured log call -------------------------------
+INFO     httpx:_client.py:1025 HTTP Request: POST http://127.0.0.1:9/v1/chat/completions "HTTP/1.1 200 OK"
+INFO     httpx:_client.py:1025 HTTP Request: POST http://127.0.0.1:9/v1/chat/completions "HTTP/1.1 503 Service Unavailable"
+_ test_FINDING_r12_a_retry_on_call_1_or_2_never_fits_whatever_the_token_use[2000-100] _
+
+x = 2000, y = 100
+
+    @pytest.mark.parametrize("x,y", [(1, 0), (2000, 100), (6000, 400), (24000, 800)])
+    def test_FINDING_r12_a_retry_on_call_1_or_2_never_fits_whatever_the_token_use(x, y):
+        res = P.SendReservation()
+        MODE.update(x=x, y=y)
+        c, sink = chat(res)
+        one_call(c)  # call 1 answered at (x, y)
+        MODE["script"] = ["503"]
+        with pytest.raises(R4.BudgetStop):
+>           one_call(c)  # call 2: one transient loss
+            ^^^^^^^^^^^
+
+r1/tests/test_local_80_add29_independent.py:106: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+r1/tests/test_local_80_add29_independent.py:67: in one_call
+    return invoke_with_retry(lambda: c.invoke([HumanMessage(content="hi")]), policy, sleep=lambda s: None)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../local-80-final/wt2/src/autoresearch/llm/transport_retry.py:146: in invoke_with_retry
+    result = call()
+             ^^^^^^
+r1/tests/test_local_80_add29_independent.py:67: in <lambda>
+    return invoke_with_retry(lambda: c.invoke([HumanMessage(content="hi")]), policy, sleep=lambda s: None)
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+r1/c3/b4f_proposals.py:441: in invoke
+    self._reservation.reserve()  # BudgetStop before anything is sent when it does not fit
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <r1.c3.b4f_proposals.SendReservation object at 0x10f94aae0>
+
+    def reserve(self):
+        if self.completed >= CALLS:
+            self.refusals += 1
+            self.last_refusal = "calls_exhausted"
+            from r1.c3.a4_campaign_runner import BudgetStop
+            raise BudgetStop("proposal_send_reservation")
+        if self.spent_ns + WORST_SEND_NS * (CALLS - self.completed) > ARM_BUDGET_NS:
+            check(self.open_sends >= 1)  # the invariant: a first send always fits
+            self.refusals += 1
+            self.refused_retries += 1
+            self.last_refusal = "retry"
+>           raise RefusedRetry(self.snapshot())
+E           r1.c3.b4f_proposals.RefusedRetry: proposal_send_reservation refused a retry after a transport loss
+
+r1/c3/b4f_proposals.py:94: RefusedRetry
+----------------------------- Captured stderr call -----------------------------
+2026-12-20T05:26:44 [INFO] httpx: HTTP Request: POST http://127.0.0.1:9/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-20T05:26:44 [INFO] httpx: HTTP Request: POST http://127.0.0.1:9/v1/chat/completions "HTTP/1.1 503 Service Unavailable"
+------------------------------ Captured log call -------------------------------
+INFO     httpx:_client.py:1025 HTTP Request: POST http://127.0.0.1:9/v1/chat/completions "HTTP/1.1 200 OK"
+INFO     httpx:_client.py:1025 HTTP Request: POST http://127.0.0.1:9/v1/chat/completions "HTTP/1.1 503 Service Unavailable"
+_ test_FINDING_r12_a_retry_on_call_1_or_2_never_fits_whatever_the_token_use[6000-400] _
+
+x = 6000, y = 400
+
+    @pytest.mark.parametrize("x,y", [(1, 0), (2000, 100), (6000, 400), (24000, 800)])
+    def test_FINDING_r12_a_retry_on_call_1_or_2_never_fits_whatever_the_token_use(x, y):
+        res = P.SendReservation()
+        MODE.update(x=x, y=y)
+        c, sink = chat(res)
+        one_call(c)  # call 1 answered at (x, y)
+        MODE["script"] = ["503"]
+        with pytest.raises(R4.BudgetStop):
+>           one_call(c)  # call 2: one transient loss
+            ^^^^^^^^^^^
+
+r1/tests/test_local_80_add29_independent.py:106: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+r1/tests/test_local_80_add29_independent.py:67: in one_call
+    return invoke_with_retry(lambda: c.invoke([HumanMessage(content="hi")]), policy, sleep=lambda s: None)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../local-80-final/wt2/src/autoresearch/llm/transport_retry.py:146: in invoke_with_retry
+    result = call()
+             ^^^^^^
+r1/tests/test_local_80_add29_independent.py:67: in <lambda>
+    return invoke_with_retry(lambda: c.invoke([HumanMessage(content="hi")]), policy, sleep=lambda s: None)
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+r1/c3/b4f_proposals.py:441: in invoke
+    self._reservation.reserve()  # BudgetStop before anything is sent when it does not fit
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <r1.c3.b4f_proposals.SendReservation object at 0x10fc8eab0>
+
+    def reserve(self):
+        if self.completed >= CALLS:
+            self.refusals += 1
+            self.last_refusal = "calls_exhausted"
+            from r1.c3.a4_campaign_runner import BudgetStop
+            raise BudgetStop("proposal_send_reservation")
+        if self.spent_ns + WORST_SEND_NS * (CALLS - self.completed) > ARM_BUDGET_NS:
+            check(self.open_sends >= 1)  # the invariant: a first send always fits
+            self.refusals += 1
+            self.refused_retries += 1
+            self.last_refusal = "retry"
+>           raise RefusedRetry(self.snapshot())
+E           r1.c3.b4f_proposals.RefusedRetry: proposal_send_reservation refused a retry after a transport loss
+
+r1/c3/b4f_proposals.py:94: RefusedRetry
+----------------------------- Captured stderr call -----------------------------
+2026-12-20T05:26:44 [INFO] httpx: HTTP Request: POST http://127.0.0.1:9/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-20T05:26:44 [INFO] httpx: HTTP Request: POST http://127.0.0.1:9/v1/chat/completions "HTTP/1.1 503 Service Unavailable"
+------------------------------ Captured log call -------------------------------
+INFO     httpx:_client.py:1025 HTTP Request: POST http://127.0.0.1:9/v1/chat/completions "HTTP/1.1 200 OK"
+INFO     httpx:_client.py:1025 HTTP Request: POST http://127.0.0.1:9/v1/chat/completions "HTTP/1.1 503 Service Unavailable"
+_ test_FINDING_r12_a_retry_on_call_1_or_2_never_fits_whatever_the_token_use[24000-800] _
+
+x = 24000, y = 800
+
+    @pytest.mark.parametrize("x,y", [(1, 0), (2000, 100), (6000, 400), (24000, 800)])
+    def test_FINDING_r12_a_retry_on_call_1_or_2_never_fits_whatever_the_token_use(x, y):
+        res = P.SendReservation()
+        MODE.update(x=x, y=y)
+        c, sink = chat(res)
+        one_call(c)  # call 1 answered at (x, y)
+        MODE["script"] = ["503"]
+        with pytest.raises(R4.BudgetStop):
+>           one_call(c)  # call 2: one transient loss
+            ^^^^^^^^^^^
+
+r1/tests/test_local_80_add29_independent.py:106: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+r1/tests/test_local_80_add29_independent.py:67: in one_call
+    return invoke_with_retry(lambda: c.invoke([HumanMessage(content="hi")]), policy, sleep=lambda s: None)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../local-80-final/wt2/src/autoresearch/llm/transport_retry.py:146: in invoke_with_retry
+    result = call()
+             ^^^^^^
+r1/tests/test_local_80_add29_independent.py:67: in <lambda>
+    return invoke_with_retry(lambda: c.invoke([HumanMessage(content="hi")]), policy, sleep=lambda s: None)
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+r1/c3/b4f_proposals.py:441: in invoke
+    self._reservation.reserve()  # BudgetStop before anything is sent when it does not fit
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <r1.c3.b4f_proposals.SendReservation object at 0x10fdf0710>
+
+    def reserve(self):
+        if self.completed >= CALLS:
+            self.refusals += 1
+            self.last_refusal = "calls_exhausted"
+            from r1.c3.a4_campaign_runner import BudgetStop
+            raise BudgetStop("proposal_send_reservation")
+        if self.spent_ns + WORST_SEND_NS * (CALLS - self.completed) > ARM_BUDGET_NS:
+            check(self.open_sends >= 1)  # the invariant: a first send always fits
+            self.refusals += 1
+            self.refused_retries += 1
+            self.last_refusal = "retry"
+>           raise RefusedRetry(self.snapshot())
+E           r1.c3.b4f_proposals.RefusedRetry: proposal_send_reservation refused a retry after a transport loss
+
+r1/c3/b4f_proposals.py:94: RefusedRetry
+----------------------------- Captured stderr call -----------------------------
+2026-12-20T05:26:44 [INFO] httpx: HTTP Request: POST http://127.0.0.1:9/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-20T05:26:44 [INFO] httpx: HTTP Request: POST http://127.0.0.1:9/v1/chat/completions "HTTP/1.1 503 Service Unavailable"
+------------------------------ Captured log call -------------------------------
+INFO     httpx:_client.py:1025 HTTP Request: POST http://127.0.0.1:9/v1/chat/completions "HTTP/1.1 200 OK"
+INFO     httpx:_client.py:1025 HTTP Request: POST http://127.0.0.1:9/v1/chat/completions "HTTP/1.1 503 Service Unavailable"
+______________ test_ok_accounting_of_the_refused_retry_reconciles ______________
+
+    def test_ok_accounting_of_the_refused_retry_reconciles():
+        res = P.SendReservation()
+        c, sink = chat(res)
+        MODE["script"] = ["503"]
+        with pytest.raises(R4.BudgetStop):
+>           one_call(c)
+
+r1/tests/test_local_80_add29_independent.py:135: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+r1/tests/test_local_80_add29_independent.py:67: in one_call
+    return invoke_with_retry(lambda: c.invoke([HumanMessage(content="hi")]), policy, sleep=lambda s: None)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../local-80-final/wt2/src/autoresearch/llm/transport_retry.py:146: in invoke_with_retry
+    result = call()
+             ^^^^^^
+r1/tests/test_local_80_add29_independent.py:67: in <lambda>
+    return invoke_with_retry(lambda: c.invoke([HumanMessage(content="hi")]), policy, sleep=lambda s: None)
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+r1/c3/b4f_proposals.py:441: in invoke
+    self._reservation.reserve()  # BudgetStop before anything is sent when it does not fit
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <r1.c3.b4f_proposals.SendReservation object at 0x10fd81040>
+
+    def reserve(self):
+        if self.completed >= CALLS:
+            self.refusals += 1
+            self.last_refusal = "calls_exhausted"
+            from r1.c3.a4_campaign_runner import BudgetStop
+            raise BudgetStop("proposal_send_reservation")
+        if self.spent_ns + WORST_SEND_NS * (CALLS - self.completed) > ARM_BUDGET_NS:
+            check(self.open_sends >= 1)  # the invariant: a first send always fits
+            self.refusals += 1
+            self.refused_retries += 1
+            self.last_refusal = "retry"
+>           raise RefusedRetry(self.snapshot())
+E           r1.c3.b4f_proposals.RefusedRetry: proposal_send_reservation refused a retry after a transport loss
+
+r1/c3/b4f_proposals.py:94: RefusedRetry
+----------------------------- Captured stderr call -----------------------------
+2026-12-20T05:26:44 [INFO] httpx: HTTP Request: POST http://127.0.0.1:9/v1/chat/completions "HTTP/1.1 503 Service Unavailable"
+------------------------------ Captured log call -------------------------------
+INFO     httpx:_client.py:1025 HTTP Request: POST http://127.0.0.1:9/v1/chat/completions "HTTP/1.1 503 Service Unavailable"
+=============================== warnings summary ===============================
+../../card40-venv/venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+  /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/card40-venv/venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+==================================== PASSES ====================================
+_ test_contrast_r12_same_loss_without_the_harness_retry_is_retryable_infrastructure[503] _
+----------------------------- Captured stderr call -----------------------------
+2026-12-20T05:26:44 [INFO] httpx: HTTP Request: POST http://127.0.0.1:9/v1/chat/completions "HTTP/1.1 503 Service Unavailable"
+------------------------------ Captured log call -------------------------------
+INFO     httpx:_client.py:1025 HTTP Request: POST http://127.0.0.1:9/v1/chat/completions "HTTP/1.1 503 Service Unavailable"
+=========================== short test summary info ============================
+PASSED r1/tests/test_local_80_add29_independent.py::test_harness_default_policy_retries_transport_loss
+PASSED r1/tests/test_local_80_add29_independent.py::test_contrast_r12_same_loss_without_the_harness_retry_is_retryable_infrastructure[503]
+PASSED r1/tests/test_local_80_add29_independent.py::test_contrast_r12_same_loss_without_the_harness_retry_is_retryable_infrastructure[reset]
+PASSED r1/tests/test_local_80_add29_independent.py::test_FINDING_r12_slack_for_one_retry_needs_two_cheap_or_many_typical_calls
+PASSED r1/tests/test_local_80_add29_independent.py::test_FINDING_r12_a_budget_stop_terminal_is_not_eligible
+FAILED r1/tests/test_local_80_add29_independent.py::test_FINDING_r12_one_transient_loss_on_call_1_ends_the_arm_as_a_scientific_budget_stop[503]
+FAILED r1/tests/test_local_80_add29_independent.py::test_FINDING_r12_one_transient_loss_on_call_1_ends_the_arm_as_a_scientific_budget_stop[reset]
+FAILED r1/tests/test_local_80_add29_independent.py::test_FINDING_r12_a_retry_on_call_1_or_2_never_fits_whatever_the_token_use[1-0]
+FAILED r1/tests/test_local_80_add29_independent.py::test_FINDING_r12_a_retry_on_call_1_or_2_never_fits_whatever_the_token_use[2000-100]
+FAILED r1/tests/test_local_80_add29_independent.py::test_FINDING_r12_a_retry_on_call_1_or_2_never_fits_whatever_the_token_use[6000-400]
+FAILED r1/tests/test_local_80_add29_independent.py::test_FINDING_r12_a_retry_on_call_1_or_2_never_fits_whatever_the_token_use[24000-800]
+FAILED r1/tests/test_local_80_add29_independent.py::test_ok_accounting_of_the_refused_retry_reconciles
+==================== 7 failed, 5 passed, 1 warning in 1.82s ====================
+rc=1
+post-run wt2 status:

@@ -1,0 +1,126 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.12.8, pytest-9.2.0, pluggy-1.7.0 -- /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/card40-venv/venv/bin/python
+rootdir: /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/local-80-add24/tip-e4ee24e5f22a2c0159a075efe7d5bbbef9c620ed
+configfile: pyproject.toml
+plugins: anyio-4.14.2, langsmith-0.8.3
+collecting ... collected 38 items
+
+r1/tests/test_local_80_add30.py::test_closed_r12_refused_retry_is_a_retryable_transport_loss[503] PASSED [  2%]
+r1/tests/test_local_80_add30.py::test_closed_r12_refused_retry_is_a_retryable_transport_loss[reset] PASSED [  5%]
+r1/tests/test_local_80_add30.py::test_closed_r12_executor_maps_refused_retry_before_the_generic_handler PASSED [  7%]
+r1/tests/test_local_80_add30.py::test_closed_r12_budget_stop_only_when_every_call_has_ended PASSED [ 10%]
+r1/tests/test_local_80_add30.py::test_closed_r12_first_send_over_budget_is_an_invariant_breach_not_a_stop PASSED [ 13%]
+r1/tests/test_local_80_add30.py::test_closed_r12_refused_retry_is_sealed_and_reconciles PASSED [ 15%]
+r1/tests/test_local_80_add30.py::test_rebaseline_19b_retry_after_5xx_then_success_records_one_call PASSED [ 18%]
+r1/tests/test_local_80_add30.py::test_rebaseline_19b_dropped_attempt_is_now_sealed_in_the_record PASSED [ 21%]
+r1/tests/test_local_80_add30.py::test_closed_r12_19b_unchanged_on_call_1_now_ends_as_transport_loss PASSED [ 23%]
+r1/tests/test_local_80_add30.py::test_closed_s2_compliant_dedicated_cwd_passes PASSED [ 26%]
+r1/tests/test_local_80_add30.py::test_closed_s2a_only_the_site_packages_root_itself[sub_alone] PASSED [ 28%]
+r1/tests/test_local_80_add30.py::test_closed_s2a_only_the_site_packages_root_itself[sub_beside_root] PASSED [ 31%]
+r1/tests/test_local_80_add30.py::test_closed_s2a_only_the_site_packages_root_itself[two_roots] PASSED [ 34%]
+r1/tests/test_local_80_add30.py::test_closed_s2b_stray_top_level_module_refused_at_validation PASSED [ 36%]
+r1/tests/test_local_80_add30.py::test_closed_s2b_package_only_binding_refused PASSED [ 39%]
+r1/tests/test_local_80_add30.py::test_closed_s2b_stray_file_added_after_validation_fails_the_start_pin PASSED [ 42%]
+r1/tests/test_local_80_add30.py::test_closed_s2c_forbidden_inherited_name_refused[PYTHONHOME] PASSED [ 44%]
+r1/tests/test_local_80_add30.py::test_closed_s2c_forbidden_inherited_name_refused[LD_PRELOAD] PASSED [ 47%]
+r1/tests/test_local_80_add30.py::test_closed_s2c_forbidden_inherited_name_refused[LD_LIBRARY_PATH] PASSED [ 50%]
+r1/tests/test_local_80_add30.py::test_closed_s2c_forbidden_inherited_name_refused[DYLD_INSERT_LIBRARIES] PASSED [ 52%]
+r1/tests/test_local_80_add30.py::test_closed_s2c_forbidden_inherited_name_refused[PYTHONSAFEPATH] PASSED [ 55%]
+r1/tests/test_local_80_add30.py::test_closed_s2c_forbidden_inherited_name_refused[PYTHONWARNINGS] PASSED [ 57%]
+r1/tests/test_local_80_add30.py::test_closed_s2c_only_allowlist_spec_and_card_reach_the_child PASSED [ 60%]
+r1/tests/test_local_80_add30.py::test_closed_s2c_start_uses_child_environment PASSED [ 63%]
+r1/tests/test_local_80_add30.py::test_closed_s3a_every_other_model_flag_refused[extra0] PASSED [ 65%]
+r1/tests/test_local_80_add30.py::test_closed_s3a_every_other_model_flag_refused[extra1] PASSED [ 68%]
+r1/tests/test_local_80_add30.py::test_closed_s3a_every_other_model_flag_refused[extra2] PASSED [ 71%]
+r1/tests/test_local_80_add30.py::test_closed_s3a_every_other_model_flag_refused[extra3] PASSED [ 73%]
+r1/tests/test_local_80_add30.py::test_closed_s3a_every_other_model_flag_refused[extra4] PASSED [ 76%]
+r1/tests/test_local_80_add30.py::test_closed_s3a_every_other_model_flag_refused[extra5] PASSED [ 78%]
+r1/tests/test_local_80_add30.py::test_closed_s3a_every_other_model_flag_refused[extra6] PASSED [ 81%]
+r1/tests/test_local_80_add30.py::test_closed_s3a_every_other_model_flag_refused[extra7] PASSED [ 84%]
+r1/tests/test_local_80_add30.py::test_closed_s3a_every_other_model_flag_refused[extra8] PASSED [ 86%]
+r1/tests/test_local_80_add30.py::test_closed_s3a_every_other_model_flag_refused[extra9] PASSED [ 89%]
+r1/tests/test_local_80_add30.py::test_closed_s3a_every_other_model_flag_refused[extra10] PASSED [ 92%]
+r1/tests/test_local_80_add30.py::test_closed_s3a_ordinary_serving_flags_still_pass[extra0] PASSED [ 94%]
+r1/tests/test_local_80_add30.py::test_closed_s3a_ordinary_serving_flags_still_pass[extra1] PASSED [ 97%]
+r1/tests/test_local_80_add30.py::test_note_s3a_rpc_backend_flag_is_not_a_model_flag_and_passes PASSED [100%]
+
+=============================== warnings summary ===============================
+../../card40-venv/venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+  /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/card40-venv/venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+==================================== PASSES ====================================
+_______ test_closed_r12_refused_retry_is_a_retryable_transport_loss[503] _______
+----------------------------- Captured stderr call -----------------------------
+2026-12-20T05:30:11 [INFO] langchain_openai.chat_models._client_utils: langchain-openai detected HTTP_PROXY, HTTPS_PROXY, ALL_PROXY, http_proxy, https_proxy, all_proxy and no explicit `http_socket_options` / `http_client` / `http_async_client` / `openai_proxy`; skipping the custom `httpx` transport so httpx's env-proxy auto-detection applies. Pass `http_socket_options=[...]` to opt back into kernel-level TCP keepalive tuning on top of the env proxy.
+2026-12-20T05:30:11 [INFO] httpx: HTTP Request: POST http://127.0.0.1:9/v1/chat/completions "HTTP/1.1 503 Service Unavailable"
+------------------------------ Captured log call -------------------------------
+INFO     langchain_openai.chat_models._client_utils:_client_utils.py:282 langchain-openai detected HTTP_PROXY, HTTPS_PROXY, ALL_PROXY, http_proxy, https_proxy, all_proxy and no explicit `http_socket_options` / `http_client` / `http_async_client` / `openai_proxy`; skipping the custom `httpx` transport so httpx's env-proxy auto-detection applies. Pass `http_socket_options=[...]` to opt back into kernel-level TCP keepalive tuning on top of the env proxy.
+INFO     httpx:_client.py:1025 HTTP Request: POST http://127.0.0.1:9/v1/chat/completions "HTTP/1.1 503 Service Unavailable"
+____________ test_closed_r12_refused_retry_is_sealed_and_reconciles ____________
+----------------------------- Captured stderr call -----------------------------
+2026-12-20T05:30:11 [INFO] httpx: HTTP Request: POST http://127.0.0.1:9/v1/chat/completions "HTTP/1.1 503 Service Unavailable"
+------------------------------ Captured log call -------------------------------
+INFO     httpx:_client.py:1025 HTTP Request: POST http://127.0.0.1:9/v1/chat/completions "HTTP/1.1 503 Service Unavailable"
+______ test_rebaseline_19b_retry_after_5xx_then_success_records_one_call _______
+----------------------------- Captured stderr call -----------------------------
+2026-12-20T05:30:11 [INFO] httpx: HTTP Request: POST http://127.0.0.1:9/v1/chat/completions "HTTP/1.1 503 Service Unavailable"
+2026-12-20T05:30:11 [INFO] httpx: HTTP Request: POST http://127.0.0.1:9/v1/chat/completions "HTTP/1.1 200 OK"
+------------------------------ Captured log call -------------------------------
+INFO     httpx:_client.py:1025 HTTP Request: POST http://127.0.0.1:9/v1/chat/completions "HTTP/1.1 503 Service Unavailable"
+INFO     httpx:_client.py:1025 HTTP Request: POST http://127.0.0.1:9/v1/chat/completions "HTTP/1.1 200 OK"
+_______ test_rebaseline_19b_dropped_attempt_is_now_sealed_in_the_record ________
+----------------------------- Captured stderr call -----------------------------
+2026-12-20T05:30:11 [INFO] httpx: HTTP Request: POST http://127.0.0.1:9/v1/chat/completions "HTTP/1.1 200 OK"
+------------------------------ Captured log call -------------------------------
+INFO     httpx:_client.py:1025 HTTP Request: POST http://127.0.0.1:9/v1/chat/completions "HTTP/1.1 200 OK"
+______ test_closed_r12_19b_unchanged_on_call_1_now_ends_as_transport_loss ______
+----------------------------- Captured stderr call -----------------------------
+2026-12-20T05:30:11 [INFO] httpx: HTTP Request: POST http://127.0.0.1:9/v1/chat/completions "HTTP/1.1 503 Service Unavailable"
+------------------------------ Captured log call -------------------------------
+INFO     httpx:_client.py:1025 HTTP Request: POST http://127.0.0.1:9/v1/chat/completions "HTTP/1.1 503 Service Unavailable"
+=========================== short test summary info ============================
+PASSED r1/tests/test_local_80_add30.py::test_closed_r12_refused_retry_is_a_retryable_transport_loss[503]
+PASSED r1/tests/test_local_80_add30.py::test_closed_r12_refused_retry_is_a_retryable_transport_loss[reset]
+PASSED r1/tests/test_local_80_add30.py::test_closed_r12_executor_maps_refused_retry_before_the_generic_handler
+PASSED r1/tests/test_local_80_add30.py::test_closed_r12_budget_stop_only_when_every_call_has_ended
+PASSED r1/tests/test_local_80_add30.py::test_closed_r12_first_send_over_budget_is_an_invariant_breach_not_a_stop
+PASSED r1/tests/test_local_80_add30.py::test_closed_r12_refused_retry_is_sealed_and_reconciles
+PASSED r1/tests/test_local_80_add30.py::test_rebaseline_19b_retry_after_5xx_then_success_records_one_call
+PASSED r1/tests/test_local_80_add30.py::test_rebaseline_19b_dropped_attempt_is_now_sealed_in_the_record
+PASSED r1/tests/test_local_80_add30.py::test_closed_r12_19b_unchanged_on_call_1_now_ends_as_transport_loss
+PASSED r1/tests/test_local_80_add30.py::test_closed_s2_compliant_dedicated_cwd_passes
+PASSED r1/tests/test_local_80_add30.py::test_closed_s2a_only_the_site_packages_root_itself[sub_alone]
+PASSED r1/tests/test_local_80_add30.py::test_closed_s2a_only_the_site_packages_root_itself[sub_beside_root]
+PASSED r1/tests/test_local_80_add30.py::test_closed_s2a_only_the_site_packages_root_itself[two_roots]
+PASSED r1/tests/test_local_80_add30.py::test_closed_s2b_stray_top_level_module_refused_at_validation
+PASSED r1/tests/test_local_80_add30.py::test_closed_s2b_package_only_binding_refused
+PASSED r1/tests/test_local_80_add30.py::test_closed_s2b_stray_file_added_after_validation_fails_the_start_pin
+PASSED r1/tests/test_local_80_add30.py::test_closed_s2c_forbidden_inherited_name_refused[PYTHONHOME]
+PASSED r1/tests/test_local_80_add30.py::test_closed_s2c_forbidden_inherited_name_refused[LD_PRELOAD]
+PASSED r1/tests/test_local_80_add30.py::test_closed_s2c_forbidden_inherited_name_refused[LD_LIBRARY_PATH]
+PASSED r1/tests/test_local_80_add30.py::test_closed_s2c_forbidden_inherited_name_refused[DYLD_INSERT_LIBRARIES]
+PASSED r1/tests/test_local_80_add30.py::test_closed_s2c_forbidden_inherited_name_refused[PYTHONSAFEPATH]
+PASSED r1/tests/test_local_80_add30.py::test_closed_s2c_forbidden_inherited_name_refused[PYTHONWARNINGS]
+PASSED r1/tests/test_local_80_add30.py::test_closed_s2c_only_allowlist_spec_and_card_reach_the_child
+PASSED r1/tests/test_local_80_add30.py::test_closed_s2c_start_uses_child_environment
+PASSED r1/tests/test_local_80_add30.py::test_closed_s3a_every_other_model_flag_refused[extra0]
+PASSED r1/tests/test_local_80_add30.py::test_closed_s3a_every_other_model_flag_refused[extra1]
+PASSED r1/tests/test_local_80_add30.py::test_closed_s3a_every_other_model_flag_refused[extra2]
+PASSED r1/tests/test_local_80_add30.py::test_closed_s3a_every_other_model_flag_refused[extra3]
+PASSED r1/tests/test_local_80_add30.py::test_closed_s3a_every_other_model_flag_refused[extra4]
+PASSED r1/tests/test_local_80_add30.py::test_closed_s3a_every_other_model_flag_refused[extra5]
+PASSED r1/tests/test_local_80_add30.py::test_closed_s3a_every_other_model_flag_refused[extra6]
+PASSED r1/tests/test_local_80_add30.py::test_closed_s3a_every_other_model_flag_refused[extra7]
+PASSED r1/tests/test_local_80_add30.py::test_closed_s3a_every_other_model_flag_refused[extra8]
+PASSED r1/tests/test_local_80_add30.py::test_closed_s3a_every_other_model_flag_refused[extra9]
+PASSED r1/tests/test_local_80_add30.py::test_closed_s3a_every_other_model_flag_refused[extra10]
+PASSED r1/tests/test_local_80_add30.py::test_closed_s3a_ordinary_serving_flags_still_pass[extra0]
+PASSED r1/tests/test_local_80_add30.py::test_closed_s3a_ordinary_serving_flags_still_pass[extra1]
+PASSED r1/tests/test_local_80_add30.py::test_note_s3a_rpc_backend_flag_is_not_a_model_flag_and_passes
+======================== 38 passed, 1 warning in 2.42s =========================
+rc=0

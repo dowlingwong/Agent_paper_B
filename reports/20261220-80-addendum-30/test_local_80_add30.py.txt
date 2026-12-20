@@ -1,0 +1,231 @@
+"""Local -80 addendum 30: re-check of Compute add. 87 (R12; S2a/S2b/S2c/S3a mechanical) at e4ee24e5f. CPU only.
+
+Real OpenAI SDK, langchain-openai and the pinned harness retry (only the httpx transport mocked);
+real ``validate_specs`` / ``verify_pins`` / ``child_environment``. ``test_closed_*`` assert the fix;
+``test_rebaseline_*`` are the two add. 19b retry tests with the one change that the accepted
+add. 83 reservation requires (slack from two cheap answered calls); ``test_note_*`` document a limit.
+"""
+import json
+import os
+from pathlib import Path
+
+import pytest
+from langchain_core.messages import HumanMessage
+
+from autoresearch.llm.transport_retry import TransportRetryPolicy, invoke_with_retry
+from r1.c3 import a4_campaign_runner as R4
+from r1.c3 import b4f_lane_services as LS
+from r1.c3 import b4f_proposals as P
+from r1.tests import test_local_80_add29_independent as T29
+from r1.tests import test_local_80_addendum_19b_live_client_b2 as T19
+from r1.tests.test_local_80_add29_independent import reset  # noqa: F401  (autouse: SENT/MODE of T29)
+
+H = "a" * 64
+EXECUTOR = Path(P.__file__).with_name("b4f_executor.py")
+
+
+# ======================================================================== R12
+
+@pytest.mark.parametrize("loss", ["503", "reset"])
+def test_closed_r12_refused_retry_is_a_retryable_transport_loss(loss):
+    res = P.SendReservation()
+    c, sink = T29.chat(res)
+    T29.MODE["script"] = [loss]
+    with pytest.raises(P.RefusedRetry) as ei:
+        T29.one_call(c)
+    assert not isinstance(ei.value, R4.BudgetStop) and not isinstance(ei.value, Exception)
+    assert ei.value.stop_class == "transport_loss" in R4.INFRASTRUCTURE_RETRY_STOP_CLASSES
+    assert len(T29.SENT) == 1 and sink == [] and res.refused_retries == 1 and res.last_refusal == "retry"
+    assert res.sends == 1  # the refused send is not charged
+    assert ei.value.snapshot["refused_retries"] == 1
+
+
+def test_closed_r12_executor_maps_refused_retry_before_the_generic_handler():
+    src = EXECUTOR.read_text()
+    i_budget, i_refused, i_generic = (src.index("except R4.BudgetStop as exc:"),
+                                      src.index("except P.RefusedRetry as exc:"),
+                                      src.index("except Exception as exc:  # noqa: BLE001 - preserve every failure"))
+    assert i_budget < i_refused < i_generic
+    block = src[i_refused:src.index("except", i_refused + 10)]
+    assert '"INFRASTRUCTURE_STOP", True, "transport_loss"' in block
+
+
+def test_closed_r12_budget_stop_only_when_every_call_has_ended():
+    res = P.SendReservation()
+    for _ in range(P.CALLS):
+        res.reserve()
+        res.answered(1000, 100)
+    with pytest.raises(R4.BudgetStop) as ei:
+        res.reserve()
+    assert ei.value.operation == "proposal_send_reservation" and res.last_refusal == "calls_exhausted"
+
+
+def test_closed_r12_first_send_over_budget_is_an_invariant_breach_not_a_stop():
+    res = P.SendReservation()
+    res.spent_ns = P.ARM_BUDGET_NS  # impossible state: nothing left for a first send
+    with pytest.raises(ValueError):
+        res.reserve()
+
+
+def test_closed_r12_refused_retry_is_sealed_and_reconciles():
+    res = P.SendReservation()
+    c, _ = T29.chat(res)
+    T29.MODE["script"] = ["503"]
+    with pytest.raises(P.RefusedRetry):
+        T29.one_call(c)
+    lost = c.take_unsealed()
+    res.abandoned()
+    failed = [dict(budget_index=0, revision=False, error="RefusedRetry", transport_attempts=len(lost),
+                   attempts=lost, answered=False, refused_retry=True)]
+    s = P.call_summary([], failed, res.snapshot())
+    assert (s["attempted_calls"], s["failed_calls"], s["sends"], s["refused_retries"]) == (1, 1, 1, 1)
+    assert s["reservation"]["within_budget"] is True
+
+
+def _slack():
+    res = P.SendReservation()
+    for _ in range(2):
+        res.reserve()
+        res.answered(1000, 100)
+    return res
+
+
+@pytest.fixture
+def slack_chat(monkeypatch):
+    """The add. 19b ``chat()``, with the one change the accepted reservation needs: slack for a retry."""
+    def chat(**extra):
+        sink = []
+        llm = T19.harness_like_llm(**extra)
+        T19.httpx.Client = T19.MockedClient
+        try:
+            c = P.OptionBChat(llm, sink, reservation=_slack())
+        finally:
+            T19.httpx.Client = T19._RealClient
+        return c, sink
+    T19.SENT.clear()
+    T19.MODE.clear()
+    T19.MODE.update(finish="stop", y=10, status=200, content='{"edit": 1}')
+    monkeypatch.setattr(T19, "chat", chat)
+
+
+def test_rebaseline_19b_retry_after_5xx_then_success_records_one_call(slack_chat):
+    T19.test_harness_retry_after_5xx_then_success_records_one_call()
+
+
+def test_rebaseline_19b_dropped_attempt_is_now_sealed_in_the_record(slack_chat):
+    with pytest.raises(AssertionError):  # the add. 19b FINDING stays closed (N1): attempts are sealed
+        T19.test_FINDING_failed_attempt_bytes_not_in_sealed_record()
+    assert len(T19.SENT) == 2
+
+
+def test_closed_r12_19b_unchanged_on_call_1_now_ends_as_transport_loss():
+    T19.SENT.clear()
+    T19.MODE.clear()
+    T19.MODE.update(finish="stop", y=10, status=200, content='{"edit": 1}')
+    with pytest.raises(P.RefusedRetry):
+        T19.test_harness_retry_after_5xx_then_success_records_one_call()
+
+
+# ======================================================================== S2a / S2b / S2c / S3a
+
+def _py(tmp_path, *, cwd_entries=("r1",), trees=None):
+    venv = tmp_path / "venv"
+    cwd = tmp_path / "svc_root"
+    for e in cwd_entries:
+        (cwd / e).mkdir(parents=True, exist_ok=True)
+    site = venv / "lib" / "python3.11" / "site-packages"
+    return {"name": "sidecar_K", "argv": [str(venv / "bin" / "python"), "-B", "-m", "r1.c3.serve"],
+            "port": 18098, "ready_path": "/ready", "exe_sha256": H, "cwd": str(cwd),
+            "env": {"PYTHONPATH": str(cwd), "PYTHONNOUSERSITE": "1"},
+            "trees_sha256": trees if trees is not None else {str(cwd): H, str(site): H}}
+
+
+def test_closed_s2_compliant_dedicated_cwd_passes(tmp_path):
+    LS.validate_specs([_py(tmp_path)], production=True)
+
+
+@pytest.mark.parametrize("which", ["sub_alone", "sub_beside_root", "two_roots"])
+def test_closed_s2a_only_the_site_packages_root_itself(tmp_path, which):
+    venv, cwd = tmp_path / "venv", tmp_path / "svc_root"
+    site = venv / "lib" / "python3.11" / "site-packages"
+    trees = {str(cwd): H}
+    if which == "sub_alone":
+        trees[str(site / "six_only")] = H
+    elif which == "sub_beside_root":
+        trees.update({str(site): H, str(site / "torch"): H})
+    else:
+        trees.update({str(site): H, str(venv / "lib" / "python3.12" / "site-packages"): H})
+    with pytest.raises(LS.LaneServiceError, match="site-packages"):
+        LS.validate_specs([_py(tmp_path, trees=trees)], production=True)
+
+
+def test_closed_s2b_stray_top_level_module_refused_at_validation(tmp_path):
+    spec = _py(tmp_path)
+    Path(spec["cwd"], "json.py").write_text("")
+    with pytest.raises(LS.LaneServiceError, match="only the package"):
+        LS.validate_specs([spec], production=True)
+
+
+def test_closed_s2b_package_only_binding_refused(tmp_path):
+    spec = _py(tmp_path)
+    site = str(tmp_path / "venv" / "lib" / "python3.11" / "site-packages")
+    spec["trees_sha256"] = {os.path.join(spec["cwd"], "r1"): H, site: H}
+    with pytest.raises(LS.LaneServiceError, match="whole tree"):
+        LS.validate_specs([spec], production=True)
+
+
+def test_closed_s2b_stray_file_added_after_validation_fails_the_start_pin(tmp_path):
+    cwd = tmp_path / "svc_root"
+    (cwd / "r1").mkdir(parents=True)
+    (cwd / "r1" / "__init__.py").write_text("")
+    spec = {"name": "s", "trees_sha256": {str(cwd): LS.tree_sha256(cwd)}, "files_sha256": {}}
+    LS.verify_pins(spec)
+    (cwd / "json.py").write_text("")
+    with pytest.raises(LS.LaneServiceError, match="digest"):
+        LS.verify_pins(spec)
+
+
+@pytest.mark.parametrize("name", ["PYTHONHOME", "LD_PRELOAD", "LD_LIBRARY_PATH", "DYLD_INSERT_LIBRARIES",
+                                  "PYTHONSAFEPATH", "PYTHONWARNINGS"])
+def test_closed_s2c_forbidden_inherited_name_refused(name):
+    with pytest.raises(LS.LaneServiceError, match="inherited"):
+        LS.child_environment({}, "GPU-x", inherited={"PATH": "/bin", name: "1"})
+
+
+def test_closed_s2c_only_allowlist_spec_and_card_reach_the_child():
+    env = LS.child_environment({"PYTHONPATH": "/r", "PYTHONNOUSERSITE": "1"}, "GPU-u",
+                               inherited={"PATH": "/bin", "FOO": "1", "PYTHONPATH": "/evil", "HF_HOME": "/h",
+                                          "CUDA_VISIBLE_DEVICES": "0,1"})
+    assert env == {"PATH": "/bin", "PYTHONPATH": "/r", "PYTHONNOUSERSITE": "1", "CUDA_VISIBLE_DEVICES": "GPU-u"}
+
+
+def test_closed_s2c_start_uses_child_environment():
+    src = Path(LS.__file__).read_text()
+    assert 'env = child_environment(spec.get("env", {}), uuid)' in src
+    assert "dict(os.environ" not in src
+
+
+def _llama(*extra):
+    m = "/m/proposer.gguf"
+    return {"name": "proposer", "argv": ["/opt/llama/llama-server", "-m", m, *extra, "--port", "18097"],
+            "port": 18097, "ready_path": "/health", "exe_sha256": H, "files_sha256": {m: H}}
+
+
+@pytest.mark.parametrize("extra", [("--model", "/x.gguf"), ("--model=/x.gguf",), ("-hf", "o/r"), ("--hf-repo=o/r",),
+                                   ("-mu", "u"), ("--lora", "a"), ("--lora-scaled", "a", "1"), ("-md", "d"),
+                                   ("--mmproj", "p"), ("--models-dir", "/m"), ("-m", "/m/proposer.gguf")])
+def test_closed_s3a_every_other_model_flag_refused(extra):
+    with pytest.raises(LS.LaneServiceError):
+        LS.validate_specs([_llama(*extra)], production=True)
+
+
+@pytest.mark.parametrize("extra", [("-ngl", "99", "-c", "32768", "--parallel", "1", "--host", "127.0.0.1"),
+                                   ("--flash-attn", "on", "--no-mmap")])
+def test_closed_s3a_ordinary_serving_flags_still_pass(extra):
+    LS.validate_specs([_llama(*extra)], production=True)
+
+
+def test_note_s3a_rpc_backend_flag_is_not_a_model_flag_and_passes():
+    """``--rpc host:port`` offloads layers to remote backends (weights leave the card). Not a model-loading
+    flag, so the rule admits it; the rendered GPU flags must not contain it."""
+    LS.validate_specs([_llama("--rpc", "127.0.0.1:50052")], production=True)

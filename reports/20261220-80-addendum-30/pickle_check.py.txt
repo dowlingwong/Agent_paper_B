@@ -1,0 +1,13 @@
+import pickle
+import sys
+
+sys.path.insert(0, "/Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/local-80-add24/tip-e4ee24e5f22a2c0159a075efe7d5bbbef9c620ed")
+from r1.c3 import b4f_proposals as P
+
+exc = P.RefusedRetry({"refused_retries": 1})
+blob = pickle.dumps(exc)
+try:
+    pickle.loads(blob)
+    print("round-trip OK")
+except Exception as e:  # noqa: BLE001
+    print("round-trip FAILS:", type(e).__name__, e)

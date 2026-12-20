@@ -1,0 +1,47 @@
+"""Local -80 add. 30: the add. 28 tests (via the add. 29 re-port) with an S2b-compliant fixture. CPU only.
+
+Add. 87 S2b refuses the add. 29 re-port because it bound only ``<cwd>/l80svc``; the dedicated cwd
+(``mods/``, holding only the package) must be bound as a whole tree. Only that binding changes here;
+every test body is the add. 28 / add. 29 one, imported unchanged.
+"""
+from __future__ import annotations
+
+import sys
+
+from r1.c3 import b4f_lane_services as LS
+from r1.tests import test_local_80_add27_independent as T27
+from r1.tests import test_local_80_add28_independent as T28
+from r1.tests import test_local_80_add29_port28 as P29  # applies the add. 29 port first
+
+
+def compliant_spec_v2(self, name, port, mode="ok", **kw):
+    root, _ = P29.module_root(self.d.parent, T27.CHILD)
+    return dict({"name": name, "argv": [sys.executable, "-B", "-m", "l80svc.child", str(self.d), str(port), mode],
+                 "port": port, "ready_path": "/health", "ready_timeout_s": 20.0, "stop_timeout_s": 3.0,
+                 "cwd": str(root), "env": {"PYTHONPATH": str(root), "PYTHONNOUSERSITE": "1"},
+                 "trees_sha256": {str(root): LS.tree_sha256(root), str(P29.SITE): P29.site_digest()}}, **kw)
+
+
+T27.Svc.spec = compliant_spec_v2
+_OLD = 'trees = {pkg: LS.tree_sha256(pkg), os.environ["L80_SITE"]: os.environ["L80_SITE_D"]}'
+assert _OLD in T28.DRIVER, "add. 29 driver port missing"
+T28.DRIVER = T28.DRIVER.replace(_OLD, 'trees = {root: LS.tree_sha256(root), os.environ["L80_SITE"]: os.environ["L80_SITE_D"]}')
+
+from r1.tests.test_local_80_add29_port28 import (  # noqa: E402,F401
+    _site_env,
+    test_closed_c9_pinned_services_are_started_verified_and_stopped,
+    test_closed_c9_pinned_failed_acquisition_note_stops_services_and_drops_the_lease,
+    test_closed_c9_pinned_failed_note_with_an_unverified_stop_keeps_the_lease,
+    test_closed_c9_pinned_runner_build_failure_stops_services_and_releases,
+    test_closed_c10_record_is_durable_with_pid_pgid_identity_before_the_acquisition_note,
+    test_closed_c10_every_runner_release_runs_after_the_services_are_gone,
+    test_closed_c10_unconfirmed_release_still_stops_the_services_and_keeps_the_lease,
+    test_closed_c10_deadman_callback_stops_the_services_before_its_command,
+    test_closed_c10_a_failed_stop_turns_a_confirmed_command_into_an_unconfirmed_release,
+    test_closed_c11_a_wrong_exe_pin_refuses_the_start_and_leaves_no_lease,
+    test_FINDING_c10_wrapper_killed_between_spawn_and_record_leaves_a_service_the_stop_tool_never_sees,
+    test_FINDING_c10_empty_pre_spawn_record_with_a_live_service_exits_0,
+    test_closed_r11_killed_after_second_spawn_names_the_unrecorded_service_and_exits_1,
+    test_closed_r11_killed_after_first_spawn_record_has_the_intent_row_and_exits_1,
+    test_closed_r11_empty_record_is_not_all_clear,
+)
