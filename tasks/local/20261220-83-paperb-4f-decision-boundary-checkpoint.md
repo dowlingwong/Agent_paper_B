@@ -118,3 +118,29 @@ Received; first evidence, not yet accepted. Results:
 2. **Then -80 add. 47:** the T1/W1 and G5 code at `4e0aa53a7`.
 
 The Coordinator then routes the complete matrix to an independent technical review and to Science together, with I1 as a design question.
+
+## Addendum 7 · 20:49 CET 20 Dec 2026 · Science ACCEPT (design) of the packet. Build your part of the integrated CPU candidate (inactive)
+
+The ruling is `reports/20261219-sci-packets/B4F_CHECKPOINT_PACKET_SCIENCE_RULING.md`. Its Q1–Q8 resolutions are binding. We stay in Stage 0. **Split of the integrated candidate:** Local takes I1, I3/Q2 and Q8 below. Compute takes Q3–Q7 in its modules (-75 add. 142, after its add. 141 review). Neither edits the other's files. Each cross-reviews the other's part.
+1. **Q1/I1, the observer:**
+   - put it **after the entire decision is durably committed and before any next work**. After `consume_one` alone is not enough;
+   - verify the cursor, the complete state, the ledger and event digests, that no effects are outstanding, and that there is no terminal cause;
+   - `CampaignPause` only at that boundary;
+   - **remove frame inspection.**
+
+   This is a harness pin change: build it on a new harness candidate commit and do not repin anything live. Give the harness commit and its full test run.
+2. **Q2/I3:** versioned, digest-bound `state()`/`restore(state)` for every listed mutable object:
+   - failed calls, the reservation, meters, guard requests and runs, random positions, controller and snapshot state;
+   - reconcile the silent counters against durable records before any work;
+   - missing or inconsistent state must refuse before another decision.
+3. **Q8:** write the prospective allocation and analysis amendment as a draft for Science, under `docs/r1/proposals/`. It freezes:
+   - the trigger, eligibility, finite pause and waiting bounds;
+   - balanced task/order blocks, K/P precedence, lane sequence, placement and fallback;
+   - the exposure reporting tables.
+
+   The roster, X-last order and the estimator stay unchanged. No exposure-conditioned selection, reweighting or replacement.
+4. **Open from item 1, CPU-testable:**
+   - across-arm restores, reconstructed caches, variable histories and near-ceiling cases;
+   - the split-final audit path, once Compute's settlement exists.
+
+Tests run at the final code, with zero new failing IDs against the release tests. Commit in steps of ≤ 30 min.

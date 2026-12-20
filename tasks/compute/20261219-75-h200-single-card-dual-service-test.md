@@ -2911,3 +2911,27 @@ Owner decision B4F-SEGMENT-20 requires an independent technical review before an
 4. Reproduce the 151 tests on an archive export, once.
 
 Give one verdict (ACCEPT, ACCEPT WITH MINORS or NOT ACCEPT), listing everything at once. Do not edit Local's files. CPU only.
+
+## Addendum 142 · 20:49 CET 20 Dec 2026 · After the add. 141 review: Q3–Q7 of the Science checkpoint ruling in your modules (inactive)
+
+The ruling is `reports/20261219-sci-packets/B4F_CHECKPOINT_PACKET_SCIENCE_RULING.md`. It is binding design, Stage 0 only. **Order: add. 140, then add. 141 (the review), then this.** Local does I1, I3 and Q8 (-83 add. 7). Do not edit Local's files.
+- **Q3/I2/I5, same-attempt re-entry:**
+  - immutable segment records, fenced generations, one atomic claimant across routes;
+  - reconcile queues, execution and eviction histories, leases, charges, receipts, terminal state and confirmed hand-back;
+  - resume only the next uncommitted decision, on the original card and runtime;
+  - no replay, no uncontrolled requeue, no route switch for started work.
+- **Q4/I7, carried allowance:**
+  - carry cumulative held time through confirmed release, and admit against 3,600 minus the prior held card-seconds, subject to all tighter bounds;
+  - one original liability allowance, with **no renewed 60 s margin**;
+  - T1 prospectively;
+  - keep the original t0, rung, F, B, search and release deadlines;
+  - keep the 600 s worker cutoff and the charged `limit_hit` STOP;
+  - require enough remaining time for completion and hand-back.
+- **Q5/I8, settlement:**
+  - a nonterminal **paused** disposition, with charges through release and no endpoint;
+  - aggregate immutable segments exactly once per start: one terminal disposition, one audit;
+  - never score unfinished or stopped starts.
+- **Q6/I6:** one cross-route registry and admission ledger. Flush the ledger and events before checkpoint publication.
+- **Q7:** a failed recovery settles the start stopped with the first `unit_stop` cause, **never interrupted**. Emit one all-missing start, including the earlier arms. Keep wider invalidation where damage is shared or uncertain, and keep OOM as charged `failed_invalid` with no retry. Propose the reporting-reader change for a reviewed analysis pin.
+
+Everything stays inactive. Run the full suite once, detached, with zero new failing IDs. Commit in steps of ≤ 30 min.
