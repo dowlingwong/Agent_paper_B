@@ -49,17 +49,45 @@ def ingress_guard(wire, limit=LIMIT):
     return body
 
 
+def _strict(raw):
+    """Strict JSON: unique keys at every depth, no non-finite constants."""
+    check(type(raw) is bytes)
+    return json.loads(raw, object_pairs_hook=_unique, parse_constant=_no_constant)
+
+
+def _same(a, b):
+    """Type-exact structural equality (``1``, ``1.0`` and ``True`` differ)."""
+    if type(a) is not type(b):
+        return False
+    if type(a) is dict:
+        return a.keys() == b.keys() and all(_same(a[k], b[k]) for k in a)
+    if type(a) is list:
+        return len(a) == len(b) and all(_same(x, y) for x, y in zip(a, b))
+    return a == b
+
+
 def admit(wire, expected):
-    """Compare exact bytes to an independently rendered request at server ingress."""
-    check(type(wire) is bytes and wire == serialize(expected))
+    """Check the exact sent bytes against an independently rendered request (add. 71 B2).
+
+    ``wire`` is what the transport sent (sealed byte for byte). The pinned transport (httpx 0.28.1
+    through the OpenAI SDK) chooses its own separators and key order, so the comparison with the
+    independent render is type-exact on the strictly parsed body, after the ingress guard.
+    """
+    rendered = _strict(serialize(expected))
     ingress_guard(wire)
+    check(_same(_strict(wire), rendered))
 
 
 def consume(template, wire, response, validate):
-    """Return no executable content for length, including parseable prefixes."""
+    """Return no executable content for length, including parseable prefixes.
+
+    ``response`` is the sealed exchange ``{"status": int, "raw": hex}``; the raw response body bytes
+    are parsed here, never taken from a recorder's parsed copy.
+    """
     admit(wire, template)
-    check(response["status"] == 200 and response["body_truncated"] is False)
-    body = response["json"]
+    check(type(response) is dict and set(response) == {"status", "raw"})
+    check(type(response["status"]) is int and response["status"] == 200)
+    body = _strict(bytes.fromhex(response["raw"]))
     choice, = body["choices"]
     reason = choice["finish_reason"]
     check(reason in ("stop", "length"))
@@ -118,6 +146,61 @@ def limit_chat_model(llm):
     return limited
 
 
+class WireTap:
+    """httpx event hooks on the proposer transport (add. 71 B2).
+
+    ``on_request`` runs the ingress guard on the exact body bytes before httpx sends them; a refusal
+    raises, so the request is never sent, and latches ``refused``. ``on_response`` reads and keeps the
+    complete raw response body bytes. One request in flight at a time (the harness sets
+    ``max_retries=0``; its own transport retry calls ``invoke`` again).
+    """
+
+    def __init__(self, limit=LIMIT):
+        check(limit in (LIMIT, 128))
+        self.limit = limit
+        self.exchanges = []
+        self.unanswered = []  # sent bytes of transport attempts that got no response
+        self.pending = None
+        self.refused = None
+
+    def abandon(self):
+        """After a transport error: keep the sent bytes of an unanswered attempt, clear the slot."""
+        if self.pending is not None:
+            self.unanswered.append(self.pending)
+            self.pending = None
+
+    def on_request(self, request):
+        wire = request.content
+        try:
+            check(self.pending is None and type(wire) is bytes)
+            ingress_guard(wire, self.limit)
+        except ValueError as exc:
+            self.refused = self.refused or repr(exc)
+            raise
+        self.pending = wire
+
+    def on_response(self, response):
+        check(self.pending is not None)
+        raw = response.read()
+        check(type(raw) is bytes)
+        self.exchanges.append(dict(wire=self.pending, status=int(response.status_code), raw=raw))
+        self.pending = None
+
+
+def tap_client(llm, tap):
+    """Copy ``llm`` so its OpenAI client sends through a fresh httpx client carrying ``tap``.
+
+    A fresh client (never the shared default) so no other model in the process is tapped. The
+    attachment is checked on every call by ``OptionBChat``: a call that leaves no tapped exchange
+    raises, so a wrong attachment fails closed.
+    """
+    import httpx  # pinned 0.28.1 (harness uv.lock); imported only on the live path
+
+    hx = httpx.Client(event_hooks={"request": [tap.on_request], "response": [tap.on_response]})
+    root = llm.root_client.copy(http_client=hx)
+    return llm.model_copy(update={"root_client": root, "client": root.chat.completions})
+
+
 def _usage(response):
     meta = getattr(response, "response_metadata", None) or {}
     usage = meta.get("token_usage") or {}
@@ -137,22 +220,46 @@ class OptionBChat:
     the wire and raises before anything reaches the parser.
     """
 
-    def __init__(self, inner, sink):
-        self._inner = limit_chat_model(inner)
+    def __init__(self, inner, sink, *, tap=None, attach=None):
+        self._tap = tap if tap is not None else WireTap()
+        self._inner = (attach or tap_client)(limit_chat_model(inner), self._tap)
         self._sink = sink
 
     def invoke(self, messages, **kwargs):
         check(not kwargs.keys() & LIMIT_KEYS)
-        response = self._inner.invoke(messages, **kwargs)
+        tap, start = self._tap, len(self._tap.exchanges)
+        try:
+            response = self._inner.invoke(messages, **kwargs)
+        except Exception as exc:
+            if tap.refused:  # the SDK may wrap the hook's refusal; never let it look like transport
+                raise ValueError(f"§4F ingress guard refused the request: {tap.refused}") from exc
+            tap.abandon()  # a transport failure; the harness's bounded retry may call invoke again
+            check(len(tap.exchanges) == start)
+            raise
+        new = tap.exchanges[start:]
+        check(tap.refused is None and tap.pending is None and len(new) == 1)
+        sent, = new
+        check(sent["status"] == 200)
+        body = _strict(sent["raw"])
+        check(type(body) is dict and type(body.get("choices")) is list and len(body["choices"]) == 1)
+        choice, usage = body["choices"][0], body.get("usage")
+        check(type(choice) is dict and type(usage) is dict)
         reason, x, y = _usage(response)
+        # the parsed message must be the one in the raw bytes that were received
+        check(reason == choice.get("finish_reason") and _same(x, usage.get("prompt_tokens"))
+              and _same(y, usage.get("completion_tokens")))
         check(type(x) is int and type(y) is int and x > 0 and 0 <= y <= LIMIT)
         invalid = reason != "stop"
         self._sink.append(dict(finish_reason=reason, max_tokens=LIMIT, prompt_tokens=x,
-                               completion_tokens=y, length=reason == "length", invalid_call=invalid))
+                               completion_tokens=y, length=reason == "length", invalid_call=invalid,
+                               request_sha256=sha256(sent["wire"]).hexdigest(),
+                               response_sha256=sha256(sent["raw"]).hexdigest(),
+                               wire=sent["wire"].hex(),
+                               response=dict(status=sent["status"], raw=sent["raw"].hex())))
         return response.model_copy(update={"content": ""}) if invalid else response
 
     def __getattr__(self, name):
-        if name.startswith("__") or name in ("_inner", "_sink"):
+        if name.startswith("__") or name in ("_inner", "_sink", "_tap"):
             raise AttributeError(name)
         return getattr(self._inner, name)
 

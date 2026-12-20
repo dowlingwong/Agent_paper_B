@@ -5,6 +5,7 @@ pinned harness ``_validate_proposal``; no network, GPU or model call.
 """
 import copy
 import json
+import sys
 from dataclasses import dataclass, field
 from types import SimpleNamespace
 
@@ -24,12 +25,17 @@ GOOD = json.dumps(dict(summary="s", rationale="r", objective="change HIDDEN_UNIT
 
 
 class Msg:
-    def __init__(self, content, reason, x=900, y=40, usage=True):
+    def __init__(self, content, reason, x=900, y=40, usage=True, raw=None):
         self.content = content
         self.response_metadata = {"finish_reason": reason}
         if usage:
             self.response_metadata["token_usage"] = {"prompt_tokens": x, "completion_tokens": y}
         self.usage_metadata = {"input_tokens": x, "output_tokens": y} if usage else None
+        body = dict(choices=[dict(index=0, finish_reason=reason,
+                                  message=dict(role="assistant", content=content))])
+        if usage:
+            body["usage"] = dict(prompt_tokens=x, completion_tokens=y, total_tokens=x + y)
+        self.raw = raw if raw is not None else json.dumps(body).encode()
 
     def model_copy(self, update):
         new = copy.copy(self)
@@ -37,14 +43,64 @@ class Msg:
         return new
 
 
+class FakeHttpx:
+    """Stands in for httpx 0.28.1 (not installed in this venv): only ``Client(event_hooks=...)``."""
+
+    class Client:
+        def __init__(self, event_hooks):
+            self.event_hooks = event_hooks
+
+
+class Root:
+    """Stub of ``openai.OpenAI``: ``copy(http_client=...)`` returns a client on that transport."""
+
+    def __init__(self, http=None):
+        self.http = http
+        self.chat = SimpleNamespace(completions=SimpleNamespace(root=self))
+
+    def copy(self, http_client):
+        return Root(http_client)
+
+
+class Req:
+    def __init__(self, content):
+        self.content = content
+
+
+class Resp:
+    def __init__(self, status, raw):
+        self.status_code, self._raw = status, raw
+
+    def read(self):
+        return self._raw
+
+
+class TransportError(Exception):
+    """What the SDK raises when a request hook raises (it wraps, as APIConnectionError does)."""
+
+
+@pytest.fixture(autouse=True)
+def fake_httpx(monkeypatch):
+    monkeypatch.setitem(sys.modules, "httpx", FakeHttpx)
+
+
 class Chat:
-    """Stub of the harness-built ChatOpenAI (llamacpp provider: extra_body carries cache_prompt)."""
+    """Stub of the harness-built ChatOpenAI (llamacpp provider: extra_body carries cache_prompt).
+
+    ``invoke`` imitates the SDK path: body = request fields merged with ``extra_body``, encoded the
+    way httpx 0.28.1 encodes ``json=`` (compact separators, ``ensure_ascii=False``), sent through
+    the event hooks of ``root_client``'s transport, then the raw reply bytes go through the
+    response hooks. ``drop`` removes body keys before encoding (a mis-wired client).
+    """
     max_tokens = None
 
-    def __init__(self, replies, sent, extra_body=None, model_kwargs=None):
+    def __init__(self, replies, sent, extra_body=None, model_kwargs=None, drop=(), extra_requests=0):
         self.replies, self.sent = replies, sent
         self.extra_body = {"cache_prompt": False} if extra_body is None else extra_body
         self.model_kwargs = model_kwargs or {}
+        self.root_client = Root()
+        self.client = self.root_client.chat.completions
+        self.drop, self.extra_requests, self.lose_responses = drop, extra_requests, 0
 
     def model_copy(self, update):
         new = copy.copy(self)
@@ -52,8 +108,29 @@ class Chat:
         return new
 
     def invoke(self, messages, **kwargs):
+        body = dict(messages=[dict(role="user", content=str(m)) for m in messages],
+                    model="proposer.gguf", temperature=0.2, seed=7, **self.extra_body, **kwargs)
+        for key in self.drop:
+            body.pop(key, None)
         self.sent.append(dict(self.extra_body, **kwargs))
-        return self.replies.pop(0)
+        msg = self.replies.pop(0)
+        http = self.client.root.http
+        if http is None:  # untapped transport
+            return msg
+        wire = json.dumps(body, separators=(",", ":"), ensure_ascii=False, allow_nan=False).encode()
+        for _ in range(1 + self.extra_requests):
+            try:
+                for hook in http.event_hooks["request"]:
+                    hook(Req(wire))
+            except Exception as exc:
+                raise TransportError("connection error") from exc
+            if self.lose_responses:
+                self.lose_responses -= 1
+                self.replies.insert(0, msg)
+                raise TransportError("connection reset after send")
+            for hook in http.event_hooks["response"]:
+                hook(Resp(200, msg.raw))
+        return msg
 
 
 @pytest.mark.parametrize("wire", [
@@ -118,8 +195,113 @@ def test_non_stop_returns_no_content(reason):
     sink = []
     out = P.OptionBChat(Chat([Msg(GOOD, reason, y=1024)], []), sink).invoke(["m"])
     assert out.content == "" and out.usage_metadata == {"input_tokens": 900, "output_tokens": 1024}
-    assert sink == [dict(finish_reason=reason, max_tokens=1024, prompt_tokens=900,
-                         completion_tokens=1024, length=reason == "length", invalid_call=True)]
+    rec, = sink
+    assert {k: rec[k] for k in ("finish_reason", "max_tokens", "prompt_tokens", "completion_tokens",
+                                "length", "invalid_call")} == dict(
+        finish_reason=reason, max_tokens=1024, prompt_tokens=900, completion_tokens=1024,
+        length=reason == "length", invalid_call=True)
+
+
+# -- add. 71 B2: the bytes actually sent and received ------------------------------------------
+
+def _template(seed=7, content="m"):
+    """The independent render of call ``seed`` (frozen 4,096 template, as in the trace contract)."""
+    return dict(messages=[dict(role="user", content=content)], model="proposer.gguf",
+                temperature=0.2, seed=seed, cache_prompt=False, max_tokens=4096)
+
+
+def test_sealed_wire_is_the_transport_bytes_and_replays():
+    sink = []
+    chat = P.OptionBChat(Chat([Msg(GOOD, "stop"), Msg(GOOD, "length", y=1024)], []), sink)
+    chat.invoke(["m"])
+    chat.invoke(["m"])
+    first = sink[0]
+    wire = bytes.fromhex(first["wire"])
+    assert b", " not in wire and wire != P.serialize(_template())  # compact transport encoding
+    assert first["request_sha256"] == P.sha256(wire).hexdigest()
+    assert bytes.fromhex(first["response"]["raw"]) == Msg(GOOD, "stop").raw
+    rows = [dict(index=i, wire=c["wire"], response=c["response"],
+                 edit=({"ok": 1} if c["finish_reason"] == "stop" else None),
+                 worker=c["finish_reason"] == "stop") for i, c in enumerate(sink)]
+    seal = P.sha256(b"b4f-option-b-v1")
+    for r in rows:
+        seal.update(P.sha256(json.dumps(r, sort_keys=True).encode()).digest())
+    out = P.replay(rows, lambda i: _template(), lambda text: {"ok": 1}, 2, seal.hexdigest())
+    assert (out["length"], out["invalid"], out["generated"]) == (1, 1, 1064)
+
+
+@pytest.mark.parametrize("drop", [("max_tokens",), ("max_tokens", "cache_prompt")])
+def test_uncapped_transport_body_is_never_sent(drop):
+    # Attack C: the sent body has no cap although the client was limited.
+    sink, chat = [], Chat([Msg(GOOD, "stop", y=700)], [], drop=drop)
+    bchat = P.OptionBChat(chat, sink)
+    with pytest.raises(ValueError, match="ingress guard refused"):
+        bchat.invoke(["m"])
+    assert sink == [] and bchat._tap.exchanges == [] and bchat._tap.pending is None
+
+
+def test_untapped_client_fails_closed():
+    sink = []
+    chat = P.OptionBChat(Chat([Msg(GOOD, "stop")], []), sink, attach=lambda llm, tap: llm)
+    with pytest.raises(ValueError):
+        chat.invoke(["m"])
+    assert sink == []
+
+
+def test_transport_retry_keeps_unanswered_attempt():
+    sink, chat = [], Chat([Msg(GOOD, "stop")], [])
+    chat.lose_responses = 1
+    bchat = P.OptionBChat(chat, sink)
+    with pytest.raises(TransportError):
+        bchat.invoke(["m"])
+    assert sink == [] and len(bchat._tap.unanswered) == 1 and bchat._tap.pending is None
+    bchat.invoke(["m"])  # the harness's bounded transport retry
+    assert len(sink) == 1 and bytes.fromhex(sink[0]["wire"]) == bchat._tap.unanswered[0]
+
+
+def test_two_requests_for_one_call_refused():
+    sink = []
+    with pytest.raises(ValueError):
+        P.OptionBChat(Chat([Msg(GOOD, "stop")], [], extra_requests=1), sink).invoke(["m"])
+    assert sink == []
+
+
+@pytest.mark.parametrize("raw", [
+    b'{"choices":[{"finish_reason":"length","message":{"content":"x"}}],'
+    b'"usage":{"prompt_tokens":900,"completion_tokens":40}}',                   # other reason
+    b'{"choices":[{"finish_reason":"stop","message":{"content":"x"}}],'
+    b'"usage":{"prompt_tokens":900,"completion_tokens":1500}}',                 # other count
+    b'{"choices":[{"finish_reason":"stop"}],"usage":{"prompt_tokens":900,'
+    b'"completion_tokens":40,"completion_tokens":40}}',                         # duplicate key
+    b'{"choices":[],"usage":{"prompt_tokens":900,"completion_tokens":40}}',
+    b'not json',
+])
+def test_parsed_reply_must_match_raw_bytes(raw):
+    sink = []
+    with pytest.raises(ValueError):
+        P.OptionBChat(Chat([Msg(GOOD, "stop", raw=raw)], []), sink).invoke(["m"])
+    assert sink == []
+
+
+def test_fresh_transport_per_client_not_shared():
+    a, b = Chat([], []), Chat([], [])
+    ta, tb = P.WireTap(), P.WireTap()
+    ca, cb = P.tap_client(P.limit_chat_model(a), ta), P.tap_client(P.limit_chat_model(b), tb)
+    assert ca.client.root.http is not cb.client.root.http
+    assert ca.client.root.http.event_hooks["request"] == [ta.on_request]
+    assert a.client.root.http is None  # the original client is untouched
+
+
+@pytest.mark.parametrize("change", [
+    dict(seed=7.0), dict(cache_prompt=0), dict(temperature=0.25), dict(extra=1),
+])
+def test_replay_admission_is_type_exact(change):
+    wire = json.dumps(dict(_template(), max_tokens=1024, **change), separators=(",", ":")).encode()
+    with pytest.raises(ValueError):
+        P.admit(wire, _template())
+    keys = dict(_template(), max_tokens=1024)
+    reordered = json.dumps(dict(reversed(list(keys.items())))).encode()
+    P.admit(reordered, _template())  # key order and separators are the transport's
 
 
 def _status(i=0):

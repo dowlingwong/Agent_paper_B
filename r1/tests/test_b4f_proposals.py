@@ -8,11 +8,14 @@ def template(i):
     return dict(max_tokens=4096, seed=i, messages=[], cache_prompt=False)
 
 
+def raw(reason="length", x=31744, y=1024):
+    return json.dumps(dict(choices=[dict(finish_reason=reason, message=dict(content='{"x":1}'))],
+                           usage=dict(prompt_tokens=x, completion_tokens=y))).encode().hex()
+
+
 def row(i=0, reason="length"):
     return dict(index=i, wire=p.serialize(template(i)).hex(), edit=None, worker=False,
-                response=dict(status=200, body_truncated=False, json=dict(
-                    choices=[dict(finish_reason=reason, message=dict(content='{"x":1}'))],
-                    usage=dict(prompt_tokens=31744, completion_tokens=1024))))
+                response=dict(status=200, raw=raw(reason)))
 
 
 def seal(rows):
@@ -49,6 +52,20 @@ def test_raw_and_cap():
         p.replay(rows, template, None, 81, seal(rows))
     old = seal(rows[:80])
     assert p.replay(rows[:80], template, None, 80, old)["generated"] == 81920
-    rows[0]["response"]["json"]["usage"]["prompt_tokens"] -= 1
+    rows[0]["response"]["raw"] = raw(x=31743)
     with pytest.raises(ValueError):
         p.replay(rows[:80], template, None, 80, old)
+
+
+@pytest.mark.parametrize("response", [
+    dict(status=200, raw=raw(y=1025)),                                       # cap not honoured
+    dict(status=200, raw=b'{"choices":[],"choices":[]}'.hex()),               # duplicate key
+    dict(status=200, raw=raw()[:-2]),                                         # cut body
+    dict(status=500, raw=raw()),
+    dict(status=200, raw=raw(), json={}),                                     # parsed copy refused
+    dict(status=200, body_truncated=False, json={}),                          # old recorder form
+])
+def test_raw_response_bytes_parsed_by_replay(response):
+    rows = [dict(row(), response=response)]
+    with pytest.raises(ValueError):
+        p.replay(rows, template, None, 1, seal(rows))
