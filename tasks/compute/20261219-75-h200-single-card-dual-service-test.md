@@ -2899,3 +2899,15 @@ The review is Local `2ced8f97b`, at `4e0aa53a7`.
 - **F2:** `b4f_runner.py:905-959` and `b4f_guards.py:1007-1048` are two settlement paths that record no accounting version. Fix them before any v2-t1 costs are compared across paths.
 
 Both stay inactive. Add the tests and commit, and a test-only re-check by Local will be enough. Keep each commit to ≤ 30 min.
+
+## Addendum 141 · 20:46 CET 20 Dec 2026 · Independent technical review of Local -83's checkpoint code, after add. 140
+
+Owner decision B4F-SEGMENT-20 requires an independent technical review before any execution change. You are independent of Local's prototype, and you own the modules it integrates with, so you are the reviewer. **Order:** first commit the add. 140 F1/F2 fixes, then this review.
+
+**Target:** Local packet `reports/20261220-83-decision-boundary-checkpoint-packet.md` (coord/local `64c1ec009`), code `ce5cfafdc` on remote branch `local-20261220-83-b4f-decision-boundary-checkpoint`, 151 tests. Check:
+1. **The prototypes** `b4f_checkpoint` and `b4f_ownership`. Check atomicity (fsync, rename and pointer), the single O_EXCL claim and the fenced generation. Confirm there is no replay and no rollback, and that a terminal STOP is kept.
+2. **Fidelity:** whether the test driver faithfully uses the production §4F factory and `run_real_campaign`. List every replaced part and anything the matrix therefore cannot show.
+3. **Blockers Q3/Q4** (the unit deadline restarts at each segment admission) and **Q5/Q7** (settlement kinds). Give your view of the minimal correct change in your modules, as a proposal only. Science (`20261220-4f-checkpoint-packet-review`) rules on them.
+4. Reproduce the 151 tests on an archive export, once.
+
+Give one verdict (ACCEPT, ACCEPT WITH MINORS or NOT ACCEPT), listing everything at once. Do not edit Local's files. CPU only.
