@@ -1,0 +1,59 @@
+{
+  "schema": "b4f_engineering_ledger/v1",
+  "task": "compute/20261219-75",
+  "addendum": "105 item 2 (ledger before any proof request); add. 101 ledger rules",
+  "as_of_utc": "2026-12-20T08:55:00Z",
+  "unit": "GPU-seconds (summed actual card-seconds); GPU-h = GPU-s / 3600",
+  "cap_history": [
+    {"cap_gpu_h": 2.0, "source": "card 20261219-75 header (Cap (§4F engineering): 2 GPU-hours actual, summed over all attempts)"},
+    {"cap_gpu_h": 7.146, "source": "card -75 add. 46 (owner 19 Dec 20:39 CET, +5.146 GPU-h, includes the 0.84 spent)"},
+    {"cap_gpu_h": 10.115, "source": "card -75 add. 57 (owner 19 Dec 22:13 CET, includes the 0.84 spent)"},
+    {"cap_gpu_h": 46.449445, "source": "card -75 add. 66 (owner 19 Dec 23:32 CET): includes the earlier spend (3,024 s), the calibration, rehearsals and qualification, across all cards; quote margin 0.002 s (add. 91)"},
+    {"cap_gpu_h": 64.012778, "source": "coord/coordinator reports/20261220-owner/OWNER_DECISION_CONTAINMENT_BUDGET_AND_PROGRESS_RULE.md (owner 20 Dec 08:44 CET; card -75 add. 101): +17.563333 GPU-h (63,228 GPU-s) only for the eight Science containment proofs, charged at R"}
+  ],
+  "spend": [
+    {"n": 1, "job": "htcondor 760388.0", "host": "c03-001-175.gridka.de", "card": "1 x A100-PCIE-40GB", "kind": "A100 probe attempt a (FAIL, mis-packaged)", "gpu_s": 524, "basis": "charged at least 524 s incl. staging (add. 14)", "source": "coord/compute 544ac529f, reports/20261219-75-attempts-accounting.md; card -75 add. 14 and 18"},
+    {"n": 2, "job": "htcondor 760389.0", "host": "c03-001-175.gridka.de", "card": "1 x A100-PCIE-40GB", "kind": "A100 probe attempt b (FAIL, stale package)", "gpu_s": 214, "basis": "RemoteWallClockTime incl. staging", "source": "coord/compute 544ac529f, reports/20261219-75-attempts-accounting.md; card -75 add. 18 (738 s booked for a+b)"},
+    {"n": 3, "job": "htcondor 760390.0", "host": "c03-001-175.gridka.de", "card": "1 x A100-PCIE-40GB", "kind": "A100 probe attempt c (PASS; submitted and monitored by Codex)", "gpu_s": 369, "basis": "369 s incl. staging", "source": "card -75 add. 18"},
+    {"n": 4, "job": "htcondor 760391.0", "host": "c03-001-175.gridka.de", "card": "1 x A100-PCIE-40GB", "kind": "qualification r1 (FAIL, sidecar request)", "gpu_s": 447, "basis": "447 s", "source": "coord/compute 1d1848e42; card -75 add. 20"},
+    {"n": 5, "job": "htcondor 760392.0", "host": "c03-001-175.gridka.de", "card": "1 x A100-PCIE-40GB", "kind": "qualification r2 (FAIL STOP, fixture ContextOverflow)", "gpu_s": 435, "basis": "435 s", "source": "coord/compute 2eced59d7; card -75 add. 21"},
+    {"n": 6, "job": "htcondor 760395.0", "host": "c03-001-175.gridka.de", "card": "1 x A100-PCIE-40GB", "kind": "qualification r3 (FAIL STOP, port probe)", "gpu_s": 422, "basis": "422 s", "source": "coord/compute 81261f7ad; card -75 add. 23"},
+    {"n": 7, "job": "htcondor 760398.0", "host": "c03-001-175.gridka.de", "card": "1 x A100-PCIE-40GB", "kind": "qualification r4 (PASS; c = 0.056427638 GPU-h/campaign)", "gpu_s": 613, "basis": "613 s", "source": "coord/compute df592addc; card -75 add. 24 (ledger 3,024 s = 0.84 GPU-h)"}
+  ],
+  "no_gpu_spend_checked": {
+    "statement": "No other §4F engineering GPU job since the cap was set. Every later -75 job in the compute journal is CPU-only by design: HTCondor 760399.0, 760592.0, 760593.0, 760600.0, 760610.0-760616.0 (keys pbc-20261219-75-cpu-*), and every Ada/TASL-7/Mac tmux job of -75 (CUDA_VISIBLE_DEVICES empty in the Ada bundles; runtime builds, traces, dry runs, the causal_conv1d sdist build r168 CPU only). The calibration, rehearsals and GPU qualification quoted inside 46.449445 GPU-h have not run on a GPU (no job ID). Owner 20 Dec: GPU proofs await the gate; none has started.",
+    "basis": "job keys and their compute reports; not a scheduler-side GPU accounting query (TOpAS history for the 7606xx CPU jobs not re-read in this round)",
+    "sources": ["compute journal round.json: 41 submitted records for compute/20261219-75 (17 HTCondor, 24 tmux)", "coord/compute log 19 Dec 04:22Z to 20 Dec 08:50Z"],
+    "not_counted_here": "-77 pilot (Paper C, whole-lease 0.241779555 GPU-h, d809d1c33), §4A, refits (2 GPU-h own allowance), production 260 GPU-h, audits 48 CPU-h"
+  },
+  "totals": {
+    "spent_gpu_s": 3024,
+    "spent_gpu_h": 0.84,
+    "cap_gpu_h": 64.012778,
+    "cap_gpu_s": 230446.0,
+    "balance_vs_cap_gpu_s": 227422.0,
+    "balance_vs_cap_gpu_h": 63.172778,
+    "pre_increment_quote": {
+      "cap_gpu_h": 46.449445,
+      "spent_gpu_h": 0.84,
+      "quoted_unspent_gpu_h": 45.609445,
+      "note": "the 46.449445 quote (rows, calibration, rehearsals, qualification) had 0.002 s margin; its unspent part stays reserved for those lines and is not available to the proofs"
+    },
+    "proof_increment": {
+      "allowance_gpu_s": 63228,
+      "allowance_gpu_h": 17.563333,
+      "debited_gpu_s": 0,
+      "remaining_gpu_s": 63228,
+      "planned": [
+        {"proof": "short path in_job T95", "R_s": 120}, {"proof": "short path external T95", "R_s": 120},
+        {"proof": "short path in_job T339", "R_s": 364}, {"proof": "short path external T339", "R_s": 364},
+        {"proof": "short path in_job T501", "R_s": 526}, {"proof": "short path external T501", "R_s": 526},
+        {"proof": "long path in_job T30579", "R_s": 30604}, {"proof": "long path external T30579", "R_s": 30604}
+      ],
+      "planned_sum_R_s": 63228,
+      "retry_room_s": 0,
+      "rule": "each proof debits R at admission, actual card-seconds recorded at settlement; a failed proof is not retried without a new Coordinator receipt; a retry that would exceed 64.012778 GPU-h is a STOP"
+    }
+  },
+  "proof_debits": []
+}

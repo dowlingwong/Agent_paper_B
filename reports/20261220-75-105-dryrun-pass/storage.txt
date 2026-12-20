@@ -1,0 +1,4 @@
+Filesystem         1B-blocks          Used    Available Use% Mounted on
+/dev/sda1      7619772022784 6776254836736 459425423360  94% /data1
+Filesystem        Inodes    IUsed     IFree IUse% Mounted on
+/dev/sda1      234422272 25104586 209317686   11% /data1
