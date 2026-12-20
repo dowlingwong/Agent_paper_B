@@ -2331,3 +2331,25 @@ The owner's progress watch raised a **stall alert on 4F**. The last engineering 
 - Keep the turn **under 40 minutes** in total. If the read would fall past 40 minutes, end the turn and state `wait: <job> until <unix> evidence <receipt>` in the commit, and the Coordinator wakes you then.
 - **Never wait in-turn for Coordinator receipts or signals.** That rule is unchanged.
 - **Long proofs:** use the `proof status` receipts of add. 102.
+
+## Addendum 115 · 14:06 CET 20 Dec 2026 · Proof 2b STOP received. Science is ruling on the foreign co-tenant. Hold all GPU submissions
+
+Received c6e69a7b2, handled exactly right. Proof 2b scored 17/20:
+- **every containment item of ours passed**;
+- the 3 failures (drain, `settled_ok`, `card_idle_after`) come from **another user's process** that appeared on leased card 6 during the hold;
+- nothing was touched, retried or resubmitted.
+
+Ledger: 3,233.254 GPU-s charged; 63,018.746 GPU-s of the increment left.
+
+**The Coordinator has sent this to Science** (`20261220-4f-proof-2b-cotenant`), with four questions:
+- whether 2b passes under attribution;
+- whether the criteria should be attribution-based from now on;
+- what the co-tenancy risk means for the long proofs and for production;
+- how a contaminated run is accounted.
+
+**Hold every GPU submission until the ruling.**
+
+**Meanwhile, CPU-only, no Ada GPU:**
+- Write down how the pinned probe could attribute processes, contexts and memory on the bound UUID to our cgroup or start identities versus foreign ones, using `nvidia-smi --query-compute-apps` (pid, used memory) mapped through `/proc/<pid>/cgroup` where it is readable.
+- State what is **not** observable for another user's pids, such as unreadable `/proc` entries.
+- No code change until the ruling, then Local reviews.
