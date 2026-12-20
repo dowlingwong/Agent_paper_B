@@ -1,0 +1,10 @@
+Sun Dec 20 08:14:31 UTC 2026
+...........s...............................s............................ [ 38%]
+........................................................................ [ 76%]
+.............................................                            [100%]
+=========================== short test summary info ============================
+SKIPPED [1] r1/tests/test_b4f_containment.py:320: F3 membership relies on the host child subreaper (Linux); macOS has none and the middle process exits before a 50 ms snapshot: OPEN on the Mac, to be proven on Linux
+SKIPPED [1] r1/tests/test_b4f_containment_cgroup.py:192: needs a delegated, writable cgroup v2 (Ada scope)
+187 passed, 2 skipped in 108.94s (0:01:48)
+exit 0
+Sun Dec 20 08:16:20 UTC 2026
