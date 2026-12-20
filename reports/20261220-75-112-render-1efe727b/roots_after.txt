@@ -1,0 +1,19 @@
+/data1/zli538/paperbc_ada_20261219/b4f/lanes:
+total 8
+drwx------  2 zli538 zli538 4096 Dec 19 17:19 .
+drwx------ 35 zli538 zli538 4096 Dec 20 03:39 ..
+
+/data1/zli538/paperbc_ada_20261219/b4f/leases:
+total 8
+drwx------  2 zli538 zli538 4096 Dec 19 17:19 .
+drwx------ 35 zli538 zli538 4096 Dec 20 03:39 ..
+ls: cannot access '/data1/zli538/paperbc_ada_20261219/b4f/lane-markers': No such file or directory
+total 12
+drwx------  3 zli538 zli538 4096 Dec 20 01:51 .
+drwx------ 35 zli538 zli538 4096 Dec 20 03:39 ..
+drwx------  4 zli538 zli538 4096 Dec 20 01:51 proof-01-t95-injob
+total 16
+drwx------  4 zli538 zli538 4096 Dec 20 03:39 .
+drwx------ 35 zli538 zli538 4096 Dec 20 03:39 ..
+dr-x------  4 zli538 zli538 4096 Dec 20 03:39 4f163556f3cd6c9b
+dr-x------  4 zli538 zli538 4096 Dec 20 01:09 acf19556caab6169

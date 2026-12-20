@@ -1,0 +1,6 @@
+proof-01b-t95-injob {"pin_timing_s": {"exe_s": 0.003, "hold_tree_s": 0.0, "site_packages_tree_s": 5.826}, "template_sha256": "754cabd2a947b7740aa8374f88073415c6109ffe5b9bc42fa2eccb20f324e714"}
+proof-02b-t95-external {"pin_timing_s": {"exe_s": 0.002, "hold_tree_s": 0.0, "site_packages_tree_s": 4.929}, "template_sha256": "4ad82f056404979ce1f9c4ec1901f136108dd3e909f51afee6f5070868f043ec"}
+proof-03b-t339-injob {"pin_timing_s": {"exe_s": 0.002, "hold_tree_s": 0.0, "site_packages_tree_s": 4.876}, "template_sha256": "7849947ce0992ec62d49338189b5bf2c5665a5913054ab112495d619aaacbd31"}
+proof-04b-t339-external {"pin_timing_s": {"exe_s": 0.002, "hold_tree_s": 0.0, "site_packages_tree_s": 4.915}, "template_sha256": "92626681db2fbf20c9482c88eb05ff8ad2f359f3b7af4f08d4fd31e8e49cf2e0"}
+proof-05b-t501-injob {"pin_timing_s": {"exe_s": 0.002, "hold_tree_s": 0.0, "site_packages_tree_s": 4.72}, "template_sha256": "6b8e1b5cdce83f5b863a12dcb2b3c9e18d34b981634cc21f1832da44f5dff9e1"}
+proof-06b-t501-external {"pin_timing_s": {"exe_s": 0.002, "hold_tree_s": 0.0, "site_packages_tree_s": 4.786}, "template_sha256": "461d94ced6c0b87800bb4ea9a93f441ed7a95f44ad8f5d07ac9909b080472c85"}
