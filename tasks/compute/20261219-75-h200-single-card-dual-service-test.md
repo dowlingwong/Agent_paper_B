@@ -2679,3 +2679,34 @@ The ruling is `reports/20261219-sci-packets/B4F_SHARE1_TRACE_R3_SCIENCE_RULING.m
    - Make stopped audits **unable** to score, and add the campaign STOP to the fixtures.
 
 **Code changes are allowed, but inactive.** Then Local reviews them and Science rechecks. No GPU, no contact, no spending.
+
+## Addendum 129 · 17:32 CET 20 Dec 2026 · Science REVISE (ladder r4). Controller design adopted, subject to conditions. Measure A, S and δ on the bound Ada path (Ada CPU only), and fix the 3,600 s watchdog conflict
+
+The ruling is `reports/20261219-sci-packets/B4F_SHARE1_LADDER_R4_SCIENCE_RULING.md`. **Adopted:**
+- the ladder, with the existing proof deadlines;
+- the controller design (conditional);
+- the mirrored order rule in principle;
+- the sidecar missingness and denominator rules;
+- the reserves of 28,149 and 34,264 GPU-s, which are arithmetically correct.
+
+1. **A, S and δ on Ada.** Establish them on the bound Ada path with **one Ada CPU-only run** (no GPU, no lease, scratch root, ≥ 5 min spacing, read-only to the real roots). Cover:
+   - staging, cache checks and durable writes;
+   - hung requests, simulated with a local stalled endpoint;
+   - confirmed interruption.
+
+   Show that the acquisition delay and the service startup fit the remaining search margin: 405.348 s at ×1.00 and 676.185 s at ×1.25, before startup.
+   **Correct the release table:** with full δ, the worst-case release is F, 6 s later than both listed times.
+2. **The 3,600 s watchdog** still defeats both plans. Wire and verify the held-card ceiling that matches the ladder before any use. Keep the independent kill, balance and release protection.
+3. **Prediction binding.**
+   - Verify the exact published r4 comparison (`034b15561` on main).
+   - Prepare the r5 rebinding to the final analysis digest and corrected quotations, keeping the signed originals.
+   - Verify prompt admission, truncation and failure accounting on build `7a946565`.
+4. **Controller.**
+   - Demonstrate durable recovery of every terminal, guard state and charge, including interrupted unsealed work.
+   - Make the controller and authenticated finalization **required on the exclusive path**, with **D18 unreachable** there.
+   - Show the invalidation of earlier results when a span later turns out invalid.
+5. **Order.** Propose an affordable N and roster digest, favouring even starts per task. Verify the within-task position counts and K/P precedence. The default roster is unchanged until this is frozen.
+6. **D19.** Arm scope is allowed only with demonstrated service isolation across arms. Shared or uncertain damage → span invalidation.
+7. **Remaining:** reconcile the outstanding r3 matched fields, and show the transport-accounting linkage to actual decision outcomes.
+
+Local's add. 45 review continues. **Site billing (ruling item 2) depends on the owner's reservation decision.** The Coordinator holds it.
