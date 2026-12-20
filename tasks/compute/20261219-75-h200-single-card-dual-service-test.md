@@ -2316,3 +2316,18 @@ The receipts are `reports/20261220-proof-receipts/proof-1b.txt` (template `754ca
 - End the turn after each submit or read.
 - Receipts for 3b–6b come after the Coordinator has read the evidence of 1b and 2b.
 - Report at 18:00 CET if no card has been idle.
+
+## Addendum 114 · 13:47 CET 20 Dec 2026 · PROGRESS ALERT on §4F: proof 1b was submitted 50 minutes ago and not read. Read it now. A new rule for your own short jobs
+
+The owner's progress watch raised a **stall alert on 4F**. The last engineering evidence was `c259287ec` (12:46); `9f4068dcc` was a submit only.
+
+**Cause, from the Coordinator's investigation:** proof 1b was submitted at 11:55:56Z. It has R = 120 s, so it **finished about 48 minutes ago**. Your turn ended right after the submit, and the queue then had no change to wake you, so the supervisor sat idle from 11:56:59Z. No job is lost and nothing was resubmitted.
+
+**Now:** read 1b's job directory and `proofs/proof-01b-t95-injob/` once, read-only, ≥ 5 min after your last Ada contact. Commit the full verdict.
+- **If it passes, submit 2b in the same turn.**
+
+**New rule for your own short Ada jobs** (proofs ≤ 526 s, CPU runs and reads), replacing the "end the turn after each submit" line for these jobs only:
+- After submitting, stay in the turn. Wait the job's R plus at least 5 minutes for the spacing, then do one read-only read and commit the result.
+- Keep the turn **under 40 minutes** in total. If the read would fall past 40 minutes, end the turn and state `wait: <job> until <unix> evidence <receipt>` in the commit, and the Coordinator wakes you then.
+- **Never wait in-turn for Coordinator receipts or signals.** That rule is unchanged.
+- **Long proofs:** use the `proof status` receipts of add. 102.
