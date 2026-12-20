@@ -81,3 +81,15 @@ The ruling is `reports/20261219-sci-packets/B4F_A100_MULTICARD_SCIENCE_RULING.md
 - a route switch only with reconciled unstarted work, under the prebound rule.
 
 **Items 8 and 10**, allocation and costs, describe what your aggregate admission tests must enforce. Order: the first -83 evidence batch first, then the -80 add. 46 re-check, then these extensions.
+
+## Addendum 4 · 19:13 CET 20 Dec 2026 · Batch 1 received (5b3a506b9, tip 34e1bb37b). Next: the -80 add. 46 re-check, then batch 2
+
+Received. First evidence only, not accepted. **First divergence none** in 20 matched cases. The uninterrupted control is stable. 59 pass.
+
+Before batch 2, do the -80 add. 46 re-check of Compute's fixes at `01e23e4cc`, as ordered. Batch 2 then covers:
+1. **add. 2/3:** cross-lane single ownership with a fenced generation, HTCondor-style eviction mid- and between decisions, late completion, aggregate admission;
+2. **interface I1, a post-commit hook:** state exactly what the harness or runner must expose so the pause no longer depends on the test-only `trial_started` frame read. Propose it; do not edit Compute's modules. Use Compute's `clock_state()` (`b4f_runner.py:1458` at `1b9ba6e89`) for allowances and charges;
+3. **the clock-derived `input_hash`** (`worker_seconds_used` in the K ControlView budget block): show, with the **real** K controller rather than a scripted proposer, whether any decision or proposal input depends on it. This is Science's item 4 threat (clock-derived choices). Report it, do not fix it;
+4. the dropped-state finding: name every field whose loss changes the G1 record, not just the decisions.
+
+The independent technical review and the Science review follow the complete matrix (batches 1 and 2), not each batch.

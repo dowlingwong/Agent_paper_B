@@ -2845,3 +2845,21 @@ The ruling is `reports/20261219-sci-packets/B4F_A100_MULTICARD_SCIENCE_RULING.md
 - **The allowance.** Global engineering is 64.096111 GPU-h (exact seconds). The present remainder is earmarked for the Ada programme, with 90.746 GPU-s of headroom, and Science notes that this margin cannot show present affordability. In the A100-Q record, state the exact GPU-seconds requested and where they come from **within the unchanged cap**. Do not assume them. The Coordinator routes that to Science and, if needed, to the owner.
 - **Later stages:** A100 containment and timing (item 5), deployed equivalence and comparability (item 6), and §4F evidence (item 7). Each needs its own acceptance.
 - **Unchanged:** the Ada 1b, 2b and 01c/02c records and the held 3b–6b stay as they are. No A100 proof inherits their authority.
+
+## Addendum 137 · 19:13 CET 20 Dec 2026 · Ada CPU A/S/δ attempt 2 AUTHORIZED once, after a real probe proof. A100: continue CPU gaps; DeepThought access is with the owner
+
+**Attempt 2 is authorized once** (Coordinator; add. 132 step 5; CPU only; no GPU, lease, card, charge or contact beyond the run). Attempt 1, `8683aad3d`, is an unambiguous STOP with zero exposure: identical roots, no leftovers, no measurement. Its cause is diagnosed (`AR_HARNESS_ROOT` unset at the probe). This is not a blind resubmission. Conditions:
+1. **Before the submission, prove the corrected probe on the production path**, which is what the rehearsal missed. Run the corrected `cpu.sh` probe section locally in a clean environment with `AR_HARNESS_ROOT` **unset in the outer environment**: `env -u AR_HARNESS_ROOT`, a fresh job directory, the same pinned code `01e23e4cc` and harness `9bb41680`. Show that it selects a pinned interpreter. Commit that log. Also grep `cpu.sh` for every other variable the probe or the parts read from the outer environment, and list them. The Mac smoke run had them set.
+2. Corrected `cpu.sh` sha256 `fbe5d835…4ff84998` exactly. New key and new job directory. Journal intent before the submission. At least 5 min spacing. One run, read on your next turn.
+3. **If attempt 2 STOPs for any reason, do not make an attempt 3.** Report it and keep the provisional A/S/δ bounds.
+
+**A100 Stage 0** (`03b5c9ad9`, accepted as the plan):
+- **G1, DeepThought access from the worker:** the supervisor provisions only the Ada socket (`compute_supervisor.py:259-304`). A second socket needs a supervisor change, which is the owner's decision. Do not attempt any other route.
+- **Meanwhile:**
+  - G5: map the ladder onto `periodic_hold` and the dead-man, inactive;
+  - G6: the library part, `cuobjdump` on the pinned `libggml-cuda.so`;
+  - G10: the port-probe fix with its CPU test;
+  - then the A100-Q draft, with the G9 allowance line stated, not assumed.
+- **G4:** until live configuration is readable, keep your conservative assumption (eviction = unit STOP, charged to the bound).
+
+**Clock map** (`7a8bdbfe0`, 905 pass on `1b9ba6e89`): received. T1 (default-path teardown not charged) and W1 (the unreachable inner timeout) go to Science (`20261220-4f-clock-map-review`). Apply nothing on the default path until the ruling.
