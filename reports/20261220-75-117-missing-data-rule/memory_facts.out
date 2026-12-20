@@ -1,0 +1,20 @@
+== capture probe1_redacted.txt at 2026-12-20T11:50:38Z
+card used_mib util processes sum_pid_mib residual_mib
+0 9547 0 1 9505 42
+1 5 0 0 0 5
+2 16785 73 1 16772 13
+3 12917 53 11 12850 67
+4 17433 100 1 17420 13
+5 5 0 0 0 5
+6 5 0 0 0 5
+7 20657 100 1 20644 13
+== capture probe_pre_submit_redacted.txt at 2026-12-20T12:53:53Z
+card used_mib util processes sum_pid_mib residual_mib
+0 5 0 0 0 5
+1 42435 100 1 42422 13
+2 16785 100 1 16772 13
+3 12917 49 11 12850 67
+4 17653 100 1 17640 13
+5 42435 100 1 42422 13
+6 5 0 0 0 5
+7 20657 100 1 20644 13
