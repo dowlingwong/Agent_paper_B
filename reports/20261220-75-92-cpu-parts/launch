@@ -1,0 +1,11 @@
+set -eu
+umask 077
+cd /data1/zli538/paperbc_ada_20261219/b4f
+key=pbc-20261220-75-r156-rh-b8d585d3d
+mkdir "$key"
+cd "$key"
+cat > deploy.tgz
+echo '6c9423b74ccac9457b7efc222baa3acfc29ae5f618649cea1c3ab9d2f57e7a38  deploy.tgz' | sha256sum --quiet -c -
+tar xzf deploy.tgz
+sha256sum --quiet -c manifest
+tmux new-session -d -P -F '#{session_name} #{pane_pid}' -s "$key" -c "$PWD" 'bash cpu.sh >run.log 2>&1; echo $? >status'

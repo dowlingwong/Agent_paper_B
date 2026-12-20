@@ -1,0 +1,169 @@
+{
+ "all_pass": true,
+ "env": {
+  "CUDA_VISIBLE_DEVICES": null,
+  "host": "Wongs-Mac-mini.local",
+  "python": "3.12.8 (main, Dec  3 2024, 18:42:41) [Clang 16.0.0 (clang-1600.0.26.4)]",
+  "src": "/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/wt-report-round-close-w-20261215T190424Z",
+  "started": 1797744346.667212
+ },
+ "finished": 1797744413.9254541,
+ "results": [
+  {
+   "alone": "external",
+   "checks": {
+    "drain_by_F+15 (skipped: CPU rehearsal)": true,
+    "no_process_left": true,
+    "other_path_untouched": true,
+    "production_refused_proof_plan": true,
+    "reason_deadline": true,
+    "release_by_F+18": true,
+    "settled_within_R": true,
+    "settlement_ok": true,
+    "term_at_F": true,
+    "tree_gone_by_F+5": true,
+    "workload_failure_survived": true
+   },
+   "pass": true,
+   "span": "control_120",
+   "timeline_s_after_F": {
+    "R_end": 21.0,
+    "drain_done": 3.084,
+    "release_done": 3.111,
+    "settled": 3.111,
+    "term": 0.005,
+    "tree_confirmed": 3.084
+   }
+  },
+  {
+   "alone": "in_job",
+   "checks": {
+    "drain_by_F+15 (skipped: CPU rehearsal)": true,
+    "no_process_left": true,
+    "other_path_untouched": true,
+    "production_refused_proof_plan": true,
+    "reason_deadline": true,
+    "release_by_F+18": true,
+    "settled_within_R": true,
+    "settlement_ok": true,
+    "term_at_F": true,
+    "tree_gone_by_F+5": true,
+    "workload_failure_survived": true
+   },
+   "pass": true,
+   "span": "control_120",
+   "timeline_s_after_F": {
+    "R_end": 21.0,
+    "drain_done": 3.075,
+    "release_done": 3.101,
+    "settled": 3.101,
+    "term": 0.013,
+    "tree_confirmed": 3.075
+   }
+  },
+  {
+   "alone": "external",
+   "checks": {
+    "drain_by_F+15 (skipped: CPU rehearsal)": true,
+    "no_process_left": true,
+    "other_path_untouched": true,
+    "production_refused_proof_plan": true,
+    "reason_deadline": true,
+    "release_by_F+18": true,
+    "settled_within_R": true,
+    "settlement_ok": true,
+    "term_at_F": true,
+    "tree_gone_by_F+5": true,
+    "workload_failure_survived": true
+   },
+   "pass": true,
+   "span": "short_364",
+   "timeline_s_after_F": {
+    "R_end": 21.0,
+    "drain_done": 3.129,
+    "release_done": 3.152,
+    "settled": 3.152,
+    "term": 0.013,
+    "tree_confirmed": 3.129
+   }
+  },
+  {
+   "alone": "in_job",
+   "checks": {
+    "drain_by_F+15 (skipped: CPU rehearsal)": true,
+    "no_process_left": true,
+    "other_path_untouched": true,
+    "production_refused_proof_plan": true,
+    "reason_deadline": true,
+    "release_by_F+18": true,
+    "settled_within_R": true,
+    "settlement_ok": true,
+    "term_at_F": true,
+    "tree_gone_by_F+5": true,
+    "workload_failure_survived": true
+   },
+   "pass": true,
+   "span": "short_364",
+   "timeline_s_after_F": {
+    "R_end": 21.0,
+    "drain_done": 3.081,
+    "release_done": 3.111,
+    "settled": 3.111,
+    "term": 0.008,
+    "tree_confirmed": 3.081
+   }
+  },
+  {
+   "alone": "external",
+   "checks": {
+    "drain_by_F+15 (skipped: CPU rehearsal)": true,
+    "no_process_left": true,
+    "other_path_untouched": true,
+    "production_refused_proof_plan": true,
+    "reason_deadline": true,
+    "release_by_F+18": true,
+    "settled_within_R": true,
+    "settlement_ok": true,
+    "term_at_F": true,
+    "tree_gone_by_F+5": true,
+    "workload_failure_survived": true
+   },
+   "pass": true,
+   "span": "short_526",
+   "timeline_s_after_F": {
+    "R_end": 21.0,
+    "drain_done": 3.083,
+    "release_done": 3.114,
+    "settled": 3.114,
+    "term": 0.011,
+    "tree_confirmed": 3.083
+   }
+  },
+  {
+   "alone": "in_job",
+   "checks": {
+    "drain_by_F+15 (skipped: CPU rehearsal)": true,
+    "no_process_left": true,
+    "other_path_untouched": true,
+    "production_refused_proof_plan": true,
+    "reason_deadline": true,
+    "release_by_F+18": true,
+    "settled_within_R": true,
+    "settlement_ok": true,
+    "term_at_F": true,
+    "tree_gone_by_F+5": true,
+    "workload_failure_survived": true
+   },
+   "pass": true,
+   "span": "short_526",
+   "timeline_s_after_F": {
+    "R_end": 21.0,
+    "drain_done": 3.079,
+    "release_done": 3.105,
+    "settled": 3.105,
+    "term": 0.013,
+    "tree_confirmed": 3.079
+   }
+  }
+ ]
+}

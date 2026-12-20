@@ -1,0 +1,107 @@
+== host
+ucrtasl
+2026-12-20T05:23:08Z
+5.15.0-151-generic
+== whoami/id
+zli538
+1008
+== cgroup version
+cgroup2fs
+== own cgroup
+0::/user.slice/user-1008.slice/session-575596.scope
+== cgroup controllers (root)
+cpuset cpu io memory hugetlb pids rdma misc
+== own cgroup dir: /user.slice/user-1008.slice/session-575596.scope
+total 0
+drwxr-xr-x  2 root root 0 Dec 19 15:56 .
+drwxr-xr-x 18 root root 0 Dec 19 21:22 ..
+-r--r--r--  1 root root 0 Dec 19 17:13 cgroup.controllers
+-r--r--r--  1 root root 0 Dec 19 15:56 cgroup.events
+-rw-r--r--  1 root root 0 Dec 19 21:23 cgroup.freeze
+--w-------  1 root root 0 Dec 19 21:23 cgroup.kill
+-rw-r--r--  1 root root 0 Dec 19 21:23 cgroup.max.depth
+-rw-r--r--  1 root root 0 Dec 19 21:23 cgroup.max.descendants
+-rw-r--r--  1 root root 0 Dec 19 21:23 cgroup.procs
+-r--r--r--  1 root root 0 Dec 19 21:23 cgroup.stat
+-rw-r--r--  1 root root 0 Dec 19 15:56 cgroup.subtree_control
+-rw-r--r--  1 root root 0 Dec 19 21:23 cgroup.threads
+-rw-r--r--  1 root root 0 Dec 19 21:23 cgroup.type
+-rw-r--r--  1 root root 0 Dec 19 21:23 cpu.pressure
+-r--r--r--  1 root root 0 Dec 19 21:23 cpu.stat
+-rw-r--r--  1 root root 0 Dec 19 21:23 io.pressure
+-r--r--r--  1 root root 0 Dec 19 21:23 memory.current
+-r--r--r--  1 root root 0 Dec 19 15:56 memory.events
+-r--r--r--  1 root root 0 Dec 19 21:23 memory.events.local
+== delegated controllers in own user slice
+drwxr-xr-x 18 root root 0 Dec 19 21:22 /sys/fs/cgroup/user.slice/user-1008.slice
+cpu memory pids
+memory pids
+drwxr-xr-x 5 zli538 zli538 0 Dec  6 06:38 /sys/fs/cgroup/user.slice/user-1008.slice/user@1008.service
+memory pids
+memory pids
+== writable? (test -w only, no write)
+user@ service dir writable
+== systemd
+systemd 249 (249.11-0ubuntu3.16)
++PAM +AUDIT +SELINUX +APPARMOR +IMA +SMACK +SECCOMP +GCRYPT +GNUTLS +OPENSSL +ACL +BLKID +CURL +ELFUTILS +FIDO2 +IDN2 -IDN +IPTC +KMOD +LIBCRYPTSETUP +LIBFDISK +PCRE2 -PWQUALITY -P11KIT -QRENCODE +BZIP2 +LZ4 +XZ +ZLIB +ZSTD -XKBCOMMON +UTMP +SYSVINIT default-hierarchy=unified
+== user manager
+degraded
+rc=1
+XDG_RUNTIME_DIR=/run/user/1008 DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1008/bus
+drwx------ 14 zli538 zli538 380 Nov  6 01:50 /run/user/1008
+srw-rw-rw- 1 zli538 zli538 0 Oct  1 14:36 /run/user/1008/bus
+== linger
+State=active
+Linger=yes
+== systemd-run present
+/usr/bin/systemd-run
+systemd 249 (249.11-0ubuntu3.16)
+== user units listing (read-only)
+  UNIT                                           LOAD   ACTIVE SUB     DESCRIPTION
+  init.scope                                     loaded active running System and Service Manager
+● pbc-b4f-d646dfe953b34d8e9acb2a13a79464f4.scope loaded failed failed  pbc-b4f-d646dfe953b34d8e9acb2a13a79464f4.scope
+● pbc-d3c-5ece88fd1aa941c2ba39fb4a22e3ec7f.scope loaded failed failed  /usr/bin/python3 -ISB ../probe.py pbc-d3c-5ece88fd1aa941c2ba39fb4a22e3ec7f.scope
+● run-r5f6d1ea076684365ba4ccbf794f5108a.scope    loaded failed failed  /bin/sleep 5
+
+LOAD   = Reflects whether the unit definition was properly loaded.
+ACTIVE = The high-level unit activation state, i.e. generalization of SUB.
+SUB    = The low-level unit activation state, values depend on unit type.
+4 loaded units listed. Pass --all to see loaded but inactive units, too.
+== prctl subreaper availability (kernel)
+NoNewPrivs:	0
+Seccomp:	0
+Seccomp_filters:	0
+== private b4f root (listing only)
+total 64
+drwx------ 16 zli538 zli538 4096 Dec 19 18:07 .
+drwx------  6 zli538 zli538 4096 Dec 19 11:43 ..
+drwxrwxr-x  3 zli538 zli538 4096 Dec 19 16:48 b1live
+drwx------  5 zli538 zli538 4096 Dec 19 11:53 cpu-05c326190
+drwx------  5 zli538 zli538 4096 Dec 19 12:09 cpu-58b8a6fd7
+drwx------  3 zli538 zli538 4096 Dec 19 12:10 inputs
+drwx------  2 zli538 zli538 4096 Dec 19 17:19 lanes
+drwx------  2 zli538 zli538 4096 Dec 19 17:19 leases
+drwx------  5 zli538 zli538 4096 Dec 19 13:33 pbc-20261219-75-ada59-render-2f3757e25d8345999925ad0db407a2d5
+drwx------  2 zli538 zli538 4096 Dec 19 13:30 pbc-20261219-75-ada59-scope-d646dfe953b34d8e9acb2a13a79464f4
+drwx------  5 zli538 zli538 4096 Dec 19 13:46 pbc-20261219-75-ada62-cpu-4d9d45256
+drwxr-xr-x  4 zli538 zli538 4096 Dec 19 17:19 pbc-20261220-75-r79-runtime-lock
+drwxrwxr-x  4 zli538 zli538 4096 Dec 19 18:11 pbc-20261220-75-r81-openml-fetch
+drwx------  2 zli538 zli538 4096 Dec 19 11:46 receipts
+drwx------  8 zli538 zli538 4096 Dec 19 17:19 runtime
+drwx------  2 zli538 zli538 4096 Dec 19 11:46 tmp
+total 24
+drwx------  6 zli538 zli538 4096 Dec 19 11:43 .
+drwxrwxr-x 49 zli538 zli538 4096 Dec 19 11:43 ..
+drwx------ 16 zli538 zli538 4096 Dec 19 18:07 b4f
+drwx------  8 zli538 zli538 4096 Dec 19 13:24 d3c
+drwx------  2 zli538 zli538 4096 Dec 19 11:43 locks
+drwx------  3 zli538 zli538 4096 Dec 19 11:46 shared
+== tmux sessions (names only)
+perm
+perm2
+talent
+== python3 system
+/usr/bin/python3
+Python 3.10.12
+== done
+2026-12-20T05:23:08Z
