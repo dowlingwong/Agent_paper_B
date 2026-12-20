@@ -1,0 +1,1229 @@
+{
+ "a4_block_hits": [],
+ "audit_seed_d3_parent": {
+  "6791": [
+   6210
+  ],
+  "6792": [
+   6210
+  ],
+  "6793": [
+   6210
+  ],
+  "6794": [
+   6210
+  ],
+  "6795": [
+   6210
+  ],
+  "6796": [
+   6210
+  ],
+  "6797": [
+   6210
+  ],
+  "6798": [
+   6210
+  ],
+  "6799": [
+   6210
+  ],
+  "6800": [
+   6210
+  ],
+  "6801": [
+   6211
+  ],
+  "6802": [
+   6211
+  ],
+  "6803": [
+   6211
+  ],
+  "6804": [
+   6211
+  ],
+  "6805": [
+   6211
+  ],
+  "6806": [
+   6211
+  ],
+  "6807": [
+   6211
+  ],
+  "6808": [
+   6211
+  ],
+  "6809": [
+   6211
+  ],
+  "6810": [
+   6211
+  ],
+  "6811": [
+   6212
+  ],
+  "6812": [
+   6212
+  ],
+  "6813": [
+   6212
+  ],
+  "6814": [
+   6212
+  ],
+  "6815": [
+   6212
+  ],
+  "6816": [
+   6212
+  ],
+  "6817": [
+   6212
+  ],
+  "6818": [
+   6212
+  ],
+  "6819": [
+   6212
+  ],
+  "6820": [
+   6212
+  ],
+  "6831": [
+   6214
+  ],
+  "6832": [
+   6214
+  ],
+  "6833": [
+   6214
+  ],
+  "6834": [
+   6214
+  ],
+  "6835": [
+   6214
+  ],
+  "6836": [
+   6214
+  ],
+  "6837": [
+   6214
+  ],
+  "6838": [
+   6214
+  ],
+  "6839": [
+   6214
+  ],
+  "6840": [
+   6214
+  ]
+ },
+ "audits": [
+  6791,
+  6792,
+  6793,
+  6794,
+  6795,
+  6796,
+  6797,
+  6798,
+  6799,
+  6800,
+  6801,
+  6802,
+  6803,
+  6804,
+  6805,
+  6806,
+  6807,
+  6808,
+  6809,
+  6810,
+  6811,
+  6812,
+  6813,
+  6814,
+  6815,
+  6816,
+  6817,
+  6818,
+  6819,
+  6820,
+  6831,
+  6832,
+  6833,
+  6834,
+  6835,
+  6836,
+  6837,
+  6838,
+  6839,
+  6840
+ ],
+ "by_registry_now": {
+  "audits:D3 declared audit": 40,
+  "audits:Paper C registry/extension: claim:esyn_rng_root:recorded": 40,
+  "starts:D3 declared instance": 4,
+  "starts:Paper C registry/extension: claim:esyn_rng_root:recorded": 4
+ },
+ "d3_instance_seeds": [
+  6201,
+  6202,
+  6203,
+  6204,
+  6205,
+  6206,
+  6207,
+  6208,
+  6209,
+  6210,
+  6211,
+  6212,
+  6213,
+  6214,
+  6215,
+  6216,
+  6217,
+  6218
+ ],
+ "exposure_json_sha256": "178542b6d5bc5a96532e4419f36ab03617b441a5ab01522cdb24283a8f0aa25f",
+ "hits": [
+  {
+   "block": "starts",
+   "kind": "set",
+   "registry": "D3 declared instance",
+   "seed": 6210,
+   "summary": [
+    6201,
+    6218,
+    18
+   ]
+  },
+  {
+   "block": "starts",
+   "kind": "halfopen",
+   "registry": "Paper C registry/extension: claim:esyn_rng_root:recorded",
+   "seed": 6210,
+   "summary": [
+    0,
+    9999,
+    10000
+   ]
+  },
+  {
+   "block": "starts",
+   "kind": "set",
+   "registry": "D3 declared instance",
+   "seed": 6211,
+   "summary": [
+    6201,
+    6218,
+    18
+   ]
+  },
+  {
+   "block": "starts",
+   "kind": "halfopen",
+   "registry": "Paper C registry/extension: claim:esyn_rng_root:recorded",
+   "seed": 6211,
+   "summary": [
+    0,
+    9999,
+    10000
+   ]
+  },
+  {
+   "block": "starts",
+   "kind": "set",
+   "registry": "D3 declared instance",
+   "seed": 6212,
+   "summary": [
+    6201,
+    6218,
+    18
+   ]
+  },
+  {
+   "block": "starts",
+   "kind": "halfopen",
+   "registry": "Paper C registry/extension: claim:esyn_rng_root:recorded",
+   "seed": 6212,
+   "summary": [
+    0,
+    9999,
+    10000
+   ]
+  },
+  {
+   "block": "starts",
+   "kind": "set",
+   "registry": "D3 declared instance",
+   "seed": 6214,
+   "summary": [
+    6201,
+    6218,
+    18
+   ]
+  },
+  {
+   "block": "starts",
+   "kind": "halfopen",
+   "registry": "Paper C registry/extension: claim:esyn_rng_root:recorded",
+   "seed": 6214,
+   "summary": [
+    0,
+    9999,
+    10000
+   ]
+  },
+  {
+   "block": "audits",
+   "kind": "set",
+   "registry": "D3 declared audit",
+   "seed": 6791,
+   "summary": [
+    6701,
+    6880,
+    180
+   ]
+  },
+  {
+   "block": "audits",
+   "kind": "halfopen",
+   "registry": "Paper C registry/extension: claim:esyn_rng_root:recorded",
+   "seed": 6791,
+   "summary": [
+    0,
+    9999,
+    10000
+   ]
+  },
+  {
+   "block": "audits",
+   "kind": "set",
+   "registry": "D3 declared audit",
+   "seed": 6792,
+   "summary": [
+    6701,
+    6880,
+    180
+   ]
+  },
+  {
+   "block": "audits",
+   "kind": "halfopen",
+   "registry": "Paper C registry/extension: claim:esyn_rng_root:recorded",
+   "seed": 6792,
+   "summary": [
+    0,
+    9999,
+    10000
+   ]
+  },
+  {
+   "block": "audits",
+   "kind": "set",
+   "registry": "D3 declared audit",
+   "seed": 6793,
+   "summary": [
+    6701,
+    6880,
+    180
+   ]
+  },
+  {
+   "block": "audits",
+   "kind": "halfopen",
+   "registry": "Paper C registry/extension: claim:esyn_rng_root:recorded",
+   "seed": 6793,
+   "summary": [
+    0,
+    9999,
+    10000
+   ]
+  },
+  {
+   "block": "audits",
+   "kind": "set",
+   "registry": "D3 declared audit",
+   "seed": 6794,
+   "summary": [
+    6701,
+    6880,
+    180
+   ]
+  },
+  {
+   "block": "audits",
+   "kind": "halfopen",
+   "registry": "Paper C registry/extension: claim:esyn_rng_root:recorded",
+   "seed": 6794,
+   "summary": [
+    0,
+    9999,
+    10000
+   ]
+  },
+  {
+   "block": "audits",
+   "kind": "set",
+   "registry": "D3 declared audit",
+   "seed": 6795,
+   "summary": [
+    6701,
+    6880,
+    180
+   ]
+  },
+  {
+   "block": "audits",
+   "kind": "halfopen",
+   "registry": "Paper C registry/extension: claim:esyn_rng_root:recorded",
+   "seed": 6795,
+   "summary": [
+    0,
+    9999,
+    10000
+   ]
+  },
+  {
+   "block": "audits",
+   "kind": "set",
+   "registry": "D3 declared audit",
+   "seed": 6796,
+   "summary": [
+    6701,
+    6880,
+    180
+   ]
+  },
+  {
+   "block": "audits",
+   "kind": "halfopen",
+   "registry": "Paper C registry/extension: claim:esyn_rng_root:recorded",
+   "seed": 6796,
+   "summary": [
+    0,
+    9999,
+    10000
+   ]
+  },
+  {
+   "block": "audits",
+   "kind": "set",
+   "registry": "D3 declared audit",
+   "seed": 6797,
+   "summary": [
+    6701,
+    6880,
+    180
+   ]
+  },
+  {
+   "block": "audits",
+   "kind": "halfopen",
+   "registry": "Paper C registry/extension: claim:esyn_rng_root:recorded",
+   "seed": 6797,
+   "summary": [
+    0,
+    9999,
+    10000
+   ]
+  },
+  {
+   "block": "audits",
+   "kind": "set",
+   "registry": "D3 declared audit",
+   "seed": 6798,
+   "summary": [
+    6701,
+    6880,
+    180
+   ]
+  },
+  {
+   "block": "audits",
+   "kind": "halfopen",
+   "registry": "Paper C registry/extension: claim:esyn_rng_root:recorded",
+   "seed": 6798,
+   "summary": [
+    0,
+    9999,
+    10000
+   ]
+  },
+  {
+   "block": "audits",
+   "kind": "set",
+   "registry": "D3 declared audit",
+   "seed": 6799,
+   "summary": [
+    6701,
+    6880,
+    180
+   ]
+  },
+  {
+   "block": "audits",
+   "kind": "halfopen",
+   "registry": "Paper C registry/extension: claim:esyn_rng_root:recorded",
+   "seed": 6799,
+   "summary": [
+    0,
+    9999,
+    10000
+   ]
+  },
+  {
+   "block": "audits",
+   "kind": "set",
+   "registry": "D3 declared audit",
+   "seed": 6800,
+   "summary": [
+    6701,
+    6880,
+    180
+   ]
+  },
+  {
+   "block": "audits",
+   "kind": "halfopen",
+   "registry": "Paper C registry/extension: claim:esyn_rng_root:recorded",
+   "seed": 6800,
+   "summary": [
+    0,
+    9999,
+    10000
+   ]
+  },
+  {
+   "block": "audits",
+   "kind": "set",
+   "registry": "D3 declared audit",
+   "seed": 6801,
+   "summary": [
+    6701,
+    6880,
+    180
+   ]
+  },
+  {
+   "block": "audits",
+   "kind": "halfopen",
+   "registry": "Paper C registry/extension: claim:esyn_rng_root:recorded",
+   "seed": 6801,
+   "summary": [
+    0,
+    9999,
+    10000
+   ]
+  },
+  {
+   "block": "audits",
+   "kind": "set",
+   "registry": "D3 declared audit",
+   "seed": 6802,
+   "summary": [
+    6701,
+    6880,
+    180
+   ]
+  },
+  {
+   "block": "audits",
+   "kind": "halfopen",
+   "registry": "Paper C registry/extension: claim:esyn_rng_root:recorded",
+   "seed": 6802,
+   "summary": [
+    0,
+    9999,
+    10000
+   ]
+  },
+  {
+   "block": "audits",
+   "kind": "set",
+   "registry": "D3 declared audit",
+   "seed": 6803,
+   "summary": [
+    6701,
+    6880,
+    180
+   ]
+  },
+  {
+   "block": "audits",
+   "kind": "halfopen",
+   "registry": "Paper C registry/extension: claim:esyn_rng_root:recorded",
+   "seed": 6803,
+   "summary": [
+    0,
+    9999,
+    10000
+   ]
+  },
+  {
+   "block": "audits",
+   "kind": "set",
+   "registry": "D3 declared audit",
+   "seed": 6804,
+   "summary": [
+    6701,
+    6880,
+    180
+   ]
+  },
+  {
+   "block": "audits",
+   "kind": "halfopen",
+   "registry": "Paper C registry/extension: claim:esyn_rng_root:recorded",
+   "seed": 6804,
+   "summary": [
+    0,
+    9999,
+    10000
+   ]
+  },
+  {
+   "block": "audits",
+   "kind": "set",
+   "registry": "D3 declared audit",
+   "seed": 6805,
+   "summary": [
+    6701,
+    6880,
+    180
+   ]
+  },
+  {
+   "block": "audits",
+   "kind": "halfopen",
+   "registry": "Paper C registry/extension: claim:esyn_rng_root:recorded",
+   "seed": 6805,
+   "summary": [
+    0,
+    9999,
+    10000
+   ]
+  },
+  {
+   "block": "audits",
+   "kind": "set",
+   "registry": "D3 declared audit",
+   "seed": 6806,
+   "summary": [
+    6701,
+    6880,
+    180
+   ]
+  },
+  {
+   "block": "audits",
+   "kind": "halfopen",
+   "registry": "Paper C registry/extension: claim:esyn_rng_root:recorded",
+   "seed": 6806,
+   "summary": [
+    0,
+    9999,
+    10000
+   ]
+  },
+  {
+   "block": "audits",
+   "kind": "set",
+   "registry": "D3 declared audit",
+   "seed": 6807,
+   "summary": [
+    6701,
+    6880,
+    180
+   ]
+  },
+  {
+   "block": "audits",
+   "kind": "halfopen",
+   "registry": "Paper C registry/extension: claim:esyn_rng_root:recorded",
+   "seed": 6807,
+   "summary": [
+    0,
+    9999,
+    10000
+   ]
+  },
+  {
+   "block": "audits",
+   "kind": "set",
+   "registry": "D3 declared audit",
+   "seed": 6808,
+   "summary": [
+    6701,
+    6880,
+    180
+   ]
+  },
+  {
+   "block": "audits",
+   "kind": "halfopen",
+   "registry": "Paper C registry/extension: claim:esyn_rng_root:recorded",
+   "seed": 6808,
+   "summary": [
+    0,
+    9999,
+    10000
+   ]
+  },
+  {
+   "block": "audits",
+   "kind": "set",
+   "registry": "D3 declared audit",
+   "seed": 6809,
+   "summary": [
+    6701,
+    6880,
+    180
+   ]
+  },
+  {
+   "block": "audits",
+   "kind": "halfopen",
+   "registry": "Paper C registry/extension: claim:esyn_rng_root:recorded",
+   "seed": 6809,
+   "summary": [
+    0,
+    9999,
+    10000
+   ]
+  },
+  {
+   "block": "audits",
+   "kind": "set",
+   "registry": "D3 declared audit",
+   "seed": 6810,
+   "summary": [
+    6701,
+    6880,
+    180
+   ]
+  },
+  {
+   "block": "audits",
+   "kind": "halfopen",
+   "registry": "Paper C registry/extension: claim:esyn_rng_root:recorded",
+   "seed": 6810,
+   "summary": [
+    0,
+    9999,
+    10000
+   ]
+  },
+  {
+   "block": "audits",
+   "kind": "set",
+   "registry": "D3 declared audit",
+   "seed": 6811,
+   "summary": [
+    6701,
+    6880,
+    180
+   ]
+  },
+  {
+   "block": "audits",
+   "kind": "halfopen",
+   "registry": "Paper C registry/extension: claim:esyn_rng_root:recorded",
+   "seed": 6811,
+   "summary": [
+    0,
+    9999,
+    10000
+   ]
+  },
+  {
+   "block": "audits",
+   "kind": "set",
+   "registry": "D3 declared audit",
+   "seed": 6812,
+   "summary": [
+    6701,
+    6880,
+    180
+   ]
+  },
+  {
+   "block": "audits",
+   "kind": "halfopen",
+   "registry": "Paper C registry/extension: claim:esyn_rng_root:recorded",
+   "seed": 6812,
+   "summary": [
+    0,
+    9999,
+    10000
+   ]
+  },
+  {
+   "block": "audits",
+   "kind": "set",
+   "registry": "D3 declared audit",
+   "seed": 6813,
+   "summary": [
+    6701,
+    6880,
+    180
+   ]
+  },
+  {
+   "block": "audits",
+   "kind": "halfopen",
+   "registry": "Paper C registry/extension: claim:esyn_rng_root:recorded",
+   "seed": 6813,
+   "summary": [
+    0,
+    9999,
+    10000
+   ]
+  },
+  {
+   "block": "audits",
+   "kind": "set",
+   "registry": "D3 declared audit",
+   "seed": 6814,
+   "summary": [
+    6701,
+    6880,
+    180
+   ]
+  },
+  {
+   "block": "audits",
+   "kind": "halfopen",
+   "registry": "Paper C registry/extension: claim:esyn_rng_root:recorded",
+   "seed": 6814,
+   "summary": [
+    0,
+    9999,
+    10000
+   ]
+  },
+  {
+   "block": "audits",
+   "kind": "set",
+   "registry": "D3 declared audit",
+   "seed": 6815,
+   "summary": [
+    6701,
+    6880,
+    180
+   ]
+  },
+  {
+   "block": "audits",
+   "kind": "halfopen",
+   "registry": "Paper C registry/extension: claim:esyn_rng_root:recorded",
+   "seed": 6815,
+   "summary": [
+    0,
+    9999,
+    10000
+   ]
+  },
+  {
+   "block": "audits",
+   "kind": "set",
+   "registry": "D3 declared audit",
+   "seed": 6816,
+   "summary": [
+    6701,
+    6880,
+    180
+   ]
+  },
+  {
+   "block": "audits",
+   "kind": "halfopen",
+   "registry": "Paper C registry/extension: claim:esyn_rng_root:recorded",
+   "seed": 6816,
+   "summary": [
+    0,
+    9999,
+    10000
+   ]
+  },
+  {
+   "block": "audits",
+   "kind": "set",
+   "registry": "D3 declared audit",
+   "seed": 6817,
+   "summary": [
+    6701,
+    6880,
+    180
+   ]
+  },
+  {
+   "block": "audits",
+   "kind": "halfopen",
+   "registry": "Paper C registry/extension: claim:esyn_rng_root:recorded",
+   "seed": 6817,
+   "summary": [
+    0,
+    9999,
+    10000
+   ]
+  },
+  {
+   "block": "audits",
+   "kind": "set",
+   "registry": "D3 declared audit",
+   "seed": 6818,
+   "summary": [
+    6701,
+    6880,
+    180
+   ]
+  },
+  {
+   "block": "audits",
+   "kind": "halfopen",
+   "registry": "Paper C registry/extension: claim:esyn_rng_root:recorded",
+   "seed": 6818,
+   "summary": [
+    0,
+    9999,
+    10000
+   ]
+  },
+  {
+   "block": "audits",
+   "kind": "set",
+   "registry": "D3 declared audit",
+   "seed": 6819,
+   "summary": [
+    6701,
+    6880,
+    180
+   ]
+  },
+  {
+   "block": "audits",
+   "kind": "halfopen",
+   "registry": "Paper C registry/extension: claim:esyn_rng_root:recorded",
+   "seed": 6819,
+   "summary": [
+    0,
+    9999,
+    10000
+   ]
+  },
+  {
+   "block": "audits",
+   "kind": "set",
+   "registry": "D3 declared audit",
+   "seed": 6820,
+   "summary": [
+    6701,
+    6880,
+    180
+   ]
+  },
+  {
+   "block": "audits",
+   "kind": "halfopen",
+   "registry": "Paper C registry/extension: claim:esyn_rng_root:recorded",
+   "seed": 6820,
+   "summary": [
+    0,
+    9999,
+    10000
+   ]
+  },
+  {
+   "block": "audits",
+   "kind": "set",
+   "registry": "D3 declared audit",
+   "seed": 6831,
+   "summary": [
+    6701,
+    6880,
+    180
+   ]
+  },
+  {
+   "block": "audits",
+   "kind": "halfopen",
+   "registry": "Paper C registry/extension: claim:esyn_rng_root:recorded",
+   "seed": 6831,
+   "summary": [
+    0,
+    9999,
+    10000
+   ]
+  },
+  {
+   "block": "audits",
+   "kind": "set",
+   "registry": "D3 declared audit",
+   "seed": 6832,
+   "summary": [
+    6701,
+    6880,
+    180
+   ]
+  },
+  {
+   "block": "audits",
+   "kind": "halfopen",
+   "registry": "Paper C registry/extension: claim:esyn_rng_root:recorded",
+   "seed": 6832,
+   "summary": [
+    0,
+    9999,
+    10000
+   ]
+  },
+  {
+   "block": "audits",
+   "kind": "set",
+   "registry": "D3 declared audit",
+   "seed": 6833,
+   "summary": [
+    6701,
+    6880,
+    180
+   ]
+  },
+  {
+   "block": "audits",
+   "kind": "halfopen",
+   "registry": "Paper C registry/extension: claim:esyn_rng_root:recorded",
+   "seed": 6833,
+   "summary": [
+    0,
+    9999,
+    10000
+   ]
+  },
+  {
+   "block": "audits",
+   "kind": "set",
+   "registry": "D3 declared audit",
+   "seed": 6834,
+   "summary": [
+    6701,
+    6880,
+    180
+   ]
+  },
+  {
+   "block": "audits",
+   "kind": "halfopen",
+   "registry": "Paper C registry/extension: claim:esyn_rng_root:recorded",
+   "seed": 6834,
+   "summary": [
+    0,
+    9999,
+    10000
+   ]
+  },
+  {
+   "block": "audits",
+   "kind": "set",
+   "registry": "D3 declared audit",
+   "seed": 6835,
+   "summary": [
+    6701,
+    6880,
+    180
+   ]
+  },
+  {
+   "block": "audits",
+   "kind": "halfopen",
+   "registry": "Paper C registry/extension: claim:esyn_rng_root:recorded",
+   "seed": 6835,
+   "summary": [
+    0,
+    9999,
+    10000
+   ]
+  },
+  {
+   "block": "audits",
+   "kind": "set",
+   "registry": "D3 declared audit",
+   "seed": 6836,
+   "summary": [
+    6701,
+    6880,
+    180
+   ]
+  },
+  {
+   "block": "audits",
+   "kind": "halfopen",
+   "registry": "Paper C registry/extension: claim:esyn_rng_root:recorded",
+   "seed": 6836,
+   "summary": [
+    0,
+    9999,
+    10000
+   ]
+  },
+  {
+   "block": "audits",
+   "kind": "set",
+   "registry": "D3 declared audit",
+   "seed": 6837,
+   "summary": [
+    6701,
+    6880,
+    180
+   ]
+  },
+  {
+   "block": "audits",
+   "kind": "halfopen",
+   "registry": "Paper C registry/extension: claim:esyn_rng_root:recorded",
+   "seed": 6837,
+   "summary": [
+    0,
+    9999,
+    10000
+   ]
+  },
+  {
+   "block": "audits",
+   "kind": "set",
+   "registry": "D3 declared audit",
+   "seed": 6838,
+   "summary": [
+    6701,
+    6880,
+    180
+   ]
+  },
+  {
+   "block": "audits",
+   "kind": "halfopen",
+   "registry": "Paper C registry/extension: claim:esyn_rng_root:recorded",
+   "seed": 6838,
+   "summary": [
+    0,
+    9999,
+    10000
+   ]
+  },
+  {
+   "block": "audits",
+   "kind": "set",
+   "registry": "D3 declared audit",
+   "seed": 6839,
+   "summary": [
+    6701,
+    6880,
+    180
+   ]
+  },
+  {
+   "block": "audits",
+   "kind": "halfopen",
+   "registry": "Paper C registry/extension: claim:esyn_rng_root:recorded",
+   "seed": 6839,
+   "summary": [
+    0,
+    9999,
+    10000
+   ]
+  },
+  {
+   "block": "audits",
+   "kind": "set",
+   "registry": "D3 declared audit",
+   "seed": 6840,
+   "summary": [
+    6701,
+    6880,
+    180
+   ]
+  },
+  {
+   "block": "audits",
+   "kind": "halfopen",
+   "registry": "Paper C registry/extension: claim:esyn_rng_root:recorded",
+   "seed": 6840,
+   "summary": [
+    0,
+    9999,
+    10000
+   ]
+  }
+ ],
+ "matches_inherited": 88,
+ "matches_now": 88,
+ "multiset_equal_to_inherited": true,
+ "production_blocks_rerun": {
+  "a4_forbidden_blocks_checked": {
+   "a4_confirmation_audits": [
+    11200561,
+    11204830
+   ],
+   "a4_confirmation_starts": [
+    11100001,
+    11100427
+   ],
+   "a4_pilot_audits": [
+    11200001,
+    11200560
+   ],
+   "a4_pilot_starts": [
+    11000001,
+    11000056
+   ]
+  },
+  "audits": 3640,
+  "overlap_with_qualification_seeds": [],
+  "registries_checked": 110,
+  "starts": 364,
+  "verdict": "PASS"
+ },
+ "production_reserved": {
+  "audit_block": [
+   11400001,
+   11403640
+  ],
+  "audit_overlap": [],
+  "start_block": [
+   11300001,
+   11300364
+  ],
+  "start_overlap": []
+ },
+ "registry_count_bound": 110,
+ "registry_entries_now": 110,
+ "registry_inventory_now": {
+  "count": 110,
+  "sha256": "930c4164699c6b705ad900f810e65fc54543b2ad86afcc7f7b0eaf0d1a414a1b"
+ },
+ "registry_inventory_sha256_bound": "930c4164699c6b705ad900f810e65fc54543b2ad86afcc7f7b0eaf0d1a414a1b",
+ "rerun_collision_check": {
+  "error": "seed collision with published registries or \u00a74A blocks: ['D3 declared audit', 'D3 declared instance', 'Paper C registry/extension: claim:esyn_rng_root:recorded']",
+  "verdict": "FAIL"
+ },
+ "schema": "b4f_item4_seed_scan/v1",
+ "starts": [
+  6210,
+  6211,
+  6212,
+  6214
+ ],
+ "starts_are_d3_instance_seeds": [
+  6210,
+  6211,
+  6212,
+  6214
+ ],
+ "unique_seeds": 44
+}
