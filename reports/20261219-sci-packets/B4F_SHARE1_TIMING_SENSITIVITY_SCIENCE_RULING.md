@@ -1,0 +1,31 @@
+# Science ruling · 20261220-4f-share1-timing-sensitivity · REVISE · 20 Dec 2026
+
+Request digest `6ea86d1bb40e83a4ea83bacaae9c49a4a9a173d3ce385379f10280685959135c`. Under owner directive B4F-SHARE-1.
+
+## Handoff
+
+Draft §4F amendment under B4F-SHARE-1
+
+1. Effective decision budget. For K, P, L and X, r3 specifies option (b), 1,024 proposal tokens, a 32,768 joint context limit and a priced envelope of 80 calls, 81,920 generated and 2,539,520 prompt tokens per arm. Conformance retains 128 and controller/refit settings retain 4,096 where specified. Length stops consume a call without partial edit, worker or free retry. Unparseable proposals remain invalid. Exhausted 5xx retries remain transport failures. Preserve answered-call denominators, separate failed sends, parent-side worker charging, synthetic-event reconciliation and nonretryable worker_accounting and proposal_accounting suppressions. Preserve authenticated endings, finite keeps, valid zero-keep starts and ten valid oriented audit gains.
+
+Compute must supply the pinned four-arm trace of actual request, retry, worker, manager and global deadlines, attempted versus answered call caps, worker limits, truncation, terminal persistence and audit admission. Establish the joint token/time bound including short outputs and failed sends. The quoted envelopes alone cannot establish equal opportunities.
+
+2. Classification. All remaining containment proofs are timing-sensitive. The deadlines determine their verdict. Retain 2c external-alone T/R=95/120, the two paths each at 339/364 and 501/526, and both full-length paths at 30,579/30,604 seconds. Keep F=t0+4+T, TERM at F, whole-tree termination by F+5, whole-card drain by F+15, confirmed release by F+18, successful durable settlement within R and post-release idle. Also verify attributed release independently. Neither path may assist the other. The long wait remains inside the proof. No shared proof qualifies under these criteria.
+
+Calibration is sensitive because timings establish coverage, pricing and sample size. Qualification is sensitive wherever conformance, completion or the matched-mean and component 1.25 gates determine passage. Treat rehearsal and production as sensitive on their present unsplit, deadline-bounded paths. Slowdown can truncate later opportunities, change terminal eligibility or remove paired observations. Their functional timing independence remains unverified. Only separately identified operations with fixed opportunities, invariant scoring and no consequential elapsed-time gate qualify as insensitive after verification.
+
+3. Isolation. Retain route B for sensitive operations only. Require enforceable administrator reservation through hand-back, independently of the lease tested, verified host, UTC interval, UUID, PCI and device mapping, clean entry, exclusion across existing and future access paths, durable enforcement, denial evidence and read-only restoration checks. Preserve Default mode and both services. Monitoring cannot earn a containment pass. No reservation request is authorized here.
+
+4. Shared admission. Prefer idle capacity in frozen lane order. Permit sharing only after stage clearance, site permission, measured peak headroom and frozen yield thresholds. Preserve binding, locking, journal and no-substitution rules. Continuously record utilization, memory, occupancy, gaps and affected intervals without foreign payloads. Yield our work safely before interference. Verify release by process start identity, cgroup, descendants, CUDA contexts, allocations and leases. Verified unrelated activity may remain. Never signal or await foreign work. Unresolved possible ownership prevents release certification and lease clearance.
+
+5. Rev 3. Preserve F1–F9 closure, exclusive-mode invalidation and strict post-endpoint onset proof. For shared mode replace automatic foreign-occupancy invalidation and whole-card idle recovery with separate timing, decision-impact and owned-release checks. Recalibrate F6 for attribution and headroom. Flag and exclude affected or uncertain timings symmetrically. Retain independently verified unaffected decisions. Altered opportunities, consequential timeout, OOM, yield or uncertain impact invalidate the affected span, propagate through verified clean reset and trigger existing paired omission and first-invalid-span STOP. Preserve incidents, denominators, charges and missing-primary suppression. No replacement or resizing.
+
+6. Exit tests. Compute must compare identical inputs, seeds, replies, worker outcomes and arm orders at baseline, ×1.5 and ×3 latency, including asymmetric delays and deadline boundaries. Inject stalled calls, exhausted retries, OOM, monitoring gaps, benign arrivals, uncertain ownership and owned leaks. Compare opportunity sequences, sends, tokens, workers, keeps, endings, audit eligibility, scores and failure dispositions across all arms. Demonstrate unchanged decisions for permitted sharing and symmetric suppression for consequential failures. Local verifies deployed guards, monitoring and cleanup. Coordinator reconciles attempts, billing and final pins, obtains the matched release-suite receipt and records stage-specific modes, thresholds, checks, STOPs and supersessions in PLAN after exact stage acceptance.
+
+## Rationale
+
+Equal nominal caps cannot guarantee equal decision budgets. Four serial manager envelopes at ×1.5 would require approximately 35,065 seconds against 30,579 useful seconds, before other work. This is a stress calculation, not an observed trajectory. Containment deadlines directly determine proof outcomes. Attribution cannot establish timing isolation. The remaining proofs require 63,108 GPU-seconds against the reported 63,198.746 balance, leaving 90.746 seconds including any additional billed overhead and no retry allowance. Reconcile this before commitment and preserve the separate experiment and audit ceilings.
+
+## Limits
+
+Design draft only. The actual code trace, matched fixtures, full inherited rules and deployed guarantees are absent. No shared stage is cleared. Preserve the owner pause, 1b PASS, 2b FAIL/STOP, unique 2c allowance, later holds, prior 8h r3 conditions, protected reads, §4A and D.3c restrictions. No execution, retry, external request, spending or release authorized.

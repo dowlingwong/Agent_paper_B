@@ -2547,3 +2547,38 @@ The directive is `reports/20261220-owner/OWNER_DECISION_B4F_SHARE_1.md`. Read it
 4. **A delta list** showing what rev 3 of the missing-data rule, the occupancy and admission guards, PLAN and the tests would need under B4F-SHARE-1. Make no code change until Science rules.
 
 No GPU, no submission, no external contact, no new spending. The reservation draft stays unsent. The Coordinator forwards your trace to Science as the follow-up input to request `20261220-4f-share1-timing-sensitivity`.
+
+## Addendum 124 · 15:29 CET 20 Dec 2026 · Science timing-sensitivity ruling under B4F-SHARE-1 (REVISE). Every remaining stage is timing-sensitive as designed today. Finish the trace and fixtures to its item 1/6 standard, and make reservation rev 3 (held)
+
+The ruling is `reports/20261219-sci-packets/B4F_SHARE1_TIMING_SENSITIVITY_SCIENCE_RULING.md`.
+
+**Classification:**
+- **All remaining proofs are sensitive**, 2c included; the deadlines decide their verdict.
+- **Calibration and qualification are sensitive.**
+- **Rehearsal and production are sensitive on their present unsplit, deadline-bounded paths.** Under a ×1.5 stress, four serial manager envelopes need about 35,065 s against 30,579 s.
+- Only separately identified operations, with fixed opportunities, invariant scoring and no consequential elapsed-time gate, could be insensitive, and only after verification.
+- **No shared stage is cleared.**
+
+**1. The trace and fixtures (add. 123): extend them to the ruling's standard.**
+- **Trace (item 1):** across all four arms (K, P, L, X):
+  - request, retry, worker, manager and global deadlines;
+  - attempted versus answered call caps;
+  - worker limits, truncation, terminal persistence and audit admission;
+  - **the joint token/time bound**, including short outputs and failed sends.
+- **Fixtures (item 6):** identical inputs, seeds, replies, worker outcomes and arm orders, at baseline, ×1.5 and ×3, **including asymmetric delays and deadline boundaries**. Inject:
+  - stalled calls, exhausted retries and OOM;
+  - monitoring gaps;
+  - benign arrivals, uncertain ownership and owned leaks.
+
+  Compare across all arms: opportunity sequences, sends, tokens, workers, keeps, endings, audit eligibility, scores and failure dispositions.
+- **Identify any separable operation** that might qualify as insensitive. Propose it with evidence; do not assume it.
+
+**2. Reservation request rev 3 (held, not sent).** Route B is retained, for sensitive operations, which today means all of them. Make the r2 amendments (`B4F_ADA_RESERVATION_DRAFT_R2_SCIENCE_RULING.md`):
+- the expiry text as given verbatim: administrator incident custody, no restoration or reassignment on elapsed time alone, written hand-back, contingency charges and payer confirmed;
+- **per-proof** checks: identity, effective exclusion, other cards and clean occupancy before each proof, and post-release idle after each;
+- written hand-back and restoration evidence per window;
+- "missed deadline = no start; redating grants no retry".
+
+**3. 1b carry-over.** Make a matched comparison of 1b's pinned receipt and dependencies against the **final guarded launch**: reservation cgroup, service bindings, monitoring and timing. Show that the relevant successful-path behaviour is unchanged, or say that it cannot be shown. If it cannot, a fresh in-job proof on index 5 needs owner authority and at least 29.254 GPU-s more than the 90.746 GPU-s headroom.
+
+CPU only. No GPU, no submission, no external contact, no spending. One commit per item is fine.
