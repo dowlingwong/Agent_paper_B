@@ -1,0 +1,107 @@
+[
+ {
+  "source": "origin/main:docs/r1/reports/e1_replay_20261117/summary.json",
+  "source_sha256": "ff7fe3c3f7b1d6e37c874dbbd906b3ed3b8890cf114bec6266bc2d89f278a27b",
+  "json_path": "/openml_offline_mechanism/post_run/source_caches",
+  "nodes": [
+   "openml_breast_w",
+   "openml_climate",
+   "openml_credit_approval",
+   "openml_ionosphere",
+   "openml_sonar",
+   "openml_wdbc"
+  ],
+  "equal_to_e1": {
+   "openml_breast_w": true,
+   "openml_climate": true,
+   "openml_credit_approval": true,
+   "openml_ionosphere": true,
+   "openml_sonar": true,
+   "openml_wdbc": true
+  }
+ },
+ {
+  "source": "origin/main:docs/r1/reports/b2_audit_20261119/pins.json",
+  "source_sha256": "95a219c7a79c192471e67a37d4f7088803c985eb16394fa56c1aa6cdd2887f49",
+  "json_path": "/harness/data_caches_sha256",
+  "nodes": [
+   "openml_breast_w",
+   "openml_climate",
+   "openml_credit_approval",
+   "openml_ionosphere",
+   "openml_sonar",
+   "openml_wdbc"
+  ],
+  "equal_to_e1": {
+   "openml_breast_w": true,
+   "openml_climate": true,
+   "openml_credit_approval": true,
+   "openml_ionosphere": true,
+   "openml_sonar": true,
+   "openml_wdbc": true
+  }
+ },
+ {
+  "source": "origin/main:docs/r1/reports/d3a_terminal_audit_20261201/captures/PREFLIGHT.json",
+  "source_sha256": "5b25c7087c11a24a6d699188d2d14016e50e879acf2aabb05c31ff2a0d0cc015",
+  "json_path": "/runtime/basis/data_caches_sha256",
+  "nodes": [
+   "openml_breast_w",
+   "openml_climate",
+   "openml_credit_approval",
+   "openml_ionosphere",
+   "openml_sonar",
+   "openml_wdbc"
+  ],
+  "equal_to_e1": {
+   "openml_breast_w": true,
+   "openml_climate": true,
+   "openml_credit_approval": true,
+   "openml_ionosphere": true,
+   "openml_sonar": true,
+   "openml_wdbc": true
+  }
+ },
+ {
+  "source": "origin/main:docs/r1/reports/d3b_audit_stage_20261210/captures/audit-attempt-b-PREFLIGHT.json",
+  "source_sha256": "efc52ecd06107e1500ea72e159a95e405f3a1d791347443ec01385e11091d4ca",
+  "json_path": "/runtime/basis/data_caches_sha256",
+  "nodes": [
+   "openml_breast_w",
+   "openml_climate",
+   "openml_credit_approval",
+   "openml_ionosphere",
+   "openml_sonar",
+   "openml_wdbc"
+  ],
+  "equal_to_e1": {
+   "openml_breast_w": true,
+   "openml_climate": true,
+   "openml_credit_approval": true,
+   "openml_ionosphere": true,
+   "openml_sonar": true,
+   "openml_wdbc": true
+  }
+ },
+ {
+  "source": "origin/main:docs/r1/reports/d3b_terminal_audit_20261210/captures/PREFLIGHT.json",
+  "source_sha256": "efc52ecd06107e1500ea72e159a95e405f3a1d791347443ec01385e11091d4ca",
+  "json_path": "/runtime/basis/data_caches_sha256",
+  "nodes": [
+   "openml_breast_w",
+   "openml_climate",
+   "openml_credit_approval",
+   "openml_ionosphere",
+   "openml_sonar",
+   "openml_wdbc"
+  ],
+  "equal_to_e1": {
+   "openml_breast_w": true,
+   "openml_climate": true,
+   "openml_credit_approval": true,
+   "openml_ionosphere": true,
+   "openml_sonar": true,
+   "openml_wdbc": true
+  }
+ }
+]

@@ -1,0 +1,42 @@
+{
+ "openml_climate/openml/openml.org/api/v1/json/data/1467.gz": {
+  "file_equal": false,
+  "content_equal": true,
+  "gzip_mtime_local": 1792883544
+ },
+ "openml_climate/openml/openml.org/api/v1/json/data/features/1467.gz": {
+  "file_equal": false,
+  "content_equal": true,
+  "gzip_mtime_local": 1792883545
+ },
+ "openml_climate/openml/openml.org/api/v1/json/data/qualities/1467.gz": {
+  "file_equal": false,
+  "content_equal": true,
+  "gzip_mtime_local": 1792883546
+ },
+ "openml_climate/openml/openml.org/data/v1/download/1586232/climate-model-simulation-crashes.arff.gz": {
+  "file_equal": true,
+  "content_equal": true,
+  "gzip_mtime_local": 0
+ },
+ "openml_sonar/openml/openml.org/api/v1/json/data/40.gz": {
+  "file_equal": false,
+  "content_equal": true,
+  "gzip_mtime_local": 1792705112
+ },
+ "openml_sonar/openml/openml.org/api/v1/json/data/features/40.gz": {
+  "file_equal": false,
+  "content_equal": true,
+  "gzip_mtime_local": 1792705113
+ },
+ "openml_sonar/openml/openml.org/api/v1/json/data/qualities/40.gz": {
+  "file_equal": false,
+  "content_equal": true,
+  "gzip_mtime_local": 1792705113
+ },
+ "openml_sonar/openml/openml.org/data/v1/download/40/sonar.arff.gz": {
+  "file_equal": true,
+  "content_equal": true,
+  "gzip_mtime_local": 0
+ }
+}
