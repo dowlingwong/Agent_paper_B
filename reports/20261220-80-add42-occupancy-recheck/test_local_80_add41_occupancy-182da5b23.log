@@ -1,0 +1,355 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.12.8, pytest-9.2.0, pluggy-1.7.0 -- /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/card40-venv/venv/bin/python
+rootdir: /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/local-80-add42/tip
+configfile: pyproject.toml
+plugins: anyio-4.14.2, langsmith-0.8.3
+collecting ... collected 31 items
+
+r1/tests/test_local_80_add41_occupancy.py::test_CHECK_inactive_no_production_or_proof_code_imports_the_module PASSED [  3%]
+r1/tests/test_local_80_add41_occupancy.py::test_CHECK_module_imports_no_repo_code_and_no_signal_api PASSED [  6%]
+r1/tests/test_local_80_add41_occupancy.py::test_CHECK_diagnostic_has_no_pass_field_and_keeps_whole_card_fail FAILED [  9%]
+r1/tests/test_local_80_add41_occupancy.py::test_NOTE_binding_whole_card_is_the_callers_object_not_a_copy FAILED [ 12%]
+r1/tests/test_local_80_add41_occupancy.py::test_NOTE_rule_emits_a_positive_timing_valid_field FAILED [ 16%]
+r1/tests/test_local_80_add41_occupancy.py::test_FINDING_unrecorded_own_pid_reused_by_other_uid_is_classed_foreign_and_own_released FAILED [ 19%]
+r1/tests/test_local_80_add41_occupancy.py::test_CHECK_recorded_own_pid_reused_is_unknown_never_foreign PASSED [ 22%]
+r1/tests/test_local_80_add41_occupancy.py::test_CHECK_unstable_start_across_the_read_is_unknown PASSED [ 25%]
+r1/tests/test_local_80_add41_occupancy.py::test_CHECK_unreadable_or_ambiguous_is_unknown[absent] PASSED [ 29%]
+r1/tests/test_local_80_add41_occupancy.py::test_CHECK_unreadable_or_ambiguous_is_unknown[no_status] PASSED [ 32%]
+r1/tests/test_local_80_add41_occupancy.py::test_CHECK_unreadable_or_ambiguous_is_unknown[no_cgroup_same_uid] PASSED [ 35%]
+r1/tests/test_local_80_add41_occupancy.py::test_CHECK_unreadable_or_ambiguous_is_unknown[deleted_cgroup] PASSED [ 38%]
+r1/tests/test_local_80_add41_occupancy.py::test_CHECK_unreadable_or_ambiguous_is_unknown[other_scope_same_uid] PASSED [ 41%]
+r1/tests/test_local_80_add41_occupancy.py::test_CHECK_unreadable_or_ambiguous_is_unknown[prefix_trap] PASSED [ 45%]
+r1/tests/test_local_80_add41_occupancy.py::test_CHECK_unreadable_or_ambiguous_is_unknown[bad_stat] PASSED [ 48%]
+r1/tests/test_local_80_add41_occupancy.py::test_CHECK_na_memory_own_is_unknown_and_foreign_na_fails_closed_via_unattributed FAILED [ 51%]
+r1/tests/test_local_80_add41_occupancy.py::test_NOTE_foreign_memory_reported_high_can_absorb_our_unlisted_memory FAILED [ 54%]
+r1/tests/test_local_80_add41_occupancy.py::test_NOTE_utilization_without_any_listed_process_is_not_flagged PASSED [ 58%]
+r1/tests/test_local_80_add41_occupancy.py::test_NOTE_idle_baseline_is_not_validated PASSED [ 61%]
+r1/tests/test_local_80_add41_occupancy.py::test_FINDING_appended_log_from_a_crashed_and_restarted_monitor_hides_the_hole FAILED [ 64%]
+r1/tests/test_local_80_add41_occupancy.py::test_FINDING_wall_clock_step_back_hides_a_gap FAILED [ 67%]
+r1/tests/test_local_80_add41_occupancy.py::test_FINDING_occupancy_first_seen_just_after_the_endpoint_is_not_uncertain_overlap FAILED [ 70%]
+r1/tests/test_local_80_add41_occupancy.py::test_FINDING_occupancy_last_seen_just_before_the_start_is_not_uncertain_overlap FAILED [ 74%]
+r1/tests/test_local_80_add41_occupancy.py::test_CHECK_failed_samples_and_late_samples_are_gaps_and_invalidate FAILED [ 77%]
+r1/tests/test_local_80_add41_occupancy.py::test_CHECK_on_event_exception_kills_the_run_without_end_and_the_rule_fails_closed PASSED [ 80%]
+r1/tests/test_local_80_add41_occupancy.py::test_CHECK_cadence_above_one_second_refused PASSED [ 83%]
+r1/tests/test_local_80_add41_occupancy.py::test_NOTE_rule_does_not_bind_the_log_to_the_card_or_tolerance FAILED [ 87%]
+r1/tests/test_local_80_add41_occupancy.py::test_CHECK_rule_output_never_signals_or_replaces PASSED [ 90%]
+r1/tests/test_local_80_add41_occupancy.py::test_CHECK_sampler_runs_only_two_read_only_queries_without_names PASSED [ 93%]
+r1/tests/test_local_80_add41_occupancy.py::test_CHECK_no_foreign_pid_uid_cgroup_or_name_reaches_the_log FAILED [ 96%]
+r1/tests/test_local_80_add41_occupancy.py::test_CHECK_sampler_error_text_is_not_recorded PASSED [100%]
+
+=================================== FAILURES ===================================
+______ test_CHECK_diagnostic_has_no_pass_field_and_keeps_whole_card_fail _______
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-574/test_CHECK_diagnostic_has_no_p0')
+
+    def test_CHECK_diagnostic_has_no_pass_field_and_keeps_whole_card_fail(tmp_path):
+        p = tmp_path / "proc"
+        mkproc(p, 200, uid=OTHER, cgroup=FOREIGN_CG)
+        fail_row = {"drain_by_F+15": False, "settled_ok": False, "card_idle_after": False}
+        d = O.diagnostic(U6, [(U6, 200, 4000)], {"used_mib": 4000, "utilization": 50}, owned(),
+                         idle_memory_mib=0, whole_card=fail_row, proc=p)
+        assert d["diagnostic_only"] is True
+        assert not any("pass" in k.lower() for k in d)
+        assert d["binding_whole_card"] == {"drain_by_F+15": False, "settled_ok": False, "card_idle_after": False}
+        # own_resources_released can be True next to a binding FAIL: the diagnostic does not and must not override it.
+>       assert d["own_resources_released"] is True and d["foreign_present"] is True
+E       assert (False is True)
+
+r1/tests/test_local_80_add41_occupancy.py:89: AssertionError
+________ test_NOTE_binding_whole_card_is_the_callers_object_not_a_copy _________
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-574/test_NOTE_binding_whole_card_i0')
+
+    def test_NOTE_binding_whole_card_is_the_callers_object_not_a_copy(tmp_path):
+        row = {"card_idle_after": False}
+        d = O.diagnostic(U6, [], {"used_mib": 0, "utilization": 0}, owned(), idle_memory_mib=0,
+                         whole_card=row, proc=tmp_path)
+>       assert d["binding_whole_card"] is row       # a later write to either changes both
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: assert {'card_idle_after': False} is {'card_idle_after': False}
+
+r1/tests/test_local_80_add41_occupancy.py:96: AssertionError
+______________ test_NOTE_rule_emits_a_positive_timing_valid_field ______________
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-574/test_NOTE_rule_emits_a_positiv0')
+
+    def test_NOTE_rule_emits_a_positive_timing_valid_field(tmp_path):
+        """A clean poll log yields timing_valid True. Under the ruling, polling cannot establish isolation;
+        the field must not be read as a positive condition by any verdict once wired."""
+        recs = [{"kind": "start", "at": 0.0}, {"kind": "end", "at": 10.0}] + [
+            {"kind": "sample", "t0": t, "t1": t + 0.1, "ok": True,
+             "attribution": {"processes": {"own": 1, "foreign": 0, "unknown": 0}, "unattributed_mib": 0}}
+            for t in [x * 0.5 for x in range(20)]]
+        r = O.occupancy_rule(recs, (1.0, 9.0))
+>       assert r["timing_valid"] is True and "establishes_isolation" not in r
+E       assert (False is True)
+
+r1/tests/test_local_80_add41_occupancy.py:109: AssertionError
+_ test_FINDING_unrecorded_own_pid_reused_by_other_uid_is_classed_foreign_and_own_released _
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-574/test_FINDING_unrecorded_own_pi0')
+
+    def test_FINDING_unrecorded_own_pid_reused_by_other_uid_is_classed_foreign_and_own_released(tmp_path):
+        """nvidia-smi listed pid 700 (an unrecorded descendant of ours holding 20 GiB on the card); it exited and
+        the pid was reused by another user's process (started after the sample) before the /proc read.
+        Result: 'foreign', its memory is attributed away, and own_resources_released / ownership_reconciled are
+        True although our memory was on the card. The start identity is never compared with the sample time."""
+        p = tmp_path / "proc"
+        mkproc(p, 700, uid=OTHER, cgroup=FOREIGN_CG, start=99_999_999)   # started long after the sample
+        d = O.diagnostic(U6, [(U6, 700, 20480)], {"used_mib": 20480, "utilization": 90}, owned(),
+                         idle_memory_mib=0, proc=p)
+>       assert d["processes"] == {"own": 0, "foreign": 1, "unknown": 0}
+E       AssertionError: assert {'own': 0, 'f... 'unknown': 1} == {'own': 0, 'f... 'unknown': 0}
+E         
+E         Omitting 1 identical items, use -vv to show
+E         Differing items:
+E         {'foreign': 0} != {'foreign': 1}
+E         {'unknown': 1} != {'unknown': 0}
+E         
+E         Full diff: (-: missing in left side, +: extra in left side)...
+E         
+E         ...Full output truncated, use '-vv' to show
+
+r1/tests/test_local_80_add41_occupancy.py:123: AssertionError
+_ test_CHECK_na_memory_own_is_unknown_and_foreign_na_fails_closed_via_unattributed _
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-574/test_CHECK_na_memory_own_is_un0')
+
+    def test_CHECK_na_memory_own_is_unknown_and_foreign_na_fails_closed_via_unattributed(tmp_path):
+        p = tmp_path / "proc"
+        mkproc(p, 100, uid=ME, cgroup=LANE + "/b4f-job-x")
+        mkproc(p, 200, uid=OTHER, cgroup=FOREIGN_CG)
+        d = O.diagnostic(U6, [(U6, 100, None)], {"used_mib": 0, "utilization": 0}, owned(), idle_memory_mib=0, proc=p)
+        assert d["processes"]["unknown"] == 1 and d["ownership_reconciled"] is False
+        d = O.diagnostic(U6, [(U6, 200, None)], {"used_mib": 900, "utilization": 0}, owned(), idle_memory_mib=0, proc=p)
+>       assert d["processes"]["foreign"] == 1 and d["unattributed_mib"] == 900 and d["ownership_reconciled"] is False
+E       assert (0 == 1)
+
+r1/tests/test_local_80_add41_occupancy.py:174: AssertionError
+____ test_NOTE_foreign_memory_reported_high_can_absorb_our_unlisted_memory _____
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-574/test_NOTE_foreign_memory_repor0')
+
+    def test_NOTE_foreign_memory_reported_high_can_absorb_our_unlisted_memory(tmp_path):
+        """Unattributed = card - idle - sum(listed). Our driver-held context after exit (not listed) is hidden
+        whenever a foreign pid's per-pid figure covers it. Diagnostic-only; recorded for the tolerance study."""
+        p = tmp_path / "proc"
+        mkproc(p, 200, uid=OTHER, cgroup=FOREIGN_CG)
+        d = O.diagnostic(U6, [(U6, 200, 20000)], {"used_mib": 20000, "utilization": 0}, owned(),
+                         idle_memory_mib=0, proc=p)
+>       assert d["unattributed_mib"] == 0 and d["own_resources_released"] is True
+E       assert (0 == 0 and False is True)
+
+r1/tests/test_local_80_add41_occupancy.py:184: AssertionError
+_ test_FINDING_appended_log_from_a_crashed_and_restarted_monitor_hides_the_hole _
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-574/test_FINDING_appended_log_from0')
+
+    def test_FINDING_appended_log_from_a_crashed_and_restarted_monitor_hides_the_hole(tmp_path):
+        """Run 1 dies after 2 s (SIGKILL/OOM: no gap, no end record); a restart appends run 2 to the same
+        file from t = 100. The rule takes the first start and the first end, trusts recorded gaps only, and
+        accepts [1, 103] as timing-valid with ~97 s unmonitored."""
+        out = tmp_path / "mon.jsonl"
+        m1 = O.Monitor(U6, owned(), out, sampler=clean_sampler, idle_memory_mib=0, proc=tmp_path,
+                       clock=Clock([0.0, 0.0, 0.1, 0.5, 0.6, 1.0, 1.1, 1.5, 1.6, 2.0]), sleep=lambda s: None)
+        m1._write({"kind": "start", "schema": O.SCHEMA_MON, "uuid": U6, "at": 0.0, "until": 200.0,
+                   "cadence_s": 0.5, "roots": [], "tolerance_mib": 16})
+        m1.last_good = 0.0
+        for _ in range(4):
+            m1.tick()                                  # then the process is killed: nothing more is written
+        ts = [100.0]
+        t = 100.0
+        while t < 105.0:
+            ts += [t, t + 0.1, t + 0.1]
+            t += 0.5
+        ts += [105.0] * 4
+        m2 = O.Monitor(U6, owned(), out, sampler=clean_sampler, idle_memory_mib=0, proc=tmp_path,
+                       clock=Clock(ts), sleep=lambda s: None)
+>       m2.run(until=105.0)
+
+r1/tests/test_local_80_add41_occupancy.py:234: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+r1/c3/b4f_occupancy.py:366: in run
+    self._write({"kind": "start", "schema": SCHEMA_MON, "uuid": self.uuid, "at": start, "at_mono": start_m,
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <r1.c3.b4f_occupancy.Monitor object at 0x10bf884a0>
+rec = {'kind': 'start', 'schema': 'b4f_occupancy_monitor/v2', 'uuid': 'GPU-3b36edea-1a09-a37e-aa42-8277c7319e77', 'at': 100.0, ...}
+
+    def _write(self, rec: dict) -> None:
+        flags = os.O_WRONLY | os.O_APPEND
+        if not self._created:
+            flags |= os.O_CREAT | os.O_EXCL      # Local F2: never append to another run's log
+        try:
+            fd = os.open(self.out, flags, 0o600)
+        except FileExistsError:
+>           raise OccupancyError("monitor log exists already; each run writes a new file") from None
+E           r1.c3.b4f_occupancy.OccupancyError: monitor log exists already; each run writes a new file
+
+r1/c3/b4f_occupancy.py:322: OccupancyError
+________________ test_FINDING_wall_clock_step_back_hides_a_gap _________________
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-574/test_FINDING_wall_clock_step_b0')
+
+    def test_FINDING_wall_clock_step_back_hides_a_gap(tmp_path):
+        """The monitor measures gaps on time.time(). A 5 s stall that coincides with a 5 s backward step of the
+        wall clock is not recorded, and the rule then accepts the interval."""
+        out = tmp_path / "mon.jsonl"
+        # start 0; ticks at 0.5, 1.0; then a 5 s real stall while the clock is stepped back 5 s -> reads 1.4
+        seq = [0.0, 0.0,           # run(): start, loop check
+               0.0, 0.0, 0.1, 0.1,  # nxt, t0, t1, rest
+               0.5, 0.5, 0.5, 0.6, 0.6,
+               1.0, 1.0, 1.0, 1.1, 1.1,
+               1.4, 1.4, 1.4, 1.5, 1.5,  # real time 6.4 s, clock says 1.4 s: no "late" gap
+               2.0, 2.0, 2.0, 2.1, 2.1,
+               3.0, 3.0, 3.0, 3.0]
+        m = O.Monitor(U6, owned(), out, sampler=clean_sampler, idle_memory_mib=0, proc=tmp_path,
+                      clock=Clock(seq), sleep=lambda s: None)
+        m.run(until=2.5)
+        recs = O.read_log(out)
+        assert not [g for g in recs if g["kind"] == "gap"] or all(g["seconds"] < 2 for g in recs if g["kind"] == "gap")
+>       assert O.occupancy_rule(recs, (0.2, 2.0))["timing_valid"] is True
+E       assert False is True
+
+r1/tests/test_local_80_add41_occupancy.py:258: AssertionError
+_ test_FINDING_occupancy_first_seen_just_after_the_endpoint_is_not_uncertain_overlap _
+
+    def test_FINDING_occupancy_first_seen_just_after_the_endpoint_is_not_uncertain_overlap():
+        """Missing-data ruling item 4: detection after the span leaves timing eligible only with affirmative
+        evidence that the whole incident is strictly after the endpoint; uncertain overlap invalidates.
+        Clean sample at 9.6-9.7, endpoint b = 10.0, foreign first seen at 10.1-10.2: the co-tenant may have
+        started in (9.7, 10.0]. The rule only reads samples overlapping [a, b] and returns timing_valid."""
+        recs = [{"kind": "start", "at": 0.0}] + [_s(x * 0.5 + 0.1) for x in range(20)] + [_s(10.1, foreign=1),
+                {"kind": "end", "at": 11.0}]
+        r = O.occupancy_rule(recs, (1.0, 10.0))
+>       assert r["timing_valid"] is True
+E       assert False is True
+
+r1/tests/test_local_80_add41_occupancy.py:274: AssertionError
+_ test_FINDING_occupancy_last_seen_just_before_the_start_is_not_uncertain_overlap _
+
+    def test_FINDING_occupancy_last_seen_just_before_the_start_is_not_uncertain_overlap():
+        recs = [{"kind": "start", "at": 0.0}, _s(0.5, foreign=1)] + [_s(x * 0.5 + 1.1) for x in range(18)] + [
+            {"kind": "end", "at": 11.0}]
+        r = O.occupancy_rule(recs, (0.95, 10.0))
+>       assert r["timing_valid"] is True
+E       assert False is True
+
+r1/tests/test_local_80_add41_occupancy.py:281: AssertionError
+______ test_CHECK_failed_samples_and_late_samples_are_gaps_and_invalidate ______
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-574/test_CHECK_failed_samples_and_0')
+
+    def test_CHECK_failed_samples_and_late_samples_are_gaps_and_invalidate(tmp_path):
+        out = tmp_path / "mon.jsonl"
+        calls = {"n": 0}
+    
+        def flaky():
+            calls["n"] += 1
+            if calls["n"] in (2, 3, 4):
+                raise RuntimeError("nvidia-smi timeout")
+            return clean_sampler()
+        seq = []
+        t = 0.0
+        seq += [0.0]
+        while t < 5.0:
+            seq += [t, t, t + 0.1, t + 0.1]
+            t += 0.5
+        seq += [5.0] * 4
+        m = O.Monitor(U6, owned(), out, sampler=flaky, idle_memory_mib=0, proc=tmp_path, clock=Clock(seq),
+                      sleep=lambda s: None)
+        s = m.run(until=5.0)
+        recs = O.read_log(out)
+        assert s["gaps"] >= 1
+        r = O.occupancy_rule(recs, (0.2, 4.0))
+        assert r["timing_valid"] is False
+>       assert any("failed sample" in x for x in r["reasons"]) and any("gap" in x for x in r["reasons"])
+E       assert (False)
+E        +  where False = any(<generator object test_CHECK_failed_samples_and_late_samples_are_gaps_and_invalidate.<locals>.<genexpr> at 0x10c8d9b10>)
+
+r1/tests/test_local_80_add41_occupancy.py:307: AssertionError
+________ test_NOTE_rule_does_not_bind_the_log_to_the_card_or_tolerance _________
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-574/test_NOTE_rule_does_not_bind_t0')
+
+    def test_NOTE_rule_does_not_bind_the_log_to_the_card_or_tolerance(tmp_path):
+        """A clean log of another UUID (or with a larger monitor tolerance) is accepted for this card."""
+        recs = [{"kind": "start", "at": 0.0, "uuid": "GPU-00000000-0000-0000-0000-000000000000",
+                 "tolerance_mib": 4096}, {"kind": "end", "at": 10.0}] + [
+            {"kind": "sample", "t0": t, "t1": t + 0.1, "ok": True,
+             "attribution": {"processes": {"own": 0, "foreign": 0, "unknown": 0}, "unattributed_mib": 0}}
+            for t in [x * 0.5 for x in range(20)]]
+>       assert O.occupancy_rule(recs, (1.0, 9.0))["timing_valid"] is True
+E       assert False is True
+
+r1/tests/test_local_80_add41_occupancy.py:338: AssertionError
+_________ test_CHECK_no_foreign_pid_uid_cgroup_or_name_reaches_the_log _________
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-574/test_CHECK_no_foreign_pid_uid_0')
+
+    def test_CHECK_no_foreign_pid_uid_cgroup_or_name_reaches_the_log(tmp_path):
+        out = tmp_path / "mon.jsonl"
+        p = tmp_path / "proc"
+        mkproc(p, 100, uid=ME, cgroup=LANE + "/b4f-job-x")
+        mkproc(p, 48213, uid=OTHER, cgroup=FOREIGN_CG, comm="secret_trainer")
+        events = []
+        seq = [0.0] + [0.0, 0.0, 0.1, 0.1] * 2 + [5.0] * 4
+    
+        def sampler():
+            return {"used_mib": 900, "utilization": 50}, [(U6, 100, 300), (U6, 48213, 600)]
+        m = O.Monitor(U6, owned(), out, sampler=sampler, idle_memory_mib=0, proc=p, clock=Clock(seq),
+                      sleep=lambda s: None, on_event=events.append)
+        m.run(until=1.0)
+        text = out.read_text() + json.dumps(events)
+        for secret in ("48213", str(OTHER), "SECRETNAME", "secret_trainer", "user-2001"):
+            assert secret not in text
+>       assert '"own_pids": [100]' in out.read_text()
+E       assert '"own_pids": [100]' in '{"at": 0.0, "at_mono": 2288124.559792, "cadence_s": 0.5, "clock": "monotonic (CLOCK_MONOTONIC) for cadence, gaps and intervals; wall beside", "gap_slack_s": 0.5, "idle_memory_mib": 0, "kind": "start", "roots": ["/user.slice/user-1008.slice/user@1008.service/app.slice/b4f-lane-9f8365e0814c8467.scope", "/user.slice/user-1008.slice/user@1008.service/app.slice/pbc-20261220-75-proof02c-x.scope"], "schema": "b4f_occupancy_monitor/v2", "tolerance_mib": 16, "until": 1.0, "uuid": "GPU-3b36edea-1a09-a37e-aa42-8277c7319e77"}\n{"attribution": {"card_used_mib": 900, "card_utilization": 50, "memory_mib": {"foreign": 0, "own": 0, "unknown": 900}, "own_pids": [], "processes": {"foreign": 0, "own": 0, "unknown": 2}, "sample_instant_known": false, "unattributed_mib": 0, "uuid": "GPU-3b36edea-1a09-a37e-aa42-8277c7319e77"}, "error": null, "kind": "sample", "m0": 2288124.5598925, "m1": 2288124.56018375, "ok": true, "t0": 0.0, "t1": 0.1}\n{"attribution": {"card_used_mib": 900, "card_utilization": 50, "memory_mib": {"foreign": 0, "own": 0, "unknown": 900}, "own_pids": [], "processes": {"foreign": 0, "own": 0, "unknown": 2}, "sample_instant_known": false, "unattributed_mib": 0, "uuid": "GPU-3b36edea-1a09-a37e-aa42-8277c7319e77"}, "error": null, "kind": "sample", "m0": 2288124.56023325, "m1": 2288124.560479541, "ok": true, "t0": 0.0, "t1": 0.0}\n{"attribution": {"card_used_mib": 900, "card_utilization": 50, "memory_mib": {"foreign": 0, "own": 0, "unknown": 900}, "own_pids": [], "processes": {"foreign": 0, "own": 0, "unknown": 2}, "sample_instant_known": false, "unattributed_mib": 0, "uuid": "GPU-3b36edea-1a09-a37e-aa42-8277c7319e77"}, "error": null, "kind": "sample", "m0": 2288124.560520041, "m1": 2288124.5607495, "ok": true, "t0": 0.1, "t1": 5.0}\n{"at": 5.0, "at_mono": 2288124.560784916, "gap_seconds": 0, "gaps": 0, "kind": "end", "ticks": 3}\n'
+E        +  where '{"at": 0.0, "at_mono": 2288124.559792, "cadence_s": 0.5, "clock": "monotonic (CLOCK_MONOTONIC) for cadence, gaps and intervals; wall beside", "gap_slack_s": 0.5, "idle_memory_mib": 0, "kind": "start", "roots": ["/user.slice/user-1008.slice/user@1008.service/app.slice/b4f-lane-9f8365e0814c8467.scope", "/user.slice/user-1008.slice/user@1008.service/app.slice/pbc-20261220-75-proof02c-x.scope"], "schema": "b4f_occupancy_monitor/v2", "tolerance_mib": 16, "until": 1.0, "uuid": "GPU-3b36edea-1a09-a37e-aa42-8277c7319e77"}\n{"attribution": {"card_used_mib": 900, "card_utilization": 50, "memory_mib": {"foreign": 0, "own": 0, "unknown": 900}, "own_pids": [], "processes": {"foreign": 0, "own": 0, "unknown": 2}, "sample_instant_known": false, "unattributed_mib": 0, "uuid": "GPU-3b36edea-1a09-a37e-aa42-8277c7319e77"}, "error": null, "kind": "sample", "m0": 2288124.5598925, "m1": 2288124.56018375, "ok": true, "t0": 0.0, "t1": 0.1}\n{"attribution": {"card_used_mib": 900, "card_utilization": 50, "memory_mib": {"foreign": 0, "own": 0, "unknown": 900}, "own_pids": [], "processes": {"foreign": 0, "own": 0, "unknown": 2}, "sample_instant_known": false, "unattributed_mib": 0, "uuid": "GPU-3b36edea-1a09-a37e-aa42-8277c7319e77"}, "error": null, "kind": "sample", "m0": 2288124.56023325, "m1": 2288124.560479541, "ok": true, "t0": 0.0, "t1": 0.0}\n{"attribution": {"card_used_mib": 900, "card_utilization": 50, "memory_mib": {"foreign": 0, "own": 0, "unknown": 900}, "own_pids": [], "processes": {"foreign": 0, "own": 0, "unknown": 2}, "sample_instant_known": false, "unattributed_mib": 0, "uuid": "GPU-3b36edea-1a09-a37e-aa42-8277c7319e77"}, "error": null, "kind": "sample", "m0": 2288124.560520041, "m1": 2288124.5607495, "ok": true, "t0": 0.1, "t1": 5.0}\n{"at": 5.0, "at_mono": 2288124.560784916, "gap_seconds": 0, "gaps": 0, "kind": "end", "ticks": 3}\n' = read_text()
+E        +    where read_text = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-574/test_CHECK_no_foreign_pid_uid_0/mon.jsonl').read_text
+
+r1/tests/test_local_80_add41_occupancy.py:391: AssertionError
+=============================== warnings summary ===============================
+../../card40-venv/venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+  /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/card40-venv/venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED r1/tests/test_local_80_add41_occupancy.py::test_CHECK_inactive_no_production_or_proof_code_imports_the_module
+PASSED r1/tests/test_local_80_add41_occupancy.py::test_CHECK_module_imports_no_repo_code_and_no_signal_api
+PASSED r1/tests/test_local_80_add41_occupancy.py::test_CHECK_recorded_own_pid_reused_is_unknown_never_foreign
+PASSED r1/tests/test_local_80_add41_occupancy.py::test_CHECK_unstable_start_across_the_read_is_unknown
+PASSED r1/tests/test_local_80_add41_occupancy.py::test_CHECK_unreadable_or_ambiguous_is_unknown[absent]
+PASSED r1/tests/test_local_80_add41_occupancy.py::test_CHECK_unreadable_or_ambiguous_is_unknown[no_status]
+PASSED r1/tests/test_local_80_add41_occupancy.py::test_CHECK_unreadable_or_ambiguous_is_unknown[no_cgroup_same_uid]
+PASSED r1/tests/test_local_80_add41_occupancy.py::test_CHECK_unreadable_or_ambiguous_is_unknown[deleted_cgroup]
+PASSED r1/tests/test_local_80_add41_occupancy.py::test_CHECK_unreadable_or_ambiguous_is_unknown[other_scope_same_uid]
+PASSED r1/tests/test_local_80_add41_occupancy.py::test_CHECK_unreadable_or_ambiguous_is_unknown[prefix_trap]
+PASSED r1/tests/test_local_80_add41_occupancy.py::test_CHECK_unreadable_or_ambiguous_is_unknown[bad_stat]
+PASSED r1/tests/test_local_80_add41_occupancy.py::test_NOTE_utilization_without_any_listed_process_is_not_flagged
+PASSED r1/tests/test_local_80_add41_occupancy.py::test_NOTE_idle_baseline_is_not_validated
+PASSED r1/tests/test_local_80_add41_occupancy.py::test_CHECK_on_event_exception_kills_the_run_without_end_and_the_rule_fails_closed
+PASSED r1/tests/test_local_80_add41_occupancy.py::test_CHECK_cadence_above_one_second_refused
+PASSED r1/tests/test_local_80_add41_occupancy.py::test_CHECK_rule_output_never_signals_or_replaces
+PASSED r1/tests/test_local_80_add41_occupancy.py::test_CHECK_sampler_runs_only_two_read_only_queries_without_names
+PASSED r1/tests/test_local_80_add41_occupancy.py::test_CHECK_sampler_error_text_is_not_recorded
+FAILED r1/tests/test_local_80_add41_occupancy.py::test_CHECK_diagnostic_has_no_pass_field_and_keeps_whole_card_fail
+FAILED r1/tests/test_local_80_add41_occupancy.py::test_NOTE_binding_whole_card_is_the_callers_object_not_a_copy
+FAILED r1/tests/test_local_80_add41_occupancy.py::test_NOTE_rule_emits_a_positive_timing_valid_field
+FAILED r1/tests/test_local_80_add41_occupancy.py::test_FINDING_unrecorded_own_pid_reused_by_other_uid_is_classed_foreign_and_own_released
+FAILED r1/tests/test_local_80_add41_occupancy.py::test_CHECK_na_memory_own_is_unknown_and_foreign_na_fails_closed_via_unattributed
+FAILED r1/tests/test_local_80_add41_occupancy.py::test_NOTE_foreign_memory_reported_high_can_absorb_our_unlisted_memory
+FAILED r1/tests/test_local_80_add41_occupancy.py::test_FINDING_appended_log_from_a_crashed_and_restarted_monitor_hides_the_hole
+FAILED r1/tests/test_local_80_add41_occupancy.py::test_FINDING_wall_clock_step_back_hides_a_gap
+FAILED r1/tests/test_local_80_add41_occupancy.py::test_FINDING_occupancy_first_seen_just_after_the_endpoint_is_not_uncertain_overlap
+FAILED r1/tests/test_local_80_add41_occupancy.py::test_FINDING_occupancy_last_seen_just_before_the_start_is_not_uncertain_overlap
+FAILED r1/tests/test_local_80_add41_occupancy.py::test_CHECK_failed_samples_and_late_samples_are_gaps_and_invalidate
+FAILED r1/tests/test_local_80_add41_occupancy.py::test_NOTE_rule_does_not_bind_the_log_to_the_card_or_tolerance
+FAILED r1/tests/test_local_80_add41_occupancy.py::test_CHECK_no_foreign_pid_uid_cgroup_or_name_reaches_the_log
+=================== 13 failed, 18 passed, 1 warning in 0.35s ===================
+rc=1

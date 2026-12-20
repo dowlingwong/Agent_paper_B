@@ -1,0 +1,89 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.12.8, pytest-9.2.0, pluggy-1.7.0 -- /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/card40-venv/venv/bin/python
+rootdir: /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/local-80-add42/tip
+configfile: pyproject.toml
+plugins: anyio-4.14.2, langsmith-0.8.3
+collecting ... collected 34 items
+
+r1/tests/test_local_80_add42_occupancy.py::test_CHECK_F1_reuse_after_the_instant_is_unknown_and_before_is_foreign PASSED [  2%]
+r1/tests/test_local_80_add42_occupancy.py::test_CHECK_F1_tick_boundary_is_strict[99999-foreign] PASSED [  5%]
+r1/tests/test_local_80_add42_occupancy.py::test_CHECK_F1_tick_boundary_is_strict[100000-unknown] PASSED [  8%]
+r1/tests/test_local_80_add42_occupancy.py::test_CHECK_F1_tick_boundary_is_strict[100001-unknown] PASSED [ 11%]
+r1/tests/test_local_80_add42_occupancy.py::test_CHECK_F1_mirror_own_class_also_needs_the_instant PASSED [ 14%]
+r1/tests/test_local_80_add42_occupancy.py::test_CHECK_sampler_reads_uptime_between_the_two_queries PASSED [ 17%]
+r1/tests/test_local_80_add42_occupancy.py::test_NOTE_F1_residual_stale_listing_reused_before_the_instant_is_foreign PASSED [ 20%]
+r1/tests/test_local_80_add42_occupancy.py::test_CHECK_diagnostic_has_no_pass_field_and_keeps_whole_card_fail_with_instant PASSED [ 23%]
+r1/tests/test_local_80_add42_occupancy.py::test_CHECK_foreign_na_memory_fails_closed_with_instant PASSED [ 26%]
+r1/tests/test_local_80_add42_occupancy.py::test_CHECK_non_vacuous_a_clean_real_monitor_run_is_not_invalidated PASSED [ 29%]
+r1/tests/test_local_80_add42_occupancy.py::test_CHECK_F2_existing_log_refused_even_if_empty PASSED [ 32%]
+r1/tests/test_local_80_add42_occupancy.py::test_CHECK_F2_killed_then_restarted_to_a_new_file_cannot_cover_the_hole PASSED [ 35%]
+r1/tests/test_local_80_add42_occupancy.py::test_CHECK_F2_deleted_samples_without_a_gap_record_are_recomputed_as_a_hole PASSED [ 38%]
+r1/tests/test_local_80_add42_occupancy.py::test_CHECK_F2_each_frozen_value_must_be_supplied_and_equal[uuid] PASSED [ 41%]
+r1/tests/test_local_80_add42_occupancy.py::test_CHECK_F2_each_frozen_value_must_be_supplied_and_equal[cadence_s] PASSED [ 44%]
+r1/tests/test_local_80_add42_occupancy.py::test_CHECK_F2_each_frozen_value_must_be_supplied_and_equal[tolerance_mib] PASSED [ 47%]
+r1/tests/test_local_80_add42_occupancy.py::test_CHECK_F2_each_frozen_value_must_be_supplied_and_equal[idle_memory_mib] PASSED [ 50%]
+r1/tests/test_local_80_add42_occupancy.py::test_CHECK_F6_open_rule_has_no_default_tolerance PASSED [ 52%]
+r1/tests/test_local_80_add42_occupancy.py::test_NOTE_F6_monitor_and_diagnostic_still_default_to_the_unapproved_16_mib PASSED [ 55%]
+r1/tests/test_local_80_add42_occupancy.py::test_NOTE_rule_does_not_bind_cgroup_roots_or_slack PASSED [ 58%]
+r1/tests/test_local_80_add42_occupancy.py::test_NOTE_unknown_record_kinds_are_ignored PASSED [ 61%]
+r1/tests/test_local_80_add42_occupancy.py::test_CHECK_F3_stall_under_a_backward_wall_step_is_a_gap PASSED [ 64%]
+r1/tests/test_local_80_add42_occupancy.py::test_CHECK_F3_pure_wall_step_alone_invalidates PASSED [ 67%]
+r1/tests/test_local_80_add42_occupancy.py::test_CHECK_F3_interval_on_the_wall_clock_is_not_covered PASSED [ 70%]
+r1/tests/test_local_80_add42_occupancy.py::test_CHECK_F4_occupancy_at_or_beyond_the_edges_invalidates[8.5-8.8-iv0] PASSED [ 73%]
+r1/tests/test_local_80_add42_occupancy.py::test_CHECK_F4_occupancy_at_or_beyond_the_edges_invalidates[1.0-1.95-iv1] PASSED [ 76%]
+r1/tests/test_local_80_add42_occupancy.py::test_CHECK_F4_occupancy_at_or_beyond_the_edges_invalidates[9.5-9.9-iv2] PASSED [ 79%]
+r1/tests/test_local_80_add42_occupancy.py::test_CHECK_F4_occupancy_at_or_beyond_the_edges_invalidates[0.5-0.8-iv3] PASSED [ 82%]
+r1/tests/test_local_80_add42_occupancy.py::test_CHECK_F4_failed_or_missing_bracketing_sample_invalidates PASSED [ 85%]
+r1/tests/test_local_80_add42_occupancy.py::test_CHECK_r3_U_equal_T_kept_and_U_above_T_invalidates PASSED [ 88%]
+r1/tests/test_local_80_add42_occupancy.py::test_CHECK_r3_foreign_or_unknown_invalidates_independently_of_U PASSED [ 91%]
+r1/tests/test_local_80_add42_occupancy.py::test_NOTE_card_and_apps_queries_are_not_simultaneous PASSED [ 94%]
+r1/tests/test_local_80_add42_occupancy.py::test_NOTE_gap_metric_ignores_sample_duration PASSED [ 97%]
+r1/tests/test_local_80_add42_occupancy.py::test_CHECK_privacy_with_instant_only_own_pids_written PASSED [100%]
+
+=============================== warnings summary ===============================
+../../card40-venv/venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+  /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/card40-venv/venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED r1/tests/test_local_80_add42_occupancy.py::test_CHECK_F1_reuse_after_the_instant_is_unknown_and_before_is_foreign
+PASSED r1/tests/test_local_80_add42_occupancy.py::test_CHECK_F1_tick_boundary_is_strict[99999-foreign]
+PASSED r1/tests/test_local_80_add42_occupancy.py::test_CHECK_F1_tick_boundary_is_strict[100000-unknown]
+PASSED r1/tests/test_local_80_add42_occupancy.py::test_CHECK_F1_tick_boundary_is_strict[100001-unknown]
+PASSED r1/tests/test_local_80_add42_occupancy.py::test_CHECK_F1_mirror_own_class_also_needs_the_instant
+PASSED r1/tests/test_local_80_add42_occupancy.py::test_CHECK_sampler_reads_uptime_between_the_two_queries
+PASSED r1/tests/test_local_80_add42_occupancy.py::test_NOTE_F1_residual_stale_listing_reused_before_the_instant_is_foreign
+PASSED r1/tests/test_local_80_add42_occupancy.py::test_CHECK_diagnostic_has_no_pass_field_and_keeps_whole_card_fail_with_instant
+PASSED r1/tests/test_local_80_add42_occupancy.py::test_CHECK_foreign_na_memory_fails_closed_with_instant
+PASSED r1/tests/test_local_80_add42_occupancy.py::test_CHECK_non_vacuous_a_clean_real_monitor_run_is_not_invalidated
+PASSED r1/tests/test_local_80_add42_occupancy.py::test_CHECK_F2_existing_log_refused_even_if_empty
+PASSED r1/tests/test_local_80_add42_occupancy.py::test_CHECK_F2_killed_then_restarted_to_a_new_file_cannot_cover_the_hole
+PASSED r1/tests/test_local_80_add42_occupancy.py::test_CHECK_F2_deleted_samples_without_a_gap_record_are_recomputed_as_a_hole
+PASSED r1/tests/test_local_80_add42_occupancy.py::test_CHECK_F2_each_frozen_value_must_be_supplied_and_equal[uuid]
+PASSED r1/tests/test_local_80_add42_occupancy.py::test_CHECK_F2_each_frozen_value_must_be_supplied_and_equal[cadence_s]
+PASSED r1/tests/test_local_80_add42_occupancy.py::test_CHECK_F2_each_frozen_value_must_be_supplied_and_equal[tolerance_mib]
+PASSED r1/tests/test_local_80_add42_occupancy.py::test_CHECK_F2_each_frozen_value_must_be_supplied_and_equal[idle_memory_mib]
+PASSED r1/tests/test_local_80_add42_occupancy.py::test_CHECK_F6_open_rule_has_no_default_tolerance
+PASSED r1/tests/test_local_80_add42_occupancy.py::test_NOTE_F6_monitor_and_diagnostic_still_default_to_the_unapproved_16_mib
+PASSED r1/tests/test_local_80_add42_occupancy.py::test_NOTE_rule_does_not_bind_cgroup_roots_or_slack
+PASSED r1/tests/test_local_80_add42_occupancy.py::test_NOTE_unknown_record_kinds_are_ignored
+PASSED r1/tests/test_local_80_add42_occupancy.py::test_CHECK_F3_stall_under_a_backward_wall_step_is_a_gap
+PASSED r1/tests/test_local_80_add42_occupancy.py::test_CHECK_F3_pure_wall_step_alone_invalidates
+PASSED r1/tests/test_local_80_add42_occupancy.py::test_CHECK_F3_interval_on_the_wall_clock_is_not_covered
+PASSED r1/tests/test_local_80_add42_occupancy.py::test_CHECK_F4_occupancy_at_or_beyond_the_edges_invalidates[8.5-8.8-iv0]
+PASSED r1/tests/test_local_80_add42_occupancy.py::test_CHECK_F4_occupancy_at_or_beyond_the_edges_invalidates[1.0-1.95-iv1]
+PASSED r1/tests/test_local_80_add42_occupancy.py::test_CHECK_F4_occupancy_at_or_beyond_the_edges_invalidates[9.5-9.9-iv2]
+PASSED r1/tests/test_local_80_add42_occupancy.py::test_CHECK_F4_occupancy_at_or_beyond_the_edges_invalidates[0.5-0.8-iv3]
+PASSED r1/tests/test_local_80_add42_occupancy.py::test_CHECK_F4_failed_or_missing_bracketing_sample_invalidates
+PASSED r1/tests/test_local_80_add42_occupancy.py::test_CHECK_r3_U_equal_T_kept_and_U_above_T_invalidates
+PASSED r1/tests/test_local_80_add42_occupancy.py::test_CHECK_r3_foreign_or_unknown_invalidates_independently_of_U
+PASSED r1/tests/test_local_80_add42_occupancy.py::test_NOTE_card_and_apps_queries_are_not_simultaneous
+PASSED r1/tests/test_local_80_add42_occupancy.py::test_NOTE_gap_metric_ignores_sample_duration
+PASSED r1/tests/test_local_80_add42_occupancy.py::test_CHECK_privacy_with_instant_only_own_pids_written
+======================== 34 passed, 1 warning in 0.21s =========================
+rc=0

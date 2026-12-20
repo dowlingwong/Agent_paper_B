@@ -1,0 +1,36 @@
+#!/bin/zsh
+# Local -80 add. 42: one re-check of b4f_occupancy at 182da5b23 (Mac CPU only, git archive export).
+# Affected: Local add. 41 attack file (unchanged) + Local add. 42 file + Compute's test_b4f_occupancy.
+# Then (arg "suite") the b4f suite once on the final code.
+set -u
+W=/Users/wongdowling/Documents/agent_paper_B-workers/local
+D="$W/.scratch/local-80-add42"
+TIP="$D/tip"
+OUT="$D/out"
+PY="$W/.scratch/card40-venv/venv/bin/python"
+mkdir -p "$OUT"
+cp "$D/indep/test_local_80_add41_occupancy.py" "$TIP/r1/tests/test_local_80_add41_occupancy.py"
+FILES=(test_local_80_add41_occupancy test_b4f_occupancy)
+if [ -f "$D/indep/test_local_80_add42_occupancy.py" ]; then
+  cp "$D/indep/test_local_80_add42_occupancy.py" "$TIP/r1/tests/test_local_80_add42_occupancy.py"
+  FILES+=(test_local_80_add42_occupancy)
+fi
+shasum -a 256 "$D"/indep/*.py "$TIP/r1/c3/b4f_occupancy.py" "$TIP/r1/tests/test_b4f_occupancy.py" > "$OUT/SHA256SUMS-inputs"
+export AR_HARNESS_ROOT="$W/.scratch/local-80-add24/h9"
+export PYTHONPATH="$W/.scratch/local-80-add24/h9/src"
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1
+unset PYTHONPYCACHEPREFIX
+cd "$TIP"
+for t in $FILES; do
+  "$PY" -B -m pytest -p no:cacheprovider -v -rA "r1/tests/$t.py" > "$OUT/$t.log" 2>&1
+  echo "rc=$?" >> "$OUT/$t.log"
+  echo "### $t"
+  grep -E '^(FAILED|ERROR) |passed|failed' "$OUT/$t.log" | cut -c1-260
+done
+if [ "${1:-}" = "suite" ]; then
+  "$PY" -B -m pytest -p no:cacheprovider -q -rA r1/tests/test_b4f*.py > "$OUT/b4f-tests.log" 2>&1
+  echo "b4f rc=$?" >> "$OUT/b4f-tests.log"
+  tail -3 "$OUT/b4f-tests.log"
+  grep -E '^(FAILED|ERROR) ' "$OUT/b4f-tests.log" | sed -E 's/ - .*//' | sort > "$OUT/nonpass.txt"
+  echo "nonpass: $(wc -l < "$OUT/nonpass.txt")"
+fi

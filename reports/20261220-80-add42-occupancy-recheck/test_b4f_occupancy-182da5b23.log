@@ -1,0 +1,149 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.12.8, pytest-9.2.0, pluggy-1.7.0 -- /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/card40-venv/venv/bin/python
+rootdir: /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/local-80-add42/tip
+configfile: pyproject.toml
+plugins: anyio-4.14.2, langsmith-0.8.3
+collecting ... collected 64 items
+
+r1/tests/test_b4f_occupancy.py::test_parse_apps_and_na PASSED            [  1%]
+r1/tests/test_b4f_occupancy.py::test_parse_gpu_bound_row_only PASSED     [  3%]
+r1/tests/test_b4f_occupancy.py::test_no_process_name_is_queried_and_uptime_is_read_between_the_queries PASSED [  4%]
+r1/tests/test_b4f_occupancy.py::test_read_uptime_unreadable_or_malformed_is_none PASSED [  6%]
+r1/tests/test_b4f_occupancy.py::test_classify[100-own] PASSED            [  7%]
+r1/tests/test_b4f_occupancy.py::test_classify[101-own] PASSED            [  9%]
+r1/tests/test_b4f_occupancy.py::test_classify[200-foreign] PASSED        [ 10%]
+r1/tests/test_b4f_occupancy.py::test_classify[300-unknown] PASSED        [ 12%]
+r1/tests/test_b4f_occupancy.py::test_classify[400-unknown] PASSED        [ 14%]
+r1/tests/test_b4f_occupancy.py::test_classify[500-unknown] PASSED        [ 15%]
+r1/tests/test_b4f_occupancy.py::test_classify[600-unknown] PASSED        [ 17%]
+r1/tests/test_b4f_occupancy.py::test_classify[700-unknown] PASSED        [ 18%]
+r1/tests/test_b4f_occupancy.py::test_classify[701-unknown] PASSED        [ 20%]
+r1/tests/test_b4f_occupancy.py::test_classify[999-unknown] PASSED        [ 21%]
+r1/tests/test_b4f_occupancy.py::test_F1_without_a_sample_instant_nothing_is_own_or_foreign PASSED [ 23%]
+r1/tests/test_b4f_occupancy.py::test_F1_start_tick_boundary PASSED       [ 25%]
+r1/tests/test_b4f_occupancy.py::test_F1_unrecorded_own_pid_reused_by_other_uid_is_unknown_and_not_released PASSED [ 26%]
+r1/tests/test_b4f_occupancy.py::test_F1_own_pid_reused_after_the_sample_is_not_own PASSED [ 28%]
+r1/tests/test_b4f_occupancy.py::test_recorded_start_mismatch_is_unknown PASSED [ 29%]
+r1/tests/test_b4f_occupancy.py::test_recorded_own_pid_reused_by_other_user_is_unknown_not_foreign PASSED [ 31%]
+r1/tests/test_b4f_occupancy.py::test_start_changes_during_read_is_unknown PASSED [ 32%]
+r1/tests/test_b4f_occupancy.py::test_owned_roots_must_be_specific[roots0] PASSED [ 34%]
+r1/tests/test_b4f_occupancy.py::test_owned_roots_must_be_specific[roots1] PASSED [ 35%]
+r1/tests/test_b4f_occupancy.py::test_owned_roots_must_be_specific[roots2] PASSED [ 37%]
+r1/tests/test_b4f_occupancy.py::test_owned_roots_must_be_specific[roots3] PASSED [ 39%]
+r1/tests/test_b4f_occupancy.py::test_owned_roots_must_be_specific[roots4] PASSED [ 40%]
+r1/tests/test_b4f_occupancy.py::test_owned_roots_must_be_specific[roots5] PASSED [ 42%]
+r1/tests/test_b4f_occupancy.py::test_diagnostic_2b_like_foreign_only PASSED [ 43%]
+r1/tests/test_b4f_occupancy.py::test_M2_binding_whole_card_is_a_deep_copy PASSED [ 45%]
+r1/tests/test_b4f_occupancy.py::test_diagnostic_own_left_and_unknown_fail_closed PASSED [ 46%]
+r1/tests/test_b4f_occupancy.py::test_unattributed_memory_fails_closed PASSED [ 48%]
+r1/tests/test_b4f_occupancy.py::test_own_memory_na_is_unknown PASSED     [ 50%]
+r1/tests/test_b4f_occupancy.py::test_foreign_na_memory_fails_closed_via_unattributed PASSED [ 51%]
+r1/tests/test_b4f_occupancy.py::test_other_cards_ignored PASSED          [ 53%]
+r1/tests/test_b4f_occupancy.py::test_monitor_records_counts_gaps_and_events PASSED [ 54%]
+r1/tests/test_b4f_occupancy.py::test_monitor_privacy_no_foreign_pid_uid_cgroup_in_log PASSED [ 56%]
+r1/tests/test_b4f_occupancy.py::test_failed_samples_are_gaps_and_invalidate_on_the_monotonic_interval PASSED [ 57%]
+r1/tests/test_b4f_occupancy.py::test_monitor_cadence_bound PASSED        [ 59%]
+r1/tests/test_b4f_occupancy.py::test_monitor_has_no_containment_imports PASSED [ 60%]
+r1/tests/test_b4f_occupancy.py::test_F2_monitor_refuses_an_existing_log_and_leaves_it_unchanged PASSED [ 62%]
+r1/tests/test_b4f_occupancy.py::test_F2_crashed_and_restarted_monitor_cannot_append_and_a_spliced_log_is_invalid PASSED [ 64%]
+r1/tests/test_b4f_occupancy.py::test_F2_start_record_must_equal_the_frozen_values[uuid-GPU-5357dc5f-5d1d-af80-a3f4-3eb5aeb38f0d] PASSED [ 65%]
+r1/tests/test_b4f_occupancy.py::test_F2_start_record_must_equal_the_frozen_values[cadence_s-0.5] PASSED [ 67%]
+r1/tests/test_b4f_occupancy.py::test_F2_start_record_must_equal_the_frozen_values[tolerance_mib-4096] PASSED [ 68%]
+r1/tests/test_b4f_occupancy.py::test_F2_start_record_must_equal_the_frozen_values[idle_memory_mib-30000] PASSED [ 70%]
+r1/tests/test_b4f_occupancy.py::test_F2_unsupplied_frozen_value_invalidates[uuid] PASSED [ 71%]
+r1/tests/test_b4f_occupancy.py::test_F2_unsupplied_frozen_value_invalidates[cadence_s] PASSED [ 73%]
+r1/tests/test_b4f_occupancy.py::test_F2_unsupplied_frozen_value_invalidates[tolerance_mib] PASSED [ 75%]
+r1/tests/test_b4f_occupancy.py::test_F2_unsupplied_frozen_value_invalidates[idle_memory_mib] PASSED [ 76%]
+r1/tests/test_b4f_occupancy.py::test_F2_start_and_end_must_be_first_and_last PASSED [ 78%]
+r1/tests/test_b4f_occupancy.py::test_F3_monitor_measures_gaps_on_the_monotonic_clock PASSED [ 79%]
+r1/tests/test_b4f_occupancy.py::test_F3_wall_step_alone_invalidates PASSED [ 81%]
+r1/tests/test_b4f_occupancy.py::test_F3_recomputed_gap_without_a_recorded_one PASSED [ 82%]
+r1/tests/test_b4f_occupancy.py::test_rule_clean_interval_valid_never_establishes_isolation PASSED [ 84%]
+r1/tests/test_b4f_occupancy.py::test_rule_invalidates[samples0-foreign] PASSED [ 85%]
+r1/tests/test_b4f_occupancy.py::test_rule_invalidates[samples1-unresolved] PASSED [ 87%]
+r1/tests/test_b4f_occupancy.py::test_rule_invalidates[samples2-unresolved] PASSED [ 89%]
+r1/tests/test_b4f_occupancy.py::test_rule_invalidates[samples3-failed] PASSED [ 90%]
+r1/tests/test_b4f_occupancy.py::test_rule_gap_and_coverage PASSED        [ 92%]
+r1/tests/test_b4f_occupancy.py::test_rule_records_without_monotonic_time_invalid PASSED [ 93%]
+r1/tests/test_b4f_occupancy.py::test_F4_occupancy_first_seen_in_the_bracketing_sample_after_the_end_invalidates PASSED [ 95%]
+r1/tests/test_b4f_occupancy.py::test_F4_occupancy_last_seen_in_the_bracketing_sample_before_the_start_invalidates PASSED [ 96%]
+r1/tests/test_b4f_occupancy.py::test_F4_missing_or_failed_bracketing_sample_invalidates PASSED [ 98%]
+r1/tests/test_b4f_occupancy.py::test_occupancy_beyond_the_bracketing_samples_fails_closed PASSED [100%]
+
+=============================== warnings summary ===============================
+../../card40-venv/venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+  /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/card40-venv/venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED r1/tests/test_b4f_occupancy.py::test_parse_apps_and_na
+PASSED r1/tests/test_b4f_occupancy.py::test_parse_gpu_bound_row_only
+PASSED r1/tests/test_b4f_occupancy.py::test_no_process_name_is_queried_and_uptime_is_read_between_the_queries
+PASSED r1/tests/test_b4f_occupancy.py::test_read_uptime_unreadable_or_malformed_is_none
+PASSED r1/tests/test_b4f_occupancy.py::test_classify[100-own]
+PASSED r1/tests/test_b4f_occupancy.py::test_classify[101-own]
+PASSED r1/tests/test_b4f_occupancy.py::test_classify[200-foreign]
+PASSED r1/tests/test_b4f_occupancy.py::test_classify[300-unknown]
+PASSED r1/tests/test_b4f_occupancy.py::test_classify[400-unknown]
+PASSED r1/tests/test_b4f_occupancy.py::test_classify[500-unknown]
+PASSED r1/tests/test_b4f_occupancy.py::test_classify[600-unknown]
+PASSED r1/tests/test_b4f_occupancy.py::test_classify[700-unknown]
+PASSED r1/tests/test_b4f_occupancy.py::test_classify[701-unknown]
+PASSED r1/tests/test_b4f_occupancy.py::test_classify[999-unknown]
+PASSED r1/tests/test_b4f_occupancy.py::test_F1_without_a_sample_instant_nothing_is_own_or_foreign
+PASSED r1/tests/test_b4f_occupancy.py::test_F1_start_tick_boundary
+PASSED r1/tests/test_b4f_occupancy.py::test_F1_unrecorded_own_pid_reused_by_other_uid_is_unknown_and_not_released
+PASSED r1/tests/test_b4f_occupancy.py::test_F1_own_pid_reused_after_the_sample_is_not_own
+PASSED r1/tests/test_b4f_occupancy.py::test_recorded_start_mismatch_is_unknown
+PASSED r1/tests/test_b4f_occupancy.py::test_recorded_own_pid_reused_by_other_user_is_unknown_not_foreign
+PASSED r1/tests/test_b4f_occupancy.py::test_start_changes_during_read_is_unknown
+PASSED r1/tests/test_b4f_occupancy.py::test_owned_roots_must_be_specific[roots0]
+PASSED r1/tests/test_b4f_occupancy.py::test_owned_roots_must_be_specific[roots1]
+PASSED r1/tests/test_b4f_occupancy.py::test_owned_roots_must_be_specific[roots2]
+PASSED r1/tests/test_b4f_occupancy.py::test_owned_roots_must_be_specific[roots3]
+PASSED r1/tests/test_b4f_occupancy.py::test_owned_roots_must_be_specific[roots4]
+PASSED r1/tests/test_b4f_occupancy.py::test_owned_roots_must_be_specific[roots5]
+PASSED r1/tests/test_b4f_occupancy.py::test_diagnostic_2b_like_foreign_only
+PASSED r1/tests/test_b4f_occupancy.py::test_M2_binding_whole_card_is_a_deep_copy
+PASSED r1/tests/test_b4f_occupancy.py::test_diagnostic_own_left_and_unknown_fail_closed
+PASSED r1/tests/test_b4f_occupancy.py::test_unattributed_memory_fails_closed
+PASSED r1/tests/test_b4f_occupancy.py::test_own_memory_na_is_unknown
+PASSED r1/tests/test_b4f_occupancy.py::test_foreign_na_memory_fails_closed_via_unattributed
+PASSED r1/tests/test_b4f_occupancy.py::test_other_cards_ignored
+PASSED r1/tests/test_b4f_occupancy.py::test_monitor_records_counts_gaps_and_events
+PASSED r1/tests/test_b4f_occupancy.py::test_monitor_privacy_no_foreign_pid_uid_cgroup_in_log
+PASSED r1/tests/test_b4f_occupancy.py::test_failed_samples_are_gaps_and_invalidate_on_the_monotonic_interval
+PASSED r1/tests/test_b4f_occupancy.py::test_monitor_cadence_bound
+PASSED r1/tests/test_b4f_occupancy.py::test_monitor_has_no_containment_imports
+PASSED r1/tests/test_b4f_occupancy.py::test_F2_monitor_refuses_an_existing_log_and_leaves_it_unchanged
+PASSED r1/tests/test_b4f_occupancy.py::test_F2_crashed_and_restarted_monitor_cannot_append_and_a_spliced_log_is_invalid
+PASSED r1/tests/test_b4f_occupancy.py::test_F2_start_record_must_equal_the_frozen_values[uuid-GPU-5357dc5f-5d1d-af80-a3f4-3eb5aeb38f0d]
+PASSED r1/tests/test_b4f_occupancy.py::test_F2_start_record_must_equal_the_frozen_values[cadence_s-0.5]
+PASSED r1/tests/test_b4f_occupancy.py::test_F2_start_record_must_equal_the_frozen_values[tolerance_mib-4096]
+PASSED r1/tests/test_b4f_occupancy.py::test_F2_start_record_must_equal_the_frozen_values[idle_memory_mib-30000]
+PASSED r1/tests/test_b4f_occupancy.py::test_F2_unsupplied_frozen_value_invalidates[uuid]
+PASSED r1/tests/test_b4f_occupancy.py::test_F2_unsupplied_frozen_value_invalidates[cadence_s]
+PASSED r1/tests/test_b4f_occupancy.py::test_F2_unsupplied_frozen_value_invalidates[tolerance_mib]
+PASSED r1/tests/test_b4f_occupancy.py::test_F2_unsupplied_frozen_value_invalidates[idle_memory_mib]
+PASSED r1/tests/test_b4f_occupancy.py::test_F2_start_and_end_must_be_first_and_last
+PASSED r1/tests/test_b4f_occupancy.py::test_F3_monitor_measures_gaps_on_the_monotonic_clock
+PASSED r1/tests/test_b4f_occupancy.py::test_F3_wall_step_alone_invalidates
+PASSED r1/tests/test_b4f_occupancy.py::test_F3_recomputed_gap_without_a_recorded_one
+PASSED r1/tests/test_b4f_occupancy.py::test_rule_clean_interval_valid_never_establishes_isolation
+PASSED r1/tests/test_b4f_occupancy.py::test_rule_invalidates[samples0-foreign]
+PASSED r1/tests/test_b4f_occupancy.py::test_rule_invalidates[samples1-unresolved]
+PASSED r1/tests/test_b4f_occupancy.py::test_rule_invalidates[samples2-unresolved]
+PASSED r1/tests/test_b4f_occupancy.py::test_rule_invalidates[samples3-failed]
+PASSED r1/tests/test_b4f_occupancy.py::test_rule_gap_and_coverage
+PASSED r1/tests/test_b4f_occupancy.py::test_rule_records_without_monotonic_time_invalid
+PASSED r1/tests/test_b4f_occupancy.py::test_F4_occupancy_first_seen_in_the_bracketing_sample_after_the_end_invalidates
+PASSED r1/tests/test_b4f_occupancy.py::test_F4_occupancy_last_seen_in_the_bracketing_sample_before_the_start_invalidates
+PASSED r1/tests/test_b4f_occupancy.py::test_F4_missing_or_failed_bracketing_sample_invalidates
+PASSED r1/tests/test_b4f_occupancy.py::test_occupancy_beyond_the_bracketing_samples_fails_closed
+======================== 64 passed, 1 warning in 0.35s =========================
+rc=0

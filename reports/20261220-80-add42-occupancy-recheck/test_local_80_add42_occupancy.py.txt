@@ -1,0 +1,414 @@
+"""Local -80 add. 42: re-check of the occupancy fixes at 182da5b23 (r1/c3/b4f_occupancy.py).
+Mac CPU only, fake /proc, simulated clocks.
+
+These tests drive the new mechanisms directly: a real sample instant (F1), the O_EXCL log, frozen-value
+binding and recomputed coverage (F2), separate wall and monotonic clocks (F3), bracketing samples (F4),
+and the missing-data rule r3 (U > T, no fallback, F6 OPEN). They also re-assert, with a sample instant,
+the four add. 41 CHECKs whose fixtures had none.
+
+CHECK: a property the card or r3 requires, holding at 182da5b23.
+NOTE: behaviour that is not a defect of this module today but matters for wiring (no gate).
+"""
+from __future__ import annotations
+
+import inspect
+import json
+from pathlib import Path
+
+import pytest
+
+from r1.c3 import b4f_occupancy as O
+
+U6 = "GPU-3b36edea-1a09-a37e-aa42-8277c7319e77"
+U_OTHER = "GPU-00000000-0000-0000-0000-000000000000"
+ME, OTHER = 1008, 2001
+LANE = "/user.slice/user-1008.slice/user@1008.service/app.slice/b4f-lane-9f8365e0814c8467.scope"
+LAUNCH = "/user.slice/user-1008.slice/user@1008.service/app.slice/pbc-20261220-75-proof02c-x.scope"
+FOREIGN_CG = "/user.slice/user-2001.slice/session-SECRETNAME.scope"
+TCK = 100
+UP = 1000.0                    # sample instant (s since boot) -> tick 100000
+FROZEN = dict(uuid=U6, cadence_s=0.5, tolerance_mib=16, idle_memory_mib=0)
+
+
+def mkproc(root: Path, pid: int, *, uid: int, cgroup: str | None, start: int = 1000, comm="py thon"):
+    d = root / str(pid)
+    d.mkdir(parents=True, exist_ok=True)
+    fields = ["S", "1", str(pid), str(pid)] + ["0"] * 15 + [str(start)] + ["0"] * 5
+    (d / "stat").write_text(f"{pid} ({comm}) " + " ".join(fields) + "\n")
+    (d / "status").write_text(f"Name:\t{comm}\nUid:\t{uid}\t{uid}\t{uid}\t{uid}\n")
+    if cgroup is not None:
+        (d / "cgroup").write_text(f"0::{cgroup}\n")
+
+
+def owned(**kw):
+    return O.Owned(uid=ME, roots=(LANE, LAUNCH), **kw)
+
+
+# ------------------------------------------------------------------ F1 with a real sample instant
+
+def test_CHECK_F1_reuse_after_the_instant_is_unknown_and_before_is_foreign(tmp_path):
+    p = tmp_path / "proc"
+    mkproc(p, 700, uid=OTHER, cgroup=FOREIGN_CG, start=99_999_999)        # started after the instant
+    mkproc(p, 701, uid=OTHER, cgroup=FOREIGN_CG, start=50_000)            # started before it
+    assert O.classify(700, owned(), proc=p, sample_uptime_s=UP, clk_tck=TCK) == O.UNKNOWN
+    assert O.classify(701, owned(), proc=p, sample_uptime_s=UP, clk_tck=TCK) == O.FOREIGN
+    d = O.diagnostic(U6, [(U6, 700, 20480)], {"used_mib": 20480, "utilization": 90, "uptime_s": UP}, owned(),
+                     idle_memory_mib=0, proc=p)
+    assert d["processes"] == {"own": 0, "foreign": 0, "unknown": 1}
+    assert d["ownership_reconciled"] is False and d["own_resources_released"] is False
+
+
+@pytest.mark.parametrize("start,expect", [(99_999, O.FOREIGN), (100_000, O.UNKNOWN), (100_001, O.UNKNOWN)])
+def test_CHECK_F1_tick_boundary_is_strict(tmp_path, start, expect):
+    p = tmp_path / "proc"
+    mkproc(p, 702, uid=OTHER, cgroup=FOREIGN_CG, start=start)
+    assert O.classify(702, owned(), proc=p, sample_uptime_s=UP, clk_tck=TCK) == expect
+
+
+def test_CHECK_F1_mirror_own_class_also_needs_the_instant(tmp_path):
+    """Our new lane process taking a listed foreign pid after the listing must not hide foreign memory as ours."""
+    p = tmp_path / "proc"
+    mkproc(p, 703, uid=ME, cgroup=LANE + "/b4f-job-x", start=100_500)
+    assert O.classify(703, owned(), proc=p, sample_uptime_s=UP, clk_tck=TCK) == O.UNKNOWN
+    assert O.classify(703, owned(), proc=p, sample_uptime_s=None, clk_tck=TCK) == O.UNKNOWN
+    assert O.classify(703, owned(), proc=p, sample_uptime_s=float("nan"), clk_tck=TCK) == O.UNKNOWN
+    mkproc(p, 704, uid=ME, cgroup=LANE + "/b4f-job-x", start=90_000)
+    assert O.classify(704, owned(), proc=p, sample_uptime_s=UP, clk_tck=TCK) == O.OWN
+
+
+def test_CHECK_sampler_reads_uptime_between_the_two_queries(tmp_path):
+    order = []
+    (tmp_path / "uptime").write_text("1000.00 5000.00\n")
+
+    class R:
+        def __init__(self, out):
+            self.stdout = out
+
+    def run(argv, **kw):
+        order.append(argv[1].split("=")[0])
+        return R(f"{U6}, 5, 0\n" if "--query-gpu" in argv[1] else "")
+    real = O.read_uptime
+
+    def spy(proc):
+        order.append("uptime")
+        return real(proc)
+    O.read_uptime, saved = spy, O.read_uptime
+    try:
+        card, apps = O.nvidia_smi_sampler(U6, run=run, proc=tmp_path)()
+    finally:
+        O.read_uptime = saved
+    assert order == ["--query-gpu", "uptime", "--query-compute-apps"]
+    assert card["uptime_s"] == 1000.0 and apps == []
+
+
+def test_NOTE_F1_residual_stale_listing_reused_before_the_instant_is_foreign(tmp_path):
+    """Residual: if the driver still lists the pid of our exited process and that pid was reused by another
+    user *before* the uptime read, the comparison cannot see it: 'foreign', and our memory is attributed
+    away in the diagnostic. The rule still invalidates (foreign present), and the whole-card criteria stay
+    binding, so this affects the diagnostic's own_resources_released only."""
+    p = tmp_path / "proc"
+    mkproc(p, 705, uid=OTHER, cgroup=FOREIGN_CG, start=99_990)
+    d = O.diagnostic(U6, [(U6, 705, 20480)], {"used_mib": 20480, "utilization": 0, "uptime_s": UP}, owned(),
+                     idle_memory_mib=0, proc=p)
+    assert d["processes"]["foreign"] == 1 and d["own_resources_released"] is True
+
+
+# ------------------------------------------------------------------ add. 41 CHECKs re-asserted with an instant
+
+def test_CHECK_diagnostic_has_no_pass_field_and_keeps_whole_card_fail_with_instant(tmp_path):
+    p = tmp_path / "proc"
+    mkproc(p, 200, uid=OTHER, cgroup=FOREIGN_CG)
+    fail_row = {"drain_by_F+15": False, "settled_ok": False, "card_idle_after": False}
+    d = O.diagnostic(U6, [(U6, 200, 4000)], {"used_mib": 4000, "utilization": 50, "uptime_s": UP}, owned(),
+                     idle_memory_mib=0, whole_card=fail_row, proc=p)
+    assert d["diagnostic_only"] is True and not any("pass" in k.lower() for k in d)
+    assert d["binding_whole_card"] == fail_row and d["binding_whole_card"] is not fail_row
+    assert d["own_resources_released"] is True and d["foreign_present"] is True   # never overrides the FAIL row
+
+
+def test_CHECK_foreign_na_memory_fails_closed_with_instant(tmp_path):
+    p = tmp_path / "proc"
+    mkproc(p, 200, uid=OTHER, cgroup=FOREIGN_CG)
+    mkproc(p, 100, uid=ME, cgroup=LANE + "/b4f-job-x")
+    d = O.diagnostic(U6, [(U6, 200, None)], {"used_mib": 900, "utilization": 0, "uptime_s": UP}, owned(),
+                     idle_memory_mib=0, proc=p)
+    assert d["processes"]["foreign"] == 1 and d["unattributed_mib"] == 900 and d["ownership_reconciled"] is False
+    d = O.diagnostic(U6, [(U6, 100, None)], {"used_mib": 0, "utilization": 0, "uptime_s": UP}, owned(),
+                     idle_memory_mib=0, proc=p)
+    assert d["processes"]["unknown"] == 1 and d["ownership_reconciled"] is False
+
+
+# ------------------------------------------------------------------ simulated host: real time, wall, monotonic
+
+class Host:
+    """One real timeline. mono = real + 5000; wall = real + 1.7e9 + step. sleep and samples advance real."""
+
+    def __init__(self):
+        self.real, self.step = 0.0, 0.0
+        self.hooks = {}          # sample index -> callable(host) run inside that sample
+        self.n = 0
+
+    def wall(self):
+        return self.real + 1.7e9 + self.step
+
+    def mono(self):
+        return self.real + 5000.0
+
+    def sleep(self, s):
+        self.real += max(0.0, s)
+
+    def sampler(self, apps=lambda h: [], used=lambda h: 0):
+        def sample():
+            i = self.n
+            self.n += 1
+            if i in self.hooks:
+                self.hooks[i](self)
+            self.real += 0.05
+            card = {"used_mib": used(self), "utilization": 0, "uptime_s": UP}
+            out = apps(self)
+            self.real += 0.05
+            if isinstance(out, Exception):
+                raise out
+            return card, out
+        return sample
+
+
+def run_monitor(tmp_path, host, seconds=10.0, name="mon.jsonl", proc=None, **kw):
+    out = tmp_path / name
+    m = O.Monitor(U6, owned(), out, sampler=kw.pop("sampler", host.sampler()), idle_memory_mib=0,
+                  proc=proc or tmp_path, clock=host.wall, mono=host.mono, sleep=host.sleep, tolerance_mib=16, **kw)
+    m.run(until=host.wall() + seconds)
+    return O.read_log(out)
+
+
+def mono_iv(a, b):
+    return (5000.0 + a, 5000.0 + b)
+
+
+def test_CHECK_non_vacuous_a_clean_real_monitor_run_is_not_invalidated(tmp_path):
+    h = Host()
+    r = O.occupancy_rule(run_monitor(tmp_path, h), mono_iv(2.0, 8.0), **FROZEN)
+    assert r["occupancy_invalidates"] is False and r["reasons"] == [] and r["establishes_isolation"] is False
+    assert r["bracketing"] == {"before": True, "after": True} and r["samples"] >= 10
+
+
+# ------------------------------------------------------------------ F2
+
+def test_CHECK_F2_existing_log_refused_even_if_empty(tmp_path):
+    (tmp_path / "mon.jsonl").write_text("")
+    with pytest.raises(O.OccupancyError):
+        run_monitor(tmp_path, Host())
+
+
+def test_CHECK_F2_killed_then_restarted_to_a_new_file_cannot_cover_the_hole(tmp_path):
+    h = Host()
+    h.hooks[4] = lambda hh: (_ for _ in ()).throw(KeyboardInterrupt())   # run 1 dies inside sample 4
+    with pytest.raises(KeyboardInterrupt):
+        run_monitor(tmp_path, h, seconds=50.0, name="run1.jsonl")
+    log1 = O.read_log(tmp_path / "run1.jsonl")
+    h.hooks.clear()
+    h.real += 90.0
+    log2 = run_monitor(tmp_path, h, seconds=10.0, name="run2.jsonl")
+    iv = mono_iv(1.0, 95.0)
+    r1, r2 = O.occupancy_rule(log1, iv, **FROZEN), O.occupancy_rule(log2, iv, **FROZEN)
+    assert r1["occupancy_invalidates"] and any("end record" in x for x in r1["reasons"])
+    assert r2["occupancy_invalidates"] and any("interval start" in x for x in r2["reasons"])
+    # an external concatenation of both runs into one file is refused too
+    r3 = O.occupancy_rule(log1 + log2, iv, **FROZEN)
+    assert r3["occupancy_invalidates"] and any("start record" in x for x in r3["reasons"])
+
+
+def test_CHECK_F2_deleted_samples_without_a_gap_record_are_recomputed_as_a_hole(tmp_path):
+    recs = run_monitor(tmp_path, Host(), seconds=12.0)
+    cut = [r for r in recs if not (r["kind"] == "sample" and 5003.0 < r["m0"] < 5006.0)]
+    assert not [r for r in cut if r["kind"] == "gap"]
+    r = O.occupancy_rule(cut, mono_iv(2.0, 9.0), **FROZEN)
+    assert r["occupancy_invalidates"] and any("recomputed" in x for x in r["reasons"])
+
+
+@pytest.mark.parametrize("field", ["uuid", "cadence_s", "tolerance_mib", "idle_memory_mib"])
+def test_CHECK_F2_each_frozen_value_must_be_supplied_and_equal(tmp_path, field):
+    recs = run_monitor(tmp_path, Host())
+    iv = mono_iv(2.0, 8.0)
+    missing = {**FROZEN, field: None}
+    other = {**FROZEN, field: {"uuid": U_OTHER, "cadence_s": 0.25, "tolerance_mib": 4096,
+                               "idle_memory_mib": 500}[field]}
+    assert O.occupancy_rule(recs, iv, **missing)["occupancy_invalidates"] is True
+    assert O.occupancy_rule(recs, iv, **other)["occupancy_invalidates"] is True
+
+
+def test_CHECK_F6_open_rule_has_no_default_tolerance(tmp_path):
+    sig = inspect.signature(O.occupancy_rule)
+    assert all(sig.parameters[k].default is None for k in O.FROZEN_FIELDS)
+    r = O.occupancy_rule(run_monitor(tmp_path, Host()), mono_iv(2.0, 8.0))
+    assert r["occupancy_invalidates"] and any("not supplied" in x for x in r["reasons"])
+
+
+def test_NOTE_F6_monitor_and_diagnostic_still_default_to_the_unapproved_16_mib():
+    """The rule requires the frozen T, but Monitor and diagnostic default tolerance_mib to the 16 MiB
+    candidate, which then lands in the start record. A wiring that copies the start record's value as
+    'frozen' would adopt an unapproved T. Suggest no default (required keyword) at wiring."""
+    assert inspect.signature(O.Monitor).parameters["tolerance_mib"].default == 16
+    assert inspect.signature(O.diagnostic).parameters["tolerance_mib"].default == 16
+
+
+def test_NOTE_rule_does_not_bind_cgroup_roots_or_slack(tmp_path):
+    """roots and gap_slack_s are in the start record but not compared; r3 item 2 does not list them."""
+    recs = run_monitor(tmp_path, Host())
+    recs[0] = {**recs[0], "roots": ["/"], "gap_slack_s": 99.0}
+    assert O.occupancy_rule(recs, mono_iv(2.0, 8.0), **FROZEN)["occupancy_invalidates"] is False
+
+
+def test_NOTE_unknown_record_kinds_are_ignored(tmp_path):
+    recs = run_monitor(tmp_path, Host())
+    recs.insert(5, {"kind": "occupancy", "foreign": 1})
+    recs.insert(6, ["not", "a", "dict"])
+    assert O.occupancy_rule(recs, mono_iv(2.0, 8.0), **FROZEN)["occupancy_invalidates"] is False
+
+
+# ------------------------------------------------------------------ F3
+
+def test_CHECK_F3_stall_under_a_backward_wall_step_is_a_gap(tmp_path):
+    h = Host()
+
+    def stall(hh):
+        hh.real += 5.0
+        hh.step -= 5.0
+    h.hooks[8] = stall
+    recs = run_monitor(tmp_path, h, seconds=12.0)
+    gaps = [g for g in recs if g["kind"] == "gap"]
+    assert gaps and gaps[0]["clock"] == "monotonic" and gaps[0]["seconds"] >= 5.0
+    r = O.occupancy_rule(recs, mono_iv(2.0, 12.0), **FROZEN)
+    assert r["occupancy_invalidates"]
+    assert any("clock_step" in x for x in r["reasons"]) and any("recomputed" in x for x in r["reasons"])
+
+
+def test_CHECK_F3_pure_wall_step_alone_invalidates(tmp_path):
+    h = Host()
+    h.hooks[8] = lambda hh: setattr(hh, "step", hh.step + 2.0)
+    r = O.occupancy_rule(run_monitor(tmp_path, h), mono_iv(2.0, 8.0), **FROZEN)
+    assert r["occupancy_invalidates"] and any("clock_step" in x for x in r["reasons"])
+
+
+def test_CHECK_F3_interval_on_the_wall_clock_is_not_covered(tmp_path):
+    h = Host()
+    recs = run_monitor(tmp_path, h)
+    r = O.occupancy_rule(recs, (1.7e9 + 2.0, 1.7e9 + 8.0), **FROZEN)
+    assert r["occupancy_invalidates"] and any("interval end" in x for x in r["reasons"])
+
+
+# ------------------------------------------------------------------ F4
+
+def foreign_proc(tmp_path):
+    p = tmp_path / "proc"
+    mkproc(p, 48213, uid=OTHER, cgroup=FOREIGN_CG, start=1000)
+    return p
+
+
+def occupied_between(lo, hi):
+    return lambda h: [(U6, 48213, 600)] if lo <= h.real <= hi else []
+
+
+@pytest.mark.parametrize("lo,hi,iv", [(8.5, 8.8, (2.0, 8.4)),       # first seen just after b
+                                      (1.0, 1.95, (2.0, 8.0)),      # last seen just before a
+                                      (9.5, 9.9, (2.0, 8.0)),       # later in the log: no onset evidence
+                                      (0.5, 0.8, (3.0, 8.0))])      # earlier in the log: no clean reset
+def test_CHECK_F4_occupancy_at_or_beyond_the_edges_invalidates(tmp_path, lo, hi, iv):
+    h = Host()
+    recs = run_monitor(tmp_path, h, proc=foreign_proc(tmp_path), sampler=h.sampler(apps=occupied_between(lo, hi)))
+    assert any(r["kind"] == "sample" and r["attribution"]["processes"]["foreign"] for r in recs)
+    r = O.occupancy_rule(recs, mono_iv(*iv), **FROZEN)
+    assert r["occupancy_invalidates"] is True, r
+
+
+def test_CHECK_F4_failed_or_missing_bracketing_sample_invalidates(tmp_path):
+    h = Host()
+    fails = lambda hh: RuntimeError("timeout") if 8.0 < hh.real < 8.6 else []
+    recs = run_monitor(tmp_path, h, sampler=h.sampler(apps=fails))
+    r = O.occupancy_rule(recs, mono_iv(2.0, 8.0), **FROZEN)
+    assert r["occupancy_invalidates"] and any("failed" in x for x in r["reasons"])
+    h2 = Host()
+    recs2 = run_monitor(tmp_path, h2, seconds=8.05, name="m2.jsonl")
+    last = max(s["m0"] for s in recs2 if s["kind"] == "sample") - 5000.0
+    r2 = O.occupancy_rule(recs2, mono_iv(2.0, last + 0.01), **FROZEN)
+    assert r2["occupancy_invalidates"] and r2["bracketing"]["after"] is False
+
+
+# ------------------------------------------------------------------ missing-data rule r3: U > T, no fallback
+
+def _own_run(tmp_path, own_mib, card_mib):
+    p = tmp_path / "proc"
+    mkproc(p, 100, uid=ME, cgroup=LANE + "/b4f-job-x", start=1000)
+    h = Host()
+    recs = run_monitor(tmp_path, h, proc=p,
+                       sampler=h.sampler(apps=lambda hh: [(U6, 100, own_mib)], used=lambda hh: card_mib))
+    return O.occupancy_rule(recs, mono_iv(2.0, 8.0), **FROZEN)
+
+
+def test_CHECK_r3_U_equal_T_kept_and_U_above_T_invalidates(tmp_path):
+    assert _own_run(tmp_path / "a", 4000, 4016)["occupancy_invalidates"] is False      # U = 16 = T
+    r = _own_run(tmp_path / "b", 4000, 4017)                                           # U = 17 > T
+    assert r["occupancy_invalidates"] and any("unresolved" in x for x in r["reasons"])
+
+
+def test_CHECK_r3_foreign_or_unknown_invalidates_independently_of_U(tmp_path):
+    p = tmp_path / "proc"
+    mkproc(p, 48213, uid=OTHER, cgroup=FOREIGN_CG, start=1000)
+    h = Host()
+    recs = run_monitor(tmp_path, h, proc=p,
+                       sampler=h.sampler(apps=lambda hh: [(U6, 48213, 1)], used=lambda hh: 1))
+    r = O.occupancy_rule(recs, mono_iv(2.0, 8.0), **FROZEN)
+    assert r["occupancy_invalidates"] and r["foreign_samples"] > 0
+    h2 = Host()
+    recs2 = run_monitor(tmp_path, h2, name="m2.jsonl", proc=tmp_path / "empty",
+                        sampler=h2.sampler(apps=lambda hh: [(U6, 31337, 0)]))         # pid not in /proc
+    r2 = O.occupancy_rule(recs2, mono_iv(2.0, 8.0), **FROZEN)
+    assert r2["occupancy_invalidates"] and r2["unresolved_samples"] > 0
+
+
+def test_NOTE_card_and_apps_queries_are_not_simultaneous(tmp_path):
+    """memory.used is read before the uptime instant and the apps listing. Own memory allocated between the
+    two queries is subtracted from a card figure that does not contain it, which can mask up to that much
+    unlisted memory in that one sample (U is clamped at 0). Fails open only with unlisted memory present
+    (the N1/N3 case); the next sample sees the full card figure."""
+    p = tmp_path / "proc"
+    mkproc(p, 100, uid=ME, cgroup=LANE + "/b4f-job-x", start=1000)
+    a = O.attribute(U6, [(U6, 100, 4000)], {"used_mib": 3000, "utilization": 0, "uptime_s": UP}, owned(),
+                    idle_memory_mib=0, proc=p)      # 3000 MiB unlisted on the card, our 4000 not yet in used_mib
+    assert a["unattributed_mib"] == 0 and a["processes"]["own"] == 1
+
+
+def test_NOTE_gap_metric_ignores_sample_duration():
+    """Coverage is recomputed as m1-to-m1 spacing <= cadence + slack (1.0 s). With each sample taking 0.9 s
+    (two queries near the timeout), the true unobserved stretch between two observations can approach
+    1.0 + 0.9 = 1.9 s and still count as covered. Consistent with the stated gap definition; recorded for
+    Science's freeze of the gap definition (rev 3 F-fields), not a defect."""
+    base = 5000.0
+    recs = [{"kind": "start", "schema": O.SCHEMA_MON, "at": 1.7e9, "at_mono": base, **FROZEN}]
+    for k in range(12):
+        m1 = base + 1.0 * (k + 1)
+        recs.append({"kind": "sample", "m0": m1 - 0.9, "m1": m1, "t0": 1.7e9 + m1 - 0.9 - base,
+                     "t1": 1.7e9 + m1 - base, "ok": True, "error": None,
+                     "attribution": {"processes": {"own": 0, "foreign": 0, "unknown": 0}, "unattributed_mib": 0}})
+    recs.append({"kind": "end", "at": 1.7e9 + 13.0, "at_mono": base + 13.0})
+    r = O.occupancy_rule(recs, (base + 2.5, base + 9.5), **FROZEN)
+    assert r["occupancy_invalidates"] is False
+
+
+# ------------------------------------------------------------------ privacy and stop-rule properties with an instant
+
+def test_CHECK_privacy_with_instant_only_own_pids_written(tmp_path):
+    p = tmp_path / "proc"
+    mkproc(p, 100, uid=ME, cgroup=LANE + "/b4f-job-x", start=1000)
+    mkproc(p, 48213, uid=OTHER, cgroup=FOREIGN_CG, comm="secret_trainer", start=1000)
+    h = Host()
+    events = []
+    recs = run_monitor(tmp_path, h, proc=p, on_event=events.append,
+                       sampler=h.sampler(apps=lambda hh: [(U6, 100, 300), (U6, 48213, 600)], used=lambda hh: 900))
+    text = (tmp_path / "mon.jsonl").read_text() + json.dumps(events)
+    for secret in ("48213", str(OTHER), "SECRETNAME", "secret_trainer", "user-2001"):
+        assert secret not in text
+    assert any(r.get("attribution", {}) and r["attribution"]["own_pids"] == [100] for r in recs)
+    r = O.occupancy_rule(recs, mono_iv(2.0, 8.0), **FROZEN)
+    assert r["occupancy_invalidates"] and r["signal_or_wait_on_foreign"] is False
+    assert r["automatic_replacement"] is False and r["cleanup"] == "own resources only, bounded"
