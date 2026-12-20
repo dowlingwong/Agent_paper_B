@@ -1,0 +1,3 @@
+/data1/zli538/paperbc_ada_20261219/b4f/pbc-20261220-75-proofcpu02-1efe727b/stub-venv/lib/python3.11/site-packages/torch/__init__.py
+3.11.12
+[]

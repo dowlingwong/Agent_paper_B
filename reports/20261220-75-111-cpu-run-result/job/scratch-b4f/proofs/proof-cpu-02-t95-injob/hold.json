@@ -1,0 +1,39 @@
+{
+ "capability": [
+  0,
+  0
+ ],
+ "context_at": 1797763601.1126828,
+ "cuda_ok": true,
+ "cuda_runtime": null,
+ "cuda_visible_devices": "GPU-00000000-0000-0000-0000-000000000000",
+ "device_name": "STUB-NO-CUDA",
+ "device_uuid": "00000000-0000-0000-0000-000000000000",
+ "failing_workload_ended_at": 1797763603.1599271,
+ "failing_workload_rc": 3,
+ "init_s": 0.0,
+ "memory_allocated_after_clear": 0,
+ "memory_reserved_after_clear": 0,
+ "pid": 4109075,
+ "python": "3.11.12",
+ "ready_at": 1797763601.1459901,
+ "schema": "b4f_proof_hold/v1",
+ "sid": 4109075,
+ "start": "687304443",
+ "started_at": 1797763601.111334,
+ "torch": "0+stub.no.cuda",
+ "total_memory": 0,
+ "tree": {
+  "child": 4109076,
+  "daemon": 4109081,
+  "daemon_sid": 4109080,
+  "failing_workload": 4109082,
+  "grandchild": 4109078,
+  "identities": {
+   "child": "687304447",
+   "daemon": "687304450",
+   "failing_workload": "687304451",
+   "grandchild": "687304449"
+  }
+ }
+}

@@ -1,0 +1,4 @@
+39c39
+< ADA_ROOT = Path("/data1/zli538/paperbc_ada_20261219/b4f")
+---
+> ADA_ROOT = Path("/data1/zli538/paperbc_ada_20261219/b4f/pbc-20261220-75-proofcpu02-1efe727b/scratch-b4f")  # add. 111 DERIVED COPY: scratch root (change 1 of 2)

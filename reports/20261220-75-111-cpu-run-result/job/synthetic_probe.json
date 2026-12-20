@@ -1,0 +1,21 @@
+{
+ "ada_root": "/data1/zli538/paperbc_ada_20261219/b4f/pbc-20261220-75-proofcpu02-1efe727b/scratch-b4f",
+ "frozen_ok": [
+  "GPU-00000000-0000-0000-0000-000000000000"
+ ],
+ "frozen_order": [
+  "GPU-00000000-0000-0000-0000-000000000000"
+ ],
+ "probe_sha256": "3085c2790927e63e8b98ba68a7c43bdf2e82c29921f344cf4278400ae32f0aab",
+ "rows": {
+  "GPU-00000000-0000-0000-0000-000000000000": {
+   "contexts": 0,
+   "excess_memory_bytes": 0,
+   "leases": 0,
+   "mapping_verified": true,
+   "processes": 0,
+   "utilization": 0,
+   "uuid": "GPU-00000000-0000-0000-0000-000000000000"
+  }
+ }
+}

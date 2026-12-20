@@ -1,0 +1,102 @@
+== host ucrtasl now 2026-12-20T11:19:37Z
+== tmux
+can't find session: pbc-20261220-75-proofcpu02-1efe727b
+session absent
+== pane pid alive
+    PID     ELAPSED CMD
+== scope
+== ls
+total 1244
+drwx------  7 zli538 zli538   4096 Dec 20 02:48 .
+drwx------ 34 zli538 zli538   4096 Dec 20 02:46 ..
+-rw-------  1 zli538 zli538   7857 Dec 31  1969 b4f_busy.derived.py
+-rw-------  1 zli538 zli538  16316 Dec 31  1969 b4f_lane_launch.derived.py
+dr-x------  4 zli538 zli538   4096 Dec 20 02:46 code-1efe727b8
+dr-x------  4 zli538 zli538   4096 Dec 20 02:46 code-derived
+-rw-------  1 zli538 zli538   7082 Dec 31  1969 code.manifest
+-rw-------  1 zli538 zli538 522049 Dec 31  1969 code.tgz
+-rw-------  1 zli538 zli538   6052 Dec 31  1969 cpu.sh
+-rw-------  1 zli538 zli538    233 Dec 20 02:46 derived1.diff
+-rw-------  1 zli538 zli538   2263 Dec 20 02:46 derived2.diff
+-rw-------  1 zli538 zli538    476 Dec 20 02:46 derived_files.txt
+-rw-------  1 zli538 zli538   7082 Dec 31  1969 derived.manifest
+-rw-------  1 zli538 zli538     11 Dec 20 02:46 derived_ok.txt
+-rw-------  1 zli538 zli538    233 Dec 31  1969 expected1.diff
+-rw-------  1 zli538 zli538   2263 Dec 31  1969 expected2.diff
+-rw-------  1 zli538 zli538     21 Dec 20 02:48 finished
+-rw-------  1 zli538 zli538    485 Dec 20 02:48 gpu_after.txt
+-rw-------  1 zli538 zli538    665 Dec 20 02:48 gpu_apps_after.txt
+-rw-------  1 zli538 zli538    665 Dec 20 02:46 gpu_apps_before.txt
+-rw-------  1 zli538 zli538      0 Dec 20 02:48 leftover_cmdlines.txt
+-rw-------  1 zli538 zli538    737 Dec 31  1969 manifest
+-rw-------  1 zli538 zli538 545940 Dec 20 02:46 payload.tgz
+-rw-------  1 zli538 zli538   1318 Dec 20 02:48 roots_after.txt
+-rw-------  1 zli538 zli538   1318 Dec 20 02:46 roots_before.txt
+-rw-------  1 zli538 zli538     21 Dec 20 02:48 roots_cmp.txt
+-rw-------  1 zli538 zli538     21 Dec 20 02:48 run_finished
+-rw-------  1 zli538 zli538      0 Dec 20 02:46 run.log
+-rw-------  1 zli538 zli538    553 Dec 20 02:48 run.out
+-rw-------  1 zli538 zli538      2 Dec 20 02:48 run.rc
+-rw-------  1 zli538 zli538     21 Dec 20 02:46 run_started
+-rw-------  1 zli538 zli538      0 Dec 20 02:48 scopes_after.txt
+drwx------  6 zli538 zli538   4096 Dec 20 02:46 scratch-b4f
+-rw-------  1 zli538 zli538   4263 Dec 20 02:48 scratch_tree.txt
+-rw-------  1 zli538 zli538     21 Dec 20 02:46 started
+-rw-------  1 zli538 zli538     12 Dec 20 02:48 status
+-rw-------  1 zli538 zli538    143 Dec 20 02:46 stub_check.txt
+-rw-------  1 zli538 zli538   2422 Dec 31  1969 stub_torch_init.py
+drwx------  5 zli538 zli538   4096 Dec 20 02:46 stub-venv
+-rw-------  1 zli538 zli538   2088 Dec 20 02:46 stub_venv_tree.txt
+-rw-------  1 zli538 zli538    577 Dec 20 02:46 synthetic_probe.json
+-r--------  1 zli538 zli538   5227 Dec 20 02:46 template.json
+-rw-------  1 zli538 zli538    169 Dec 20 02:46 template.sha
+-rw-------  1 zli538 zli538     65 Dec 20 02:46 template_sha256.txt
+drwx------  2 zli538 zli538   4096 Dec 20 02:46 tmp
+== started
+2026-12-20T10:46:39Z
+== run_started
+2026-12-20T10:46:39Z
+== run_finished
+2026-12-20T10:48:23Z
+== finished
+2026-12-20T10:48:24Z
+== run.rc
+1
+== roots_cmp.txt
+real roots unchanged
+== derived_ok.txt
+derived ok
+== stub_check.txt
+/data1/zli538/paperbc_ada_20261219/b4f/pbc-20261220-75-proofcpu02-1efe727b/stub-venv/lib/python3.11/site-packages/torch/__init__.py
+3.11.12
+[]
+== template_sha256.txt
+9ff45d85eb235e59917d3cf02b1d0e07d9e82e9adcf9f535e0827df248373428
+== leftover_cmdlines.txt
+== scopes_after.txt
+== gpu_apps_before.txt
+4035127, GPU-9be33fd1-8eeb-497d-772a-87362d6720be, 10711 MiB
+4086141, GPU-aa340032-6f94-9783-8f3d-50a15da47a6f, 33388 MiB
+4091507, GPU-aa340032-6f94-9783-8f3d-50a15da47a6f, 3040 MiB
+4092469, GPU-aa340032-6f94-9783-8f3d-50a15da47a6f, 7148 MiB
+3574623, GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154, 16772 MiB
+4086619, GPU-5d61f1bc-1a65-f322-6feb-3aeaf6051f94, 8230 MiB
+4053661, GPU-379470db-a02e-893a-57a0-71b119173890, 16596 MiB
+3899507, GPU-5357dc5f-5d1d-af80-a3f4-3eb5aeb38f0d, 9573 MiB
+4086142, GPU-3b36edea-1a09-a37e-aa42-8277c7319e77, 33388 MiB
+4092469, GPU-3b36edea-1a09-a37e-aa42-8277c7319e77, 424 MiB
+1584216, GPU-3719bd35-06de-4674-7c7a-e56136fed589, 20644 MiB
+== gpu_apps_after.txt
+4035127, GPU-9be33fd1-8eeb-497d-772a-87362d6720be, 10711 MiB
+4086141, GPU-aa340032-6f94-9783-8f3d-50a15da47a6f, 34266 MiB
+4091507, GPU-aa340032-6f94-9783-8f3d-50a15da47a6f, 3040 MiB
+4092469, GPU-aa340032-6f94-9783-8f3d-50a15da47a6f, 7148 MiB
+3574623, GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154, 16772 MiB
+4086619, GPU-5d61f1bc-1a65-f322-6feb-3aeaf6051f94, 8230 MiB
+4053661, GPU-379470db-a02e-893a-57a0-71b119173890, 16598 MiB
+3899507, GPU-5357dc5f-5d1d-af80-a3f4-3eb5aeb38f0d, 9573 MiB
+4086142, GPU-3b36edea-1a09-a37e-aa42-8277c7319e77, 34266 MiB
+4092469, GPU-3b36edea-1a09-a37e-aa42-8277c7319e77, 424 MiB
+1584216, GPU-3719bd35-06de-4674-7c7a-e56136fed589, 20644 MiB
+== sizes
+5740	.

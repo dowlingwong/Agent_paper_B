@@ -1,0 +1,15 @@
+{
+  "bound_at": 1797763601.0614643,
+  "lane_id": "proof-cpu-02-t95-injob",
+  "lock_epoch": "61f523b7cee77992d6fb82159fc8a53f",
+  "observed_at": 1797763601.0605721,
+  "ordered": [
+    "GPU-00000000-0000-0000-0000-000000000000"
+  ],
+  "ordered_sha256": "b369378b151620c5d3b67c701fcf9e5d33f6a271d52e1ee9b207d0efd0e19c94",
+  "probe_sha256": "b29bf05cc168b4b93dec39224b6a70c5b02bd34e3b7cf0ae72c31f54ad82a64c",
+  "producer_sha256": "3085c2790927e63e8b98ba68a7c43bdf2e82c29921f344cf4278400ae32f0aab",
+  "record_sha256": "5e74eea1bfd5ec0dbc48fef941bf2a5beae4d66bf6b07973f645beb35645678d",
+  "schema": "b4f-lane-binding-v2",
+  "uuid": "GPU-00000000-0000-0000-0000-000000000000"
+}

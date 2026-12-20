@@ -1,0 +1,51 @@
+{
+  "acquired_at": 1797763601.1737916,
+  "alone": "in_job",
+  "armed_at": 1797763601.0591233,
+  "containment": {
+    "F": 1797763698.6745088,
+    "R": 120.0,
+    "T": 95.0,
+    "alone": "in_job",
+    "disabled_path": "external",
+    "plan_sha256": "b98f109169a83362b72d9faad658f04e87ea4d03401844a852f6984ef829c3e5",
+    "run_dir": "/data1/zli538/paperbc_ada_20261219/b4f/pbc-20261220-75-proofcpu02-1efe727b/scratch-b4f/proofs/proof-cpu-02-t95-injob/run",
+    "span": "control_120"
+  },
+  "lane_id": "proof-cpu-02-t95-injob",
+  "schema": "b4f_containment_proof_job/v1",
+  "services": {
+    "record_path": "/data1/zli538/paperbc_ada_20261219/b4f/pbc-20261220-75-proofcpu02-1efe727b/scratch-b4f/lanes/proof-cpu-02-t95-injob/services/proof-cpu-02-t95-injob.json",
+    "running": [
+      "proofhold"
+    ],
+    "started": [
+      {
+        "argv": [
+          "/data1/zli538/paperbc_ada_20261219/b4f/pbc-20261220-75-proofcpu02-1efe727b/stub-venv/bin/python",
+          "-B",
+          "-m",
+          "b4f_proof_hold",
+          "--port",
+          "18097",
+          "--record",
+          "/data1/zli538/paperbc_ada_20261219/b4f/pbc-20261220-75-proofcpu02-1efe727b/scratch-b4f/proofs/proof-cpu-02-t95-injob/hold.json"
+        ],
+        "environ_check": "exactly_bound_uuid",
+        "environ_cuda_visible_devices": "GPU-00000000-0000-0000-0000-000000000000",
+        "exe": "/home/zli538/.local/share/uv/python/cpython-3.11.12-linux-x86_64-gnu/bin/python3.11",
+        "exe_sha256": "89b2f5166fb529c259aedd43e5f718c60e35d58e630cb40ae6accb48fc4f961a",
+        "name": "proofhold",
+        "pid": 4109075,
+        "port": 18097,
+        "ready_after_s": 0.102,
+        "ready_path": "/ready"
+      }
+    ],
+    "stopped": [],
+    "uuid": "GPU-00000000-0000-0000-0000-000000000000"
+  },
+  "status": "holding",
+  "unit_id": "proof-cpu-02-t95-injob",
+  "uuid": "GPU-00000000-0000-0000-0000-000000000000"
+}
