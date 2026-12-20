@@ -102,7 +102,8 @@ _LLAMA_MODEL_FLAGS = frozenset({
     "-hfrv", "--hf-repo-v", "-hffv", "--hf-file-v", "-hft", "--hf-token", "-hfd", "-hfrd",
     "--hf-repo-draft", "--lora", "--lora-scaled", "--lora-base", "--lora-init-without-apply",
     "--control-vector", "--control-vector-scaled", "-md", "--model-draft", "-mv", "--model-vocoder",
-    "--mmproj", "--mmproj-url", "--mmproj-auto", "-dr", "--docker-repo", "-cv"})
+    "--mmproj", "--mmproj-url", "--mmproj-auto", "-dr", "--docker-repo", "-cv",
+    "--rpc"})  # add. 90 N12: weights must not leave the card
 _LLAMA_MODEL_PREFIXES = ("--model", "--hf-", "--lora", "--mmproj", "--control-vector", "--docker")
 
 
@@ -288,8 +289,10 @@ def _production_rules(spec: Mapping[str, Any]) -> None:
     if exe.startswith("python"):  # S2: venv, cwd, PYTHONPATH into the verified tree
         module = _flag_value(argv, "-m")
         cwd, env, trees = spec["cwd"], spec["env"], spec["trees_sha256"]
-        if module is None or "-B" not in argv[1:argv.index("-m")] or "-I" in argv:
-            raise LaneServiceError(f"{name}: a Python service runs '<venv python> -B -m <module>'")
+        # add. 90 N14: the interpreter flags are frozen to exactly ``-B``; ``-I`` and every other flag
+        # (-E, -s, -S, -O, -X ..., -W ..., -P) are refused.
+        if module is None or argv[1:argv.index("-m")] != ["-B"] or "-I" in argv:
+            raise LaneServiceError(f"{name}: a Python service runs exactly '<venv python> -B -m <module>'")
         if cwd is None or env.get("PYTHONPATH") != cwd or env.get("PYTHONNOUSERSITE") != "1":
             raise LaneServiceError(f"{name}: a Python service needs cwd, PYTHONPATH = cwd and "
                                    "PYTHONNOUSERSITE=1")

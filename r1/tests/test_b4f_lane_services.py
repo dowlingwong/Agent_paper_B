@@ -655,6 +655,12 @@ def test_s1_placeholder_text_is_refused_mechanically(tmp_path):
     (lambda s: s["trees_sha256"].pop(next(p for p in s["trees_sha256"] if "site-packages" in p)), "site-packages"),
     (lambda s: s["argv"].insert(1, "-I"), "-B -m"),
     (lambda s: s["argv"].remove("-B"), "-B -m"),
+    # add. 90 N14: exactly -B; any other interpreter flag is refused
+    (lambda s: s["argv"].insert(1, "-E"), "exactly"),
+    (lambda s: s["argv"].insert(1, "-s"), "exactly"),
+    (lambda s: s["argv"].__setitem__(slice(1, 1), ["-X", "importtime"]), "exactly"),
+    (lambda s: s["argv"].insert(1, "-P"), "exactly"),
+    (lambda s: s["argv"].insert(1, "-B"), "exactly"),
     (lambda s: s["env"].update(LD_PRELOAD="/x.so"), "may not set"),
 ])
 def test_s2_python_service_must_bind_venv_cwd_and_import_root(tmp_path, mutate, match):
@@ -744,7 +750,8 @@ def test_s2c_start_refuses_a_forbidden_inherited_name_before_any_spawn(tmp_path,
 
 @pytest.mark.parametrize("extra", [["--model", "/m2.gguf"], ["-hf", "org/repo"], ["-mu", "http://x"],
                                    ["--lora", "/a.gguf"], ["-md", "/d.gguf"], ["--model-draft=/d.gguf"],
-                                   ["--mmproj", "/p.gguf"], ["--hf-file", "f"], ["-m", "/m2.gguf"]])
+                                   ["--mmproj", "/p.gguf"], ["--hf-file", "f"], ["-m", "/m2.gguf"],
+                                   ["--rpc", "10.0.0.2:50052"], ["--rpc=10.0.0.2:50052"]])  # add. 90 N12
 def test_s3a_llama_server_refuses_every_other_model_flag(tmp_path, extra):
     exe = tmp_path / "bin" / "llama-server"
     exe.parent.mkdir()
