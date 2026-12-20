@@ -54,3 +54,11 @@ The cap displayed is 64.062778 → **64.096111 GPU-h**. The earlier +180 (B4F-2B
   - the F6 tolerance;
   - the A, S and δ measurements on Ada (add. 129).
 - (c) The ledger line, written by Compute.
+
+## Ledger clarification · 20 Dec 2026 (Coordinator)
+
+Science's feasibility assessment (item 6) noted that 63,528 − 3,233.254 = 60,294.746 GPU-s, not 63,318.746. Both figures are correct, but they measure different things:
+- **3,233.254 GPU-s** is the **total §4F engineering charge**. It includes 3,024 GPU-s spent **before** the containment-proof increment existed.
+- **209.254 GPU-s** is the charge **against the increment**: 1b (101.265) + 2b (107.989).
+
+**Increment left = 63,528 − 209.254 = 63,318.746 GPU-s.** Against the remaining programme at R (63,228), that gives the 90.746 GPU-s headroom. The table above uses the total-charge row only for reference.
