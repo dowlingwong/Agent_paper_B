@@ -189,6 +189,24 @@ Placement alone does not transfer proofs, replace W2 or unfreeze held stages. No
 | Ada production, A100 | Held | All proof stages, deployed equivalence, the §4F evidence stage |
 | CPU checkpoint work | **Running** | Local -83, Compute -75 add. 140–142 |
 
+**20 Dec · B4F-TOPAS-1350-20 (owner).** The [decision](https://github.com/dowlingwong/Agent_paper_B/blob/f25c5ad8955585aa96ecceb8f378aa9f05e56cb6/reports/20261220-owner/OWNER_DECISION_B4F_TOPAS_1350_20.md) and the [allowance](https://github.com/dowlingwong/Agent_paper_B/blob/f25c5ad8955585aa96ecceb8f378aa9f05e56cb6/reports/20261220-allowance/B4F_TOPAS_1350_ALLOWANCE.md) are published. **TOpAS A100 is the primary §4F execution route, and Ada is retained.** This supersedes the earlier placement order, the A100-Q funding deferral and the blanket no-submission hold, for cleared stages only. No administrator contact.
+
+- **Allowance:**
+  - +1,350 GPU-s once, for A100-Q. The engineering cap goes from 230,746 to **232,096 GPU-s**.
+  - Free 90.746 + 1,350 = 1,440.746. The earmark is `a100q-01-entry` 720 s, then `a100q-02-vacate` 720 s (single-use, stage-ordered), which leaves 0.746.
+  - No double debit, borrowing, retry or release of the protected reserves.
+- **Science:** staged decisions in `20261220-4f-topas-wholecard-staged`, covering scheduler exclusivity, practical isolation, continuity, A100-Q qualification and the production sequence. Snapshots and history are observations, not enforcement.
+- **Compute -75 add. 151:**
+  - the ledger line;
+  - A100-Q rev 3: both ads, site and model pin, `+RequestWalltime`, full device assignment, short UUID, no `+RequestGPUMemoryMB`, eviction, release, accounting and containment checks;
+  - **NEMO2 L40S and H200, CPU-only preparation**: no `/ceph/srv` dependency, no GPU tests, no A100-Q funds;
+  - W2 CPU work continues.
+
+  Compute's sandbox has no DeepThought route, so the Coordinator submits Compute's exact frozen payload through the existing authorized route.
+- **Local:** -83 add. 11 (the checkpoint, now with TOpAS eviction) and -80 add. 50 (independent A100-Q checks before any submission).
+- **Dispatch:** on each applicable Science acceptance, plus the technical, PLAN, unique-identity, isolation, budget and live-capacity checks, with no repeat owner vote. Qualification is not production approval. Both long GPU proofs stay binding. §4A has priority, and the 24 Dec checkpoint stands.
+- **Starts at 22:05 CET:** **none.**
+
 #### B D.3c recovery
 
 Retain the [prior Linux STOP](https://github.com/dowlingwong/Agent_paper_B/blob/10d9b4a3f0e2641b83940f73ce5fedf4100b6c08/reports/20261215-10-linux-receipts-b-stop.md).
