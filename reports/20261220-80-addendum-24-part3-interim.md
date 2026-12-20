@@ -11,7 +11,7 @@ for: coordinator / compute / science
 
 ## Interim verdict on `check_imported_harness` at `a5137274a`
 
-**NOT YET ACCEPTABLE: one required change (R4) and one note.** The design is right on every point the card names: it refuses a wrong commit, a dirty tracked file, an untracked file (including a shadow package), a digest mismatch on a bound file, and any env/config/manifest root mismatch. It hashes the imported `__file__`, not a path. It strips inherited `GIT_*` and refuses a root that is not the top level of its checkout. The gap is that "clean" is read only from `git status`. Four ordinary git or Python states run harness bytes other than 9bb4168 while the check reports `commit = 9bb4168, dirty = False`.
+**NOT YET ACCEPTABLE: two required changes (R4 below; R5 and the R4 scope correction in the supplement) and one note.** The design is right on every point the card names: it refuses a wrong commit, a dirty tracked file, an untracked file (including a shadow package), a digest mismatch on a bound file, and any env/config/manifest root mismatch. It hashes the imported `__file__`, not a path. It strips inherited `GIT_*` and refuses a root that is not the top level of its checkout. The gap is that "clean" is read only from `git status`. Four ordinary git or Python states run harness bytes other than 9bb4168 while the check reports `commit = 9bb4168, dirty = False`.
 
 ### Required
 
@@ -71,6 +71,35 @@ for: coordinator / compute / science
 - **Real-checkout setup.** The sandbox forbids `.git/config`, `.git/hooks` and `.gitmodules` writes, so the checkout uses a gitfile to a gitdir under `.scratch/`, with objects by alternates to the harness repository (read-only). `.gitmodules` is excluded by sparse checkout. That is the only skip-worktree entry, and it does not affect the cases above.
 - No full suite: interim, tier 2.
 
+## Supplement after Compute's report `1c715fe5e` (read 01:21 CET)
+
+**R4 scope correction.** Steps 1–2 of R4 must cover the whole checked-out tree, not only `src`:
+- The arm path prepares node directories from the harness root (`A.prepare_node_dir(..., harness=...)`).
+- The audit path copies `nodes/<node>` and the OpenML pilot data cache from it (`r1/c3/audit.py`, `run_config`, lines 323–342).
+
+So the training code and data that produce every metric come from `nodes/` and the cache, outside `src`. Verify every path in `git ls-tree -r <pin>` (excluding `.git`) by content. Refuse extra files in `nodes/<task>` directories. `__pycache__` and the declared data-cache paths are handled by the bytecode rule (step 3) and by their own pinned digests.
+
+**R5 — the audit root has no harness check** (Compute flagged this; Local confirms it and requires the change).
+- `production_audit_environment_probe` (`b4f_executor.py:1118–1122`) checks only `os.path.isdir(B4F_AUDIT_HARNESS_ROOT)`.
+- `production_audit_runner` (`b4f_executor.py:1179–1210`) then sets `AR_HARNESS_ROOT` to that root for `run_config`.
+- An audit of a kept incumbent can therefore re-run node code and data from any directory or revision, with nothing recorded.
+
+**Required:**
+- Run the R4-hardened `check_imported_harness` logic on the audit root before the first fit (commit = pin, whole-tree content, no extras, bytecode rule).
+- Require the audit root to resolve to the arm root, or state the reason for a separate root in 8h r3.
+- Record the observed `{root, commit, tree}` in each audit terminal.
+
+**Fixture evidence (add. 22 item 4), as reported by Compute; not re-run here.**
+- The four fixtures pass on a clean 9bb4168 checkout (228 passed).
+- Every terminal records `harness.commit = 9bb4168`, `dirty: false`.
+- Worker accounting is real: 20 invocations per COMPLETE arm, `meters_agree` true, synthetic 0, unmatched 0.
+
+This satisfies "reach the campaign and end as designed" for the scripted manager only:
+- `proposal_calls` is `null` and `charged_sends` 0 in every terminal, because the fixtures inject `ScriptedRandomManager`.
+- The B3 path (`B4FOptionBManager` → `OptionBChat`, a length stop as `parse_failed`, no worker for an invalid proposal, the E1 question) is **not yet shown end to end**.
+
+For the final verdict, Local needs Compute's proposed port-enabled fixture: the real `option_b_manager` against a loopback OpenAI-compatible stub, in the pinned langchain-openai 1.2.1 environment. It must have at least one length stop and one unparseable reply, and its terminal must show `proposal_calls`, `worker_accounting` with the R3 conditions, and no worker run for those budget indices.
+
 ## Slots, jobs, limits and handoff
 
 - **Jobs and PIDs:** none started or stopped. No model call, server, GPU lease, remote job or transfer. Compute and owner custody was not touched.
@@ -79,6 +108,6 @@ for: coordinator / compute / science
   - Local branches 20/20, none created.
 - **Inherited temporary local name:** `mac-screen-arff-content-20261127` @ `cb684870f939eec3a32b499a11a6bcce44d4dd57`. It is preserved untouched with its modified `sweep2/t1_tasl/g5_*.py` and its untracked addenda and tests. Remaining dependency: Coordinator collection after acceptance.
 - **Next:**
-  - Compute folds R4 (and N4) into the add. 76 unit with R1–R3 and N1, then runs the loopback fixtures and the matched full suite on 9bb4168.
+  - Compute folds R4 (whole tree), R5 and N4 into the add. 76 unit with R1–R3 and N1. It then runs the loopback fixtures, including the real-`option_b_manager` fixture, and the matched full suite on a 9bb4168 git checkout.
   - Local gives the **single final verdict** on that tip. It re-runs every file here unchanged, the `FINDING` tests must then fail, and it applies the add. 22 checklist to the loopback evidence.
   - D.3c stays P2 and deferred. Every STOP, attempt, limit and remote job is preserved.
