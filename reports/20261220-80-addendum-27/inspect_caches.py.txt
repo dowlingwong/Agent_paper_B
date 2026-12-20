@@ -1,0 +1,21 @@
+"""Local -80 add. 27: list the real-checkout data caches and the data ids the primary nodes fetch (read-only)."""
+import json
+import re
+import sys
+from pathlib import Path
+
+W = Path(sys.argv[1])
+man = json.loads(Path(sys.argv[2]).read_bytes())
+PRIMARY = ("openml_breast_w", "openml_climate", "openml_credit_approval", "openml_ionosphere", "openml_sonar")
+for t in PRIMARY:
+    dc = W / "nodes" / t / "data_cache"
+    files = sorted(str(p.relative_to(dc)) for p in dc.rglob("*") if p.is_file()) if dc.is_dir() else None
+    bench = (W / "nodes" / t / "benchmark.py").read_text()
+    ids = re.findall(r"(?:data_id|DATA_ID|OPENML_ID|dataset_id)\s*[=:]\s*([0-9]+)", bench)
+    calls = [l.strip() for l in bench.splitlines() if "fetch_openml" in l or re.search(r"\b(?:data_id|DATA_ID)\b", l)]
+    mids = sorted({m.group(1) for r in man["nodes"][t]["files"]
+                   for m in [re.search(r"json/data/(?:features/|qualities/)?([0-9]+)\.gz", r)] if m})
+    ds = json.loads((W / "nodes" / t / "dataset.json").read_bytes())["dataset_id"]
+    print(t, "dataset.json id:", ds, "equal to manifest:", [str(ds)] == mids)
+    print(t, "\n  checkout files:", files, "\n  bench ids:", ids, "\n  bench lines:", calls[:4],
+          "\n  manifest data ids:", mids)

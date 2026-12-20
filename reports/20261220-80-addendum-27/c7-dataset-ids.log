@@ -1,0 +1,30 @@
+openml_breast_w dataset.json id: 15 equal to manifest: True
+openml_breast_w 
+  checkout files: None 
+  bench ids: [] 
+  bench lines: ['from sklearn.datasets import fetch_openml', 'DATA_ID = int(_DATASET["dataset_id"])', '"dataset_id": DATA_ID,', '"dataset_id": DATA_ID,'] 
+  manifest data ids: ['15']
+openml_climate dataset.json id: 1467 equal to manifest: True
+openml_climate 
+  checkout files: ['.gitignore', '.gitkeep'] 
+  bench ids: [] 
+  bench lines: ['from sklearn.datasets import fetch_openml', 'DATA_ID = int(_DATASET["dataset_id"])', '"dataset_id": DATA_ID,', '"dataset_id": DATA_ID,'] 
+  manifest data ids: ['1467']
+openml_credit_approval dataset.json id: 29 equal to manifest: True
+openml_credit_approval 
+  checkout files: None 
+  bench ids: [] 
+  bench lines: ['from sklearn.datasets import fetch_openml', 'DATA_ID = int(_DATASET["dataset_id"])', '"dataset_id": DATA_ID,', '"dataset_id": DATA_ID,'] 
+  manifest data ids: ['29']
+openml_ionosphere dataset.json id: 59 equal to manifest: True
+openml_ionosphere 
+  checkout files: None 
+  bench ids: [] 
+  bench lines: ['from sklearn.datasets import fetch_openml', 'DATA_ID = int(_DATASET["dataset_id"])', '"dataset_id": DATA_ID,', '"dataset_id": DATA_ID,'] 
+  manifest data ids: ['59']
+openml_sonar dataset.json id: 40 equal to manifest: True
+openml_sonar 
+  checkout files: ['.gitignore', '.gitkeep'] 
+  bench ids: [] 
+  bench lines: ['from sklearn.datasets import fetch_openml', 'DATA_ID = int(_DATASET["dataset_id"])', '"dataset_id": DATA_ID,', '"dataset_id": DATA_ID,'] 
+  manifest data ids: ['40']

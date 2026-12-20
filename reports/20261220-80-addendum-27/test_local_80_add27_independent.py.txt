@@ -1,0 +1,522 @@
+"""Local -80 add. 27: independent review of Compute's add. 82 unit at 497360736 (R8, R9, C7, C8, C9). CPU only.
+
+Naming: test_closed_* / test_ok_* assert the intended behaviour; test_FINDING_* pass while a defect exists (they must
+fail once it is fixed); test_RESIDUAL_* / test_NOTE_* document a limit or behaviour.
+No device, lease registry, model, server, port or remote host is touched. Lanes parent, registry and markers are tmp
+dirs; probe output is canned and parsed by the real ``b4f_busy.parse``. The C9 services are REAL child processes
+(own session, real signals, real environment written by the child itself); only the TCP/HTTP readiness probes are
+replaced, because this sandbox refuses loopback binds. A service counts as "listening on its port" while the child
+that wrote ``<port>.pid`` is alive.
+"""
+from __future__ import annotations
+
+import inspect
+import json
+import os
+import signal
+import stat
+import sys
+import time
+from pathlib import Path
+
+import pytest
+
+from r1.c3 import b4f_busy as B
+from r1.c3 import b4f_executor as E
+from r1.c3 import b4f_lane as L
+from r1.c3 import b4f_lane_launch as LL
+from r1.c3 import b4f_lane_services as LS
+from r1.c3 import b4f_runner as R
+from r1.tests.test_b4f_busy import U, output
+from r1.tests.test_b4f_lane_launch import Clock, Feed, _lane, _load_wrapper, _wrapper_config
+from r1.tests.test_local_80_add26_independent import _dirs, _ev, _session
+
+REPO = Path(__file__).resolve().parents[2]
+PRIMARY = {"openml_breast_w": 15, "openml_climate": 1467, "openml_credit_approval": 29,
+           "openml_ionosphere": 59, "openml_sonar": 40}
+
+
+def _four(task, did, fid=52350, name="x"):
+    p = f"nodes/{task}/data_cache/openml/openml.org"
+    return {f"{p}/api/v1/json/data/{did}.gz": "a" * 64, f"{p}/api/v1/json/data/features/{did}.gz": "b" * 64,
+            f"{p}/api/v1/json/data/qualities/{did}.gz": "c" * 64,
+            f"{p}/data/v1/download/{fid}/{name}.arff.gz": "d" * 64}
+
+
+# =============================================================================================== R8
+
+@pytest.mark.parametrize("lane", ["b4f.L1", "a.b", "lane-1."])
+def test_closed_r8_dotted_lane_ids_are_refused_by_the_binder(tmp_path, lane):
+    assert not L._LANE.fullmatch(lane)
+    with pytest.raises(ValueError, match="lane id"):
+        L.LaneBinder(tmp_path / "x", list(B.FROZEN_ORDER), lane_id=lane, probe_sha256=LL.PROBE_SHA256,
+                     execute=B.run_local, parse=B.parse)
+
+
+def test_closed_r8_durable_starts_compares_the_whole_suffix(tmp_path):
+    parent, registry = _dirs(tmp_path)
+    for name in (f"{U[5]}.lane-a-2", f"{U[5]}.lane-a.x", f"{U[5]}.xlane-a", f"{U[5]}.lane-", f"{U[5]}lane-a"):
+        (registry / name).write_text("{}")
+    assert LL.durable_starts("lane-a", lanes_parent=parent, registry=registry) == []
+    (registry / f"{U[6]}.lane-a").write_text("{}")
+    assert LL.durable_starts("lane-a", lanes_parent=parent, registry=registry) == [f"registry:{U[6]}.lane-a"]
+
+
+def test_closed_r8_lane_with_its_own_lease_and_lost_journal_is_refused(tmp_path):
+    parent, registry = _dirs(tmp_path)
+    (registry / f"{U[5]}.b4f-L1").write_text("{}")
+    s, *_ = _session(tmp_path, "b4f-L1")
+    with pytest.raises(ValueError, match="durable records show a start"):
+        s.acquire("u2")
+
+
+# =============================================================================================== R9
+
+def _nonlane_cfg(tmp_path, host):
+    s, *_ = _session(tmp_path, "lane-a")
+    cfg = _wrapper_config(tmp_path, s, card=U[5])
+    for k in ("placement", "lane_id"):
+        cfg.pop(k)
+    cfg.update(host=host, copy_host=host, host_free_bytes={host: 1 << 34}, host_free_entries={host: 2_000_000})
+    return cfg
+
+
+_KW = dict(release_primary=lambda u, r: {"released": True}, release_fallback=lambda u, r: {"released": True},
+           arm_executor=lambda **k: None, audit_executor=lambda **k: None)
+
+
+@pytest.mark.parametrize("hn", ["ucrtasl", "UCRTASL", "ucrtasl.cs.example.edu"])
+def test_closed_r9_executing_host_ada_refuses_any_non_lane_config(tmp_path, monkeypatch, hn):
+    w = _load_wrapper()
+    monkeypatch.setattr(w.socket, "gethostname", lambda: hn)
+    with pytest.raises(w.B4FLaunchBindingError, match="executing host"):
+        w.B4FJobWrapper(_nonlane_cfg(tmp_path, "gpu-node-7"), **_KW)
+
+
+def test_closed_r9_ada_root_present_refuses_any_non_lane_config(tmp_path, monkeypatch):
+    w = _load_wrapper()
+    monkeypatch.setattr(w.socket, "gethostname", lambda: "somehost")
+    root = tmp_path / "adaroot"
+    root.mkdir()
+    monkeypatch.setattr(w.LL, "ADA_ROOT", root)
+    with pytest.raises(w.B4FLaunchBindingError, match="Ada run root"):
+        w.B4FJobWrapper(_nonlane_cfg(tmp_path, "deepthought"), **_KW)
+
+
+def test_ok_r9_non_ada_host_without_ada_root_keeps_its_configured_card(tmp_path, monkeypatch):
+    w = _load_wrapper()
+    monkeypatch.setattr(w.socket, "gethostname", lambda: "deepthought")
+    assert not w.LL.ADA_ROOT.exists()
+    j = w.B4FJobWrapper(_nonlane_cfg(tmp_path, "deepthought"), **_KW)
+    assert j.ada_lane is False and j.config["card"] == U[5]
+    with pytest.raises(w.B4FLaunchBindingError, match="lane_services needs placement ada_lane"):
+        w.B4FJobWrapper(dict(_nonlane_cfg(tmp_path, "deepthought"), lane_services=[]), **_KW)
+
+
+def test_closed_r9_lane_placement_on_ada_is_not_refused(tmp_path, monkeypatch):
+    w = _load_wrapper()
+    monkeypatch.setattr(w.socket, "gethostname", lambda: "ucrtasl")
+    s, *_ = _session(tmp_path, "lane-a")
+    j = w.B4FJobWrapper(_wrapper_config(tmp_path, s), **_KW)
+    assert j.ada_lane is True
+
+
+# =============================================================================================== C7
+
+@pytest.mark.parametrize("task,did", sorted(PRIMARY.items()))
+def test_closed_c7_exactly_the_four_sklearn_files(task, did):
+    m = _four(task, did)
+    assert E.declared_openml_cache_files(task, m) == 4
+    for drop in m:
+        with pytest.raises(E.B4FHarnessRefusal, match="incomplete data-cache map"):
+            E.declared_openml_cache_files(task, {k: v for k, v in m.items() if k != drop})
+    p = f"nodes/{task}/data_cache/openml/openml.org"
+    for extra in (f"{p}/api/v1/json/data/{did + 1}.gz", f"{p}/data/v1/download/1/y.arff.gz",
+                  f"nodes/{task}/data_cache/.gitkeep", f"nodes/{task}/data_cache/openml/x.gz"):
+        with pytest.raises(E.B4FHarnessRefusal, match="incomplete data-cache map"):
+            E.declared_openml_cache_files(task, dict(m, **{extra: "e" * 64}))
+
+
+def test_closed_c7_mixed_ids_and_misplaced_paths_refuse():
+    t = "openml_breast_w"
+    m = _four(t, 15)
+    p = f"nodes/{t}/data_cache/openml/openml.org"
+    mixed = {k.replace("features/15.gz", "features/16.gz"): v for k, v in m.items()}
+    nested = {k.replace("download/52350/x.arff.gz", "download/52350/sub/x.arff.gz"): v for k, v in m.items()}
+    other_host = {k.replace("openml/openml.org", "openml/www.openml.org"): v for k, v in m.items()}
+    not_gz = {k.replace("qualities/15.gz", "qualities/15.json"): v for k, v in m.items()}
+    for bad in (mixed, nested, other_host, not_gz):
+        with pytest.raises(E.B4FHarnessRefusal, match="incomplete data-cache map"):
+            E.declared_openml_cache_files(t, bad)
+    # other tasks' files do not count toward this task, and do not make it incomplete
+    assert E.declared_openml_cache_files(t, {**m, **_four("openml_sonar", 40)}) == 4
+    assert p
+
+
+def test_NOTE_c7_gate_checks_shape_not_the_nodes_own_data_id():
+    """A complete map for the WRONG data id passes the gate; the node would then fetch its own id (dataset.json)
+    from the network. Not a launch risk: the frozen map's ids are checked against every primary node's dataset.json
+    (all five equal, see the report), but the code alone does not enforce it."""
+    assert E.declared_openml_cache_files("openml_breast_w", _four("openml_breast_w", 16)) == 4
+
+
+def test_closed_c7_map_digest_is_bound():
+    m = _four("openml_breast_w", 15)
+    d = E.data_cache_map_sha256(m)
+    assert d == E.data_cache_map_sha256(dict(reversed(list(m.items()))))   # canonical, order-free
+    assert E.bound_data_cache_map({"harness_data_cache_sha256": m, "harness_data_cache_map_sha256": d}) == m
+    for want in (None, "0" * 64, d.upper()):
+        with pytest.raises(E.B4FHarnessRefusal, match="map_sha256"):
+            E.bound_data_cache_map({"harness_data_cache_sha256": m, "harness_data_cache_map_sha256": want})
+    changed = dict(m, **{next(iter(m)): "f" * 64})
+    with pytest.raises(E.B4FHarnessRefusal):
+        E.bound_data_cache_map({"harness_data_cache_sha256": changed, "harness_data_cache_map_sha256": d})
+    assert E.bound_data_cache_map({}) == {}
+    with pytest.raises(E.B4FHarnessRefusal):
+        E.bound_data_cache_map({"harness_data_cache_map_sha256": d})
+
+
+def test_closed_c7_arm_and_audit_use_only_the_bound_map():
+    arm = inspect.getsource(E.arm_executor)
+    i = arm.index("bound_data_cache_map(cfg)")
+    assert i < arm.index("check_imported_harness(") < arm.index("declared_openml_cache_files(")
+    assert 'cfg.get("harness_data_cache_sha256")' not in arm
+    aud = inspect.getsource(E._check_audit_harness)
+    assert "bound_data_cache_map(cfg)" in aud and 'cfg.get("harness_data_cache_sha256")' not in aud
+
+
+def test_closed_c7_executor_pin_matches_the_module():
+    import hashlib
+    assert hashlib.sha256((REPO / "r1/c3/b4f_executor.py").read_bytes()).hexdigest() == \
+        R.PINNED_EXECUTOR_MODULE_SHA256
+
+
+# =============================================================================================== C8
+
+def test_closed_c8_marker_exists_before_the_lease_and_survives_everything(tmp_path, monkeypatch):
+    s, registry, _, _ = _session(tmp_path, "lane-a")
+    marker = LL.markers_dir(registry) / "lane-a"
+
+    def boom(*a, **k):
+        assert marker.is_file()                     # written before the lease
+        raise OSError("lease create failed")
+
+    monkeypatch.setattr(LL, "_create_lease", boom)
+    with pytest.raises(OSError):
+        s.acquire("u1")
+    monkeypatch.undo()
+    lines = marker.read_bytes().splitlines()
+    assert len(lines) == 1 and set(json.loads(lines[0])) == {"lane_id", "uuid", "unit_id", "at"}
+    assert os.listdir(registry) == []
+    u = s.acquire("u2")                              # binding kept: not first_k, so no lock-out
+    assert u == json.loads(lines[0])["uuid"]
+    s.release("u2", {"released": True})
+    assert len(marker.read_bytes().splitlines()) == 2
+    assert stat.S_IMODE(marker.stat().st_mode) == 0o600
+    assert stat.S_IMODE(marker.parent.stat().st_mode) == 0o700
+
+
+def test_closed_c8_renamed_run_root_no_longer_reopens_first_k(tmp_path):
+    s, registry, _, _ = _session(tmp_path, "lane-a")
+    s.acquire("u1")
+    (s.attempts_root / "u1__a01").mkdir(parents=True)
+    s.release("u1", {"released": True})
+    parent = s.binder.dir.parent
+    (parent / "lane-a").rename(parent / "old-lane-a")
+    assert LL.durable_starts("lane-a", lanes_parent=parent, registry=registry) == ["marker:lane-a"]
+    s2, *_ = _session(tmp_path, "lane-a")
+    with pytest.raises(ValueError, match="durable records show a start"):
+        s2.acquire("u2")
+
+
+def test_closed_c8_marker_is_exact_and_unreadable_counts(tmp_path):
+    parent, registry = _dirs(tmp_path)
+    md = LL.markers_dir(registry)
+    md.mkdir()
+    (md / "L10").write_text("x\n")
+    (md / "lane-a").write_text("x\n")
+    assert LL.durable_starts("L1", lanes_parent=parent, registry=registry) == []
+    assert LL.durable_starts("lane-b", lanes_parent=parent, registry=registry) == []
+    os.chmod(md, 0)
+    try:
+        ev = LL.durable_starts("L1", lanes_parent=parent, registry=registry)
+    finally:
+        os.chmod(md, 0o700)
+    assert len(ev) == 1 and ev[0].startswith("marker unreadable:")
+
+
+def test_closed_c8_production_markers_sit_beside_the_production_registry(tmp_path):
+    assert LL.LANE_MARKERS == LL.markers_dir(LL.REGISTRY) == LL.ADA_ROOT / "lane-markers"
+    assert not str(LL.LANE_MARKERS).startswith(str(LL.LANES_PARENT))
+    parent, registry = _dirs(tmp_path)
+    s = LL.LaneSession(LL.production_binder("lane-a", lanes_parent=parent, registry=registry),
+                       LL.production_probe(), registry=registry)
+    assert s.markers == LL.markers_dir(registry)     # the same dir durable_starts reads by default
+
+
+# =============================================================================================== C9 (no ports)
+
+CHILD = r'''
+import os, sys, time
+d, port, mode = sys.argv[1], sys.argv[2], sys.argv[3]
+open(os.path.join(d, f"{os.getpid()}.env"), "wb").write(
+    b"\0".join(f"{k}={v}".encode() for k, v in os.environ.items()))
+if mode != "nolisten":
+    tmp = os.path.join(d, f"{port}.pid.tmp")
+    open(tmp, "w").write(str(os.getpid()))
+    os.replace(tmp, os.path.join(d, f"{port}.pid"))
+time.sleep(600)
+'''
+
+
+class Svc:
+    """Real child processes; readiness/port probes read the child's own pid file instead of a socket."""
+
+    def __init__(self, tmp_path, monkeypatch):
+        self.d = tmp_path / "svc"
+        self.d.mkdir()
+        self.script = tmp_path / "child.py"
+        self.script.write_text(CHILD)
+        self.extra = []
+        monkeypatch.setattr(LS, "_port_open", self.port_open)
+        monkeypatch.setattr(LS, "_http_ok", lambda port, path: self.port_open(port))
+
+    def port_open(self, port):
+        f = self.d / f"{port}.pid"
+        if not f.exists():
+            return False
+        try:
+            os.kill(int(f.read_text()), 0)
+        except ProcessLookupError:
+            return False
+        try:  # a zombie no longer serves
+            return os.waitpid(int(f.read_text()), os.WNOHANG) == (0, 0)
+        except ChildProcessError:
+            return True
+
+    def reader(self, pid):
+        return (self.d / f"{pid}.env").read_bytes()
+
+    def spec(self, name, port, mode="ok", **kw):
+        return dict({"name": name, "argv": [sys.executable, "-B", str(self.script), str(self.d), str(port), mode],
+                     "port": port, "ready_path": "/health", "ready_timeout_s": 20.0, "stop_timeout_s": 3.0}, **kw)
+
+    def alive(self, pid):
+        try:
+            os.kill(pid, 0)
+        except ProcessLookupError:
+            return False
+        return True
+
+    def cleanup(self, procs):
+        for p in list(procs) + self.extra:
+            try:
+                os.killpg(p.pid, signal.SIGKILL)
+            except (ProcessLookupError, PermissionError):
+                pass
+            try:
+                p.kill()
+                p.wait(timeout=5)
+            except Exception:
+                pass
+
+
+def _wrapper(tmp_path, monkeypatch, svc, specs, feed=None, **kw):
+    monkeypatch.delenv("CUDA_VISIBLE_DEVICES", raising=False)
+    w_mod = _load_wrapper()
+    session, parent, registry = _lane(tmp_path, feed or Feed(output()))
+    args = dict(_KW)
+    args.update(kw)
+    w = w_mod.B4FJobWrapper(_wrapper_config(tmp_path, session, lane_services=specs), clock=Clock(),
+                            heartbeat_interval_s=0.02, **args)
+    w.lane_session = session
+    w.environ_reader = svc.reader
+    return w_mod, w, session, registry
+
+
+def test_closed_c9_fake_harness_services_are_started_verified_and_stopped(tmp_path, monkeypatch):
+    svc = Svc(tmp_path, monkeypatch)
+    seen = []
+    specs = [svc.spec("proposer", 41001), svc.spec("sidecar_K", 41002), svc.spec("sidecar_P", 41003)]
+
+    def arm(**k):
+        seen.append(all(svc.port_open(p) for p in (41001, 41002, 41003)))
+
+    _, w, session, registry = _wrapper(tmp_path, monkeypatch, svc, specs, arm_executor=arm)
+    try:
+        t = w.run()
+        assert t["status"] == "complete" and seen == [True] * 4
+        rec = t["lane_services"]
+        u = rec["uuid"]
+        for r in rec["started"]:
+            env = dict(e.split(b"=", 1) for e in svc.reader(r["pid"]).split(b"\0") if b"=" in e)
+            assert env[b"CUDA_VISIBLE_DEVICES"] == u.encode()
+            assert os.getsid(r["pid"]) == r["pid"] if svc.alive(r["pid"]) else True
+        assert all(r["group_gone"] and r["port_closed"] for r in rec["stopped"]) and rec["running"] == []
+        assert not any(svc.alive(r["pid"]) for r in rec["started"]) and os.listdir(registry) == []
+    finally:
+        svc.cleanup(w.lane_services.procs.values() if w.lane_services else [])
+
+
+def test_FINDING_c9_failed_acquisition_note_leaves_the_started_services_running_without_a_lease(tmp_path, monkeypatch):
+    """acquire(): entry -> marker -> lease -> acquire_card (now STARTS the GPU services) -> note('acquisition').
+    If the note raises, the except branch unlinks the lease ('nothing was started on the card') and re-raises;
+    nothing stops the services. Result: GPU processes on the card with no lease, no journaled acquisition, and the
+    wrapper gone. Fix: in that branch stop session.services first and keep the lease unless the stop is verified."""
+    svc = Svc(tmp_path, monkeypatch)
+    specs = [svc.spec("proposer", 41011), svc.spec("sidecar_K", 41012)]
+    _, w, session, registry = _wrapper(tmp_path, monkeypatch, svc, specs)
+    orig = session.binder.note
+
+    def note(event, *a, **k):
+        if event == "acquisition":
+            raise OSError("journal write failed (disk full)")
+        return orig(event, *a, **k)
+
+    monkeypatch.setattr(session.binder, "note", note)
+    try:
+        with pytest.raises(OSError, match="disk full"):
+            w.run()
+        assert os.listdir(registry) == [] and _ev(session) == ["open", "bound"]
+        assert session.uuid is None and w.runner is None
+        running = [p for p in w.lane_services.procs.values() if p.poll() is None]
+        assert len(running) == 2 and all(svc.port_open(p) for p in (41011, 41012))
+    finally:
+        svc.cleanup(w.lane_services.procs.values())
+
+
+def test_closed_c9_failed_note_with_an_unverified_stop_keeps_the_lease(tmp_path, monkeypatch):
+    """After Compute's 3c67894da: a failed acquisition note stops the services; if that stop cannot be verified the
+    lease stays (card busy for every lane) and the error propagates."""
+    svc = Svc(tmp_path, monkeypatch)
+    _, w, session, registry = _wrapper(tmp_path, monkeypatch, svc, [svc.spec("proposer", 41051)])
+    orig = session.binder.note
+
+    def note(event, *a, **k):
+        if event == "acquisition":
+            raise OSError("journal write failed")
+        return orig(event, *a, **k)
+
+    def stuck(self):
+        raise LS.LaneServiceError("lane services not verified stopped: ['proposer']")
+
+    monkeypatch.setattr(session.binder, "note", note)
+    monkeypatch.setattr(LS.LaneServices, "stop", stuck)
+    try:
+        with pytest.raises((LS.LaneServiceError, OSError)):
+            w.run()
+        assert len(os.listdir(registry)) == 1 and _ev(session) == ["open", "bound"] and session.uuid is None
+    finally:
+        svc.cleanup(w.lane_services.procs.values())
+
+
+def test_closed_c9_runner_build_failure_stops_services_and_releases(tmp_path, monkeypatch):
+    svc = Svc(tmp_path, monkeypatch)
+    specs = [svc.spec("proposer", 41021)]
+    w_mod, w, session, registry = _wrapper(tmp_path, monkeypatch, svc, specs)
+
+    def bad(*a, **k):
+        raise RuntimeError("runner build failed")
+
+    monkeypatch.setattr(w, "_build_runner", bad)
+    try:
+        with pytest.raises(RuntimeError, match="runner build failed"):
+            w.run()
+        assert [p.poll() is not None for p in w.lane_services.procs.values()] == [] or \
+            all(p.poll() is not None for p in w.lane_services.procs.values())
+        assert w.lane_services.record()["running"] == [] and os.listdir(registry) == []
+        assert _ev(session)[-1] == "release"
+    finally:
+        svc.cleanup(w.lane_services.procs.values())
+
+
+def test_RESIDUAL_c9_confirmed_release_precedes_the_service_stop_and_an_unconfirmed_one_never_stops_them(
+        tmp_path, monkeypatch):
+    """The runner's release callbacks (release_primary, also the dead-man's) run while the services still hold the
+    card; LaneSession.release stops them only AFTER a confirmed release. With an unconfirmed release the services
+    keep running indefinitely (the lease is kept, fail-closed). The services have their own session, so a release
+    that signals the job's process group does not reach them, and their PIDs are on disk only in wrapper.json at
+    the very end. Launch condition C10 (see report): the Ada release_primary/fallback must stop the lane services
+    (or the runner stops them before calling the release callbacks), and the PIDs/pgids are recorded durably at
+    start."""
+    svc = Svc(tmp_path, monkeypatch)
+    specs = [svc.spec("proposer", 41031)]
+    alive_at_release = []
+    pid_on_disk = []
+
+    def rel(u, r):
+        procs = list(w.lane_services.procs.values())
+        alive_at_release.append([p.poll() is None for p in procs])
+        return {"released": True}
+
+    def arm(**k):
+        pid = str(next(iter(w.lane_services.procs.values())).pid)
+        hits = []
+        for root in (session.binder.dir, registry, LL.markers_dir(registry)):
+            for f in Path(root).rglob("*"):
+                if f.is_file() and pid.encode() in f.read_bytes():
+                    hits.append(str(f))
+        pid_on_disk.append(hits)
+        assert os.getpgid(int(pid)) != os.getpgrp() and os.getsid(int(pid)) != os.getsid(0)
+
+    _, w, session, registry = _wrapper(tmp_path, monkeypatch, svc, specs, arm_executor=arm,
+                                       release_primary=rel)
+    try:
+        assert w.run()["status"] == "complete"
+        assert alive_at_release and alive_at_release[0] == [True]
+        assert pid_on_disk and all(h == [] for h in pid_on_disk)
+    finally:
+        svc.cleanup(w.lane_services.procs.values())
+
+    svc2 = Svc(tmp_path / "b", monkeypatch) if (tmp_path / "b").mkdir() is None else None
+    no = lambda u, r: {"released": False}
+    _, w2, s2, reg2 = _wrapper(tmp_path / "b", monkeypatch, svc2, [svc2.spec("proposer", 41032)],
+                               release_primary=no, release_fallback=no)
+    try:
+        try:
+            w2.run()
+        except Exception:
+            pass
+        assert [p.poll() is None for p in w2.lane_services.procs.values()] == [True]
+        assert os.listdir(reg2) != []                # lease kept (fail-closed), services still on the card
+    finally:
+        svc2.cleanup(w2.lane_services.procs.values())
+
+
+def test_NOTE_c9_readiness_does_not_tie_the_port_to_the_started_process(tmp_path, monkeypatch):
+    """Readiness is 'something answers on 127.0.0.1:<port>'. If another process binds the port after the pre-start
+    check (a race on a shared host), the unit is admitted with a proposer URL served by that process, which may sit
+    on another card; the environ check only inspects the started pid. Hardening: require the listening socket to
+    belong to the started pid (/proc/<pid>/fd vs /proc/net/tcp inode) or a per-start nonce on the health path."""
+    svc = Svc(tmp_path, monkeypatch)
+    real_popen = LS.subprocess.Popen
+
+    def popen(argv, **kw):
+        p = real_popen(argv, **kw)
+        if argv[-1] == "nolisten":
+            env = dict(os.environ, CUDA_VISIBLE_DEVICES=U[7])
+            svc.extra.append(real_popen([sys.executable, "-B", str(svc.script), str(svc.d), "41041", "ok"],
+                                        env=env, start_new_session=True))
+        return p
+
+    monkeypatch.setattr(LS.subprocess, "Popen", popen)
+    monkeypatch.setenv("CUDA_VISIBLE_DEVICES", U[6])
+    s = LS.LaneServices([svc.spec("proposer", 41041, mode="nolisten")], read_environ=svc.reader)
+    try:
+        started = s.start(U[6])
+        assert started[0]["environ_cuda_visible_devices"] == U[6]
+        foreign = svc.extra[0].pid
+        env = dict(e.split(b"=", 1) for e in svc.reader(foreign).split(b"\0") if b"=" in e)
+        assert env[b"CUDA_VISIBLE_DEVICES"] == U[7].encode() and svc.port_open(41041)
+        with pytest.raises(LS.LaneServiceError, match="not verified stopped"):
+            s.stop()                                  # the port stays open: the foreign server still answers
+    finally:
+        svc.cleanup(list(s.procs.values()))
+
+
+def test_NOTE_c9_ready_path_and_exe_pin_are_optional():
+    """A spec without ready_path is 'ready' on a bare TCP connect (llama-server accepts connections while loading
+    and answers 503 until the model is up); without exe_sha256 any binary at argv[0] is accepted. 8h r3 should
+    bind both for every production service."""
+    out = LS.validate_specs([{"name": "proposer", "argv": ["llama-server"], "port": 8080}])
+    assert out[0]["ready_path"] is None and out[0]["exe_sha256"] is None
