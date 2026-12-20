@@ -1,0 +1,31 @@
+b4f add. 129/130: ladder r4 and Local add. 45 fixes — release by F, held-card ceiling in the guard, settle cut B+60+S, durable guard recovery, no re-spawn, STOP refusals, bounded group kill, cause-time ordering, D19 service scope (inactive)
+
+Science ladder r4 REVISE items 1-6 and Local -80 add. 45 findings L1, L2, C1-C7, G1, D1 (CPU only; every
+change inactive on existing launch paths except the C6 audit-cap refusal, which applies everywhere).
+- b4f_ladder: worst-case release ends at F (add. 128 listed F - delta); held_card_ceiling_s = F - 60 - t_acq,
+  charge bound F - t_acq; L1: settle cut at B + RELEASE_S + S (= F - delta; the runner releases before it
+  settles); bounds_from_measurement, startup_fit, affordable_n.
+- b4f_guards: LadderCeiling; admit/can_admit take the ladder ceiling and reserve; watchdog deadline, the
+  unconfirmed-release charge and uncertain settle use the unit's ceiling (default U_max 3,600 unchanged);
+  G1: state writes fsynced (file + directory); recover_dead_unit; started_at_wall; C6: the audit guard
+  records the fit that crosses the CPU cap, persists the STOP, raises, and refuses every later fit.
+- b4f_durable: D1: NaN/Infinity refused; every parse or digest failure is a DurabilityError.
+- b4f_controller: C1: a journaled unit_spawned without unit_exited is never re-spawned; the journaled group
+  (pid + start time) is killed and confirmed, the start cut as parent_loss; C2: supervise refuses after the
+  campaign STOP, outside the open span and for not_run starts; close_span refuses an unbegun span;
+  contradictory records refuse in audit_records; C3: TERM, SIGKILL the group as soon as the leader exits,
+  confirm empty within GRACE_S + ESCALATION_S; an unconfirmed group is recorded (kill_unconfirmed, span),
+  never released, never raised; C4: cut records carry first_cause_t and spans order by it; C5: an error in
+  the settlement is a unit-scope cause; L2: after a journaled settlement a late process is exit cleanup,
+  not a cause; recover_guard, late_span_invalidation, analyze_exclusive; scope spellings (N1);
+  D19 incident_scope (service loss is arm scope only with service_isolation_verified is True).
+- b4f_runner: exclusive_path requires the controller link with a ladder; canonical unit-stop cause;
+  terminals/settlements through the guard's durable writer; C6: an audit-guard STOP is a unit stop through
+  settlement; C7: the isolated exemption covers arm-scope causes only, and a unit- or span-scope arm cause
+  stops the unit at once (STOP persisted before release). b4f_executor and b4f_analysis unchanged
+  (stage-record identity 6bac9e4e and analysis digest 6b78ec23 kept).
+- tools/b4f_ladder_measure.py: A, S, delta on the host it runs on (Ada CPU run).
+- tests: test_b4f_ladder_r4.py (23), test_b4f_controller.py (36: D19, C7 on the real runner, unconfirmed
+  kill, crash fixture begins its span), r3 persistence fact updated, b4f_unit_stub modes.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>

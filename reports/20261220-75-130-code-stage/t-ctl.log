@@ -1,0 +1,40 @@
+Sun Dec 20 17:28:02 UTC 2026
+2b14dd15faca8d95184e872cba99c0cc793dc8cb
+ M r1/c3/b4f_controller.py
+ M r1/c3/b4f_durable.py
+ M r1/c3/b4f_guards.py
+ M r1/c3/b4f_ladder.py
+ M r1/c3/b4f_runner.py
+ M r1/tests/b4f_unit_stub.py
+ M r1/tests/test_b4f_controller.py
+ M r1/tests/test_b4f_timing_fixtures_r3.py
+?? r1/tests/local_80_add45_stub.py
+?? r1/tests/test_b4f_ladder_r4.py
+?? r1/tests/test_local_80_add45_controller.py
+?? tools/b4f_ladder_measure.py
+....................................                                     [100%]
+=============================== warnings summary ===============================
+r1/tests/test_b4f_controller.py: 420 warnings
+  /Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/work-rbc-75-add116/r1/c3/a4_campaign_runner.py:544: DeprecationWarning: This process (pid=74594) is multi-threaded, use of fork() may lead to deadlocks in the child.
+    pid = os.fork()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+============================= slowest 15 durations =============================
+25.97s call     r1/tests/test_b4f_controller.py::test_controller_hard_kill_after_every_append_then_restart_records_once
+5.09s call     r1/tests/test_b4f_controller.py::test_hung_request_is_killed_at_the_search_deadline_within_delta
+4.07s call     r1/tests/test_b4f_controller.py::test_unconfirmed_group_kill_skips_release_and_stops_the_campaign
+2.72s call     r1/tests/test_b4f_controller.py::test_runner_link_complete_unit_is_durable_and_finalized
+2.69s call     r1/tests/test_b4f_controller.py::test_runner_link_ladder_audit_deadline_refuses_the_next_fit
+2.67s call     r1/tests/test_b4f_controller.py::test_runner_link_deadline_inside_audit_interrupts_and_cuts
+2.65s call     r1/tests/test_b4f_controller.py::test_runner_link_isolated_sidecar_fallback_keeps_the_campaign
+2.18s call     r1/tests/test_b4f_controller.py::test_controller_journal_torn_tail_is_ignored_on_restart
+2.16s call     r1/tests/test_b4f_controller.py::test_runner_link_deadline_before_audit_cuts_once_with_first_cause
+2.05s call     r1/tests/test_b4f_controller.py::test_span_scope_incident_invalidates_every_start_of_the_span
+2.05s call     r1/tests/test_b4f_controller.py::test_controller_survives_unit_kills_and_records_each_start_once[torn_write]
+1.55s call     r1/tests/test_b4f_controller.py::test_runner_link_unit_or_span_scope_arm_cause_stops_the_unit_at_once[pin_drift-unit]
+1.54s call     r1/tests/test_b4f_controller.py::test_runner_link_unit_or_span_scope_arm_cause_stops_the_unit_at_once[sidecar_lost-span]
+1.05s call     r1/tests/test_b4f_controller.py::test_controller_survives_unit_kills_and_records_each_start_once[stop_inside_audit]
+1.05s call     r1/tests/test_b4f_controller.py::test_controller_survives_unit_kills_and_records_each_start_once[sigkill_mid_audit]
+36 passed, 420 warnings in 68.02s (0:01:08)
+exit 0
+Sun Dec 20 17:29:12 UTC 2026

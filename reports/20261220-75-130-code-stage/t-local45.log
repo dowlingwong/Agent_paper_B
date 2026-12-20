@@ -1,0 +1,76 @@
+59d421e89ea56fc539f89c46acb52765f3ac1c1ac051b4d5bcd3a693e3f9e89d  r1/tests/test_local_80_add45_controller.py
+f25d5e09f9196b834192e6d38cc888d89c2a4fb0c2759fef19f25b31e7245257  r1/tests/local_80_add45_stub.py
+59d421e89ea56fc539f89c46acb52765f3ac1c1ac051b4d5bcd3a693e3f9e89d  /Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/work-rbc-75-add129/local45/reports/20261220-80-add45-ladder-controller/test_local_80_add45_controller.py.txt
+f25d5e09f9196b834192e6d38cc888d89c2a4fb0c2759fef19f25b31e7245257  /Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/work-rbc-75-add129/local45/reports/20261220-80-add45-ladder-controller/stub_add45.py.txt
+============================= test session starts ==============================
+platform darwin -- Python 3.12.8, pytest-9.2.0, pluggy-1.7.0 -- /Users/wongdowling/Documents/agent_paper_B-workers/compute/.venv/bin/python
+rootdir: /Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/work-rbc-75-add116
+configfile: pyproject.toml
+collecting ... collected 16 items
+
+r1/tests/test_local_80_add45_controller.py::test_finding_L1_settle_deadline_ignores_the_release_the_runner_performs_before_settlement PASSED [  6%]
+r1/tests/test_local_80_add45_controller.py::test_finding_L2_durable_settlement_before_the_deadline_is_cut_when_the_process_exits_late PASSED [ 12%]
+r1/tests/test_local_80_add45_controller.py::test_finding_C1_restarted_controller_respawns_a_unit_that_is_still_running PASSED [ 18%]
+r1/tests/test_local_80_add45_controller.py::test_finding_C2_supervise_runs_a_not_run_start_after_the_campaign_stop PASSED [ 25%]
+r1/tests/test_local_80_add45_controller.py::test_finding_C3_group_kill_confirms_only_the_leader_before_release PASSED [ 31%]
+r1/tests/test_local_80_add45_controller.py::test_finding_C4_span_first_cause_uses_the_cut_append_time_not_the_cause_time PASSED [ 37%]
+r1/tests/test_local_80_add45_controller.py::test_finding_D1_non_json_compliant_journal_value_crashes_instead_of_classifying PASSED [ 43%]
+r1/tests/test_local_80_add45_controller.py::test_check_kill_escalates_when_the_leader_ignores_term PASSED [ 50%]
+r1/tests/test_local_80_add45_controller.py::test_check_ladder_arithmetic_matches_the_report_and_release_label FAILED [ 56%]
+r1/tests/test_local_80_add45_controller.py::test_check_isolated_arm_failure_settlement_keeps_other_arms PASSED [ 62%]
+r1/tests/test_local_80_add45_controller.py::test_check_paired_rule_exact_position_counts_and_outcome_independence[56] PASSED [ 68%]
+r1/tests/test_local_80_add45_controller.py::test_check_paired_rule_exact_position_counts_and_outcome_independence[112] PASSED [ 75%]
+r1/tests/test_local_80_add45_controller.py::test_check_scope_table_unknown_is_span_and_dead_entry FAILED [ 81%]
+r1/tests/test_local_80_add45_controller.py::test_check_controller_path_isolated_failure_persists_no_budget_stop PASSED [ 87%]
+r1/tests/test_local_80_add45_controller.py::test_finding_C5_unit_error_after_audit_complete_is_finalized PASSED [ 93%]
+r1/tests/test_local_80_add45_controller.py::test_finding_C6_audit_guard_stop_does_not_raise_and_is_invisible_to_the_link_gate PASSED [100%]
+
+=================================== FAILURES ===================================
+______ test_check_ladder_arithmetic_matches_the_report_and_release_label _______
+
+    def test_check_ladder_arithmetic_matches_the_report_and_release_label():
+        for (T, Rr), row in (((24464.0, 24489.0), (23786, 24392, 24468, 28149)),
+                             ((30579.0, 30604.0), (29901, 30507, 30583, 34264))):
+            lad = L.make_ladder(0.0, T, Rr)
+            assert (lad.search_deadline, lad.audit_deadline, lad.F) == row[:3]
+            assert L.admission_reserve_gpu_s(lad) == row[3]
+            assert lad.F == lad.audit_deadline + L.RELEASE_S + lad.bounds.S_s + lad.bounds.delta_s
+            # the to_json "release_by" is F - delta; Science r4 item 1: worst-case release is F
+>           assert lad.to_json()["deadlines"]["release_by"]["span_s"] == lad.F - 6.0
+E           assert 24468.0 == (24468.0 - 6.0)
+E            +  where 24468.0 = Ladder(t0=0.0, T=24464.0, R=24489.0, t_acq=4.0, bounds=Bounds(A_s=606.0, S_s=10.0, delta_s=6.0), F=24468.0, hard_end=24489.0, audit_deadline=24392.0, search_deadline=23786.0).F
+
+r1/tests/test_local_80_add45_controller.py:266: AssertionError
+____________ test_check_scope_table_unknown_is_span_and_dead_entry _____________
+
+    def test_check_scope_table_unknown_is_span_and_dead_entry():
+        assert BC.scope_of("brand_new_cause") == "span"
+        # table entry budget_stop_overrun_attempt is unreachable: the budget_stop_ prefix is stripped first
+        assert BC.CAUSE_SCOPE["budget_stop_overrun_attempt"] == "unit"
+>       assert BC.scope_of("budget_stop_overrun_attempt") == "span"
+E       AssertionError: assert 'unit' == 'span'
+E         
+E         - span
+E         + unit
+
+r1/tests/test_local_80_add45_controller.py:309: AssertionError
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED r1/tests/test_local_80_add45_controller.py::test_finding_L1_settle_deadline_ignores_the_release_the_runner_performs_before_settlement
+PASSED r1/tests/test_local_80_add45_controller.py::test_finding_L2_durable_settlement_before_the_deadline_is_cut_when_the_process_exits_late
+PASSED r1/tests/test_local_80_add45_controller.py::test_finding_C1_restarted_controller_respawns_a_unit_that_is_still_running
+PASSED r1/tests/test_local_80_add45_controller.py::test_finding_C2_supervise_runs_a_not_run_start_after_the_campaign_stop
+PASSED r1/tests/test_local_80_add45_controller.py::test_finding_C3_group_kill_confirms_only_the_leader_before_release
+PASSED r1/tests/test_local_80_add45_controller.py::test_finding_C4_span_first_cause_uses_the_cut_append_time_not_the_cause_time
+PASSED r1/tests/test_local_80_add45_controller.py::test_finding_D1_non_json_compliant_journal_value_crashes_instead_of_classifying
+PASSED r1/tests/test_local_80_add45_controller.py::test_check_kill_escalates_when_the_leader_ignores_term
+PASSED r1/tests/test_local_80_add45_controller.py::test_check_isolated_arm_failure_settlement_keeps_other_arms
+PASSED r1/tests/test_local_80_add45_controller.py::test_check_paired_rule_exact_position_counts_and_outcome_independence[56]
+PASSED r1/tests/test_local_80_add45_controller.py::test_check_paired_rule_exact_position_counts_and_outcome_independence[112]
+PASSED r1/tests/test_local_80_add45_controller.py::test_check_controller_path_isolated_failure_persists_no_budget_stop
+PASSED r1/tests/test_local_80_add45_controller.py::test_finding_C5_unit_error_after_audit_complete_is_finalized
+PASSED r1/tests/test_local_80_add45_controller.py::test_finding_C6_audit_guard_stop_does_not_raise_and_is_invisible_to_the_link_gate
+FAILED r1/tests/test_local_80_add45_controller.py::test_check_ladder_arithmetic_matches_the_report_and_release_label
+FAILED r1/tests/test_local_80_add45_controller.py::test_check_scope_table_unknown_is_span_and_dead_entry
+======================== 2 failed, 14 passed in 29.78s =========================
+rc=1
