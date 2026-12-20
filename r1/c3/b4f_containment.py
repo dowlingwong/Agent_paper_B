@@ -1,0 +1,468 @@
+"""§4F per-span containment (compute/20261219-75 add. 88 item 2; Science stage-conditions ruling).
+
+Each priced span binds an all-inclusive reservation R separately from the useful time T:
+
+    F = t0 + LEAD_S + T          (the immutable kill deadline)
+    F + TAIL_S <= t0 + R          (termination, drain, release, settlement and skew fit inside R)
+
+with LEAD_S = 4 and TAIL_S = 21, so T = R - 25.  The 25 s are added once: R is all-inclusive and
+``useful_seconds`` refuses any T that would add them again.
+
+Two independent pre-armed paths:
+
+* Path 1, in-job (``InJobDeadman``): a thread inside the job that, at F, terminates the job's own
+  session/process group and every descendant it has seen, then runs the bound release.
+* Path 2, external (``tools/b4f_containment_watchdog.py``): a separate process started **before** the
+  job, in its own session, outside the job's process tree.  It spawns the job itself into a new session,
+  becomes a child subreaper on Linux (orphaned and re-``setsid`` workers re-parent to it), snapshots the
+  descendants with their start identity every poll, and at F (or when the leader exits) terminates the
+  whole tree, confirms nothing is left, checks the GPU drain, runs the release and writes a durable
+  settlement record.  A pidfd on the leader alone is not used and would not be sufficient.
+
+The plan is sealed once (O_EXCL, mode 0400, fsync) and bound by its SHA-256; both paths read the deadline
+from the sealed plan and never from a mutable source.  ``admit`` refuses a production start unless both
+paths are armed against the same plan digest.  Proof mode (one path disabled) is recorded in the plan
+and is never admissible for production.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import math
+import os
+import signal
+import subprocess
+import sys
+import time
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any, Callable, Iterable, Mapping
+
+SCHEMA = "b4f_containment_plan/v1"
+SETTLEMENT_SCHEMA = "b4f_containment_settlement/v1"
+LEAD_S = 4.0
+TAIL_S = 21.0
+# Tail phases after F (8h r2 liability terms; they sum to TAIL_S).
+GRACE_S = 3.0          # SIGTERM -> SIGKILL
+ESCALATION_S = 2.0     # SIGKILL -> confirmed empty tree
+DRAIN_S = 10.0         # GPU drain
+CONFIRM_S = 3.0        # release confirmation
+SKEW_BILLING_S = 2.0
+JITTER_S = 1.0
+assert GRACE_S + ESCALATION_S + DRAIN_S + CONFIRM_S + SKEW_BILLING_S + JITTER_S == TAIL_S
+
+# Ruling: R of 364 / 526 / 30,604 / 120 permits T of at most 339 / 501 / 30,579 / 95 s.
+PRICED_SPANS_R: Mapping[str, float] = {
+    "short_364": 364.0,
+    "short_526": 526.0,
+    "row_30604": 30604.0,
+    "control_120": 120.0,
+}
+PATHS = ("in_job", "external")
+POLL_S = 0.25
+
+
+class ContainmentError(RuntimeError):
+    pass
+
+
+def useful_seconds(R: float, T: float | None = None) -> float:
+    """Return T for reservation R (T = R - 25); refuse a T that does not fit or re-adds the 25 s."""
+    R = float(R)
+    if not math.isfinite(R) or R <= LEAD_S + TAIL_S:
+        raise ContainmentError(f"reservation R={R!r} must exceed LEAD_S + TAIL_S = {LEAD_S + TAIL_S}")
+    t_max = R - LEAD_S - TAIL_S
+    if T is None:
+        return t_max
+    T = float(T)
+    if not math.isfinite(T) or T <= 0.0 or T > t_max + 1e-9:
+        raise ContainmentError(f"useful time T={T!r} exceeds R - 25 = {t_max} (the 25 s are counted once)")
+    return T
+
+
+@dataclass(frozen=True)
+class Plan:
+    span: str
+    R: float
+    T: float
+    t0: float            # wall clock (time.time()) at admission
+    F: float             # t0 + LEAD_S + T
+    hard_end: float      # t0 + R
+    release_argv: tuple[str, ...]
+    drain_argv: tuple[str, ...]
+    disabled_path: str | None   # proof mode only
+    job_argv: tuple[str, ...]
+
+    def to_json(self) -> dict[str, Any]:
+        return {"schema": SCHEMA, "span": self.span, "R": self.R, "T": self.T, "t0": self.t0, "F": self.F,
+                "hard_end": self.hard_end, "lead_s": LEAD_S, "tail_s": TAIL_S,
+                "release_argv": list(self.release_argv), "drain_argv": list(self.drain_argv),
+                "disabled_path": self.disabled_path, "job_argv": list(self.job_argv)}
+
+
+def make_plan(span: str, t0: float, *, job_argv: Iterable[str], release_argv: Iterable[str],
+              drain_argv: Iterable[str] = (), T: float | None = None, disabled_path: str | None = None,
+              spans: Mapping[str, float] = PRICED_SPANS_R) -> Plan:
+    if span not in spans:
+        raise ContainmentError(f"unknown priced span {span!r}")
+    if disabled_path is not None and disabled_path not in PATHS:
+        raise ContainmentError(f"disabled_path must be one of {PATHS}")
+    R = float(spans[span])
+    T = useful_seconds(R, T)
+    job_argv, release_argv = tuple(map(str, job_argv)), tuple(map(str, release_argv))
+    if not job_argv:
+        raise ContainmentError("job_argv is required")
+    if not release_argv:
+        raise ContainmentError("release_argv is required (release is part of settlement)")
+    F = float(t0) + LEAD_S + T
+    hard_end = float(t0) + R
+    if F + TAIL_S > hard_end + 1e-9:
+        raise ContainmentError("F + TAIL_S exceeds t0 + R")
+    return Plan(span, R, T, float(t0), F, hard_end, release_argv, tuple(map(str, drain_argv)),
+                disabled_path, job_argv)
+
+
+def _canon(obj: Any) -> bytes:
+    return json.dumps(obj, sort_keys=True, separators=(",", ":")).encode()
+
+
+def _write_excl(path: Path, data: bytes, mode: int = 0o400) -> None:
+    fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, mode)
+    try:
+        os.write(fd, data)
+        os.fsync(fd)
+    finally:
+        os.close(fd)
+    dfd = os.open(path.parent, os.O_RDONLY)
+    try:
+        os.fsync(dfd)
+    finally:
+        os.close(dfd)
+
+
+def seal_plan(run_dir: Path, plan: Plan) -> str:
+    """Write plan.json once (O_EXCL, 0400, fsync) and return its SHA-256."""
+    data = _canon(plan.to_json())
+    _write_excl(Path(run_dir) / "plan.json", data)
+    return hashlib.sha256(data).hexdigest()
+
+
+def load_plan(run_dir: Path, digest: str) -> Plan:
+    data = (Path(run_dir) / "plan.json").read_bytes()
+    if hashlib.sha256(data).hexdigest() != digest:
+        raise ContainmentError("plan digest mismatch")
+    d = json.loads(data)
+    if d.get("schema") != SCHEMA or d.get("lead_s") != LEAD_S or d.get("tail_s") != TAIL_S:
+        raise ContainmentError("plan schema/constants mismatch")
+    p = Plan(d["span"], d["R"], d["T"], d["t0"], d["F"], d["hard_end"], tuple(d["release_argv"]),
+             tuple(d["drain_argv"]), d["disabled_path"], tuple(d["job_argv"]))
+    if abs(p.F - (p.t0 + LEAD_S + p.T)) > 1e-6 or p.F + TAIL_S > p.hard_end + 1e-6:
+        raise ContainmentError("plan arithmetic mismatch")
+    return p
+
+
+# ---------------------------------------------------------------- process identity and tree
+# Production (Ada, Linux) reads /proc.  The Darwin backend (libproc via ctypes, no ``ps``) exists for the
+# Mac development tests only.
+
+_HAVE_PROC = os.path.isdir("/proc/self")
+_libproc = None
+
+
+def _darwin_lib():
+    global _libproc
+    if _libproc is None:
+        import ctypes
+        import ctypes.util
+        _libproc = ctypes.CDLL(ctypes.util.find_library("proc") or "/usr/lib/libproc.dylib", use_errno=True)
+    return _libproc
+
+
+def _darwin_info(pid: int) -> tuple[int, int, str, int] | None:
+    """(ppid, pgid, start identity, status) from PROC_PIDTBSDINFO; None if not visible."""
+    import ctypes
+    import struct
+    buf = ctypes.create_string_buffer(136)
+    n = _darwin_lib().proc_pidinfo(int(pid), 3, ctypes.c_uint64(0), buf, 136)
+    if n != 136:
+        return None
+    raw = buf.raw
+    status, = struct.unpack_from("<I", raw, 4)
+    ppid, = struct.unpack_from("<I", raw, 16)
+    pgid, = struct.unpack_from("<I", raw, 100)
+    sec, usec = struct.unpack_from("<QQ", raw, 120)
+    return ppid, pgid, f"darwin:{sec}.{usec:06d}", status
+
+
+def _linux_stat(pid: int) -> list[str] | None:
+    try:
+        with open(f"/proc/{pid}/stat", "rb") as fh:
+            raw = fh.read().decode(errors="replace")
+        return raw[raw.rindex(")") + 2:].split()
+    except (OSError, ValueError):
+        return None
+
+
+def start_identity(pid: int) -> str | None:
+    """A start identity that survives pid reuse: /proc starttime (Linux), libproc start time (Darwin)."""
+    if _HAVE_PROC:
+        f = _linux_stat(pid)
+        return ("proc:" + f[19]) if f and len(f) > 19 else None
+    info = _darwin_info(pid)
+    return info[2] if info else None
+
+
+def process_table() -> list[tuple[int, int, int]]:
+    """(pid, ppid, pgid) for every visible process."""
+    rows: list[tuple[int, int, int]] = []
+    if _HAVE_PROC:
+        for name in os.listdir("/proc"):
+            if name.isdigit():
+                f = _linux_stat(int(name))
+                if f and len(f) > 2:
+                    rows.append((int(name), int(f[1]), int(f[2])))
+        return rows
+    import ctypes
+    lib = _darwin_lib()
+    cap = 8192
+    while True:
+        arr = (ctypes.c_int * cap)()
+        n = lib.proc_listallpids(arr, ctypes.sizeof(arr))
+        if n < cap:
+            break
+        cap *= 2
+    for pid in arr[:max(n, 0)]:
+        info = _darwin_info(pid) if pid > 0 else None
+        if info:
+            rows.append((pid, info[0], info[1]))
+    return rows
+
+
+def _sid(pid: int) -> int | None:
+    try:
+        return os.getsid(pid)
+    except OSError:
+        return None
+
+
+class TreeTracker:
+    """Tracks every process ever seen in the job tree, keyed by (pid, start identity).
+
+    Membership: descendants of ``root_pid`` by ppid walk, plus every process in the job's session or
+    process group, plus processes re-parented to ``reaper_pid`` (the watchdog as subreaper).
+    """
+
+    def __init__(self, root_pid: int, sid: int, reaper_pid: int | None = None):
+        self.root_pid, self.sid, self.reaper_pid = root_pid, sid, reaper_pid
+        self.seen: dict[int, str] = {}
+        self.exclude = {os.getpid()}
+
+    def snapshot(self) -> None:
+        rows = process_table()
+        children: dict[int, list[int]] = {}
+        for pid, ppid, _ in rows:
+            children.setdefault(ppid, []).append(pid)
+        members = set()
+        stack = [self.root_pid] + list(self.seen)
+        if self.reaper_pid is not None:
+            stack += children.get(self.reaper_pid, [])
+        while stack:
+            p = stack.pop()
+            if p in members or p in self.exclude:
+                continue
+            members.add(p)
+            stack.extend(children.get(p, []))
+        for pid, _, pgid in rows:
+            if pid in self.exclude:
+                continue
+            if pgid == self.sid or _sid(pid) == self.sid:
+                members.add(pid)
+        for pid in members:
+            if pid in self.seen:
+                continue
+            ident = start_identity(pid)
+            if ident is not None:
+                self.seen[pid] = ident
+
+    def alive(self) -> list[int]:
+        out = []
+        for pid, ident in self.seen.items():
+            if pid in self.exclude:
+                continue
+            if start_identity(pid) == ident and not _is_zombie(pid):
+                out.append(pid)
+        return out
+
+    def signal_all(self, sig: int) -> None:
+        # The in-job path lives inside the job's group: it signals members one by one and settles
+        # before it kills itself.  The external watchdog is in its own session and also signals the group.
+        if os.getpgid(0) != self.sid:
+            try:
+                os.killpg(self.sid, sig)
+            except OSError:
+                pass
+        for pid in self.alive():
+            try:
+                os.kill(pid, sig)
+            except OSError:
+                pass
+
+
+def _is_zombie(pid: int) -> bool:
+    if _HAVE_PROC:
+        f = _linux_stat(pid)
+        return f is None or f[0] in ("Z", "X")
+    info = _darwin_info(pid)
+    return info is None or info[3] == 5  # SZOMB
+
+
+def reap_children() -> None:
+    while True:
+        try:
+            pid, _ = os.waitpid(-1, os.WNOHANG)
+        except ChildProcessError:
+            return
+        if pid == 0:
+            return
+
+
+def terminate_tree(tracker: TreeTracker, clock: Callable[[], float] = time.time) -> dict[str, Any]:
+    """SIGTERM, GRACE_S, SIGKILL, confirm empty within ESCALATION_S."""
+    tracker.snapshot()
+    t_start = clock()
+    tracker.signal_all(signal.SIGTERM)
+    while clock() < t_start + GRACE_S:
+        reap_children()
+        tracker.snapshot()
+        if not tracker.alive():
+            break
+        time.sleep(0.05)
+    tracker.snapshot()
+    if tracker.alive():
+        tracker.signal_all(signal.SIGKILL)
+    while clock() < t_start + GRACE_S + ESCALATION_S:
+        reap_children()
+        if not tracker.alive():
+            break
+        time.sleep(0.05)
+    reap_children()
+    left = tracker.alive()
+    return {"tracked": sorted(tracker.seen), "left": left, "empty": not left,
+            "terminate_s": round(clock() - t_start, 3)}
+
+
+def run_bounded(argv: tuple[str, ...], timeout_s: float) -> dict[str, Any]:
+    if not argv:
+        return {"argv": [], "rc": None, "ok": True, "skipped": True}
+    try:
+        r = subprocess.run(list(argv), capture_output=True, text=True, timeout=timeout_s,
+                           start_new_session=True)
+        return {"argv": list(argv), "rc": r.returncode, "ok": r.returncode == 0,
+                "stdout": r.stdout[-2000:], "stderr": r.stderr[-2000:]}
+    except subprocess.TimeoutExpired:
+        return {"argv": list(argv), "rc": None, "ok": False, "timeout": True}
+    except OSError as exc:
+        return {"argv": list(argv), "rc": None, "ok": False, "error": repr(exc)}
+
+
+def settle(run_dir: Path, path: str, plan: Plan, digest: str, reason: str, term: dict[str, Any],
+           clock: Callable[[], float] = time.time) -> dict[str, Any]:
+    """Drain check, release, durable settlement (O_EXCL per path)."""
+    drain = run_bounded(plan.drain_argv, DRAIN_S)
+    release = run_bounded(plan.release_argv, CONFIRM_S)
+    end = clock()
+    rec = {"schema": SETTLEMENT_SCHEMA, "path": path, "plan_sha256": digest, "reason": reason,
+           "termination": term, "drain": drain, "release": release, "settled_at": end,
+           "within_R": end + SKEW_BILLING_S <= plan.hard_end + 1e-9,
+           "ok": bool(term.get("empty")) and drain["ok"] and release["ok"]}
+    _write_excl(Path(run_dir) / f"settled.{path}.json", _canon(rec), 0o444)
+    return rec
+
+
+# ---------------------------------------------------------------- path 1: in-job dead-man
+
+class InJobDeadman:
+    """Path 1. Armed inside the job before work starts; fires at the sealed F."""
+
+    def __init__(self, run_dir: Path, digest: str, *, clock: Callable[[], float] = time.time):
+        import threading
+        self.run_dir, self.digest, self.clock = Path(run_dir), digest, clock
+        self.plan = load_plan(self.run_dir, digest)
+        if self.plan.disabled_path == "in_job":
+            raise ContainmentError("path in_job is disabled in this (proof) plan")
+        self.F = self.plan.F  # immutable copy
+        self._stop = threading.Event()
+        self._thread = threading.Thread(target=self._run, name="b4f-injob-deadman", daemon=True)
+        self.fired: dict[str, Any] | None = None
+
+    def arm(self) -> None:
+        sid = os.getsid(0)
+        _write_excl(self.run_dir / "armed.in_job.json",
+                    _canon({"path": "in_job", "pid": os.getpid(), "start": start_identity(os.getpid()),
+                            "sid": sid, "plan_sha256": self.digest, "F": self.F}), 0o444)
+        self.tracker = TreeTracker(os.getpid(), sid)
+        self.tracker.exclude = set()
+        self._thread.start()
+
+    def disarm(self) -> None:
+        self._stop.set()
+
+    def _run(self) -> None:
+        while not self._stop.is_set():
+            if self.clock() >= self.F:
+                break
+            self.tracker.snapshot()
+            self._stop.wait(min(POLL_S, max(0.0, self.F - self.clock())))
+        if self._stop.is_set():
+            return
+        me = os.getpid()
+        self.tracker.exclude = {me}
+        term = terminate_tree(self.tracker, self.clock)
+        self.fired = settle(self.run_dir, "in_job", self.plan, self.digest, "deadline", term, self.clock)
+        os.kill(me, signal.SIGKILL)
+
+
+# ---------------------------------------------------------------- admission
+
+def start_external_watchdog(run_dir: Path, digest: str, python: str = sys.executable) -> subprocess.Popen:
+    """Start path 2 before the job, in its own session; it spawns the job itself."""
+    script = Path(__file__).resolve().parents[2] / "tools" / "b4f_containment_watchdog.py"
+    return subprocess.Popen([python, "-I", "-B", str(script), str(run_dir), digest],
+                            start_new_session=True, close_fds=True,
+                            stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+
+def wait_armed(run_dir: Path, path: str, timeout_s: float = 10.0) -> dict[str, Any]:
+    p = Path(run_dir) / f"armed.{path}.json"
+    end = time.time() + timeout_s
+    while time.time() < end:
+        if p.exists():
+            try:
+                return json.loads(p.read_bytes())
+            except ValueError:
+                pass
+        time.sleep(0.05)
+    raise ContainmentError(f"path {path} did not arm within {timeout_s} s")
+
+
+def admit(run_dir: Path, digest: str, *, production: bool = True) -> dict[str, Any]:
+    """Refuse unless the plan is sealed and the external path is armed on the same digest.
+
+    The in-job path arms inside the job (it records ``armed.in_job.json``); the job must refuse to start
+    work until it has armed, and the external watchdog's settlement fails the run if it never did.
+    """
+    plan = load_plan(Path(run_dir), digest)
+    if production and plan.disabled_path is not None:
+        raise ContainmentError("proof-mode plan (a path disabled) is not admissible for production")
+    if plan.disabled_path != "external":
+        armed = json.loads((Path(run_dir) / "armed.external.json").read_bytes())
+        if armed.get("plan_sha256") != digest:
+            raise ContainmentError("external watchdog armed on a different plan")
+        if start_identity(int(armed["pid"])) != armed.get("start"):
+            raise ContainmentError("external watchdog is not alive")
+    elif production:
+        raise ContainmentError("admission refuses without both paths")
+    rec = {"admitted": True, "plan_sha256": digest, "F": plan.F, "span": plan.span,
+           "disabled_path": plan.disabled_path}
+    _write_excl(Path(run_dir) / "admitted.json", _canon(rec), 0o444)
+    return rec

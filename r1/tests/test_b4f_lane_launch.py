@@ -247,7 +247,7 @@ def _wrapper_config(tmp_path, session, **extra):
         "executor_config": {"schema": "paperb_b4f_executor_config/v1",
                             "proposer_manifest": {"proposer": {}},
                             "audit_environment_probe": lambda: {"ok": True}},
-        "placement": "ada_lane", "lane_id": "lane-a",
+        "placement": "ada_lane", "lane_id": "lane-a", "containment": {"span": "short_364"},
         "unit_id": "digits_mlp__s11300001", "attempt_id": "digits_mlp__s11300001__a01",
         "host": host, "attempt_root": str(session.attempts_root / "digits_mlp__s11300001__a01"),
         "launch_root": str(tmp_path / "launch"),
@@ -330,6 +330,27 @@ def test_c1_wrapper_admission_refusal_releases_the_lane(tmp_path):
     assert wrapper.runner is not None and wrapper.runner.admitted is False
     assert [e["event"] for e in session.binder._read_journal()] == ["open", "bound", "acquisition", "release"]
     assert not list(registry.iterdir())
+
+
+def test_add88_ada_lane_duration_is_the_span_T_not_3599(tmp_path):
+    wrapper_mod = _load_wrapper()
+    session, *_ = _lane(tmp_path, Feed())
+    mk = lambda **kw: wrapper_mod.B4FJobWrapper(_wrapper_config(tmp_path, session, **kw),
+                                                release_primary=lambda u, r: {"released": True},
+                                                release_fallback=lambda u, r: {"released": True},
+                                                arm_executor=lambda **k: None, audit_executor=lambda **k: None)
+    assert mk().allowed_job_duration_s == 339.0
+    w = mk(containment={"span": "row_30604"})
+    assert w.allowed_job_duration_s == 30579.0 and w.containment_span == "row_30604"
+    assert mk(containment={"span": "control_120"}).allowed_job_duration_s == 95.0
+    assert mk(containment={"span": "short_526"}, allowed_job_duration_s=400).allowed_job_duration_s == 400
+    with pytest.raises(wrapper_mod.B4FLaunchBindingError, match="T = 501"):
+        mk(containment={"span": "short_526"}, allowed_job_duration_s=502)
+    with pytest.raises(wrapper_mod.B4FLaunchBindingError, match="R - 25"):
+        mk(containment={"span": "short_364", "useful_s": 340})  # the 25 s are counted once
+    for bad in (None, {}, {"span": "row_3599"}):
+        with pytest.raises(wrapper_mod.B4FLaunchBindingError, match="containment.span"):
+            mk(containment=bad)
 
 
 def test_c1_wrapper_refuses_configured_card_and_ada_without_lane(tmp_path):

@@ -46,6 +46,7 @@ if str(_REPO_ROOT) not in sys.path:
 
 import socket
 
+from r1.c3 import b4f_containment as CT
 from r1.c3 import b4f_guards as G
 from r1.c3 import b4f_lane_launch as LL
 from r1.c3 import b4f_lane_services as LS
@@ -227,16 +228,34 @@ class B4FJobWrapper:
         # 60 s periodic-expression interval + 0.804 s removal latency kept
         # inside the 3,660 s charge bound); the in-job U_max watchdog at
         # 3,600 s still fires first when live.
-        raw_sched_limit = launch_config.get("allowed_job_duration_s", G.SCHEDULER_JOB_LIMIT_S)
+        # Addendum 88 item 2: the limit is per placement.  HTCondor keeps 3,599 s; an ada_lane job is bound
+        # to its priced span's useful time T = R - 25 (b4f_containment), never to a value above it.
+        self.containment_span = None
+        if self.ada_lane:
+            cont = launch_config.get("containment")
+            if not isinstance(cont, Mapping) or cont.get("span") not in CT.PRICED_SPANS_R:
+                raise B4FLaunchBindingError(
+                    "placement ada_lane: containment.span must name a priced span "
+                    f"({', '.join(CT.PRICED_SPANS_R)})")
+            try:
+                span_T = CT.useful_seconds(CT.PRICED_SPANS_R[cont["span"]], cont.get("useful_s"))
+            except CT.ContainmentError as exc:
+                raise B4FLaunchBindingError(f"containment: {exc}") from exc
+            self.containment_span = str(cont["span"])
+            limit, why = span_T, f"<= T = {span_T:g} s of span {self.containment_span} (R - 25)"
+            raw_sched_limit = launch_config.get("allowed_job_duration_s", span_T)
+        else:
+            limit = G.SCHEDULER_JOB_LIMIT_S
+            why = "<= 3,599 s (U_max + 60 s reserve minus PERIODIC_EXPR_INTERVAL 60 s)"
+            raw_sched_limit = launch_config.get("allowed_job_duration_s", G.SCHEDULER_JOB_LIMIT_S)
         try:
             sched_limit = float(raw_sched_limit)
         except (TypeError, ValueError, OverflowError) as exc:
             raise B4FLaunchBindingError("allowed_job_duration_s is invalid") from exc
         if (not math.isfinite(sched_limit) or sched_limit <= 0.0
-                or sched_limit > G.SCHEDULER_JOB_LIMIT_S + 1e-9):
+                or sched_limit > limit + 1e-9):
             raise B4FLaunchBindingError(
-                "allowed_job_duration_s must be finite, positive and <= 3,599 s "
-                "(U_max + 60 s reserve minus PERIODIC_EXPR_INTERVAL 60 s)")
+                f"allowed_job_duration_s must be finite, positive and {why}")
         self.allowed_job_duration_s = sched_limit
         self.config = dict(launch_config)
         # Bind launch + executor configuration once.  The path is read here only;
@@ -508,6 +527,7 @@ class B4FJobWrapper:
             "schema": "b4f_job_wrapper_receipt/v1",
             "unit_id": cfg["unit_id"], "attempt_id": cfg["attempt_id"],
             "allowed_job_duration_s": self.allowed_job_duration_s,
+            "containment_span": self.containment_span,
             "scheduler_job_limit_s": G.SCHEDULER_JOB_LIMIT_S,
             "scheduler_hard_limit_s": G.SCHEDULER_HARD_LIMIT_S,
             "charge_bound_card_seconds": G.CHARGE_BOUND_CARD_SECONDS,
