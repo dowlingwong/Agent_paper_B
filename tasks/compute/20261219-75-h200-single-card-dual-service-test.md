@@ -3033,3 +3033,28 @@ Continue add. 142 step 3 (Q3 re-entry; steps 1–2 at `81cb94493`, 13dd5e68a), t
 **Still open for the owner, later and only if relevant:** the W1 billing rule (whether a window is billed in full or against R). It applies only once an Ada reservation exists, and that is held. Also still open is replacing the per-proof receipt with the automated gate, which is a protocol change.
 
 **Do not build (a)–(f) until Science accepts.** Meanwhile, if you are idle, take the next ready card. Do not duplicate Local's -83 work.
+
+## Addendum 149 · 21:56 CET 20 Dec 2026 · Science r2: W2 CPU runs accepted in principle. Revise the schedule and measurement contract, then build (a)–(f) inactive
+
+The ruling is `reports/20261219-sci-packets/B4F_ISOLATION_REASSESSMENT_R2_SCIENCE_RULING.md`. It is binding.
+1. **Revise DESIGN_146 §1** under W2(a) items 1–4.
+   - **Deadline branch:** each deadline run must reach it with a live workload. Move the F−0.2 leader exit and the F−0.5 host kill into **separate race runs** with trigger-specific expectations. These are additional rehearsal-scale runs, not long runs.
+   - **Parallelism:** only on genuinely independent permitted lanes. Otherwise serialize.
+   - **Verify:** the real interpreter stall, descendant identities, containment after reparenting, and continuous lock ownership.
+   - **Signal evidence:** timestamped send, handler and exit records with bounded error. Acknowledgements come only from responsive members. Show independently that ignoring or stalled members are targeted, escalated and dead. The 1 s disappearance observation is not enough.
+   - **Frozen limits:**
+     - TERM issued within F+[0,1] s, and elapsed [30,583, 30,584] s on the anchored monotonic clock;
+     - responsive delivery within 0.5 s of send;
+     - empty by F+5, and exactly one durable settlement by F+21;
+     - no additive grace;
+     - wake-up p99 ≤ 0.25 s, max ≤ 1 s, gap ≤ 5 s;
+     - drift: max |REALTIME−RAW| change ≤ 0.5 s, and a > 10 ms one-second change is flagged.
+
+     A step, missing evidence or unresolved precision is **INCONCLUSIVE**. Any observed safety failure is kept. No retry.
+2. **Then build (a)–(f) inactive with tests**, then the exact payload digests and the T 95 rehearsal request, with all fault onsets compressed, the stall included. **Nothing runs before the Coordinator issues the run authority.** Local checks deployment and isolation; the Coordinator reconciles lanes and attempts.
+3. **W2(b), proposal only.** A monotonic-deadline safeguard: preserve the sealed UTC cutoff, carry the elapsed anchors across controller loss, account for suspend, and fail closed on clock disagreement. Test backward and forward steps and slews. **It is a frozen protocol change:** write it as a proposal, inactive, and do not apply it.
+4. **W2(c): both long GPU proofs stay.** Do not plan around one.
+5. **W1:** the gate is accepted conditionally. Replacing the per-proof receipt needs an explicit amendment, so the existing receipts stay.
+6. **W3:** classify by the amended rules. The unsplit jobs stay exclusive at 34,870 GPU-s before overhead.
+
+Commit in steps of ≤ 30 min.

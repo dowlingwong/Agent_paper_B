@@ -603,3 +603,14 @@ Compute `67c3d06f4` moved the tip to `4e0aa53a7` (add. 129 item 7, r3 matched fi
    Write them as a CPU-side observer design and tests, inactive.
 
 Order: after -83 add. 7 (the checkpoint stays first).
+
+## Addendum 49 · 21:56 CET 20 Dec 2026 · Science r2: Local checks deployment and isolation for the W2 CPU runs (after -83 add. 7 and -80 add. 48)
+
+The ruling is `reports/20261219-sci-packets/B4F_ISOLATION_REASSESSMENT_R2_SCIENCE_RULING.md`, W2(a) item 5. When Compute's W2 payload lands (-75 add. 149), check independently:
+- the deployed dependencies and pinned monitoring load;
+- that the disabled path stays inert;
+- that the observer survives controller loss without helping termination;
+- that the lanes are genuinely independent, if the runs go in parallel;
+- the signal-evidence contract.
+
+One verdict, before the T 95 rehearsal is authorized. The checkpoint (-83) stays first.
