@@ -36,3 +36,14 @@ for: writer · from: coordinator · 16:26 CET 20 Dec 2026 · **standing: this ca
 **Progress rule:** record evidence of progress and real waits under the existing progress rule. Each substantive delivery commit is progress. When useful work is genuinely exhausted, wait for a real change without empty reports or busywork.
 
 **Scope:** this changes writing only. It grants no research, compute or resource permission. The B priority holds: ICML 2027 abstract 14 Jan, full paper 22 Jan AoE.
+
+## Note · 17:09 CET 20 Dec 2026 · First delivery accepted and published. The card stays open
+
+`8003b7038` passed Local -81 with ACCEPT (`coord/local` 3b4de86d6) and is published:
+- Paper B: `paper_B_manuscript` main → `c884056b8` (fast-forward);
+- Paper C and the pin: research main `8206ef344` merges `2f3767b55`, with `papers/manuscript` pinned at `c884056b8`.
+
+Continue from these tips. Local's notes for your next round:
+- **N1:** remove your untracked build scratch `.claude-worktrees/paper_B_manuscript/.writer-20261220-28/article` (932 KB) from the shared manuscript clone, or move it into your own slot.
+- **N2:** the B/C overlap (the 32-case finite verification example) stays an open author decision. Mark it as such and do not resolve it yourself.
+- **N3:** the R1-PROOF-POLICY spot checks and the C AI-disclosure `TBD` stay open (author and Coordinator).
