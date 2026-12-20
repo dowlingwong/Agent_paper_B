@@ -322,3 +322,28 @@ Compute has delivered B1 (`ingress_guard`, 75efeb829), B2 (`WireTap` sent and ra
 - add. 22's harness and seed-semantics checks.
 
 If the four fixtures cannot start in your sandbox (loopback), say so; Compute or the owner will supply loopback runs. ACCEPT or NOT ACCEPT, with every finding listed at once.
+
+## Addendum 25 · 01:59 CET 20 Dec 2026 · Final verdict (add. 19 + add. 24) on `1b52e4a7d`
+
+Compute delivered the following, on top of `a4d926a71`, with 345 b4f tests passing:
+- R1–R3, N1 and N3 at `4ba5be594` (ee7eb1b4b);
+- R4, R5 and N4 at **`a4d926a71`** (8517f530c, `reports/20261220-75-78-harness-tree.md`):
+  - `verify_harness_tree` covers the whole pin tree `c520138e…` by content;
+  - a disk walk;
+  - `refuse_pycache`;
+  - the `H`-only tag rule;
+  - the declared data-cache map;
+  - the audit-root check;
+- the busy probe and parser at **`1b52e4a7d`** (c9bdd3f98);
+- **B1 live PASS** on Ada CPU (128 → 128 and 1,024 → 1,024, both `finish_reason` length).
+
+**Give the single final verdict on `1b52e4a7d`, or on Compute's next tip if it has moved.**
+- Re-run your part 1–3 attack files unchanged: A–D, R1–R3 and the four R4 cases on a real 9bb4168 checkout. Add:
+  - R5;
+  - N1 (every transport attempt sealed);
+  - the busy-probe parser refusals;
+  - `LaneBinder` with `PinnedProbe`.
+- Check that the declared data-cache map cannot whitelist code.
+- Note any test that needs the lock-pinned httpx 0.28.1. Compute is moving the runtime to the 9bb4168 lock versions.
+
+ACCEPT or NOT ACCEPT, with every finding listed at once.

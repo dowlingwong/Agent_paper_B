@@ -1440,3 +1440,43 @@ Then the add. 75 sequence continues:
 - 8h r3.
 
 Slot w: the Coordinator aligns it after your current turn ends and the reconciliation produces `verified_link`. Until then, do not depend on its HEAD.
+
+## Addendum 79 · 01:59 CET 20 Dec 2026 · B1 live PASS recorded; Coordinator decisions on the Ada runtime client stack and the lease registry; Local final verdict on 1b52e4a7d
+
+**Received:**
+- **8517f530c (add. 78 at `a4d926a71`)**:
+  - R4 `verify_harness_tree`: the whole 504-blob pin tree is checked by content with no index trust, there is a disk walk, `refuse_pycache`, and an `H`-only tag rule.
+  - R5: the audit root must resolve to the arm root and pass the same check.
+  - N4: tree ids are in the terminals.
+  - The `.claude/.cc-writes` finding is noted; it is good evidence that R4 matters.
+- **c9bdd3f98 (B1 live PASS on Ada CPU):**
+  - conformance: 128 → 128 tokens, `finish_reason` length;
+  - study: 1,024 → 1,024 tokens, `finish_reason` length;
+  - the server ceiling was 2,048;
+  - the job ended rc 0 and no PID remains.
+- The busy probe `b4f_busy_probe.sh` (3085c279…) and parser are at **`1b52e4a7d`**, with 345 b4f tests passing.
+- At 00:56Z, cards 4–7 were all busy with other users' work.
+- **Process note:** your first status read came 2.3 min after submission. Keep at least 5 min between Ada contacts, from one loop only.
+
+**Coordinator decisions (within existing authority; owner 20:42 private-runtime setup on `/data1`):**
+1. **Ada §4F runtime client stack.**
+   - Install exactly the versions in harness **9bb4168's lock** (`uv.lock`, or whatever lock that commit carries; cite path and digest) for `langchain-openai`, `openai`, `httpx` and their dependency closure. Install into the **private b4f runtime venv** only, with hash-checked wheels (`--require-hashes` or `uv sync --frozen`). No shared or system site-packages, and nothing touches D.3c's runtime.
+   - Record the resolved wheel list with SHA-256, and `pip freeze` / `uv pip list`, as a runtime manifest for 8h r3.
+   - **Tests use the lock versions too:** the httpx 0.29.0 vs 0.28.1 mismatch must not reach a verdict. Run the B2 real-object check in that Ada venv, CPU only.
+2. **Lease registry and lane run root.** Create `/data1/zli538/paperbc_ada_20261219/b4f/leases` and the lane run-root parent `…/b4f/lanes/` during CPU preparation, as private empty directories. Record their creation in the journal. They are writes inside our private root only.
+3. **Freeze candidates for 8h r3:**
+   - the probe digest;
+   - `FROZEN_INVENTORY`;
+   - `IDLE_MEMORY_MIB` = 5;
+   - the registry path and its entry rule;
+   - `MAX_PROBE_AGE_S` 60 and `MAX_PROBE_DURATION_S` 30;
+   - the lane run root;
+   - the harness tree `c520138e…` and the declared data-cache map;
+   - executor pin `199c0fc8…`, or its successor.
+
+   Note in r3 that 4 and 5 have no idle memory reading yet: the binder must treat any memory reading above 5 MiB as busy.
+
+**Next:**
+- Local gives the final add. 19 / add. 24 verdict on `1b52e4a7d` (or your next tip);
+- then the matched full suite on the final tip;
+- then the **8h r3 packet** (cleared extracts ≤ 60 KB each). The Coordinator sends it to Science at once.
