@@ -157,7 +157,7 @@ class InProcessPrior:
                         latency_s=0.0, llm_calls=0, fallback=None)
 
 
-def _worker_factory_for(arm: str, slow: float):
+def _worker_factory_for(arm: str, slow: float, oom_at: int | None = None):
     from r1.tests.c3_campaign_fixtures import SeededConfigMetricWorker, apply_edit, config_metric
 
     class FixtureWorker(SeededConfigMetricWorker):
@@ -184,6 +184,16 @@ def _worker_factory_for(arm: str, slow: float):
         def run_trial(self, proposal, node_spec, budget_index):
             if slow:
                 time.sleep(slow)
+            if oom_at is not None and int(budget_index) == int(oom_at):
+                # batch 3: the Compute timing-fixture OOM (test_b4f_timing_fixtures.py:98-105), a charged
+                # failed search run at a fixed budget index, identical in every process
+                from autoresearch.memory.schemas import FailureCategory
+                return WorkerResult(
+                    worker_mode="fixture_oom_worker", changed_files=(), success=False,
+                    parsed_metrics={}, raw_log_ref="", patch_ref="",
+                    git_commit_before="b", git_commit_after="b",
+                    failure_message="torch.OutOfMemoryError: CUDA out of memory (injected)",
+                    extra={"failure_category": FailureCategory.RUNTIME_ERROR.value})
             if arm == "P" and not self.diverged:
                 self.diverged = True
                 from autoresearch.memory.schemas import FailureCategory
@@ -313,7 +323,7 @@ def compose(args: Mapping[str, Any], cdir: Path, unit_root: Path, *, guard_prior
         "apply_env": False, "sidecar": {"urls": {"K": "http://in-process/K", "P": "http://in-process/P"},
                                         "poll_s": 0.001},
         "manager_factory": lambda _m, seed, rep: ScriptedRandomManager(task, seed=seed, repetition=rep),
-        "worker_factory": _worker_factory_for(arm, float(args.get("slow_s", 0.0))),
+        "worker_factory": _worker_factory_for(arm, float(args.get("slow_s", 0.0)), args.get("oom_at")),
         "tokenizers": _tokenizers(),
         "x_supply": lambda _view, _row: {"vector": RAW, "version": "fixture-X/v1",
                                           "digest": R.X_MODEL_SHA256},
