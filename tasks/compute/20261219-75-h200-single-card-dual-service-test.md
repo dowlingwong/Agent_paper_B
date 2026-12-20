@@ -2582,3 +2582,16 @@ The ruling is `reports/20261219-sci-packets/B4F_SHARE1_TIMING_SENSITIVITY_SCIENC
 **3. 1b carry-over.** Make a matched comparison of 1b's pinned receipt and dependencies against the **final guarded launch**: reservation cgroup, service bindings, monitoring and timing. Show that the relevant successful-path behaviour is unchanged, or say that it cannot be shown. If it cannot, a fresh in-job proof on index 5 needs owner authority and at least 29.254 GPU-s more than the 90.746 GPU-s headroom.
 
 CPU only. No GPU, no submission, no external contact, no spending. One commit per item is fine.
+
+## Addendum 125 · 15:38 CET 20 Dec 2026 · Local ACCEPT on the admission guard at 21dfb92d8. Carry L1, R1 and R2 into the 2c preparation
+
+Local `22ad4eeb4`: **ACCEPT** (code, inactive). Fold these in with add. 124. None of them is a GPU action now.
+- **L1, launch condition:** before `proof-2c.txt` is issued, run the real readers once on Ada, read-only and with no GPU job:
+  - `b4f_reservation.read_identity(<reserved uuid>, <pci>)`, as Local specifies;
+  - `nvidia-smi` on the job's PATH, `-q` and the driver `information` file on 545.23.08;
+  - `os.major/minor` of `/dev/nvidia7`;
+  - `--query-compute-apps`.
+
+  Commit the output. Any failure here is fixed before the unique 2c attempt, not inside it. Do this read now if you have an Ada contact due anyway (≥ 5 min spacing); otherwise do it with the next one.
+- **R1, receipt:** the 2c launch template must carry `reservation` = {path, sha256} of the record actually in force. Without it the guard is inactive.
+- **R2, receipt:** the reservation record's `not_after` must cover the planned post-release idle check and the written hand-back, not just t0 + R.
