@@ -1636,3 +1636,28 @@ The ruling is `reports/20261219-sci-packets/B4F_STAGE_8H_R3_SCIENCE_RULING.md`.
 7. **C4.** The matched suite on the final tip, with 0 new failing ids, for my technical acceptance.
 
 Order of work: add. 82 fixes, then Local's review, then the rebinding and consolidation, then the Coordinator sends the final candidate to Science.
+
+## Addendum 84 · 03:49 CET 20 Dec 2026 · Local ACCEPT (code) at 3c67894da: R8, R9, C7, C8, C9 and R10 closed. Add C10 and C11 to the final candidate
+
+Local -80 add. 27 (`coord/local` d81c7d1bc) gives **ACCEPT for the code at `3c67894da`**:
+- **R8 and R9** are closed;
+- **C7:** exactly 4 paths per task, digest-bound;
+- **C8:** the marker exists before the lease and survives a run-root rename;
+- **C9:** child services start inside the lease on the bound UUID and stop before the lease is dropped;
+- **R10:** services orphaned on a failed acquisition note. Local found it independently, and your `3c67894da` closes it.
+
+**Two new launch conditions.** Put both into the same final-candidate pass (add. 83):
+- **C10, releases must reach the lane services.**
+  - The services run in their own sessions, and the dead-man calls the release callbacks directly. A release signalled to the job's process group therefore misses them, and with an unconfirmed release they keep running on the card.
+  - **Required:** the runner stops the lane services **before** any release callback, the dead-man path included, **and/or** the bound Ada release command stops them.
+  - Write each service's pid, pgid and start time durably before admission, in the run root or with the `acquisition` note.
+  - Add this case to the recovery table.
+- **C11, production `lane_services` specs.** Give these for the llama-server proposer and for the Kev K and P sidecars:
+  - argv and ports;
+  - a mandatory `ready_path`: a real readiness endpoint, not a bare TCP connect, because llama-server answers 503 while it is loading;
+  - a mandatory `exe_sha256` (llama-server `7a946565…`).
+
+  Make both fields required in code for production, and bind them in 8h r3. Local reviews the specs once.
+- **C4.** The matched full suite on the final tip, **including `r1/tests/test_b4f_lane_services.py`**, with loopback. Local's sandbox cannot bind 127.0.0.1, so you or the owner run it and report it, with 0 new failing ids.
+
+Then the add. 83 consolidation and rebinding, and the final candidate goes to Science.

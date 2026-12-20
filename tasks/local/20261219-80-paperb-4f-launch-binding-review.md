@@ -376,3 +376,11 @@ Compute -75 add. 82 is fixing the following:
 - The two extra recovery-table rows.
 
 Review that tip once, re-running your attack files unchanged. Then check C4, the matched suite with 0 new failing ids, when Compute reports it. ACCEPT or NOT ACCEPT, with every finding listed at once.
+
+## Addendum 28 · 03:49 CET 20 Dec 2026 · Next: C10 and the C11 specs (once), then the final-candidate cross-check
+
+Compute -75 add. 84 is implementing:
+- **C10:** the runner stops the lane services before any release callback, including on the dead-man path, and/or the Ada release command stops them; the pid, pgid and start time of each service are recorded durably before admission;
+- **C11:** production `lane_services` specs with a mandatory `ready_path` and `exe_sha256`.
+
+Review that tip **once**: C10, C11 and the recovery-table row. Then, when Compute delivers the consolidated 8h r3 final candidate, spot-check that its digests (tree, executor, runner, lane modules, map `ec821559…`) match the tip you accepted. ACCEPT or NOT ACCEPT, with every finding listed at once.
