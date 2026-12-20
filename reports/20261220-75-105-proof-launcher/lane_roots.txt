@@ -1,0 +1,11 @@
+/data1/zli538/paperbc_ada_20261219/b4f/lanes:
+total 8
+drwx------  2 zli538 zli538 4096 Dec 19 17:19 .
+drwx------ 30 zli538 zli538 4096 Dec 20 01:09 ..
+
+/data1/zli538/paperbc_ada_20261219/b4f/leases:
+total 8
+drwx------  2 zli538 zli538 4096 Dec 19 17:19 .
+drwx------ 30 zli538 zli538 4096 Dec 20 01:09 ..
+ls: cannot access '/data1/zli538/paperbc_ada_20261219/b4f/lane-markers': No such file or directory
+ls: cannot access '/data1/zli538/paperbc_ada_20261219/b4f/proofs': No such file or directory

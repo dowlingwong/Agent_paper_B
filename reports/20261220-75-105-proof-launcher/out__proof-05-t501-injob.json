@@ -1,0 +1,111 @@
+{
+ "pin_timing_s": {
+  "exe_s": 0.003,
+  "hold_tree_s": 0.0,
+  "site_packages_tree_s": 4.638
+ },
+ "template": {
+  "alone": "in_job",
+  "code_manifest": {
+   "r1/c3/b4f_busy.py": "7ec63e888fa4af1821a468838542fff4d75026dda038b9ed4e79a4786c9ee340",
+   "r1/c3/b4f_busy_probe.sh": "3085c2790927e63e8b98ba68a7c43bdf2e82c29921f344cf4278400ae32f0aab",
+   "r1/c3/b4f_containment.py": "1559dfabbcc470bdc76ede48571e4607f25acc216c208f73fca564e406ce5fd3",
+   "r1/c3/b4f_lane.py": "14e207e1d1e848d8882de735119338462f873697a1b8cd4f218188ffedd0d3b1",
+   "r1/c3/b4f_lane_launch.py": "a95eb26c61d9f26d1713332ca6ae6d24ca05718d057d172d4e4b0b514ad6059c",
+   "r1/c3/b4f_lane_services.py": "537ce3517f8a084eda3a33e578655a3d02e23acb6cf70931fe3693401231b76a",
+   "tools/b4f_containment_watchdog.py": "f8eda073d65ad29490cc356130606afe56cf6b7d454874a9a9a0cf069d10245a",
+   "tools/b4f_injob_sentinel.py": "b390cc2a0bca416a1fb4a43014c8ae3da6ea47050881b0a97916b5818fe96933",
+   "tools/b4f_job_wrapper.py": "1aa980396ac25712db34706add7f90be7687ac751a26b655a8bd2bb786221fa0",
+   "tools/b4f_lane_services_stop.py": "6b2c7f5e02dc96218ac388240b2ac7fbc4516d8c9bc88cb876f4cdfdf7925966",
+   "tools/b4f_lane_settle.py": "c4e6ef0e38a394145b8cbbf1c0fe3e341a1f2164e2356d610f4dc5bbe94ee239",
+   "tools/b4f_proof_hold/b4f_proof_hold/__init__.py": "3860b41a8e86308b323b35ec5cde74092c1ff93b30c499ae95593b0897550a00",
+   "tools/b4f_proof_hold/b4f_proof_hold/__main__.py": "490d707fb21e0b2307a54fd394e98e09cd39de4b9d1315e1c7cf5b209b6049bd",
+   "tools/b4f_proof_launch.py": "bec64230595bde79475e0ab620026ab431c220f04fa63485c1742c16bbf68a73"
+  },
+  "code_root": "/data1/zli538/paperbc_ada_20261219/b4f/proof-code/acf19556caab6169",
+  "frozen_order": [
+   "GPU-5357dc5f-5d1d-af80-a3f4-3eb5aeb38f0d",
+   "GPU-3b36edea-1a09-a37e-aa42-8277c7319e77",
+   "GPU-3719bd35-06de-4674-7c7a-e56136fed589",
+   "GPU-379470db-a02e-893a-57a0-71b119173890"
+  ],
+  "lanes_parent": "/data1/zli538/paperbc_ada_20261219/b4f/lanes",
+  "launch_config": {
+   "containment": {
+    "run_dir": "/data1/zli538/paperbc_ada_20261219/b4f/proofs/proof-05-t501-injob/run",
+    "span": "short_526"
+   },
+   "lane_id": "proof-05-t501-injob",
+   "lane_services": [
+    {
+     "argv": [
+      "/data1/zli538/paperbc_ada_20261219/b4f/runtime/trackp-gpu-50238e5a/bin/python",
+      "-B",
+      "-m",
+      "b4f_proof_hold",
+      "--port",
+      "18097",
+      "--record",
+      "/data1/zli538/paperbc_ada_20261219/b4f/proofs/proof-05-t501-injob/hold.json"
+     ],
+     "cwd": "/data1/zli538/paperbc_ada_20261219/b4f/proof-code/acf19556caab6169/tools/b4f_proof_hold",
+     "env": {
+      "PYTHONNOUSERSITE": "1",
+      "PYTHONPATH": "/data1/zli538/paperbc_ada_20261219/b4f/proof-code/acf19556caab6169/tools/b4f_proof_hold"
+     },
+     "exe_sha256": "8a652c48c5e74e4d635e9d8d37bb075dab25c336c6b14223b7eb2e3be52171e9",
+     "name": "proofhold",
+     "port": 18097,
+     "ready_path": "/ready",
+     "ready_timeout_s": 240.0,
+     "stop_timeout_s": 15.0,
+     "trees_sha256": {
+      "/data1/zli538/paperbc_ada_20261219/b4f/proof-code/acf19556caab6169/tools/b4f_proof_hold": "fa6b7770a03f1bce3e9e79e69e41839cf5b79710b7b88d31aaba2ce67503942e",
+      "/data1/zli538/paperbc_ada_20261219/b4f/runtime/trackp-gpu-50238e5a/lib/python3.12/site-packages": "53354e84b613821a57a361841adcff4e5d0aaa7845e66d9eb5fa3bf7e2cdc0da"
+     }
+    }
+   ],
+   "placement": "ada_lane",
+   "proof_root": "/data1/zli538/paperbc_ada_20261219/b4f/proofs/proof-05-t501-injob/job",
+   "unit_id": "proof-05-t501-injob"
+  },
+  "plan": {
+   "R": 526.0,
+   "T": 501.0,
+   "disabled_path": "external",
+   "drain_argv": [
+    "/data1/zli538/paperbc_ada_20261219/b4f/runtime/venv-9bb4168/bin/python",
+    "-B",
+    "/data1/zli538/paperbc_ada_20261219/b4f/proof-code/acf19556caab6169/tools/b4f_lane_settle.py",
+    "drain",
+    "--lane-id",
+    "proof-05-t501-injob"
+   ],
+   "job_argv": [
+    "/data1/zli538/paperbc_ada_20261219/b4f/runtime/venv-9bb4168/bin/python",
+    "-B",
+    "/data1/zli538/paperbc_ada_20261219/b4f/proof-code/acf19556caab6169/tools/b4f_job_wrapper.py",
+    "--launch-config",
+    "/data1/zli538/paperbc_ada_20261219/b4f/proofs/proof-05-t501-injob/launch_config.json",
+    "--containment-proof"
+   ],
+   "lane_cgroup": true,
+   "release_argv": [
+    "/data1/zli538/paperbc_ada_20261219/b4f/runtime/venv-9bb4168/bin/python",
+    "-B",
+    "/data1/zli538/paperbc_ada_20261219/b4f/proof-code/acf19556caab6169/tools/b4f_lane_settle.py",
+    "release",
+    "--lane-id",
+    "proof-05-t501-injob",
+    "--unit-id",
+    "proof-05-t501-injob"
+   ],
+   "span": "short_526"
+  },
+  "proof": 5,
+  "registry": "/data1/zli538/paperbc_ada_20261219/b4f/leases",
+  "schema": "b4f_proof_template/v1",
+  "venv": "/data1/zli538/paperbc_ada_20261219/b4f/runtime/trackp-gpu-50238e5a",
+  "wrapper_python": "/data1/zli538/paperbc_ada_20261219/b4f/runtime/venv-9bb4168/bin/python"
+ }
+}
