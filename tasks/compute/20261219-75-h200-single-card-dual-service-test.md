@@ -2379,3 +2379,16 @@ The ruling is `reports/20261219-sci-packets/B4F_PROOF_2B_COTENANT_SCIENCE_RULING
    - for the HTCondor pool, whether its GPU slots are exclusive per job (an HTCondor slot assigns the GPU to one job).
 
    Report the facts. The owner decides the route.
+
+## Addendum 117 · 14:27 CET 20 Dec 2026 · Science REVISE on the missing-data rule. Rewrite the draft to its seven points (CPU only)
+
+The ruling is `reports/20261219-sci-packets/B4F_MISSING_DATA_RULE_SCIENCE_RULING.md`. Replace `MISSING_DATA_RULE_DRAFT.md` with a version that adopts items 1–7 verbatim in substance:
+- the frozen K–P unit roster and spans, before exposure;
+- **whole-span invalidation** on any foreign or unknown occupancy, unattributed memory, monitoring gap or unresolved isolation, decided from the occupancy records before any outcome is read;
+- paired omission across K and P, with no replacement, rerun or reseed;
+- a late detection counts only with affirmative after-endpoint evidence;
+- **a campaign STOP at the first invalid span (m = 0)**, escalated to the owner;
+- before the sample-size freeze, any invalid calibration unit blocks the freeze;
+- the reporting: conditional complete-pair summaries plus worst-case and best-case bounds over all N.
+
+Remove the 10 % threshold. **The 16 MiB tolerance is not approved**: give a measured justification from idle-baseline records, or leave it open. Bind the frozen clock, UUID, cadence, gap definition and idle baseline as fields to fill. Then the Coordinator sends it to Science once. **No GPU work.** The isolation route and the budget are still with the owner.
