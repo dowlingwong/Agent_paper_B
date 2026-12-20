@@ -1,0 +1,14 @@
+{
+ "versions": {
+  "openai": "2.36.0",
+  "langchain-openai": "1.2.1",
+  "httpx": "0.28.1"
+ },
+ "llm.request_timeout": "None",
+ "openai.DEFAULT_TIMEOUT": "Timeout(connect=5.0, read=600, write=600, pool=600)",
+ "root_client.timeout": "None",
+ "root_client.max_retries": 0,
+ "httpx_client.timeout": "Timeout(timeout=None)",
+ "per_request_timeout_extension": "{'connect': None, 'read': None, 'write': None, 'pool': None}",
+ "unbounded": true
+}

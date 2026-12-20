@@ -1,0 +1,51 @@
+Sun Dec 20 15:16:06 UTC 2026
+73dc7262d58c6467de083dd074d75783ab788004
+ M r1/tests/test_b4f_timing_fixtures.py
+ M r1/tests/test_b4f_timing_fixtures_r2.py
+...........................................................s...s........ [  8%]
+............s........................................................... [ 17%]
+........................................................................ [ 25%]
+........................................................................ [ 34%]
+........................................................................ [ 43%]
+........................................................................ [ 51%]
+........................................................................ [ 60%]
+........................................................................ [ 69%]
+........................................................................ [ 77%]
+.........................s...s.......................................... [ 86%]
+........................................................................ [ 95%]
+.........................................                                [100%]
+=============================== warnings summary ===============================
+r1/tests/test_b4f_endpoint.py: 124 warnings
+r1/tests/test_b4f_executor.py: 160 warnings
+r1/tests/test_b4f_option_b_live.py: 3 warnings
+r1/tests/test_b4f_timing_fixtures_r2.py: 1680 warnings
+r1/tests/test_b4f_timing_fixtures.py: 1692 warnings
+  /Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/work-rbc-75-add116/r1/c3/a4_campaign_runner.py:544: DeprecationWarning: This process (pid=3901) is multi-threaded, use of fork() may lead to deadlocks in the child.
+    pid = os.fork()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+============================= slowest 15 durations =============================
+12.52s call     r1/tests/test_b4f_timing_fixtures.py::test_uniform_latency_changes_no_decision[3.0]
+9.91s call     r1/tests/test_b4f_timing_fixtures_r2.py::test_missed_heartbeat_releases_the_unit_through_the_deadman
+9.83s call     r1/tests/test_b4f_containment_f93.py::test_f1_fork_storm_is_killed_to_a_fixpoint_external_alone
+9.30s call     r1/tests/test_b4f_containment.py::test_in_job_path_alone_kills_tree_at_F
+9.27s call     r1/tests/test_b4f_containment.py::test_external_path_alone_kills_hostile_tree_at_F
+9.26s call     r1/tests/test_b4f_containment_f93.py::test_f4_production_job_that_never_arms_path_1_is_stopped_and_not_ok
+9.22s call     r1/tests/test_b4f_containment_f93.py::test_f6_leader_rc_records_the_kill
+8.42s call     r1/tests/test_b4f_timing_fixtures.py::test_uniform_latency_changes_no_decision[1.5]
+6.63s call     r1/tests/test_b4f_timing_fixtures_r2.py::test_one_component_slowed_x3_changes_no_decision[proposer]
+6.56s call     r1/tests/test_b4f_containment.py::test_path1_process_alone_survives_hostile_host[gil]
+6.39s call     r1/tests/test_b4f_containment.py::test_watchdog_deadline_immutable_after_plan_tamper
+6.30s call     r1/tests/test_b4f_containment.py::test_external_path_settles_when_never_admitted
+6.10s call     r1/tests/test_b4f_timing_fixtures_r2.py::test_one_arm_slowed_x3_changes_no_decision_in_any_arm[K]
+5.84s call     r1/tests/test_b4f_timing_fixtures_r2.py::test_one_arm_slowed_x3_changes_no_decision_in_any_arm[P]
+5.56s call     r1/tests/test_b4f_timing_fixtures_r2.py::test_one_component_slowed_x3_changes_no_decision[worker]
+=========================== short test summary info ============================
+SKIPPED [1] r1/tests/test_b4f_containment_cgroup.py:192: needs a delegated, writable cgroup v2 (Ada scope)
+SKIPPED [1] r1/tests/test_b4f_containment_cgroup.py:233: needs a delegated, writable cgroup v2 (Ada scope)
+SKIPPED [1] r1/tests/test_b4f_containment.py:320: F3 membership relies on the host child subreaper (Linux); macOS has none and the middle process exits before a 50 ms snapshot: OPEN on the Mac, to be proven on Linux
+SKIPPED [1] r1/tests/test_b4f_proof_launch.py:351: Linux /proc format check (Ada)
+SKIPPED [1] r1/tests/test_b4f_proof_launch.py:442: ps refused in this sandbox; /proc scan runs on Ada
+828 passed, 5 skipped, 3659 warnings in 319.42s (0:05:19)
+exit 0
+Sun Dec 20 15:21:27 UTC 2026

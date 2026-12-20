@@ -1,0 +1,31 @@
+Sun Dec 20 15:13:22 UTC 2026
+73dc7262d58c6467de083dd074d75783ab788004
+ M r1/tests/test_b4f_timing_fixtures.py
+ M r1/tests/test_b4f_timing_fixtures_r2.py
+..................................................                       [100%]
+=============================== warnings summary ===============================
+r1/tests/test_b4f_timing_fixtures.py: 1692 warnings
+r1/tests/test_b4f_timing_fixtures_r2.py: 1680 warnings
+  /Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/work-rbc-75-add116/r1/c3/a4_campaign_runner.py:544: DeprecationWarning: This process (pid=96832) is multi-threaded, use of fork() may lead to deadlocks in the child.
+    pid = os.fork()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+============================= slowest 15 durations =============================
+9.59s call     r1/tests/test_b4f_timing_fixtures.py::test_uniform_latency_changes_no_decision[3.0]
+9.16s call     r1/tests/test_b4f_timing_fixtures_r2.py::test_missed_heartbeat_releases_the_unit_through_the_deadman
+6.10s call     r1/tests/test_b4f_timing_fixtures.py::test_uniform_latency_changes_no_decision[1.5]
+5.65s call     r1/tests/test_b4f_timing_fixtures_r2.py::test_one_component_slowed_x3_changes_no_decision[proposer]
+5.39s call     r1/tests/test_b4f_timing_fixtures_r2.py::test_one_component_slowed_x3_changes_no_decision[worker]
+5.10s call     r1/tests/test_b4f_timing_fixtures_r2.py::test_one_arm_slowed_x3_changes_no_decision_in_any_arm[P]
+4.64s call     r1/tests/test_b4f_timing_fixtures_r2.py::test_one_arm_slowed_x3_changes_no_decision_in_any_arm[K]
+4.20s call     r1/tests/test_b4f_timing_fixtures.py::test_stalled_proposer_and_sidecar_calls_change_no_decision
+4.19s call     r1/tests/test_b4f_timing_fixtures_r2.py::test_one_arm_slowed_x3_changes_no_decision_in_any_arm[X]
+4.17s call     r1/tests/test_b4f_timing_fixtures_r2.py::test_one_arm_slowed_x3_changes_no_decision_in_any_arm[L]
+3.89s call     r1/tests/test_b4f_timing_fixtures_r2.py::test_one_component_slowed_x3_changes_no_decision[sidecar]
+3.67s call     r1/tests/test_b4f_timing_fixtures_r2.py::test_search_run_limit_boundary[1.5-True]
+3.20s call     r1/tests/test_b4f_timing_fixtures.py::test_search_run_over_the_run_limit_stops_that_arm[L]
+3.18s call     r1/tests/test_b4f_timing_fixtures_r2.py::test_search_run_limit_boundary[0.5-False]
+2.86s call     r1/tests/test_b4f_timing_fixtures_r2.py::test_refused_retry_ends_only_that_arm_as_transport_loss[P]
+50 passed, 3372 warnings in 159.73s (0:02:39)
+exit 0
+Sun Dec 20 15:16:02 UTC 2026
