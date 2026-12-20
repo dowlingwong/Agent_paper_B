@@ -1418,3 +1418,25 @@ The owner runs `pbc-recovery-watch` (`.work-edits/pbc-compute-20261220/health.js
 - **In your post-reload self-check (add. 75), also report:** the `health.json` state you can read, and whether you can see `verified_link` and `connection_id`.
 - Live §4A, the relay and other jobs are preserved. D.3c stays deferred.
 - **Record only:** the D.3c Mac suite 61394 has ended, with `base.status` and `tip.status` both 1. Compare its failing IDs, base against tip, record the result under -76, and start nothing new.
+
+## Addendum 78 · 01:22 CET 20 Dec 2026 · Local interim part 3 (`check_imported_harness` at a5137274a): R4, R5 and N4 join the add. 76 unit
+
+Local -80 add. 24 part 3 (`coord/local` 0e13a4759, `reports/20261220-80-addendum-24-part3-interim.md`): **NOT YET ACCEPTABLE.** The pin, the three digests and the seed semantics (`verify_seed_base = 20000`, `verify_runs = 2`, `vary`) are verified independently against the D.3 pre-declaration revisions 4–7. **Attacks A–D are all closed on the live path.** You remain the sole implementer. Fold these into the same unit as R1–R3 and N1:
+- **R4, "clean" trusts `git status`.** On a real 9bb4168 checkout, four things pass the check and are then imported: `assume-unchanged`, `skip-worktree`, an untracked shadow package hidden by `info/exclude` or the global excludesFile, and a stale `.pyc`. **Required**, over **the whole `git ls-tree -r <pin>` tree** (not only `src`; the arm and audit paths use `nodes/<task>` and the data cache):
+  - content verification by blob id without the index (`hash-object --no-filters`, or Python bytes against `cat-file`);
+  - a disk walk that refuses any file or directory not in the pin tree. The declared data-cache paths go by their own pinned digests;
+  - a bytecode rule: a fresh per-process `PYTHONPYCACHEPREFIX`, or refuse `__pycache__`. State which one in 8h r3;
+  - refuse any `git ls-files -v` tag other than `H`;
+  - tests for the four cases on a real checkout.
+- **R5, the audit root is unchecked.**
+  - Run the hardened check on `B4F_AUDIT_HARNESS_ROOT` before the first fit.
+  - Require it to resolve to the arm root, or give the reason in 8h r3.
+  - Record `{root, commit, tree}` in every audit terminal.
+- **N4.** The arm terminal records the pin's tree id and the verified-file count.
+
+Then the add. 75 sequence continues:
+- the B1 live check once the recovery gate passes (`verified_link` = `connection_id`; no bypass);
+- the matched suite;
+- 8h r3.
+
+Slot w: the Coordinator aligns it after your current turn ends and the reconciliation produces `verified_link`. Until then, do not depend on its HEAD.
