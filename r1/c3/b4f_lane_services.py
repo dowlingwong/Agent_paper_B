@@ -285,6 +285,23 @@ def _production_rules(spec: Mapping[str, Any]) -> None:
             if flag in _LLAMA_MODEL_FLAGS or flag.startswith(_LLAMA_MODEL_PREFIXES):
                 raise LaneServiceError(f"{name}: llama-server model-loading flag {flag!r} is refused; "
                                        "only the single bound -m is admitted")
+        # add. 93 C12 (a): the pinned build's RUNPATH has an empty element (= the cwd), so the cwd is the
+        # build's bin/ (the directory of argv[0]), and every shared library there (libllama*, libggml*,
+        # libggml-cuda*, libmtmd* ...) is bound in files_sha256 and verified at start.
+        bindir = os.path.dirname(argv[0])
+        if spec["cwd"] != bindir:
+            raise LaneServiceError(f"{name}: llama-server cwd must be the build's bin/ {bindir!r} (C12)")
+        try:
+            libs = sorted(e for e in os.listdir(bindir)
+                          if e.startswith("lib") and (".so" in e or e.endswith(".dylib")))
+        except OSError as exc:
+            raise LaneServiceError(f"{name}: the build's bin/ {bindir} is unreadable: {exc}") from exc
+        if not any(e.startswith("libllama") for e in libs) or not any(e.startswith("libggml") for e in libs):
+            raise LaneServiceError(f"{name}: expected the build's libllama*/libggml* libraries in {bindir} (C12)")
+        unbound = [e for e in libs if os.path.join(bindir, e) not in spec["files_sha256"]]
+        if unbound:
+            raise LaneServiceError(f"{name}: llama-server libraries in bin/ not bound in files_sha256: "
+                                   f"{', '.join(unbound)} (C12)")
         return
     if exe.startswith("python"):  # S2: venv, cwd, PYTHONPATH into the verified tree
         module = _flag_value(argv, "-m")

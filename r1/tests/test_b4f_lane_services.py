@@ -748,37 +748,60 @@ def test_s2c_start_refuses_a_forbidden_inherited_name_before_any_spawn(tmp_path,
     assert not _port_open(spec["port"])
 
 
+LLAMA_LIBS =("libllama.so", "libggml.so", "libggml-base.so", "libggml-cuda.so", "libmtmd.so")
+
+
+def _llama_build(tmp_path):
+    """A fixture llama.cpp build: bin/llama-server plus its shared libraries (add. 93 C12)."""
+    exe = tmp_path / "bin" / "llama-server"
+    exe.parent.mkdir()
+    exe.write_text("#!/bin/sh\nexit 3\n")
+    exe.chmod(0o755)
+    for lib in LLAMA_LIBS:
+        (exe.parent / lib).write_bytes(lib.encode())
+    model = tmp_path / "model.gguf"
+    model.write_bytes(b"GGUF fixture bytes")
+    import hashlib
+    files = {str(model): LS.file_sha256(model)}
+    files.update({str(exe.parent / lib): LS.file_sha256(exe.parent / lib) for lib in LLAMA_LIBS})
+    spec = {"name": "proposer", "argv": [str(exe), "-m", str(model), "--port", "18097"], "port": _free_port(),
+            "ready_path": "/health", "exe_sha256": hashlib.sha256(exe.read_bytes()).hexdigest(),
+            "cwd": str(exe.parent), "files_sha256": files}
+    return exe, model, spec
+
+
 @pytest.mark.parametrize("extra", [["--model", "/m2.gguf"], ["-hf", "org/repo"], ["-mu", "http://x"],
                                    ["--lora", "/a.gguf"], ["-md", "/d.gguf"], ["--model-draft=/d.gguf"],
                                    ["--mmproj", "/p.gguf"], ["--hf-file", "f"], ["-m", "/m2.gguf"],
                                    ["--rpc", "10.0.0.2:50052"], ["--rpc=10.0.0.2:50052"]])  # add. 90 N12
 def test_s3a_llama_server_refuses_every_other_model_flag(tmp_path, extra):
-    exe = tmp_path / "bin" / "llama-server"
-    exe.parent.mkdir()
-    exe.write_text("#!/bin/sh\nexit 3\n")
-    exe.chmod(0o755)
-    model = tmp_path / "model.gguf"
-    model.write_bytes(b"GGUF fixture bytes")
-    import hashlib
-    spec = {"name": "proposer", "argv": [str(exe), "-m", str(model), "--port", "18097"], "port": _free_port(),
-            "ready_path": "/health", "exe_sha256": hashlib.sha256(exe.read_bytes()).hexdigest(),
-            "files_sha256": {str(model): LS.file_sha256(model)}}
+    exe, model, spec = _llama_build(tmp_path)
     LS.validate_specs([spec], production=True)
     with pytest.raises(LS.LaneServiceError):
         LS.validate_specs([dict(spec, argv=spec["argv"] + extra)], production=True)
 
 
+def test_c12_llama_server_cwd_is_bin_and_every_library_is_bound(tmp_path):
+    exe, model, spec = _llama_build(tmp_path)
+    LS.validate_specs([spec], production=True)
+    for bad_cwd in (None, str(tmp_path)):
+        with pytest.raises(LS.LaneServiceError, match="cwd must be the build's bin/"):
+            LS.validate_specs([dict(spec, cwd=bad_cwd)], production=True)
+    for lib in LLAMA_LIBS:
+        files = {k: v for k, v in spec["files_sha256"].items() if not k.endswith("/" + lib)}
+        with pytest.raises(LS.LaneServiceError, match=lib.replace(".", r"\.")):
+            LS.validate_specs([dict(spec, files_sha256=files)], production=True)
+    (exe.parent / "libextra.so.1").write_bytes(b"x")  # a new library in bin/ must be bound too
+    with pytest.raises(LS.LaneServiceError, match="libextra"):
+        LS.validate_specs([spec], production=True)
+    for lib in LLAMA_LIBS + ("libextra.so.1",):
+        (exe.parent / lib).unlink()
+    with pytest.raises(LS.LaneServiceError, match="libllama"):
+        LS.validate_specs([spec], production=True)
+
+
 def test_s3_llama_server_binds_its_model_file(tmp_path, bound_env):
-    exe = tmp_path / "bin" / "llama-server"
-    exe.parent.mkdir()
-    exe.write_text("#!/bin/sh\nexit 3\n")
-    exe.chmod(0o755)
-    model = tmp_path / "model.gguf"
-    model.write_bytes(b"GGUF fixture bytes")
-    import hashlib
-    spec = {"name": "proposer", "argv": [str(exe), "-m", str(model), "--port", "18097"], "port": _free_port(),
-            "ready_path": "/health", "exe_sha256": hashlib.sha256(exe.read_bytes()).hexdigest(),
-            "files_sha256": {str(model): LS.file_sha256(model)}}
+    exe, model, spec = _llama_build(tmp_path)
     LS.validate_specs([spec], production=True)
     with pytest.raises(LS.LaneServiceError, match="-m model"):
         LS.validate_specs([dict(spec, files_sha256={})], production=True)
