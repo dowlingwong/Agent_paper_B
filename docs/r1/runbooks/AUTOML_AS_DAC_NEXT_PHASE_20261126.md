@@ -132,6 +132,22 @@ per campaign on that one configuration. Freeze `N = 7 × min(52, floor(260 / (30
 exposure. This reserves 10% over the projected cost of four campaigns per start. Require two or
 more starts per task or return to design review. Keep the primary comparison descriptive at every N.
 
+**20 Dec · B4F-SEGMENT-20 (owner).** The [decision](https://github.com/dowlingwong/Agent_paper_B/blob/6cf63df27a7c4753469a8752b48862970c16fc00/reports/20261220-owner/OWNER_DECISION_B4F_SEGMENT_20.md) applies to development work only. It releases no changed protocol and no shared GPU production run.
+
+- **Primary.** Keep the equal-task paired audited terminal gain K − P: four arms on matched starts, seven tasks, shared audit seeds, and every decision, proposal, worker, token, retry and scoring rule. 20 runs, 80 calls and 1,024 proposal tokens are ceilings; never pad calls.
+- **Endpoints and proofs are separate.** Scientific endpoints are kept apart from the containment and timing proofs in the runbook, the code paths and the reports. Timing proofs keep their hard deadlines. Elapsed time or a partial trajectory is never read as scientific gain.
+- **Clocks.** The 3,600 held-GPU-second watchdog and the 600 s worker cutoff are traced and fixed separately, with which clocks include waiting, acquisition, teardown, audit and retries. Finite stop, release, settlement and total-liability limits stay. A resume cannot reset allowances or hide a timeout. The worker limit is not silently relaxed, and failure semantics do not change.
+- **Decision-boundary checkpoint (priority).**
+  - **Pause:** only after an entire decision is durably committed, with no pending send, worker, update or audit.
+  - **Atomic checkpoint:** all identity, the context and history, search and selector state, random streams, caches or a verified reconstruction, pending IDs, counters, charges, audit and STOP state.
+  - **Resume:** release our own resources, reconcile once, and resume only the next uncommitted decision. A completed operation is never replayed.
+  - **When unsure:** STOP and reconcile on ambiguity, corruption, stale identity or conflicting ownership. A terminal STOP is never overridden.
+  - **Trigger:** prospective and outcome-independent.
+  - **What it cannot fix:** mid-decision interference that changes an outcome cannot be repaired by rolling the decision back.
+- **GPU use.** Exclusive GPU use only for timing-dependent tests. Scientific stages need demonstrated insensitivity, site permission, headroom, safe yielding and owned-only cleanup under B4F-SHARE-1. The current isolation rules stay until the amended stages are verified.
+- **Evaluation.** First on released, unsealed CPU fixtures: uninterrupted versus fresh-process split runs for K, P, L and X with identical inputs and seeds, covering pauses, boundaries, slowdown, duplicate resume, interrupted writes, in-flight loss, deadline, OOM, audit and STOP. Report the first divergence, missingness, incremental costs, negative tests and order effects. Independent technical review and Science review come before any execution change. CPU agreement alone does not prove GPU equivalence.
+- **Assignments.** Local -83 (checkpoint), Compute -75 add. 133 (clocks, alongside add. 132), Science `20261220-4f-segment-checkpoint-criteria`. No GPU release, additional spending, Ada contact, reservation or new GPU proof. The 01c/02c IDs, old results, caps, §4A and D.3c are unchanged.
+
 #### B D.3c recovery
 
 Retain the [prior Linux STOP](https://github.com/dowlingwong/Agent_paper_B/blob/10d9b4a3f0e2641b83940f73ce5fedf4100b6c08/reports/20261215-10-linux-receipts-b-stop.md).
