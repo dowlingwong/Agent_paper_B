@@ -1,0 +1,16 @@
+b089cd76f50d3033742b83ac0113887c0946d5a550b2261457e0164e23aa1aaf  /Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/work-rbc-75-add149/rehearsal/job/b4f_a100q_probe.py
+mode entry rc 3
+E1  
+DEADMAN-armed  
+E4  
+G0 HOLD ["procfs UUID None != machine-ad UUID 'GPU-adfd71c5-0000-1111-2222-333344445555'", 'assigned node None not present']
+EXIT  
+mode vacate rc 3
+E1  
+DEADMAN-armed  
+E4  
+G0 HOLD ["procfs UUID None != machine-ad UUID 'GPU-adfd71c5-0000-1111-2222-333344445555'", 'assigned node None not present']
+EXIT  
+noclaim rc 3
+E1 
+EXIT no JobCurrentStartDate: the dead-man cannot be anchored; no GPU library loaded

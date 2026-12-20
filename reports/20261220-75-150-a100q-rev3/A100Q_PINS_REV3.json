@@ -1,0 +1,59 @@
+{
+ "billable_bound": {
+  "interval_break_even_s": 120,
+  "layer_order_ok": true,
+  "margin_s": 60,
+  "phases": {
+   "hold_after_s": 540,
+   "periodic_interval_s": 60,
+   "transfer_out_s": 30,
+   "vacate_s": 30
+  },
+  "reserve_gpu_s": 720,
+  "within": true,
+  "worst_gpu_s": 660
+ },
+ "check_ad": {
+  "a100q-01-entry": [],
+  "a100q-02-vacate": []
+ },
+ "image": "ghcr.io/dowlingwong/r1-htc-gpu@sha256:49dd9900e0bbb004fe1f45573583cf0cffeb9fe3d98f0ef6d3aa16fb4fe75949",
+ "jobs_module_sha256": "9c07c876aaf3bc3478059f2549aecd37aa5f3e2e58eeb0f7f82862ec925a9310",
+ "layer_map": {
+  "clock": "seconds after JobCurrentStartDate",
+  "inputs": {
+   "periodic_interval_s": 60,
+   "reserve_s": 720,
+   "transfer_in_bound_s": 300,
+   "transfer_out_s": 30,
+   "vacate_s": 30
+  },
+  "layer1_deadman": {
+   "ends_by": 510,
+   "fires_at": 480
+  },
+  "layer2_allowed_job_duration": {
+   "earliest": 510,
+   "latest": 810
+  },
+  "layer3_periodic_hold": {
+   "raised_in": [
+    540,
+    600
+   ],
+   "removed_by": 660
+  },
+  "layer4_request_walltime": {
+   "clock_assumed": "claim (earliest reading)",
+   "value": 720
+  },
+  "violations": []
+ },
+ "probe_sha256": "b089cd76f50d3033742b83ac0113887c0946d5a550b2261457e0164e23aa1aaf",
+ "python": "/opt/r1/envs/trackp/bin/python",
+ "record_rev": 3,
+ "submit_sha256": {
+  "a100q-01-entry": "85047a51a1d30ce5c7f2ee689316520919295cb4450bb2b1e202613690ec50eb",
+  "a100q-02-vacate": "ee9d8573219db36ee78fe3b548e7b3101ac7f8afe78df6f8c72fe9f22bd20384"
+ }
+}
