@@ -2410,3 +2410,13 @@ The ruling is `reports/20261219-sci-packets/B4F_MISSING_DATA_RULE_R2_SCIENCE_RUL
    A clean poll alone is not enough. Uncertain overlap → whole-span invalidation, dependency propagation, paired omission and the first-invalid-span STOP.
 
 The Coordinator sends rev 3 to Science for a recheck of these two amendments only. No GPU work.
+
+## Addendum 119 · 14:35 CET 20 Dec 2026 · Local NOT ACCEPT on the occupancy code at 3ad517e9c (F1–F4). Fix in the same turn as add. 118, CPU only
+
+Local -80 add. 41 is `coord/local` 5508cd649, `reports/20261220-80-add41-occupancy-review.md`. Each finding has a FINDING test in `test_local_80_add41_occupancy.py`.
+- **F1:** pid reuse by another user produces a false `foreign` class and a false `own_resources_released`. Bound it with an uptime or monotonic tick read immediately before the compute-apps query, as Local specifies.
+- **F2:** the rule trusts the monitor's own gap records. A crashed and restarted monitor appending to the same file must be detected. Make Local's three-part fix.
+- **F3:** gap detection must run on the monotonic clock, not the wall clock.
+- **F4:** uncertain overlap at the interval edges must be invalidated. Include the bracketing samples, the last before `a` and the first after `b`. This also matches Science's rev 2 amendment 2.
+
+Fix all four, make Local's FINDING tests pass, and run the full b4f suite. Commit together with rev 3 of the missing-data rule (add. 118). No GPU work. The Coordinator then sends the code to Local for one re-check and rev 3 to Science.
