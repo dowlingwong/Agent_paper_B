@@ -2353,3 +2353,29 @@ Ledger: 3,233.254 GPU-s charged; 63,018.746 GPU-s of the increment left.
 - Write down how the pinned probe could attribute processes, contexts and memory on the bound UUID to our cgroup or start identities versus foreign ones, using `nvidia-smi --query-compute-apps` (pid, used memory) mapped through `/proc/<pid>/cgroup` where it is readable.
 - State what is **not** observable for another user's pids, such as unreadable `/proc` entries.
 - No code change until the ruling, then Local reviews.
+
+## Addendum 116 · 14:09 CET 20 Dec 2026 · Science ESCALATE on 2b: a fresh 2b, whole-card criteria kept, enforceable GPU isolation required. Owner decisions pending. Build the monitoring now (CPU only)
+
+The ruling is `reports/20261219-sci-packets/B4F_PROOF_2B_COTENANT_SCIENCE_RULING.md`.
+- 1b's PASS stands. 2b's FAIL and STOP stand, and a **fresh** external-alone proof at T 95 / R 120 is required under a new identity. Its marker, evidence and debit are kept.
+- **The whole-card drain, the release, the settlement and post-release idle stay binding.**
+- **Enforceable, representative GPU isolation** is required for the whole proof and production interval. That means administrator or scheduler isolation, or an equivalently isolated placement with its bindings revalidated. Entry probes and polling alone are not enough.
+- The Coordinator is escalating the isolation question, the fresh attempt and the **89.254 GPU-s shortfall** to the owner.
+
+**No GPU submission until the owner decides.**
+
+**Build now, CPU only, for Local's review:**
+1. **The owned-resource diagnostic** (ruling item 2). It binds the UUID, process start identities, the cgroup, descendants, CUDA contexts and memory, and requires a positive reconciliation of ownership. **Unknown occupancy fails closed.** It is **diagnostic only**: it never turns a whole-card failure into a pass.
+2. **A continuous occupancy monitor** (item 3) for the bound UUID over the whole interval, at ≤ 1 s cadence (NVML / `nvidia-smi --query-compute-apps`). It must be privacy-preserving: record counts, memory and our own pids only, and never foreign user names or command lines. It records monitoring gaps.
+   - It is **independent of both containment paths** and must never help a path obtain a pass.
+3. **A foreign-occupancy rule** (item 4). On foreign or unresolved occupancy during a timing-relevant interval:
+   - stop useful work safely, with bounded cleanup of our own resources only;
+   - invalidate the timing observation and keep the incident;
+   - never signal or wait on foreign work;
+   - draft a **prospectively fixed, symmetric missing-data rule** for the affected comparisons, for Science. There is no automatic replacement and no selective exclusion.
+4. A read-only check of the **isolation options**, with no privileged change:
+   - the current compute mode of cards 4–7 (`nvidia-smi -q -d COMPUTE`);
+   - whether our uid could set it (it almost certainly needs root);
+   - for the HTCondor pool, whether its GPU slots are exclusive per job (an HTCondor slot assigns the GPU to one job).
+
+   Report the facts. The owner decides the route.
