@@ -32,6 +32,8 @@ This section and the section "Queue 16 Dec" supersede every order, hold and sign
 Priorities: P0 = Paper B evidence, L1, M1, LeadingOnes, §4A, manuscript. P1 = outer-selection follow-up, M2, M3 pilot, Paper C low-cost CPU. P2 = D.3c and other extensions. If one large new experiment fits, it is §4A.
 All cards dated before 16 Dec are historical unless named above.
 
+**20 Dec 18:21 — Writer 2629b2b82 (B decision comparisons, Figure 4 panels, corrected score sign; manuscript eef489279) → Local -82 evidence check (new numbers). Compute -75 add. 129/130 in progress (no commit since 17:29; within the 60-min rule).** Handled tips: compute 5b5f06270, local 9b8dd48f5, writer 2629b2b82, infra 2178fc281.
+
 **20 Dec 17:51 — Local 9b8dd48f5: ladder/controller at 2b14dd15f NOT ACCEPT (inactive code; L1, L2 settle deadline; C1 respawn of running start; C2 STOP ignored by supervise/close_span; C3 leader-only kill confirmation; C4 first-cause ordering; C5 scorable after unit error; C6 audit-guard STOP invisible; C7 _isolated_only too broad; G1 no fsync; D1 damaged journal crash). Compute -75 add. 130 (fix with add. 129 code items, then one Ada CPU-only A/S/δ run).** Handled tips: compute 5b5f06270, local 9b8dd48f5, writer b84fa3595, infra 2178fc281.
 
 **20 Dec 17:33 — Writer b84fa3595 (BC-WRITE-20 follow-up, prose only): Coordinator Tier D check at merge (finite verification arithmetic matches ESYN_VERIFICATION_VALUE_20261129; no new result; N1 scratch moved; N2 overlap recorded as author decision). PUBLISHED: paper_B_manuscript main → 6696f5a6f (FF); research main 84968f5f8 (merge 09e7cad58; pin → 6696f5a6f). Writer standing card continues.** Handled tips: compute 5b5f06270, local 3b4de86d6, writer b84fa3595, infra 2178fc281.
