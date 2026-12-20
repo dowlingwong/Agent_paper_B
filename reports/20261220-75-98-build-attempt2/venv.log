@@ -1,0 +1,3 @@
+Using CPython 3.12.10 interpreter at: /home/zli538/.local/share/uv/python/cpython-3.12.10-linux-x86_64-gnu/bin/python3.12
+Creating virtual environment at: /data1/zli538/paperbc_ada_20261219/b4f/runtime/trackp-gpu-50238e5a
+Activate with: source /data1/zli538/paperbc_ada_20261219/b4f/runtime/trackp-gpu-50238e5a/bin/activate

@@ -1,0 +1,2 @@
+torch==2.6.0+cu124 \
+    --hash=sha256:a393b506844035c0dac2f30ea8478c343b8e95a429f06f3b3cadfc7f53adb597
