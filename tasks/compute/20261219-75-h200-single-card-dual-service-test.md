@@ -2420,3 +2420,30 @@ Local -80 add. 41 is `coord/local` 5508cd649, `reports/20261220-80-add41-occupan
 - **F4:** uncertain overlap at the interval edges must be invalidated. Include the bracketing samples, the last before `a` and the first after `b`. This also matches Science's rev 2 amendment 2.
 
 Fix all four, make Local's FINDING tests pass, and run the full b4f suite. Commit together with rev 3 of the missing-data rule (add. 118). No GPU work. The Coordinator then sends the code to Local for one re-check and rev 3 to Science.
+
+## Addendum 120 · 14:39 CET 20 Dec 2026 · OWNER DECISION B4F-2B-180: +180 GPU-s, one fresh 2b as `proof-02c-t95-external`, verified exclusive scheduling (HTCondor first)
+
+Recorded in `reports/20261220-owner/OWNER_DECISION_B4F_2B_180.md`. Read it in full.
+
+1. **Ledger:** add **exactly 180 GPU-s once**: the cap goes from 64.012778 to **64.062778 GPU-h**; the increment from 63,228 to **63,408 GPU-s**; increment left **63,198.746 GPU-s**. Commit the ledger line once, citing B4F-2B-180. Reconcile current availability before committing any resource.
+2. **Retry ID:** `proof-02c-t95-external` is the **only** new attempt for the external-alone T 95 / R 120 proof. 1b PASS stands. 2b's FAIL/STOP, evidence, marker and debit stay as they are. Before any use:
+   - reconcile jobs, leases, receipts and pending intents;
+   - render a new template for the 02c tag on the chosen placement.
+
+   No automatic replay. A failure is a STOP back to the owner.
+3. **Isolation, read-only, no privileged change, never touching other users or their processes:**
+   - **(a) HTCondor first.** From a host you can reach without a new route, run read-only `condor_config_val` / `condor_status -l` queries on the GPU execute nodes for:
+     - `STARTER_HIDE_GPU_DEVICES`, `ENVIRONMENT_FOR_AssignedGPUs` and cgroup device control (`CGROUP_*`, `USE_PID_NAMESPACES`);
+     - the slot type (static, partitionable or dynamic) and whether GPUs are claimed exclusively;
+     - **whether a non-HTCondor local user can use a slot's GPU**, the deepthought2 case from survey `0af2f6564`, and on which nodes it applies, e.g. dedicated TOpAS worker nodes with no interactive logins;
+     - handback, i.e. what happens to the GPU between the end of a job and the next claim;
+     - the card types (L40S / A100) with their driver and CUDA versions.
+   - **(b)** If HTCondor cannot give full-duration exclusivity on representative hardware, report what an **equivalently verified exclusive reservation** would need. For example, an administrator-set `EXCLUSIVE_PROCESS` card on Ada: list exactly what the Coordinator would put to the owner. Do not contact any administrator.
+   - **(c)** For any candidate, list the affected bindings that need revalidation: hardware, driver and CUDA, the runtime image and sidecar, the busy probe, cgroup delegation, the containment paths, the 1b evidence carry-over, and the R/T timing.
+   - **(d)** No shared fallback. If no route has a feasible isolation, report that.
+
+**Unchanged:**
+- Add. 118 (missing-data rule rev 3, now with Science) and add. 119 (Local F1–F4) continue, CPU only.
+- 3b–6b stay held. §4A is protected: no change to its jobs, hosts or queue position.
+
+Commit the facts in one report and end the turn. The Coordinator decides the route with Science and Local and issues `proof-2c.txt` only after exclusivity is verified.
