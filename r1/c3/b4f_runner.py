@@ -59,10 +59,12 @@ PINNED_LAUNCH_HOOKS = {
 }
 # The stage-record code hash of the module that defines each pinned hook.
 # Updated with the stage record at revision 8e; candidate for stage record 8h r3
-# (compute/20261219-75 addendum 68: option-(b) manager and worker accounting). The 8e value
-# 41d68e8bd864257a1b5939c39cdc87e6537b3fda90598336c53c219aaa15607b is historical.
+# (compute/20261219-75 addendum 68: option-(b) manager and worker accounting; addendum 75:
+# launch-path check_imported_harness). Historical, not used: the 8e value
+# 41d68e8bd864257a1b5939c39cdc87e6537b3fda90598336c53c219aaa15607b and the add. 68 value
+# ae158f3f9090632b4c21bbdefe853e9d423c926b7c57ff8caebe55b16f0cb3cb.
 PINNED_EXECUTOR_MODULE_SHA256 = (
-    "ae158f3f9090632b4c21bbdefe853e9d423c926b7c57ff8caebe55b16f0cb3cb")
+    "0b18c777ec4b2206ea6bd7a98a20b8a09e3ec6f4e3b2c4b857ab12b9fda9a110")
 PINNED_LAUNCH_HOOK_IDENTITIES = {
     "arm_executor": {
         "spec": PRODUCTION_ARM_EXECUTOR,

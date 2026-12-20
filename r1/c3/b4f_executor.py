@@ -75,6 +75,99 @@ class B4FExecutorError(RuntimeError):
     """A §4F executor input or launch binding was refused."""
 
 
+class B4FHarnessRefusal(B4FExecutorError):
+    """The harness this process actually imported is not the pinned, clean §4F harness."""
+
+
+# compute/20261219-75 addendum 75 (B3 revision, candidate for stage record 8h r3):
+# the §4F launch path checks the harness root it actually imported.  One root
+# supplies run_real_campaign, the manager and the client; it must be a clean git
+# checkout of the D.3 manifest pin (adapter.HARNESS_PIN, R1-D3-VERIFY-SEED) and
+# the three files the B3 overlays bind must have these exact bytes.
+B4F_HARNESS_COMMIT = "9bb416805175149eb87b71f28d77530572aa4bce"
+B4F_HARNESS_FILES = {
+    "autoresearch.llm.langchain_client": (
+        "src/autoresearch/llm/langchain_client.py",
+        "307352c9a0efff16d23b03f8aad54e410381fff2d1e1dc442517e2c96855b618"),
+    "autoresearch.manager.langgraph_manager": (
+        "src/autoresearch/manager/langgraph_manager.py",
+        "a71b7a52f7e47ebedc58f96bc7b5497d9e77be851f801a9d2564776aa8718297"),
+    "autoresearch.control_plane.campaign": (
+        "src/autoresearch/control_plane/campaign.py",
+        "c00b884e94573636059cddfc07bac7f64e439e36c81ba8a5bd26fd2cda3ad7cc"),
+}
+
+
+def _harness_git(root: Path, *args: str) -> str:
+    """Run git in the harness root with every inherited GIT_* override removed."""
+    env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+    env["GIT_OPTIONAL_LOCKS"] = "0"
+    try:
+        out = subprocess.run(["git", "-C", str(root), *args], capture_output=True,
+                             text=True, check=True, env=env, timeout=60)
+    except (OSError, subprocess.SubprocessError) as exc:
+        raise B4FHarnessRefusal(f"harness root {root} is not a readable git checkout: {exc}") from exc
+    return out.stdout
+
+
+def check_imported_harness(d3_manifest: Any, *, harness_root: str | Path | None,
+                           expected_commit: str = B4F_HARNESS_COMMIT,
+                           expected_files: Mapping[str, tuple[str, str]] | None = None,
+                           imported_root: str | Path | None = None) -> dict[str, Any]:
+    """Refuse unless the actually imported harness is the pinned, clean §4F harness.
+
+    Checks, in order: ``AR_HARNESS_ROOT`` is set and resolves to the root the
+    adapter imported (``adapter.HARNESS``); the executor config ``harness_root``
+    resolves to the same root; the D.3 manifest ``harness_commit`` is the pin;
+    each bound module is loaded from that root and has the pinned SHA-256; the
+    root is the top level of its own git checkout, its HEAD is the pin, and
+    ``git status`` (tracked and untracked, ignored files excepted) is empty.
+    Returns the observed record for the arm terminal.
+    """
+    files = dict(B4F_HARNESS_FILES if expected_files is None else expected_files)
+    root = Path(A.HARNESS if imported_root is None else imported_root).resolve()
+    env_root = os.environ.get("AR_HARNESS_ROOT")
+    if not env_root:
+        raise B4FHarnessRefusal("AR_HARNESS_ROOT is not set; the imported harness root is unbound")
+    if Path(env_root).resolve() != root:
+        raise B4FHarnessRefusal(
+            f"AR_HARNESS_ROOT {Path(env_root).resolve()} is not the imported harness root {root}")
+    if harness_root is None or Path(harness_root).resolve() != root:
+        raise B4FHarnessRefusal(
+            f"executor_config.harness_root {harness_root!r} is not the imported harness root {root}")
+    manifest_commit = str(getattr(d3_manifest, "harness_commit", "") or "")
+    if manifest_commit != expected_commit:
+        raise B4FHarnessRefusal(
+            f"D.3 manifest harness_commit {manifest_commit!r} is not the pin {expected_commit}")
+    digests: dict[str, str] = {}
+    for module_name, (rel, want) in sorted(files.items()):
+        try:
+            module = importlib.import_module(module_name)
+        except Exception as exc:  # noqa: BLE001 - any import failure is a refusal
+            raise B4FHarnessRefusal(f"harness module {module_name} cannot be imported: {exc}") from exc
+        loaded = Path(getattr(module, "__file__", "") or "").resolve()
+        if loaded != (root / rel).resolve():
+            raise B4FHarnessRefusal(
+                f"harness module {module_name} was loaded from {loaded}, not {root / rel}")
+        got = hashlib.sha256(loaded.read_bytes()).hexdigest()
+        if got != want:
+            raise B4FHarnessRefusal(f"harness file {rel} sha256 {got} is not the pinned {want}")
+        digests[rel] = got
+    top = _harness_git(root, "rev-parse", "--show-toplevel").strip()
+    if not top or Path(top).resolve() != root:
+        raise B4FHarnessRefusal(f"harness root {root} is not the top level of its git checkout ({top!r})")
+    head = _harness_git(root, "rev-parse", "--verify", "HEAD^{commit}").strip()
+    if head != expected_commit:
+        raise B4FHarnessRefusal(f"harness checkout HEAD {head!r} is not the pin {expected_commit}")
+    status = _harness_git(root, "status", "--porcelain=v1", "--untracked-files=all",
+                          "--ignore-submodules=none")
+    if status.strip():
+        first = status.strip().splitlines()[0]
+        raise B4FHarnessRefusal(f"harness checkout {root} is not clean (first entry: {first!r})")
+    return {"root": str(root), "commit": head, "dirty": False,
+            "manifest_harness_commit": manifest_commit, "file_sha256": digests}
+
+
 class _B4FLimitedPrior:
     """Charge each sidecar forecast to the campaign's B4FCampaignLimits cap."""
 
@@ -796,6 +889,9 @@ def arm_executor(*, campaign_id: str, arm: str, index: int, attempt_id: str,
         raise B4FExecutorError(f"arm {arm} is outside roster arm_order")
     harness = Path(cfg.get("harness_root") or A.REPO)
     d3_manifest = _load_d3_manifest(cfg, harness)
+    # Launch path (addendum 75): refuse before any consumer write, sidecar,
+    # manager or worker unless the imported harness is the pinned clean root.
+    harness_record = check_imported_harness(d3_manifest, harness_root=cfg.get("harness_root"))
     _validate_proposer_reset(cfg, roster_row)
     routing_full, routes = _routing(cfg, refit_guard)
     task = str(roster_row["task"])
@@ -966,6 +1062,7 @@ def arm_executor(*, campaign_id: str, arm: str, index: int, attempt_id: str,
         "limits": limits.snapshot() if limits is not None and hasattr(limits, "snapshot") else None,
         "worker_accounting": worker_accounting,
         "proposal_calls": proposal_calls,
+        "harness": harness_record,
         "divergent_runs": divergent,
         "history_entries": len(validated_entries),
         "history_sha256": _sha256_file(history_path),
