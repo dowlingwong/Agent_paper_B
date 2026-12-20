@@ -1,0 +1,49 @@
+#!/bin/zsh
+# Assemble the -80 add. 38/39/40 verdict onto origin/coord/local with a private index (worktree index untouched).
+set -eu
+W=/Users/wongdowling/Documents/agent_paper_B-workers/local
+D=/Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/local-80-add38
+PY=/Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/card40-venv/venv/bin/python
+SHA=1efe727b82b3366eb6df3a1fd2e83624a8431195
+O="$D/out2"
+NAME=20261220-80-add38-39-40-launcher-runroot-verdict
+A="$D/art2/dir"
+rm -rf "$A"; mkdir -p "$A"
+for f in test_local_80_add37_launcher test_local_80_add38_launcher test_local_80_add39_runroot test_b4f_proof_launch test_b4f_lane_root test_b4f_lane_launch test_b4f_containment_cgroup; do
+  cp "$O/$f.log" "$A/$f-1efe727b8.log"
+done
+cp "$O/b4f-tests.log" "$A/b4f-tests-1efe727b8.log"
+cp "$O/nonpass.txt" "$A/nonpass-1efe727b8.txt"
+cp "$O/new-nonpass.txt" "$A/new-nonpass-vs-be3470c1a.txt"
+cp "$O/gone-nonpass.txt" "$A/gone-nonpass-vs-be3470c1a.txt"
+cp "$O/local-tests-SHA256SUMS" "$A/local-tests-SHA256SUMS"
+cp "$D/indep/test_local_80_add38_launcher.py" "$A/test_local_80_add38_launcher.py.txt"
+cp "$D/indep/test_local_80_add39_runroot.py" "$A/test_local_80_add39_runroot.py.txt"
+cp "$D/check_ada2.py" "$A/check_ada2.py.txt"
+"$PY" -B "$D/check_ada2.py" > "$A/check_ada2.log" 2>&1
+cp "$D/run_add39.sh" "$A/run_add39.sh.txt"
+cp "$D/assemble_final.sh" "$A/assemble_final.sh.txt"
+git -C "$W" diff be3470c1a3782a9901d0d13bec15f10425e213b7 "$SHA" --stat > "$A/diff-be3470c1a-1efe727b8-stat.txt"
+( cd "$D/tip2" && shasum -a 256 tools/b4f_proof_launch.py r1/c3/b4f_lane_launch.py tools/b4f_job_wrapper.py r1/c3/b4f_lane.py ) > "$A/code-SHA256SUMS"
+( cd "$D/ada2/reports/20261220-75-111-cpu-run-result" && shasum -a 256 -c SHA256SUMS ) > "$A/ada-b4290865e-SHA256SUMS-check.txt" 2>&1
+( cd "$A" && find . -type f ! -name SHA256SUMS | sort | xargs shasum -a 256 ) > "$A/SHA256SUMS"
+cd "$W"
+BASE=$(git rev-parse origin/coord/local)
+export GIT_INDEX_FILE="$D/private2.index"
+rm -f "$GIT_INDEX_FILE"
+git read-tree "$BASE"
+blob=$(git hash-object -w "$D/art2/REPORT.md")
+git update-index --add --cacheinfo "100644,$blob,reports/$NAME.md"
+( cd "$A" && find . -type f | sort ) | while read -r rel; do
+  rel=${rel#./}
+  b=$(git hash-object -w "$A/$rel")
+  git update-index --add --cacheinfo "100644,$b,reports/$NAME/$rel"
+done
+tree=$(git write-tree)
+c=$(git commit-tree "$tree" -p "$BASE" -F "$D/commit-msg2.txt")
+unset GIT_INDEX_FILE
+echo "$c" > "$D/commit2.txt"
+echo "base $BASE"
+echo "commit $c"
+git diff --stat "$BASE" "$c" | tail -2
+tail -3 "$A/check_ada2.log"

@@ -1,0 +1,37 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.12.8, pytest-9.2.0, pluggy-1.7.0 -- /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/card40-venv/venv/bin/python
+rootdir: /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/local-80-add38/tip2
+configfile: pyproject.toml
+plugins: anyio-4.14.2, langsmith-0.8.3
+collecting ... collected 8 items
+
+r1/tests/test_local_80_add38_launcher.py::test_A_dead_hold_long_before_F_fails_on_the_new_receipt_shape PASSED [ 12%]
+r1/tests/test_local_80_add38_launcher.py::test_A_idle_card_before_F_fails_even_with_a_live_tree PASSED [ 25%]
+r1/tests/test_local_80_add38_launcher.py::test_A_real_hold_identity_off_linux_fails_closed PASSED [ 37%]
+r1/tests/test_local_80_add38_launcher.py::test_B_external_alone_needs_no_in_job_records_and_one_release PASSED [ 50%]
+r1/tests/test_local_80_add38_launcher.py::test_D_unprefixed_torch_uuid_of_another_card_fails PASSED [ 62%]
+r1/tests/test_local_80_add38_launcher.py::test_E_service_start_is_billed PASSED [ 75%]
+r1/tests/test_local_80_add38_launcher.py::test_B_linux_proc_scan_finds_the_disabled_paths_process PASSED [ 87%]
+r1/tests/test_local_80_add38_launcher.py::test_runroot_run_refuses_a_used_lane_before_any_write PASSED [100%]
+
+=============================== warnings summary ===============================
+../../card40-venv/venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+  /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/card40-venv/venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED r1/tests/test_local_80_add38_launcher.py::test_A_dead_hold_long_before_F_fails_on_the_new_receipt_shape
+PASSED r1/tests/test_local_80_add38_launcher.py::test_A_idle_card_before_F_fails_even_with_a_live_tree
+PASSED r1/tests/test_local_80_add38_launcher.py::test_A_real_hold_identity_off_linux_fails_closed
+PASSED r1/tests/test_local_80_add38_launcher.py::test_B_external_alone_needs_no_in_job_records_and_one_release
+PASSED r1/tests/test_local_80_add38_launcher.py::test_D_unprefixed_torch_uuid_of_another_card_fails
+PASSED r1/tests/test_local_80_add38_launcher.py::test_E_service_start_is_billed
+PASSED r1/tests/test_local_80_add38_launcher.py::test_B_linux_proc_scan_finds_the_disabled_paths_process
+PASSED r1/tests/test_local_80_add38_launcher.py::test_runroot_run_refuses_a_used_lane_before_any_write
+========================= 8 passed, 1 warning in 0.56s =========================
+rc=0

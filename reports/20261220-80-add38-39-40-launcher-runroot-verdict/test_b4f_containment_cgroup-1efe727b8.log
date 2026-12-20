@@ -1,0 +1,55 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.12.8, pytest-9.2.0, pluggy-1.7.0 -- /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/card40-venv/venv/bin/python
+rootdir: /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/local-80-add38/tip2
+configfile: pyproject.toml
+plugins: anyio-4.14.2, langsmith-0.8.3
+collecting ... collected 17 items
+
+r1/tests/test_b4f_containment_cgroup.py::test_plan_binds_lane_cgroup PASSED [  5%]
+r1/tests/test_b4f_containment_cgroup.py::test_admission_refuses_lane_cgroup_plan_without_job_subcgroup PASSED [ 11%]
+r1/tests/test_b4f_containment_cgroup.py::test_production_on_linux_refuses_without_lane_cgroup PASSED [ 17%]
+r1/tests/test_b4f_containment_cgroup.py::test_r13_proof_admission_on_linux_refuses_without_lane_cgroup[in_job] PASSED [ 23%]
+r1/tests/test_b4f_containment_cgroup.py::test_r13_proof_admission_on_linux_refuses_without_lane_cgroup[external] PASSED [ 29%]
+r1/tests/test_b4f_containment_cgroup.py::test_watchdog_never_arms_without_the_job_subcgroup PASSED [ 35%]
+r1/tests/test_b4f_containment_cgroup.py::test_sentinel_refuses_to_arm_without_the_job_subcgroup PASSED [ 41%]
+r1/tests/test_b4f_containment_cgroup.py::test_cgroup_reads_fail_closed PASSED [ 47%]
+r1/tests/test_b4f_containment_cgroup.py::test_terminate_reports_not_empty_while_the_cgroup_is_populated PASSED [ 52%]
+r1/tests/test_b4f_containment_cgroup.py::test_terminate_counts_an_empty_cgroup PASSED [ 58%]
+r1/tests/test_b4f_containment_cgroup.py::test_settlement_needs_the_cgroup_phase PASSED [ 64%]
+r1/tests/test_b4f_containment_cgroup.py::test_load_job_cgroup_checks_layout PASSED [ 70%]
+r1/tests/test_b4f_containment_cgroup.py::test_dry_run_each_path_alone_in_the_lane_cgroup SKIPPED [ 76%]
+r1/tests/test_b4f_containment_cgroup.py::test_add105_suite_covers_the_required_scenarios PASSED [ 82%]
+r1/tests/test_b4f_containment_cgroup.py::test_add105_driver_smoke_without_cgroup[in_job-disarm_clean] PASSED [ 88%]
+r1/tests/test_b4f_containment_cgroup.py::test_add105_driver_smoke_without_cgroup[both-sh_true] PASSED [ 94%]
+r1/tests/test_b4f_containment_cgroup.py::test_add105_n18_n20_in_the_lane_cgroup SKIPPED [100%]
+
+=============================== warnings summary ===============================
+../../card40-venv/venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+  /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/card40-venv/venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED r1/tests/test_b4f_containment_cgroup.py::test_plan_binds_lane_cgroup
+PASSED r1/tests/test_b4f_containment_cgroup.py::test_admission_refuses_lane_cgroup_plan_without_job_subcgroup
+PASSED r1/tests/test_b4f_containment_cgroup.py::test_production_on_linux_refuses_without_lane_cgroup
+PASSED r1/tests/test_b4f_containment_cgroup.py::test_r13_proof_admission_on_linux_refuses_without_lane_cgroup[in_job]
+PASSED r1/tests/test_b4f_containment_cgroup.py::test_r13_proof_admission_on_linux_refuses_without_lane_cgroup[external]
+PASSED r1/tests/test_b4f_containment_cgroup.py::test_watchdog_never_arms_without_the_job_subcgroup
+PASSED r1/tests/test_b4f_containment_cgroup.py::test_sentinel_refuses_to_arm_without_the_job_subcgroup
+PASSED r1/tests/test_b4f_containment_cgroup.py::test_cgroup_reads_fail_closed
+PASSED r1/tests/test_b4f_containment_cgroup.py::test_terminate_reports_not_empty_while_the_cgroup_is_populated
+PASSED r1/tests/test_b4f_containment_cgroup.py::test_terminate_counts_an_empty_cgroup
+PASSED r1/tests/test_b4f_containment_cgroup.py::test_settlement_needs_the_cgroup_phase
+PASSED r1/tests/test_b4f_containment_cgroup.py::test_load_job_cgroup_checks_layout
+PASSED r1/tests/test_b4f_containment_cgroup.py::test_add105_suite_covers_the_required_scenarios
+PASSED r1/tests/test_b4f_containment_cgroup.py::test_add105_driver_smoke_without_cgroup[in_job-disarm_clean]
+PASSED r1/tests/test_b4f_containment_cgroup.py::test_add105_driver_smoke_without_cgroup[both-sh_true]
+SKIPPED [1] r1/tests/test_b4f_containment_cgroup.py:192: needs a delegated, writable cgroup v2 (Ada scope)
+SKIPPED [1] r1/tests/test_b4f_containment_cgroup.py:233: needs a delegated, writable cgroup v2 (Ada scope)
+=================== 15 passed, 2 skipped, 1 warning in 8.87s ===================
+rc=0

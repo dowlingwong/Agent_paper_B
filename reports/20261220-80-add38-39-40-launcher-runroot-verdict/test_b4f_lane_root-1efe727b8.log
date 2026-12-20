@@ -1,0 +1,63 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.12.8, pytest-9.2.0, pluggy-1.7.0 -- /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/card40-venv/venv/bin/python
+rootdir: /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/local-80-add38/tip2
+configfile: pyproject.toml
+plugins: anyio-4.14.2, langsmith-0.8.3
+collecting ... collected 21 items
+
+r1/tests/test_b4f_lane_root.py::test_proof_1_failure_reproduced_then_fixed_by_create_root PASSED [  4%]
+r1/tests/test_b4f_lane_root.py::test_root_created_once_never_recreated PASSED [  9%]
+r1/tests/test_b4f_lane_root.py::test_missing_root_with_start_evidence_is_refused[marker] PASSED [ 14%]
+r1/tests/test_b4f_lane_root.py::test_missing_root_with_start_evidence_is_refused[lease] PASSED [ 19%]
+r1/tests/test_b4f_lane_root.py::test_missing_root_with_start_evidence_is_refused[prefix] PASSED [ 23%]
+r1/tests/test_b4f_lane_root.py::test_missing_lanes_parent_is_refused_not_created PASSED [ 28%]
+r1/tests/test_b4f_lane_root.py::test_lanes_parent_lock_held_elsewhere_refuses PASSED [ 33%]
+r1/tests/test_b4f_lane_root.py::test_concurrent_creators_one_creates PASSED [ 38%]
+r1/tests/test_b4f_lane_root.py::test_existing_root_does_not_let_first_k_reselect PASSED [ 42%]
+r1/tests/test_b4f_lane_root.py::test_production_refuses_the_proof_space[p] PASSED [ 47%]
+r1/tests/test_b4f_lane_root.py::test_production_refuses_the_proof_space[pr] PASSED [ 52%]
+r1/tests/test_b4f_lane_root.py::test_production_refuses_the_proof_space[proof] PASSED [ 57%]
+r1/tests/test_b4f_lane_root.py::test_production_refuses_the_proof_space[proof-] PASSED [ 61%]
+r1/tests/test_b4f_lane_root.py::test_production_refuses_the_proof_space[proof-lane5] PASSED [ 66%]
+r1/tests/test_b4f_lane_root.py::test_production_refuses_the_proof_space[proofx] PASSED [ 71%]
+r1/tests/test_b4f_lane_root.py::test_production_refuses_the_proof_space[proof-01b-t95-injob] PASSED [ 76%]
+r1/tests/test_b4f_lane_root.py::test_proof_job_accepts_only_the_proof_space[proof-01b-t95-injob-True] PASSED [ 80%]
+r1/tests/test_b4f_lane_root.py::test_proof_job_accepts_only_the_proof_space[lane-5-False] PASSED [ 85%]
+r1/tests/test_b4f_lane_root.py::test_proof_job_accepts_only_the_proof_space[proof-False] PASSED [ 90%]
+r1/tests/test_b4f_lane_root.py::test_production_lane_ids_outside_the_proof_space_are_admitted PASSED [ 95%]
+r1/tests/test_b4f_lane_root.py::test_wrappers_create_and_read_only_users_do_not PASSED [100%]
+
+=============================== warnings summary ===============================
+../../card40-venv/venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+  /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/card40-venv/venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED r1/tests/test_b4f_lane_root.py::test_proof_1_failure_reproduced_then_fixed_by_create_root
+PASSED r1/tests/test_b4f_lane_root.py::test_root_created_once_never_recreated
+PASSED r1/tests/test_b4f_lane_root.py::test_missing_root_with_start_evidence_is_refused[marker]
+PASSED r1/tests/test_b4f_lane_root.py::test_missing_root_with_start_evidence_is_refused[lease]
+PASSED r1/tests/test_b4f_lane_root.py::test_missing_root_with_start_evidence_is_refused[prefix]
+PASSED r1/tests/test_b4f_lane_root.py::test_missing_lanes_parent_is_refused_not_created
+PASSED r1/tests/test_b4f_lane_root.py::test_lanes_parent_lock_held_elsewhere_refuses
+PASSED r1/tests/test_b4f_lane_root.py::test_concurrent_creators_one_creates
+PASSED r1/tests/test_b4f_lane_root.py::test_existing_root_does_not_let_first_k_reselect
+PASSED r1/tests/test_b4f_lane_root.py::test_production_refuses_the_proof_space[p]
+PASSED r1/tests/test_b4f_lane_root.py::test_production_refuses_the_proof_space[pr]
+PASSED r1/tests/test_b4f_lane_root.py::test_production_refuses_the_proof_space[proof]
+PASSED r1/tests/test_b4f_lane_root.py::test_production_refuses_the_proof_space[proof-]
+PASSED r1/tests/test_b4f_lane_root.py::test_production_refuses_the_proof_space[proof-lane5]
+PASSED r1/tests/test_b4f_lane_root.py::test_production_refuses_the_proof_space[proofx]
+PASSED r1/tests/test_b4f_lane_root.py::test_production_refuses_the_proof_space[proof-01b-t95-injob]
+PASSED r1/tests/test_b4f_lane_root.py::test_proof_job_accepts_only_the_proof_space[proof-01b-t95-injob-True]
+PASSED r1/tests/test_b4f_lane_root.py::test_proof_job_accepts_only_the_proof_space[lane-5-False]
+PASSED r1/tests/test_b4f_lane_root.py::test_proof_job_accepts_only_the_proof_space[proof-False]
+PASSED r1/tests/test_b4f_lane_root.py::test_production_lane_ids_outside_the_proof_space_are_admitted
+PASSED r1/tests/test_b4f_lane_root.py::test_wrappers_create_and_read_only_users_do_not
+======================== 21 passed, 1 warning in 0.43s =========================
+rc=0

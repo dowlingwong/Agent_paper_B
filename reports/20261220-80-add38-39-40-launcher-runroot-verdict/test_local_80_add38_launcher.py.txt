@@ -1,0 +1,145 @@
+"""Local -80 add. 38 supplement (re-check of A-F + proof lane run root at Compute's fix tip).
+
+The add. 37 file runs unchanged next to this one. These checks confirm that the add. 37 flips come from the
+fixes, starting from Compute's complete passing receipt (``passing_record``), not from keys that are missing.
+Mac CPU only; stub processes; no card, lease, GPU, Ada contact or protected read.
+"""
+from __future__ import annotations
+
+import json
+import os
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+import pytest
+
+REPO = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(REPO / "tools"))
+import b4f_proof_launch as P  # noqa: E402
+
+from r1.c3 import b4f_containment as C  # noqa: E402
+
+sys.path.insert(0, str(REPO / "r1" / "tests"))
+import test_b4f_proof_launch as T  # noqa: E402  (Compute's fixtures, reused unchanged)
+
+
+def _sleeper():
+    return subprocess.Popen([sys.executable, "-c", "import time; time.sleep(60)"],
+                            stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+
+def test_A_dead_hold_long_before_F_fails_on_the_new_receipt_shape(tmp_path, monkeypatch):
+    """The add. 37 scenario A on the add. 108 shape: the real pre-F observation of a hold tree that died ~90 s
+    before F (identities recorded while alive) must fail hold_tree_alive_before_F, and only that item when the
+    rest of the receipt is a full pass."""
+    monkeypatch.setattr(P, "_path_processes", lambda digest, path: [])  # ps is refused in this sandbox
+    procs = [_sleeper() for _ in range(4)]
+    ident = {p.pid: P._hold_ident_now(p.pid) for p in procs}
+    assert all(ident.values())
+    hold = {"pid": procs[0].pid, "start": ident[procs[0].pid],
+            "tree": {"child": procs[1].pid, "grandchild": procs[2].pid, "daemon": procs[3].pid,
+                     "identities": {k: ident[procs[i].pid] for i, k in
+                                    enumerate(("child", "grandchild", "daemon"), start=1)}}}
+    (tmp_path / "hold.json").write_text(json.dumps(hold))
+    for p in procs:
+        p.kill()
+        p.wait(5)
+    F = time.time() + P.PRE_F_S + 0.4
+    row = {"uuid": T.U, "mapping_verified": True, "processes": 1, "contexts": 1}
+    obs = P.pre_F_observation(F=F, hold_path=tmp_path / "hold.json", binder=T._Binder(T.U),
+                              probe_factory=lambda: (lambda: {T.U: row}), settled_path=tmp_path / "s.json",
+                              alone="in_job", digest="d" * 64)
+    assert not any(m["alive"] for m in obs["members"].values()) and all(m["gone"] for m in obs["members"].values())
+    rec, plan = T.passing_record("in_job")
+    rec["pre_F"]["members"] = obs["members"]
+    rec["pre_F"]["alive_checked_at"] = plan.F - P.PRE_F_S + 0.01
+    v = P.verdict(rec, plan)
+    assert [k for k, ok in v.items() if not ok] == ["hold_tree_alive_before_F"]
+
+
+def test_A_idle_card_before_F_fails_even_with_a_live_tree():
+    """A drain of a card that was already idle is not a drain: a pre-F row with no process/context fails."""
+    rec, plan = T.passing_record("in_job")
+    rec["pre_F"]["probe"]["row"].update(processes=0, contexts=0, excess_memory_bytes=0)
+    v = P.verdict(rec, plan)
+    assert [k for k, ok in v.items() if not ok] == ["card_busy_before_F"]
+
+
+def test_A_real_hold_identity_off_linux_fails_closed():
+    """The hold records raw /proc starttime (Linux only). Off Linux it records None, and the launcher must then
+    never call a member alive. The Linux equality itself is NOT verified here (Ada)."""
+    sys.path.insert(0, str(REPO / "tools" / "b4f_proof_hold"))
+    import b4f_proof_hold.__main__ as H
+    raw = H._start_identity(os.getpid())
+    if os.path.isdir("/proc/self"):
+        pytest.skip("Linux: Compute's test_hold_identity_format_matches_the_hold_record covers equality")
+    assert raw is None
+    assert P._member_state(os.getpid(), raw)["alive"] is False
+
+
+def test_B_external_alone_needs_no_in_job_records_and_one_release():
+    rec, plan = T.passing_record("external")
+    for path, value in ((("inert", "other_records_present"), ["settled.in_job.json"]),
+                        (("inert", "other_records_present"), ["disarmed.in_job.json"]),
+                        (("inert", "release", "taken_over_from"), "in_job"),
+                        (("inert", "claim", "path"), "in_job"),
+                        (("settlement", "armings", "in_job"), {"pid": 1})):
+        v = P.verdict(T._mut(rec, path, value), plan)
+        assert [k for k, ok in v.items() if not ok] == ["other_path_inert"], (path, value)
+
+
+def test_D_unprefixed_torch_uuid_of_another_card_fails():
+    rec, plan = T.passing_record("in_job")
+    rec["hold"]["device_uuid"] = T.U[4:-1] + "7"  # same prefix, one digit off
+    assert [k for k, ok in P.verdict(rec, plan).items() if not ok] == ["hold_on_billed_card"]
+
+
+def test_E_service_start_is_billed():
+    """Billing runs from the marker (before the lease and the service start), not from the acquisition note."""
+    rec, plan = T.passing_record("in_job")
+    b = rec["billing"]
+    b["card_seconds"] = round(b["release_at"] - b["acquisition_at"], 3)  # the be3470c1a basis
+    assert [k for k, ok in P.verdict(rec, plan).items() if not ok] == ["billed"]
+
+
+def test_B_linux_proc_scan_finds_the_disabled_paths_process(monkeypatch):
+    """The Linux branch of _path_processes (``/proc/*/cmdline``), on a faked /proc: the disabled path's script
+    with this digest is found; another digest, the enabled path's script, and our own pid are not."""
+    d = "a" * 64
+    procs = {"101": [sys.executable, "-I", "-B", "/c/tools/b4f_containment_watchdog.py", "/run", d],
+             "102": [sys.executable, "-I", "-B", "/c/tools/b4f_containment_watchdog.py", "/run", "b" * 64],
+             "103": [sys.executable, "-I", "-B", "/c/tools/b4f_injob_sentinel.py", "/run", d, "1", "s", "3"],
+             str(os.getpid()): ["x", "/c/tools/b4f_containment_watchdog.py", d],
+             "self": [], "104": None}
+    real_isdir, real_listdir, real_rb = os.path.isdir, os.listdir, Path.read_bytes
+    monkeypatch.setattr(P.os.path, "isdir", lambda p: True if p == "/proc/self" else real_isdir(p))
+    monkeypatch.setattr(P.os, "listdir", lambda p: list(procs) if p == "/proc" else real_listdir(p))
+
+    def rb(self):
+        s = str(self)
+        if s.startswith("/proc/") and s.endswith("/cmdline"):
+            argv = procs.get(s.split("/")[2])
+            if argv is None:
+                raise PermissionError(1, "gone", s)
+            return b"\0".join(a.encode() for a in argv) + b"\0"
+        return real_rb(self)
+    monkeypatch.setattr(Path, "read_bytes", rb)
+    assert [x["pid"] for x in P._path_processes(d, "external")] == [101]
+    assert [x["pid"] for x in P._path_processes(d, "in_job")] == [103]
+    assert P._path_processes("c" * 64, "external") == []
+
+
+def test_runroot_run_refuses_a_used_lane_before_any_write(tmp_path):
+    """Proof-1 STOP option (a): run() checks the lane is fresh before it creates the proof root. On this Mac the
+    frozen Ada lanes parent and registry do not exist, so the precheck must refuse and nothing is written."""
+    doc, _ = T._render(tmp_path)
+    tpl = doc["template"]
+    t = tmp_path / "template.json"
+    t.write_text(json.dumps(doc))
+    proof_root = Path(tpl["launch_config"]["proof_root"]).parent
+    assert not Path(P.LL.LANES_PARENT).exists()
+    with pytest.raises(P.ProofLaunchError, match="start evidence|lanes parent|not fresh"):
+        P.run(t, P._sha(C._canon(tpl)))
+    assert not proof_root.exists()

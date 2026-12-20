@@ -1,0 +1,76 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.12.8, pytest-9.2.0, pluggy-1.7.0 -- /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/card40-venv/venv/bin/python
+rootdir: /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/local-80-add38/tip2
+configfile: pyproject.toml
+plugins: anyio-4.14.2, langsmith-0.8.3
+collecting ... collected 20 items
+
+r1/tests/test_local_80_add39_runroot.py::test_fresh_lane_root_is_created_0700_and_is_not_start_evidence PASSED [  5%]
+r1/tests/test_local_80_add39_runroot.py::test_existing_root_is_not_recreated PASSED [ 10%]
+r1/tests/test_local_80_add39_runroot.py::test_missing_root_with_start_evidence_is_refused_and_not_created[marker] PASSED [ 15%]
+r1/tests/test_local_80_add39_runroot.py::test_missing_root_with_start_evidence_is_refused_and_not_created[lease] PASSED [ 20%]
+r1/tests/test_local_80_add39_runroot.py::test_missing_root_with_start_evidence_is_refused_and_not_created[moved_root] PASSED [ 25%]
+r1/tests/test_local_80_add39_runroot.py::test_missing_root_with_start_evidence_is_refused_and_not_created[prefix_sibling] PASSED [ 30%]
+r1/tests/test_local_80_add39_runroot.py::test_real_first_entry_binds_then_root_loss_cannot_re_select PASSED [ 35%]
+r1/tests/test_local_80_add39_runroot.py::test_existing_root_with_binding_refuses_first_k PASSED [ 40%]
+r1/tests/test_local_80_add39_runroot.py::test_root_with_attempts_is_evidence_and_moved_root_refuses_recreation PASSED [ 45%]
+r1/tests/test_local_80_add39_runroot.py::test_symlink_or_file_at_the_root_path_is_refused FAILED [ 50%]
+r1/tests/test_local_80_add39_runroot.py::test_F2_lane_space_enforced_at_acquisition[p-False-False] PASSED [ 55%]
+r1/tests/test_local_80_add39_runroot.py::test_F2_lane_space_enforced_at_acquisition[pr-False-False] PASSED [ 60%]
+r1/tests/test_local_80_add39_runroot.py::test_F2_lane_space_enforced_at_acquisition[proof-False-False] PASSED [ 65%]
+r1/tests/test_local_80_add39_runroot.py::test_F2_lane_space_enforced_at_acquisition[proof--False-False] PASSED [ 70%]
+r1/tests/test_local_80_add39_runroot.py::test_F2_lane_space_enforced_at_acquisition[proof-lane5-False-False] PASSED [ 75%]
+r1/tests/test_local_80_add39_runroot.py::test_F2_lane_space_enforced_at_acquisition[proofx-False-False] PASSED [ 80%]
+r1/tests/test_local_80_add39_runroot.py::test_F2_lane_space_enforced_at_acquisition[lane-5-False-True] PASSED [ 85%]
+r1/tests/test_local_80_add39_runroot.py::test_F2_lane_space_enforced_at_acquisition[lane-5-True-False] PASSED [ 90%]
+r1/tests/test_local_80_add39_runroot.py::test_F2_lane_space_enforced_at_acquisition[proof-01b-t95-injob-True-True] PASSED [ 95%]
+r1/tests/test_local_80_add39_runroot.py::test_concurrent_first_entries_create_once PASSED [100%]
+
+=================================== FAILURES ===================================
+_______________ test_symlink_or_file_at_the_root_path_is_refused _______________
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-wongdowling/pytest-543/test_symlink_or_file_at_the_ro0')
+
+    def test_symlink_or_file_at_the_root_path_is_refused(tmp_path):
+        lanes, reg = _dirs(tmp_path)
+        target = tmp_path / "elsewhere"
+        target.mkdir(mode=0o700)
+        os.symlink(target, lanes / LID)
+>       with pytest.raises(ValueError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+r1/tests/test_local_80_add39_runroot.py:142: Failed
+=============================== warnings summary ===============================
+../../card40-venv/venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+  /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/card40-venv/venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED r1/tests/test_local_80_add39_runroot.py::test_fresh_lane_root_is_created_0700_and_is_not_start_evidence
+PASSED r1/tests/test_local_80_add39_runroot.py::test_existing_root_is_not_recreated
+PASSED r1/tests/test_local_80_add39_runroot.py::test_missing_root_with_start_evidence_is_refused_and_not_created[marker]
+PASSED r1/tests/test_local_80_add39_runroot.py::test_missing_root_with_start_evidence_is_refused_and_not_created[lease]
+PASSED r1/tests/test_local_80_add39_runroot.py::test_missing_root_with_start_evidence_is_refused_and_not_created[moved_root]
+PASSED r1/tests/test_local_80_add39_runroot.py::test_missing_root_with_start_evidence_is_refused_and_not_created[prefix_sibling]
+PASSED r1/tests/test_local_80_add39_runroot.py::test_real_first_entry_binds_then_root_loss_cannot_re_select
+PASSED r1/tests/test_local_80_add39_runroot.py::test_existing_root_with_binding_refuses_first_k
+PASSED r1/tests/test_local_80_add39_runroot.py::test_root_with_attempts_is_evidence_and_moved_root_refuses_recreation
+PASSED r1/tests/test_local_80_add39_runroot.py::test_F2_lane_space_enforced_at_acquisition[p-False-False]
+PASSED r1/tests/test_local_80_add39_runroot.py::test_F2_lane_space_enforced_at_acquisition[pr-False-False]
+PASSED r1/tests/test_local_80_add39_runroot.py::test_F2_lane_space_enforced_at_acquisition[proof-False-False]
+PASSED r1/tests/test_local_80_add39_runroot.py::test_F2_lane_space_enforced_at_acquisition[proof--False-False]
+PASSED r1/tests/test_local_80_add39_runroot.py::test_F2_lane_space_enforced_at_acquisition[proof-lane5-False-False]
+PASSED r1/tests/test_local_80_add39_runroot.py::test_F2_lane_space_enforced_at_acquisition[proofx-False-False]
+PASSED r1/tests/test_local_80_add39_runroot.py::test_F2_lane_space_enforced_at_acquisition[lane-5-False-True]
+PASSED r1/tests/test_local_80_add39_runroot.py::test_F2_lane_space_enforced_at_acquisition[lane-5-True-False]
+PASSED r1/tests/test_local_80_add39_runroot.py::test_F2_lane_space_enforced_at_acquisition[proof-01b-t95-injob-True-True]
+PASSED r1/tests/test_local_80_add39_runroot.py::test_concurrent_first_entries_create_once
+FAILED r1/tests/test_local_80_add39_runroot.py::test_symlink_or_file_at_the_root_path_is_refused
+=================== 1 failed, 19 passed, 1 warning in 0.23s ====================
+rc=1

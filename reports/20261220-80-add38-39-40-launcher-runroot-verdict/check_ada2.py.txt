@@ -1,0 +1,70 @@
+"""Local -80 add. 38/39/40: independent read of Compute's synthetic-card Ada CPU receipt (b4290865e) with the reviewed
+launcher at 1efe727b8. Recomputes the verdict from the receipt, prints the facts behind each item, and checks that the
+only False item is the synthetic-card artefact."""
+import json
+import sys
+from pathlib import Path
+from types import SimpleNamespace
+
+TIP = Path("/Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/local-80-add38/tip2")
+EV = Path("/Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/local-80-add38/ada2/reports/"
+          "20261220-75-111-cpu-run-result/job")
+sys.path.insert(0, str(TIP))
+sys.path.insert(0, str(TIP / "tools"))
+import b4f_proof_launch as P  # noqa: E402
+
+S = EV / "scratch-b4f"
+TAG = "proof-cpu-02-t95-injob"
+rec = json.loads((S / "proofs" / TAG / "receipt.json").read_text())
+pl = rec["plan"]
+plan = SimpleNamespace(**{k: pl[k] for k in ("t0", "F", "hard_end", "R")})
+v = P.verdict(rec, plan)
+print("recomputed == recorded:", v == rec["verdict"], "| pass:", rec.get("pass"))
+print("False items:", [k for k, ok in v.items() if not ok])
+F = plan.F
+print(f"plan: R {pl['R']} T {pl['T']} t0 {plan.t0:.3f} F-t0 {F - plan.t0:.3f} hard_end-t0 {plan.hard_end - plan.t0:.3f}")
+pre = rec["pre_F"]
+print("pre_F alive_checked_at - F:", round(pre["alive_checked_at"] - F, 3), "settled_already:", pre.get("settled_already"))
+for k, m in pre["members"].items():
+    print("  member", k, "alive", m["alive"], "recorded", m["recorded"], "now", m["now"])
+pr = pre["probe"]
+print("pre_F probe: uuid", pr.get("uuid"), "start-F", round(pr["started_at"] - F, 3), "finish-F", round(pr["finished_at"] - F, 3),
+      "row", {k: pr["row"].get(k) for k in ("processes", "contexts", "mapping_verified", "uuid")})
+print("other_path at pre-F:", pre["other_path"])
+s = rec["settlement"]
+t = s["termination"]
+print("settlement: ok", s["ok"], "reason", s["reason"], "path", s.get("path"), "within_R", s["within_R"])
+print(f"  term_at-F {t['term_at'] - F:.3f} confirmed-F {t['confirmed_at'] - F:.3f} empty {t['empty']} "
+      f"cgroup kill_ok {t['cgroup'].get('kill_ok')} empty {t['cgroup'].get('empty')} kill_at-F {t['cgroup'].get('kill_at', 0) - F:.3f}")
+print(f"  drain ok {s['drain']['ok']} done-F {s['drain']['done_at'] - F:.3f}; release ok {s['release']['ok']} "
+      f"done-F {s['release']['done_at'] - F:.3f} claimed_by {s['release'].get('claimed_by')}")
+h = rec["hold"]
+print("hold: cuda_ok", h.get("cuda_ok"), "ready-F", round(h["ready_at"] - F, 3), "cleared", h.get("memory_allocated_after_clear"),
+      "rc", h.get("failing_workload_rc"), "cvd", h.get("cuda_visible_devices"), "dev", h.get("device_uuid"),
+      "pid", h.get("pid"), "sid", h.get("sid"), "daemon_sid", h.get("tree", {}).get("daemon_sid"))
+print("services:", rec["services"])
+b = rec["billing"]
+print("billing:", {k: b.get(k) for k in ("uuid", "marker_uuid", "marker_lines", "service_start_s", "card_seconds")},
+      "marker-t0", round(b["marker_at"] - plan.t0, 3), "release-hard_end", round(b["release_at"] - plan.hard_end, 3))
+print("bound_uuid", rec.get("bound_uuid"), "post_probe", rec.get("post_probe"))
+print("leases_left", rec.get("leases_left"))
+print("after_settlement:", {k: (x.get("gone"), x.get("now")) for k, x in rec["after_settlement"].items()})
+print("inert:", {k: rec["inert"][k] for k in ("run_dir_names", "other_records_present")},
+      "release", {k: rec["inert"]["release"].get(k) for k in ("claimed_by", "adopted_by", "taken_over_from")},
+      "claim", rec["inert"]["claim"].get("path"), "after", rec["inert"]["other_path_after"])
+print("lane_before:", rec.get("lane_before"))
+print("production_refusal:", rec.get("production_refusal"))
+journal = [json.loads(x) for x in (S / "lanes" / TAG / "lane_journal.jsonl").read_text().splitlines()]
+print("journal events:", [(e["event"], e.get("unit_id")) for e in journal])
+print("marker lines:", (S / "lane-markers" / TAG).read_text().strip().splitlines())
+# the one False item: is it only the synthetic card (no process can run on it)?
+syn = rec["pre_F"]["probe"]["row"]
+only_syn = ([k for k, ok in v.items() if not ok] == ["card_busy_before_F"] and syn.get("processes") == 0
+            and syn.get("contexts") == 0 and pr.get("uuid") == "GPU-00000000-0000-0000-0000-000000000000"
+            and pre["alive_checked_at"] < F and all(m["alive"] for m in pre["members"].values()))
+print("only False item is the synthetic-card artefact (tree alive at F-5, probe in window, row empty):", only_syn)
+# mutate the synthetic row to a busy one: does the same receipt then pass every item?
+rec2 = json.loads(json.dumps(rec))
+rec2["pre_F"]["probe"]["row"].update(processes=1, contexts=1)
+v2 = P.verdict(rec2, plan)
+print("with a busy pre-F row the receipt passes all items:", all(v2.values()), [k for k, ok in v2.items() if not ok])

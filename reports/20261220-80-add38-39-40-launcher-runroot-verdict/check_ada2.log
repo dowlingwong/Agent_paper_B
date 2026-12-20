@@ -1,0 +1,26 @@
+recomputed == recorded: True | pass: False
+False items: ['card_busy_before_F']
+plan: R 120.0 T 95.0 t0 1797763599.675 F-t0 99.000 hard_end-t0 120.000
+pre_F alive_checked_at - F: -4.999 settled_already: False
+  member child alive True recorded 687304447 now 687304447
+  member daemon alive True recorded 687304450 now 687304450
+  member grandchild alive True recorded 687304449 now 687304449
+  member hold_service alive True recorded 687304443 now 687304443
+pre_F probe: uuid GPU-00000000-0000-0000-0000-000000000000 start-F -4.999 finish-F -4.998 row {'processes': 0, 'contexts': 0, 'mapping_verified': True, 'uuid': 'GPU-00000000-0000-0000-0000-000000000000'}
+other_path at pre-F: {'path': 'external', 'processes': [], 'scope': {'ActiveState': 'inactive', 'LoadState': 'not-found', 'rc': 0, 'unit': 'b4f-lane-b98f109169a83362.scope'}}
+settlement: ok True reason deadline path in_job within_R True
+  term_at-F 0.086 confirmed-F 3.427 empty True cgroup kill_ok True empty True kill_at-F 3.161
+  drain ok True done-F 3.490; release ok True done-F 3.558 claimed_by in_job
+hold: cuda_ok True ready-F -97.529 cleared 0 rc 3 cvd GPU-00000000-0000-0000-0000-000000000000 dev 00000000-0000-0000-0000-000000000000 pid 4109075 sid 4109075 daemon_sid 4109080
+services: {'rows': [{'argv': ['/data1/zli538/paperbc_ada_20261219/b4f/pbc-20261220-75-proofcpu02-1efe727b/stub-venv/bin/python', '-B', '-m', 'b4f_proof_hold', '--port', '18097', '--record', '/data1/zli538/paperbc_ada_20261219/b4f/pbc-20261220-75-proofcpu02-1efe727b/scratch-b4f/proofs/proof-cpu-02-t95-injob/hold.json'], 'cwd': '/data1/zli538/paperbc_ada_20261219/b4f/pbc-20261220-75-proofcpu02-1efe727b/code-derived/tools/b4f_proof_hold', 'exe': '/home/zli538/.local/share/uv/python/cpython-3.11.12-linux-x86_64-gnu/bin/python3.11', 'exe_sha256': '89b2f5166fb529c259aedd43e5f718c60e35d58e630cb40ae6accb48fc4f961a', 'name': 'proofhold', 'pgid': 4109075, 'pid': 4109075, 'pins': {'files': {}, 'trees': {'/data1/zli538/paperbc_ada_20261219/b4f/pbc-20261220-75-proofcpu02-1efe727b/code-derived/tools/b4f_proof_hold': 'fa6b7770a03f1bce3e9e79e69e41839cf5b79710b7b88d31aaba2ce67503942e', '/data1/zli538/paperbc_ada_20261219/b4f/pbc-20261220-75-proofcpu02-1efe727b/stub-venv/lib/python3.11/site-packages': '689eb5fceb64bc7aab9e804500312f24d36cf1637ca8f10945c8fd52711fbae3'}}, 'port': 18097, 'start_identity': 'linux:5c90a8fe-5f9b-4914-a2c7-5b864e0a8b8d:687304443', 'state': 'stopped', 'stopped_by': 'stop_from_record'}], 'unit_id': 'proof-cpu-02-t95-injob', 'uuid': 'GPU-00000000-0000-0000-0000-000000000000'}
+billing: {'uuid': 'GPU-00000000-0000-0000-0000-000000000000', 'marker_uuid': 'GPU-00000000-0000-0000-0000-000000000000', 'marker_lines': 1, 'service_start_s': 0.11, 'card_seconds': 101.162} marker-t0 1.389 release-hard_end -17.449
+bound_uuid GPU-00000000-0000-0000-0000-000000000000 post_probe {'at': 1797763703.7530315, 'row': {'contexts': 0, 'excess_memory_bytes': 0, 'leases': 0, 'mapping_verified': True, 'processes': 0, 'utilization': 0, 'uuid': 'GPU-00000000-0000-0000-0000-000000000000'}, 'uuid': 'GPU-00000000-0000-0000-0000-000000000000'}
+leases_left []
+after_settlement: {'child': (True, None), 'daemon': (True, None), 'failing_workload': (True, None), 'grandchild': (True, None), 'hold_service': (True, None), 'proof_job': (True, 'proc:687304304')}
+inert: {'run_dir_names': ['admitted.json', 'armed.in_job.json', 'cgroup.job.json', 'plan.json', 'release.claim', 'release.json', 'settled.in_job.json'], 'other_records_present': []} release {'claimed_by': 'in_job', 'adopted_by': None, 'taken_over_from': None} claim in_job after {'path': 'external', 'processes': [], 'scope': {'ActiveState': 'inactive', 'LoadState': 'not-found', 'rc': 0, 'unit': 'b4f-lane-b98f109169a83362.scope'}}
+lane_before: {'durable_starts': [], 'root': '/data1/zli538/paperbc_ada_20261219/b4f/pbc-20261220-75-proofcpu02-1efe727b/scratch-b4f/lanes/proof-cpu-02-t95-injob', 'root_exists': False}
+production_refusal: proof-mode plan (a path disabled) is not admissible for production
+journal events: [('open', None), ('bound', None), ('acquisition', 'proof-cpu-02-t95-injob'), ('release', 'proof-cpu-02-t95-injob')]
+marker lines: ['{"at":1797763601.0632272,"lane_id":"proof-cpu-02-t95-injob","unit_id":"proof-cpu-02-t95-injob","uuid":"GPU-00000000-0000-0000-0000-000000000000"}']
+only False item is the synthetic-card artefact (tree alive at F-5, probe in window, row empty): True
+with a busy pre-F row the receipt passes all items: True []
