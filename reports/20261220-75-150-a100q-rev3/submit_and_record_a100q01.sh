@@ -12,8 +12,8 @@ REC=/Users/wongdowling/Documents/agent_paper_B/tools/start_workers.py
 ROUTE="__COORDINATOR_ROUTE__"   # replace with the existing authorized submit route (literal) before use
 test "$ROUTE" != "__COORDINATOR_ROUTE__" || { echo "REFUSE: submit route not filled in"; exit 2; }
 test -s "$RECEIPT" || { echo "REFUSE: no Science acceptance of A100-Q recorded"; exit 2; }
-echo "85047a51a1d30ce5c7f2ee689316520919295cb4450bb2b1e202613690ec50eb  $P/a100q-01-entry.sub" | shasum -a 256 -c -
-echo "b089cd76f50d3033742b83ac0113887c0946d5a550b2261457e0164e23aa1aaf  $P/b4f_a100q_probe.py" | shasum -a 256 -c -
+echo "5b1733a591602251c1749f89a9d75c47df7bfbcbdedff3ca9bad59b49e3ecbe4  $P/a100q-01-entry.sub" | shasum -a 256 -c -
+echo "588610772059d84835ed11c4e4fda6d3a70790b536e08d8ecc10fbe88490fe85  $P/b4f_a100q_probe.py" | shasum -a 256 -c -
 # 1. intent (stable key = +PbcKey in the ad), BEFORE submission
 printf '{"task":"compute/20261219-75","host":"topas","kind":"htcondor","key":"a100q-01-entry"}\n' \
   | python3 "$REC" --compute-event intent

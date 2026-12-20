@@ -3,7 +3,7 @@ universe = container
 container_image = docker://ghcr.io/dowlingwong/r1-htc-gpu@sha256:49dd9900e0bbb004fe1f45573583cf0cffeb9fe3d98f0ef6d3aa16fb4fe75949
 executable = /opt/r1/envs/trackp/bin/python
 transfer_executable = false
-arguments = b4f_a100q_probe.py vacate --out a100q_out --deadman-claim-s 480
+arguments = b4f_a100q_probe.py vacate --out a100q_out --deadman-claim-s 420
 transfer_input_files = b4f_a100q_probe.py
 should_transfer_files = YES
 when_to_transfer_output = ON_EXIT_OR_EVICT
@@ -14,13 +14,14 @@ request_cpus = 3
 request_memory = 16GB
 request_disk = 2GB
 +RemoteJob = True
++WantIOProxy = True
 +RequestWalltime = 720
 +PbcKey = "a100q-02-vacate"
 max_retries = 0
 requirements = (MY.NumJobStarts == 0) && (TARGET.GPUs_DeviceName =?= "NVIDIA A100-PCIE-40GB") && regexp("^c03-[0-9]+-[0-9]+\\.gridka\\.de$", TARGET.Machine) && (TARGET.Arch == "X86_64") && (TARGET.OpSys == "LINUX")
-allowed_job_duration = 510
+allowed_job_duration = 450
 job_max_vacate_time = 30
-periodic_hold = (JobStatus == 1 && NumJobStarts >= 1) || (NumJobStarts > 1) || (JobStatus == 2 && time() - JobCurrentStartDate > 540)
+periodic_hold = (JobStatus == 1 && NumJobStarts >= 1) || (NumJobStarts > 1) || (JobStatus == 2 && time() - JobCurrentStartDate > 460)
 periodic_hold_reason = "A100-Q: first eviction, second start or wall bound -> unit STOP"
 periodic_remove = (JobStatus == 1 && NumJobStarts == 0 && time() - QDate > 2700)
 log = a100q-02-vacate.userlog
