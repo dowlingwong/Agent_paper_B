@@ -1,0 +1,29 @@
+# Science ruling · 20261220-4f-8h-r3-stage-conditions · REVISE · 20 Dec 2026
+
+Request digest `4d2f3846502bfb89de945394216933ec8001e7116ea953a98739a7eff31b148f`.
+
+## Handoff
+
+Draft for the consolidated 8h r3 record
+
+1. Calibration. Adopt 128/256/512/768/1,024 as newly specified manager output ceilings under (b). Preserve the eight input ceilings, three state ceilings, x ≤ 32,768 − y, both enforcement points, unchanged controller/refit settings and four reservations totalling 9,800 s. Require measured dominance for clipped high-input/short-output cases, intermediate stops, weights, orders, resets and controls. The linear model alone cannot certify coverage. Uncovered cases stop admission pending repricing.
+
+2. Containment. Retain unsplit Ada spans and the HTCondor limit on its placement. A 5,844.16 s arm defeats a simple split. Bind each all-inclusive reservation R separately from useful time T. With the stated allowances, F = t0 + 4 + T and F + 21 ≤ t0 + R. Thus R of 364/526/30,604/120 permits T of at most 339/501/30,579/95 s. Never add the 25 s twice. Compute must bind guard, wrapper and watchdog consistently. For every priced span, including short Ada jobs, prove each pre-armed path alone with the other disabled on the deployed placement. Demonstrate immutable deadlines, independence from job failure, whole-tree termination despite hung or orphaned workers, GPU drain, confirmed release, durable settlement and bounded billing within every allowance. A leader-only pidfd is insufficient. Refuse admission without both paths. Preserve separate refit liabilities.
+
+3. Replay. The exact four starts and 40 audits are scientifically admissible only as disclosed, isolated engineering replay. Current collision clearance fails. Establish that inherited exclusions permit seed-only replay, document selection including omission of 6213, and bind a phase-specific check accepting exactly the reproduced 88 matches and lineage. No D.3 records, outcome-based tuning, arm selection, scientific sample contribution or outcome-driven continuation. Preserve fixed technical gates and blinding. Otherwise freeze and scan a fresh 4+40 before qualification. Never switch after failure. Production remains disjoint. Verify live registry equality, exclusions, stream separation, empty private B allowlist, absent C state and relay isolation.
+
+4. Revision 5 wording. “The seven T0 tasks were familiar. D.3 outcomes on the proposed rehearsal instances were known before r4. The r4 commit preceded 8g. Compute reports no locked K/P refits or production outcomes. Neither its account nor the two reviewed PLAN rows identifies an earlier Kev-Decision versus Kev-Pred audited terminal-gain comparison on these tasks. The gate concerned A5 gap closed. The inventory included search-time fields and A5 prediction key counts. Broader prior exposure to the estimand family remains unverified.” Complete the bounded chronology of relevant selection, comparisons and reads using cleared records. Disclose outcome-informed changes as post hoc. Publish rebound r5 and its digest before qualification.
+
+5. Endpoint. Claim unchanged scoring conditional on identical eligible inputs. Name worker_accounting and proposal_accounting as nonretryable suppressions. Verify final parent-side worker charging, cap crossings, absent proposal records or usage, send reconciliation, terminal persistence, audit refusal and downstream eligibility against paired success and failure fixtures. Preserve authenticated endings, finite keeps, zero-keep starts, ten valid oriented gains, seven frozen scales, 12-decimal boundaries and degeneracy rules. Missing primary endpoints suppress interpretation without replacement.
+
+6. PLAN. Retain one row after exact stage ACCEPT. Bind final authority, pins, supersessions, named operations and reservations, permitted reads, seals, reporting and check owners. Distinguish contention holds and eligible zero-exposure CPU admission retries with verified balance from permanent qualification STOPs. Preserve no GPU retry, independent rehearsal release, order-zero and blinded four-campaign checkpoints. Exclude production and separately gated releases.
+
+7. Carry forward the outstanding inherited extracts, final code and prediction rebinding, Local review and matched C4, attempted-call accounting and joint token/time proof, offline cache-map verification, rendered refit manifests and independent CPU implementation before K, sealed weight lineage and eight independent checks per arm before qualification, live identity and resource receipts, fixed UUID, matched timing including 339 s conformance and every 1.25 STOP.
+
+## Rationale
+
+The proposed grid and dual containment architecture are prospectively acceptable with the corrections above. The ordered reservations total 154,394 s. Calibration and the engineering debit bring the quote to 167,218 s, leaving only the reported 0.002 s margin, with two separate 3,600 s refits. The scan establishes real D.3 reuse and reported numeric-only C overlap. Seven of eleven quoted blocks match verbatim, but moving worker charging across the fork can change trajectories and endpoint availability. Full behavioral equivalence is unproved. Retain the positive equal-task paired K−P prediction on fresh starts, standardized once, descriptive 95% Satterthwaite comparisons against zero and +0.20 and five descriptive references. Preserve timing-only sizing, m≥2, separate 260 GPU-hour and 48 CPU-hour balances and the 9.21 s audit guard. Rehearsal establishes no effect or useful precision.
+
+## Limits
+
+Design assessment only, based on the seven supplied documents. The final implementation, inherited exclusion scope, live safeguards and complete exposure history remain unverified. Preserve the owner pause, existing STOPs, closed reads and D.3c deferral. No execution, access, release or evidence authorization.

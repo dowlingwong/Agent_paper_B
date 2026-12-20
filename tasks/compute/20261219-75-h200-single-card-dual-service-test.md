@@ -1719,3 +1719,52 @@ Then the add. 83 consolidation, and C4 once on the final tip, including `test_b4
 - **S3a:** the proposer argv refuses `--model`, `-hf`, `-mu`, `--lora`, `-md` and every other model-loading flag apart from the single bound `-m`.
 
 **Stage conditions §4–§7.** The Coordinator has sent them to Science (`20261220-4f-8h-r3-stage-conditions`): output ceilings, containment above 3,599 s, replay eligibility of the D.3 qualification seeds, and prior exposure. The Coordinator checked the two inherited PLAN read rows (`reports/20261220-sci-inputs/PLAN_READ_ROWS_EXTRACT.md`). Neither records a K−P terminal-gain outcome. **Do not implement the containment watchdog until the ruling is in.** Continue with R12, S2 and S3, then add. 83 item 1, the consolidation.
+
+## Addendum 88 · 05:03 CET 20 Dec 2026 · Science stage-conditions ruling (REVISE, design accepted with corrections). Coordinator: a fresh 4+40 qualification block. Containment is now implementable
+
+The ruling is `reports/20261219-sci-packets/B4F_8H_R3_STAGE_CONDITIONS_SCIENCE_RULING.md`. The grid and the two-path containment design are **prospectively acceptable**, with the corrections below. Write them all into the consolidated 8h r3 final candidate.
+
+1. **Calibration.**
+   - Use the output ceilings 128 / 256 / 512 / 768 / 1,024 under (b). Keep the 8 input ceilings, the 3 state ceilings, x ≤ 32,768 − y, both enforcement points, and the controller and refit settings unchanged. The 4 reservations total 9,800 s.
+   - Measured dominance is **required**, for each of these:
+     - clipped high-input / short-output cases;
+     - intermediate stops;
+     - weights and orders;
+     - resets;
+     - controls.
+   - The linear model alone does not certify coverage. An uncovered case stops admission until it is repriced.
+2. **Containment. Implement it now.**
+   - Spans on Ada are **not split**. HTCondor keeps its limit for its own placement.
+   - Bind each all-inclusive reservation R separately from the useful time T, with F = t0 + 4 + T and F + 21 ≤ t0 + R. So R of 364 / 526 / 30,604 / 120 allows T ≤ 339 / 501 / 30,579 / 95 s. **Never add the 25 s twice.**
+   - Bind the guard, the wrapper and the watchdog consistently.
+   - Path 1 is the in-job dead-man with the per-span T.
+   - Path 2 is an **independent watchdog outside the job's process tree, started before the job**. A pidfd on the leader alone is insufficient: it must kill the **whole tree**, hung and orphaned workers included. For example, use a cgroup or a transient user scope with a runtime maximum if Ada allows one. Otherwise track the process group, the session and the descendants by start identity.
+   - **Prove each path alone with the other disabled, on the deployed Ada placement, for every priced span, short ones included.** Show:
+     - the deadline is immutable;
+     - it works independently of a job failure;
+     - the whole tree is terminated;
+     - the GPU drains;
+     - the release is confirmed;
+     - the settlement is durable;
+     - billing stays within every allowance.
+   - Admission refuses without both paths. The refit liabilities stay separate.
+   - Ada proofs: CPU-only processes where possible, a GPU drain on a verified idle card only, 5-minute spacing, one loop.
+3. **Replay. Coordinator decision: freeze and scan a fresh 4 + 40 qualification and rehearsal block, now, before qualification. Do not replay the D.3 instances.**
+   - Draw from a new block that is disjoint from production and from every registry.
+   - Scan it exactly as `scan44` does: 110 registries, §4A, D.3, D.3c, C streams.
+   - Bind its digest in 8h r3.
+   - Never switch after a failure.
+   - If the fresh instances change any price, timing or r5 statement, report it.
+4. **Revision 5.** Carry Science's exposure wording **verbatim**. Complete the bounded chronology from cleared records, and disclose any outcome-informed change as post hoc. The rehearsal sentence then concerns the fresh block. Keep the fact that D.3 outcomes on the earlier candidate instances were known. The Coordinator publishes the rebound r5 on main before qualification.
+5. **Endpoint.** Claim unchanged scoring **conditional on identical eligible inputs**. Name `worker_accounting` and `proposal_accounting` as non-retryable suppressions. Add **paired success and failure fixtures** for all of the following:
+   - parent-side worker charging;
+   - cap crossings;
+   - absent proposal records or usage;
+   - send reconciliation;
+   - terminal persistence;
+   - audit refusal;
+   - downstream eligibility.
+6. **PLAN.** One row, after the exact stage ACCEPT, as the ruling specifies. Keep contention holds and zero-exposure CPU admission retries distinct from permanent qualification STOPs.
+7. **Carried forward:** every item in the ruling's point 7.
+
+Order of work: R12 and S2/S3 (add. 87), then containment, then the fresh block, then the fixtures, then the consolidation, then C4 on the final tip.
