@@ -1,0 +1,459 @@
+"""§4F decision-boundary checkpoint: CPU prototype (Local -83, owner decision B4F-SEGMENT-20).
+
+INACTIVE.  No launch, runner, executor, controller, ladder or proof path imports this module, and
+it opens no lease, GPU, socket, model, sidecar or protected read.  It exists only so that the
+matched CPU tests (uninterrupted run against a fresh-process split run) can exercise one explicit
+protocol.  Any execution change needs an independent technical review and a Science review first;
+CPU agreement does not show GPU equivalence.
+
+Protocol (one segment = one process):
+
+1. A *prospective, outcome-independent* trigger, frozen before the start, may request a pause.  It
+   sees only resource fields (``RESOURCE_FIELDS``); any other key is a STOP.
+2. A pause is taken only at a **decision boundary**: the last decision's ledger record is appended,
+   its pending guard is released, no send / worker / update / audit is in flight and the next
+   decision has not started (``check_boundary``).
+3. One atomic checkpoint binds identity (start, arm, order, versions, model, inputs, artifacts), the
+   exact history (ledger, events, forecast ledger, workspace), search / selector / recorder state,
+   random streams, pending IDs, every counter, charge, audit and STOP state
+   (``write_checkpoint``: blobs + manifest written to a temporary directory, each file fsynced,
+   directory renamed, parent fsynced, then the ``CURRENT`` pointer replaced the same way).
+4. The pausing process confirms the release of every resource it owns (``record_release``); an
+   unconfirmed release is a STOP.
+5. A fresh process claims the resume exactly once (``ResumeClaim``, O_EXCL), verifies every digest
+   (``load_checkpoint``), reconciles **once** against the observed state (``reconcile_once``) and
+   resumes **only** the next uncommitted decision (``resume_plan``).  It never replays a completed
+   operation (``NoReplayGuard``).
+6. Ambiguous in-flight work, corruption, stale identity or conflicting ownership: STOP and reconcile.
+   A terminal STOP recorded in the checkpoint is never overridden.
+7. Release and restart time and cost are recorded; counters and allowances are carried, never reset
+   (``carry_allowances``).
+
+Mid-decision interference that changes an outcome cannot be repaired by rolling the decision back:
+this protocol only moves the process boundary between committed decisions.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import math
+import os
+import shutil
+import time
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any, Iterable, Mapping
+
+SCHEMA = "b4f_decision_boundary_checkpoint/v0-proto"
+RELEASE_SCHEMA = "b4f_checkpoint_release/v0-proto"
+CLAIM_SCHEMA = "b4f_checkpoint_resume_claim/v0-proto"
+RECONCILE_SCHEMA = "b4f_checkpoint_reconcile/v0-proto"
+TRIGGER_SCHEMA = "b4f_pause_trigger/v0-proto"
+
+# The only fields a pause trigger may read.  No metric, decision, keep, proposal, forecast or
+# score can reach it, so a pause cannot depend on the outcome of the search.
+RESOURCE_FIELDS = frozenset({
+    "next_index", "held_card_seconds", "lease_remaining_s", "wall_s_since_segment_start",
+    "worker_runs_used", "llm_calls_used",
+})
+
+BINDING_KEYS = (
+    "start_id", "unit_id", "attempt_id", "arm", "arm_order", "arm_index", "task", "start_seed",
+    "code_versions", "model_pin", "input_digests", "artifact_digests",
+)
+STATE_SECTIONS = (
+    "loop", "controller", "recorder", "limits", "budget_guard", "manager", "worker",
+    "random_streams", "pending_ids", "charges", "audit", "stop",
+)
+# Event types that close one committed decision in the pinned harness loop
+# (campaign.py:1954-1969 at 9bb4168).
+COMMIT_EVENTS = ("trial_record_appended", "pending_guard_released")
+TERMINAL_STOP_STATUSES = frozenset({"STOP", "BUDGET_STOP", "TERMINAL"})
+
+
+class CheckpointStop(RuntimeError):
+    """Refusal: the caller must stop and reconcile.  ``reason`` is a stable code."""
+
+    def __init__(self, reason: str, detail: str = ""):
+        super().__init__(f"{reason}: {detail}" if detail else reason)
+        self.reason = reason
+        self.detail = detail
+
+
+# ----------------------------------------------------------------------------- helpers
+
+def canonical(obj: Any) -> bytes:
+    return json.dumps(obj, sort_keys=True, separators=(",", ":"), allow_nan=False).encode("utf-8")
+
+
+def sha256_bytes(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+
+def sha256_json(obj: Any) -> str:
+    return sha256_bytes(canonical(obj))
+
+
+def _fsync_dir(path: Path) -> None:
+    fd = os.open(str(path), os.O_RDONLY)
+    try:
+        os.fsync(fd)
+    finally:
+        os.close(fd)
+
+
+def _write_fsync(path: Path, data: bytes) -> None:
+    with open(path, "wb") as handle:
+        handle.write(data)
+        handle.flush()
+        os.fsync(handle.fileno())
+
+
+def atomic_replace(path: Path, data: bytes) -> None:
+    """Write ``data`` to ``path`` with fsync + rename + parent fsync."""
+    path = Path(path)
+    tmp = path.with_name(f".{path.name}.tmp-{os.getpid()}")
+    _write_fsync(tmp, data)
+    os.replace(tmp, path)
+    _fsync_dir(path.parent)
+
+
+# ----------------------------------------------------------------------------- trigger
+
+@dataclass(frozen=True)
+class ProspectiveTrigger:
+    """A pause rule frozen before the start; it reads resource fields only.
+
+    ``pause_at`` lists decision indices fixed in advance (the matched tests use this form);
+    ``held_card_seconds_ceiling`` pauses at the first boundary at or after a resource ceiling.
+    Both are prospective: they are fixed before any outcome exists and are bound into every
+    checkpoint by digest.
+    """
+
+    pause_at: tuple[int, ...] = ()
+    held_card_seconds_ceiling: float | None = None
+    frozen_before_start: bool = True
+
+    def spec(self) -> dict[str, Any]:
+        return {"schema": TRIGGER_SCHEMA, "pause_at": list(self.pause_at),
+                "held_card_seconds_ceiling": self.held_card_seconds_ceiling,
+                "frozen_before_start": self.frozen_before_start}
+
+    def digest(self) -> str:
+        return sha256_json(self.spec())
+
+    def should_pause(self, view: Mapping[str, Any]) -> bool:
+        if not self.frozen_before_start:
+            raise CheckpointStop("trigger_not_prospective", "the trigger was not frozen before the start")
+        extra = sorted(set(view) - RESOURCE_FIELDS)
+        if extra:
+            raise CheckpointStop("outcome_dependent_trigger",
+                                 f"trigger view carries non-resource fields {extra}")
+        index = view.get("next_index")
+        if type(index) is not int or index < 0:
+            raise CheckpointStop("trigger_view_invalid", "next_index must be a non-negative int")
+        if index in self.pause_at:
+            return True
+        ceiling = self.held_card_seconds_ceiling
+        held = view.get("held_card_seconds")
+        if ceiling is not None and held is not None:
+            if not (isinstance(held, (int, float)) and math.isfinite(float(held))):
+                raise CheckpointStop("trigger_view_invalid", "held_card_seconds must be finite")
+            return float(held) >= float(ceiling)
+        return False
+
+
+# ----------------------------------------------------------------------------- boundary
+
+def check_boundary(*, next_index: int, ledger_rows: list[Mapping[str, Any]],
+                   events: list[Mapping[str, Any]], pending_guard_paths: Iterable[Path],
+                   in_flight_sends: int, live_worker_children: int, audit_in_progress: bool,
+                   forecast_ledger_count: int | None = None) -> dict[str, Any]:
+    """Refuse unless the last decision is durably committed and nothing is in flight."""
+    problems: list[str] = []
+    # Harness budget indices are 1-based (BudgetState.next_budget_index = consumed + 1).
+    if type(next_index) is not int or next_index < 1:
+        raise CheckpointStop("not_at_decision_boundary", "next_index must be an int >= 1")
+    indices = [int(row.get("budget_index", -1)) for row in ledger_rows]
+    if indices != list(range(1, next_index)):
+        problems.append(f"ledger indices {indices} are not 1..{next_index - 1}")
+    pending = [str(p) for p in pending_guard_paths if Path(p).exists()]
+    if pending:
+        problems.append(f"pending guard present {pending}")
+    if in_flight_sends:
+        problems.append(f"{in_flight_sends} proposer send(s) reserved without answer or abandonment")
+    if live_worker_children:
+        problems.append(f"{live_worker_children} worker child process(es) alive")
+    if audit_in_progress:
+        problems.append("an audit is in progress")
+    started = {int(e["payload"]["budget_index"]) for e in events
+               if e.get("event_type") == "trial_started"
+               and isinstance(e.get("payload"), Mapping) and "budget_index" in e["payload"]}
+    if next_index in started:
+        problems.append(f"decision {next_index} has already started")
+    if next_index > 1:
+        trial_id_suffix = f"-trial-{next_index - 1:03d}"
+        closing = [e.get("event_type") for e in events
+                   if str(e.get("trial_id") or "").endswith(trial_id_suffix)]
+        for kind in COMMIT_EVENTS:
+            if kind not in closing:
+                problems.append(f"decision {next_index - 1} lacks the {kind} event")
+        if closing and closing[-1] != COMMIT_EVENTS[-1]:
+            problems.append(f"decision {next_index - 1} has events after {COMMIT_EVENTS[-1]}")
+    if problems:
+        raise CheckpointStop("not_at_decision_boundary", "; ".join(problems))
+    return {"next_index": next_index, "ledger_records": len(ledger_rows),
+            "forecast_ledger_count": forecast_ledger_count, "checked_utc": _utc()}
+
+
+def _utc() -> str:
+    return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+
+
+# ----------------------------------------------------------------------------- checkpoint
+
+def _require_binding(binding: Mapping[str, Any]) -> None:
+    missing = [k for k in BINDING_KEYS if k not in binding or binding[k] in (None, "")]
+    if missing:
+        raise CheckpointStop("binding_incomplete", f"missing {missing}")
+
+
+def _require_state(state: Mapping[str, Any]) -> None:
+    missing = [k for k in STATE_SECTIONS if k not in state]
+    if missing:
+        raise CheckpointStop("state_incomplete", f"missing {missing}")
+
+
+def write_checkpoint(root: Path, *, segment: int, binding: Mapping[str, Any],
+                     state: Mapping[str, Any], files: Mapping[str, Path],
+                     boundary: Mapping[str, Any], trigger: ProspectiveTrigger,
+                     previous_digest: str | None = None,
+                     inject_fault: str | None = None) -> dict[str, Any]:
+    """Write checkpoint ``segment`` under ``root`` atomically; return its manifest.
+
+    ``inject_fault`` is a test hook (``"before_rename"`` / ``"before_pointer"``) that aborts the
+    write at that point, leaving exactly the state a crash would leave.
+    """
+    _require_binding(binding)
+    _require_state(state)
+    root = Path(root)
+    root.mkdir(parents=True, exist_ok=True)
+    name = f"ckpt-{int(segment):03d}"
+    final = root / name
+    if final.exists():
+        raise CheckpointStop("checkpoint_exists", f"{final} already exists (no overwrite)")
+    tmp = root / f".{name}.tmp-{os.getpid()}"
+    if tmp.exists():
+        shutil.rmtree(tmp)
+    (tmp / "blobs").mkdir(parents=True)
+    blobs: dict[str, dict[str, Any]] = {}
+    for key, src in sorted(files.items()):
+        src = Path(src)
+        if src.is_symlink():
+            raise CheckpointStop("checkpoint_input_symlink", str(src))
+        if not src.exists():
+            blobs[key] = {"present": False}
+            continue
+        data = src.read_bytes()
+        digest = sha256_bytes(data)
+        _write_fsync(tmp / "blobs" / digest, data)
+        blobs[key] = {"present": True, "sha256": digest, "bytes": len(data)}
+    _fsync_dir(tmp / "blobs")
+    doc = {
+        "schema": SCHEMA, "segment": int(segment), "binding": dict(binding),
+        "binding_sha256": sha256_json(dict(binding)), "state": dict(state),
+        "files": blobs, "boundary": dict(boundary), "trigger": trigger.spec(),
+        "trigger_sha256": trigger.digest(), "previous_checkpoint_sha256": previous_digest,
+        "written_utc": _utc(),
+    }
+    doc["checkpoint_sha256"] = sha256_json({k: v for k, v in doc.items() if k != "checkpoint_sha256"})
+    _write_fsync(tmp / "checkpoint.json", canonical(doc) + b"\n")
+    _fsync_dir(tmp)
+    if inject_fault == "before_rename":
+        raise CheckpointStop("injected_fault", "crash before the directory rename")
+    os.rename(tmp, final)
+    _fsync_dir(root)
+    if inject_fault == "before_pointer":
+        raise CheckpointStop("injected_fault", "crash before the CURRENT pointer")
+    atomic_replace(root / "CURRENT", canonical({"name": name, "sha256": doc["checkpoint_sha256"]}) + b"\n")
+    return doc
+
+
+def load_checkpoint(root: Path) -> dict[str, Any]:
+    """Load the checkpoint named by ``CURRENT`` and verify every digest; refuse anything else."""
+    root = Path(root)
+    pointer_path = root / "CURRENT"
+    if not pointer_path.is_file():
+        raise CheckpointStop("checkpoint_missing", f"no CURRENT pointer under {root}")
+    try:
+        pointer = json.loads(pointer_path.read_text(encoding="utf-8"))
+        name, want = str(pointer["name"]), str(pointer["sha256"])
+    except (ValueError, KeyError, TypeError) as exc:
+        raise CheckpointStop("checkpoint_corrupt", f"CURRENT unreadable: {type(exc).__name__}") from exc
+    stray = sorted(p.name for p in root.iterdir() if p.name.startswith(".ckpt-"))
+    if stray:
+        raise CheckpointStop("checkpoint_ambiguous", f"interrupted checkpoint write(s) present {stray}")
+    path = root / name / "checkpoint.json"
+    try:
+        raw = path.read_bytes()
+        doc = json.loads(raw)
+    except (OSError, ValueError) as exc:
+        raise CheckpointStop("checkpoint_corrupt", f"{path}: {type(exc).__name__}") from exc
+    if doc.get("schema") != SCHEMA:
+        raise CheckpointStop("checkpoint_corrupt", "schema mismatch")
+    body = {k: v for k, v in doc.items() if k != "checkpoint_sha256"}
+    if sha256_json(body) != doc.get("checkpoint_sha256") or doc.get("checkpoint_sha256") != want:
+        raise CheckpointStop("checkpoint_corrupt", "checkpoint digest mismatch")
+    if sha256_json(doc["binding"]) != doc.get("binding_sha256"):
+        raise CheckpointStop("checkpoint_corrupt", "binding digest mismatch")
+    for key, meta in doc["files"].items():
+        if not meta.get("present"):
+            continue
+        blob = root / name / "blobs" / meta["sha256"]
+        if not blob.is_file() or sha256_bytes(blob.read_bytes()) != meta["sha256"]:
+            raise CheckpointStop("checkpoint_corrupt", f"blob {key} missing or altered")
+    doc["_dir"] = str(root / name)
+    return doc
+
+
+def blob_bytes(doc: Mapping[str, Any], key: str) -> bytes | None:
+    meta = doc["files"].get(key)
+    if meta is None:
+        raise CheckpointStop("checkpoint_incomplete", f"no file entry {key}")
+    if not meta.get("present"):
+        return None
+    return (Path(doc["_dir"]) / "blobs" / meta["sha256"]).read_bytes()
+
+
+# ----------------------------------------------------------------------------- release / claim
+
+def record_release(root: Path, doc: Mapping[str, Any], *, owned: Mapping[str, bool],
+                   release_started_ns: int, release_ended_ns: int,
+                   cost: Mapping[str, float]) -> dict[str, Any]:
+    """Persist the confirmed release of every resource the pausing process owned."""
+    unconfirmed = sorted(k for k, ok in owned.items() if ok is not True)
+    if not owned or unconfirmed:
+        raise CheckpointStop("release_unconfirmed", f"unconfirmed: {unconfirmed or 'none listed'}")
+    rec = {"schema": RELEASE_SCHEMA, "checkpoint_sha256": doc["checkpoint_sha256"],
+           "owned": dict(owned), "release_seconds": (release_ended_ns - release_started_ns) / 1e9,
+           "cost": dict(cost), "released_utc": _utc()}
+    path = Path(root) / f"release-{int(doc['segment']):03d}.json"
+    if path.exists():
+        raise CheckpointStop("release_exists", str(path))
+    atomic_replace(path, canonical(rec) + b"\n")
+    return rec
+
+
+class ResumeClaim:
+    """Exactly one resume per checkpoint: O_EXCL claim file carrying the claimant identity."""
+
+    def __init__(self, root: Path, doc: Mapping[str, Any], *, claimant: str,
+                 expected_binding_sha256: str):
+        self.root, self.doc, self.claimant = Path(root), doc, str(claimant)
+        if doc["binding_sha256"] != expected_binding_sha256:
+            raise CheckpointStop("stale_identity", "checkpoint binding differs from the resuming start")
+        if doc["state"]["stop"].get("terminal"):
+            raise CheckpointStop("terminal_stop", f"checkpoint records terminal STOP "
+                                 f"{doc['state']['stop'].get('reason')!r}; never overridden")
+        release = self.root / f"release-{int(doc['segment']):03d}.json"
+        if not release.is_file():
+            raise CheckpointStop("release_unconfirmed", "no release record for this checkpoint")
+        rel = json.loads(release.read_text(encoding="utf-8"))
+        if rel.get("checkpoint_sha256") != doc["checkpoint_sha256"]:
+            raise CheckpointStop("release_unconfirmed", "release record names another checkpoint")
+        self.path = self.root / f"resume-{int(doc['segment']):03d}.claim"
+        try:
+            fd = os.open(str(self.path), os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
+        except FileExistsError as exc:
+            other = self.path.read_text(encoding="utf-8", errors="replace").strip()
+            raise CheckpointStop("duplicate_resume", f"already claimed: {other[:200]}") from exc
+        try:
+            os.write(fd, canonical({"schema": CLAIM_SCHEMA, "claimant": self.claimant,
+                                    "checkpoint_sha256": doc["checkpoint_sha256"],
+                                    "pid": os.getpid(), "claimed_utc": _utc()}) + b"\n")
+            os.fsync(fd)
+        finally:
+            os.close(fd)
+        _fsync_dir(self.root)
+        self.reconciled = False
+
+
+def reconcile_once(claim: ResumeClaim, *, observed: Mapping[str, Any]) -> dict[str, Any]:
+    """Compare the observed world with the checkpoint once, before anything is reacquired."""
+    if claim.reconciled:
+        raise CheckpointStop("reconcile_repeated", "reconciliation runs exactly once per claim")
+    doc = claim.doc
+    problems: list[str] = []
+    want_ledger = doc["files"].get("ledger", {}).get("sha256")
+    if observed.get("ledger_sha256") not in (None, want_ledger):
+        problems.append("live ledger differs from the checkpoint (completed or partial work after the pause)")
+    if int(observed.get("ledger_records", doc["boundary"]["ledger_records"])) != doc["boundary"]["ledger_records"]:
+        problems.append("ledger record count differs from the checkpoint boundary")
+    if observed.get("pending_guards"):
+        problems.append(f"pending guards present {observed['pending_guards']}")
+    if observed.get("other_owner"):
+        problems.append(f"conflicting ownership {observed['other_owner']}")
+    if observed.get("unknown_remote_jobs"):
+        problems.append(f"remote work of unknown state {observed['unknown_remote_jobs']}")
+    if observed.get("later_checkpoint"):
+        problems.append("a later checkpoint exists for this start")
+    claim.reconciled = True
+    rec = {"schema": RECONCILE_SCHEMA, "checkpoint_sha256": doc["checkpoint_sha256"],
+           "observed": dict(observed), "problems": problems, "reconciled_utc": _utc()}
+    atomic_replace(claim.root / f"reconcile-{int(doc['segment']):03d}.json", canonical(rec) + b"\n")
+    if problems:
+        raise CheckpointStop("reconcile_failed", "; ".join(problems))
+    return rec
+
+
+# ----------------------------------------------------------------------------- resume
+
+def resume_plan(doc: Mapping[str, Any]) -> dict[str, Any]:
+    k = int(doc["boundary"]["next_index"])
+    return {"next_index": k, "completed_indices": list(range(1, k)),
+            "segment": int(doc["segment"]) + 1, "checkpoint_sha256": doc["checkpoint_sha256"]}
+
+
+class NoReplayGuard:
+    """Refuse any operation whose decision index is already committed."""
+
+    def __init__(self, next_index: int):
+        self.next_index = int(next_index)
+        self.seen: list[int] = []
+
+    def check(self, budget_index: int, what: str) -> None:
+        if int(budget_index) < self.next_index:
+            raise CheckpointStop("replay_refused",
+                                 f"{what} for committed decision {budget_index} (< {self.next_index})")
+        self.seen.append(int(budget_index))
+
+
+def carry_allowances(doc: Mapping[str, Any], restored: Mapping[str, Mapping[str, Any]]) -> dict[str, Any]:
+    """Refuse a restored counter below its checkpoint value (a reset allowance)."""
+    out: dict[str, Any] = {}
+    for section in ("limits", "budget_guard", "charges"):
+        saved = doc["state"].get(section) or {}
+        new = restored.get(section) or {}
+        for key, value in _flat(saved).items():
+            if isinstance(value, (int, float)) and not isinstance(value, bool):
+                got = _flat(new).get(key)
+                if got is None or float(got) < float(value):
+                    raise CheckpointStop("allowance_reset", f"{section}.{key}: {value} -> {got}")
+                out[f"{section}.{key}"] = got
+    return out
+
+
+def _flat(obj: Any, prefix: str = "") -> dict[str, Any]:
+    if isinstance(obj, Mapping):
+        out: dict[str, Any] = {}
+        for k, v in obj.items():
+            out.update(_flat(v, f"{prefix}{k}."))
+        return out
+    return {prefix[:-1]: obj}
+
+
+__all__ = [
+    "CheckpointStop", "NoReplayGuard", "ProspectiveTrigger", "ResumeClaim", "RESOURCE_FIELDS",
+    "SCHEMA", "atomic_replace", "blob_bytes", "carry_allowances", "check_boundary",
+    "load_checkpoint", "reconcile_once", "record_release", "resume_plan", "write_checkpoint",
+]
