@@ -1,0 +1,102 @@
+# probe_utc 2026-12-20T14:14:02Z host <removed>
+--- nvidia-smi query A (identity, mode, driver)
+0, GPU-9be33fd1-8eeb-497d-772a-87362d6720be, 00000000:01:00.0, NVIDIA RTX 6000 Ada Generation, 545.23.08, 95.02.59.00.09, Default, Enabled, [N/A], Disabled, 49140 MiB
+1, GPU-aa340032-6f94-9783-8f3d-50a15da47a6f, 00000000:21:00.0, NVIDIA RTX 6000 Ada Generation, 545.23.08, 95.02.59.00.09, Default, Enabled, [N/A], Disabled, 49140 MiB
+2, GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154, 00000000:41:00.0, NVIDIA RTX 6000 Ada Generation, 545.23.08, 95.02.59.00.09, Default, Enabled, [N/A], Disabled, 49140 MiB
+3, GPU-5d61f1bc-1a65-f322-6feb-3aeaf6051f94, 00000000:61:00.0, NVIDIA RTX 6000 Ada Generation, 545.23.08, 95.02.59.00.09, Default, Enabled, [N/A], Disabled, 49140 MiB
+4, GPU-379470db-a02e-893a-57a0-71b119173890, 00000000:81:00.0, NVIDIA RTX 6000 Ada Generation, 545.23.08, 95.02.59.00.09, Default, Enabled, [N/A], Disabled, 49140 MiB
+5, GPU-5357dc5f-5d1d-af80-a3f4-3eb5aeb38f0d, 00000000:A1:00.0, NVIDIA RTX 6000 Ada Generation, 545.23.08, 95.02.59.00.09, Default, Enabled, [N/A], Disabled, 49140 MiB
+6, GPU-3b36edea-1a09-a37e-aa42-8277c7319e77, 00000000:C1:00.0, NVIDIA RTX 6000 Ada Generation, 545.23.08, 95.02.59.00.09, Default, Enabled, [N/A], Disabled, 49140 MiB
+7, GPU-3719bd35-06de-4674-7c7a-e56136fed589, 00000000:E1:00.0, NVIDIA RTX 6000 Ada Generation, 545.23.08, 95.02.59.00.09, Default, Enabled, [N/A], Disabled, 49140 MiB
+--- nvidia-smi query B (PCIe link, clocks, power limit)
+0, GPU-9be33fd1-8eeb-497d-772a-87362d6720be, 4, 1, 16, 16, 3105 MHz, 10001 MHz, 300.00 W, 300.00 W
+1, GPU-aa340032-6f94-9783-8f3d-50a15da47a6f, 4, 1, 16, 16, 3105 MHz, 10001 MHz, 300.00 W, 300.00 W
+2, GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154, 4, 4, 16, 16, 3105 MHz, 10001 MHz, 300.00 W, 300.00 W
+3, GPU-5d61f1bc-1a65-f322-6feb-3aeaf6051f94, 4, 4, 16, 16, 3105 MHz, 10001 MHz, 300.00 W, 300.00 W
+4, GPU-379470db-a02e-893a-57a0-71b119173890, 4, 4, 16, 16, 3105 MHz, 10001 MHz, 300.00 W, 300.00 W
+5, GPU-5357dc5f-5d1d-af80-a3f4-3eb5aeb38f0d, 4, 1, 16, 16, 3105 MHz, 10001 MHz, 300.00 W, 300.00 W
+6, GPU-3b36edea-1a09-a37e-aa42-8277c7319e77, 4, 1, 16, 16, 3105 MHz, 10001 MHz, 300.00 W, 300.00 W
+7, GPU-3719bd35-06de-4674-7c7a-e56136fed589, 4, 4, 16, 16, 3105 MHz, 10001 MHz, 300.00 W, 300.00 W
+--- nvidia-smi -q PCI blocks for indices 5 and 6 (link generation/width: max, device max, host max, current)
+[index 5]
+    PCI
+        Bus                               : 0xA1
+        Device                            : 0x00
+        Domain                            : 0x0000
+        Device Id                         : 0x26B110DE
+        Bus Id                            : 00000000:A1:00.0
+        Sub System Id                     : 0x16A110DE
+        GPU Link Info
+            PCIe Generation
+                Max                       : 4
+                Current                   : 1
+                Device Current            : 1
+                Device Max                : 4
+                Host Max                  : 5
+            Link Width
+                Max                       : 16x
+                Current                   : 16x
+        Bridge Chip
+            Type                          : N/A
+            Firmware                      : N/A
+        Atomic Caps Inbound               : N/A
+        Atomic Caps Outbound              : N/A
+[index 6]
+    PCI
+        Bus                               : 0xC1
+        Device                            : 0x00
+        Domain                            : 0x0000
+        Device Id                         : 0x26B110DE
+        Bus Id                            : 00000000:C1:00.0
+        Sub System Id                     : 0x16A110DE
+        GPU Link Info
+            PCIe Generation
+                Max                       : 4
+                Current                   : 1
+                Device Current            : 1
+                Device Max                : 4
+                Host Max                  : 5
+            Link Width
+                Max                       : 16x
+                Current                   : 16x
+        Bridge Chip
+            Type                          : N/A
+            Firmware                      : N/A
+        Atomic Caps Inbound               : N/A
+        Atomic Caps Outbound              : N/A
+--- sysfs (NUMA node, local CPUs, link) for the eight GPU functions
+[0000:01:00.0] numa_node=0 local_cpulist=0-23,48-71 max_link_speed=16.0 GT/s PCIe max_link_width=16 current_link_speed=2.5 GT/s PCIe current_link_width=16
+[0000:21:00.0] numa_node=0 local_cpulist=0-23,48-71 max_link_speed=16.0 GT/s PCIe max_link_width=16 current_link_speed=2.5 GT/s PCIe current_link_width=16
+[0000:41:00.0] numa_node=0 local_cpulist=0-23,48-71 max_link_speed=16.0 GT/s PCIe max_link_width=16 current_link_speed=16.0 GT/s PCIe current_link_width=16
+[0000:61:00.0] numa_node=0 local_cpulist=0-23,48-71 max_link_speed=16.0 GT/s PCIe max_link_width=16 current_link_speed=16.0 GT/s PCIe current_link_width=16
+[0000:81:00.0] numa_node=1 local_cpulist=24-47,72-95 max_link_speed=16.0 GT/s PCIe max_link_width=16 current_link_speed=16.0 GT/s PCIe current_link_width=16
+[0000:a1:00.0] numa_node=1 local_cpulist=24-47,72-95 max_link_speed=16.0 GT/s PCIe max_link_width=16 current_link_speed=2.5 GT/s PCIe current_link_width=16
+[0000:c1:00.0] numa_node=1 local_cpulist=24-47,72-95 max_link_speed=16.0 GT/s PCIe max_link_width=16 current_link_speed=2.5 GT/s PCIe current_link_width=16
+[0000:e1:00.0] numa_node=1 local_cpulist=24-47,72-95 max_link_speed=16.0 GT/s PCIe max_link_width=16 current_link_speed=16.0 GT/s PCIe current_link_width=16
+--- nvidia-smi topo -m (affinity matrix)
+	GPU0	GPU1	GPU2	GPU3	GPU4	GPU5	GPU6	GPU7	CPU Affinity	NUMA Affinity	GPU NUMA ID
+GPU0	 X 	SYS	SYS	SYS	SYS	SYS	SYS	SYS	0-23,48-71	0		N/A
+GPU1	SYS	 X 	SYS	SYS	SYS	SYS	SYS	SYS	0-23,48-71	0		N/A
+GPU2	SYS	SYS	 X 	SYS	SYS	SYS	SYS	SYS	0-23,48-71	0		N/A
+GPU3	SYS	SYS	SYS	 X 	SYS	SYS	SYS	SYS	0-23,48-71	0		N/A
+GPU4	SYS	SYS	SYS	SYS	 X 	SYS	SYS	SYS	24-47,72-95	1		N/A
+GPU5	SYS	SYS	SYS	SYS	SYS	 X 	SYS	SYS	24-47,72-95	1		N/A
+GPU6	SYS	SYS	SYS	SYS	SYS	SYS	 X 	SYS	24-47,72-95	1		N/A
+GPU7	SYS	SYS	SYS	SYS	SYS	SYS	SYS	 X 	24-47,72-95	1		N/A
+
+Legend:
+
+  X    = Self
+  SYS  = Connection traversing PCIe as well as the SMP interconnect between NUMA nodes (e.g., QPI/UPI)
+  NODE = Connection traversing PCIe as well as the interconnect between PCIe Host Bridges within a NUMA node
+  PHB  = Connection traversing PCIe as well as a PCIe Host Bridge (typically the CPU)
+  PXB  = Connection traversing multiple PCIe bridges (without traversing the PCIe Host Bridge)
+  PIX  = Connection traversing at most a single PCIe bridge
+  NV#  = Connection traversing a bonded set of # NVLinks
+--- NUMA nodes
+/sys/devices/system/node/node0
+/sys/devices/system/node/node1
+--- driver/kernel
+NVRM version: NVIDIA UNIX Open Kernel Module for x86_64  545.23.08  Release Build  (dvs-builder@U16-I3-A16-1-1)  Mon Nov  6 23:37:57 UTC 2023
+5.15.0-151-generic
+# end
