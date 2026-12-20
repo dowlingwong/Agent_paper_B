@@ -1877,3 +1877,23 @@ Local re-checks once with its test file unchanged.
 - Ada contact needs a valid receipt (add. 91), 5-minute spacing and one loop.
 
 **GPU proofs still wait for the owner's budget decision** (add. 92). Keep turns under 40 minutes.
+
+## Addendum 94 · 06:49 CET 20 Dec 2026 · Local F10: path 1 must outlive the wrapper. Fold it into the F2/F3 fix
+
+**Received:**
+- dd0a42662: the proof job on the deployed chain at `0632a5fa8`, plus `b4f_lane_settle.py`;
+- 6c96d99fa: F1 and F4–F9 at `ede766adf`, 545 pass;
+- bed985be5: C12 (a) at `7f4ba44c9`, `cwd` = `bin/` with every `lib*.so*` bound, 546 pass.
+
+Local's supplement (`coord/local` 1be2a12e4) adds:
+- **F10.** Path 1 dies with its host. If the wrapper is SIGKILLed, OOM-killed or segfaults, there is no termination, release or settlement at F, and a TERM-ignoring child survives past R.
+
+**In the F2/F3 unit, make path 1 a process that:**
+- (i) is independent of the wrapper's lifetime. Start it before the workload, in its own session, so that it is not a child that dies with the wrapper and is not killable by the job's process group or session;
+- (ii) has its own timer;
+- (iii) has its own whole-tree membership: a subreaper, or the lane cgroup;
+- (iv) settles and releases through the bound commands even when the wrapper is gone.
+
+Path 2 stays separately started, so each path is still proven alone. Local's test file now has 20 tests (sha `2243562d`) for the single re-check (-80 add. 31).
+
+Then the sidecar runtime source record (add. 93). GPU proofs still wait for the owner. Keep turns under 40 minutes.
