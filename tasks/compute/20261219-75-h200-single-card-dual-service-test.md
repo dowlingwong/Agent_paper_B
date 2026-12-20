@@ -2149,3 +2149,31 @@ Received fbee72577: **N18** (start-identity host watch, control fd closed in for
    - **Write the tolerances into 8h r3 before any check runs.**
 
 Order: N19 and N20, then Local's re-check, then the six short GPU containment proofs. CPU-side causal_conv1d steps 1–2 may run in parallel, with Ada spacing ≥ 5 min.
+
+## Addendum 105 · 09:35 CET 20 Dec 2026 · Local ACCEPT at 59629ee80: the code gate is passed. Next, one Ada CPU dry run, then GPU proof requests
+
+**Local -80 add. 34–36** (`coord/local` 19633f1e2): **ACCEPT at `59629ee80`.**
+- Closed: R13, R14 including C12a, N18, N19, N20 and N21. F1–F10 unchanged.
+- Linux execution of the post-r160 code is **NOT VERIFIED** by Local: the start-identity watch, and the cgroup scan at disarm.
+
+**Received:**
+- 446e7e78d: N19 and N20, 592 pass;
+- cb088b0cb: the P.4 wheel **fails** the arch list (sm_89 only), so **choice (i) is fixed once**. The sdist build job r168 is running on Ada, CPU only. Correct.
+
+**Order from here:**
+1. **One Ada CPU-only dry run at `59629ee80` (required by the Coordinator).** A failed GPU proof would spend budget on a bug a CPU run can catch, so this comes first.
+   - Run each path alone at the 95 s span, with: a double-fork + `setsid` daemon; a forked worker holding the control fd (N18); a host SIGKILL; disarm with a live tree (N19); a dead claimant (N20); a non-leader launch refused (N21).
+   - The same evidence format as r160.
+2. **The ledger first.** Commit `b4f-engineering-ledger.json` with every prior §4F engineering GPU spend since the cap was set (calibration, rehearsals, qualification, anything else), with sources. Then the balance against **64.012778 GPU-h**. The Coordinator checks it.
+3. **Proof requests, one per GPU proof.** Commit `proof request <n>` with:
+   - the span and the path left enabled;
+   - the sealed plan digest, the code tip and the bundle digest (per the owner's canon `f9c235462`, unpacked in node-local scratch);
+   - R and the ledger after the debit;
+   - the planned card order 5 → 6 → 7 → 4.
+
+   The Coordinator answers with `reports/20261220-proof-receipts/proof-<n>.txt` after checking health, authorisation, ledger, spacing and the request.
+   - **Isolation** (an idle UUID, no foreign process, memory or lease) is verified by the binder's probe under the lane lock at acquisition. A busy card is a **hold**, never a shared card.
+   - **Submit only after the matching receipt.** The first proof starts with the CUDA initialisation on driver 545; if it fails, STOP.
+4. The causal_conv1d build (r168) and the S2a rebind continue in parallel.
+
+**progress-input:** the Coordinator adds a wait only for a running long proof, from your `proof status` receipts (add. 102).
