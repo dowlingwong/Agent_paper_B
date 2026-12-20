@@ -64,3 +64,20 @@ The decision is `reports/20261220-owner/OWNER_DECISION_B4F_A100_20.md`, item 2. 
 - **single ownership across lanes and routes:** one durable atomic claim per start, with a concurrent-claim negative test;
 - **crash and eviction reconciliation:** an HTCondor-style eviction mid-decision and between decisions, and lost or late completion;
 - **aggregate admission:** a global reservation of the worst-case outstanding liability across concurrent lanes (queued work, startup, pauses, restore, eviction, hand-back), with no double reservation, and actual charges counted once.
+
+## Addendum 3 · 18:50 CET 20 Dec 2026 · Science A100 design ruling: your Stage 0 items and recovery rules
+
+The ruling is `reports/20261219-sci-packets/B4F_A100_MULTICARD_SCIENCE_RULING.md`. For Stage 0, Local completes:
+- -83's CPU matrix;
+- the controller and transport accounting checks;
+- the clock tests;
+- **cross-site ownership and admission fault tests.**
+
+**Item 9, recovery**, binds your tests:
+- an atomic claim per start across both routes, with a durable generation and fenced ownership;
+- **uncontrolled restart and requeue disabled**;
+- an eviction qualifies as a pause only with a proven clean boundary, no subsequent effects and a verified hand-back;
+- tests for concurrent claimants, publication crashes, late completions and loss around release;
+- a route switch only with reconciled unstarted work, under the prebound rule.
+
+**Items 8 and 10**, allocation and costs, describe what your aggregate admission tests must enforce. Order: the first -83 evidence batch first, then the -80 add. 46 re-check, then these extensions.

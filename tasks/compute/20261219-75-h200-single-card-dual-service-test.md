@@ -2819,3 +2819,29 @@ The owner made a read-only query through deepthought at 18:46 CET. The primary l
 - **Enforcement:** the startd remote configuration query **failed on all three nodes**, so **device enforcement stays UNKNOWN.**
 
 Treat enforcement as unverified until it is observed inside a job (add. 135 item 2). Do not infer it from the advertisement. This evidence is already collected, so do not repeat the query just to restate it. Later live checks at submission are still required.
+
+## Addendum 136 · 18:50 CET 20 Dec 2026 · Science design ACCEPT for the A100 migration: Stage 0 now, then the A100-Q record
+
+The ruling is `reports/20261219-sci-packets/B4F_A100_MULTICARD_SCIENCE_RULING.md`. It is binding. **It is design acceptance only: no stage is accepted yet.**
+- **Stage 0 (yours, now, no GPU).** Under add. 135, establish and commit:
+  - actual worker access through DeepThought;
+  - the eligible TOpAS nodes;
+  - the available enforcement evidence;
+  - reservation and eviction semantics;
+  - job-record accounting;
+  - the proposed placement;
+  - the runtime pins;
+  - bounded costs.
+
+  Reuse matching receipts that are unaffected. Keep the Ada CPU work separate. Inventory and CPU engineering give no GPU qualification.
+- **A100-Q** (proposed name; **the first Science acceptance needed before ANY A100 GPU submission, including a one-card engineering probe**). When Stage 0 is done, draft an exact, bounded, non-study qualification record. It needs fresh identities and an allowance, cleared inputs, safe probe prerequisites, failure rules and independent checks, and the item 4 isolation exit:
+  - one full A100 per lane, bound by UUID, PCI address, major/minor, slot and job;
+  - the actual driver build, CUDA compatibility, sm_80 binaries, image and digests;
+  - **effective device denial shown by controlled authorized tests**, covering other jobs, local sessions, containers, privileged paths, existing handles and device recreation;
+  - whole-card visibility and positive ownership;
+  - an independent outer exclusion, from clean entry to post-release idle, including eviction and early reassignment.
+
+  **`AssignedGPUs`, masks and idle snapshots cannot establish exclusion.** If safe probe access or the guarantee cannot be established, hold, and report it.
+- **The allowance.** Global engineering is 64.096111 GPU-h (exact seconds). The present remainder is earmarked for the Ada programme, with 90.746 GPU-s of headroom, and Science notes that this margin cannot show present affordability. In the A100-Q record, state the exact GPU-seconds requested and where they come from **within the unchanged cap**. Do not assume them. The Coordinator routes that to Science and, if needed, to the owner.
+- **Later stages:** A100 containment and timing (item 5), deployed equivalence and comparability (item 6), and §4F evidence (item 7). Each needs its own acceptance.
+- **Unchanged:** the Ada 1b, 2b and 01c/02c records and the held 3b–6b stay as they are. No A100 proof inherits their authority.
