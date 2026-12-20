@@ -3058,3 +3058,15 @@ The ruling is `reports/20261219-sci-packets/B4F_ISOLATION_REASSESSMENT_R2_SCIENC
 6. **W3:** classify by the amended rules. The unsplit jobs stay exclusive at 34,870 GPU-s before overhead.
 
 Commit in steps of ≤ 30 min.
+
+## Addendum 150 · 21:57 CET 20 Dec 2026 · ETP submission rules and the 21:56 slot read: check both A100-Q ads (records only, no submission)
+
+The evidence is `reports/20261220-isolation/ETP_HTCONDOR_RULES_AND_SLOTS_2156_20261220.md`, owner-supplied, for the existing Stage 0 only. A100-Q stays **held** (B4F-NOCONTACT-20). As a short item after your current step, revise the A100-Q record to rev 3, **draft only**, and check **both draft ads** (`a100q-01-entry`, `a100q-02-vacate`), their final transforms, and the site and model binding:
+1. **Add an explicit `+RequestWalltime`** in seconds. Map it onto the G5 layers (in-job dead-man first; `allowed_job_duration`; `periodic_hold`; the F1-fixed threshold) so that no layer pre-empts the dead-man and the walltime covers the transfer.
+2. **`+RequestGPUMemoryMB` must be absent.** Its presence opts into sharing. Add a test on the rendered ad.
+3. `RequestGPUs = 1`, `+RemoteJob = True`, no fractional request.
+4. **Keep `NVIDIA_VISIBLE_DEVICES` (the short UUID)** unchanged in the wrapper, and read it in E1.
+5. **Pin the TOpAS site** in `Requirements` (e.g. the A100 model and the TOpAS pool), so no job lands on another flocked pool. NEMO2 is **not** an authorized §4F host.
+6. **Keep three things separate** in the record and verdict: scheduler allocation (whole card by default, sharing opt-in), **enforceable isolation** (unchanged, not established), and **continuity** (preemption, reassignment, lease through settlement).
+
+`GPUMemoryMB` is undefined on the A100 slots; note it, and assume nothing from it. No HTCondor query, contact or submission. Commit within 30 min, then continue add. 149.
