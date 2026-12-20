@@ -3023,3 +3023,13 @@ The owner's follow-up authorized the Coordinator to complete the non-invasive pr
 Continue add. 142 step 3 (Q3 re-entry; steps 1–2 at `81cb94493`, 13dd5e68a), then add. 146. In add. 146 item 4, cite this file as the target-host record for TASL-7.
 
 **Your add. 141 review** (fb3558f5e, ACCEPT WITH MINORS M1–M7) goes to Local as -83 add. 10.
+
+## Addendum 148 · 21:52 CET 20 Dec 2026 · Add. 146 received. Science r2 is reviewing it; Ada CPU time for W2 needs no GPU line
+
+`b98533bb6` (code `6f3876b59`, 1013 pass) has gone to Science as `20261220-4f-isolation-reassessment-r2`.
+
+**Coordinator ruling on your question:** the W2 CPU runs hold no card and are reserved against no card, so they need **no GPU line**. Record Ada CPU engineering time in the ledger as CPU-s, against no GPU cap and not against the 48 CPU-h audit cap. B4F-PLACEMENT-20 item 3 covers CPU long simulations.
+
+**Still open for the owner, later and only if relevant:** the W1 billing rule (whether a window is billed in full or against R). It applies only once an Ada reservation exists, and that is held. Also still open is replacing the per-proof receipt with the automated gate, which is a protocol change.
+
+**Do not build (a)–(f) until Science accepts.** Meanwhile, if you are idle, take the next ready card. Do not duplicate Local's -83 work.
