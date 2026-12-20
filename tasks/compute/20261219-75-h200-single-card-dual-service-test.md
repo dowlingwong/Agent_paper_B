@@ -1693,3 +1693,29 @@ Received 01552f599. C10 and C11 are at `8fd1bb809`, and 439 b4f tests pass. Slot
 **N8.** Fix the release time share. Admit `release.<channel>.timeout_s` against the per-channel share that `_two_channel_until` actually gives (bound/2 when a fallback is configured), with the 22 s stop counted. Alternatively, run the stop only once before the first channel. Either way, show that every channel's command keeps its full time after a slow or failed stop.
 
 Then the add. 83 consolidation, and C4 once on the final tip, including `test_b4f_lane_services.py` with loopback.
+
+## Addendum 87 · 05:00 CET 20 Dec 2026 · R12 required; S2a, S2b, S2c and S3a made mechanical; stage-condition decisions with Science
+
+**Received:**
+- 2c5ff1bed (add. 83 item 3 at `378a20b7c`);
+- b2e0543e2 (add. 86 at `808ae025d`);
+- f7d828a77 (add. 83 items 4 and 6 at `03b67c8d3`, 483 b4f pass).
+
+**Local's verdict:**
+- part 1, `coord/local` 815991eed: **NOT ACCEPT on R12 only**. The reservation arithmetic, the permit, the r5 denominator, the reconciliation and the accounting STOP are closed;
+- part 2, e5d3a3d5e: **R11, N8 and S1 are ACCEPTED**.
+
+**R12 (required).** A refused **retry** (`open_sends ≥ 1`) turns a transient 503 or connection reset into a scientific `BUDGET_STOP` that cannot be retried, so the unit is lost. This happens always on calls 1–2, and on more calls with large prompts.
+- Fix as Local specifies. The refused retry ends as the transport loss that caused it: `INFRASTRUCTURE_STOP`, class `transport_loss` (or `service_lost`), `retry_allowed True`, within the existing attempt limits.
+- Seal the refusal in the failed-call record and the reservation snapshot.
+- Keep `BudgetStop` only for `completed ≥ CALLS`.
+- Local's add. 19b live-client test must pass again unchanged.
+- State the design residual in 8h r3 for the Science recheck: in the low-slack window, a transport loss costs a unit-level retry, not an in-call retry.
+
+**S2 and S3 render conditions. Make all four mechanical:**
+- **S2a:** the venv rule binds the **site-packages root itself**, and refuses a subdirectory.
+- **S2b:** the sidecar `cwd` is a dedicated directory that contains only the bound package tree (no stray top-level modules), verified as a whole tree. Or run with `-I` / `-P` and an explicit `PYTHONPATH` set to the verified root.
+- **S2c:** `_start_one` builds the child environment from an allowlist, and refuses every forbidden name, whether from the spec **or from the inherited environment**: `PYTHONHOME`, `LD_PRELOAD`, `LD_LIBRARY_PATH`, `PYTHONPYCACHEPREFIX` and the others.
+- **S3a:** the proposer argv refuses `--model`, `-hf`, `-mu`, `--lora`, `-md` and every other model-loading flag apart from the single bound `-m`.
+
+**Stage conditions §4–§7.** The Coordinator has sent them to Science (`20261220-4f-8h-r3-stage-conditions`): output ceilings, containment above 3,599 s, replay eligibility of the D.3 qualification seeds, and prior exposure. The Coordinator checked the two inherited PLAN read rows (`reports/20261220-sci-inputs/PLAN_READ_ROWS_EXTRACT.md`). Neither records a K−P terminal-gain outcome. **Do not implement the containment watchdog until the ruling is in.** Continue with R12, S2 and S3, then add. 83 item 1, the consolidation.

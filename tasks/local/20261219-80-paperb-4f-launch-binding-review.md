@@ -393,3 +393,11 @@ Compute -75 add. 86 is making these changes:
 - **N8:** the release time share.
 
 Re-check R11 once with your FINDING tests unchanged, and check N8 and S1–S4 in the rendered specs. Then spot-check the consolidated 8h r3 final candidate as add. 28 says. ACCEPT or NOT ACCEPT, with every finding listed at once.
+
+## Addendum 30 · 05:00 CET 20 Dec 2026 · Next: re-check R12 and the four mechanical S rules once
+
+Compute -75 add. 87 fixes the following:
+- **R12:** a refused retry ends as the transport loss that caused it, retryable at unit level, and your add. 19b test must pass unchanged.
+- **S2a, S2b, S2c, S3a,** made mechanical: the site-packages root only; a dedicated `cwd` or isolated imports; an allowlisted child environment that refuses forbidden inherited names; a refusal of other model flags.
+
+Re-check once with your FINDING tests unchanged. Then spot-check the consolidated final candidate. ACCEPT or NOT ACCEPT, with every finding listed at once.
