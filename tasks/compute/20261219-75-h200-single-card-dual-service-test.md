@@ -1480,3 +1480,54 @@ Slot w: the Coordinator aligns it after your current turn ends and the reconcili
 - Local gives the final add. 19 / add. 24 verdict on `1b52e4a7d` (or your next tip);
 - then the matched full suite on the final tip;
 - then the **8h r3 packet** (cleared extracts ≤ 60 KB each). The Coordinator sends it to Science at once.
+
+## Addendum 80 · 02:15 CET 20 Dec 2026 · Local FINAL (add. 25) on 106cedd8d: NOT ACCEPT on R6 and R7 only. Close them and the launch conditions C1–C6, then 8h r3
+
+The verdict is in `coord/local` 1fcf96f60, `reports/20261220-80-addendum-25-final.md`.
+- **Closed and independently checked:** A–D, B1–B4, R1–R5, N1, N3 and N4.
+- **Your B3 SDK length-stop fix at 106cedd8d is ACCEPTED.** This was a real defect, and the real-object check found it.
+
+**You remain the sole implementer. In one unit:**
+- **R6, OpenML data caches.** Five of the seven primary tasks (breast_w, climate, credit_approval, ionosphere, sonar) are not covered by the hardened check:
+  - the arm path copies an external `data_cache_root` without verifying it, or runs with an empty cache, which means a network fetch;
+  - the audit falls back to a pilot path that the walk refuses;
+  - `B4F_AUDIT_DATA_CACHE_ROOT` is never read.
+
+  **Required:**
+  1. Arm and audit both refuse an `openml_*` task unless the declared map holds at least one file under `nodes/<task>/data_cache/`. No network fetch. Also refuse a non-null D.3 `data_cache_root`, or verify it against the same per-file digests.
+  2. Remove the unused `B4F_AUDIT_DATA_CACHE_ROOT`, or wire it to the map.
+  3. **Propose the source bytes for 8h r3:** the caches that §4A/E1 already verified through `data_caches_sha256`. Give the per-file digests, their provenance (commit, path, receipt), and confirm they are the same bytes the 8g prediction assumes.
+     - The cache sits under the harness root, so arm and audit copy identical verified bytes.
+     - Science binds the choice in r3.
+     - **Read-only** use of the §4A receipts and caches. Do not touch the §4A relay, its storage or its jobs.
+- **R7.** Refuse any PIDS line that contains `Process ID` but does not parse.
+- **N5.** Use `type(producer) is PinnedProbe`.
+- **C1, wiring.**
+  - The launcher constructs `LaneBinder(<frozen run root>, FROZEN_ORDER, lane_id, probe_sha256 = 3085c279…)` with `PinnedProbe(b4f_busy_probe.sh, digest, b4f_busy.run_local, b4f_busy.parse)`, with execute and parse bound **by identity**.
+  - It calls `entry` under the lock before every acquisition, and calls `note` on each acquisition, campaign start and release.
+  - Local reviews this wiring once.
+- **C2.** At wiring, also refuse `first_k` when the runner's durable records for the lane show any start (attempt directories, the lease registry, the compute journal). Write a recovery procedure for the crash between the record write and the `bound` append, for 8h r3.
+- **C3.** Produce **arm-terminal evidence on the production option-(b) manager**, using a loopback stub and the lock versions. It needs:
+  - at least one length stop and one unparseable reply;
+  - `proposal_calls`, with every R3 condition true;
+  - each synthetic event explained by an invalid record;
+  - no worker run at those budget indices.
+- **C5.** The add. 79 Ada venv at the 9bb4168 lock versions, and the B2 real-object run there (CPU only).
+- **C6.** Set `PYTHONDONTWRITEBYTECODE=1` **in the environment** for every child, not only `-B`. Add the rule that no agent session may use a harness checkout as its working directory.
+- **C4.** The matched full suite on the final tip, with 0 new failing ids.
+
+**Then the 8h r3 packet**, with cleared extracts of at most 60 KB each. It freezes C6's list:
+- tree `c520138e…`;
+- the R6 map;
+- the probe, `FROZEN_INVENTORY`, `IDLE_MEMORY_MIB`, the registry, `MAX_PROBE_AGE_S` and `MAX_PROBE_DURATION_S`;
+- the lane run root;
+- the B3 `b4f_proposals.py` and executor pins.
+
+It also carries:
+- harness 9bb4168 and the three digests;
+- the runtime manifest;
+- revision 5 (the option-(b) estimand, and the §3 analysis `526d2aec…`);
+- the split `9231cdc1…` and the refit bounds;
+- the option-(b) prices within 46.449445 GPU-h;
+- the sample-size freeze procedure;
+- the B1 live evidence.
