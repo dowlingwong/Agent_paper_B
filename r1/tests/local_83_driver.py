@@ -46,6 +46,7 @@ from r1.c3 import b4f_executor as E  # noqa: E402
 from r1.c3 import b4f_guards as G  # noqa: E402
 from r1.c3 import b4f_roster as R  # noqa: E402
 from r1.c3 import b4f_runner as BR  # noqa: E402
+from r1.c3 import b4f_state as T  # noqa: E402
 from r1.c3 import d3c_audit_isolation as AI  # noqa: E402
 from r1.c3.d3 import adapter as A  # noqa: E402
 from r1.c3.d3 import snapshots as S  # noqa: E402
@@ -470,6 +471,7 @@ def capture_state(comp, kwargs, loop: Mapping[str, Any]) -> dict[str, Any]:
                     "limits": dict(comp["limits"].counts)},
         "audit": {"started": False, "fits_used": 0},
         "stop": {"terminal": False, "reason": None},
+        "bundle": export_bundle(comp, kwargs, loop) if "next_index" in loop else None,
     }
 
 
@@ -599,6 +601,89 @@ def restore_state(comp, kwargs, state: Mapping[str, Any]) -> None:
     if not args_skip("invocations") and not args_skip("invocations", "all"):
         # The independent worker meter (add. 68 item 2) lives only in memory.
         comp["runtime_state"]["limited_worker"].invocations = [dict(i) for i in state["worker"]["invocations"]]
+
+
+# ----------------------------------------------------------------------------- I3 bundle (add. 7)
+
+def _meter(comp):
+    return getattr(comp["runtime_state"].get("budgeted_manager"), "_meter", None)
+
+
+def _option_b_mgr(kwargs):
+    mgr = kwargs.get("proposal_backend")
+    for obj in (_inner_chain(mgr) if mgr is not None else []):
+        if hasattr(obj, "send_reservation") and hasattr(obj, "proposal_calls"):
+            return obj
+    return None
+
+
+def export_bundle(comp, kwargs, loop: Mapping[str, Any]) -> dict[str, Any]:
+    arm_obj = _arm_obj(kwargs)
+    prior = getattr(arm_obj, "prior", None)
+    meter = _meter(comp)
+    optb = _option_b_mgr(kwargs)
+    states = {
+        "arm_controller": T.export_arm_controller(arm_obj),
+        "snapshot_recorder": T.export_snapshot_recorder(comp["recorder"]),
+        "campaign_limits": T.export_campaign_limits(comp["limits"]),
+        "limited_worker": T.export_limited_worker(comp["runtime_state"]["limited_worker"]),
+        "budget_guard": T.export_budget_guard(comp["guard"]),
+        "request_meter": None if meter is None else T.export_request_meter(meter),
+        "option_b": None if optb is None else T.export_option_b(optb),
+        "sidecar_prior": None if prior is None or type(prior).__name__ == "_NoShadowPrior"
+        else T.export_sidecar_prior(prior),
+        "random_positions": T.export_random_positions(
+            start_seed=comp["seed"], repetition=0, next_index=int(loop["next_index"]),
+            verify_seed_base=int(kwargs.get("verify_seed_base", 0)),
+            meter_last_seed=None if meter is None else meter.last_seed),
+    }
+    for k in ARGS_DROP_KINDS:
+        states[k] = None  # negative test: a kind missing at export must refuse at restore
+    return T.bundle(states) if not ARGS_DROP_KINDS else _unchecked_bundle(states)
+
+
+def _unchecked_bundle(states):
+    body = {"schema": T.BUNDLE_SCHEMA, "versions": dict(T.KINDS), "states": dict(states)}
+    return {**body, "sha256": CK.sha256_json(body)}
+
+
+ARGS_DROP_KINDS: list[str] = []
+
+
+def restore_bundle(comp, kwargs, doc) -> dict[str, Any]:
+    """Q2/I3 restore: open (versions, digests, required kinds), reconcile against the durable
+    records, then restore every object; any failure refuses before another decision."""
+    states = T.open_bundle(doc["state"].get("bundle"))
+    loop = doc["state"]["loop"]
+    ledger = [json.loads(x) for x in (CK.blob_bytes(doc, "ledger") or b"").decode().splitlines() if x.strip()]
+    events = [json.loads(x) for x in (CK.blob_bytes(doc, "events") or b"").decode().splitlines() if x.strip()]
+    rec = T.reconcile(states, ledger_rows=ledger, events=events, boundary_budget=loop["compute_budget"])
+    arm_obj = _arm_obj(kwargs)
+    T.restore_arm_controller(arm_obj, states["arm_controller"])
+    T.restore_snapshot_recorder(comp["recorder"], states["snapshot_recorder"])
+    T.restore_campaign_limits(comp["limits"], states["campaign_limits"])
+    T.restore_limited_worker(comp["runtime_state"]["limited_worker"], states["limited_worker"])
+    T.restore_budget_guard(comp["guard"], states["budget_guard"])
+    meter = _meter(comp)
+    if (states.get("request_meter") is None) != (meter is None):
+        raise CK.CheckpointStop("state_missing", "request meter presence differs from the arm stack")
+    if meter is not None:
+        T.restore_request_meter(meter, states["request_meter"])
+    optb = _option_b_mgr(kwargs)
+    if (states.get("option_b") is None) != (optb is None):
+        raise CK.CheckpointStop("state_missing", "option-(b) state presence differs from the arm stack")
+    if optb is not None:
+        T.restore_option_b(optb, states["option_b"])
+    prior = getattr(arm_obj, "prior", None)
+    has_prior = prior is not None and type(prior).__name__ != "_NoShadowPrior"
+    if (states.get("sidecar_prior") is None) == has_prior:
+        raise CK.CheckpointStop("state_missing", "sidecar prior presence differs from the arm")
+    if has_prior:
+        T.restore_sidecar_prior(prior, states["sidecar_prior"])
+    T.check_random_positions(states["random_positions"], start_seed=comp["seed"], repetition=0,
+                             next_index=int(loop["next_index"]),
+                             verify_seed_base=int(kwargs.get("verify_seed_base", 0)))
+    return rec
 
 
 # ----------------------------------------------------------------------------- files
@@ -757,6 +842,8 @@ def _binding(comp) -> dict[str, Any]:
 def run(args: Mapping[str, Any]) -> dict[str, Any]:
     global KEEP_TIMING_DERIVED
     SKIP_RESTORE.update(args.get("skip_restore", []))
+    ARGS_DROP_KINDS[:] = list(args.get("drop_kinds", []))
+    reconciled = None
     KEEP_TIMING_DERIVED = bool(args.get("keep_timing_derived"))
     mode = args["mode"]
     root = Path(args["root"])
@@ -785,7 +872,13 @@ def run(args: Mapping[str, Any]) -> dict[str, Any]:
         restore_files(doc, cdir, phase="node")
         if SKIP_RESTORE:
             dropped_report = dropped_value_report(comp, kwargs, doc)
-        restore_state(comp, kwargs, doc["state"])
+        if SKIP_RESTORE or args.get("legacy_restore"):
+            restore_state(comp, kwargs, doc["state"])  # batch 2 drop tests: show which comparison catches it
+        else:
+            reconciled = restore_bundle(comp, kwargs, doc)  # add. 7: Q2/I3 codecs
+            worker = _fixture_worker(kwargs)  # replaced part (fixture worker), not a §4F object
+            worker.runs = int(doc["state"]["worker"]["runs"])
+            worker.diverged = bool(doc["state"]["worker"]["diverged"])
         loop = doc["state"]["loop"]
         node_dir = cdir / "node"
         if not args_skip("loop", "current_best"):
@@ -841,7 +934,7 @@ def run(args: Mapping[str, Any]) -> dict[str, Any]:
                            "observed_boundaries": {str(k): v for k, v in observer.observed.items()},
                            "segment_seconds": {"setup": (t_ready - t0) / 1e9, "run": (t_run - t_ready) / 1e9},
                            "restored_from": None if doc is None else doc["checkpoint_sha256"],
-                           "dropped_report": dropped_report}
+                           "dropped_report": dropped_report, "reconciled": reconciled}
     roots = [str(root)] + [str(r) for r in args.get("prior_roots", [])]
     if status == "paused":
         files = campaign_files(cdir)
