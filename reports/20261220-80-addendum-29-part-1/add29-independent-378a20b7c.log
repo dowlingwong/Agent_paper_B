@@ -1,0 +1,91 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.12.8, pytest-9.2.0, pluggy-1.7.0 -- /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/card40-venv/venv/bin/python
+rootdir: /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/local-80-add24/tip-378a20b7ce0a5448b0ff9c4932674c844e400c4d
+configfile: pyproject.toml
+plugins: anyio-4.14.2, langsmith-0.8.3
+collecting ... collected 12 items
+
+r1/tests/test_local_80_add29_independent.py::test_harness_default_policy_retries_transport_loss PASSED [  8%]
+r1/tests/test_local_80_add29_independent.py::test_FINDING_r12_one_transient_loss_on_call_1_ends_the_arm_as_a_scientific_budget_stop[503] PASSED [ 16%]
+r1/tests/test_local_80_add29_independent.py::test_FINDING_r12_one_transient_loss_on_call_1_ends_the_arm_as_a_scientific_budget_stop[reset] PASSED [ 25%]
+r1/tests/test_local_80_add29_independent.py::test_contrast_r12_same_loss_without_the_harness_retry_is_retryable_infrastructure[503] PASSED [ 33%]
+r1/tests/test_local_80_add29_independent.py::test_contrast_r12_same_loss_without_the_harness_retry_is_retryable_infrastructure[reset] PASSED [ 41%]
+r1/tests/test_local_80_add29_independent.py::test_FINDING_r12_a_retry_on_call_1_or_2_never_fits_whatever_the_token_use[1-0] PASSED [ 50%]
+r1/tests/test_local_80_add29_independent.py::test_FINDING_r12_a_retry_on_call_1_or_2_never_fits_whatever_the_token_use[2000-100] PASSED [ 58%]
+r1/tests/test_local_80_add29_independent.py::test_FINDING_r12_a_retry_on_call_1_or_2_never_fits_whatever_the_token_use[6000-400] PASSED [ 66%]
+r1/tests/test_local_80_add29_independent.py::test_FINDING_r12_a_retry_on_call_1_or_2_never_fits_whatever_the_token_use[24000-800] PASSED [ 75%]
+r1/tests/test_local_80_add29_independent.py::test_FINDING_r12_slack_for_one_retry_needs_two_cheap_or_many_typical_calls PASSED [ 83%]
+r1/tests/test_local_80_add29_independent.py::test_FINDING_r12_a_budget_stop_terminal_is_not_eligible PASSED [ 91%]
+r1/tests/test_local_80_add29_independent.py::test_ok_accounting_of_the_refused_retry_reconciles PASSED [100%]
+
+=============================== warnings summary ===============================
+../../card40-venv/venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+  /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/card40-venv/venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+==================================== PASSES ====================================
+_ test_FINDING_r12_one_transient_loss_on_call_1_ends_the_arm_as_a_scientific_budget_stop[503] _
+----------------------------- Captured stderr call -----------------------------
+2026-12-20T04:34:59 [INFO] langchain_openai.chat_models._client_utils: langchain-openai detected HTTP_PROXY, HTTPS_PROXY, ALL_PROXY, http_proxy, https_proxy, all_proxy and no explicit `http_socket_options` / `http_client` / `http_async_client` / `openai_proxy`; skipping the custom `httpx` transport so httpx's env-proxy auto-detection applies. Pass `http_socket_options=[...]` to opt back into kernel-level TCP keepalive tuning on top of the env proxy.
+2026-12-20T04:34:59 [INFO] httpx: HTTP Request: POST http://127.0.0.1:9/v1/chat/completions "HTTP/1.1 503 Service Unavailable"
+------------------------------ Captured log call -------------------------------
+INFO     langchain_openai.chat_models._client_utils:_client_utils.py:282 langchain-openai detected HTTP_PROXY, HTTPS_PROXY, ALL_PROXY, http_proxy, https_proxy, all_proxy and no explicit `http_socket_options` / `http_client` / `http_async_client` / `openai_proxy`; skipping the custom `httpx` transport so httpx's env-proxy auto-detection applies. Pass `http_socket_options=[...]` to opt back into kernel-level TCP keepalive tuning on top of the env proxy.
+INFO     httpx:_client.py:1025 HTTP Request: POST http://127.0.0.1:9/v1/chat/completions "HTTP/1.1 503 Service Unavailable"
+_ test_contrast_r12_same_loss_without_the_harness_retry_is_retryable_infrastructure[503] _
+----------------------------- Captured stderr call -----------------------------
+2026-12-20T04:34:59 [INFO] httpx: HTTP Request: POST http://127.0.0.1:9/v1/chat/completions "HTTP/1.1 503 Service Unavailable"
+------------------------------ Captured log call -------------------------------
+INFO     httpx:_client.py:1025 HTTP Request: POST http://127.0.0.1:9/v1/chat/completions "HTTP/1.1 503 Service Unavailable"
+_ test_FINDING_r12_a_retry_on_call_1_or_2_never_fits_whatever_the_token_use[1-0] _
+----------------------------- Captured stderr call -----------------------------
+2026-12-20T04:34:59 [INFO] httpx: HTTP Request: POST http://127.0.0.1:9/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-20T04:34:59 [INFO] httpx: HTTP Request: POST http://127.0.0.1:9/v1/chat/completions "HTTP/1.1 503 Service Unavailable"
+------------------------------ Captured log call -------------------------------
+INFO     httpx:_client.py:1025 HTTP Request: POST http://127.0.0.1:9/v1/chat/completions "HTTP/1.1 200 OK"
+INFO     httpx:_client.py:1025 HTTP Request: POST http://127.0.0.1:9/v1/chat/completions "HTTP/1.1 503 Service Unavailable"
+_ test_FINDING_r12_a_retry_on_call_1_or_2_never_fits_whatever_the_token_use[2000-100] _
+----------------------------- Captured stderr call -----------------------------
+2026-12-20T04:34:59 [INFO] httpx: HTTP Request: POST http://127.0.0.1:9/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-20T04:34:59 [INFO] httpx: HTTP Request: POST http://127.0.0.1:9/v1/chat/completions "HTTP/1.1 503 Service Unavailable"
+------------------------------ Captured log call -------------------------------
+INFO     httpx:_client.py:1025 HTTP Request: POST http://127.0.0.1:9/v1/chat/completions "HTTP/1.1 200 OK"
+INFO     httpx:_client.py:1025 HTTP Request: POST http://127.0.0.1:9/v1/chat/completions "HTTP/1.1 503 Service Unavailable"
+_ test_FINDING_r12_a_retry_on_call_1_or_2_never_fits_whatever_the_token_use[6000-400] _
+----------------------------- Captured stderr call -----------------------------
+2026-12-20T04:34:59 [INFO] httpx: HTTP Request: POST http://127.0.0.1:9/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-20T04:34:59 [INFO] httpx: HTTP Request: POST http://127.0.0.1:9/v1/chat/completions "HTTP/1.1 503 Service Unavailable"
+------------------------------ Captured log call -------------------------------
+INFO     httpx:_client.py:1025 HTTP Request: POST http://127.0.0.1:9/v1/chat/completions "HTTP/1.1 200 OK"
+INFO     httpx:_client.py:1025 HTTP Request: POST http://127.0.0.1:9/v1/chat/completions "HTTP/1.1 503 Service Unavailable"
+_ test_FINDING_r12_a_retry_on_call_1_or_2_never_fits_whatever_the_token_use[24000-800] _
+----------------------------- Captured stderr call -----------------------------
+2026-12-20T04:34:59 [INFO] httpx: HTTP Request: POST http://127.0.0.1:9/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-20T04:34:59 [INFO] httpx: HTTP Request: POST http://127.0.0.1:9/v1/chat/completions "HTTP/1.1 503 Service Unavailable"
+------------------------------ Captured log call -------------------------------
+INFO     httpx:_client.py:1025 HTTP Request: POST http://127.0.0.1:9/v1/chat/completions "HTTP/1.1 200 OK"
+INFO     httpx:_client.py:1025 HTTP Request: POST http://127.0.0.1:9/v1/chat/completions "HTTP/1.1 503 Service Unavailable"
+______________ test_ok_accounting_of_the_refused_retry_reconciles ______________
+----------------------------- Captured stderr call -----------------------------
+2026-12-20T04:34:59 [INFO] httpx: HTTP Request: POST http://127.0.0.1:9/v1/chat/completions "HTTP/1.1 503 Service Unavailable"
+------------------------------ Captured log call -------------------------------
+INFO     httpx:_client.py:1025 HTTP Request: POST http://127.0.0.1:9/v1/chat/completions "HTTP/1.1 503 Service Unavailable"
+=========================== short test summary info ============================
+PASSED r1/tests/test_local_80_add29_independent.py::test_harness_default_policy_retries_transport_loss
+PASSED r1/tests/test_local_80_add29_independent.py::test_FINDING_r12_one_transient_loss_on_call_1_ends_the_arm_as_a_scientific_budget_stop[503]
+PASSED r1/tests/test_local_80_add29_independent.py::test_FINDING_r12_one_transient_loss_on_call_1_ends_the_arm_as_a_scientific_budget_stop[reset]
+PASSED r1/tests/test_local_80_add29_independent.py::test_contrast_r12_same_loss_without_the_harness_retry_is_retryable_infrastructure[503]
+PASSED r1/tests/test_local_80_add29_independent.py::test_contrast_r12_same_loss_without_the_harness_retry_is_retryable_infrastructure[reset]
+PASSED r1/tests/test_local_80_add29_independent.py::test_FINDING_r12_a_retry_on_call_1_or_2_never_fits_whatever_the_token_use[1-0]
+PASSED r1/tests/test_local_80_add29_independent.py::test_FINDING_r12_a_retry_on_call_1_or_2_never_fits_whatever_the_token_use[2000-100]
+PASSED r1/tests/test_local_80_add29_independent.py::test_FINDING_r12_a_retry_on_call_1_or_2_never_fits_whatever_the_token_use[6000-400]
+PASSED r1/tests/test_local_80_add29_independent.py::test_FINDING_r12_a_retry_on_call_1_or_2_never_fits_whatever_the_token_use[24000-800]
+PASSED r1/tests/test_local_80_add29_independent.py::test_FINDING_r12_slack_for_one_retry_needs_two_cheap_or_many_typical_calls
+PASSED r1/tests/test_local_80_add29_independent.py::test_FINDING_r12_a_budget_stop_terminal_is_not_eligible
+PASSED r1/tests/test_local_80_add29_independent.py::test_ok_accounting_of_the_refused_retry_reconciles
+======================== 12 passed, 1 warning in 1.83s =========================
+rc=0
+post-run wt2 status:

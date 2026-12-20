@@ -1,0 +1,9 @@
+import sys
+sys.path.insert(0, "/Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/local-80-add24/tip-378a20b7ce0a5448b0ff9c4932674c844e400c4d")
+from r1.c3 import b4f_proposals as P
+
+W = P.WORST_SEND_NS
+print("WORST_SEND_s", W / 1e9, "ARM_BUDGET_s", P.ARM_BUDGET_NS / 1e9)
+for x, y in [(2000, 100), (6000, 400), (12000, 600), (24000, 800), (30000, 1000)]:
+    c = P.send_cost_ns(x, y)
+    print(x, y, "cost_s", round(c / 1e9, 2), "slack_s", round((W - c) / 1e9, 2), "calls_before_one_retry", -(-W // (W - c)))

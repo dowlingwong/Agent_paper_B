@@ -1,0 +1,142 @@
+"""Local -80 addendum 29, part 1: Compute add. 83 item 3 (send reservation) at 378a20b7c.
+
+Real OpenAI SDK, langchain-openai and the pinned harness ``invoke_with_retry`` (DEFAULT_POLICY);
+only the httpx transport is replaced by a MockTransport. No network, server, GPU or study data.
+
+``test_FINDING_*`` pass when they demonstrate the gap (R12).
+"""
+import json
+
+import httpx
+import pytest
+from langchain_core.messages import HumanMessage
+from langchain_openai import ChatOpenAI
+
+from autoresearch.llm.transport_retry import DEFAULT_POLICY, TransportRetryPolicy, invoke_with_retry
+from r1.c3 import a4_campaign_runner as R4
+from r1.c3 import b4f_analysis as A
+from r1.c3 import b4f_proposals as P
+
+SENT = []
+MODE = {}
+_RealClient = httpx.Client
+
+
+def handler(request):
+    SENT.append(request.content)
+    step = MODE["script"].pop(0) if MODE["script"] else "ok"
+    if step == "reset":
+        raise httpx.ReadError("connection reset by peer", request=request)
+    if step == "503":
+        return httpx.Response(503, json={"error": "busy"})
+    x, y = MODE["x"], MODE["y"]
+    body = {"id": "x", "object": "chat.completion", "created": 0, "model": "m",
+            "choices": [{"index": 0, "finish_reason": "stop",
+                         "message": {"role": "assistant", "content": '{"edit": 1}'}}],
+            "usage": {"prompt_tokens": x, "completion_tokens": y, "total_tokens": x + y}}
+    return httpx.Response(200, json=body)
+
+
+class MockedClient(_RealClient):
+    def __init__(self, *a, **kw):
+        kw["transport"] = httpx.MockTransport(handler)
+        super().__init__(*a, **kw)
+
+
+@pytest.fixture(autouse=True)
+def reset():
+    SENT.clear()
+    MODE.clear()
+    MODE.update(script=[], x=6000, y=400)
+
+
+def chat(reservation):
+    # the pinned _build_chat_model for provider llamacpp: max_retries=0, cache_prompt in extra_body
+    llm = ChatOpenAI(model="m", base_url="http://127.0.0.1:9/v1", api_key="x", temperature=0.7, seed=3,
+                     max_retries=0, extra_body={"cache_prompt": False})
+    sink = []
+    httpx.Client = MockedClient
+    try:
+        c = P.OptionBChat(llm, sink, reservation=reservation)
+    finally:
+        httpx.Client = _RealClient
+    return c, sink
+
+
+def one_call(c, policy=DEFAULT_POLICY):
+    return invoke_with_retry(lambda: c.invoke([HumanMessage(content="hi")]), policy, sleep=lambda s: None)
+
+
+def test_harness_default_policy_retries_transport_loss():
+    assert DEFAULT_POLICY.max_attempts >= 2  # the production manager uses this policy
+
+
+@pytest.mark.parametrize("loss", ["503", "reset"])
+def test_FINDING_r12_one_transient_loss_on_call_1_ends_the_arm_as_a_scientific_budget_stop(loss):
+    res = P.SendReservation()
+    c, sink = chat(res)
+    MODE["script"] = [loss]  # one transient loss, then the server answers
+    with pytest.raises(R4.BudgetStop) as ei:
+        one_call(c)
+    assert ei.value.operation == "proposal_send_reservation"
+    assert len(SENT) == 1 and sink == []  # the harness retry never left the client
+    cls = R4.classify_stop_class(exception=ei.value)
+    assert cls == "budget_stop" and cls in R4.SCIENTIFIC_STOP_CLASSES
+    assert cls not in R4.INFRASTRUCTURE_RETRY_STOP_CLASSES
+
+
+@pytest.mark.parametrize("loss", ["503", "reset"])
+def test_contrast_r12_same_loss_without_the_harness_retry_is_retryable_infrastructure(loss):
+    c, _ = chat(P.SendReservation())
+    MODE["script"] = [loss]
+    with pytest.raises(Exception) as ei:
+        one_call(c, TransportRetryPolicy(max_attempts=1, backoff_seconds=()))
+    assert not isinstance(ei.value, R4.BudgetStop)
+    assert R4.classify_proposer_transport_loss(ei.value) is not None  # executor: INFRASTRUCTURE_STOP, retry
+
+
+@pytest.mark.parametrize("x,y", [(1, 0), (2000, 100), (6000, 400), (24000, 800)])
+def test_FINDING_r12_a_retry_on_call_1_or_2_never_fits_whatever_the_token_use(x, y):
+    res = P.SendReservation()
+    MODE.update(x=x, y=y)
+    c, sink = chat(res)
+    one_call(c)  # call 1 answered at (x, y)
+    MODE["script"] = ["503"]
+    with pytest.raises(R4.BudgetStop):
+        one_call(c)  # call 2: one transient loss
+    assert len(sink) == 1 and res.refusals == 1
+
+
+def test_FINDING_r12_slack_for_one_retry_needs_two_cheap_or_many_typical_calls():
+    W = P.WORST_SEND_NS
+    k = {}
+    for x, y in [(6000, 400), (24000, 800), (30000, 1000)]:
+        slack = W - P.send_cost_ns(x, y)
+        k[(x, y)] = -(-W // slack)  # answered calls needed before one retry fits
+    assert k[(6000, 400)] == 2 and k[(24000, 800)] >= 3 and k[(30000, 1000)] > 10
+
+
+def _term(status, stop_class=None):
+    return dict(schema="paperb_b4f_arm_terminal/v1", unit_id="u", arm="a", campaign_id="b4f:a:u",
+                attempt_id="t", final_snapshot_sha256="0" * 64, endpoint_status="OK", cap_stop=True,
+                ended_on="llm_call_cap", status=status, stop_class=stop_class)
+
+
+def test_FINDING_r12_a_budget_stop_terminal_is_not_eligible():
+    assert A.eligible_terminal(_term("COMPLETE"), "u", "a", "t", "0" * 64) is True
+    assert A.eligible_terminal(_term("BUDGET_STOP", "budget_stop"), "u", "a", "t", "0" * 64) is False
+
+
+def test_ok_accounting_of_the_refused_retry_reconciles():
+    res = P.SendReservation()
+    c, sink = chat(res)
+    MODE["script"] = ["503"]
+    with pytest.raises(R4.BudgetStop):
+        one_call(c)
+    lost = c.take_unsealed()
+    res.abandoned()
+    failed = [dict(budget_index=0, revision=False, error="BudgetStop", transport_attempts=len(lost),
+                   attempts=lost, answered=False)]
+    s = P.call_summary([], failed, res.snapshot())
+    assert (s["attempted_calls"], s["failed_calls"], s["sends"], s["refused_before_send"]) == (1, 1, 1, 0)
+    assert json.loads(bytes.fromhex(lost[0]["wire"]))["max_tokens"] == 1024

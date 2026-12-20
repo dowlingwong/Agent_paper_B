@@ -1,0 +1,90 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.12.8, pytest-9.2.0, pluggy-1.7.0 -- /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/card40-venv/venv/bin/python
+rootdir: /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/local-80-add24/tip-378a20b7ce0a5448b0ff9c4932674c844e400c4d
+configfile: pyproject.toml
+plugins: anyio-4.14.2, langsmith-0.8.3
+collecting ... collected 19 items
+
+r1/tests/test_local_80_add28_independent.py::test_closed_c11_wrapper_refuses_a_spec_without_ready_path_or_exe_pin[ready_path] PASSED [  5%]
+r1/tests/test_local_80_add28_independent.py::test_closed_c11_wrapper_refuses_a_spec_without_ready_path_or_exe_pin[exe_sha256] PASSED [ 10%]
+r1/tests/test_local_80_add28_independent.py::test_closed_c11_a_wrong_exe_pin_refuses_the_start_and_leaves_no_lease PASSED [ 15%]
+r1/tests/test_local_80_add28_independent.py::test_NOTE_c11_draft_spec_placeholders_pass_validation_when_they_sit_in_argv PASSED [ 21%]
+r1/tests/test_local_80_add28_independent.py::test_closed_c9_pinned_services_are_started_verified_and_stopped PASSED [ 26%]
+r1/tests/test_local_80_add28_independent.py::test_closed_c9_pinned_failed_acquisition_note_stops_services_and_drops_the_lease PASSED [ 31%]
+r1/tests/test_local_80_add28_independent.py::test_closed_c9_pinned_failed_note_with_an_unverified_stop_keeps_the_lease PASSED [ 36%]
+r1/tests/test_local_80_add28_independent.py::test_closed_c9_pinned_runner_build_failure_stops_services_and_releases PASSED [ 42%]
+r1/tests/test_local_80_add28_independent.py::test_closed_c10_record_is_durable_with_pid_pgid_identity_before_the_acquisition_note PASSED [ 47%]
+r1/tests/test_local_80_add28_independent.py::test_closed_c10_every_runner_release_runs_after_the_services_are_gone PASSED [ 52%]
+r1/tests/test_local_80_add28_independent.py::test_closed_c10_unconfirmed_release_still_stops_the_services_and_keeps_the_lease PASSED [ 57%]
+r1/tests/test_local_80_add28_independent.py::test_closed_c10_deadman_callback_stops_the_services_before_its_command PASSED [ 63%]
+r1/tests/test_local_80_add28_independent.py::test_closed_c10_a_failed_stop_turns_a_confirmed_command_into_an_unconfirmed_release PASSED [ 68%]
+r1/tests/test_local_80_add28_independent.py::test_NOTE_c10_release_share_is_checked_against_the_whole_bound_not_the_primary_half PASSED [ 73%]
+r1/tests/test_local_80_add28_independent.py::test_FINDING_c10_wrapper_killed_between_spawn_and_record_leaves_a_service_the_stop_tool_never_sees PASSED [ 78%]
+r1/tests/test_local_80_add28_independent.py::test_FINDING_c10_empty_pre_spawn_record_with_a_live_service_exits_0 PASSED [ 84%]
+r1/tests/test_local_80_add28_independent.py::test_closed_c10_stop_tool_kills_a_group_whose_leader_is_gone PASSED [ 89%]
+r1/tests/test_local_80_add28_independent.py::test_closed_c10_stop_tool_never_signals_a_live_process_with_another_start_identity PASSED [ 94%]
+r1/tests/test_local_80_add28_independent.py::test_closed_c10_stop_tool_refuses_a_foreign_or_missing_record PASSED [100%]
+
+=============================== warnings summary ===============================
+../../card40-venv/venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+  /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/card40-venv/venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+==================================== PASSES ====================================
+_______ test_closed_c9_pinned_services_are_started_verified_and_stopped ________
+----------------------------- Captured stdout call -----------------------------
+{"b4f_heartbeat": {"action": "continue", "attempt_id": "digits_mlp__s11300001__a01", "card_seconds": 0.0, "job_id": null, "job_key": null, "monotonic": 1000.0, "observed_card_seconds": 0.0, "schema": "b4f_job_heartbeat/v1", "seq": 1, "stop_reason": null, "unit_id": "digits_mlp__s11300001", "utc": "2026-12-20T03:33:06Z"}}
+{"b4f_heartbeat": {"action": "continue", "attempt_id": "digits_mlp__s11300001__a01", "card_seconds": 0.0, "job_id": null, "job_key": null, "monotonic": 1000.0, "observed_card_seconds": 0.0, "schema": "b4f_job_heartbeat/v1", "seq": 2, "stop_reason": null, "unit_id": "digits_mlp__s11300001", "utc": "2026-12-20T03:33:07Z"}}
+{"b4f_heartbeat": {"action": "continue", "attempt_id": "digits_mlp__s11300001__a01", "card_seconds": 0.0, "job_id": null, "job_key": null, "monotonic": 1000.0, "observed_card_seconds": 0.0, "schema": "b4f_job_heartbeat/v1", "seq": 3, "stop_reason": null, "unit_id": "digits_mlp__s11300001", "utc": "2026-12-20T03:33:07Z"}}
+_ test_closed_c10_record_is_durable_with_pid_pgid_identity_before_the_acquisition_note _
+----------------------------- Captured stdout call -----------------------------
+{"b4f_heartbeat": {"action": "continue", "attempt_id": "digits_mlp__s11300001__a01", "card_seconds": 0.0, "job_id": null, "job_key": null, "monotonic": 1000.0, "observed_card_seconds": 0.0, "schema": "b4f_job_heartbeat/v1", "seq": 1, "stop_reason": null, "unit_id": "digits_mlp__s11300001", "utc": "2026-12-20T03:33:07Z"}}
+{"b4f_heartbeat": {"action": "continue", "attempt_id": "digits_mlp__s11300001__a01", "card_seconds": 0.0, "job_id": null, "job_key": null, "monotonic": 1000.0, "observed_card_seconds": 0.0, "schema": "b4f_job_heartbeat/v1", "seq": 2, "stop_reason": null, "unit_id": "digits_mlp__s11300001", "utc": "2026-12-20T03:33:07Z"}}
+{"b4f_heartbeat": {"action": "continue", "attempt_id": "digits_mlp__s11300001__a01", "card_seconds": 0.0, "job_id": null, "job_key": null, "monotonic": 1000.0, "observed_card_seconds": 0.0, "schema": "b4f_job_heartbeat/v1", "seq": 3, "stop_reason": null, "unit_id": "digits_mlp__s11300001", "utc": "2026-12-20T03:33:07Z"}}
+____ test_closed_c10_every_runner_release_runs_after_the_services_are_gone _____
+----------------------------- Captured stdout call -----------------------------
+{"b4f_heartbeat": {"action": "continue", "attempt_id": "digits_mlp__s11300001__a01", "card_seconds": 0.0, "job_id": null, "job_key": null, "monotonic": 1000.0, "observed_card_seconds": 0.0, "schema": "b4f_job_heartbeat/v1", "seq": 1, "stop_reason": null, "unit_id": "digits_mlp__s11300001", "utc": "2026-12-20T03:33:07Z"}}
+{"b4f_heartbeat": {"action": "continue", "attempt_id": "digits_mlp__s11300001__a01", "card_seconds": 0.0, "job_id": null, "job_key": null, "monotonic": 1000.0, "observed_card_seconds": 0.0, "schema": "b4f_job_heartbeat/v1", "seq": 2, "stop_reason": null, "unit_id": "digits_mlp__s11300001", "utc": "2026-12-20T03:33:07Z"}}
+{"b4f_heartbeat": {"action": "continue", "attempt_id": "digits_mlp__s11300001__a01", "card_seconds": 0.0, "job_id": null, "job_key": null, "monotonic": 1000.0, "observed_card_seconds": 0.0, "schema": "b4f_job_heartbeat/v1", "seq": 3, "stop_reason": null, "unit_id": "digits_mlp__s11300001", "utc": "2026-12-20T03:33:07Z"}}
+_ test_closed_c10_unconfirmed_release_still_stops_the_services_and_keeps_the_lease _
+----------------------------- Captured stdout call -----------------------------
+{"b4f_heartbeat": {"action": "continue", "attempt_id": "digits_mlp__s11300001__a01", "card_seconds": 0.0, "job_id": null, "job_key": null, "monotonic": 1000.0, "observed_card_seconds": 0.0, "schema": "b4f_job_heartbeat/v1", "seq": 1, "stop_reason": null, "unit_id": "digits_mlp__s11300001", "utc": "2026-12-20T03:33:07Z"}}
+{"b4f_heartbeat": {"action": "continue", "attempt_id": "digits_mlp__s11300001__a01", "card_seconds": 0.0, "job_id": null, "job_key": null, "monotonic": 1000.0, "observed_card_seconds": 0.0, "schema": "b4f_job_heartbeat/v1", "seq": 2, "stop_reason": null, "unit_id": "digits_mlp__s11300001", "utc": "2026-12-20T03:33:07Z"}}
+{"b4f_heartbeat": {"action": "continue", "attempt_id": "digits_mlp__s11300001__a01", "card_seconds": 0.0, "job_id": null, "job_key": null, "monotonic": 1000.0, "observed_card_seconds": 0.0, "schema": "b4f_job_heartbeat/v1", "seq": 3, "stop_reason": null, "unit_id": "digits_mlp__s11300001", "utc": "2026-12-20T03:33:08Z"}}
+____ test_closed_c10_deadman_callback_stops_the_services_before_its_command ____
+----------------------------- Captured stdout call -----------------------------
+{"b4f_heartbeat": {"action": "continue", "attempt_id": "digits_mlp__s11300001__a01", "card_seconds": 0.0, "job_id": null, "job_key": null, "monotonic": 1000.0, "observed_card_seconds": 0.0, "schema": "b4f_job_heartbeat/v1", "seq": 1, "stop_reason": null, "unit_id": "digits_mlp__s11300001", "utc": "2026-12-20T03:33:08Z"}}
+{"b4f_heartbeat": {"action": "continue", "attempt_id": "digits_mlp__s11300001__a01", "card_seconds": 0.0, "job_id": null, "job_key": null, "monotonic": 1000.0, "observed_card_seconds": 0.0, "schema": "b4f_job_heartbeat/v1", "seq": 2, "stop_reason": null, "unit_id": "digits_mlp__s11300001", "utc": "2026-12-20T03:33:08Z"}}
+{"b4f_heartbeat": {"action": "continue", "attempt_id": "digits_mlp__s11300001__a01", "card_seconds": 0.0, "job_id": null, "job_key": null, "monotonic": 1000.0, "observed_card_seconds": 0.0, "schema": "b4f_job_heartbeat/v1", "seq": 3, "stop_reason": null, "unit_id": "digits_mlp__s11300001", "utc": "2026-12-20T03:33:08Z"}}
+________ test_closed_c10_stop_tool_refuses_a_foreign_or_missing_record _________
+----------------------------- Captured stdout call -----------------------------
+{"record": "/private/tmp/claude-501/pytest-of-wongdowling/pytest-383/test_closed_c10_stop_tool_refu0/services/nope.json", "all_stopped": null, "error": "no record"}
+{"record": "/private/tmp/claude-501/pytest-of-wongdowling/pytest-383/test_closed_c10_stop_tool_refu0/services/x.json", "all_stopped": null, "error": "LaneServiceError: /private/tmp/claude-501/pytest-of-wongdowling/pytest-383/test_closed_c10_stop_tool_refu0/services/x.json: not a b4f_lane_services_record/v1 record"}
+{"record": "/private/tmp/claude-501/pytest-of-wongdowling/pytest-383/test_closed_c10_stop_tool_refu0/services/y.json", "all_stopped": null, "error": "JSONDecodeError: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)"}
+=========================== short test summary info ============================
+PASSED r1/tests/test_local_80_add28_independent.py::test_closed_c11_wrapper_refuses_a_spec_without_ready_path_or_exe_pin[ready_path]
+PASSED r1/tests/test_local_80_add28_independent.py::test_closed_c11_wrapper_refuses_a_spec_without_ready_path_or_exe_pin[exe_sha256]
+PASSED r1/tests/test_local_80_add28_independent.py::test_closed_c11_a_wrong_exe_pin_refuses_the_start_and_leaves_no_lease
+PASSED r1/tests/test_local_80_add28_independent.py::test_NOTE_c11_draft_spec_placeholders_pass_validation_when_they_sit_in_argv
+PASSED r1/tests/test_local_80_add28_independent.py::test_closed_c9_pinned_services_are_started_verified_and_stopped
+PASSED r1/tests/test_local_80_add28_independent.py::test_closed_c9_pinned_failed_acquisition_note_stops_services_and_drops_the_lease
+PASSED r1/tests/test_local_80_add28_independent.py::test_closed_c9_pinned_failed_note_with_an_unverified_stop_keeps_the_lease
+PASSED r1/tests/test_local_80_add28_independent.py::test_closed_c9_pinned_runner_build_failure_stops_services_and_releases
+PASSED r1/tests/test_local_80_add28_independent.py::test_closed_c10_record_is_durable_with_pid_pgid_identity_before_the_acquisition_note
+PASSED r1/tests/test_local_80_add28_independent.py::test_closed_c10_every_runner_release_runs_after_the_services_are_gone
+PASSED r1/tests/test_local_80_add28_independent.py::test_closed_c10_unconfirmed_release_still_stops_the_services_and_keeps_the_lease
+PASSED r1/tests/test_local_80_add28_independent.py::test_closed_c10_deadman_callback_stops_the_services_before_its_command
+PASSED r1/tests/test_local_80_add28_independent.py::test_closed_c10_a_failed_stop_turns_a_confirmed_command_into_an_unconfirmed_release
+PASSED r1/tests/test_local_80_add28_independent.py::test_NOTE_c10_release_share_is_checked_against_the_whole_bound_not_the_primary_half
+PASSED r1/tests/test_local_80_add28_independent.py::test_FINDING_c10_wrapper_killed_between_spawn_and_record_leaves_a_service_the_stop_tool_never_sees
+PASSED r1/tests/test_local_80_add28_independent.py::test_FINDING_c10_empty_pre_spawn_record_with_a_live_service_exits_0
+PASSED r1/tests/test_local_80_add28_independent.py::test_closed_c10_stop_tool_kills_a_group_whose_leader_is_gone
+PASSED r1/tests/test_local_80_add28_independent.py::test_closed_c10_stop_tool_never_signals_a_live_process_with_another_start_identity
+PASSED r1/tests/test_local_80_add28_independent.py::test_closed_c10_stop_tool_refuses_a_foreign_or_missing_record
+======================== 19 passed, 1 warning in 3.46s =========================
+rc=0
+post-run wt2 status:

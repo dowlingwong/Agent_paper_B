@@ -1,0 +1,9 @@
+#!/bin/zsh
+# Compare per-test outcomes of the same log kind between two tips. Usage: cmp.sh OLD_LOG NEW_LOG
+set -u
+ext() { grep -E '^(PASSED|FAILED|ERROR) |::.* (PASSED|FAILED|ERROR)' "$1" | sed -E 's/^(PASSED|FAILED|ERROR) (.*)$/\2 \1/; s/ - .*$//; s/ *\[ *[0-9]+%\]$//' | awk '{print $1, $NF}' | sort -u; }
+ext "$1" > "$TMPDIR/cmp_old.txt"
+ext "$2" > "$TMPDIR/cmp_new.txt"
+echo "old: $(wc -l < "$TMPDIR/cmp_old.txt") new: $(wc -l < "$TMPDIR/cmp_new.txt")"
+diff "$TMPDIR/cmp_old.txt" "$TMPDIR/cmp_new.txt"
+echo "diff rc=$?"
