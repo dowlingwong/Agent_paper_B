@@ -1,0 +1,10 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.12.8, pytest-9.2.0, pluggy-1.7.0
+rootdir: <supervisor>/work-rbc-75-add116
+configfile: pyproject.toml
+collected 64 items
+
+r1/tests/test_b4f_occupancy.py ......................................... [ 64%]
+.......................                                                  [100%]
+
+============================== 64 passed in 0.23s ==============================
