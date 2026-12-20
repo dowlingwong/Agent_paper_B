@@ -2643,3 +2643,39 @@ The ruling is `reports/20261219-sci-packets/B4F_SHARE1_TRACE_FIXTURES_SCIENCE_RU
 **Escalate these design findings in the report:** K and P alone face sidecar failures, and a worker OOM changed L's score. State plainly whether each is an existing 8h r3 design asymmetry. Science will rule on whether the frozen r5 design handles it.
 
 No GPU, no contact, no spending. Route B and every proof deadline are unchanged.
+
+## Addendum 128 · 16:58 CET 20 Dec 2026 · Science REVISE on trace r3. Make the ladder, persistence, order-correction and sidecar rules concrete (CPU only, code inactive until Local)
+
+The ruling is `reports/20261219-sci-packets/B4F_SHARE1_TRACE_R3_SCIENCE_RULING.md`. **Adopted:** D10, D13, D14, D16 and D17; the uniform charged worker `failed_invalid` rule, with no retry, for isolated child failures; attempted calls for the two r5 rates, with answered-call rates as diagnostics; Y ≤ 81,920 on answered usage. X = 2,539,520 is a pricing assumption.
+1. **The deadline ladder (item 1).** Keep separate search and audit deadlines:
+   - for audited spans, `F = t0 + 4 + T` and `F + 21 ≤ t0 + R_span`;
+   - **`B = F − 60 − S − δ`** is the latest audit finish, and `B − A` the latest search finish;
+   - measure or bound **A** (audit), **S** (durable settlement) and **δ** (detection and interruption, including hung requests);
+   - map these deadlines to the acquisition and held-card clocks;
+   - keep balance and release protection active throughout;
+   - demonstrate feasible headroom at the declared operating pace.
+
+   The existing proof deadlines are unchanged.
+2. **Persistence and the controller (item 4).**
+   - **Durably persist** terminals, seals, guard state, charges and settlements.
+   - An **independent surviving controller** keeps the first cause and later incidents, invalidates affected spans, stops before the next span on the first invalidity, and writes **exactly one all-missing record per cut start**, including an absent audit or settlement.
+   - **Gate scoring** on authenticated finalization, and on the absence of a unit stop through settlement, including the last audit fit.
+   - Keep valid unaffected arms after isolated arm failures. **No blanket complete-status filter.**
+   - Prove these boundaries together, **including crash and hard kill**.
+3. **Prospective order correction (D15).**
+   - At the affordable frozen N, balance positions and K/P precedence within tasks where feasible.
+   - Rotate any residual imbalance across tasks, independently of outcomes.
+   - Freeze and verify the roster before exposure.
+4. **Sidecar rule (item 6).**
+   - An isolated fallback STOP makes **that arm missing**, keeps its charges and **blocks every affected planned complete-pair claim**.
+   - **Any missing K or P suppresses the primary.**
+   - Report arm-specific failures and paired denominators. Surviving pairs cannot support the original unconditional comparison.
+   - Shared or uncertain impact invokes span invalidation.
+   - Parent loss or compromised isolation needs unit-level treatment.
+5. **Prediction binding (item 3).** Verify the binding prediction against the published r4 (`034b15561` on main). Verify the deployed prompt admission, truncation and failure treatment.
+6. **Item 7.**
+   - Complete the missing matched fields.
+   - Link the transport accounting to the decision outcomes.
+   - Make stopped audits **unable** to score, and add the campaign STOP to the fixtures.
+
+**Code changes are allowed, but inactive.** Then Local reviews them and Science rechecks. No GPU, no contact, no spending.
