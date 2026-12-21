@@ -1,0 +1,7 @@
+# compute/20261221-01 · §4A confirmation audit in progress
+
+Gate 1 was filed on coord/coordinator at 02c8f81fb43660795cd41d84251e1160ae19be25 against forecast publication 7b9315d21c66d820ba7b6533143e00c6294491fc. Admission repeated at 13:13:21 UTC on 21 December. CPU 80 idle, no original scopes running, code, deployment list, limits, pins, remote commits, forecast and both copies checked. The pre-audit batch count is a reservation, never a second allowance.
+
+The existing Compute resident journaled both intent and submitted for the fresh anchor pbc-a4c-audit-anchor-20261221-01 (3802852) and the unique deepthought2 audit pbc-20261221-01-audit (pane 3802993). Start 13:13:29 UTC. Unit pbc-a4-run_audit-20261221T131329Z-3802994.scope active, 121248 seconds maximum. Single CPU, no GPU allocation. The state advanced through 12, 34 and 60 fits started. In-flight charged CPU includes provisional reservations. No inference from these numbers.
+
+On recovery inspect the existing round and remote status. Do not start a second audit, anchor, relay, or model service. Read only the technical counters and return code. The running root remains /var/tmp/pbc-20261218-59-a4c, the return code path /var/tmp/pbc-20261221-01-audit/rc. Root B remains passive storage only. A stop or uncertain state requires reconciliation. Preserve the existing single-copy intent, all files and consumption markers. No release without complete verified passive copy, accounting, immutable seal publication, and separate Coordinator Gate 2. No scientific verdict or writer release yet.
