@@ -1,0 +1,88 @@
+{
+  "task": "compute/20261218-63",
+  "host": {
+    "arms": 987,
+    "at": 1797857566.2724822,
+    "attempts": 987,
+    "bad": 0,
+    "changed": 1797853693.9493818,
+    "complete": 987,
+    "final": true,
+    "final_expected": "f4af7cdac17fb2efdff8a2b772f7749957ccf76b7bc0afe81de94068ae0c0ac8",
+    "final_identity": [
+      "23dfa8d4c0b87bc8b826bea5a60f4010c55f06a97e673840207ba860f300d4b9",
+      "f4af7cdac17fb2efdff8a2b772f7749957ccf76b7bc0afe81de94068ae0c0ac8"
+    ],
+    "inventory_ready": true,
+    "owner": "compute/20261218-63",
+    "paired": 329,
+    "pids": [],
+    "rc": "0",
+    "relay_pairs": 329,
+    "retries": 0,
+    "scope": "inactive",
+    "stopped": 0,
+    "wake": "continuation_end"
+  },
+  "ledger": "61f3c8c8a8d1f9b4e7587239b639b45893f60571815a0cc2ea3cf81744ef5750",
+  "forecast": {
+    "schema": "paperb_a4_forecast_digests/v1",
+    "sha256": "fa094fe0e2531e1c8f6990d2fb7e8b89b05fb8840ef51f2bed6aaafbd5751c5d",
+    "entries": 987,
+    "arms": {
+      "X": 329,
+      "L": 329,
+      "F": 329
+    },
+    "retries": 0,
+    "job": "pbc-20261218-63-forecast-digests",
+    "final": "23dfa8d4c0b87bc8b826bea5a60f4010c55f06a97e673840207ba860f300d4b9",
+    "generated": "2026-12-21T12:52:44Z"
+  },
+  "verified": {
+    "raw_sha256": "23dfa8d4c0b87bc8b826bea5a60f4010c55f06a97e673840207ba860f300d4b9",
+    "files": 75172,
+    "digest": "f4af7cdac17fb2efdff8a2b772f7749957ccf76b7bc0afe81de94068ae0c0ac8",
+    "inventory": "9edec9161c926cadf64611ca0c326895d79d88c177399edeadf8d02f338f505d",
+    "count": 75172,
+    "pairs": 329,
+    "dual": true,
+    "at": 1797857431.831061
+  },
+  "usage": {
+    "batch_sha": "76b168ccdf1c01686177e99e5f99081d8ce5ab37a4c6b9bfcd399737b9b43c54",
+    "attempts": 987,
+    "runs": 19535,
+    "requests": 25345,
+    "hours": 67.47621483825625,
+    "fallback": {
+      "forecasts": 6877,
+      "fallbacks": 0,
+      "stop": false
+    },
+    "audit_exists": false
+  },
+  "limits_sha256": "846c6cc5d2f6a8ef321339ca7a828cebc05ee498640a59bbb12a7b4714ee2f62",
+  "installation": {
+    "a": {
+      "boot": "35895e6e-a3e6-4cb7-bebd-b40151f32704",
+      "deployed": "matched",
+      "pins": "199b9e76077426ed766962d5e3007d2cc55efe4d2ce32eb12a552fec2defb4e6",
+      "storage": [
+        "/dev/mapper/almalinux-root   994893824 411652680 583241144      42% /",
+        "/dev/mapper/almalinux-root 497479680 6443707 491035973    2% /"
+      ]
+    },
+    "b": {
+      "boot": "ce770885-fa2d-40a2-9c67-254f1042fdc0",
+      "deployed": "matched",
+      "pins": "199b9e76077426ed766962d5e3007d2cc55efe4d2ce32eb12a552fec2defb4e6",
+      "storage": [
+        "work:/work_storage/work/dwong   209715200 115880960  93834240      56% /work/dwong",
+        "work:/work_storage/work/dwong 190063875 2396201 187667674    2% /work/dwong"
+      ]
+    },
+    "prediction": "43072b059d8dd20cfc4fba04992dd0a2677cbc02e20e4e3039bf2737b603750b",
+    "analysis-config": "87d2db995358f1121cf2fed181d46e6d915b27c242608be729f29adb507c38c2"
+  }
+}
