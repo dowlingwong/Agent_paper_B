@@ -1,0 +1,576 @@
+\documentclass[10pt,aspectratio=169]{beamer}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{tikz}
+
+% Standalone discussion deck for the co-authors of Papers B and C.
+% Evidence cutoff: 24 December 2026.
+% Assignment: R1-BC-QUALITY-EXPANSION-DEC23, main 0cafa7f81.
+% Evidence is restricted to the supplied excerpts of the two plans.
+% Linked records identify the sources of outstanding quantities.
+% No linked record is represented as independently inspected.
+
+\definecolor{Navy}{HTML}{17324D}
+\definecolor{Teal}{HTML}{08786F}
+\definecolor{Slate}{HTML}{506579}
+\definecolor{Ink}{HTML}{203548}
+\definecolor{Ochre}{HTML}{975016}
+\definecolor{Pale}{HTML}{DCE7EC}
+\definecolor{Amber}{HTML}{F1CA91}
+
+\setbeamercolor{normal text}{fg=Ink,bg=white}
+\setbeamercolor{frametitle}{fg=Navy,bg=white}
+\setbeamercolor{structure}{fg=Teal}
+\setbeamercolor{footline}{fg=Slate,bg=white}
+\setbeamerfont{frametitle}{size=\large,series=\bfseries}
+\setbeamerfont{footline}{size=\scriptsize}
+\setbeamertemplate{navigation symbols}{}
+\setbeamersize{text margin left=8mm,text margin right=8mm}
+
+\setbeamertemplate{frametitle}{%
+  \vspace{2mm}%
+  \noindent\insertframetitle\par
+  \vspace{0.3mm}%
+  {\color{Teal}\rule{\textwidth}{0.8pt}}\par
+  \vspace{-3.5mm}%
+}
+
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[
+    wd=\paperwidth,ht=3ex,dp=1.5ex,
+    leftskip=8mm,rightskip=8mm
+  ]{footline}%
+    \textbf{PAPERS B + C}\quad
+    CO-AUTHOR DISCUSSION\quad 24 DECEMBER 2026%
+    \hfill\insertframenumber\,/\,\inserttotalframenumber
+  \end{beamercolorbox}%
+}
+
+\newcommand{\source}[1]{%
+  \par\vfill
+  {\color{Pale}\rule{\linewidth}{0.5pt}}\par
+  \vspace{0.4mm}%
+  {\fontsize{7}{8.5}\selectfont\color{Slate}%
+   \raggedright\textbf{Source}\enspace #1\par}%
+  \vspace{1mm}%
+}
+
+\newcommand{\pointline}[2]{%
+  \par\noindent
+  {\color{Teal}\textbf{#1}}\enspace #2\par
+  \vspace{3.2mm}%
+}
+
+\newcommand{\todo}[1]{%
+  {\color{Ochre}\textbf{TODO}\enspace #1}%
+}
+\newcommand{\file}[1]{\texttt{#1}}
+\newcommand{\head}[1]{{\color{Navy}\bfseries #1}}
+\newcommand{\sd}{\ensuremath{\sigma_d}}
+\newcommand{\pp}{\ensuremath{\mathrm{pp}}}
+\newcommand{\Bplan}{\file{canon/PAPER\_B\_PLAN.md}}
+\newcommand{\Cplan}{\file{canon/PAPER\_C\_PLAN.md}}
+
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{R}[1]{>{\raggedleft\arraybackslash}p{#1}}
+
+\begin{document}
+
+% ======================================================================
+% 1. Setting and research question
+% ======================================================================
+
+\begin{frame}[t]{When do prediction and planning improve a search?}
+
+\vspace{3mm}
+
+\pointline{Search}
+{An automated researcher proposes edits under a fixed budget.}
+
+\pointline{Start}
+{Each search begins with a particular initialization and data split.}
+
+\pointline{Decision}
+{Run or skip an edit, then keep or discard its measured result.}
+
+\pointline{Prediction}
+{Kev forecasts the gain from a proposed edit before execution.}
+
+\pointline{Outcome}
+{Independent evaluations measure final improvement over the start.}
+
+\source{\Bplan, \S1, ``One question, three measurements'' and
+``Generalization across starts, stages and tasks''.
+\Cplan, \S\S1--2, research question and outcome.}
+
+\end{frame}
+
+% ======================================================================
+% 2. Shared design and distinct scientific claims
+% ======================================================================
+
+\begin{frame}[t]{B changes what Kev sees and C changes how far it looks}
+
+\vspace{1.5mm}
+\footnotesize
+\renewcommand{\arraystretch}{1.06}
+\setlength{\tabcolsep}{5pt}
+
+\begin{tabularx}{\linewidth}{@{}L{2.65cm}YY@{}}
+\head{Design choice} &
+\head{Paper B \enspace Prediction} &
+\head{Paper C \enspace Planning} \\
+\midrule
+Shared objective &
+\multicolumn{2}{@{}p{10.9cm}@{}}{%
+Improve independently audited final gain under matched limits on
+evaluations and manager calls.} \\
+\addlinespace[1.2pt]
+What changes &
+Access to information about the proposed edit. &
+How the controller values future opportunities. \\
+\addlinespace[1.2pt]
+What stays fixed &
+The decision horizon and action rule in the attribution test. &
+Current information, immediate forecast, actions, proposer and budget. \\
+\addlinespace[1.2pt]
+Evidence needed &
+Forecast accuracy, priced decisions and paired final audits. &
+Alternative continuations from the same decision, then whole searches. \\
+\addlinespace[1.2pt]
+What can be shared &
+Immediate outcomes, comparison rules and data split definitions. &
+Those inputs, with separate continuation outcomes and test starts. \\
+\bottomrule
+\end{tabularx}
+
+\source{\Bplan, R1-BC-RESEARCH-QUESTIONS and \S1.
+\Cplan, R1-BC-RESEARCH-QUESTIONS, \S\S1--2 and \S4,
+``Data and training''.}
+
+\end{frame}
+
+% ======================================================================
+% 3. Decision counts and unresolved severity
+% ======================================================================
+
+\begin{frame}[t]{The audit groups ties and losses among 188 kept edits}
+
+\vspace{1mm}
+\footnotesize
+\renewcommand{\arraystretch}{1.06}
+\setlength{\tabcolsep}{5pt}
+
+\begin{tabularx}{\linewidth}{@{}L{3.15cm}L{3.05cm}Y@{}}
+\head{Paper B audit} &
+\head{Count or scale} &
+\head{Interpretation} \\
+\midrule
+Sweep 2 &
+Seven primary tasks &
+The second collection of proposed edits and audited outcomes. \\
+\addlinespace[1.2pt]
+Kept edits &
+188 of 520 &
+The audited gain was zero or negative. The split remains unknown. \\
+\addlinespace[1.2pt]
+Kept improvements &
+162 of 520 below margin\newline
+170 of 520 at or above &
+The task margin is the cutoff for a sufficiently large improvement. \\
+\addlinespace[1.2pt]
+Discarded edits &
+617 of 1,695 positive &
+Of these, 174 reached the task margin. \\
+\midrule
+Loss severity &
+\todo{E1} &
+How large the losses are, in \sd\ and in raw \pp\ or AUC.
+Record: \file{c1\_full\_20261213/README.md}. The use of the E1 reading awaits a decision. \\
+\addlinespace[1.2pt]
+Scale definition &
+\sd\ is the task's noise level. &
+Median standard deviation of the paired score difference
+between an edit and its incumbent across training seeds. \\
+\bottomrule
+\end{tabularx}
+
+\source{\Bplan, \S1, ``How much does a wrong decision cost?'',
+and \S2, D.3a.
+\file{C1\_FULL\_FIRST\_READER\_REVIEW\_20261213.md}, \S3.1,
+\file{c1\_full\_20261213/README.md} and
+\file{d3a\_analysis\_20261201/RECORD.md}.
+E1 has no released result.}
+
+\end{frame}
+
+% ======================================================================
+% 4. Development replay
+% ======================================================================
+
+\begin{frame}[t]{The development replay left decision value unresolved}
+
+\vspace{0.5mm}
+\footnotesize
+\renewcommand{\arraystretch}{1.06}
+\setlength{\tabcolsep}{5pt}
+
+\begin{tabularx}{\linewidth}{@{}L{2.85cm}YY@{}}
+\head{Development check} &
+\head{Reported observation} &
+\head{Scope and interpretation} \\
+\midrule
+Forecast accuracy &
+124 common edits. Mean ranked probability score was
+0.0231 for earlier models and 0.0285 for Kev-4B. &
+The score has no unit and lower is better. The earlier models
+cover 124 of the 181 edits. \\
+\addlinespace[1.2pt]
+Model substitution &
+Replacing the earlier models with Kev changed 23 execution
+choices across 181 edits from 21 starts. &
+Kev saved 21 runs and changed 24 keep decisions among
+158 jointly executed edits. \\
+\addlinespace[1.2pt]
+Priced utility &
+Kev minus earlier models, per edit\newline
+\(\boldsymbol{-0.0336}\;[-0.1035,+0.0084]\) &
+The interval uses start-level resampling.
+The value of a saved run has a declared price. \\
+\addlinespace[1.2pt]
+Units and counts &
+The utility is in \sd. Raw \pp\ and AUC are not pooled across tasks.
+A saved run counts 0.1 \sd. &
+The report gives no wins, ties and losses by start.
+By task the mean is positive in 2, zero in 1 and negative in 4 of 7. \\
+\addlinespace[1.2pt]
+Interpretation limits &
+Selection overlap and an influential Kev-only run limit the reading. &
+The separate registered offline gate did not pass.
+Power was limited. \\
+\bottomrule
+\end{tabularx}
+
+\source{\Bplan, \S1, ``December development results and controller
+choice'', and \S3.
+\file{kev\_decision\_value\_20261207/REPORT.md}.
+The substitution direction follows the plan's description.
+The earlier replay is separate from the later frozen A5 analysis.}
+
+\end{frame}
+
+% ======================================================================
+% 5. Released whole-policy comparisons
+% ======================================================================
+
+\begin{frame}[t]{No final-gain contrast passed the multiple-test correction}
+
+\vspace{1mm}
+\footnotesize
+\renewcommand{\arraystretch}{1.06}
+\setlength{\tabcolsep}{4pt}
+
+\begin{tabularx}{\linewidth}{@{}L{2.15cm}L{3.85cm}L{3.45cm}Y@{}}
+\head{126 paired starts} &
+\head{Gain in \sd\ [95\% interval]} &
+\head{Largest raw task means} &
+\head{Wins / ties / losses} \\
+\midrule
+A2 minus A0 &
+\(-0.040\;[-0.183,+0.103]\) &
+Climate \(+0.0022\) AUC, Tabular \(-0.23\) \pp &
+24 / 74 / 28 \\
+\addlinespace[1.2pt]
+A5 minus A2 &
+\(+0.231\;[+0.028,+0.433]\) &
+Climate \(+0.0031\) AUC, Tabular \(+0.41\) \pp &
+43 / 44 / 39 \\
+\addlinespace[1.2pt]
+A5 minus A0 &
+\(+0.191\;[-0.007,+0.388]\) &
+Climate \(+0.0053\) AUC, Tabular \(+0.18\) \pp &
+46 / 39 / 41 \\
+\midrule
+Controllers &
+\multicolumn{3}{@{}p{11.55cm}@{}}{%
+A0 is the default. A2 adds rules to an index policy.
+A5 uses a fine-tuned language model. Wins favor the first named policy.} \\
+\addlinespace[1.2pt]
+Holm correction &
+\multicolumn{3}{@{}p{11.55cm}@{}}{%
+Holm adjusts for multiple tests within each comparison family.
+D.3a had 0/8 rejections and D.3b had 0/5.
+Adjusted \(p=0.129\) for A5 minus A2. Equivalence remains unresolved.} \\
+\bottomrule
+\end{tabularx}
+
+\source{\Bplan, \S1, ``Selection bias and budget accounting'', and
+\S2, D.3a--D.3b.
+\file{d3a\_analysis\_20261201/RECORD.md} and
+\file{d3b\_final\_20261210/AUTHOR\_TABLE.md}.
+Intervals are unadjusted paired \(t\) intervals.
+Counts recomputed from the two released files \file{r1\_d3\_outcome\_v2.json}.}
+
+\end{frame}
+
+% ======================================================================
+% 6. Exploratory task heterogeneity
+% ======================================================================
+
+\begin{frame}[t]{Climate and Tabular stand out in an exploratory comparison}
+
+\vspace{0.5mm}
+\footnotesize
+\renewcommand{\arraystretch}{1.06}
+\setlength{\tabcolsep}{4pt}
+
+\begin{tabularx}{\linewidth}{@{}L{2.55cm}R{2.55cm}L{3.8cm}Y@{}}
+\head{Task} &
+\head{A5 minus A2 (\sd)} &
+\head{Raw \pp\ or AUC} &
+\head{Wins / ties / losses of 18} \\
+\midrule
+Digits & \(-0.030\) & \(-0.020\) accuracy \pp & 10 / 0 / 8 \\
+Breast-w & \(+0.000\) & \(+0.00000\) AUC & 6 / 3 / 9 \\
+\textbf{Climate} & \(\mathbf{+0.566}\) & \textbf{+0.00310 AUC} & \textbf{3 / 15 / 0} \\
+Credit approval & \(-0.075\) & \(-0.00110\) AUC & 3 / 12 / 3 \\
+Ionosphere & \(+0.025\) & \(+0.00105\) AUC & 6 / 6 / 6 \\
+Sonar & \(-0.033\) & \(-0.00152\) AUC & 4 / 6 / 8 \\
+\textbf{Tabular} & \(\mathbf{+1.163}\) & \textbf{+0.414 accuracy \pp} & \textbf{11 / 2 / 5} \\
+\midrule
+\multicolumn{4}{@{}p{\linewidth}@{}}{%
+The two highlighted tasks were chosen after inspection. Without them the mean of the other five is \(-0.023\)~\sd.
+In Climate 15 of 18 starts tie, so three starts carry the whole difference.} \\
+\bottomrule
+\end{tabularx}
+
+\source{\Bplan, \S1, ``Exploratory heterogeneity'' and
+``How much does a wrong decision cost?'', and \S2, D.3 design.
+\file{d3b\_final\_20261210/analysis.json} and
+\file{d3b\_final\_20261210/AUTHOR\_TABLE.md}.
+Counts recomputed from \file{r1\_d3\_outcome\_v2.json}.}
+
+\end{frame}
+
+% ======================================================================
+% 7. Simple comparator and cost
+% ======================================================================
+
+\begin{frame}[t]{A fitted threshold remains a serious comparator}
+
+\vspace{1.5mm}
+\footnotesize
+\renewcommand{\arraystretch}{1.06}
+\setlength{\tabcolsep}{5pt}
+
+\begin{tabularx}{\linewidth}{@{}L{3.15cm}YY@{}}
+\head{126 common starts} &
+\head{LADDER} &
+\head{A5} \\
+\midrule
+Decision rule &
+Run every valid edit. After the first valid result,
+apply a fitted task threshold. &
+Use the frozen fine-tuned language-model controller. \\
+\addlinespace[1.2pt]
+Mean final gain in \sd &
+\(\mathbf{0.702}\) &
+\(\mathbf{0.695}\) \\
+\addlinespace[1.2pt]
+Raw task means, A5 minus LADDER &
+\multicolumn{2}{@{}p{10.35cm}@{}}{%
+Digits \(-0.090\) \pp, Tabular \(-0.009\) \pp. Largest AUC difference: Ionosphere \(+0.0043\).} \\
+\addlinespace[1.2pt]
+Mean calls &
+20.23 &
+26.15 \\
+\midrule
+A5 wins / ties / losses &
+\multicolumn{2}{@{}p{10.35cm}@{}}{%
+53 / 11 / 62 of 126 starts.} \\
+\addlinespace[1.2pt]
+Interpretation &
+\multicolumn{2}{@{}p{10.35cm}@{}}{%
+These descriptive means leave both superiority and equivalence open.} \\
+\bottomrule
+\end{tabularx}
+
+\source{\Bplan, \S1, ``Simple comparator'' and
+``Same-proposer context''.
+\file{d3a\_analysis\_20261201/d3\_analysis\_20261201.json} and
+\file{d3b\_final\_20261210/analysis.json}.
+Both controllers use the same proposer.}
+
+\end{frame}
+
+% ======================================================================
+% 8. Paper C's prediction target
+% ======================================================================
+
+\begin{frame}[t]{Looking ahead can change which action is best}
+
+\vspace{3mm}
+
+\pointline{Immediate gain}
+{\(m\) is the expected gain from keeping an edit over discarding it.}
+
+\pointline{Final gain}
+{\(q^\pi=m+C^\pi\), where \(C^\pi\) captures later consequences.}
+
+\pointline{Decision}
+{Keep when the relevant gain is positive. Otherwise discard.}
+
+\pointline{Paired test}
+{Predict first, try both actions, then follow the same policy \(\pi\).}
+
+\pointline{Whole search}
+{Test the frozen policies from fresh starts under matched budgets.}
+
+\source{\Cplan, \S3, ``A prediction that could fail''.
+The plan states ``Write \(q^\pi=m+C^\pi\).''
+Here \(\pi\) is the policy used after the initial decision.
+Q2 tests one intervention and Q1 tests complete campaigns.}
+
+\end{frame}
+
+% ======================================================================
+% 9. Development evidence and its limits
+% ======================================================================
+
+\begin{frame}[t]{Development checks leave learned timing unproven}
+
+\vspace{1mm}
+\footnotesize
+\renewcommand{\arraystretch}{1.06}
+\setlength{\tabcolsep}{5pt}
+
+\begin{tabularx}{\linewidth}{@{}L{2.6cm}YY@{}}
+\head{Paper C study} &
+\head{Development evidence} &
+\head{What remains open} \\
+\midrule
+Digits &
+All 15 late recommendations matched always-keep. &
+The design stopped. The value of looking ahead remains unresolved. \\
+\addlinespace[1.2pt]
+OneMax &
+``OneMax tied the first possible call, so its strict timing claim failed.'' &
+Can a learned timing rule improve on spending the call immediately? \\
+\addlinespace[1.2pt]
+CIFAR-10 pilot &
+37 of 64 starts showed empirical learning-rate switches
+for epoch 6 versus epoch 10. &
+Can Kev anticipate a useful switch before observing its outcome? \\
+\addlinespace[1.2pt]
+Synthetic joint test &
+The original joint test failed.
+The subsequent calculation remains exploratory. &
+Does a rule that sees only the cues help when two effects oppose each other? \\
+\bottomrule
+\end{tabularx}
+
+\source{\Cplan, \S3, ``Digits history, closed 13 December'',
+``How much of the opportunity can a controller see?'', \S5,
+and the 23 December entry.
+\file{paperc\_exact\_controls\_20261217/score/REPORT.md} and
+\file{20261219-c-decomposition-reading/SCIENCE\_RULING.md}.}
+
+\end{frame}
+
+% ======================================================================
+% 10. Exploratory synthetic decomposition
+% ======================================================================
+
+\begin{frame}[t]{The exploratory synthetic gain split remains provisional}
+
+\vspace{1.8mm}
+\small
+
+\noindent
+\textbf{Observable gain}\enspace
+The improvement available from pre-action information across
+37 synthetic profiles.
+
+\vspace{3mm}
+
+\noindent
+\begin{tikzpicture}[x=\linewidth,y=1cm]
+  % Segment widths follow the requested provisional shares.
+  \fill[Teal]  (0,0) rectangle (0.5641,1.15);
+  \fill[Amber] (0.5641,0) rectangle (1,1.15);
+
+  \path (0,0) -- (0.5641,1.15)
+    node[midway,text=white,align=center,font=\small]
+    {\textbf{56.41\% recovered}\\by the fitted rule};
+
+  \path (0.5641,0) -- (1,1.15)
+    node[midway,text=Navy,align=center,font=\small]
+    {\textbf{43.59\% policy gap}\\remaining observable gain};
+\end{tikzpicture}
+
+\vspace{3mm}
+
+\noindent
+\textbf{Scale}\enspace
+The full gain is \(G_{\mathrm{full}}=0.00147344\) synthetic score units per decision.
+Cues make 15.34\% of it observable. The fitted rule reaches 8.65\% of it,
+which is 56.41\% of the observable part.
+
+\vspace{2.5mm}
+
+\noindent
+\textbf{Why it is small}\enspace
+A switch can help only when the immediate margin is below 6/192,
+and then by at most 6/192.
+
+\vspace{2.5mm}
+
+\noindent
+{\color{Ochre}\textbf{Limit}}\enspace
+The analysis is post hoc. The original joint test failed, and the
+gain with opposing effects was \(-5.14\times10^{-6}\;[-14.78,4.51]\times10^{-6}\).
+
+\source{\Cplan, 23 December entry and \S3,
+``How much of the opportunity can a controller see?''
+The plan specifies ``the same mixture of 37 synthetic profiles''.
+Values from \file{decomposition.tex}, Tables 1 and 2, main \file{7973db070}.}
+
+\end{frame}
+
+% ======================================================================
+% 11. Unreleased confirmation and approved expansion
+% ======================================================================
+
+\begin{frame}[t]{The confirmation and quality expansion remain open}
+
+\vspace{3mm}
+
+\pointline{\S4A confirmation}
+{Kev versus history alone has no released result. It cannot isolate the value of reading the edit.}
+
+\pointline{Confirmation design}
+{329 new starts across seven tasks, with LADDER as reference.}
+
+\pointline{Quality expansion}
+{E1--E6, X2 and X1 are approved and have no released results.}
+
+\pointline{Planned E3}
+{140 fresh starts test edit information and planning at one decision.}
+
+\pointline{Planned X1}
+{168 fresh starts and 672 campaigns test all four complete policies.}
+
+\source{\Bplan, R1-B-4A-CONFIRMATION, \S4 and the 23 December entry.
+\Cplan, 22 and 23 December entries.
+R1-BC-QUALITY-EXPANSION-DEC23 and R1-BC-QUALITY-X2-X1-DEC23.
+The confirmation and expansion have separate evidence requirements.}
+
+\end{frame}
+
+\end{document}
