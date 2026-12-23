@@ -16,10 +16,12 @@ keep decision on the released synthetic mixture.
 
 \paragraph{Four rules for the same decision.}
 Let $m$ be the immediate gain from keeping the candidate.
-In world $t$, let $q_t=m+C_t$ be the expected terminal
-gain from keeping it instead of discarding it. Both choices
-use the same continuation rule. We average over future
-draws before comparing actions. No rule sees those draws.
+In world $t$, let $C_t$ be the channel contribution to
+the gain from keeping it instead of discarding it.
+The expected terminal gain is then $q_t=m+C_t$.
+Both choices use the same continuation rule. We average
+over future draws before comparing actions. No rule sees
+those draws.
 
 The immediate rule keeps if $m>0$. The full rule knows
 the world and keeps if $q_t>0$. The observable rule sees
@@ -28,7 +30,8 @@ It knows the mixture and keeps if $\mathbb E[q_t\mid x]>0$.
 At fixed margin and budgets it averages over all 37 worlds
 in proportion to their cue likelihoods, then takes the sign.
 The fitted rule uses the same inputs and keeps if
-$m+\widehat C(x)>0$, using the frozen linear fit for each
+$m+\widehat C(x)>0$, where $\widehat C(x)$ is the channel
+contribution estimated by the frozen linear fit for each
 training sample and budget. All four discard on ties.
 
 Let $a$ indicate a keep and $b=\mathbf 1\{m>0\}$ the immediate
@@ -36,13 +39,30 @@ decision. The gain per decision is
 $G_a=\mathbb E[(a-b)q_t]$. We weight worlds, the four
 budgets and the 17 margins uniformly and sum over all
 125 cue triples with their probabilities in each world.
-The full gain equals two gaps plus the fitted gain.
+Write $G_{\rm full}$, $G_{\rm obs}$ and $G_{\rm fit}$
+for the gains of the full, observable and fitted rules,
+respectively. The full gain equals two gaps plus the
+fitted gain.
 \[
- G_{\rm full} =
- \underbrace{(G_{\rm full}-G_{\rm obs})}_{\text{hidden information}}
- +\underbrace{(G_{\rm obs}-G_{\rm fit})}_{\text{use of cues}}
+\begin{aligned}
+ G_{\rm full}
+ &= \underbrace{(G_{\rm full}-G_{\rm obs})}_{\text{hidden information}}\\
+ &\quad +\underbrace{(G_{\rm obs}-G_{\rm fit})}_{\text{use of cues}}
  +G_{\rm fit}.
+\end{aligned}
 \]
+
+\paragraph{Why the full gain is small.}
+The margins lie on the grid $m=j/192$ for integer $j$,
+and the channel contribution satisfies $|C_t|\leq 6/192$.
+A switch can improve the terminal score only when
+$|m|<6/192$. At the boundary, the channel contribution
+can at most bring the terminal gain to zero. Even inside
+this band, a switch helps only when the immediate choice
+is suboptimal, and its benefit is at most $6/192$.
+Averaging these limited opportunities over the synthetic
+mixture gives $G_{\rm full}=0.00147344$ score units per
+decision.
 
 \begin{table}[ht]
 \centering
@@ -51,29 +71,32 @@ gaps are in millionths of a synthetic score unit per decision.
 Ratios use unrounded gains.}
 \label{tab:cue-gaps}
 \small
-\begin{tabular*}{\columnwidth}{@{}l@{\extracolsep{\fill}}rr@{}}
+\setlength{\tabcolsep}{2pt}
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrrr@{}}
 \toprule
-Gain or gap & Amount & Share of full gain \\
+Gain or gap & Amount
+& \shortstack[r]{Share of\\full gain}
+& \shortstack[r]{Share of\\observable} \\
 \midrule
-Full $G_{\rm full}$ & $1473.44$ & --- \\
-Observable $G_{\rm obs}$ & $226.05$ & $15.34\%$ \\
-Fitted $G_{\rm fit}$ & $127.52$ & $8.65\%$ \\
+Full $G_{\rm full}$ & $1473.44$ & & \\
+Observable $G_{\rm obs}$ & $226.05$ & $15.34\%$ & \\
+Fitted $G_{\rm fit}$ & $127.52$ & $8.65\%$ & $56.41\%$ \\
 \midrule
-Information gap & $1247.39$ & --- \\
-Policy gap & $98.53$ & --- \\
-\midrule
-\multicolumn{2}{@{}l}{Observable gain recovered, $G_{\rm fit}/G_{\rm obs}$} & $56.41\%$ \\
+Information gap & $1247.39$ & $84.66\%$ & \\
+Policy gap & $98.53$ & $6.69\%$ & $43.59\%$ \\
 \bottomrule
 \end{tabular*}
 \end{table}
 
 In this post hoc analysis, visible cues allowed the controller
 to capture 15.34\% of the full gain over immediate decisions.
+The information gap accounted for the remaining 84.66\%.
 The frozen learner recovered 8.65\% of the full gain and
 56.41\% of the observable gain (Table~\ref{tab:cue-gaps}).
-Its mean gain was negative at
-zero and weak cue reliability and positive at current and
-strong reliability.
+The policy gap accounted for the remaining 43.59\% of
+the observable gain. The frozen learner's mean gain was
+negative at zero and weak cue reliability and positive at
+current and strong reliability.
 
 \begin{table}[ht]
 \centering
@@ -84,7 +107,7 @@ fitted rule varies across training samples.}
 \label{tab:cue-groups}
 \small
 \setlength{\tabcolsep}{3pt}
-\begin{tabular*}{\columnwidth}{@{}l@{\extracolsep{\fill}}rrr@{}}
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrrr@{}}
 \toprule
 Worlds & Full & Observable & Fitted \\
 \midrule
@@ -93,7 +116,7 @@ Single (12) & $2250.99$ & $441.37$ & $442.09$ \\
 Opposing (24) & $1146.06$ & $135.33$ & $-5.14$ \\
 Null (1) & $0.00$ & $-180.49$ & $-463.51$ \\
 \midrule
-& \multicolumn{3}{r@{}}{Original marginal 95\% intervals for fitted gain} \\
+\multicolumn{4}{@{}r@{}}{Original marginal 95\% intervals for fitted gain} \\
 All & \multicolumn{3}{r@{}}{$[120.48,134.56]$} \\
 Single & \multicolumn{3}{r@{}}{$[439.18,445.00]$} \\
 Opposing & \multicolumn{3}{r@{}}{$[-14.78,4.51]$} \\
