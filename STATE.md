@@ -1,4 +1,23 @@
-# State — 17 Dec 2026 · RUNNING under the owner restart · research `main` 9b76db62d · Coordinator 76a2b79d
+# State — 23 Dec 2026 · RUNNING under the owner restart · research `main` 0cafa7f81 · Coordinator 76a2b79d
+
+## Queue 23 Dec 22:50 (the only runnable cards)
+
+Owner directive of 23 Dec 2026: `reports/20261223-owner/OWNER_DIRECTIVE_QUALITY_EXPANSION.md`. PLAN rows R1-BC-QUALITY-EXPANSION-DEC23 and R1-BC-QUALITY-X2-X1-DEC23 are on main `0cafa7f81` (merge commit; §10 gained six rows and lost none; row check and D8 check passed).
+
+| Role | Order | State |
+|---|---|---|
+| **Compute** | `-82` E1 severity → `-83` HTCondor lanes | step filed 23 Dec |
+| **Local** | `-84` stage requests: E4 → E3 → E5 → E2 → E6 → X2 → X1 | E4 and E3 steps filed 23 Dec |
+| **Writer** | `-29` decomposition and deck · standing `-28` | steps filed 23 Dec |
+| **Science** | stage requests in the order above, one ruling each | waits for the first request |
+| **Coordinator** | binds each accepted stage in PLAN §10 and starts it in the same round | |
+
+- **§4A first.** `deepthought2` carries no other CPU, GPU or `/work` load. Nothing of the recovery starts: Science's ESCALATE of 23 Dec 17:51 (case `4a-recovery-74fd63bdccff-r1-6bdaa6b98954`) is open.
+- **§4F right-sized now.** At most 84 starts and 60 GPU-h, or the offline replay conclusion; the 24 Dec checkpoint chooses. The cards `compute/…-75`, `local/…-80` and `local/…-83` stay behind E4, E3, E5, E2, E6, X2 and X1. Row A-18 is still open: the site's longest billable time on a TOpAS A100 is unknown.
+- **Ceilings.** E1–E6: 100 GPU-h and 100 CPU-h. X2 and X1: 125 GPU-h and 30 CPU-h. Spent so far: 0.
+- **Hosts, 23 Dec 22:44.** TASL-7: RTX 4090 at 0 %, 3.6 of 24.6 GB used by others. Ada (through the Mac mini): all eight cards carry other users' processes, cards 4 to 7 at 47, 48, 0 and 16 %; 120 GB disk left. TASL-2: offline. HTCondor: 0 A100 free, no NEMO2 GPU listed.
+
+The section "Queue 18 Dec" below is history.
 
 Owner restart authorization received 16 Dec 2026 (Europe/Berlin, ~03:26). Rules in force: R1-BC-THREE-TIERS, R1-BC-ICML-FOCUS,
 R1-BC-RESEARCH-QUESTIONS, R1-BC-GENERALIZATION, R1-BC-MODEL-STUDIES, R1-BC-DACBENCH, R1-WORKTREE-LIMIT (32), R1-LOCAL-BRANCH-LIMIT (20).
@@ -19,7 +38,7 @@ This section and the section "Queue 16 Dec" supersede every order, hold and sign
 - Worktrees 325/32 (full, additions frozen); local branches 20/20. `coord13` was clean at a16b12f6 and is reused as the Coordinator slot.
 - The primary checkout stays at 6e2e57a18 with its index untouched; it is never used for publication.
 
-## Queue 18 Dec 09:30 (the only runnable cards)
+## Queue 18 Dec 09:30 (history, superseded on 23 Dec)
 
 | Role | Order | Notes |
 |---|---|---|
