@@ -1,5 +1,9 @@
 # Paper B · When Does Better Prediction Improve Automated Research?
 
+**23 Dec 2026 · [R1-BC-QUALITY-EXPANSION-DEC23 & R1-BC-QUALITY-X2-X1-DEC23](../docs/r1/PLAN.md#10-open-decisions).** Execute the [quality-first expansion (E1–E6, X2, X1)](../docs/r1/runbooks/AUTOML_AS_DAC_NEXT_PHASE_20261126.md#quality-first-six-experiment-expansion) within **100 GPU-h / 100 CPU-h for E1–E6** plus **125 GPU-h / 30 CPU-h for X2 and X1** after protecting `deepthought2` through the `R1-B-4A-REPEAT-1878` audit and single-use `§4A` release: **E1** exact C1/L1 negative-keep severity, audit-SE, parameter-family × phase attribution and dev incumbent-poisoning replay; **E2** `compute-68` phase calibration plus closed-loop zero-task-tuning `A2-PriorDecay` on D.3's 126 starts; **E3** same-backbone `Kev-4B-NoEdit` ablation and 140-root `2×2` E2 fork; **E5** streamlined `D.3c-Core` (24 starts × `A0 / A2 / A5` on T1 GPU code-editing tasks, ~46 GPU-h); **E6** `§4B-Core` (`W = 5` vs. `W = 40` budget interaction, ~16 GPU-h); **X2** `L3` LONO zero-shot unseen-task deployment (where per-task `LADDER` tuning is unavailable) plus `M3` `Nemotron 3.5 Lightning` proposer transfer (~55 GPU-h); and **X1** full end-to-end `2×2` closed-loop factorial deployment (168 fresh starts = 672 campaigns, ~60 GPU-h). Right-size `§4F` at the 24 Dec checkpoint (`N <= 84` starts, `<= 60 GPU-h`, or offline fallback) so `E3–E5`, `X2` and `X1` take GPU priority.
+
+**22 Dec 2026 · R1-BC-JOINT-DESIGN.** Design the [joint B+C candidate](PAPER_BC_PLAN.md) first while retaining this standalone manuscript. Keep pre-execution forecasts, priced actions and whole-policy outcomes distinct. The proposed E2 interaction uses fresh paired roots (`E3` above). Neither §4A nor §4F supplies its factorial cells. See the [paired 2×2 protocol and merge criteria](../docs/r1/runbooks/PAPER_BC_PREDICTION_PLANNING.md).
+
 [Operating rule](SCIENTIFIC_AUTHORITY.md) · Check the [current queue](https://github.com/dowlingwong/Agent_paper_B/blob/coord/coordinator/STATE.md), holder and local pause flag before dispatch. One Science agent handles design, scientific review, interpretation and within-scope frozen changes. Explore on development inputs, test engineering changes, use one stage record and one released verdict for evidence.
 
 **ICML 2027 working plan · 19 December 2026.** Does predictive generalization translate into
@@ -305,15 +309,14 @@ The pilot is complete. For the confirmation preserve the existing deployment and
 Use §4I for independent analysis and writing. The following preparation steps need no repeat
 where already complete. Defer teacher expansion and label sweeps behind §4I.
 
-1. **P0.** Finish the approved §4A F versus X comparison, its single audit and its report.
+1. **P0.** Finish the approved §4A F versus X comparison (`R1-B-4A-REPEAT-1878` terminal audit, `local-60` single-use release, Science result verdict and 114 manuscript fields).
    Reuse the grouped input audit, §4F development ranking and §4H M1 screen. Keep the
-   confirmation independent of all §4I choices.
-2. **P0 parallel.** Reconcile C1, C2, the gate, D.3, costs and §4C proof checks. Reuse
+   confirmation independent of all §4I and E1–E6 choices.
+2. **P0 parallel (Wave 1, 0 GPU).** Under `R1-BC-QUALITY-EXPANSION-DEC23`, run **E1** (read-only C1/L1 five-class loss severity, audit-SE drop check, parameter-family × phase table and dev incumbent-poisoning replay off `deepthought2`), reconcile C1, C2, the gate, D.3, costs and §4C proof checks, and prepare the 11-slide dual-unit standalone deck. Reuse
    [LeadingOnes and its price sensitivity](https://github.com/dowlingwong/Agent_paper_B/blob/cff51624c163f2009eb54d79316f4b1c9b20807c/reports/20261216-leadingones-b-scoring-stage-v8/SCIENCE_RESULT_VERDICT.md)
-   as an auxiliary check within the 96 states studied. Keep §4F deployment a distinct P1 test.
-3. **P1–P3.** Use remaining capacity according to §2 of the runbook. D.3c stays descriptive.
-   A failed feasibility check narrows the claim. An unresolved attribution question stays open.
-   Optional studies and C do not hold up the four required parts or erase an unfavorable result.
+   as an auxiliary check within the 96 states studied.
+3. **P1 (Wave 2/3, quality & stretch envelopes).** Immediately after §4A releases `deepthought2` and qualified GPUs are free, prioritize **E3** (same-backbone `Kev-4B-NoEdit` + 140-root `2×2` E2 fork), **E5** (`D.3c-Core` 24 starts × `A0 / A2 / A5` on T1 code-editing), **E2** (`compute-68` + closed-loop `A2-PriorDecay` on 126 starts) and **E6** (`§4B-Core` `W = 5` vs. `W = 40`), followed in order by **X2** (`L3` LONO zero-shot unseen-task & `M3` `Nemotron 3.5 Lightning` proposer transfer) and **X1** (168-start / 672-campaign end-to-end `2×2` closed-loop deployment), ahead of large `§4F` runs (right-sized at Dec 24 to `N <= 84` or offline fallback). D.3c-Core stays descriptive unless powered in its stage record.
+   Optional model/teacher extensions do not hold up the core evidence or erase an unfavorable result.
 4. Review the manuscript against §3 of the runbook, including figures, references, anonymity,
    reproducibility, independent proof checks and limitations. The ICML target grants no submission authority.
 

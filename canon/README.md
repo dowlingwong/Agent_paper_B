@@ -8,6 +8,8 @@ updates these files in the same merge as any row that changes them.
 |---|---|
 | `PAPER_B_PLAN.md` | Paper B: question, claims, design, state, order of steps, next actions by owner |
 | `PAPER_C_PLAN.md` | Paper C: the same, shorter |
+| [B+C candidate](PAPER_BC_PLAN.md) | R1-BC-JOINT-DESIGN · [Prediction × Planning runbook](../docs/r1/runbooks/PAPER_BC_PREDICTION_PLANNING.md). Preserve both standalone manuscripts |
+| [Paper D](PAPER_D_PLAN.md) | R1-D-INFRA-DEC22 · GRPO infrastructure and [Kev-0.8B first](../docs/r1/runbooks/PAPER_D_GRPO.md), spare capacity only |
 | [`WORKTREES.md`](WORKTREES.md) | 32 registered worktrees including the primary checkout, reserve from 24 and reuse after release |
 | [`LOCAL_BRANCHES.md`](LOCAL_BRANCHES.md) | 20 local branches across all worktrees, detached delivery and automatic archival after acceptance |
 | `COMPUTE.md` | hosts, accounts, file systems, CPU, GPU, memory, limits, known conditions |
