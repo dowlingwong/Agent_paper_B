@@ -93,3 +93,8 @@ Use the following once for a final code candidate or a specific regression risk.
 
 `python -m pytest -q -p no:cacheprovider -rfE r1/tests`, LightGBM off the path, a fresh `TMPDIR`, one run at a time.
 Compare failing test ids with the base list; the standard list has a fixed set of known failures.
+
+
+## Local resource protection · 21 December 2026
+
+Apply the host rules in ~/.research-guard/ROUTING.md. Check tools/resource_guard status before dispatch. Use the shared admission queue for local development. No bare-host tests or direct model shell. A RESOURCE_STOP requires reconciliation and a repaired, authorized workload. Preserve remote experiments, collection, scientific gates and the one-hour progress check. Never resubmit on loss of contact.

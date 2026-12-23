@@ -138,3 +138,8 @@ the figure of its note or row, what runs next or what waits for what. English in
 DeepSeek Flash through DeepSeek Harness (`dsh` headless, R1-COMPUTE-DSH). When the local worker restarts,
 reconcile its journal with published reports and the live remote state before taking work. Reuse known job IDs.
 The [worker startup guide](../../../README.md#start-the-paper-b-workers) covers the Mac launcher.
+
+
+## Local resource protection · 21 December 2026
+
+Apply the host rules in ~/.research-guard/ROUTING.md. Check tools/resource_guard status before dispatch. Use the shared admission queue for local development. No bare-host tests or direct model shell. A RESOURCE_STOP requires reconciliation and a repaired, authorized workload. Preserve remote experiments, collection, scientific gates and the one-hour progress check. Never resubmit on loss of contact.
