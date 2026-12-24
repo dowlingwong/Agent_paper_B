@@ -1,0 +1,13 @@
+{
+ "case": "quality-e4-stage-r3",
+ "code_commit": "a3bee08cea0cbb43bcb83375d664313e0f08f3c3",
+ "kind": "design",
+ "predictions": {
+  "q1": "The mean of D1 = L12(tuned static schedule) - L12(Kev trigger) is positive over 128 roots with two equally weighted prefixes.",
+  "q2": "The mean of D2 = L10(a_I) - L10(a_T) is positive over 192 roots with six equally weighted cells."
+ },
+ "request_sha256": "344c36f2552c7846f00acf4dcc5e33d4fbe5472830b8c99948bab0058c87c327",
+ "roster_sha256": "258c78a58079e1308b734f0624ad1799898b2c36060aa290feaaa67f092d25b6",
+ "sha256": "b2b9695890beab4f124baa4f3dce0cad1a953b2c28e68c6ca8e04a8387382faa",
+ "template_sha256": "f1cebffab0da595aed40fa14ebfbe501b098403fe913033f3d61a82afdaa3268"
+}
