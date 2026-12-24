@@ -141,6 +141,41 @@ Proposition~\ref{prop:app-gap} bounds the loss of a keep decision made with a co
 A gate that does not pass leaves the one-step claim without a demonstrated gain. The closed loop is read on its own terms (Section~\ref{sec:results-closed}). The positive control of C1 bears on the reading of the negative. \TBD{Per node: if the audit detects the known single edits with high probability, the negative is not explained by audits that cannot resolve effects of that size.} The gate's labels and values each use five of the ten audit seeds, so the control bears on them only indirectly.
 \fi
 
+\subsection{Selecting Kev by forecast score or decision value}
+\label{sec:app-kev-selection}
+
+This comparison uses development data only. It concerns Kev, the small decision model of A5 \citep{kev2026}, fine-tuned in three folds. Kev-Pred and Kev-Decision are the same model and differ only in the rule that chose the learning rate: Kev-Pred by forecast score (RPS), Kev-Decision by one-step utility.
+
+On 940 development rows without a labelled training match on task, configuration and edit, Kev-Pred reduced RPS against history-only by $0.00473$ $[0.00323, 0.00619]$. At price $0.1$, Kev-Decision had negative one-step utility ($-0.0590$ versus zero for skipping). Its gains over history-only and run-all were unresolved, as was its difference from Kev-Pred.
+
+\begin{table}[t]
+\caption{One-step utility at $0.1$ task SD per run and Kev-Decision's gains over each baseline. Reading guide: development data only; 2,141 are all audited rows, 940 those without a labelled training match on task, configuration and edit, 535 those without a match on task and edit; both restrictions were chosen after the results were seen; a dash marks a value not reported here.}
+\label{tab:app-kev-selection}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{2pt}
+\begin{tabular}{lcccc}
+\toprule
+ & \multicolumn{2}{c}{Utility} & \multicolumn{2}{c}{Gain over} \\
+Rows & Pred & Decision & History & Run-all \\
+\midrule
+2,141 & $0.26210$ & $0.26340$ & --- & --- \\
+940 & --- & $-0.0590$ & --- & --- \\
+535 & --- & $-0.0556$ & $+0.0224$ & $+0.0222$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Both restrictions in Table~\ref{tab:app-kev-selection} were post hoc. The 535-row sensitivity analysis excludes 405 rows reusing an edit under another configuration. Gains over history-only and run-all were nominally positive despite absolute utility of $-0.0556$.
+
+Each rule chose among three learning rates on the same predictions for all 2,141 audited rows: Kev-Pred by lowest mean RPS ($3\times10^{-5}$), Kev-Decision by highest one-step utility ($10^{-4}$). We kept these settings for both subsets. Across three folds, Kev-Pred chose $3\times10^{-5}$ once and $10^{-4}$ twice. Kev-Decision always chose $10^{-4}$.
+
+On all rows, Kev-Decision minus Kev-Pred was $+0.00130$ $[-0.00284, 0.00601]$ in utility and $+0.000055$ $[-0.00046, 0.00052]$ in RPS. Neither difference was resolved. A lookup with same-edit backoff and history fallback outperformed both selected scores, and positive overall utility was concentrated in two tasks. The pooled settings disagreed on 1,353 of 6,423 decisions (21.1\%) across three training seeds.
+
+The 95\% bootstrap intervals resample whole starts within eight tasks (2,000 draws), holding fits fixed without adjustment for selection or multiplicity. Utility intervals were not independently checked.
+
+We did not run the live comparison of the two selectors because the minimum detectable difference at 84 starts was about $0.42$ task SD, twice the smallest useful gain of $0.20$.
+
 \subsection{Secondary analyses}
 \label{sec:results-secondary}
 
