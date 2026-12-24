@@ -1,21 +1,22 @@
-# State — 23 Dec 2026 · RUNNING under the owner restart · research `main` 0cafa7f81 · Coordinator 76a2b79d
+# State — 24 Dec 2026 · RUNNING under the owner restart · research `main` 61d7c6727 · Coordinator 76a2b79d
 
-## Queue 23 Dec 22:50 (the only runnable cards)
+## Queue 24 Dec 03:10 (the only runnable cards)
 
-Owner directive of 23 Dec 2026: `reports/20261223-owner/OWNER_DIRECTIVE_QUALITY_EXPANSION.md`. PLAN rows R1-BC-QUALITY-EXPANSION-DEC23 and R1-BC-QUALITY-X2-X1-DEC23 are on main `0cafa7f81` (merge commit; §10 gained six rows and lost none; row check and D8 check passed).
+Owner directive of 23 Dec 2026: `reports/20261223-owner/OWNER_DIRECTIVE_QUALITY_EXPANSION.md`. The order of the stages is unchanged: E4, E3, E5, E2, E6, X2, X1.
 
-| Role | Order | State |
+| Stage | State | Next action, by whom |
 |---|---|---|
-| **Compute** | `-82` E1 severity → `-83` HTCondor lanes | step filed 23 Dec |
-| **Local** | `-84` stage requests: E4 → E3 → E5 → E2 → E6 → X2 → X1 | E4 and E3 steps filed 23 Dec |
-| **Writer** | `-29` decomposition and deck · standing `-28` | steps filed 23 Dec |
-| **Science** | stage requests in the order above, one ruling each | waits for the first request |
-| **Coordinator** | binds each accepted stage in PLAN §10 and starts it in the same round | |
+| **E4** | Science **ACCEPT** (`quality-e4-stage-r3`), bound as PLAN row `R1-C-SGDDL-E4` on main `61d7c6727` | Local writes the code, parts A and B; then the runner, the launch wrapper and the recomputation. Tests, the CPU restoration gate and the published prediction digest come before any lease |
+| **E3** | REVISE (r1); the amended request is complete except for seven corrections | Compute, `step-a251f88f6d9a-14`; then Science r2 |
+| **E5** | second draft delivered, check running | Local's check. It is neither accepted nor bound before E4 is admitted, because E4's admission refuses once D.3c has an ACCEPT or a PLAN row |
+| **E2, E6, X2, X1** | not drafted | Compute, in this order, after E3 and E5 |
+| **E1** | run complete; Science **ESCALATE** on the number of reads | **Author** (two rulings). No E1 number goes into a paper or the deck before that |
 
-- **§4A first.** `deepthought2` carries no other CPU, GPU or `/work` load. Nothing of the recovery starts: Science's ESCALATE of 23 Dec 17:51 (case `4a-recovery-74fd63bdccff-r1-6bdaa6b98954`) is open.
-- **§4F right-sized now.** At most 84 starts and 60 GPU-h, or the offline replay conclusion; the 24 Dec checkpoint chooses. The cards `compute/…-75`, `local/…-80` and `local/…-83` stay behind E4, E3, E5, E2, E6, X2 and X1. Row A-18 is still open: the site's longest billable time on a TOpAS A100 is unknown.
-- **Ceilings.** E1–E6: 100 GPU-h and 100 CPU-h. X2 and X1: 125 GPU-h and 30 CPU-h. Spent so far: 0.
-- **Hosts, 23 Dec 22:44.** TASL-7: RTX 4090 at 0 %, 3.6 of 24.6 GB used by others. Ada (through the Mac mini): all eight cards carry other users' processes, cards 4 to 7 at 47, 48, 0 and 16 %; 120 GB disk left. TASL-2: offline. HTCondor: 0 A100 free, no NEMO2 GPU listed.
+- **Freeze.** From the admission of E4 to its closing receipt no PLAN row for D.3c is added.
+- **§4A first.** `deepthought2` carries no other CPU, GPU or `/work` load. Nothing of the recovery starts: Science's ESCALATE of 23 Dec 17:51 is open and waits for the **author's** statement on five logins of 21 Dec.
+- **§4F, checkpoint of 24 Dec: offline replay**, the fallback in the owner's directive. With 84 starts the smallest detectable difference is about 0.42 at the planning SD, twice the frozen margin, and the pilot rate gives about 60.7 GPU-h. The replay needs its own stage request with a CPU limit and an accepted ruling. Closed reads stay closed, the A5 forecast file included. No live §4F run. The cards `compute/…-75`, `local/…-80` and `local/…-83` are superseded. Row A-18 needs no answer for §4F any more.
+- **Ceilings.** E1–E6: 100 GPU-h and 100 CPU-h, of which E1 used at most 0.17 CPU-h. X2 and X1: 125 GPU-h and 30 CPU-h, unused.
+- **Hosts.** TASL-7, 24 Dec 02:54: the RTX 4090 is at 100 %, 16.1 of 24.6 GB, all of other users; E4 waits for a free card. TASL-2 and Ada, 23 Dec: offline, and all eight cards in use by others. HTCondor, 23 Dec 22:43: no A100 free, no own job.
 
 The section "Queue 18 Dec" below is history.
 
