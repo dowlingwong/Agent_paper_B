@@ -1,16 +1,16 @@
 # State — 24 Dec 2026 · RUNNING under the owner restart · research `main` de6aa7230 · Coordinator 76a2b79d
 
-## Queue 24 Dec 09:34 (the only runnable cards)
+## Queue 24 Dec 10:03 (the only runnable cards)
 
 Owner directive of 23 Dec 2026: `reports/20261223-owner/OWNER_DIRECTIVE_QUALITY_EXPANSION.md`. The order of the stages is unchanged: E4, E3, E5, E2, E6, X2, X1.
 
 | Stage | State | Next action, by whom |
 |---|---|---|
 | **E4** | Science **ACCEPT** (`quality-e4-stage-r3`), bound as PLAN rows `R1-C-SGDDL-E4`, `-ADMISSION`, `-ADMISSION-2`. **First lease used and ended** on 24 Dec, 06:04:20 to 06:04:22 UTC: the runner refused a staged accounting file of the wrong form. No ledger, claim, decoded image or outcome exists. `quality-e4-admission-r3` REVISE: the lease ended with its locks. `quality-e4-stage-r4` **ESCALATE**: only the author can amend the spent one-lease allowance | **Author**, item 15. Nothing of E4 starts before. Code `abdd73e89` is on main, 209 tests pass, no new failing ID on TASL-7; design digest `fa223b72dc22` is published. Closing record on `coord/compute`, `reports/20261224-e4/lease-1-closed.json` |
-| **E3** | Fourth request text complete (`r4`): primary effect of one root clipped at four task scales, one adverse pseudo-observation (two for the secondary effects), held GPU time and host CPU bounded before admission. Compute wrote the repairs, Local checked the whole text in two halves (29 findings, all put in) | Local: last check of the changes, `step-a251f88f6d9a-47`. Then the maintenance session submits `quality-e3-stage-r4`. **No correction order from anyone else.** Any ACCEPT has effect only after the **author's** answer to item 13 |
+| **E3** | REVISE (`quality-e3-stage-r4`, five points). Fifth text written: collisions are checked only against lists frozen before a pool is screened, because every task has one standard start configuration; one fold-excluded scale in gate 5; 280 recorded attempts needed for confirmation; unknown effects reported as bounds. **With the correct scale gate 5 opens only if the policies differ on roughly a quarter to a half of the roots, so E3 will probably end as a descriptive A+B report** | Local: check of the changes, `step-a251f88f6d9a-49`. Then the maintenance session submits `quality-e3-stage-r5`. **No correction order from anyone else.** Any ACCEPT has effect only after the **author's** answer to item 13 |
 | **E5** | third draft. The approved 24 starts do not fit 48 GPU-h: R8 §8.1 plans with both cards held during the terminal audits (55.8 GPU-h), and the settled admission rule needs a cap of 61.1 | **Author** (item 16). Not submitted before E4 is admitted or closed. Needs two cards of one class; TASL-2 is offline |
-| **E2** | REVISE (`quality-e2-stage-r2`, four points). Points 2 to 4 are written. Point 1 needs the author's actual answer to item 17 | **Author** (items 13, 17). Compute prepares the variant with 77 pairs, `step-a251f88f6d9a-43`. **No further correction order before the answer** |
-| **X2** | Third version complete, in check. It runs only after E3 and E5 are under way | Local: `step-a251f88f6d9a-46`; then Science; needs item 13 |
+| **E2** | REVISE (`quality-e2-stage-r2`, four points). Points 2 to 4 are written. Point 1 needs the author's actual answer to item 17 | **Author** (items 13, 17). The variant with 77 pairs is written and in its second check, `step-a251f88f6d9a-43`. **No further correction order before the answer** |
+| **X2** | REVISE (`quality-x2-stage-r1`, six points). One needs the author: dropping the mixed-source Kev arm (item 18). It runs only after E3 and E5 are under way | Compute: repairs, `step-a251f88f6d9a-50`; **author** (items 13, 18) |
 | **E6, X1** | E6 waits for the author (item 14). X1 is not drafted; it uses the frozen corrections of E3 | **Author**; X1 after E3 |
 | **E1** | run complete; Science **ESCALATE** on the number of reads | **Author** (two rulings). No E1 number goes into a paper or the deck before that |
 
