@@ -1,22 +1,22 @@
-# State — 24 Dec 2026 · RUNNING under the owner restart · research `main` 61d7c6727 · Coordinator 76a2b79d
+# State — 24 Dec 2026 · RUNNING under the owner restart · research `main` 5c7e370c5 · Coordinator 76a2b79d
 
-## Queue 24 Dec 03:10 (the only runnable cards)
+## Queue 24 Dec 04:55 (the only runnable cards)
 
 Owner directive of 23 Dec 2026: `reports/20261223-owner/OWNER_DIRECTIVE_QUALITY_EXPANSION.md`. The order of the stages is unchanged: E4, E3, E5, E2, E6, X2, X1.
 
 | Stage | State | Next action, by whom |
 |---|---|---|
-| **E4** | Science **ACCEPT** (`quality-e4-stage-r3`), bound as PLAN row `R1-C-SGDDL-E4` on main `61d7c6727` | Local writes the code, parts A and B; then the runner, the launch wrapper and the recomputation. Tests, the CPU restoration gate and the published prediction digest come before any lease |
-| **E3** | REVISE (r1); the amended request is complete except for seven corrections | Compute, `step-a251f88f6d9a-14`; then Science r2 |
-| **E5** | second draft delivered, check running | Local's check. It is neither accepted nor bound before E4 is admitted, because E4's admission refuses once D.3c has an ACCEPT or a PLAN row |
-| **E2, E6, X2, X1** | not drafted | Compute, in this order, after E3 and E5 |
+| **E4** | Science **ACCEPT** (`quality-e4-stage-r3`), bound as PLAN row `R1-C-SGDDL-E4`; admission question **ACCEPT** (`quality-e4-admission-r1`): the released D.3c residency ACCEPT is the only exception, and a count of starts is no STOP | Code, wrapper, verifier and tests written. Compute checks them in four orders (`step-a251f88f6d9a-25` to `-28`). Then one joint test run and the matched suite on TASL-7, publication of code and prediction digest, lease |
+| **E3** | REVISE (r2). The full protocol does not fit the CPU cap if the host CPU of the model service counts against it | Compute writes r3 (`step-a251f88f6d9a-19`). It goes to Science only after the author has answered the accounting question (item 13) |
+| **E5** | second draft, check REVISE | Compute, `step-a251f88f6d9a-18`, second round. Neither submitted nor bound before E4 is admitted, because E4's admission refuses once E5 has a Science case, an ACCEPT or a PLAN row |
+| **E2, E6, X2, X1** | E2: second version queued (`step-a251f88f6d9a-29`), needs item 13. E6: waits for the author (item 14). X2, X1: not drafted | Compute |
 | **E1** | run complete; Science **ESCALATE** on the number of reads | **Author** (two rulings). No E1 number goes into a paper or the deck before that |
 
 - **Freeze.** From the admission of E4 to its closing receipt no PLAN row for D.3c is added.
 - **§4A first.** `deepthought2` carries no other CPU, GPU or `/work` load. Nothing of the recovery starts: Science's ESCALATE of 23 Dec 17:51 is open and waits for the **author's** statement on five logins of 21 Dec.
 - **§4F, checkpoint of 24 Dec: no live run.** With 84 starts the smallest detectable difference is about 0.42 at the planning SD, twice the smallest useful gain, and the pilot rate gives about 60.7 GPU-h. The fallback of the owner's directive, the offline comparison, was finished on 17 December (compute `62d73b3cf`, 27 fits) and ruled ACCEPT, support limited (`reports/20261217-l1-m1-reading/SCIENCE_RULING.md`): the two rules choose different settings and differ on 1,353 of 6,423 decisions, the utility difference +0.00130 [−0.00284, +0.00601] is not resolved. No new replay, no stage request, no GPU. Writer puts the released result into the appendix (step `a251f88f6d9a-17`). A live run needs a new decision of the author. Closed reads stay closed, the A5 forecast file included. The cards `compute/…-75`, `local/…-80` and `local/…-83` are superseded. Row A-18 needs no answer for §4F any more.
 - **Ceilings.** E1–E6: 100 GPU-h and 100 CPU-h, of which E1 used at most 0.17 CPU-h. X2 and X1: 125 GPU-h and 30 CPU-h, unused.
-- **Hosts.** TASL-7, 24 Dec 02:54: the RTX 4090 is at 100 %, 16.1 of 24.6 GB, all of other users; E4 waits for a free card. TASL-2 and Ada, 23 Dec: offline, and all eight cards in use by others. HTCondor, 23 Dec 22:43: no A100 free, no own job.
+- **Hosts.** TASL-7, 24 Dec 04:55: the RTX 4090 is at 0 %, 1.2 of 24.6 GB held by one process of another user; E4 waits until the card has no process. TASL-2 and Ada, 23 Dec: offline, and all eight cards in use by others. HTCondor, 23 Dec 22:43: no A100 free, no own job.
 
 The section "Queue 18 Dec" below is history.
 
