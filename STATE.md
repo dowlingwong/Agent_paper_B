@@ -1,4 +1,4 @@
-# State — 24 Dec 2026 · RUNNING under the owner restart · research `main` 5c7e370c5 · Coordinator 76a2b79d
+# State — 24 Dec 2026 · RUNNING under the owner restart · research `main` de6aa7230 · Coordinator 76a2b79d
 
 ## Queue 24 Dec 04:55 (the only runnable cards)
 
@@ -6,7 +6,7 @@ Owner directive of 23 Dec 2026: `reports/20261223-owner/OWNER_DIRECTIVE_QUALITY_
 
 | Stage | State | Next action, by whom |
 |---|---|---|
-| **E4** | Science **ACCEPT** (`quality-e4-stage-r3`), bound as PLAN row `R1-C-SGDDL-E4`; admission question **ACCEPT** (`quality-e4-admission-r1`): the released D.3c residency ACCEPT is the only exception, and a count of starts is no STOP | Code, wrapper, verifier and tests written. Compute checks them in four orders (`step-a251f88f6d9a-25` to `-28`). Then one joint test run and the matched suite on TASL-7, publication of code and prediction digest, lease |
+| **E4** | Science **ACCEPT** (`quality-e4-stage-r3`), bound as PLAN rows `R1-C-SGDDL-E4`, `-ADMISSION`, `-ADMISSION-2`. **First lease used and ended** on 24 Dec, 06:04:20 to 06:04:22 UTC: the runner refused a staged accounting file of the wrong form. No ledger, claim, decoded image or outcome exists. `quality-e4-admission-r3` REVISE: the lease ended with its locks. `quality-e4-stage-r4` **ESCALATE**: only the author can amend the spent one-lease allowance | **Author**, item 15. Nothing of E4 starts before. Code `abdd73e89` is on main, 209 tests pass, no new failing ID on TASL-7; design digest `fa223b72dc22` is published. Closing record on `coord/compute`, `reports/20261224-e4/lease-1-closed.json` |
 | **E3** | REVISE (r2). The full protocol does not fit the CPU cap if the host CPU of the model service counts against it | Compute writes r3 (`step-a251f88f6d9a-19`). It goes to Science only after the author has answered the accounting question (item 13) |
 | **E5** | second draft, check REVISE | Compute, `step-a251f88f6d9a-18`, second round. Neither submitted nor bound before E4 is admitted, because E4's admission refuses once E5 has a Science case, an ACCEPT or a PLAN row |
 | **E2, E6, X2, X1** | E2: second version queued (`step-a251f88f6d9a-29`), needs item 13. E6: waits for the author (item 14). X2, X1: not drafted | Compute |
