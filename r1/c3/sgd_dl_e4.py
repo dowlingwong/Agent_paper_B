@@ -2818,10 +2818,13 @@ def run_stage(out, data, roster, *, design, receipt, lease, digests, certificate
 def summarize_e4(out, roster, key, *, breach=False):
     """The report from raw records. Only verified roots reach score_e4; the others count as missing."""
     out, views, refused, statuses = Path(out), {}, [], {}
-    for name in ("e4_h2", "e4_h1"):
-        views[name], bad = _views(out, [e for e in roster["entries"] if e["set"] == name], key)
+    for name in SET_ORDER:  # the clear sets are counted too; their views went into the fits before the freeze
+        views[name], bad = _views(out, [e for e in roster["entries"] if e["set"] == name],
+                                  key if SETS[name]["held_out"] else None)
         refused += bad
         statuses.update({f"{name}/{v['slot']}": "empty" if v["empty"] else "complete" for v in views[name]})
+    statuses.update({f"e4_eng/{e['slot']}": "complete" for e in roster["entries"]
+                     if e["set"] == "e4_eng" and _noted(out, f"engineering-{e['root']}") is not None})
     run = read_run(out)
     started = {**started_units(run), "e4_eng": sum(e["phase"] == "engineering_epoch" for e in run)}
     return {"report": score_e4(_kept(out, "bundle"), views["e4_h2"], views["e4_h1"], roster, statuses,

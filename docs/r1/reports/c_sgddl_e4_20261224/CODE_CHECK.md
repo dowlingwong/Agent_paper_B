@@ -22,5 +22,8 @@ The code was written by Local. Compute read it in four parts (24 December 2026),
 | Verifier | After the terminal record, a durable receipt that is missing in one of the two ledgers passed as a missing root without a finding | **Fixed**, with a test |
 | Verifier | A development receipt that leaves out a planned arm passed | **Fixed**, with a test |
 | Verifier | The permitted state at the checkpoint was reported as an outcome if a kill left it in a part file | **Fixed**, with a test and a broken control |
+| Report | The table of roots counted every engineering, D1, D2 and D3 root as missing, because only H2 and H1 got a status. No estimate, interval or decision line used these numbers | **Fixed**, with a test. Found by the independent recomputation program on a synthetic stage, after the first design digest and before the lease; the second design digest replaces the first |
+
+**Independent recomputation.** A second program, written by Compute from the request without the scoring code, was run on two finished synthetic stages, one of them with ten failed branches. 791 and 793 values agree, among them all fits, estimates, bootstrap intervals and tables per endpoint. What is left are the wording of one label and three counts whose rule the request does not state.
 
 The restoration gate at all six pairs of prefix and checkpoint, one kill with automatic continuation through the real command line, and the kill tests under the deployed wrapper and verifier are part of `r1/tests/test_sgd_dl_e4.py`.
