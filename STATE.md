@@ -1,6 +1,6 @@
 # State — 24 Dec 2026 · RUNNING under the owner restart · research `main` de6aa7230 · Coordinator 76a2b79d
 
-## Queue 24 Dec 12:38 (the only runnable cards)
+## Queue 24 Dec 12:44 (the only runnable cards)
 
 Owner directive of 23 Dec 2026: `reports/20261223-owner/OWNER_DIRECTIVE_QUALITY_EXPANSION.md`. The order of the stages is unchanged: E4, E3, E5, E2, E6, X2, X1.
 
@@ -10,7 +10,7 @@ Owner directive of 23 Dec 2026: `reports/20261223-owner/OWNER_DIRECTIVE_QUALITY_
 | **E3** | **ACCEPT** (`quality-e3-stage-r9`, 12:35, conditional). It has no effect before the **author's** answer to item 13 (host CPU of GPU jobs "does not count") is bound in PLAN section 10. Any other answer voids it. No run, no test, no read before that | Maintenance session: orders for the programs of section 7 (writing only). **Author:** item 13 |
 | **E5** | third draft. The approved 24 starts do not fit 48 GPU-h: R8 §8.1 plans with both cards held during the terminal audits (55.8 GPU-h), and the settled admission rule needs a cap of 61.1 | **Author** (item 16). Not submitted before E4 is admitted or closed. Needs two cards of one class; TASL-2 is offline |
 | **E2** | REVISE (`quality-e2-stage-r2`, four points). **All four points are written, the enforceable budget (point 2) included, for both possible answers** of the author: 126 + 35 starts and 77 + 77 starts. The texts are held by the maintenance session | **Author** (items 13, 17). After the answer: independent reading by Writer, then `quality-e2-stage-r3`. **No order of any kind on E2 before the answer; a new draft of the budget section would be a duplicate** |
-| **X2** | REVISE (`quality-x2-stage-r2`, three points). All three are written; the independent checker (Writer) reads the last changes (`step-a251f88f6d9a-73`). It runs only after E3 and E5 are under way | Writer: report on `-73`; then the maintenance session submits `quality-x2-stage-r3`. Any ACCEPT has effect only after the **author's** answers to items 13 and 18 (optional: CPU cap 18 instead of 15 h). **No correction order from anyone else** |
+| **X2** | **ACCEPT** (`quality-x2-stage-r3`, 12:42, conditional). It has no effect before **both** answers of the author are bound in PLAN section 10: item 13 (host CPU of GPU jobs "does not count") and item 18 (drop the mixed-source arm). Any other answer voids it. No run, no test, no read before that | Maintenance session: orders for the programs of section 9 (writing only). **Author:** items 13 and 18; also the CPU cap of 15 or 18 h |
 | **E6, X1** | E6 waits for the author (item 14). X1 is not drafted; it uses the frozen corrections of E3 | **Author**; X1 after E3 |
 | **E1** | run complete; Science **ESCALATE** on the number of reads | **Author** (two rulings). No E1 number goes into a paper or the deck before that |
 
