@@ -1727,6 +1727,9 @@ def test_c_whole_stage_with_one_kill(c_stage):
     assert E.main(["score", "--out", str(out), *args]) == 0
     report = json.loads((out / "report.json").read_bytes())
     assert report["refused"] == [] and report["units"]["started"]["e4_eng"] == 240
+    cells = [cell for part in report["report"]["roots"].values() for cell in part.values()]
+    assert sum(cell["planned"] for cell in cells) == len(c_stage["roster"]["entries"])
+    assert all(cell["complete"] == cell["planned"] and not cell["missing"] for cell in cells)  # the clear sets too
 
 
 @pytest.mark.parametrize("listed,ours,free", [("", set(), True), ("7\\n8", set(), True), ("7\\n8", {8}, False),
