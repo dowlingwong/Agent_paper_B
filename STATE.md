@@ -1,16 +1,16 @@
 # State — 24 Dec 2026 · RUNNING under the owner restart · research `main` de6aa7230 · Coordinator 76a2b79d
 
-## Queue 24 Dec 10:58 (the only runnable cards)
+## Queue 24 Dec 11:32 (the only runnable cards)
 
 Owner directive of 23 Dec 2026: `reports/20261223-owner/OWNER_DIRECTIVE_QUALITY_EXPANSION.md`. The order of the stages is unchanged: E4, E3, E5, E2, E6, X2, X1.
 
 | Stage | State | Next action, by whom |
 |---|---|---|
 | **E4** | Science **ACCEPT** (`quality-e4-stage-r3`), bound as PLAN rows `R1-C-SGDDL-E4`, `-ADMISSION`, `-ADMISSION-2`. **First lease used and ended** on 24 Dec, 06:04:20 to 06:04:22 UTC: the runner refused a staged accounting file of the wrong form. No ledger, claim, decoded image or outcome exists. `quality-e4-admission-r3` REVISE: the lease ended with its locks. `quality-e4-stage-r4` **ESCALATE**: only the author can amend the spent one-lease allowance | **Author**, item 15. Nothing of E4 starts before. Code `abdd73e89` is on main, 209 tests pass, no new failing ID on TASL-7; design digest `fa223b72dc22` is published. Closing record on `coord/compute`, `reports/20261224-e4/lease-1-closed.json` |
-| **E3** | REVISE (`quality-e3-stage-r5`, four points). Sixth text submitted 10:56 as `quality-e3-stage-r6`; Local's last reading is PASS. With the correct scale gate 5 will probably stay closed, so E3 will probably end as a descriptive A+B report | Science: ruling on `quality-e3-stage-r6`. **No correction order from anyone else.** Any ACCEPT has effect only after the **author's** answer to item 13 |
+| **E3** | REVISE (`quality-e3-stage-r6`, three points). Seventh text submitted 11:31 as `quality-e3-stage-r7`; independent checker is Writer, whose PASS names the submitted digests. Gate 5 will probably stay closed, so E3 will probably end as a descriptive A+B report | Science: ruling on `quality-e3-stage-r7`. **No correction order from anyone else.** Any ACCEPT has effect only after the **author's** answer to item 13 |
 | **E5** | third draft. The approved 24 starts do not fit 48 GPU-h: R8 §8.1 plans with both cards held during the terminal audits (55.8 GPU-h), and the settled admission rule needs a cap of 61.1 | **Author** (item 16). Not submitted before E4 is admitted or closed. Needs two cards of one class; TASL-2 is offline |
 | **E2** | REVISE (`quality-e2-stage-r2`, four points). Points 2 to 4 are written. Point 1 needs the author's actual answer to item 17 | **Author** (items 13, 17). The variant with 77 pairs is written and in its second check, `step-a251f88f6d9a-43`. **No further correction order before the answer** |
-| **X2** | REVISE (`quality-x2-stage-r1`, six points). Repairs written and read by Local (`step-a251f88f6d9a-51` to `-60`). One point needs the author: dropping the mixed-source Kev arm (item 18). It runs only after E3 and E5 are under way | The maintenance session submits `quality-x2-stage-r2` after Local's PASS; **author** (items 13, 18; optional: CPU cap 18 instead of 15 h). **No correction order from anyone else** |
+| **X2** | REVISE (`quality-x2-stage-r1`, six points). Repairs done; Writer read the complete text (`step-a251f88f6d9a-63`, REVISE), its findings are put in, re-reading runs (`-66`). One point needs the author: dropping the mixed-source Kev arm (item 18). It runs only after E3 and E5 are under way | The maintenance session submits `quality-x2-stage-r2` after Writer's PASS; **author** (items 13, 18; optional: CPU cap 18 instead of 15 h). **No correction order from anyone else** |
 | **E6, X1** | E6 waits for the author (item 14). X1 is not drafted; it uses the frozen corrections of E3 | **Author**; X1 after E3 |
 | **E1** | run complete; Science **ESCALATE** on the number of reads | **Author** (two rulings). No E1 number goes into a paper or the deck before that |
 
